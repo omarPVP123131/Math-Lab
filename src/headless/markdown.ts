@@ -38,7 +38,9 @@ export function mdExercise(v: ExerciseView, ctx: MdContext = {}): string {
     out.push(`- Estado: ${st} · Respuestas enviadas: ${v.progress.tries}`);
   }
   if (v.webUrl) out.push(`- Versión web: ${v.webUrl}`);
-  out.push('', '## Enunciado', '', v.prompt);
+  out.push('', '## Enunciado', '');
+  if (v.given.length) out.push(...v.given.map(g => `- ${g}`), '');
+  out.push(v.prompt);
   if (v.display) out.push('', `$$${v.display}$$`);
   out.push('', '## Cómo responder', '');
   if (v.answer.options) {

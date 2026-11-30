@@ -4,14 +4,15 @@ Este documento describe el funcionamiento de la interfaz web de Math Lab. Para e
 
 ## 1. Flujo de trabajo
 
-1. **Elegir un tipo de ejercicio** en la barra lateral, o activar la **práctica mixta** para recibir tipos aleatorios.
-2. **Elegir la dificultad**: Básico, Intermedio o Avanzado.
-3. **Escribir la respuesta** en el editor matemático. Bajo cada campo se indica en tiempo real si la expresión es sintácticamente válida.
-4. **Verificar** con el botón correspondiente o con la tecla Enter. La retroalimentación explica el resultado e indica si la comparación fue exacta o numérica.
-5. Si es necesario, **solicitar pistas**, que son graduales, o **consultar la solución** paso a paso.
-6. Pasar al **siguiente ejercicio**.
+1. **Elegir un tipo de ejercicio** en la barra lateral, donde los tipos se agrupan por tema en secciones plegables y pueden buscarse por nombre (sin distinguir tildes; Enter abre el primer resultado). También puede activarse la **práctica mixta** para recibir tipos aleatorios.
+2. **Elegir la dificultad** junto al título del ejercicio: Básico, Intermedio o Avanzado.
+3. **Leer el enunciado.** Los datos (conjuntos, valores, condiciones) aparecen agrupados en un recuadro, uno por línea; debajo figuran la pregunta y, si la hay, la expresión principal destacada.
+4. **Escribir la respuesta** en el editor matemático. Bajo cada campo se indican el formato esperado, ejemplos válidos y, en tiempo real, si la escritura es correcta.
+5. **Verificar** con el botón correspondiente o con la tecla Enter. La retroalimentación explica el resultado e indica si la comparación fue exacta o numérica.
+6. Si es necesario, **solicitar pistas**, que son graduales (el botón indica cuántas quedan), o **consultar la solución** paso a paso.
+7. Pasar al **siguiente ejercicio**.
 
-Cada ejercicio queda identificado en la dirección de la página (`#tipo/dificultad/semilla`). El botón **Compartir** copia un enlace que reproduce exactamente el mismo ejercicio en cualquier dispositivo.
+Cada ejercicio queda identificado en la dirección de la página (`#tipo/dificultad/semilla`). El botón **Compartir**, junto al selector de dificultad, copia un enlace (en dispositivos táctiles abre el menú de compartir del sistema) que reproduce exactamente el mismo ejercicio en cualquier dispositivo.
 
 ## 2. Resultados de la verificación
 
@@ -39,7 +40,7 @@ El editor es [MathLive](https://cortexjs.io/mathlive/). Además de la escritura 
 
 ### Teclado matemático
 
-El botón de teclado de la cabecera (o Alt+K) muestra un teclado virtual con cuatro capas:
+El botón **Teclado**, situado junto a la etiqueta del campo de respuesta (o Alt+K), muestra un teclado virtual con cuatro capas:
 
 - **123**: dígitos, operaciones, paréntesis, potencias, raíces, i, π, ±, grados y llaves.
 - **ℂ**: unidad imaginaria, π, exponencial, coseno, seno, cis, módulo, conjugado, raíces y fracciones.
@@ -50,11 +51,11 @@ La capa adecuada se selecciona automáticamente según el ejercicio. Las teclas 
 
 ## 4. Práctica mixta
 
-En la parte superior de la barra lateral, **Práctica mixta** ofrece tres conjuntos: todo el catálogo, solo números complejos o solo conjuntos. Con la práctica mixta activa, cada ejercicio nuevo es de un tipo elegido al azar dentro del conjunto (sin repetir el tipo inmediatamente anterior). Seleccionar un tipo concreto en la barra lateral desactiva la práctica mixta. El atajo Alt+M la activa o desactiva.
+En la parte superior de la barra lateral, el selector **Práctica mixta** permite elegir entre todo el catálogo o un único tema. Con la práctica mixta activa, cada ejercicio nuevo es de un tipo elegido al azar dentro del conjunto (sin repetir el tipo inmediatamente anterior). Seleccionar un tipo concreto en la barra lateral desactiva la práctica mixta. El atajo Alt+M la activa o desactiva.
 
 ## 5. Progreso e historial
 
-El botón de progreso de la cabecera (o Alt+P) abre un panel con:
+El indicador de progreso de la cabecera, que muestra los ejercicios resueltos, la racha actual y la precisión (o Alt+P), abre un panel con:
 
 - resumen: resueltos, intentados, precisión, racha actual y mejor racha;
 - desglose por tipo de ejercicio, con acceso directo a cada tipo;
@@ -86,7 +87,8 @@ Reglas de las estadísticas:
 ## 7. Apariencia y accesibilidad
 
 - **Tema:** el botón de tema alterna entre automático (según el sistema), claro y oscuro. La preferencia se aplica antes del primer pintado, sin parpadeo.
-- **Diseño adaptable:** por debajo de 920 px de ancho, la barra lateral se convierte en un menú desplegable.
+- **Diseño adaptable:** la interfaz se ha verificado desde 320 px de ancho hasta escritorio, en vertical y en horizontal. Por debajo de 960 px, la barra lateral se convierte en un panel desplegable desde el botón de menú; por debajo de 640 px, los botones de acción se reorganizan en una cuadrícula, los diálogos ocupan toda la pantalla y las expresiones largas se desplazan horizontalmente sin desbordar la página. En pantallas bajas (móvil en horizontal) el teclado matemático se compacta, y al abrirlo el campo activo se desplaza para quedar visible.
+- **Tipografía:** los números aislados del enunciado se componen con la fuente del texto, y las fórmulas, con KaTeX a mayor tamaño que el texto.
 - **Accesibilidad:** controles con etiquetas accesibles, grupos de opciones con semántica de radio, retroalimentación anunciada mediante regiones `aria-live` y navegación completa por teclado.
 
 ## 8. Uso sin conexión e instalación

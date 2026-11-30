@@ -13,6 +13,9 @@ export interface CheckResult { status: Status; message: string; exact?: boolean 
 
 function evalSafe(a: Ast): Val { return evaluate(a); }
 
+/** «1 solución», «3 soluciones». */
+const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
+
 export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckResult {
   try {
     switch (spec.kind) {
@@ -43,8 +46,8 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
           if (spec.form === 'binomial' && issue) return { status: 'partial', message: `Las soluciones son correctas, pero exprésalas en forma $a+bi$. ${issue}`, exact: allExact };
           return { status: 'correct', message: '¡Correcto! Encontraste todas las soluciones.', exact: allExact };
         }
-        if (left.length < spec.targets.length && !extra) return { status: 'partial', message: `Vas bien, pero faltan ${left.length} solución(es).`, exact: allExact };
-        if (left.length < spec.targets.length) return { status: 'partial', message: `Algunas soluciones son correctas, pero ${extra} no lo ${extra === 1 ? 'es' : 'son'}.`, exact: allExact };
+        if (left.length < spec.targets.length && !extra) return { status: 'partial', message: `Vas bien, pero ${left.length === 1 ? 'falta' : 'faltan'} ${n(left.length, 'solución', 'soluciones')}.`, exact: allExact };
+        if (left.length < spec.targets.length) return { status: 'partial', message: `Algunas soluciones son correctas, pero ${extra === 1 ? 'una no lo es' : `${extra} no lo son`}.`, exact: allExact };
         return { status: 'wrong', message: 'Ninguna de las soluciones es correcta.', exact: allExact };
       }
       case 'polar': {
@@ -70,7 +73,7 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
         if (rOk && tOk) return { status: 'correct', message: '¡Correcto! Tienes las ' + spec.ts.length + ' raíces.' };
         const parts: string[] = [];
         parts.push(rOk ? 'El módulo es correcto.' : 'El módulo no es correcto.');
-        if (!tOk) parts.push(left.length && !extra ? `Faltan ${left.length} argumento(s).` : extra ? `${extra} argumento(s) no corresponden a ninguna raíz${left.length ? ` y faltan ${left.length}` : ''}.` : '');
+        if (!tOk) parts.push(left.length && !extra ? `${left.length === 1 ? 'Falta' : 'Faltan'} ${n(left.length, 'argumento', 'argumentos')}.` : extra ? `${extra === 1 ? 'Un argumento no corresponde' : `${extra} argumentos no corresponden`} a ninguna raíz${left.length ? ` y ${left.length === 1 ? 'falta 1' : `faltan ${left.length}`}` : ''}.` : '');
         else parts.push('Los argumentos son correctos.');
         return { status: rOk || ts.length - extra > 0 ? 'partial' : 'wrong', message: parts.join(' ') };
       }
@@ -81,7 +84,7 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
         const want = spec.canon.slice(1, -1), got = c.slice(1, -1);
         const ws = splitCanon(want), gs = splitCanon(got);
         const missing = ws.filter(x => !gs.includes(x)).length, extra = gs.filter(x => !ws.includes(x)).length;
-        return { status: 'wrong', message: `No es correcto: ${missing ? `faltan ${missing} elemento(s)` : ''}${missing && extra ? ' y ' : ''}${extra ? `sobran ${extra} elemento(s)` : ''}.`, exact: true };
+        return { status: 'wrong', message: `No es correcto: ${missing ? `${missing === 1 ? 'falta' : 'faltan'} ${n(missing, 'elemento', 'elementos')}` : ''}${missing && extra ? ' y ' : ''}${extra ? `${extra === 1 ? 'sobra' : 'sobran'} ${n(extra, 'elemento', 'elementos')}` : ''}.`, exact: true };
       }
       case 'setExpr': {
         const e = parseSetExpr(inputs.main ?? '');
@@ -89,7 +92,7 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
         for (const v of collectNames(e)) if (!['A', 'B', 'C', 'U'].includes(v)) return { status: 'error', message: `El conjunto ${v} no aparece en el ejercicio.` };
         const eq = equivalent(e, spec.target, vars);
         if (!eq) return { status: 'wrong', message: 'Tu expresión no es equivalente a la original (compruébalo con una tabla de pertenencia).', exact: true };
-        if (leaves(e) > leaves(spec.target)) return { status: 'partial', message: `Es equivalente, pero todavía se puede simplificar más (se puede escribir con ${leaves(spec.target)} símbolo(s) de conjunto).`, exact: true };
+        if (leaves(e) > leaves(spec.target)) return { status: 'partial', message: `Es equivalente, pero todavía se puede simplificar más (se puede escribir con ${n(leaves(spec.target), 'símbolo', 'símbolos')} de conjunto).`, exact: true };
         return { status: 'correct', message: `¡Correcto! $${setTex(e)}$ es equivalente y está simplificada.`, exact: true };
       }
       case 'integer': {

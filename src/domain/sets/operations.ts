@@ -21,10 +21,11 @@ export const setOps: Generator = {
     const result = evalFinite(e, env, U);
     const steps: Step[] = subexprs(e).map(se => ({ text: stepText(se), math: `${setTex(se)} = ${fsetTex(evalFinite(se, env, U))}` }));
     steps.push({ text: 'Región sombreada en el diagrama de Venn:', venn: [vennEnv(vars, rows(vars).map(rw => member(e, rw)), env, U)] });
-    const def = vars.map(v => `${v} = ${fsetTex(env[v])}`).join(',\\quad ');
+
     return {
       ...meta(this, seed, d),
-      prompt: `Sea $U = ${n <= 12 ? fsetTex(U) : `\\{1, 2, \\dots, ${n}\\}`}$ y $${def}$. Calcula (escribe el conjunto entre llaves o $\\varnothing$):`,
+      given: [`$U = ${n <= 12 ? fsetTex(U) : `\\{1, 2, \\dots, ${n}\\}`}$`, ...vars.map(v => `$${v} = ${fsetTex(env[v])}$`)],
+      prompt: 'Calcula:',
       display: setTex(e),
       answer: { kind: 'setLiteral', canon: canon({ k: 'set', items: result.map(v => ({ k: 'atom', v })) }) },
       answerTex: fsetTex(result),

@@ -40,7 +40,10 @@ export const angleTexP = (t: Q) => { const a = angleTex(t); return t.sign() < 0 
 export const expTex = (r: Surd, t: Q) => {
   const rc = r.rational()?.isOne() ? '' : (r.isCompound() ? `\\left(${r.tex()}\\right)` : r.tex());
   if (t.isZero()) return r.tex();
-  return `${rc}e^{${t.sign() < 0 ? '-' : ''}i${angleTex(t.abs())}}`;
+  // Exponente en una sola línea (2\pi i/3) para que sea legible a tamaño de superíndice.
+  const a = t.abs();
+  const num = `${a.n === 1n ? '' : a.n}\\pi i`;
+  return `${rc}e^{${t.sign() < 0 ? '-' : ''}${num}${a.d === 1n ? '' : `/${a.d}`}}`;
 };
 /** término  coef·var  con signo, p.ej. "+ 3z", "- iz", "+ (2-i)z" */
 export function coefTerm(c: CS, v: string): string {

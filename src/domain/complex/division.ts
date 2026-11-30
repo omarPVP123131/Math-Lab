@@ -38,7 +38,7 @@ export const division: Generator = {
     const { steps, result } = reduceSteps(e);
     return {
       ...meta(this, seed, d),
-      prompt: 'Calcula y expresa el resultado en forma binómica $a+bi$ (puedes usar fracciones):',
+      prompt: 'Calcula y expresa el resultado en forma binómica $a+bi$:',
       display: ceTex(e),
       answer: { kind: 'complex', target: result, form: 'binomial' },
       answerTex: result.tex(),

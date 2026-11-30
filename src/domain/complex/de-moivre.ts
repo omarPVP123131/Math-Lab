@@ -35,7 +35,7 @@ export const deMoivre: Generator = {
     steps.push({ text: 'Multiplicamos por el módulo:', math: `z^{${n}} = ${rn.tex()}\\left(${cos12(kk).tex()}\\right) + ${rn.tex()}\\left(${sin12(kk).tex()}\\right)i = ${res.tex()}` });
     return {
       ...meta(this, seed, d),
-      prompt: 'Calcula usando el teorema de De Moivre y expresa en forma binómica:',
+      prompt: 'Calcula con el teorema de De Moivre y expresa el resultado en forma binómica $a+bi$:',
       display: `\\left(${zb.tex()}\\right)^{${n}}`,
       answer: { kind: 'complex', target: res, form: 'binomial' },
       answerTex: res.tex(),

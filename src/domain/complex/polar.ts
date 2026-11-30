@@ -17,7 +17,7 @@ export const polarForm: Generator = {
       steps.push({ text: 'Forma polar y exponencial:', math: `z = ${polarTex(rr, t)} = ${expTex(rr, t)}` });
       return {
         ...meta(this, seed, d),
-        prompt: 'Expresa en forma polar: da el **módulo** $r$ y un **argumento** $\\theta$ (en radianes) de',
+        prompt: 'Escribe en forma polar: indica el **módulo** $r$ y un **argumento** $\\theta$ de',
         display: `z = ${z.tex()}`,
         answer: { kind: 'polar', r: rr, t },
         answerTex: `r = ${rr.tex()},\\quad \\theta = ${angleTex(t)} \\;(+2k\\pi)`,
@@ -53,7 +53,8 @@ export const polarForm: Generator = {
     const raw = prod ? A.t.add(B.t) : A.t.sub(B.t);
     return {
       ...meta(this, seed, d),
-      prompt: `Sean $z_1 = ${expTex(A.r, A.t)}$ y $z_2 = ${expTex(B.r, B.t)}$. Da el módulo y un argumento de`,
+      given: [`$z_1 = ${expTex(A.r, A.t)}$`, `$z_2 = ${expTex(B.r, B.t)}$`],
+      prompt: 'Calcula el **módulo** y un **argumento** de',
       display: prod ? 'z_1 \\cdot z_2' : '\\dfrac{z_1}{z_2}',
       answer: { kind: 'polar', r: rr, t },
       answerTex: `r = ${rr.tex()},\\quad \\theta = ${angleTex(t)}\\;(+2k\\pi)`,

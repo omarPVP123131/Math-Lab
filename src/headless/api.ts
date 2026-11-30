@@ -1,14 +1,14 @@
 // API sin interfaz: vistas serializables (JSON) de catálogo, ejercicios, pistas, soluciones y calificaciones.
 // Funciones puras sobre las capas core, domain y checking. No usa el DOM ni APIs de Node.
 import { byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
-import { DIFFICULTY_LABEL, TOPIC_LABEL, type AnswerSpec, type Difficulty, type Exercise, type Topic, type VennSpec } from '../domain/types';
+import { DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER, type AnswerSpec, type Difficulty, type Exercise, type Topic, type VennSpec } from '../domain/types';
 import { answerFields } from '../domain/answer-fields';
 import { exerciseId, parseExerciseId, type Attempt } from '../domain/practice';
 import { check, normalizeInputs, validateField, type CheckResult } from '../checking';
 import { rows } from '../core/sets/sets';
 
 export const API_VERSION = '1.0';
-export const TOPICS: readonly Topic[] = ['complex', 'sets'];
+export const TOPICS: readonly Topic[] = TOPIC_ORDER;
 export const DIFFICULTIES: readonly Difficulty[] = [1, 2, 3];
 
 /** Error de uso de la API, con un código estable para los clientes. */
@@ -82,6 +82,8 @@ export interface ExerciseView {
   seed: number;
   /** enunciado: texto con LaTeX en línea entre $...$ y negritas Markdown */
   prompt: string;
+  /** datos del enunciado, uno por elemento (texto con LaTeX en línea); vacío si no hay */
+  given: string[];
   /** expresión principal en LaTeX (puede faltar) */
   display: string | null;
   answer: {
@@ -110,7 +112,7 @@ export function exerciseView(ex: Exercise, attempt?: Attempt, webBase?: string):
   const view: ExerciseView = {
     id, type: ex.type, topic: g.topic, topicLabel: TOPIC_LABEL[g.topic], title: g.title,
     difficulty: ex.difficulty, difficultyLabel: DIFFICULTY_LABEL[ex.difficulty], seed: ex.seed,
-    prompt: ex.prompt, display: ex.display ?? null,
+    prompt: ex.prompt, given: ex.given ?? [], display: ex.display ?? null,
     answer: {
       kind: ex.answer.kind,
       fields: answerFields(ex.answer).map(f => ({ key: f.key, label: f.label, format: f.format, examples: f.plainExamples })),

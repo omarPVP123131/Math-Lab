@@ -331,7 +331,7 @@ Cada resultado incluye dos representaciones: `content` (texto Markdown para el m
 
 ## 6. Modelo de datos
 
-Todos los textos están en español. Las fórmulas se expresan en LaTeX: en línea entre `$...$` dentro de los textos, o como cadenas LaTeX independientes en los campos `display`, `math` y `answer`.
+Todos los textos están en español. Las fórmulas se expresan en LaTeX: en línea entre `$...$` dentro de los textos (`prompt`, `given`, pistas y pasos), o como cadenas LaTeX independientes en los campos `display`, `math` y `answer`.
 
 ### ExerciseView
 
@@ -345,7 +345,8 @@ Todos los textos están en español. Las fórmulas se expresan en LaTeX: en lín
   difficulty: 1 | 2 | 3;
   difficultyLabel: string;       // "Intermedio"
   seed: number;
-  prompt: string;                // enunciado con $LaTeX$ y **negritas**
+  prompt: string;                // pregunta, con $LaTeX$ y **negritas**
+  given: string[];               // datos del enunciado, uno por elemento (puede estar vacío)
   display: string | null;        // expresión principal en LaTeX
   answer: {
     kind: "complex" | "complexList" | "polar" | "roots" | "setLiteral" | "setExpr" | "integer" | "choice";

@@ -5,7 +5,7 @@ import type { Controller } from '../../app/controller';
 import { h } from '../dom';
 import { icon } from '../icons';
 import { tex } from '../adapters/katex';
-import { activeField, command, insertLatex, setNativeKeyboard } from '../adapters/mathfield';
+import { activeField, command, insertLatex, onActiveFieldChange, setNativeKeyboard } from '../adapters/mathfield';
 
 /** [etiqueta LaTeX, acción, descripción, clase extra] — acción: LaTeX a insertar o "cmd:comando" */
 type Key = [label: string, action: string, title: string, cls?: string];
@@ -91,9 +91,25 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
     layer = k === 'integer' ? 'num' : k === 'setLiteral' ? (ex.type === 's-cart' ? 'abc' : 'num') : ex.type.startsWith('s-') ? 'set' : (k === 'polar' || k === 'roots') ? 'cx' : 'num';
     renderLayer();
   };
+  /** Desplaza el campo activo (o el primero) por encima del teclado si queda tapado. */
+  const keepFieldVisible = (mf: HTMLElement | null) => requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (el.hidden || !mf) return;
+    const r = mf.getBoundingClientRect();
+    const limit = innerHeight - el.offsetHeight - 12;
+    const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-h')) || 60;
+    if (r.bottom > limit) scrollBy({ top: r.bottom - limit, behavior: 'smooth' });
+    else if (r.top < top + 8) scrollBy({ top: r.top - top - 8, behavior: 'smooth' });
+  }));
+  let wasOn = false;
   const renderVisibility = () => {
     const on = store.get().prefs.keyboard;
     el.hidden = !on;
+    if (on && !wasOn) {
+      const mf = activeField() ?? document.querySelector<HTMLElement>('math-field');
+      if (mf && document.activeElement !== mf) mf.focus();
+      keepFieldVisible(mf);
+    }
+    wasOn = on;
     document.body.classList.toggle('kb-open', on);
     if (!on) document.documentElement.style.setProperty('--kb-h', '0px');
     setNativeKeyboard(!(on && matchMedia('(pointer: coarse)').matches));
@@ -102,6 +118,7 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
   new ResizeObserver(() => {
     document.documentElement.style.setProperty('--kb-h', el.hidden ? '0px' : `${el.offsetHeight}px`);
   }).observe(el);
+  onActiveFieldChange(mf => { if (mf) keepFieldVisible(mf); });
   store.on(['exercise'], () => { syncLayerWithExercise(); renderVisibility(); });
   store.on(['prefs'], renderVisibility);
   syncLayerWithExercise();

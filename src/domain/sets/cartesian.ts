@@ -21,7 +21,7 @@ export const cartesianPower: Generator = {
       const A = r.sample(nums, d === 1 ? 2 : 3).sort();
       const B = r.sample(lets, d === 1 ? r.int(2, 3) : 2).sort();
       let disp: string; let pairs: [string, string][]; const steps: Step[] = [];
-      let prompt = `Sean $A = ${tex(A)}$ y $B = ${tex(B)}$. Calcula:`;
+      let given = [`$A = ${tex(A)}$`, `$B = ${tex(B)}$`];
       if (mode === 'cart') {
         const swap = r.bool();
         const X = swap ? B : A, Y = swap ? A : B;
@@ -30,7 +30,7 @@ export const cartesianPower: Generator = {
         steps.push({ text: `El producto cartesiano son todos los pares ordenados $(x, y)$ con $x$ del primer conjunto y $y$ del segundo. Tendrá $${X.length}\\cdot${Y.length} = ${pairs.length}$ elementos.` });
       } else {
         const C = r.sample(lets, 3).sort();
-        prompt = `Sean $A = ${tex(A)}$, $B = ${tex(B)}$ y $C = ${tex(C)}$. Calcula:`;
+        given = [`$A = ${tex(A)}$`, `$B = ${tex(B)}$`, `$C = ${tex(C)}$`];
         const op = r.pick(['cap', 'diff']);
         const BC = op === 'cap' ? B.filter(x => C.includes(x)) : B.filter(x => !C.includes(x));
         disp = `A \\times (B ${op === 'cap' ? '\\cap' : '\\setminus'} C)`;
@@ -40,7 +40,7 @@ export const cartesianPower: Generator = {
       const ansTex = listTex(pairs.map(([a, b]) => pairT(a, b)));
       steps.push({ text: 'Resultado:', math: `${disp} = ${ansTex}` });
       return {
-        ...meta(this, seed, d), prompt, display: disp,
+        ...meta(this, seed, d), given, prompt: 'Calcula:', display: disp,
         answer: { kind: 'setLiteral', canon: canon(setOfPairs(pairs)) }, answerTex: ansTex,
         hints: ['Los pares son ordenados: $(1, a) \\neq (a, 1)$.', '$|X \\times Y| = |X|\\cdot|Y|$.'],
         steps,
@@ -51,7 +51,7 @@ export const cartesianPower: Generator = {
       const P = powerSet(A).sort((a, b) => a.length - b.length);
       const ansTex = listTex(P.map(s => s.length ? tex(s) : '\\varnothing'));
       return {
-        ...meta(this, seed, d), prompt: `Sea $A = ${tex(A)}$. Escribe el conjunto potencia (usa $\\varnothing$ para el vacío):`, display: '\\mathcal{P}(A)',
+        ...meta(this, seed, d), given: [`$A = ${tex(A)}$`], prompt: 'Escribe el conjunto potencia de $A$:', display: '\\mathcal{P}(A)',
         answer: { kind: 'setLiteral', canon: canon(setOfSets(P)) }, answerTex: ansTex,
         hints: ['$\\mathcal{P}(A)$ es el conjunto de **todos** los subconjuntos de $A$, incluidos $\\varnothing$ y $A$.', `Debe tener $2^{|A|} = ${2 ** A.length}$ elementos.`],
         steps: [
@@ -67,7 +67,7 @@ export const cartesianPower: Generator = {
       const P = powerSet(I).sort((a, b) => a.length - b.length);
       const ansTex = listTex(P.map(s => s.length ? tex(s) : '\\varnothing'));
       return {
-        ...meta(this, seed, d), prompt: `Sean $A = ${tex(A)}$ y $B = ${tex(B)}$. Calcula:`, display: '\\mathcal{P}(A) \\cap \\mathcal{P}(B)',
+        ...meta(this, seed, d), given: [`$A = ${tex(A)}$`, `$B = ${tex(B)}$`], prompt: 'Calcula:', display: '\\mathcal{P}(A) \\cap \\mathcal{P}(B)',
         answer: { kind: 'setLiteral', canon: canon(setOfSets(P)) }, answerTex: ansTex,
         hints: ['Un conjunto está en $\\mathcal{P}(A)\\cap\\mathcal{P}(B)$ si es subconjunto de $A$ **y** de $B$.', 'Propiedad: $\\mathcal{P}(A)\\cap\\mathcal{P}(B) = \\mathcal{P}(A\\cap B)$.'],
         steps: [
@@ -83,7 +83,7 @@ export const cartesianPower: Generator = {
     const isPofProd = disp.includes('A \\times B)');
     const val = isPofProd ? 2n ** BigInt(a * b) : 2n ** BigInt(a) * 2n ** BigInt(b);
     return {
-      ...meta(this, seed, d), prompt: `Si $|A| = ${a}$ y $|B| = ${b}$, ¿cuánto vale?`, display: disp,
+      ...meta(this, seed, d), given: [`$|A| = ${a}$`, `$|B| = ${b}$`], prompt: '¿Cuánto vale?', display: disp,
       answer: { kind: 'integer', value: val }, answerTex: val.toString(),
       hints: ['$|X\\times Y| = |X||Y|$ y $|\\mathcal{P}(X)| = 2^{|X|}$.'],
       steps: isPofProd ? [

@@ -9,6 +9,8 @@ export type Difficulty = 1 | 2 | 3;
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: 'Básico', 2: 'Intermedio', 3: 'Avanzado' };
 export type Topic = 'complex' | 'sets';
 export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos' };
+/** Orden de presentación de los temas (barra lateral, práctica mixta, catálogo). */
+export const TOPIC_ORDER: readonly Topic[] = ['sets', 'complex'];
 
 export interface Step {
   /** texto con LaTeX en línea entre $...$ */
@@ -45,6 +47,8 @@ export interface Exercise {
   difficulty: Difficulty;
   /** enunciado (texto + $LaTeX$) */
   prompt: string;
+  /** datos del enunciado, uno por línea (texto + $LaTeX$) */
+  given?: string[];
   /** expresión principal centrada */
   display?: string;
   answer: AnswerSpec;

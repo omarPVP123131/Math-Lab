@@ -22,6 +22,7 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
   try { ex = makeExercise(g.id, d, seed); } catch (e) { fails++; console.log('GEN FAIL', w, (e as Error).stack); continue; }
   if (ex.display) tex(ex.display, w + ' display');
   inline(ex.prompt, w + ' prompt');
+  (ex.given ?? []).forEach((g, i) => inline(g, `${w} given[${i}]`));
   tex(ex.answerTex, w + ' answerTex');
   ex.hints.forEach(h => inline(h, w + ' hint'));
   ex.steps.forEach((s, i) => { inline(s.text, w + ' step' + i); if (s.math) tex(s.math, w + " step" + i); (s.venn ?? []).forEach(v => { if (v.shade.length !== 2 ** v.vars.length) { fails++; console.log("VENN FAIL", w); } }); });

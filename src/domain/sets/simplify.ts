@@ -84,7 +84,7 @@ export const setSimplify: Generator = {
     steps.push({ text: 'Comprobación con la tabla de pertenencia (las dos últimas columnas coinciden):', math: membershipTableTex([problem, target], vlist, [0, 1]) });
     return {
       ...meta(this, seed, d),
-      prompt: 'Simplifica al máximo usando las leyes del álgebra de conjuntos ($U$ es el universo):',
+      prompt: 'Simplifica al máximo con las leyes del álgebra de conjuntos:',
       display: setTex(problem),
       answer: { kind: 'setExpr', vars: vlist, target },
       answerTex: setTex(target),

@@ -1,5 +1,9 @@
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+body { overflow-x: clip; }
+body.drawer-open { overflow: hidden; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 body.kb-open { padding-bottom: var(--kb-h); }
 h1, h2, h3 { line-height: 1.25; }
 .muted { color: var(--muted); }
@@ -9,16 +13,16 @@ kbd { font: 600 .78rem ui-monospace, SFMono-Regular, Menlo, monospace; padding: 
 
 /* Botones */
 button { font: inherit; color: inherit; }
-.btn { cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: var(--radius-sm); padding: .55rem .95rem; transition: background .15s, border-color .15s, transform .05s, color .15s; }
+.btn { cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: var(--radius-sm); padding: .6rem 1rem; min-height: 44px; font-weight: 500; touch-action: manipulation; transition: background .15s, border-color .15s, transform .05s, color .15s; }
 .btn:hover:not(:disabled) { border-color: var(--line-2); background: var(--panel-2); }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn:disabled { opacity: .45; cursor: default; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
 .btn.primary:hover:not(:disabled) { background: var(--accent-strong); border-color: var(--accent-strong); }
 .btn.ghost { background: transparent; }
-.btn.sm { padding: .35rem .7rem; font-size: .85rem; }
+.btn.sm { padding: .35rem .7rem; font-size: .85rem; min-height: 34px; }
 .btn.danger { color: var(--bad); border-color: var(--bad); background: transparent; }
-.icon-btn { cursor: pointer; width: 38px; height: 38px; display: inline-grid; place-items: center; border: 1px solid var(--line); background: var(--panel); border-radius: 10px; font-size: 1.05rem; color: var(--ink); }
+.icon-btn { cursor: pointer; width: 40px; height: 40px; flex: none; touch-action: manipulation; display: inline-grid; place-items: center; border: 1px solid var(--line); background: var(--panel); border-radius: 10px; font-size: 1.05rem; color: var(--ink); }
 .icon-btn:hover { background: var(--panel-2); border-color: var(--line-2); }
 .icon-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 

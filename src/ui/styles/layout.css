@@ -1,34 +1,52 @@
-.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1.5rem; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
-.brand { display: flex; gap: .8rem; align-items: center; min-width: 0; }
-.brand h1 { margin: 0; font-size: 1.12rem; letter-spacing: -.01em; }
-.brand p { margin: 0; color: var(--muted); font-size: .83rem; }
-.logo { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 11px; background: linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: 0 2px 8px rgba(79,70,229,.3); }
-.top-right { display: flex; align-items: center; gap: 1.2rem; }
-.top-actions { display: flex; gap: .4rem; }
-.stats { display: flex; gap: 1.1rem; }
-.stats div { display: flex; flex-direction: column; align-items: center; line-height: 1.1; min-width: 44px; }
-.stats b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
-.stats span { font-size: .7rem; color: var(--muted); }
+/* ── Barra superior ─────────────────────────────────────────────────────── */
+.top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; height: var(--top-h); padding: 0 1.25rem; padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+.brand { display: flex; gap: .7rem; align-items: center; min-width: 0; }
+.brand-name { margin: 0; font-size: 1.1rem; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+.logo { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: 0 2px 8px rgba(79,70,229,.3); }
+.top-actions { display: flex; align-items: center; gap: .4rem; min-width: 0; }
 .menu-btn { display: none; }
 
-.layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 1.5rem; max-width: 1240px; margin: 0 auto; padding: 1.5rem; }
-.side { position: sticky; top: 84px; align-self: start; max-height: calc(100vh - 100px - var(--kb-h)); overflow: auto; display: flex; flex-direction: column; gap: 1.1rem; padding-right: 2px; }
-.backdrop { display: none; }
-.main { min-width: 0; }
-.foot { color: var(--muted); font-size: .8rem; text-align: center; padding: .5rem 0 2rem; }
+.progress-chip { cursor: pointer; display: inline-flex; align-items: center; gap: .5rem; height: 40px; padding: 0 .85rem; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); color: var(--ink); font-size: .88rem; white-space: nowrap; touch-action: manipulation; }
+.progress-chip:hover { border-color: var(--line-2); background: var(--panel-2); }
+.progress-chip b { font-variant-numeric: tabular-nums; }
+.progress-chip .ic-svg { color: var(--muted); }
+.pc-main { color: var(--muted); } .pc-main b { color: var(--ink); }
+.pc-sep { width: 1px; height: 18px; background: var(--line); }
+.pc-streak { display: inline-flex; align-items: center; gap: .2rem; }
+.pc-streak .ic-svg { color: #f97316; }
+.pc-acc { color: var(--muted); font-variant-numeric: tabular-nums; }
 
-@media (max-width: 920px) {
-  .layout { grid-template-columns: 1fr; padding: 1rem; }
+/* ── Estructura ─────────────────────────────────────────────────────────── */
+.layout { display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 2rem; max-width: 1200px; margin: 0 auto; padding: 1.5rem 1.5rem 0; }
+.side { position: sticky; top: calc(var(--top-h) + 1.5rem); align-self: start; max-height: calc(100vh - var(--top-h) - 2.5rem - var(--kb-h)); max-height: calc(100dvh - var(--top-h) - 2.5rem - var(--kb-h)); overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: .9rem; padding: 2px 4px 1rem 2px; scrollbar-width: thin; }
+.side-head { display: none; }
+.backdrop { display: none; }
+.main { min-width: 0; max-width: 860px; width: 100%; }
+.foot { color: var(--muted); font-size: .8rem; text-align: center; padding: .5rem 1rem 2rem; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding: 1rem 1rem 0; }
+  .main { margin: 0 auto; }
   .menu-btn { display: inline-grid; }
-  .side { position: fixed; z-index: 40; top: 0; left: 0; bottom: 0; width: min(320px, 86vw); max-height: none; padding: 1rem; background: var(--panel); border-right: 1px solid var(--line); transform: translateX(-102%); transition: transform .22s ease; box-shadow: var(--shadow); }
-  .side.open { transform: none; }
+  .side { position: fixed; z-index: 40; top: 0; left: 0; bottom: 0; width: min(340px, 88vw); max-height: none; padding: 0 1rem 1.5rem; padding-left: max(1rem, env(safe-area-inset-left)); background: var(--panel); border-right: 1px solid var(--line); transform: translateX(-102%); transition: transform .22s ease, visibility 0s linear .22s; visibility: hidden; box-shadow: var(--shadow); }
+  .side.open { transform: none; visibility: visible; transition: transform .22s ease; }
+  .side-head { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1; margin: 0 -1rem; padding: .7rem 1rem; background: var(--panel); border-bottom: 1px solid var(--line); font-weight: 700; }
   .backdrop { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(10,14,25,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
   .backdrop.open { opacity: 1; pointer-events: auto; }
-  .brand p { display: none; }
-  .stats { gap: .6rem; }
-  .stats div:nth-child(4) { display: none; }
 }
-@media (max-width: 560px) {
-  .top { padding: .6rem .8rem; flex-wrap: wrap; }
-  .top-right { width: 100%; justify-content: space-between; }
+@media (max-width: 640px) {
+  :root { --top-h: 56px; }
+  .top { padding: 0 .75rem; padding-left: max(.75rem, env(safe-area-inset-left)); padding-right: max(.75rem, env(safe-area-inset-right)); gap: .5rem; }
+  .brand { gap: .5rem; }
+  .logo { width: 32px; height: 32px; }
+  .pc-main, .pc-sep, .pc-acc { display: none; }
+  .progress-chip { padding: 0 .7rem; gap: .35rem; }
+  .layout { padding: .75rem .75rem 0; }
+}
+@media (max-width: 360px) {
+  .brand-name { font-size: 1rem; }
+  .top-actions { gap: .25rem; }
+}
+@media (max-width: 340px) {
+  .brand-name { display: none; }
 }

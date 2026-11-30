@@ -21,6 +21,10 @@ const P: Record<string, string> = {
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   eraser: '<path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 19"/><path d="M22 21H7M5 11l9 9"/>',
   terminal: '<path d="m4 17 6-6-6-6M12 19h8"/>',
+  chevronDown: '<path d="m6 9 6 6 6-6"/>',
+  flame: '<path d="M12 22c4 0 7-2.7 7-7 0-4-3-6.5-4-9.5-.4 2-1.6 3.4-3 4-.3-2.6-1.6-5.2-4-7.5.3 3.4-3 6.3-3 11 0 4.6 3 9 7 9z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  share: '<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14"/>',
 };
 
 export type IconName = keyof typeof P;

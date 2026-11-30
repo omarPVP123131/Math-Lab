@@ -1,56 +1,118 @@
-// Lista de tipos de ejercicio agrupados por tema. En móvil funciona como cajón lateral.
+// Navegación por temas: búsqueda, práctica mixta y tipos de ejercicio agrupados en
+// secciones plegables. En pantallas estrechas funciona como cajón lateral.
 import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
-import { byTopic } from '../../domain/registry';
-import { TOPIC_LABEL, type Topic } from '../../domain/types';
+import { byId, byTopic } from '../../domain/registry';
+import { TOPIC_LABEL, TOPIC_ORDER, type Topic } from '../../domain/types';
 import { h } from '../dom';
 import { tex } from '../adapters/katex';
-import { iconLabel } from '../icons';
+import { icon } from '../icons';
 import type { MixMode } from '../../services/storage';
 
+/** Símbolo de cada tema (LaTeX). */
 const TOPIC_ICON: Record<Topic, string> = { complex: '\\mathbb{C}', sets: '\\cup' };
 
+/** Minúsculas sin tildes, para buscar sin distinguir acentos. */
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
-  const nav = h('nav', { class: 'side', 'aria-label': 'Tipos de ejercicio' });
-  // Práctica mixta: cada ejercicio nuevo es de un tipo aleatorio del conjunto elegido.
-  const MIX: [MixMode, string][] = [['all', 'Todo'], ['complex', 'Complejos'], ['sets', 'Conjuntos']];
-  const mixGroup = h('div', { class: 'mix-seg', role: 'radiogroup', 'aria-label': 'Práctica mixta' },
-    ...MIX.map(([m, label]) => h('button', { type: 'button', role: 'radio', 'data-mix': m, onclick: () => ctl.setMix(store.get().prefs.mix === m ? 'off' : m) }, label)));
-  nav.appendChild(h('section', { class: 'group mix' },
-    h('h2', { html: iconLabel('shuffle', 'Práctica mixta') }),
-    h('p', { class: 'mix-help' }, 'Tipos aleatorios en cada ejercicio nuevo.'),
-    mixGroup));
-  for (const topic of ['complex', 'sets'] as Topic[]) {
+  const nav = h('nav', { class: 'side', id: 'side', 'aria-label': 'Temas y ejercicios' });
+
+  // ---- encabezado del cajón (solo móvil) ----
+  nav.appendChild(h('div', { class: 'side-head' },
+    h('span', {}, 'Temas'),
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Cerrar', onclick: () => ctl.toggleDrawer(false), html: icon('close') })));
+
+  // ---- búsqueda ----
+  const search = h('input', { type: 'search', class: 'side-search', placeholder: 'Buscar ejercicio', 'aria-label': 'Buscar tipo de ejercicio', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
+  nav.appendChild(h('label', { class: 'search-box', html: icon('search', 16) }, search));
+
+  // ---- práctica mixta ----
+  const mix = h('select', { class: 'mix-select', id: 'mix-select', 'aria-describedby': 'mix-help' }) as HTMLSelectElement;
+  const MIX: [MixMode, string][] = [['off', 'Desactivada'], ['all', 'Todos los temas'], ...TOPIC_ORDER.map(t => [t, TOPIC_LABEL[t]] as [MixMode, string])];
+  for (const [m, label] of MIX) mix.appendChild(h('option', { value: m }, label));
+  mix.addEventListener('change', () => ctl.setMix(mix.value as MixMode));
+  nav.appendChild(h('div', { class: 'mix' },
+    h('label', { for: 'mix-select', html: `${icon('shuffle', 15)}<span>Práctica mixta</span>` }),
+    mix,
+    h('p', { id: 'mix-help', class: 'mix-help' }, 'Cada ejercicio nuevo es de un tipo al azar.')));
+
+  // ---- temas ----
+  const groups = new Map<Topic, HTMLDetailsElement>();
+  const counts = new Map<Topic, HTMLElement>();
+  for (const topic of TOPIC_ORDER) {
+    const gens = byTopic(topic);
+    if (!gens.length) continue;
+    const count = h('span', { class: 'grp-count' });
     const list = h('ul', { class: 'type-list' });
-    for (const g of byTopic(topic)) {
-      list.appendChild(h('li', {},
-        h('button', { class: 'type', type: 'button', 'data-id': g.id, onclick: () => ctl.selectType(g.id) },
+    for (const g of gens) {
+      list.appendChild(h('li', { 'data-search': fold(`${g.title} ${g.description} ${TOPIC_LABEL[topic]}`) },
+        h('button', { class: 'type', type: 'button', 'data-id': g.id, title: g.description, onclick: () => ctl.selectType(g.id) },
           h('span', { class: 't' }, g.title),
-          h('span', { class: 'd' }, g.description),
           h('span', { class: 'badge', 'data-badge': g.id }))));
     }
-    nav.appendChild(h('section', { class: 'group' }, h('h2', { html: `${tex(TOPIC_ICON[topic])} ${TOPIC_LABEL[topic]}` }), list));
+    const det = h('details', { class: 'grp', open: true },
+      h('summary', {},
+        h('span', { class: 'grp-ic', html: tex(TOPIC_ICON[topic]) }),
+        h('span', { class: 'grp-t' }, TOPIC_LABEL[topic]),
+        count,
+        h('span', { class: 'grp-chev', html: icon('chevronDown', 16) })),
+      list) as HTMLDetailsElement;
+    groups.set(topic, det); counts.set(topic, count);
+    nav.appendChild(det);
   }
+  const empty = h('p', { class: 'side-empty', hidden: true }, 'No hay ejercicios que coincidan.');
+  nav.appendChild(empty);
+
+  search.addEventListener('input', () => {
+    const q = fold(search.value.trim());
+    let any = false;
+    for (const det of groups.values()) {
+      let n = 0;
+      det.querySelectorAll<HTMLElement>('li').forEach(li => { const on = !q || li.dataset.search!.includes(q); li.hidden = !on; if (on) n++; });
+      det.hidden = n === 0;
+      if (q && n) det.open = true;
+      any ||= n > 0;
+    }
+    empty.hidden = any;
+  });
+  search.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter') { nav.querySelector<HTMLButtonElement>('li:not([hidden]) .type')?.click(); }
+    if (ev.key === 'Escape' && search.value) { ev.stopPropagation(); search.value = ''; search.dispatchEvent(new Event('input')); }
+  });
+
   const backdrop = h('div', { class: 'backdrop', onclick: () => ctl.toggleDrawer(false) });
 
+  let lastType = '';
   const render = () => {
     const { exercise, stats, drawerOpen, prefs } = store.get();
-    mixGroup.querySelectorAll<HTMLButtonElement>('button').forEach(b => {
-      const on = b.dataset.mix === prefs.mix;
-      b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on));
-    });
+    mix.value = prefs.mix;
+    mix.classList.toggle('on', prefs.mix !== 'off');
     nav.querySelectorAll<HTMLButtonElement>('.type').forEach(b => {
       const on = b.dataset.id === exercise?.type;
       b.classList.toggle('active', on);
-      if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     nav.querySelectorAll<HTMLElement>('[data-badge]').forEach(el => {
       const p = stats.perType[el.dataset.badge!];
       el.textContent = p && p.s ? String(p.s) : '';
-      el.title = p ? `${p.s} resueltos de ${p.a} intentos` : '';
+      el.title = p ? `${p.s} resueltos de ${p.a} intentados` : '';
     });
+    for (const [topic, c] of counts) {
+      const gens = byTopic(topic);
+      const done = gens.filter(g => (stats.perType[g.id]?.s ?? 0) > 0).length;
+      c.textContent = `${done}/${gens.length}`;
+      c.title = `${done} de ${gens.length} tipos con al menos un ejercicio resuelto`;
+    }
+    // Al cambiar de tipo, la sección que lo contiene se despliega.
+    if (exercise && exercise.type !== lastType) {
+      lastType = exercise.type;
+      const t = byId(exercise.type)?.topic;
+      if (t) { const det = groups.get(t); if (det) det.open = true; }
+    }
     nav.classList.toggle('open', drawerOpen);
     backdrop.classList.toggle('open', drawerOpen);
+    document.body.classList.toggle('drawer-open', drawerOpen);
   };
   store.on(['exercise', 'stats', 'drawerOpen', 'prefs'], render);
   render();

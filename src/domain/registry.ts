@@ -2,9 +2,11 @@
 import { complexGenerators } from './complex';
 import { setGenerators } from './sets';
 import { Rng } from './rng';
-import type { Difficulty, Exercise, Generator, Topic } from './types';
+import { TOPIC_ORDER, type Difficulty, type Exercise, type Generator, type Topic } from './types';
 
-export const GENERATORS: readonly Generator[] = [...complexGenerators, ...setGenerators];
+const ALL: readonly Generator[] = [...complexGenerators, ...setGenerators];
+/** Todos los generadores, en el orden de presentación de los temas. */
+export const GENERATORS: readonly Generator[] = TOPIC_ORDER.flatMap(t => ALL.filter(g => g.topic === t));
 
 export const byId = (id: string): Generator | undefined => GENERATORS.find(g => g.id === id);
 export const byTopic = (t: Topic): Generator[] => GENERATORS.filter(g => g.topic === t);

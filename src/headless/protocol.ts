@@ -3,6 +3,7 @@
 // el despachador JSON-RPC, las herramientas MCP y la documentación de referencia.
 import { ApiError, API_VERSION } from './api';
 import type { Session } from './session';
+import { TOPIC_ORDER } from '../domain/types';
 
 export type JsonSchema = {
   type?: 'object' | 'string' | 'integer' | 'number' | 'boolean' | 'array';
@@ -49,7 +50,7 @@ export const OPERATIONS: readonly Operation[] = [
     description: 'Genera un ejercicio y lo establece como actual. Sin "type" se elige un tipo al azar (dentro de "topic" si se indica). Con la misma terna tipo/dificultad/semilla siempre se obtiene el mismo ejercicio.',
     params: obj({
       type: { type: 'string', description: 'Id del tipo de ejercicio (ver catálogo), p. ej. "c-roots" o "s-simp".' },
-      topic: { type: 'string', enum: ['complex', 'sets'], description: 'Tema para la elección aleatoria cuando no se indica "type".' },
+      topic: { type: 'string', enum: [...TOPIC_ORDER], description: 'Tema para la elección aleatoria cuando no se indica "type".' },
       difficulty: { type: 'integer', enum: [1, 2, 3], description: '1 = Básico, 2 = Intermedio, 3 = Avanzado. Por defecto 1.' },
       seed: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER, description: 'Semilla para reproducir un ejercicio concreto.' },
     }),

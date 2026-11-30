@@ -34,7 +34,7 @@ export const nthRoots: Generator = {
     steps.push({ text: 'Geométricamente forman un polígono regular de ' + n + ' lados inscrito en la circunferencia de radio ' + s + '.' });
     return {
       ...meta(this, seed, d),
-      prompt: `Encuentra todas las soluciones de la ecuación. Da el **módulo común** $r$ y la **lista de los ${n} argumentos** separados por comas (cualquier representante módulo $2\\pi$):`,
+      prompt: `Encuentra las ${n} raíces de la ecuación: indica su **módulo común** y sus **${n} argumentos**.`,
       display: disp,
       answer: { kind: 'roots', r: rr, ts },
       answerTex: `r = ${rr.tex()},\\quad \\theta \\in \\left\\{${ts.map(angleTex).join(',\\ ')}\\right\\}`,

@@ -22,3 +22,13 @@
 @media (max-width: 560px) { .k { height: 40px; font-size: .9rem; } .kb { padding: .45rem .4rem; } .kb-row, .kb-nav { gap: .25rem; } }
 .k-txt { font: 600 .9rem var(--font); }
 .k-go .k-txt { color: var(--accent-ink); }
+/* Pantallas bajas (móvil en horizontal): teclado compacto para no ocultar el campo */
+@media (max-height: 520px) {
+  .kb { padding: .3rem .6rem calc(.3rem + env(safe-area-inset-bottom)); }
+  .kb-inner { gap: .25rem; max-width: 980px; }
+  .kb-body { gap: .2rem; }
+  .kb-row, .kb-nav { gap: .25rem; }
+  .k { height: 32px; font-size: .88rem; border-radius: 7px; }
+  .kb-tab { padding: .15rem .6rem; min-width: 44px; font-size: .85rem; }
+  .kb-close { padding: .15rem .4rem; }
+}

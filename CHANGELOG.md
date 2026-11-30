@@ -5,6 +5,49 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.4.0] — 2026-11-30
+
+Versión dedicada a la interfaz. No añade temas nuevos.
+
+### Cambiado
+
+- **Enunciados más legibles.**
+  - Los datos se presentan en un recuadro propio, uno por línea, separados de la pregunta (nuevo campo `given` del ejercicio, también disponible en el modo sin interfaz).
+  - Se han acortado los enunciados: las instrucciones de formato pasan al campo de respuesta.
+  - Los números aislados se componen con la fuente del texto en lugar de la fuente matemática, y las fórmulas se muestran a mayor tamaño.
+  - Los problemas de cardinalidad presentan cada dato en una línea.
+  - Las exponenciales complejas se escriben con el exponente en una sola línea ($e^{2\pi i/3}$).
+- **Escritura de respuestas más sencilla.**
+  - Cada campo muestra una indicación breve del formato y ejemplos legibles a tamaño normal.
+  - La validación en vivo solo aparece cuando hay texto escrito.
+  - El botón del teclado matemático se sitúa junto al campo de respuesta.
+  - Al abrir el teclado, el campo activo se desplaza para quedar visible.
+- **Interfaz simplificada.**
+  - La cabecera queda reducida a la marca, un indicador de progreso (resueltos, racha y precisión) que abre el panel de progreso, el tema y la ayuda.
+  - La barra lateral agrupa los tipos en secciones plegables por tema, con una línea por tipo, el recuento de tipos resueltos y un buscador que no distingue tildes.
+  - La práctica mixta pasa a ser un selector que admite cualquier tema.
+  - El encabezado del ejercicio muestra el tema, el título y la descripción, con la dificultad y el botón de compartir al lado.
+  - Los botones de acción se reducen a Verificar, Pista (con el número de pistas restantes), Solución y Siguiente.
+  - La retroalimentación incluye un título breve (Correcto, Casi, Incorrecto) y mensajes con concordancia de número («falta 1 solución», «faltan 2 soluciones»).
+- **Adaptación completa a pantallas**, verificada desde 320 px hasta escritorio y en horizontal:
+  - panel lateral desplegable por debajo de 960 px;
+  - botones en cuadrícula y diálogos a pantalla completa por debajo de 640 px;
+  - teclado compacto en pantallas bajas;
+  - expresiones largas con desplazamiento horizontal sin desbordar la página;
+  - objetivos táctiles de al menos 40 px;
+  - márgenes seguros en pantallas con muesca.
+- Los temas se presentan en el orden del programa (`TOPIC_ORDER`): primero conjuntos, después números complejos.
+- Texto base de 16 px y jerarquía tipográfica revisada.
+
+### Añadido
+
+- Encabezado con botón de cierre en el panel lateral móvil.
+- `docs/hoja-de-ruta.md`: plan de publicación de los temas restantes, uno por versión.
+
+### Eliminado
+
+- El botón «Limpiar» del panel de ejercicio; el teclado matemático conserva la tecla equivalente.
+
 ## [0.3.0] — 2026-11-30
 
 ### Añadido
@@ -90,7 +133,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/OWNER/math-lab/compare/v0.3.0...HEAD
+[Sin publicar]: https://github.com/OWNER/math-lab/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/OWNER/math-lab/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/OWNER/math-lab/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/OWNER/math-lab/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/OWNER/math-lab/releases/tag/v0.1.0

@@ -26,12 +26,13 @@ export const cardinality: Generator = {
     const card = (pred: (rw: Record<string, boolean>) => boolean) => rws.reduce((s, rw, i) => s + (pred(rw) ? reg[i] : 0), 0);
     const nA = (vs: string[]) => card(rw => vs.every(v => rw[v]));
     const L = (v: string) => names[vars.indexOf(v)];
+    const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
     const facts: string[] = [];
-    facts.push(`Se encuestó a $${total}$ ${ctx.who}.`);
-    for (const v of vars) facts.push(`$${nA([v])}$ ${ctx.what} ${L(v)}.`);
+    facts.push(`${cap(ctx.who)} encuestad${ctx.who === 'personas' ? 'as' : 'os'}: $${total}$`);
+    for (const v of vars) facts.push(`${cap(ctx.what)} ${L(v)}: $${nA([v])}$`);
     const pairs = three ? [['A', 'B'], ['A', 'C'], ['B', 'C']] : [['A', 'B']];
-    for (const p of pairs) facts.push(`$${nA(p)}$ ${ctx.what} ${L(p[0])} y ${L(p[1])}.`);
-    if (three) facts.push(`$${nA(vars)}$ ${ctx.what} las tres.`);
+    for (const p of pairs) facts.push(`${cap(ctx.what)} ${L(p[0])} y ${L(p[1])}: $${nA(p)}$`);
+    if (three) facts.push(`${cap(ctx.what)} las tres: $${nA(vars)}$`);
     // pregunta
     type Qs = { text: string; pred: (rw: Record<string, boolean>) => boolean };
     const qs: Qs[] = three ? [
@@ -80,7 +81,8 @@ export const cardinality: Generator = {
     if (rws.filter(q.pred).length > 1) steps.push({ text: 'Sumando las regiones sombreadas:', math: `${rws.map((rw, i) => (q.pred(rw) ? reg[i] : null)).filter(x => x !== null).join(' + ')} = ${ans}` });
     return {
       ...meta(this, seed, d),
-      prompt: facts.join(' ') + ' ' + q.text,
+      given: facts,
+      prompt: q.text,
       answer: { kind: 'integer', value: BigInt(ans) },
       answerTex: String(ans),
       hints: ['Empieza por la región central (la intersección de todos) y avanza hacia afuera.', '$|A\\cup B| = |A| + |B| - |A\\cap B|$.'],

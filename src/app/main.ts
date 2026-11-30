@@ -48,7 +48,7 @@ async function boot() {
     h('div', { class: 'layout' },
       ...Sidebar(store, ctl),
       h('main', { class: 'main', id: 'main' }, panel.el,
-        h('footer', { class: 'foot' }, 'Generación y verificación con aritmética exacta (racionales de precisión arbitraria, radicales y ángulos notables). Todo el cálculo se realiza en el navegador.'))),
+        h('footer', { class: 'foot' }, 'Ejercicios generados y verificados con aritmética exacta, directamente en su navegador.'))),
     Keyboard(store, ctl, panel.submit),
     help.el,
     progress.el,

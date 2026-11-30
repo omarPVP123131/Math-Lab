@@ -18,7 +18,7 @@ export const equations: Generator = {
       const poly = `z^2 ${b === 0 ? '' : b > 0 ? `+ ${b === 1 ? '' : b}z` : `- ${b === -1 ? '' : -b}z`} + ${c} = 0`;
       const z1 = CS.of(p, q), z2 = CS.of(p, -q);
       return {
-        ...meta(this, seed, d), prompt: 'Resuelve en $\\mathbb{C}$ (escribe las soluciones separadas por coma, o usa $\\pm$):', display: poly,
+        ...meta(this, seed, d), prompt: 'Resuelve en $\\mathbb{C}$:', display: poly,
         answer: { kind: 'complexList', targets: [z1, z2], form: 'binomial' },
         answerTex: `z = ${p === 0 ? '' : p} \\pm ${q === 1 ? '' : q}i`,
         hints: ['Usa la fórmula general $z = \\frac{-b \\pm \\sqrt{\\Delta}}{2a}$.', 'Si $\\Delta < 0$, entonces $\\sqrt{\\Delta} = i\\sqrt{|\\Delta|}$.'],
@@ -37,7 +37,7 @@ export const equations: Generator = {
       const diff = c.sub(b);
       const { steps: divSteps } = reduceSteps({ op: 'div', a: lit(diff), b: lit(a) });
       return {
-        ...meta(this, seed, d), prompt: 'Resuelve para $z$ y expresa en forma binómica:',
+        ...meta(this, seed, d), prompt: 'Despeja $z$ y expresa el resultado en forma binómica $a+bi$:',
         display: `${a.texParen()}\\,z ${b.isZero() ? '' : `+ ${b.texParen()}`} = ${c.tex()}`,
         answer: { kind: 'complex', target: z, form: 'binomial' }, answerTex: `z = ${z.tex()}`,
         hints: ['Despeja $z$ como en una ecuación lineal real.', 'Al final tendrás que dividir entre un complejo: usa el conjugado.'],
@@ -60,7 +60,7 @@ export const equations: Generator = {
     const poly = `z^2 ${coefTerm(B, 'z')} ${coefTerm(Cc, '')} = 0`;
     const mag = modulus(disc)!;
     return {
-      ...meta(this, seed, d), prompt: 'Resuelve en $\\mathbb{C}$ (soluciones separadas por coma):', display: poly,
+      ...meta(this, seed, d), prompt: 'Resuelve en $\\mathbb{C}$:', display: poly,
       answer: { kind: 'complexList', targets: [z1, z2], form: 'binomial' },
       answerTex: `z_1 = ${z1.tex()},\\quad z_2 = ${z2.tex()}`,
       hints: ['La fórmula general funciona igual con coeficientes complejos.', 'Para $\\sqrt{\\Delta}$ plantea $(x+yi)^2 = \\Delta$: $x^2-y^2 = \\operatorname{Re}\\Delta$, $2xy = \\operatorname{Im}\\Delta$, $x^2+y^2 = |\\Delta|$.'],

@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/OWNER/math-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/math-lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.3.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.4.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 
 Math Lab es una aplicación de práctica de álgebra superior que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Cubre números complejos y álgebra de conjuntos.
@@ -71,6 +71,7 @@ La referencia completa de comandos, del protocolo JSON-RPC y de las herramientas
 | [Catálogo de ejercicios](docs/catalogo.md) | Tipos de ejercicio con ejemplos (generado automáticamente) |
 | [Despliegue](docs/despliegue.md) | Compilación, Vercel, otros proveedores, CDN y uso sin conexión |
 | [Contribuir](CONTRIBUTING.md) | Entorno de desarrollo, convenciones y procedimientos |
+| [Hoja de ruta](docs/hoja-de-ruta.md) | Temas planificados, uno por versión |
 | [Registro de cambios](CHANGELOG.md) | Historial de versiones |
 
 ## Scripts

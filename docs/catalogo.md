@@ -5,6 +5,157 @@
 Cada tipo de ejercicio admite tres niveles de dificultad. Los ejemplos se identifican como `tipo/dificultad/semilla`;
 el mismo identificador produce siempre el mismo ejercicio en la web (`#tipo/dificultad/semilla`) y en el modo sin interfaz.
 
+## Álgebra de conjuntos
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `s-ops` | Operaciones con conjuntos | Conjunto por extensión |
+| `s-simp` | Simplificación con leyes | Expresión de conjuntos |
+| `s-ident` | ¿Identidad verdadera? | Opción múltiple |
+| `s-card` | Cardinalidad e inclusión–exclusión | Número entero |
+| `s-cart` | Producto cartesiano y potencia | Conjunto por extensión |
+
+### Operaciones con conjuntos (`s-ops`)
+
+Unión, intersección, diferencia, complemento y diferencia simétrica.
+
+**Ejemplo, nivel Básico** — `s-ops/1/7`
+
+> - $U = \{1, 2, 3, 4, 5, 6, 7, 8, 9, 10\}$
+> - $A = \{2, 5, 7\}$
+> - $B = \{1, 4, 6, 8\}$
+>
+> Calcula:
+>
+> $$\left(A \cup B^{c}\right)^{c}$$
+
+Respuesta: $\{1, 4, 6, 8\}$ · 4 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `s-ops/3/7`
+
+> - $U = \{1, 2, \dots, 15\}$
+> - $A = \{4, 8, 9, 12, 15\}$
+> - $B = \{1, 6, 7, 11, 13, 15\}$
+> - $C = \{3, 4, 5, 6, 7, 12, 14\}$
+>
+> Calcula:
+>
+> $$C \,\triangle\, A \,\triangle\, \left(B \setminus \left(B \,\triangle\, C\right)\right)$$
+
+Respuesta: $\{3, 5, 8, 9, 14, 15\}$ · 5 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Un conjunto por extensión entre llaves. El orden y los repetidos no importan. Use ∅ o {} para el vacío; los pares ordenados se escriben (a, b). Ejemplos: `{1, 4, 7}`, `\{1, 4, 7\}`, `∅`, `{}`, `{(1,a), (2,b)}`, `{∅, {1}}`.
+
+### Simplificación con leyes (`s-simp`)
+
+Reduce expresiones con De Morgan, absorción, distributiva…
+
+**Ejemplo, nivel Básico** — `s-simp/1/7`
+
+> Simplifica al máximo con las leyes del álgebra de conjuntos:
+>
+> $$A \cup \left(A \cap C\right)$$
+
+Respuesta: $A$ · 2 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `s-simp/3/7`
+
+> Simplifica al máximo con las leyes del álgebra de conjuntos:
+>
+> $$A \cup \left(\left(A \cap C\right)^{c} \cap \left(A \cap C \cap B\right)^{c}\right)^{c}$$
+
+Respuesta: $A$ · 5 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Una expresión de conjuntos con las variables A, C, equivalente a la dada y con el menor número de apariciones de variables. Operadores: ∪, ∩, \ (diferencia), △, complemento (A' o A^c), paréntesis. Ejemplos: `A ∩ B'`, `A \cap B^{c}`, `A cap B^c`, `(A ∪ B)^c`.
+
+### ¿Identidad verdadera? (`s-ident`)
+
+Decide y justifica con tabla de pertenencia o contraejemplo.
+
+**Ejemplo, nivel Básico** — `s-ident/1/7`
+
+> ¿La siguiente identidad es válida para cualesquiera conjuntos?
+>
+> $$\left(A \cup B\right)^{c} = A^{c} \cap B^{c}$$
+
+Respuesta: $\text{Verdadera}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `s-ident/3/7`
+
+> ¿La siguiente identidad es válida para cualesquiera conjuntos?
+>
+> $$\left(A \cup B\right)^{c} = A^{c} \cap B^{c}$$
+
+Respuesta: $\text{Verdadera}$ · 3 pasos de solución · 2 pistas
+
+### Cardinalidad e inclusión–exclusión (`s-card`)
+
+Problemas de encuestas con diagramas de Venn.
+
+**Ejemplo, nivel Básico** — `s-card/1/7`
+
+> - Estudiantes encuestados: $57$
+> - Estudian Inglés: $29$
+> - Estudian Francés: $23$
+> - Estudian Inglés y Francés: $4$
+>
+> ¿Cuántos no estudian **ninguna** de las dos?
+
+Respuesta: $9$ · 6 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `s-card/3/7`
+
+> - Estudiantes encuestados: $102$
+> - Estudian Inglés: $60$
+> - Estudian Francés: $52$
+> - Estudian Alemán: $41$
+> - Estudian Inglés y Francés: $27$
+> - Estudian Inglés y Alemán: $21$
+> - Estudian Francés y Alemán: $14$
+> - Estudian las tres: $2$
+>
+> ¿Cuántos estudian Francés o Alemán pero **no** Inglés?
+
+Respuesta: $33$ · 12 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un número entero. Ejemplos: `42`.
+
+### Producto cartesiano y potencia (`s-cart`)
+
+A×B, P(A) y combinaciones.
+
+**Ejemplo, nivel Básico** — `s-cart/1/7`
+
+> - $A = \{2, 5\}$
+> - $B = \{x, y\}$
+>
+> Calcula:
+>
+> $$B \times A$$
+
+Respuesta: $\{(x, 2), (x, 5), (y, 2), (y, 5)\}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `s-cart/3/7`
+
+> - $A = \{2, 3, 5\}$
+> - $B = \{1, 4, 5\}$
+>
+> Calcula:
+>
+> $$\mathcal{P}(A) \cap \mathcal{P}(B)$$
+
+Respuesta: $\{\varnothing, \{5\}\}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un conjunto por extensión entre llaves. El orden y los repetidos no importan. Use ∅ o {} para el vacío; los pares ordenados se escriben (a, b). Ejemplos: `{1, 4, 7}`, `\{1, 4, 7\}`, `∅`, `{}`, `{(1,a), (2,b)}`, `{∅, {1}}`.
+
 ## Números complejos
 
 | Id | Tipo | Respuesta |
@@ -47,7 +198,7 @@ Cocientes usando el conjugado del denominador.
 
 **Ejemplo, nivel Básico** — `c-div/1/7`
 
-> Calcula y expresa el resultado en forma binómica $a+bi$ (puedes usar fracciones):
+> Calcula y expresa el resultado en forma binómica $a+bi$:
 >
 > $$\dfrac{3 - i}{-3 - 3i}$$
 
@@ -55,7 +206,7 @@ Respuesta: $-\frac{1}{3} + \frac{2}{3}i$ · 2 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Avanzado** — `c-div/3/7`
 
-> Calcula y expresa el resultado en forma binómica $a+bi$ (puedes usar fracciones):
+> Calcula y expresa el resultado en forma binómica $a+bi$:
 >
 > $$\dfrac{-4 + 4i}{1 - i} + \dfrac{2i}{-1 - 2i}$$
 
@@ -95,7 +246,7 @@ Módulo, argumento y conversión entre formas.
 
 **Ejemplo, nivel Básico** — `c-polar/1/7`
 
-> Expresa en forma polar: da el **módulo** $r$ y un **argumento** $\theta$ (en radianes) de
+> Escribe en forma polar: indica el **módulo** $r$ y un **argumento** $\theta$ de
 >
 > $$z = 5$$
 
@@ -103,7 +254,10 @@ Respuesta: $r = 5,\quad \theta = 0 \;(+2k\pi)$ · 3 pasos de solución · 2 pist
 
 **Ejemplo, nivel Avanzado** — `c-polar/3/7`
 
-> Sean $z_1 = 6e^{i\frac{\pi}{6}}$ y $z_2 = 4e^{-i\frac{2\pi}{3}}$. Da el módulo y un argumento de
+> - $z_1 = 6e^{\pi i/6}$
+> - $z_2 = 4e^{-2\pi i/3}$
+>
+> Calcula el **módulo** y un **argumento** de
 >
 > $$z_1 \cdot z_2$$
 
@@ -120,7 +274,7 @@ Potencias grandes vía forma polar.
 
 **Ejemplo, nivel Básico** — `c-moivre/1/7`
 
-> Calcula usando el teorema de De Moivre y expresa en forma binómica:
+> Calcula con el teorema de De Moivre y expresa el resultado en forma binómica $a+bi$:
 >
 > $$\left(1 + i\right)^{4}$$
 
@@ -128,7 +282,7 @@ Respuesta: $-4$ · 7 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Avanzado** — `c-moivre/3/7`
 
-> Calcula usando el teorema de De Moivre y expresa en forma binómica:
+> Calcula con el teorema de De Moivre y expresa el resultado en forma binómica $a+bi$:
 >
 > $$\left(1 + i\right)^{24}$$
 
@@ -144,7 +298,7 @@ Todas las raíces de un complejo (fórmula de De Moivre).
 
 **Ejemplo, nivel Básico** — `c-roots/1/7`
 
-> Encuentra todas las soluciones de la ecuación. Da el **módulo común** $r$ y la **lista de los 2 argumentos** separados por comas (cualquier representante módulo $2\pi$):
+> Encuentra las 2 raíces de la ecuación: indica su **módulo común** y sus **2 argumentos**.
 >
 > $$z^{2} = -i$$
 
@@ -152,7 +306,7 @@ Respuesta: $r = 1,\quad \theta \in \left\{\frac{3\pi}{4},\ \frac{7\pi}{4}\right\
 
 **Ejemplo, nivel Avanzado** — `c-roots/3/7`
 
-> Encuentra todas las soluciones de la ecuación. Da el **módulo común** $r$ y la **lista de los 4 argumentos** separados por comas (cualquier representante módulo $2\pi$):
+> Encuentra las 4 raíces de la ecuación: indica su **módulo común** y sus **4 argumentos**.
 >
 > $$z^{4} = \frac{\sqrt{3}}{2} - \frac{1}{2}i$$
 
@@ -169,7 +323,7 @@ Lineales y cuadráticas con soluciones complejas.
 
 **Ejemplo, nivel Básico** — `c-eq/1/7`
 
-> Resuelve en $\mathbb{C}$ (escribe las soluciones separadas por coma, o usa $\pm$):
+> Resuelve en $\mathbb{C}$:
 >
 > $$z^2 + 10z + 26 = 0$$
 
@@ -177,7 +331,7 @@ Respuesta: $z = -5 \pm i$ · 4 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Avanzado** — `c-eq/3/7`
 
-> Resuelve en $\mathbb{C}$ (soluciones separadas por coma):
+> Resuelve en $\mathbb{C}$:
 >
 > $$z^2 + 2iz + \left(-6 - 12i\right) = 0$$
 
@@ -186,125 +340,3 @@ Respuesta: $z_1 = -3 - 3i,\quad z_2 = 3 + i$ · 5 pasos de solución · 2 pistas
 Campos de respuesta:
 
 - `main`: Todas las soluciones separadas por comas, cada una en forma binómica a + bi. Se admite ± para abreviar pares de soluciones. El orden no importa; no repita soluciones. Ejemplos: `2 + 3i, 2 - 3i`, `2 ± 3i`, `2 \pm 3i`, `-1/2, 3i`.
-
-## Álgebra de conjuntos
-
-| Id | Tipo | Respuesta |
-|---|---|---|
-| `s-ops` | Operaciones con conjuntos | Conjunto por extensión |
-| `s-simp` | Simplificación con leyes | Expresión de conjuntos |
-| `s-ident` | ¿Identidad verdadera? | Opción múltiple |
-| `s-card` | Cardinalidad e inclusión–exclusión | Número entero |
-| `s-cart` | Producto cartesiano y potencia | Conjunto por extensión |
-
-### Operaciones con conjuntos (`s-ops`)
-
-Unión, intersección, diferencia, complemento y diferencia simétrica.
-
-**Ejemplo, nivel Básico** — `s-ops/1/7`
-
-> Sea $U = \{1, 2, 3, 4, 5, 6, 7, 8, 9, 10\}$ y $A = \{2, 5, 7\},\quad B = \{1, 4, 6, 8\}$. Calcula (escribe el conjunto entre llaves o $\varnothing$):
->
-> $$\left(A \cup B^{c}\right)^{c}$$
-
-Respuesta: $\{1, 4, 6, 8\}$ · 4 pasos de solución · 3 pistas
-
-**Ejemplo, nivel Avanzado** — `s-ops/3/7`
-
-> Sea $U = \{1, 2, \dots, 15\}$ y $A = \{4, 8, 9, 12, 15\},\quad B = \{1, 6, 7, 11, 13, 15\},\quad C = \{3, 4, 5, 6, 7, 12, 14\}$. Calcula (escribe el conjunto entre llaves o $\varnothing$):
->
-> $$C \,\triangle\, A \,\triangle\, \left(B \setminus \left(B \,\triangle\, C\right)\right)$$
-
-Respuesta: $\{3, 5, 8, 9, 14, 15\}$ · 5 pasos de solución · 3 pistas
-
-Campos de respuesta:
-
-- `main`: Un conjunto por extensión entre llaves. El orden y los repetidos no importan. Use ∅ o {} para el vacío; los pares ordenados se escriben (a, b). Ejemplos: `{1, 4, 7}`, `\{1, 4, 7\}`, `∅`, `{}`, `{(1,a), (2,b)}`, `{∅, {1}}`.
-
-### Simplificación con leyes (`s-simp`)
-
-Reduce expresiones con De Morgan, absorción, distributiva…
-
-**Ejemplo, nivel Básico** — `s-simp/1/7`
-
-> Simplifica al máximo usando las leyes del álgebra de conjuntos ($U$ es el universo):
->
-> $$A \cup \left(A \cap C\right)$$
-
-Respuesta: $A$ · 2 pasos de solución · 3 pistas
-
-**Ejemplo, nivel Avanzado** — `s-simp/3/7`
-
-> Simplifica al máximo usando las leyes del álgebra de conjuntos ($U$ es el universo):
->
-> $$A \cup \left(\left(A \cap C\right)^{c} \cap \left(A \cap C \cap B\right)^{c}\right)^{c}$$
-
-Respuesta: $A$ · 5 pasos de solución · 3 pistas
-
-Campos de respuesta:
-
-- `main`: Una expresión de conjuntos con las variables A, C, equivalente a la dada y con el menor número de apariciones de variables. Operadores: ∪, ∩, \ (diferencia), △, complemento (A' o A^c), paréntesis. Ejemplos: `A ∩ B'`, `A \cap B^{c}`, `A cap B^c`, `(A ∪ B)^c`.
-
-### ¿Identidad verdadera? (`s-ident`)
-
-Decide y justifica con tabla de pertenencia o contraejemplo.
-
-**Ejemplo, nivel Básico** — `s-ident/1/7`
-
-> ¿La siguiente identidad es válida para cualesquiera conjuntos?
->
-> $$\left(A \cup B\right)^{c} = A^{c} \cap B^{c}$$
-
-Respuesta: $\text{Verdadera}$ · 3 pasos de solución · 2 pistas
-
-**Ejemplo, nivel Avanzado** — `s-ident/3/7`
-
-> ¿La siguiente identidad es válida para cualesquiera conjuntos?
->
-> $$\left(A \cup B\right)^{c} = A^{c} \cap B^{c}$$
-
-Respuesta: $\text{Verdadera}$ · 3 pasos de solución · 2 pistas
-
-### Cardinalidad e inclusión–exclusión (`s-card`)
-
-Problemas de encuestas con diagramas de Venn.
-
-**Ejemplo, nivel Básico** — `s-card/1/7`
-
-> Se encuestó a $57$ estudiantes. $29$ estudian Inglés. $23$ estudian Francés. $4$ estudian Inglés y Francés. ¿Cuántos no estudian **ninguna** de las dos?
-
-Respuesta: $9$ · 6 pasos de solución · 2 pistas
-
-**Ejemplo, nivel Avanzado** — `s-card/3/7`
-
-> Se encuestó a $102$ estudiantes. $60$ estudian Inglés. $52$ estudian Francés. $41$ estudian Alemán. $27$ estudian Inglés y Francés. $21$ estudian Inglés y Alemán. $14$ estudian Francés y Alemán. $2$ estudian las tres. ¿Cuántos estudian Francés o Alemán pero **no** Inglés?
-
-Respuesta: $33$ · 12 pasos de solución · 2 pistas
-
-Campos de respuesta:
-
-- `main`: Un número entero. Ejemplos: `42`.
-
-### Producto cartesiano y potencia (`s-cart`)
-
-A×B, P(A) y combinaciones.
-
-**Ejemplo, nivel Básico** — `s-cart/1/7`
-
-> Sean $A = \{2, 5\}$ y $B = \{x, y\}$. Calcula:
->
-> $$B \times A$$
-
-Respuesta: $\{(x, 2), (x, 5), (y, 2), (y, 5)\}$ · 2 pasos de solución · 2 pistas
-
-**Ejemplo, nivel Avanzado** — `s-cart/3/7`
-
-> Sean $A = \{2, 3, 5\}$ y $B = \{1, 4, 5\}$. Calcula:
->
-> $$\mathcal{P}(A) \cap \mathcal{P}(B)$$
-
-Respuesta: $\{\varnothing, \{5\}\}$ · 3 pasos de solución · 2 pistas
-
-Campos de respuesta:
-
-- `main`: Un conjunto por extensión entre llaves. El orden y los repetidos no importan. Use ∅ o {} para el vacío; los pares ordenados se escriben (a, b). Ejemplos: `{1, 4, 7}`, `\{1, 4, 7\}`, `∅`, `{}`, `{(1,a), (2,b)}`, `{∅, {1}}`.

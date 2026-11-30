@@ -1,8 +1,8 @@
 // Diálogo de progreso: resumen, desglose por tipo de ejercicio e historial reciente.
 import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
-import { GENERATORS, byId } from '../../domain/registry';
-import { DIFFICULTY_LABEL, TOPIC_LABEL } from '../../domain/types';
+import { byId, byTopic } from '../../domain/registry';
+import { DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER } from '../../domain/types';
 import { accuracy, type HistoryEntry } from '../../domain/practice';
 import { clear, h } from '../dom';
 import { icon } from '../icons';
@@ -50,12 +50,12 @@ export function ProgressDialog(store: Store, ctl: Controller): { el: HTMLDialogE
     summary.innerHTML = `
       <div><b>${stats.solved}</b><span>resueltos</span></div>
       <div><b>${stats.attempted}</b><span>intentados</span></div>
-      <div><b>${accuracy(stats)}%</b><span>precisión</span></div>
+      <div><b>${accuracy(stats)}&nbsp;%</b><span>precisión</span></div>
       <div><b>${stats.streak}</b><span>racha actual</span></div>
       <div><b>${stats.best}</b><span>mejor racha</span></div>`;
     clear(table);
     let topic = '';
-    for (const g of GENERATORS) {
+    for (const g of TOPIC_ORDER.flatMap(t => byTopic(t))) {
       if (g.topic !== topic) { topic = g.topic; table.appendChild(h('tr', { class: 'pg-topic' }, h('td', { colspan: 3 }, TOPIC_LABEL[g.topic]))); }
       const t = stats.perType[g.id] ?? { a: 0, s: 0 };
       const pct = accuracy(t);
