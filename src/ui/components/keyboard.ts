@@ -3,6 +3,7 @@
 import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
 import { h } from '../dom';
+import { icon } from '../icons';
 import { tex } from '../adapters/katex';
 import { activeField, command, insertLatex, setNativeKeyboard } from '../adapters/mathfield';
 
@@ -53,9 +54,9 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
     key(['\\rightarrow', 'cmd:moveToNextChar', 'Mover a la derecha', 'k-fn']),
     key(['T:⌫', 'cmd:deleteBackward', 'Borrar', 'k-fn']),
     key(['T:Limpiar', 'cmd:clear', 'Borrar todo el campo', 'k-fn k-wide']),
-    key(['T:Verificar ↵', 'cmd:submit', 'Verificar respuesta', 'k-go k-wide']),
+    key(['T:Verificar', 'cmd:submit', 'Verificar respuesta', 'k-go k-wide']),
   );
-  const close = h('button', { class: 'kb-close', type: 'button', 'aria-label': 'Cerrar teclado', title: 'Cerrar (Alt+K)', onclick: () => ctl.toggleKeyboard(false) }, '✕');
+  const close = h('button', { class: 'kb-close', type: 'button', 'aria-label': 'Cerrar teclado', title: 'Cerrar (Alt+K)', onclick: () => ctl.toggleKeyboard(false), html: icon('close') });
   const el = h('div', { class: 'kb', role: 'region', 'aria-label': 'Teclado matemático', hidden: true },
     h('div', { class: 'kb-inner' }, h('div', { class: 'kb-top' }, tabs, close), body, nav));
 

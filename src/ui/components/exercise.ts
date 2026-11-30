@@ -9,8 +9,10 @@ import { rich, tex } from '../adapters/katex';
 import { AnswerFields } from './answer-fields';
 import { Solution } from './solution';
 import { toast } from './toast';
+import { icon, iconLabel, type IconName } from '../icons';
+import { shareUrl } from '../../services/router';
 
-const ICON: Record<CheckResult['status'], string> = { correct: '✓', partial: '◐', wrong: '✗', error: '!' };
+const ICON: Record<CheckResult['status'], IconName> = { correct: 'check', partial: 'half', wrong: 'x', error: 'alert' };
 
 export interface ExerciseView { el: HTMLElement; submit(): void; clearAnswer(): void }
 
@@ -20,10 +22,11 @@ export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
   ([1, 2, 3] as Difficulty[]).forEach(d => seg.appendChild(
     h('button', { type: 'button', role: 'radio', 'data-d': d, title: `${DIFFICULTY_LABEL[d]} (Alt+${d})`, onclick: () => ctl.selectDifficulty(d) }, DIFFICULTY_LABEL[d])));
   const seedLbl = h('span', { class: 'seed-lbl' });
-  const share = h('button', { class: 'btn ghost sm', type: 'button', title: 'Copiar enlace a este ejercicio' }, '🔗 Compartir');
+  const share = h('button', { class: 'btn ghost sm', type: 'button', title: 'Copiar enlace a este ejercicio', html: iconLabel('link', 'Compartir') });
   share.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(location.href); toast('Enlace copiado'); }
-    catch { toast('Copia el enlace de la barra de direcciones'); }
+    const ex = store.get().exercise; if (!ex) return;
+    try { await navigator.clipboard.writeText(shareUrl({ type: ex.type, difficulty: ex.difficulty, seed: ex.seed })); toast('Enlace copiado'); }
+    catch { toast('Copie el enlace de la barra de direcciones'); }
   });
   const toolbar = h('div', { class: 'toolbar' }, seg, h('div', { class: 'seed' }, seedLbl, share));
 
@@ -35,9 +38,9 @@ export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
   const feedback = h('div', { class: 'feedback', role: 'status', 'aria-live': 'polite', hidden: true });
   const btnCheck = h('button', { class: 'btn primary', type: 'button', title: 'Verificar (Enter)' }, 'Verificar');
   const btnClear = h('button', { class: 'btn ghost', type: 'button', title: 'Borrar respuesta' }, 'Limpiar');
-  const btnHint = h('button', { class: 'btn', type: 'button', title: 'Pista (Alt+H)' }, '💡 Pista');
-  const btnSol = h('button', { class: 'btn', type: 'button', title: 'Ver solución (Alt+S)' }, 'Ver solución');
-  const btnNext = h('button', { class: 'btn next', type: 'button', title: 'Nuevo ejercicio (Alt+N)' }, 'Nuevo ejercicio →');
+  const btnHint = h('button', { class: 'btn', type: 'button', title: 'Pista (Alt+H)', html: iconLabel('bulb', 'Pista') });
+  const btnSol = h('button', { class: 'btn', type: 'button', title: 'Ver solución (Alt+S)', html: iconLabel('eye', 'Ver solución') });
+  const btnNext = h('button', { class: 'btn next', type: 'button', title: 'Nuevo ejercicio (Alt+N)', html: '<span>Nuevo ejercicio</span>' + icon('arrowRight', 16) });
   const hints = h('div', { class: 'hints' });
   const card = h('section', { class: 'card exercise', 'aria-labelledby': 'ex-kicker' },
     kicker, prompt, display, answerBox, feedback,
@@ -56,6 +59,11 @@ export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
   btnNext.addEventListener('click', () => ctl.next());
 
   // ---- render ----
+  const renderKicker = () => {
+    const { exercise: ex, prefs } = store.get(); if (!ex) return;
+    const g = byId(ex.type)!;
+    kicker.textContent = `${prefs.mix !== 'off' ? 'Práctica mixta · ' : ''}${TOPIC_LABEL[g.topic]} · ${g.title}`;
+  };
   const renderExercise = () => {
     const ex = store.get().exercise; if (!ex) return;
     const g = byId(ex.type)!;
@@ -64,7 +72,7 @@ export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
       b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on));
     });
     seedLbl.textContent = `Semilla ${ex.seed}`;
-    kicker.textContent = `${TOPIC_LABEL[g.topic]} · ${g.title}`;
+    renderKicker();
     prompt.innerHTML = rich(ex.prompt);
     display.hidden = !ex.display;
     display.innerHTML = ex.display ? tex(ex.display, true) : '';
@@ -72,7 +80,7 @@ export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
     fields = AnswerFields(ex.answer, submit);
     answerBox.appendChild(fields.el);
     clear(solutionSlot);
-    document.title = `${g.title} · Álgebra Lab`;
+    document.title = `${g.title} · Math Lab`;
     setTimeout(() => { if (!matchMedia('(pointer: coarse)').matches) fields?.focus(); }, 60);
   };
 
@@ -92,7 +100,7 @@ export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
       feedback.className = `feedback ${r.status}`;
       const badge = r.exact === undefined ? '' :
         `<span class="exact" title="${r.exact ? 'Comparación simbólica exacta' : 'Comparación numérica con tolerancia 10⁻⁹'}">${r.exact ? 'exacta' : 'numérica'}</span>`;
-      feedback.innerHTML = `<span class="ic" aria-hidden="true">${ICON[r.status]}</span><span class="msg">${rich(r.message)}</span>${badge}`;
+      feedback.innerHTML = `<span class="ic" aria-hidden="true">${icon(ICON[r.status], 14)}</span><span class="msg">${rich(r.message)}</span>${badge}`;
       if (r.status === 'correct') { card.classList.remove('pulse'); void card.offsetWidth; card.classList.add('pulse'); }
       if (r !== lastResult) revealIfHidden(feedback);
     }
@@ -102,7 +110,7 @@ export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
     ex.hints.slice(0, attempt.hintsShown).forEach((t, i) => hints.appendChild(h('div', { class: 'hint', html: `<b>Pista ${i + 1}/${ex.hints.length}:</b> ${rich(t)}` })));
     const left = ex.hints.length - attempt.hintsShown;
     btnHint.disabled = left <= 0;
-    btnHint.textContent = left > 0 && attempt.hintsShown > 0 ? `💡 Otra pista (${left})` : '💡 Pista';
+    btnHint.innerHTML = iconLabel('bulb', left > 0 && attempt.hintsShown > 0 ? `Otra pista (${left})` : 'Pista');
     // estado de botones
     const done = attempt.solved || attempt.revealed;
     btnNext.classList.toggle('primary', done);
@@ -118,6 +126,7 @@ export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
 
   store.on(['exercise'], () => { renderExercise(); renderAttempt(); });
   store.on(['attempt'], renderAttempt);
+  store.on(['prefs'], renderKicker);
   renderExercise(); renderAttempt();
 
   return { el, submit, clearAnswer: () => fields?.clear() };

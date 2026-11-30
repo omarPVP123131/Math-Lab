@@ -1,115 +1,107 @@
-# Álgebra Lab
+# Math Lab
 
-[![CI](https://github.com/OWNER/algebra-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/algebra-lab/actions/workflows/ci.yml)
-![versión](https://img.shields.io/badge/versión-0.2.0-4f46e5)
-![licencia](https://img.shields.io/badge/licencia-MIT-green)
+[![CI](https://github.com/OWNER/math-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/math-lab/actions/workflows/ci.yml)
+![Versión](https://img.shields.io/badge/versión-0.3.0-4f46e5)
+![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 
-Ejercicios **procedurales** de Álgebra Superior —números complejos y álgebra de conjuntos— con editor matemático embebido, **verificación exacta** y **solución paso a paso**.
-Todo corre en el navegador: sin backend, sin funciones serverless, sin cuentas.
+Math Lab es una aplicación de práctica de álgebra superior que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Cubre números complejos y álgebra de conjuntos.
 
-- ♾️ Ejercicios infinitos y reproducibles: cada uno queda fijado por `tipo/dificultad/semilla` (en la URL, compartible).
-- 🎯 Aritmética exacta: racionales `BigInt`, radicales `q₀ + Σ qₖ√mₖ`, ángulos notables `kπ/12`. Sólo se recurre a comparación numérica (10⁻⁹) cuando la forma exacta no aplica, y la interfaz lo indica.
-- 🧮 Editor LaTeX ([MathLive](https://cortexjs.io/mathlive/)) con **teclado virtual propio** (funciona en móvil y dentro de iframes) y validación de sintaxis en vivo.
-- 🪜 Pistas graduales, solución revelable paso a paso y diagramas de Venn generados.
-- 🌗 Tema claro/oscuro/automático, diseño responsive, atajos de teclado, estadísticas locales.
+Funciona por completo en el cliente: la versión web es un sitio estático, sin servidor ni cuentas de usuario, y el modo sin interfaz permite que personas, scripts y agentes de inteligencia artificial utilicen todas sus funciones desde la terminal, mediante JSON-RPC o a través del Model Context Protocol.
+
+## Características
+
+- **Ejercicios ilimitados y reproducibles.** Cada ejercicio se determina por la terna `tipo/dificultad/semilla`, que forma parte de la dirección y puede compartirse.
+- **Verificación exacta.** Racionales de precisión arbitraria, radicales y ángulos notables. La comparación numérica solo se utiliza cuando no existe forma exacta, y la interfaz lo indica.
+- **Retroalimentación precisa.** Distingue entre respuestas correctas, correctas en una forma no pedida, incompletas e incorrectas, y explica el motivo.
+- **Soluciones paso a paso** con revelado progresivo y diagramas de Venn generados.
+- **Editor matemático** con validación de sintaxis en tiempo real y un teclado virtual propio que funciona en dispositivos táctiles y dentro de marcos incrustados.
+- **Práctica mixta, progreso e historial**, almacenados únicamente en el navegador.
+- **Modo sin interfaz** para terminal, JSON-RPC 2.0 y MCP, en un único archivo sin dependencias.
+- **Uso sin conexión** e instalación como aplicación web progresiva.
+- **Coste de operación nulo:** sin dependencias de ejecución; las bibliotecas externas se cargan desde una CDN pública con integridad verificada.
 
 ## Contenido
 
 | Tema | Tipos de ejercicio |
 |---|---|
-| Números complejos | Operaciones en forma binómica · División · Potencias de *i* · Forma polar y exponencial · Potencias (De Moivre) · Raíces n-ésimas · Ecuaciones en ℂ |
-| Álgebra de conjuntos | Operaciones con conjuntos · Simplificación con leyes · ¿Identidad verdadera? · Cardinalidad e inclusión–exclusión · Producto cartesiano y conjunto potencia |
+| Números complejos | Operaciones en forma binómica, división, potencias de i, forma polar y exponencial, potencias (De Moivre), raíces n-ésimas, ecuaciones en ℂ |
+| Álgebra de conjuntos | Operaciones con conjuntos, simplificación con leyes, identidades, cardinalidad e inclusión-exclusión, producto cartesiano y conjunto potencia |
 
-Cada tipo tiene tres dificultades (Básico, Intermedio, Avanzado).
+Cada tipo dispone de tres niveles de dificultad. El [catálogo](docs/catalogo.md) incluye ejemplos de cada uno.
 
 ## Inicio rápido
 
-Requiere Node ≥ 20.
+Requisitos: Node.js 20 o posterior.
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173
-npm test             # capas + parser + miles de ejercicios generados y verificados
-npm run build        # sitio estático en dist/
-npm run check        # typecheck + tests + build (lo mismo que la CI)
-npm run show -- c-roots 2 42   # imprime un ejercicio concreto en la terminal
+npm run dev            # aplicación web en http://localhost:5173
+npm test               # pruebas
+npm run build          # compilación en dist/ y bin/math-lab.mjs
 ```
 
-## Uso
+### Modo sin interfaz
 
-### Atajos
+```bash
+node bin/math-lab.mjs new --topic complex --difficulty 2
+node bin/math-lab.mjs check "2 ± 3i"
+node bin/math-lab.mjs solution
+```
 
-| Atajo | Acción |
+Como servidor MCP para un agente de IA:
+
+```json
+{
+  "mcpServers": {
+    "math-lab": { "command": "node", "args": ["/ruta/a/math-lab.mjs", "mcp"] }
+  }
+}
+```
+
+La referencia completa de comandos, del protocolo JSON-RPC y de las herramientas MCP está en [docs/headless.md](docs/headless.md).
+
+## Documentación
+
+| Documento | Contenido |
 |---|---|
-| `Enter` | Verificar (dentro de un campo) |
-| `Alt+N` | Nuevo ejercicio |
-| `Alt+H` | Siguiente pista |
-| `Alt+S` | Ver solución |
-| `Alt+K` | Mostrar/ocultar teclado virtual |
-| `Alt+1` `Alt+2` `Alt+3` | Cambiar dificultad |
-| `?` | Ayuda |
-| `Esc` | Cerrar menú lateral (móvil) |
+| [Guía de uso](docs/guia-de-uso.md) | Funcionamiento de la aplicación web, teclado matemático, atajos, práctica mixta y progreso |
+| [Modo sin interfaz](docs/headless.md) | CLI, JSON-RPC, MCP, modelo de datos y recomendaciones para agentes de IA |
+| [Verificación matemática](docs/verificacion.md) | Representación exacta, criterios de calificación, garantías y límites |
+| [Arquitectura](docs/arquitectura.md) | Capas, módulos, flujo de datos y pruebas |
+| [Catálogo de ejercicios](docs/catalogo.md) | Tipos de ejercicio con ejemplos (generado automáticamente) |
+| [Despliegue](docs/despliegue.md) | Compilación, Vercel, otros proveedores, CDN y uso sin conexión |
+| [Contribuir](CONTRIBUTING.md) | Entorno de desarrollo, convenciones y procedimientos |
+| [Registro de cambios](CHANGELOG.md) | Historial de versiones |
 
-### Escribir sin teclado virtual
+## Scripts
 
-Dentro del editor puedes teclear: `cup`/`union` → ∪, `cap`/`inter` → ∩, `menos` → ∖, `delta` → △, `comp` → ᶜ, `vacio` → ∅, `pm` → ±, `cis`, `conj` → z̄, `sqrt` → √, `pi` → π, `/` → fracción, `^` → exponente.
+| Script | Descripción |
+|---|---|
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Comprobación de tipos y compilación de la web y del modo sin interfaz |
+| `npm run build:cli` | Solo el modo sin interfaz (`bin/math-lab.mjs`) |
+| `npm run cli -- <args>` | Ejecuta la CLI desde el código fuente |
+| `npm run typecheck` | Comprobación de tipos |
+| `npm test` | Todas las pruebas |
+| `npm run check` | Pruebas y compilación (equivalente a la integración continua) |
+| `npm run docs:catalog` | Regenera `docs/catalogo.md` |
 
-### Teclado virtual
-
-Botón ⌨️ (o `Alt+K`). Tiene capas **123**, **ℂ** (i, π, e^□, cis, |z|, z̄, raíces…), **∪ ∩** (operaciones de conjuntos, A/B/C, llaves) y **abc**; la capa adecuada se elige sola según el ejercicio. Las teclas no roban el foco del campo, así que puedes alternar entre teclado físico y virtual.
-
-## Arquitectura
-
-Separación en capas con dependencias en un solo sentido (lo verifica `tests/layers.test.ts`):
-
-```
-app ──▶ ui ──▶ checking ──▶ domain ──▶ core
-  └──────┴──▶ services
-```
-
-| Capa | Carpeta | Responsabilidad | Puede importar |
-|---|---|---|---|
-| **core** | `src/core/` | Matemática exacta pura: racionales, radicales, complejos, conjuntos, parsers de LaTeX | — |
-| **domain** | `src/domain/` | Contratos (`Exercise`, `AnswerSpec`, `Step`), RNG con semilla y los generadores | core |
-| **checking** | `src/checking/` | Calificación de respuestas y validación de sintaxis en vivo | core, domain |
-| **services** | `src/services/` | Navegador: carga de CDN con SRI, `localStorage`, router por hash | domain |
-| **ui** | `src/ui/` | Componentes DOM sin framework, adaptadores de KaTeX/MathLive, estilos | todo lo anterior |
-| **app** | `src/app/` | Raíz de composición: store observable, controlador (casos de uso), atajos | todo |
-
-`core`, `domain` y `checking` no tocan el DOM: se prueban en Node directamente.
+## Estructura del proyecto
 
 ```
 src/
-├─ core/       numbers/ complex/ sets/ parsing/
-├─ domain/     types.ts rng.ts registry.ts complex/* sets/*
-├─ checking/   check.ts binomial.ts validate.ts
-├─ services/   cdn.ts storage.ts router.ts
-├─ ui/         dom.ts adapters/ components/ styles/
-├─ app/        main.ts store.ts controller.ts shortcuts.ts
-└─ types/      vendor.d.ts (globales de la CDN)
+  core/        Aritmética exacta, conjuntos y parsers de LaTeX
+  domain/      Contratos, generadores, campos de respuesta y reglas de práctica
+  checking/    Calificación, validación y normalización de respuestas
+  services/    CDN, almacenamiento local, enrutado y service worker
+  ui/          Componentes, adaptadores de KaTeX y MathLive, iconos y estilos
+  app/         Composición, estado, controlador y atajos
+  headless/    API, sesión, JSON-RPC, MCP y CLI
+tests/         Pruebas de capas, parser, generadores y modo sin interfaz
+docs/          Documentación
+public/        Service worker, manifiesto e iconos
 ```
-
-### Cómo se verifica una respuesta
-
-- **Complejos**: se parsea el LaTeX a un AST, se evalúa con aritmética exacta y se compara con la respuesta; si es correcta pero no está en la forma pedida (p. ej. sin racionalizar), se marca como *parcial*.
-- **Listas / raíces**: comparación como multiconjunto; los argumentos se comparan módulo 2π.
-- **Expresiones de conjuntos**: equivalencia por tabla de pertenencia (todas las combinaciones) y, para simplificación, se exige no tener más operandos que la forma mínima.
-- **Conjuntos por extensión**: forma canónica (orden y repetidos no importan); se informa cuántos faltan o sobran.
-
-## Dependencias
-
-En tiempo de ejecución **no hay dependencias npm**. KaTeX y MathLive se cargan desde [jsDelivr](https://www.jsdelivr.com/) con versión fija y *Subresource Integrity* (`src/services/cdn.ts`). El bundle propio pesa ≈ 98 KB (34 KB gzip).
-
-Dependencias de desarrollo: `vite`, `typescript`, `tsx` y `katex` (sólo para validar en los tests que todo el LaTeX generado compila).
-
-## Desplegar en Vercel
-
-Importa el repositorio; `vercel.json` ya define build y salida. Es un sitio 100 % estático: no consume cómputo serverless, y los assets con hash llevan caché inmutable de un año. También funciona en GitHub Pages, Netlify o cualquier hosting estático.
-
-## Contribuir
-
-Ver [CONTRIBUTING.md](CONTRIBUTING.md) (cómo añadir un generador, actualizar la CDN, convenciones) y el [CHANGELOG](CHANGELOG.md).
 
 ## Licencia
 
-[MIT](LICENSE)
+Distribuido bajo la licencia [MIT](LICENSE).

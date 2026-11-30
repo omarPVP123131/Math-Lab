@@ -1,59 +1,47 @@
-# Contribuir a Álgebra Lab
+# Guía de contribución
 
-¡Gracias por tu interés! Este documento explica cómo está organizado el código y cómo hacer los cambios más habituales.
+Gracias por su interés en contribuir a Math Lab. Este documento describe el entorno de desarrollo, las convenciones del proyecto y los procedimientos para los cambios más habituales.
 
-## Puesta en marcha
+## Entorno de desarrollo
+
+Requisitos: Node.js 20 o posterior y npm.
 
 ```bash
-npm install
-npm run dev     # servidor de desarrollo
-npm run check   # typecheck + tests + build: debe pasar antes de abrir un PR
+npm install          # instala dependencias y compila bin/math-lab.mjs
+npm run dev          # servidor de desarrollo en http://localhost:5173
+npm run check        # pruebas y compilación; debe completarse sin errores antes de abrir un pull request
 ```
 
 ## Arquitectura
 
-El código está separado en capas; cada una sólo puede importar de las que están a su derecha:
+El código se organiza en capas con dependencias en un único sentido. Antes de modificar el proyecto, lea [docs/arquitectura.md](docs/arquitectura.md). Reglas principales:
 
-```
-app → ui → checking → domain → core
-          services ↗
-```
+- `core`, `domain` y `checking` son puros: no utilizan APIs del navegador ni de Node.
+- `ui` no contiene lógica matemática y solo importa tipos de `app`.
+- `headless` solo depende de `core`, `domain` y `checking`; únicamente `src/headless/cli.ts` utiliza APIs de Node.
+- El controlador (`src/app/controller.ts`) no manipula el DOM.
 
-| Capa | Qué contiene | Reglas |
-|---|---|---|
-| `src/core` | Racionales, radicales, complejos, conjuntos, parsers de LaTeX | Puro: sin DOM, sin aleatoriedad, sin dependencias |
-| `src/domain` | `types.ts` (contratos), `rng.ts`, generadores, `registry.ts` | Puro y determinista dada la semilla |
-| `src/checking` | `check()` y `validateField()` | Puro; mensajes para el usuario en español |
-| `src/services` | CDN, `localStorage`, router | Única capa (con `ui`) que toca APIs del navegador |
-| `src/ui` | Componentes DOM, adaptadores KaTeX/MathLive, CSS | No contiene lógica matemática; sólo puede importar *tipos* de `app` |
-| `src/app` | `main.ts` (composición), `store.ts`, `controller.ts`, `shortcuts.ts` | El controlador no toca el DOM |
-
-`npm run test:layers` falla si alguna importación rompe estas reglas o si una capa pura usa `window`/`document`/`localStorage`.
-
-### Flujo de datos
-
-1. `router` lee `#tipo/dificultad/semilla` → `controller.open()` → `makeExercise()` (dominio).
-2. El `store` notifica a los componentes suscritos a las claves que cambiaron (`exercise`, `attempt`, `stats`, `prefs`…).
-3. Al verificar, `ExercisePanel` lee los campos → `controller.submit()` → `check()` → el store actualiza `attempt.result` y `stats`.
+`npm run test:layers` verifica estas reglas automáticamente.
 
 ## Añadir un tipo de ejercicio
 
-1. Crea `src/domain/<tema>/<nombre>.ts` exportando un `Generator`:
+1. Cree `src/domain/<tema>/<nombre>.ts` y exporte un `Generator`:
 
    ```ts
    import type { Generator } from '../types';
 
    export const miGenerador: Generator = {
-     id: 'c-algo',                 // único, prefijo c- (complejos) o s- (conjuntos)
+     id: 'c-ejemplo',            // único; prefijo c- (complejos) o s- (conjuntos)
      topic: 'complex',
-     title: 'Título corto',
+     title: 'Título breve',
      description: 'Una línea para la barra lateral.',
      generate(rng, d, seed) {
-       // usa SÓLO rng para el azar (reproducibilidad) y aritmética exacta de core
+       // Utilice exclusivamente rng para el azar (reproducibilidad)
+       // y la aritmética exacta de src/core.
        return {
          type: this.id, difficulty: d, seed,
-         prompt: 'Calcula $z$:',        // texto con $...$ para matemáticas
-         display: 'z = \\dots',         // LaTeX principal
+         prompt: 'Calcula $z$:',            // texto con LaTeX entre $...$
+         display: 'z = \\dots',             // expresión principal
          answer: { kind: 'complex', target: z, form: 'binomial' },
          answerTex: '...',
          hints: ['...', '...'],
@@ -63,18 +51,38 @@ app → ui → checking → domain → core
    };
    ```
 
-2. Regístralo en `src/domain/<tema>/index.ts` (el orden es el de la barra lateral).
-3. Si necesitas un tipo de respuesta nuevo, añádelo a `AnswerSpec` en `domain/types.ts`, su calificación en `checking/check.ts`, su validación en `checking/validate.ts`, sus campos en `ui/components/answer-fields.ts` y su caso en `tests/generators.test.ts`.
-4. Ejecuta `npm test`: el test de generadores crea cientos de ejercicios de cada tipo y dificultad, compila todo el LaTeX con KaTeX y comprueba que la respuesta oficial se califica como correcta. Usa `npm run show -- c-algo 2 123` para inspeccionar uno.
+2. Regístrelo en `src/domain/<tema>/index.ts`. El orden determina la posición en la barra lateral.
+3. Si necesita un tipo de respuesta nuevo:
+   - añádalo a `AnswerSpec` en `src/domain/types.ts`;
+   - describa sus campos en `src/domain/answer-fields.ts` (incluidos el formato y los ejemplos en texto plano);
+   - implemente la calificación en `src/checking/check.ts` y la validación en `src/checking/validate.ts`;
+   - añada su caso a `tests/generators.test.ts` y a `tests/headless.test.ts`.
+4. Ejecute `npm test`. La prueba de generadores crea cientos de ejercicios de cada tipo y nivel, compila su LaTeX con KaTeX y comprueba que la respuesta oficial se califica como correcta. La prueba del modo sin interfaz verifica, además, que los ejemplos en texto plano documentados sean válidos.
+5. Regenere el catálogo con `npm run docs:catalog`.
+6. Inspeccione ejercicios concretos con `npm run cli -- new --type c-ejemplo --seed 1` y `npm run cli -- solution`.
 
-**Principios:** genera al revés (elige la solución y construye el enunciado), mantén los números «bonitos» en Básico, y prefiere aritmética exacta; si algo sólo puede compararse numéricamente, marca `exact: false`.
+Criterios de diseño de los generadores:
 
-## Actualizar KaTeX o MathLive (CDN)
+- Generar en sentido inverso: elegir primero la solución y construir después el enunciado.
+- Mantener números sencillos en el nivel Básico.
+- Utilizar aritmética exacta; si una comparación solo puede ser numérica, el verificador debe indicarlo con `exact: false`.
+- Redactar pistas graduales, de la orientación general al paso concreto, sin revelar la respuesta.
 
-Las versiones y hashes viven sólo en `src/services/cdn.ts`.
+## Ampliar el modo sin interfaz
 
-1. Cambia la versión en las URLs.
-2. Calcula los hashes SRI nuevos:
+Cada operación se declara una única vez en `src/headless/protocol.ts` (método JSON-RPC, nombre de herramienta MCP, descripción y esquema JSON de parámetros). Para añadir una operación:
+
+1. Implemente la lógica en `src/headless/session.ts` o `src/headless/api.ts`.
+2. Declárela en `OPERATIONS`; queda disponible automáticamente en JSON-RPC, en MCP y en `rpc.describe`.
+3. Si procede, añada un comando en `src/headless/cli.ts` y su formato en `src/headless/markdown.ts`.
+4. Documéntela en `docs/headless.md` y añada pruebas en `tests/headless.test.ts`.
+
+## Actualizar las bibliotecas de la CDN
+
+Las versiones y los hashes de integridad se definen únicamente en `src/services/cdn.ts`.
+
+1. Actualice la versión en las URL.
+2. Calcule los nuevos hashes:
 
    ```bash
    for u in \
@@ -85,18 +93,32 @@ Las versiones y hashes viven sólo en `src/services/cdn.ts`.
    done
    ```
 
-3. Actualiza la versión de `katex` en `devDependencies` para que los tests usen la misma.
-4. Revisa en el navegador: editor, teclado virtual, fuentes y fórmulas. Si un hash no coincide, el navegador bloquea el archivo y la app muestra la pantalla de error.
+3. Actualice la versión de `katex` en `devDependencies` para que las pruebas usen la misma.
+4. Compruebe en el navegador el editor, el teclado virtual, las fuentes y las fórmulas. Si un hash no coincide, el navegador bloquea el archivo y la aplicación muestra la pantalla de error.
 
 ## Convenciones
 
-- TypeScript estricto, sin dependencias de runtime nuevas (usa la CDN si de verdad hace falta una librería).
-- Textos de la interfaz y mensajes en **español**; identificadores en inglés.
-- Commits al estilo [Conventional Commits](https://www.conventionalcommits.org/es/) (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`).
-- Anota tu cambio en `CHANGELOG.md`, sección «Sin publicar».
+- TypeScript estricto, sin variables ni parámetros sin usar.
+- Sin dependencias de ejecución nuevas. Si una biblioteca es imprescindible en la web, cárguela desde la CDN con versión fija y SRI.
+- Textos de la interfaz, mensajes y documentación en español, con registro formal. Identificadores de código en inglés.
+- Sin emojis en la interfaz ni en la documentación; los iconos de la interfaz son SVG (`src/ui/icons.ts`).
+- Mensajes de commit según [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/): `feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`.
+- Registre los cambios visibles en la sección «Sin publicar» de `CHANGELOG.md`.
 
-## Publicar una versión
+## Pull requests
 
-1. Mueve «Sin publicar» a una sección `[x.y.z] — fecha` en el changelog.
-2. `npm version x.y.z` (actualiza `package.json` y crea la etiqueta `vx.y.z`).
-3. `git push --follow-tags`.
+1. Cree una rama a partir de `main`.
+2. Mantenga cada pull request centrado en un único cambio.
+3. Complete la plantilla, incluidas capturas si modifica la interfaz.
+4. Verifique que `npm run check` se completa sin errores.
+
+## Publicación de versiones
+
+1. Traslade la sección «Sin publicar» del registro de cambios a una nueva sección `[x.y.z] — AAAA-MM-DD`.
+2. Actualice la versión en `src/headless/version.ts` (una prueba comprueba que coincide con `package.json`).
+3. Ejecute `npm version x.y.z`, que actualiza `package.json` y crea la etiqueta `vx.y.z`.
+4. Publique con `git push --follow-tags`.
+
+## Seguridad
+
+Para comunicar una vulnerabilidad, siga el procedimiento de [SECURITY.md](SECURITY.md).

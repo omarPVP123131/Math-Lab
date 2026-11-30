@@ -1,58 +1,96 @@
-# Changelog
+# Registro de cambios
 
-Todos los cambios relevantes de este proyecto se documentan aquí.
-El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
+Este documento recoge los cambios relevantes de cada versión.
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto utiliza [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
-## [0.2.0] — 2026-11-30
-
-Versión de pulido: sin temas nuevos; arquitectura, interfaz y robustez.
-
-### Corregido
-- **El teclado virtual no funcionaba.** Causa: cuando la página corre dentro de un iframe (vistas previas, embeds), MathLive no muestra su teclado: delega en un `VirtualKeyboardProxy` que espera que la ventana padre lo dibuje, y nadie lo hacía. Se reemplazó por un teclado propio que inserta directamente en el campo activo, sin robarle el foco.
-- En táctil, con el teclado virtual abierto ya no aparece también el teclado del sistema (`inputmode="none"`).
-- El teclado virtual ya no tapa el contenido: la página reserva su altura (`--kb-h`) y el resultado de la verificación se desplaza a la vista.
-- El renderizador de Venn fallaba con conjuntos que no se llamaran A/B/C.
+## [0.3.0] — 2026-11-30
 
 ### Añadido
-- Teclado virtual con capas **123 / ℂ / ∪ ∩ / abc**, elegida automáticamente según el ejercicio, y teclas ← → ⌫ Limpiar Verificar.
-- Validación de sintaxis en vivo bajo cada campo («✓ Expresión válida» / motivo del error).
-- Ejemplo de formato junto a cada campo de respuesta.
-- Atajos globales (`Alt+N/H/S/K/1/2/3`, `?`, `Esc`) y diálogo de ayuda con sintaxis de escritura.
-- Atajos de escritura en el editor: `cup`, `cap`, `menos`, `delta`, `comp`, `vacio`, `pm`, `cis`, `conj`…
-- Solución revelable paso a paso («Siguiente paso» / «Mostrar todo»).
-- Distintivo *exacta* / *numérica* en la retroalimentación.
-- Botón «Compartir» (copia el enlace con la semilla) y semilla visible.
-- Tema claro / oscuro / automático sin parpadeo al cargar.
-- Menú lateral tipo cajón en móvil; contador de resueltos por tipo.
-- Pantalla de carga y pantalla de error con reintento si la CDN falla.
-- Archivos de proyecto: `CHANGELOG.md`, `CONTRIBUTING.md`, `LICENSE`, CI de GitHub Actions, plantillas de issues y PR.
-- `tests/layers.test.ts`: impide que se rompa la separación por capas.
-- Scripts `typecheck`, `test:*`, `check` y `show`.
+
+- **Modo sin interfaz** (`src/headless`), que expone todas las funciones de la aplicación sin navegador:
+  - línea de comandos `math-lab` con los comandos `types`, `new`, `show`, `hint`, `validate`, `check`, `solution`, `stats`, `syntax`, `call` y `play`;
+  - servidor JSON-RPC 2.0 por stdin/stdout (`math-lab rpc`), con lotes, notificaciones, validación de parámetros por esquema JSON y autodescripción (`rpc.describe`);
+  - servidor Model Context Protocol por stdio (`math-lab mcp`) con diez herramientas, dos recursos y un prompt de sesión de práctica; negocia las versiones de protocolo 2024-11-05 a 2025-11-25;
+  - salida en Markdown o JSON, sesión persistente opcional y enlaces a la versión web;
+  - compilación en un único archivo sin dependencias (`bin/math-lab.mjs`), publicado también en cada despliegue como `/math-lab.mjs`.
+- **Normalización de respuestas en texto plano** (`src/checking/normalize.ts`): `sqrt(3)`, `√3`, `pi`, `±`, `°`, `{1,2}`, `∪`, `∩`, `A'`, `cis(θ)`, `e^(iθ)` y equivalentes se traducen al LaTeX del verificador.
+- **Práctica mixta**: tipos de ejercicio aleatorios de todo el catálogo, solo de números complejos o solo de conjuntos (Alt+M).
+- **Panel de progreso** (Alt+P): resumen, precisión por tipo de ejercicio e historial de los últimos ejercicios con acceso directo.
+- **Uso sin conexión e instalación** como aplicación web progresiva: service worker, manifiesto e iconos.
+- Sección «Modo sin interfaz» en el diálogo de ayuda, con descarga de la CLI.
+- Documentación en `docs/`: guía de uso, modo sin interfaz, verificación matemática, arquitectura, despliegue y catálogo de ejercicios generado automáticamente (`npm run docs:catalog`).
+- `SECURITY.md`, `.editorconfig`, `.nvmrc` y plantillas de GitHub revisadas.
+- Pruebas del modo sin interfaz (`tests/headless.test.ts`): normalización sobre miles de respuestas oficiales, ejemplos documentados, reglas de práctica, sesión, JSON-RPC, MCP y la CLI como proceso real.
 
 ### Cambiado
-- **Arquitectura por capas**: `core` (matemática exacta) → `domain` (contratos y generadores) → `checking` (calificación) → `services` (navegador) → `ui` (componentes) → `app` (composición, store y controlador). Un archivo por generador.
-- Interfaz reescrita en componentes sin framework con un store observable; estilos divididos en tokens, base, layout, componentes y teclado.
-- **KaTeX y MathLive se cargan desde jsDelivr** con versión fija y SRI. Bundle: 1,145 KB → 98 KB (326 KB → 34 KB gzip). Sin dependencias npm en tiempo de ejecución.
-- Los pasos con diagramas de Venn ahora son datos (`VennSpec`) y la UI dibuja el SVG.
-- Claves de `localStorage` con espacio de nombres (`algebra-lab:stats:v1`, `algebra-lab:prefs:v1`); las estadísticas de 0.1.0 se migran automáticamente.
-- Los tests terminan con código ≠ 0 si algo falla (aptos para CI). TypeScript con `noUnusedLocals`/`noUnusedParameters`.
+
+- **Nuevo nombre: Math Lab** (antes Álgebra Lab). Nuevo logotipo e iconos.
+- Las reglas de práctica (intentos, rachas, historial) se trasladan a `src/domain/practice.ts` y la descripción de los campos de respuesta a `src/domain/answer-fields.ts`, compartidas por la web y el modo sin interfaz.
+- Iconos SVG propios en lugar de emojis y símbolos tipográficos en toda la interfaz.
+- Textos de la interfaz y de la documentación revisados con registro formal.
+- El enlace de «Compartir» se construye a partir del ejercicio y no de la dirección actual.
+- Claves de almacenamiento `math-lab:stats:v1` y `math-lab:prefs:v1`; los datos de versiones anteriores se migran automáticamente.
+- La integración continua se ejecuta en Node 20 y 22 e incluye las pruebas del modo sin interfaz.
+- Comprobación de tipos separada para el código del navegador (`tsconfig.json`) y el de Node (`tsconfig.node.json`).
+
+### Corregido
+
+- La etiqueta «Práctica mixta» del ejercicio se actualiza al activar o desactivar el modo.
+- El formato documentado de las respuestas en forma binómica describe con exactitud lo que se comprueba.
 
 ### Eliminado
-- Fuentes de MathLive copiadas en `public/` (ahora vienen de la CDN).
+
+- `scripts/show-exercise.ts`, sustituido por `math-lab show` y `math-lab solution`.
+
+## [0.2.0] — 2026-11-30
+
+Versión de consolidación, sin temas nuevos.
+
+### Corregido
+
+- **El teclado virtual no funcionaba.** Cuando la página se ejecuta dentro de un marco incrustado, MathLive delega su teclado en la ventana superior, que nunca lo mostraba. Se sustituyó por un teclado propio que inserta en el campo activo sin retirarle el foco.
+- En dispositivos táctiles, con el teclado virtual abierto ya no aparece también el teclado del sistema.
+- El teclado virtual ya no oculta el contenido: la página reserva su altura y la retroalimentación se desplaza a la vista.
+- El dibujo de diagramas de Venn fallaba con conjuntos con nombres distintos de A, B y C.
+
+### Añadido
+
+- Teclado virtual con capas 123, ℂ, ∪ ∩ y abc, seleccionada automáticamente según el ejercicio.
+- Validación de sintaxis en tiempo real y ejemplo de formato en cada campo.
+- Atajos de teclado globales, diálogo de ayuda y sustituciones de escritura en el editor.
+- Revelado progresivo de la solución e indicación de comparación exacta o numérica.
+- Botón para compartir el ejercicio, tema claro, oscuro o automático, menú lateral en móvil y contador de resueltos por tipo.
+- Pantalla de carga y pantalla de error con reintento.
+- Archivos del proyecto: registro de cambios, guía de contribución, licencia, integración continua y plantillas.
+- Prueba de separación por capas.
+
+### Cambiado
+
+- Arquitectura por capas: `core`, `domain`, `checking`, `services`, `ui` y `app`; un archivo por generador.
+- Interfaz reescrita en componentes sin framework con un store observable.
+- KaTeX y MathLive se cargan desde jsDelivr con versión fija y SRI; el paquete de la aplicación pasa de 1 145 KB a 98 KB.
+- Los diagramas de Venn de las soluciones se describen como datos y la interfaz los dibuja.
+- Claves de almacenamiento con espacio de nombres y migración automática.
+
+### Eliminado
+
+- Fuentes de MathLive copiadas en `public/`.
 
 ## [0.1.0] — 2026-11-29
 
 ### Añadido
-- Primera versión (MVP): 12 tipos de ejercicio procedurales en dos temas.
-  - Números complejos: operaciones, división, potencias de *i*, forma polar/exponencial, De Moivre, raíces n-ésimas, ecuaciones.
+
+- Primera versión: doce tipos de ejercicio procedurales en dos temas.
+  - Números complejos: operaciones, división, potencias de i, forma polar y exponencial, De Moivre, raíces n-ésimas y ecuaciones.
   - Conjuntos: operaciones, simplificación con leyes, identidades, cardinalidad, producto cartesiano y conjunto potencia.
-- Núcleo de aritmética exacta (racionales `BigInt`, radicales, ángulos `kπ/12`).
+- Núcleo de aritmética exacta: racionales sobre `BigInt`, radicales y ángulos múltiplos de π/12.
 - Editor MathLive, verificación exacta con respaldo numérico, pistas y solución paso a paso con diagramas de Venn.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/OWNER/algebra-lab/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/OWNER/algebra-lab/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/OWNER/algebra-lab/releases/tag/v0.1.0
+[Sin publicar]: https://github.com/OWNER/math-lab/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/OWNER/math-lab/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/OWNER/math-lab/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/OWNER/math-lab/releases/tag/v0.1.0

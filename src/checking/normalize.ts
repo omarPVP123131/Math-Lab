@@ -1,0 +1,139 @@
+// Normalización de respuestas escritas en texto plano o Unicode a LaTeX.
+//
+// La interfaz web recibe LaTeX de MathLive, pero los clientes sin interfaz (CLI, agentes de IA)
+// suelen escribir "sqrt(3)", "√3", "±", "{1,2}", "A'", "∪", etc. Esta función traduce esas
+// notaciones al subconjunto de LaTeX que entienden los parsers. Es idempotente sobre LaTeX válido.
+import type { AnswerSpec } from '../domain/types';
+
+const UNICODE: [RegExp, string][] = [
+  [/[−–—]/g, '-'],
+  [/±|\+\/-|\+-/g, '\\pm '],
+  [/∓|-\/\+/g, '\\mp '],
+  [/π/g, '\\pi '],
+  [/°/g, '^{\\circ}'],
+  [/∪/g, '\\cup '],
+  [/∩/g, '\\cap '],
+  [/∖/g, '\\setminus '],
+  [/[△Δ⊖]/g, '\\triangle '],
+  [/[∅Øø]/g, '\\varnothing '],
+  [/ᶜ/g, '^{c}'],
+  [/[·⋅]/g, '\\cdot '],
+  [/[′’]/g, "'"],
+  [/ⅈ/g, 'i'],
+];
+
+const WORDS: [RegExp, string][] = [
+  [/(?<![\\a-zA-Z])pi(?![a-zA-Z])/g, '\\pi '],
+  [/(?<![\\a-zA-Z]|\\operatorname\{)cis(?![a-zA-Z])/g, '\\operatorname{cis}'],
+  [/(?<![\\a-zA-Z]|\\operatorname\{)(cos|sin)(?![a-zA-Z])/g, '\\$1 '],
+  [/(?<![\\a-zA-Z])(union|cup)(?![a-zA-Z])/gi, '\\cup '],
+  [/(?<![\\a-zA-Z])(intersection|inter|cap)(?![a-zA-Z])/gi, '\\cap '],
+  [/(?<![\\a-zA-Z])(setminus|minus)(?![a-zA-Z])/gi, '\\setminus '],
+  [/(?<![\\a-zA-Z])(symdiff|delta)(?![a-zA-Z])/gi, '\\triangle '],
+  [/(?<![\\a-zA-Z])(emptyset|empty|vacio|vacío)(?![a-zA-Z])/gi, '\\varnothing '],
+];
+
+/** Índice del paréntesis que cierra al abierto en `open`, o -1. */
+function matching(s: string, open: number, o = '(', c = ')'): number {
+  let depth = 0;
+  for (let i = open; i < s.length; i++) {
+    if (s[i] === o) depth++;
+    else if (s[i] === c && --depth === 0) return i;
+  }
+  return -1;
+}
+
+/** sqrt(x) y √(x) → \sqrt{x};  sqrt3 y √3 → \sqrt{3}. */
+function convertRoots(s: string): string {
+  s = s.replace(/(?<![\\a-zA-Z])sqrt/g, '√');
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] !== '√') { out += s[i]; continue; }
+    let j = i + 1;
+    while (s[j] === ' ') j++;
+    if (s[j] === '(') {
+      const k = matching(s, j);
+      if (k > 0) { out += `\\sqrt{${convertRoots(s.slice(j + 1, k))}}`; i = k; continue; }
+    }
+    if (s[j] === '{') { out += '\\sqrt'; i = j - 1; continue; }
+    const m = /^\d+/.exec(s.slice(j));
+    if (m) { out += `\\sqrt{${m[0]}}`; i = j + m[0].length - 1; continue; }
+    out += '\\sqrt';
+  }
+  return out;
+}
+
+/** a^(x) → a^{x}  (los paréntesis de un exponente no forman parte del valor). */
+function convertExponents(s: string): string {
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    out += s[i];
+    if (s[i] === '^' && s[i + 1] === '(') {
+      const k = matching(s, i + 1);
+      if (k > 0) { out += `{${convertExponents(s.slice(i + 2, k))}}`; i = k; }
+    }
+  }
+  return out;
+}
+
+/** Llaves sin barra que delimitan conjuntos: {1,2} → \{1,2\}. Respeta los argumentos de comandos (\frac{1}{2}). */
+function convertSetBraces(s: string): string {
+  const stack: boolean[] = []; // true = llave de conjunto
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '\\' && (s[i + 1] === '{' || s[i + 1] === '}')) { out += c + s[i + 1]; i++; continue; }
+    if (c === '{') {
+      const before = out.replace(/\s+$/, '');
+      const isArg = /\\[a-zA-Z]+$/.test(before) || /[}^_]$/.test(before);
+      stack.push(!isArg);
+      out += isArg ? '{' : '\\{';
+    } else if (c === '}') {
+      out += stack.pop() ? '\\}' : '}';
+    } else out += c;
+  }
+  return out;
+}
+
+/** Complemento con apóstrofo o con el sufijo "^c" sin llaves: A' → A^{c}. */
+function convertComplement(s: string): string {
+  return s.replace(/'/g, '^{c}').replace(/\^c(?![a-zA-Z{])/g, '^{c}');
+}
+
+/**
+ * Convierte una respuesta escrita a mano al LaTeX que esperan los parsers.
+ * @param spec   tipo de respuesta del ejercicio (algunas reglas dependen de él)
+ * @param field  clave del campo ('main', 'r', 't', 'choice')
+ */
+export function normalizeInput(spec: AnswerSpec, field: string, text: string): string {
+  if (field === 'choice') return normalizeChoice(spec, text);
+  let s = text.trim();
+  // Quitar delimitadores matemáticos que suelen añadir los modelos de lenguaje.
+  s = s.replace(/^\$\$?([\s\S]*?)\$?\$$/, '$1').replace(/^\\\(([\s\S]*)\\\)$/, '$1').replace(/^\\\[([\s\S]*)\\\]$/, '$1').trim();
+  for (const [re, to] of UNICODE) s = s.replace(re, to);
+  s = convertRoots(s);
+  for (const [re, to] of WORDS) s = s.replace(re, to);
+  s = convertExponents(s);
+  if (spec.kind === 'setLiteral') s = convertSetBraces(s);
+  if (spec.kind === 'setExpr') s = convertComplement(s);
+  if (spec.kind !== 'setExpr' && spec.kind !== 'setLiteral') s = s.replace(/\*/g, '\\cdot ');
+  return s.replace(/\s{2,}/g, ' ').trim();
+}
+
+/** Acepta el identificador de la opción o su etiqueta, sin distinguir mayúsculas ni acentos. */
+function normalizeChoice(spec: AnswerSpec, text: string): string {
+  if (spec.kind !== 'choice') return text;
+  const plain = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  const t = plain(text);
+  const hit = spec.options.find(o => plain(o.id) === t || plain(o.label) === t)
+    ?? (/^(true|v|si|yes|cierto|verdad)/.test(t) ? spec.options.find(o => plain(o.label).startsWith('verdad'))
+      : /^(false|f$|no$|fals)/.test(t) ? spec.options.find(o => plain(o.label).startsWith('fals')) : undefined);
+  return hit ? hit.id : text;
+}
+
+/** Normaliza todas las entradas de una respuesta. */
+export function normalizeInputs(spec: AnswerSpec, inputs: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(inputs)) out[k] = typeof v === 'string' ? normalizeInput(spec, k, v) : String(v);
+  return out;
+}

@@ -1,0 +1,310 @@
+# Catálogo de ejercicios
+
+> Documento generado automáticamente con `npm run docs:catalog` a partir de `src/domain`. No se edita a mano.
+
+Cada tipo de ejercicio admite tres niveles de dificultad. Los ejemplos se identifican como `tipo/dificultad/semilla`;
+el mismo identificador produce siempre el mismo ejercicio en la web (`#tipo/dificultad/semilla`) y en el modo sin interfaz.
+
+## Números complejos
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `c-ops` | Operaciones en forma binómica | Número complejo |
+| `c-div` | División de complejos | Número complejo |
+| `c-powi` | Potencias de i | Número complejo |
+| `c-polar` | Forma polar y exponencial | Módulo y argumento |
+| `c-moivre` | Potencias (De Moivre) | Número complejo |
+| `c-roots` | Raíces n-ésimas | Módulo común y lista de argumentos |
+| `c-eq` | Ecuaciones en ℂ | Lista de números complejos |
+
+### Operaciones en forma binómica (`c-ops`)
+
+Suma, resta, producto, conjugado y potencias pequeñas.
+
+**Ejemplo, nivel Básico** — `c-ops/1/7`
+
+> Calcula y expresa el resultado en forma binómica $a+bi$:
+>
+> $$-5 + 5i + \left(2 - i\right)$$
+
+Respuesta: $-3 + 4i$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `c-ops/3/7`
+
+> Calcula y expresa el resultado en forma binómica $a+bi$:
+>
+> $$\left(-3 + 3i\right)^{3}$$
+
+Respuesta: $54 + 54i$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un número complejo en forma binómica a + bi: una sola parte real y una sola parte imaginaria, con i como factor una única vez, sin i en denominadores y sin funciones por evaluar (cos, sen, e, módulo, conjugado). Ejemplos: `3 - 2i`, `3/5 + 4/5 i`, `\frac{3}{5}+\frac{4}{5}i`, `sqrt(3) + i`, `-1 + √3 i`.
+
+### División de complejos (`c-div`)
+
+Cocientes usando el conjugado del denominador.
+
+**Ejemplo, nivel Básico** — `c-div/1/7`
+
+> Calcula y expresa el resultado en forma binómica $a+bi$ (puedes usar fracciones):
+>
+> $$\dfrac{3 - i}{-3 - 3i}$$
+
+Respuesta: $-\frac{1}{3} + \frac{2}{3}i$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `c-div/3/7`
+
+> Calcula y expresa el resultado en forma binómica $a+bi$ (puedes usar fracciones):
+>
+> $$\dfrac{-4 + 4i}{1 - i} + \dfrac{2i}{-1 - 2i}$$
+
+Respuesta: $-\frac{24}{5} - \frac{2}{5}i$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un número complejo en forma binómica a + bi: una sola parte real y una sola parte imaginaria, con i como factor una única vez, sin i en denominadores y sin funciones por evaluar (cos, sen, e, módulo, conjugado). Ejemplos: `3 - 2i`, `3/5 + 4/5 i`, `\frac{3}{5}+\frac{4}{5}i`, `sqrt(3) + i`, `-1 + √3 i`.
+
+### Potencias de i (`c-powi`)
+
+Ciclo de las potencias de la unidad imaginaria.
+
+**Ejemplo, nivel Básico** — `c-powi/1/7`
+
+> Simplifica:
+>
+> $$i^{11}$$
+
+Respuesta: $-i$ · 3 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Avanzado** — `c-powi/3/7`
+
+> Simplifica:
+>
+> $$i + i^2 + i^3 + \cdots + i^{13}$$
+
+Respuesta: $i$ · 4 pasos de solución · 1 pistas
+
+Campos de respuesta:
+
+- `main`: Un número complejo en forma binómica a + bi: una sola parte real y una sola parte imaginaria, con i como factor una única vez, sin i en denominadores y sin funciones por evaluar (cos, sen, e, módulo, conjugado). Ejemplos: `3 - 2i`, `3/5 + 4/5 i`, `\frac{3}{5}+\frac{4}{5}i`, `sqrt(3) + i`, `-1 + √3 i`.
+
+### Forma polar y exponencial (`c-polar`)
+
+Módulo, argumento y conversión entre formas.
+
+**Ejemplo, nivel Básico** — `c-polar/1/7`
+
+> Expresa en forma polar: da el **módulo** $r$ y un **argumento** $\theta$ (en radianes) de
+>
+> $$z = 5$$
+
+Respuesta: $r = 5,\quad \theta = 0 \;(+2k\pi)$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `c-polar/3/7`
+
+> Sean $z_1 = 6e^{i\frac{\pi}{6}}$ y $z_2 = 4e^{-i\frac{2\pi}{3}}$. Da el módulo y un argumento de
+>
+> $$z_1 \cdot z_2$$
+
+Respuesta: $r = 24,\quad \theta = -\frac{\pi}{2}\;(+2k\pi)$ · 4 pasos de solución · 1 pistas
+
+Campos de respuesta:
+
+- `r`: El módulo exacto (entero, fracción o radical). Ejemplos: `2`, `2sqrt(2)`, `2\sqrt{2}`, `3/2`.
+- `t`: Un argumento en radianes (múltiplo de π) o en grados con °. Se acepta cualquier representante módulo 2π. Ejemplos: `3pi/4`, `\frac{3\pi}{4}`, `-5π/4`, `135°`.
+
+### Potencias (De Moivre) (`c-moivre`)
+
+Potencias grandes vía forma polar.
+
+**Ejemplo, nivel Básico** — `c-moivre/1/7`
+
+> Calcula usando el teorema de De Moivre y expresa en forma binómica:
+>
+> $$\left(1 + i\right)^{4}$$
+
+Respuesta: $-4$ · 7 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `c-moivre/3/7`
+
+> Calcula usando el teorema de De Moivre y expresa en forma binómica:
+>
+> $$\left(1 + i\right)^{24}$$
+
+Respuesta: $4096$ · 7 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un número complejo en forma binómica a + bi: una sola parte real y una sola parte imaginaria, con i como factor una única vez, sin i en denominadores y sin funciones por evaluar (cos, sen, e, módulo, conjugado). Ejemplos: `3 - 2i`, `3/5 + 4/5 i`, `\frac{3}{5}+\frac{4}{5}i`, `sqrt(3) + i`, `-1 + √3 i`.
+
+### Raíces n-ésimas (`c-roots`)
+
+Todas las raíces de un complejo (fórmula de De Moivre).
+
+**Ejemplo, nivel Básico** — `c-roots/1/7`
+
+> Encuentra todas las soluciones de la ecuación. Da el **módulo común** $r$ y la **lista de los 2 argumentos** separados por comas (cualquier representante módulo $2\pi$):
+>
+> $$z^{2} = -i$$
+
+Respuesta: $r = 1,\quad \theta \in \left\{\frac{3\pi}{4},\ \frac{7\pi}{4}\right\}$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `c-roots/3/7`
+
+> Encuentra todas las soluciones de la ecuación. Da el **módulo común** $r$ y la **lista de los 4 argumentos** separados por comas (cualquier representante módulo $2\pi$):
+>
+> $$z^{4} = \frac{\sqrt{3}}{2} - \frac{1}{2}i$$
+
+Respuesta: $r = 1,\quad \theta \in \left\{\frac{11\pi}{24},\ \frac{23\pi}{24},\ \frac{35\pi}{24},\ \frac{47\pi}{24}\right\}$ · 6 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `r`: El módulo común de todas las raíces (exacto). Ejemplos: `2`, `sqrt(2)`, `2sqrt(2)`.
+- `t`: Los n argumentos separados por comas, en radianes o grados. Cada uno se compara módulo 2π; el orden no importa. Ejemplos: `pi/6, 5pi/6, 3pi/2`, `30°, 150°, 270°`.
+
+### Ecuaciones en ℂ (`c-eq`)
+
+Lineales y cuadráticas con soluciones complejas.
+
+**Ejemplo, nivel Básico** — `c-eq/1/7`
+
+> Resuelve en $\mathbb{C}$ (escribe las soluciones separadas por coma, o usa $\pm$):
+>
+> $$z^2 + 10z + 26 = 0$$
+
+Respuesta: $z = -5 \pm i$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `c-eq/3/7`
+
+> Resuelve en $\mathbb{C}$ (soluciones separadas por coma):
+>
+> $$z^2 + 2iz + \left(-6 - 12i\right) = 0$$
+
+Respuesta: $z_1 = -3 - 3i,\quad z_2 = 3 + i$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Todas las soluciones separadas por comas, cada una en forma binómica a + bi. Se admite ± para abreviar pares de soluciones. El orden no importa; no repita soluciones. Ejemplos: `2 + 3i, 2 - 3i`, `2 ± 3i`, `2 \pm 3i`, `-1/2, 3i`.
+
+## Álgebra de conjuntos
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `s-ops` | Operaciones con conjuntos | Conjunto por extensión |
+| `s-simp` | Simplificación con leyes | Expresión de conjuntos |
+| `s-ident` | ¿Identidad verdadera? | Opción múltiple |
+| `s-card` | Cardinalidad e inclusión–exclusión | Número entero |
+| `s-cart` | Producto cartesiano y potencia | Conjunto por extensión |
+
+### Operaciones con conjuntos (`s-ops`)
+
+Unión, intersección, diferencia, complemento y diferencia simétrica.
+
+**Ejemplo, nivel Básico** — `s-ops/1/7`
+
+> Sea $U = \{1, 2, 3, 4, 5, 6, 7, 8, 9, 10\}$ y $A = \{2, 5, 7\},\quad B = \{1, 4, 6, 8\}$. Calcula (escribe el conjunto entre llaves o $\varnothing$):
+>
+> $$\left(A \cup B^{c}\right)^{c}$$
+
+Respuesta: $\{1, 4, 6, 8\}$ · 4 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `s-ops/3/7`
+
+> Sea $U = \{1, 2, \dots, 15\}$ y $A = \{4, 8, 9, 12, 15\},\quad B = \{1, 6, 7, 11, 13, 15\},\quad C = \{3, 4, 5, 6, 7, 12, 14\}$. Calcula (escribe el conjunto entre llaves o $\varnothing$):
+>
+> $$C \,\triangle\, A \,\triangle\, \left(B \setminus \left(B \,\triangle\, C\right)\right)$$
+
+Respuesta: $\{3, 5, 8, 9, 14, 15\}$ · 5 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Un conjunto por extensión entre llaves. El orden y los repetidos no importan. Use ∅ o {} para el vacío; los pares ordenados se escriben (a, b). Ejemplos: `{1, 4, 7}`, `\{1, 4, 7\}`, `∅`, `{}`, `{(1,a), (2,b)}`, `{∅, {1}}`.
+
+### Simplificación con leyes (`s-simp`)
+
+Reduce expresiones con De Morgan, absorción, distributiva…
+
+**Ejemplo, nivel Básico** — `s-simp/1/7`
+
+> Simplifica al máximo usando las leyes del álgebra de conjuntos ($U$ es el universo):
+>
+> $$A \cup \left(A \cap C\right)$$
+
+Respuesta: $A$ · 2 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `s-simp/3/7`
+
+> Simplifica al máximo usando las leyes del álgebra de conjuntos ($U$ es el universo):
+>
+> $$A \cup \left(\left(A \cap C\right)^{c} \cap \left(A \cap C \cap B\right)^{c}\right)^{c}$$
+
+Respuesta: $A$ · 5 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Una expresión de conjuntos con las variables A, C, equivalente a la dada y con el menor número de apariciones de variables. Operadores: ∪, ∩, \ (diferencia), △, complemento (A' o A^c), paréntesis. Ejemplos: `A ∩ B'`, `A \cap B^{c}`, `A cap B^c`, `(A ∪ B)^c`.
+
+### ¿Identidad verdadera? (`s-ident`)
+
+Decide y justifica con tabla de pertenencia o contraejemplo.
+
+**Ejemplo, nivel Básico** — `s-ident/1/7`
+
+> ¿La siguiente identidad es válida para cualesquiera conjuntos?
+>
+> $$\left(A \cup B\right)^{c} = A^{c} \cap B^{c}$$
+
+Respuesta: $\text{Verdadera}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `s-ident/3/7`
+
+> ¿La siguiente identidad es válida para cualesquiera conjuntos?
+>
+> $$\left(A \cup B\right)^{c} = A^{c} \cap B^{c}$$
+
+Respuesta: $\text{Verdadera}$ · 3 pasos de solución · 2 pistas
+
+### Cardinalidad e inclusión–exclusión (`s-card`)
+
+Problemas de encuestas con diagramas de Venn.
+
+**Ejemplo, nivel Básico** — `s-card/1/7`
+
+> Se encuestó a $57$ estudiantes. $29$ estudian Inglés. $23$ estudian Francés. $4$ estudian Inglés y Francés. ¿Cuántos no estudian **ninguna** de las dos?
+
+Respuesta: $9$ · 6 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `s-card/3/7`
+
+> Se encuestó a $102$ estudiantes. $60$ estudian Inglés. $52$ estudian Francés. $41$ estudian Alemán. $27$ estudian Inglés y Francés. $21$ estudian Inglés y Alemán. $14$ estudian Francés y Alemán. $2$ estudian las tres. ¿Cuántos estudian Francés o Alemán pero **no** Inglés?
+
+Respuesta: $33$ · 12 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un número entero. Ejemplos: `42`.
+
+### Producto cartesiano y potencia (`s-cart`)
+
+A×B, P(A) y combinaciones.
+
+**Ejemplo, nivel Básico** — `s-cart/1/7`
+
+> Sean $A = \{2, 5\}$ y $B = \{x, y\}$. Calcula:
+>
+> $$B \times A$$
+
+Respuesta: $\{(x, 2), (x, 5), (y, 2), (y, 5)\}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `s-cart/3/7`
+
+> Sean $A = \{2, 3, 5\}$ y $B = \{1, 4, 5\}$. Calcula:
+>
+> $$\mathcal{P}(A) \cap \mathcal{P}(B)$$
+
+Respuesta: $\{\varnothing, \{5\}\}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un conjunto por extensión entre llaves. El orden y los repetidos no importan. Use ∅ o {} para el vacío; los pares ordenados se escriben (a, b). Ejemplos: `{1, 4, 7}`, `\{1, 4, 7\}`, `∅`, `{}`, `{(1,a), (2,b)}`, `{∅, {1}}`.

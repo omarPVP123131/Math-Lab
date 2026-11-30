@@ -2,7 +2,7 @@
 .brand { display: flex; gap: .8rem; align-items: center; min-width: 0; }
 .brand h1 { margin: 0; font-size: 1.12rem; letter-spacing: -.01em; }
 .brand p { margin: 0; color: var(--muted); font-size: .83rem; }
-.logo { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 11px; background: linear-gradient(135deg, #6366f1, #4338ca); color: white; font-size: 1.4rem; }
+.logo { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 11px; background: linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: 0 2px 8px rgba(79,70,229,.3); }
 .top-right { display: flex; align-items: center; gap: 1.2rem; }
 .top-actions { display: flex; gap: .4rem; }
 .stats { display: flex; gap: 1.1rem; }

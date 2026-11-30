@@ -1,42 +1,57 @@
-// Persistencia local (localStorage) con valores por defecto y tolerancia a datos corruptos.
+// Persistencia local (localStorage) con valores por defecto, migración de versiones
+// anteriores y tolerancia a datos corruptos o a la falta de almacenamiento.
+import { emptyStats, type Stats } from '../domain/practice';
+import type { Difficulty, Topic } from '../domain/types';
 
-export interface TypeStats { a: number; s: number }
-export interface Stats { attempted: number; solved: number; streak: number; best: number; perType: Record<string, TypeStats> }
+export type { Stats } from '../domain/practice';
 export type Theme = 'auto' | 'light' | 'dark';
-export interface Prefs { theme: Theme; keyboard: boolean; difficulty: 1 | 2 | 3 }
+/** Práctica mixta: tipo de ejercicio aleatorio dentro de un tema o de todo el catálogo. */
+export type MixMode = 'off' | 'all' | Topic;
+export interface Prefs { theme: Theme; keyboard: boolean; difficulty: Difficulty; mix: MixMode }
 
-const KEYS = { stats: 'algebra-lab:stats:v1', prefs: 'algebra-lab:prefs:v1' } as const;
+export const STORAGE_KEYS = { stats: 'math-lab:stats:v1', prefs: 'math-lab:prefs:v1' } as const;
 
-const LEGACY_STATS_KEY = 'algebra-lab-stats-v1'; // v0.1.0
+/** Claves de versiones anteriores, de la más reciente a la más antigua. */
+const LEGACY = {
+  stats: ['algebra-lab:stats:v1', 'algebra-lab-stats-v1'],
+  prefs: ['algebra-lab:prefs:v1'],
+} as const;
 
-/** Migra las estadísticas guardadas por v0.1.0 a la nueva clave (una sola vez). */
+const defaultPrefs = (): Prefs => ({ theme: 'auto', keyboard: false, difficulty: 1, mix: 'off' });
+
+/** Copia los datos de claves antiguas a las actuales (una sola vez) y elimina las antiguas. */
 function migrate() {
   try {
-    const old = localStorage.getItem(LEGACY_STATS_KEY);
-    if (old && !localStorage.getItem(KEYS.stats)) localStorage.setItem(KEYS.stats, old);
-    if (old) localStorage.removeItem(LEGACY_STATS_KEY);
+    for (const k of ['stats', 'prefs'] as const) {
+      for (const old of LEGACY[k]) {
+        const v = localStorage.getItem(old);
+        if (v !== null && localStorage.getItem(STORAGE_KEYS[k]) === null) localStorage.setItem(STORAGE_KEYS[k], v);
+        localStorage.removeItem(old);
+      }
+    }
   } catch { /* sin acceso a localStorage */ }
 }
-
-const emptyStats = (): Stats => ({ attempted: 0, solved: 0, streak: 0, best: 0, perType: {} });
-const defaultPrefs = (): Prefs => ({ theme: 'auto', keyboard: false, difficulty: 1 });
 
 function read<T extends object>(key: string, fallback: () => T): T {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? { ...fallback(), ...JSON.parse(raw) } : fallback();
+    const v = raw ? JSON.parse(raw) : null;
+    return v && typeof v === 'object' ? { ...fallback(), ...v } : fallback();
   } catch {
     return fallback();
   }
 }
 function write(key: string, v: unknown) {
-  try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* modo privado o cuota llena: ignorar */ }
+  try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* modo privado o cuota llena: se ignora */ }
 }
 
+let migrated = false;
+const ensureMigrated = () => { if (!migrated) { migrate(); migrated = true; } };
+
 export const storage = {
-  loadStats: () => { migrate(); return read(KEYS.stats, emptyStats); },
-  saveStats: (s: Stats) => write(KEYS.stats, s),
-  resetStats: (): Stats => { const s = emptyStats(); write(KEYS.stats, s); return s; },
-  loadPrefs: () => read(KEYS.prefs, defaultPrefs),
-  savePrefs: (p: Prefs) => write(KEYS.prefs, p),
+  loadStats: (): Stats => { ensureMigrated(); const s = read(STORAGE_KEYS.stats, emptyStats); return { ...s, history: Array.isArray(s.history) ? s.history : [] }; },
+  saveStats: (s: Stats) => write(STORAGE_KEYS.stats, s),
+  resetStats: (): Stats => { const s = emptyStats(); write(STORAGE_KEYS.stats, s); return s; },
+  loadPrefs: (): Prefs => { ensureMigrated(); return read(STORAGE_KEYS.prefs, defaultPrefs); },
+  savePrefs: (p: Prefs) => write(STORAGE_KEYS.prefs, p),
 };

@@ -1,0 +1,474 @@
+# Modo sin interfaz
+
+Math Lab puede utilizarse sin navegador. El modo sin interfaz expone todas las funciones de la aplicación web (generación de ejercicios, validación de sintaxis, calificación, pistas, soluciones paso a paso y estadísticas) mediante tres mecanismos que comparten la misma implementación:
+
+| Mecanismo | Uso previsto | Transporte |
+|---|---|---|
+| Línea de comandos | Personas, scripts y agentes con acceso a una terminal | Argumentos y salida estándar |
+| JSON-RPC 2.0 | Integraciones programáticas de cualquier lenguaje | Una petición JSON por línea en stdin/stdout |
+| Model Context Protocol (MCP) | Agentes de IA (Claude, Cursor, VS Code, Codex y otros clientes MCP) | stdio |
+
+El objetivo es que un agente de IA sin acceso a un navegador pueda practicar, resolver y explicar ejercicios con las mismas garantías de exactitud que la interfaz web.
+
+## Contenido
+
+1. [Requisitos e instalación](#1-requisitos-e-instalación)
+2. [Conceptos](#2-conceptos)
+3. [Línea de comandos](#3-línea-de-comandos)
+4. [Protocolo JSON-RPC](#4-protocolo-json-rpc)
+5. [Servidor MCP](#5-servidor-mcp)
+6. [Modelo de datos](#6-modelo-de-datos)
+7. [Escritura de respuestas](#7-escritura-de-respuestas)
+8. [Recomendaciones para agentes de IA](#8-recomendaciones-para-agentes-de-ia)
+9. [Persistencia y concurrencia](#9-persistencia-y-concurrencia)
+
+---
+
+## 1. Requisitos e instalación
+
+El modo sin interfaz es un único archivo JavaScript (`math-lab.mjs`, unos 165 KB) sin dependencias. Requiere **Node.js 20 o posterior**. No realiza peticiones de red.
+
+Existen tres formas de obtenerlo:
+
+**a) Descarga desde un despliegue web.** Cada despliegue publica el archivo junto a la aplicación:
+
+```bash
+curl -fsSLO https://<su-dominio>/math-lab.mjs
+node math-lab.mjs --version
+```
+
+La descarga también está disponible en la aplicación web, en el diálogo de ayuda.
+
+**b) Compilación desde el repositorio.**
+
+```bash
+git clone https://github.com/OWNER/math-lab.git
+cd math-lab
+npm install          # el script prepare compila bin/math-lab.mjs
+node bin/math-lab.mjs --help
+```
+
+Opcionalmente, `npm link` instala el comando `math-lab` de forma global.
+
+**c) Ejecución directa del código fuente** (desarrollo):
+
+```bash
+npm run cli -- new --topic sets
+```
+
+En el resto del documento se escribe `math-lab` para referirse a cualquiera de estas formas (`node math-lab.mjs`, `node bin/math-lab.mjs` o el comando global).
+
+## 2. Conceptos
+
+**Ejercicio.** Se identifica por la terna `tipo/dificultad/semilla`, por ejemplo `c-roots/2/1234`. La generación es determinista: el mismo identificador produce exactamente el mismo enunciado, la misma respuesta y la misma solución en la CLI, en el protocolo y en la web (`https://<su-dominio>/#c-roots/2/1234`).
+
+**Tipos.** Doce tipos en dos temas (`complex` y `sets`). La lista completa está en el [catálogo](catalogo.md) y se obtiene con `math-lab types`.
+
+**Dificultad.** `1` (Básico), `2` (Intermedio) o `3` (Avanzado).
+
+**Sesión.** Conserva el ejercicio actual, el progreso de cada ejercicio (respuestas enviadas, pistas mostradas, si se resolvió o se consultó la solución) y las estadísticas (intentos, resueltos, racha e historial). Las operaciones que aceptan un `id` opcional utilizan el ejercicio actual cuando se omite; al indicar un `id`, ese ejercicio pasa a ser el actual.
+
+**Resultado de una calificación.**
+
+| Estado | Significado | ¿Cuenta como intento? |
+|---|---|---|
+| `correct` | Respuesta correcta y en la forma pedida | Sí |
+| `partial` | Valor correcto en una forma no pedida (por ejemplo, sin simplificar) o lista incompleta | Sí |
+| `wrong` | Respuesta incorrecta; reinicia la racha | Sí |
+| `error` | Error de sintaxis o campo vacío | No |
+
+Consultar la solución de un ejercicio no resuelto cuenta como intento y reinicia la racha. Resolver un ejercicio después de consultar su solución no suma a las estadísticas.
+
+## 3. Línea de comandos
+
+```
+math-lab <comando> [argumentos] [opciones]
+```
+
+### 3.1 Comandos
+
+| Comando | Descripción |
+|---|---|
+| `types` | Catálogo de temas y tipos de ejercicio. |
+| `new [--type ID] [--topic T] [--difficulty N] [--seed S]` | Genera un ejercicio y lo establece como actual. Sin `--type`, el tipo se elige al azar (dentro de `--topic` si se indica). |
+| `show [ID]` | Muestra el enunciado, los campos de respuesta y el progreso. |
+| `hint [ID] [--index N]` | Muestra la siguiente pista. Con `--index`, muestra la pista N sin avanzar el contador. |
+| `validate [ID] [--field K] VALOR` | Comprueba la sintaxis de un valor sin calificarlo. |
+| `check [ID] RESPUESTA` | Califica una respuesta de un solo campo. |
+| `check [ID] --field K=V [--field K=V ...]` | Califica una respuesta de varios campos. |
+| `check [ID] --answers JSON` | Califica una respuesta expresada como objeto JSON. |
+| `solution [ID]` | Muestra la solución paso a paso y la respuesta final. |
+| `stats [--reset]` | Muestra (o reinicia) las estadísticas. |
+| `syntax` | Guía de escritura de respuestas. |
+| `call METODO [PARAMS_JSON]` | Ejecuta un método del protocolo JSON-RPC y escribe el resultado en JSON. |
+| `rpc` | Inicia el servidor JSON-RPC por stdin/stdout. |
+| `mcp` | Inicia el servidor MCP por stdio. |
+| `play` | Sesión interactiva en la terminal (véase 3.5). |
+
+Alias: `catalog` equivale a `types`; `submit` y `answer` equivalen a `check`. Las opciones cortas `-t`, `-d`, `-s` y `-f` equivalen a `--type`, `--difficulty`, `--seed` y `--field`.
+
+### 3.2 Opciones globales
+
+| Opción | Descripción |
+|---|---|
+| `--json` | Escribe el resultado en JSON en lugar de Markdown. |
+| `--state ARCHIVO` | Archivo de sesión. Por defecto, `~/.math-lab/session.json` o el valor de `MATH_LAB_STATE`. |
+| `--no-state` | No lee ni guarda la sesión. |
+| `--web-url URL` | URL base de la versión web; añade a cada ejercicio un enlace compartible (`webUrl`). También mediante `MATH_LAB_URL`. |
+| `-h`, `--help` / `-v`, `--version` | Ayuda y versión. |
+
+### 3.3 Salida y códigos de terminación
+
+Por defecto la salida es Markdown con las fórmulas en LaTeX entre `$...$`, legible tanto por personas como por modelos de lenguaje, e incluye sugerencias del siguiente comando. Con `--json` se obtiene exactamente el objeto descrito en el [modelo de datos](#6-modelo-de-datos).
+
+| Código | Significado |
+|---|---|
+| `0` | Operación completada (también cuando la respuesta calificada es incorrecta; consulte `status`). |
+| `1` | Error de la operación (por ejemplo, tipo desconocido o falta de ejercicio activo). Con `--json`, el error se escribe como `{"error": {"code", "message"}}`. |
+| `2` | Error de uso (opción desconocida, argumento no válido). |
+
+### 3.4 Ejemplo de sesión
+
+```console
+$ math-lab new --type c-eq --difficulty 1 --seed 77
+# Ecuaciones en ℂ
+
+- Id: `c-eq/1/77`
+- Tema: Números complejos · Dificultad: Básico
+
+## Enunciado
+
+Resuelve en $\mathbb{C}$ (escribe las soluciones separadas por coma, o usa $\pm$):
+
+$$z^2 + 2z + 2 = 0$$
+...
+
+$ math-lab hint
+**Pista 1 de 2** (`c-eq/1/77`)
+
+Usa la fórmula general $z = \frac{-b \pm \sqrt{\Delta}}{2a}$.
+
+$ math-lab check "-1 + i"
+**Parcialmente correcto.** Vas bien, pero faltan 1 solución(es).
+
+$ math-lab check "-1 ± i"
+**Correcto.** Encontraste todas las soluciones.
+
+$ math-lab check c-roots/2/11 --field r=2 --field t="pi/6, 2pi/3, 7pi/6, 5pi/3"
+**Correcto.** ¡Correcto! Tienes las 4 raíces.
+```
+
+### 3.5 Sesión interactiva
+
+`math-lab play` presenta un ejercicio, lee respuestas línea a línea y, tras una respuesta correcta, pasa al siguiente. Admite `--type`, `--topic`, `--difficulty` y, para el primer ejercicio, `--seed`. En los ejercicios con varios campos, la primera línea corresponde al primer campo y la sesión solicita a continuación los restantes.
+
+| Comando | Abreviatura | Acción |
+|---|---|---|
+| `:pista` | `:p` | Muestra la siguiente pista. |
+| `:solucion` | `:s` | Muestra la solución. |
+| `:nuevo` | `:n` | Genera otro ejercicio. |
+| `:stats` | — | Muestra las estadísticas. |
+| `:ayuda` | `:h` | Muestra la guía de escritura de respuestas. |
+| `:salir` | `:q` | Termina la sesión (también al cerrar la entrada). |
+
+La sesión funciona tanto en una terminal como con entrada canalizada, lo que permite automatizarla.
+
+## 4. Protocolo JSON-RPC
+
+`math-lab rpc` lee peticiones [JSON-RPC 2.0](https://www.jsonrpc.org/specification) de la entrada estándar, una por línea, y escribe cada respuesta en una línea de la salida estándar. Admite lotes (arrays) y notificaciones (peticiones sin `id`, que no reciben respuesta). Los mensajes de diagnóstico se escriben únicamente en la salida de error.
+
+Para una única petición sin mantener un proceso abierto, utilice `math-lab call METODO 'PARAMS_JSON'`.
+
+### 4.1 Métodos
+
+| Método | Parámetros | Resultado | Modifica la sesión |
+|---|---|---|---|
+| `catalog` | — | `Catalog` | No |
+| `exercise.new` | `type?`, `topic?`, `difficulty?`, `seed?` | `ExerciseView` | Sí |
+| `exercise.get` | `id?` | `ExerciseView` | No |
+| `exercise.hint` | `id?`, `index?` | `HintView` | Sí |
+| `answer.validate` | `value`, `field?`, `id?` | `ValidationView` | No |
+| `answer.submit` | `answers`, `id?` | `SubmitView` | Sí |
+| `exercise.solution` | `id?` | `SolutionView` | Sí |
+| `stats.get` | — | `StatsView` | No |
+| `stats.reset` | — | `StatsView` | Sí |
+| `syntax.guide` | — | `{ guide: string }` | No |
+| `rpc.describe` | — | Descripción del protocolo con el esquema JSON de cada método | No |
+
+Los parámetros se validan contra el esquema publicado por `rpc.describe`; los parámetros desconocidos se rechazan.
+
+Parámetros:
+
+- `type`: identificador de tipo (`c-ops`, `c-div`, `c-powi`, `c-polar`, `c-moivre`, `c-roots`, `c-eq`, `s-ops`, `s-simp`, `s-ident`, `s-card`, `s-cart`).
+- `topic`: `complex` o `sets`.
+- `difficulty`: `1`, `2` o `3`. Por defecto, `1`.
+- `seed`: entero no negativo.
+- `id`: `tipo/dificultad/semilla`.
+- `index`: número de pista, empezando en 1.
+- `field`: `main`, `r` o `t`, según el ejercicio.
+- `answers`: objeto `{ campo: valor }`. Si el ejercicio tiene un único campo, también se acepta una cadena. En opción múltiple, la clave es `choice` y el valor es el identificador o la etiqueta de la opción.
+
+### 4.2 Errores
+
+| Código | Nombre | Causa |
+|---|---|---|
+| `-32700` | `parse` | La línea no es JSON válido. |
+| `-32600` | `invalidRequest` | La petición no tiene la forma `{ method, params?, id? }`. |
+| `-32601` | `methodNotFound` | Método desconocido. |
+| `-32602` | `invalidParams` | Parámetros que no cumplen el esquema, identificador mal formado, campos desconocidos. |
+| `-32603` | `internal` | Error interno inesperado. |
+| `-32001` | `notFound` | Tipo de ejercicio desconocido o pista inexistente. |
+| `-32002` | `noExercise` | No hay ejercicio actual y no se indicó `id`. |
+
+### 4.3 Ejemplo
+
+```console
+$ math-lab rpc
+→ {"jsonrpc":"2.0","id":1,"method":"exercise.new","params":{"type":"s-simp","difficulty":1,"seed":3}}
+← {"jsonrpc":"2.0","id":1,"result":{"id":"s-simp/1/3","type":"s-simp","topic":"sets", ... }}
+→ {"jsonrpc":"2.0","id":2,"method":"answer.submit","params":{"answers":"A'"}}
+← {"jsonrpc":"2.0","id":2,"result":{"id":"s-simp/1/3","status":"correct","correct":true,"exact":true,
+    "message":"¡Correcto! $A^{c}$ es equivalente y está simplificada.","normalized":{"main":"A^{c}"},
+    "progress":{"tries":1,"solved":true,"revealed":false},"stats":{"attempted":1,"solved":1,"accuracy":100,"streak":1,"best":1}}}
+→ {"jsonrpc":"2.0","id":3,"method":"nope"}
+← {"jsonrpc":"2.0","id":3,"error":{"code":-32601,"message":"Método desconocido \"nope\". Use rpc.describe para ver los disponibles."}}
+```
+
+Ejemplo de cliente en Python:
+
+```python
+import json, subprocess
+
+proc = subprocess.Popen(["node", "math-lab.mjs", "rpc"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+
+def rpc(method, params=None, _id=[0]):
+    _id[0] += 1
+    proc.stdin.write(json.dumps({"jsonrpc": "2.0", "id": _id[0], "method": method, "params": params or {}}) + "\n")
+    proc.stdin.flush()
+    reply = json.loads(proc.stdout.readline())
+    if "error" in reply:
+        raise RuntimeError(reply["error"]["message"])
+    return reply["result"]
+
+ex = rpc("exercise.new", {"topic": "complex", "difficulty": 2})
+print(ex["prompt"], ex["display"])
+print(rpc("answer.submit", {"answers": "1 + i"})["status"])
+```
+
+## 5. Servidor MCP
+
+`math-lab mcp` implementa un servidor [Model Context Protocol](https://modelcontextprotocol.io) sobre stdio. Negocia las versiones de protocolo `2025-11-25`, `2025-06-18`, `2025-03-26` y `2024-11-05`, y entrega al cliente unas instrucciones de uso en la respuesta de `initialize`.
+
+### 5.1 Configuración de clientes
+
+Sustituya `/ruta/a/math-lab.mjs` por la ruta absoluta del archivo.
+
+**Claude Desktop** (`claude_desktop_config.json`), **Cursor** (`.cursor/mcp.json`) y otros clientes con el formato `mcpServers`:
+
+```json
+{
+  "mcpServers": {
+    "math-lab": {
+      "command": "node",
+      "args": ["/ruta/a/math-lab.mjs", "mcp"]
+    }
+  }
+}
+```
+
+**Claude Code:**
+
+```bash
+claude mcp add math-lab -- node /ruta/a/math-lab.mjs mcp
+```
+
+**Visual Studio Code** (`.vscode/mcp.json`):
+
+```json
+{
+  "servers": {
+    "math-lab": { "type": "stdio", "command": "node", "args": ["/ruta/a/math-lab.mjs", "mcp"] }
+  }
+}
+```
+
+**Codex CLI** (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.math-lab]
+command = "node"
+args = ["/ruta/a/math-lab.mjs", "mcp"]
+```
+
+Para conservar las estadísticas entre conversaciones, añada `"--state", "/ruta/a/sesion.json"` a los argumentos. Sin esa opción, cada proceso del servidor mantiene su propia sesión en memoria.
+
+### 5.2 Herramientas
+
+Cada herramienta corresponde a un método JSON-RPC y acepta los mismos parámetros.
+
+| Herramienta | Método | Anotaciones |
+|---|---|---|
+| `list_exercise_types` | `catalog` | Solo lectura |
+| `new_exercise` | `exercise.new` | — |
+| `get_exercise` | `exercise.get` | Solo lectura |
+| `get_hint` | `exercise.hint` | — |
+| `validate_answer` | `answer.validate` | Solo lectura |
+| `submit_answer` | `answer.submit` | — |
+| `get_solution` | `exercise.solution` | — |
+| `get_stats` | `stats.get` | Solo lectura |
+| `reset_stats` | `stats.reset` | Destructiva |
+| `answer_syntax_guide` | `syntax.guide` | Solo lectura |
+
+Cada resultado incluye dos representaciones: `content` (texto Markdown para el modelo) y `structuredContent` (el objeto JSON del [modelo de datos](#6-modelo-de-datos)). Los errores de ejecución, como un identificador mal formado, se devuelven como resultado con `isError: true` para que el modelo pueda corregir la llamada.
+
+### 5.3 Recursos y prompts
+
+| Tipo | Identificador | Contenido |
+|---|---|---|
+| Recurso | `math-lab://guide/syntax` | Guía de escritura de respuestas (texto). |
+| Recurso | `math-lab://catalog` | Catálogo de ejercicios (JSON). |
+| Prompt | `practice-session` | Plantilla para dirigir una sesión de práctica con un usuario. Argumentos opcionales: `topic`, `difficulty`, `count`. |
+
+## 6. Modelo de datos
+
+Todos los textos están en español. Las fórmulas se expresan en LaTeX: en línea entre `$...$` dentro de los textos, o como cadenas LaTeX independientes en los campos `display`, `math` y `answer`.
+
+### ExerciseView
+
+```ts
+{
+  id: string;                    // "c-roots/2/11"
+  type: string;                  // "c-roots"
+  topic: "complex" | "sets";
+  topicLabel: string;            // "Números complejos"
+  title: string;                 // "Raíces n-ésimas"
+  difficulty: 1 | 2 | 3;
+  difficultyLabel: string;       // "Intermedio"
+  seed: number;
+  prompt: string;                // enunciado con $LaTeX$ y **negritas**
+  display: string | null;        // expresión principal en LaTeX
+  answer: {
+    kind: "complex" | "complexList" | "polar" | "roots" | "setLiteral" | "setExpr" | "integer" | "choice";
+    fields: { key: string; label: string; format: string; examples: string[] }[];
+    options?: { id: string; label: string }[];   // solo en opción múltiple
+    instructions: string;        // cómo construir answers
+  };
+  hints: { total: number; shown: number };
+  progress: { tries: number; solved: boolean; revealed: boolean };
+  webUrl?: string;               // si se configuró --web-url
+}
+```
+
+El enunciado nunca incluye la respuesta. La respuesta solo se obtiene con `exercise.solution`.
+
+### HintView
+
+```ts
+{ id: string; index: number; total: number; remaining: number; hint: string }
+```
+
+### ValidationView
+
+```ts
+{ id: string; field: string; valid: boolean | null; message?: string; normalized: string }
+```
+
+`valid` es `null` cuando el valor está vacío. `normalized` es el LaTeX que se calificaría.
+
+### SubmitView
+
+```ts
+{
+  id: string;
+  status: "correct" | "partial" | "wrong" | "error";
+  correct: boolean;
+  message: string;               // explicación con $LaTeX$
+  exact?: boolean;               // true: comparación simbólica exacta; false: numérica (1e-9)
+  normalized: Record<string, string>;
+  progress: { tries: number; solved: boolean; revealed: boolean };
+  stats: { attempted: number; solved: number; accuracy: number; streak: number; best: number };
+}
+```
+
+### SolutionView
+
+```ts
+{
+  id: string;
+  answer: string;                // respuesta final en LaTeX
+  steps: {
+    n: number;
+    text: string;                // explicación con $LaTeX$
+    math?: string;               // ecuación del paso
+    venn?: {                     // diagramas de Venn descritos en texto
+      sets: string[];            // ["A", "B", "C"]
+      caption?: string;
+      shaded: string[];          // regiones sombreadas, p. ej. "A ∩ Bᶜ ∩ C"
+      regions?: { region: string; content: string[] }[];   // elementos o cardinalidades por región
+    }[];
+  }[];
+}
+```
+
+### StatsView
+
+```ts
+{
+  attempted: number; solved: number; accuracy: number; streak: number; best: number;
+  byType: { type: string; title: string; attempted: number; solved: number; accuracy: number }[];
+  recent: { id: string; type: string; difficulty: 1|2|3; result: "solved"|"revealed"|"attempted"; tries: number; hints: number; at: number }[];
+}
+```
+
+### Catalog
+
+```ts
+{
+  apiVersion: string;
+  topics: { id: "complex" | "sets"; label: string;
+            types: { id: string; topic: string; title: string; description: string; answerKind: string }[] }[];
+  difficulties: { value: 1 | 2 | 3; label: string }[];
+  idFormat: string;
+}
+```
+
+## 7. Escritura de respuestas
+
+Las respuestas pueden escribirse en LaTeX o en texto plano. Antes de calificar, el normalizador traduce las notaciones habituales al LaTeX que interpreta el verificador. La forma normalizada se devuelve en `normalized`, de modo que el cliente puede comprobar cómo se interpretó su entrada.
+
+| Concepto | Formas aceptadas |
+|---|---|
+| Fracción | `3/5`, `\frac{3}{5}` |
+| Raíz cuadrada | `sqrt(3)`, `sqrt3`, `√3`, `√(x+1)`, `\sqrt{3}` |
+| Pi | `pi`, `π`, `\pi` |
+| Grados | `135°`, `135^\circ` |
+| Más-menos | `±`, `+-`, `\pm` |
+| Producto | `*`, `·`, `\cdot` |
+| Potencia | `^2`, `^(1/2)`, `^{1/2}` |
+| Forma polar | `2cis(pi/3)`, `2e^(i pi/3)` |
+| Delimitadores | Se eliminan `$...$`, `$$...$$`, `\(...\)` y `\[...\]` exteriores |
+| Conjunto | `{1, 2, 3}`, `\{1, 2, 3\}` |
+| Vacío | `∅`, `{}`, `\varnothing`, `\emptyset` |
+| Unión, intersección | `∪`, `∩`, `cup`, `cap`, `union`, `inter`, `\cup`, `\cap` |
+| Diferencia | `\setminus`, `minus`, `∖` |
+| Diferencia simétrica | `△`, `delta`, `\triangle` |
+| Complemento | `A'`, `Aᶜ`, `A^c`, `\overline{A}` |
+| Opción múltiple | Identificador (`v`, `f`) o etiqueta (`Verdadera`, `falsa`, `true`, `false`) |
+
+El detalle de cada formato de campo figura en `answer.fields[].format` de cada ejercicio y en el [catálogo](catalogo.md). Las reglas de calificación se describen en [Verificación matemática](verificacion.md).
+
+## 8. Recomendaciones para agentes de IA
+
+- **Flujo básico:** `new_exercise` → resolver → `submit_answer`. Use `validate_answer` si no está seguro de la sintaxis; no cuenta como intento.
+- **Campos:** construya `answers` con las claves de `answer.fields[].key` (o `choice` si hay `answer.options`). Para un solo campo puede enviar una cadena.
+- **Forma de la respuesta:** en ejercicios de forma binómica, exprese el resultado como una sola parte real más una sola parte imaginaria, sin `i` en denominadores ni funciones por evaluar. Un estado `partial` indica que el valor es correcto pero la forma no, o que la respuesta está incompleta; el mensaje indica el motivo.
+- **Tutoría:** para acompañar a una persona, envíe sus respuestas con `submit_answer` sin corregirlas antes; ofrezca `get_hint` tras un error y `get_solution` solo cuando se solicite. El prompt `practice-session` implementa este comportamiento.
+- **Reproducibilidad:** cite el `id` del ejercicio. Con `--web-url`, el campo `webUrl` permite a la persona abrir el mismo ejercicio en la web.
+- **Errores:** `isError: true` (MCP) o un error JSON-RPC indican una llamada incorrecta; el mensaje explica cómo corregirla.
+
+## 9. Persistencia y concurrencia
+
+- Los comandos de una sola petición (`new`, `check`, `hint`, etc.) guardan la sesión en `~/.math-lab/session.json` para que el progreso continúe entre invocaciones. Use `--state` para otro archivo o `--no-state` para no persistir.
+- `rpc` y `mcp` mantienen la sesión en memoria durante la vida del proceso. Con `--state` (o `MATH_LAB_STATE`) también la persisten.
+- La escritura es atómica (archivo temporal y renombrado). No está pensada para que varios procesos escriban simultáneamente el mismo archivo; asigne un archivo distinto a cada proceso concurrente.
+- La sesión guarda como máximo los 200 ejercicios usados más recientemente y los 50 últimos registros de historial.

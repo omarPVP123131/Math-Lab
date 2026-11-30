@@ -1,15 +1,11 @@
-// Estado de la aplicación + suscripciones. Sin dependencias del DOM.
+// Estado de la aplicación y suscripciones por clave. Sin dependencias del DOM.
 import type { Exercise } from '../domain/types';
+import { freshAttempt as freshPracticeAttempt, type Attempt as PracticeAttempt } from '../domain/practice';
 import type { CheckResult } from '../checking';
 import type { Prefs, Stats } from '../services/storage';
 
-export interface Attempt {
-  counted: boolean;     // ya contó como intento
-  solved: boolean;      // resuelto correctamente sin ver la solución
-  revealed: boolean;    // vio la solución
-  hintsShown: number;
-  result: CheckResult | null;
-}
+/** Intento en curso: reglas de práctica más el último resultado mostrado. */
+export interface Attempt extends PracticeAttempt { result: CheckResult | null }
 
 export interface State {
   exercise: Exercise | null;
@@ -22,7 +18,7 @@ export interface State {
 export type Key = keyof State;
 type Listener = (s: State, changed: ReadonlySet<Key>) => void;
 
-export const freshAttempt = (): Attempt => ({ counted: false, solved: false, revealed: false, hintsShown: 0, result: null });
+export const freshAttempt = (): Attempt => ({ ...freshPracticeAttempt(), result: null });
 
 export function createStore(initial: State) {
   let state = initial;
@@ -34,7 +30,7 @@ export function createStore(initial: State) {
       const changed = new Set(Object.keys(patch) as Key[]);
       listeners.forEach(l => l(state, changed));
     },
-    /** Llama a `l` cuando cambie alguna de las claves indicadas. */
+    /** Llama a `l` cuando cambie alguna de las claves indicadas. Devuelve la función para anular la suscripción. */
     on(keys: Key[], l: Listener) {
       const w: Listener = (s, c) => { if (keys.some(k => c.has(k))) l(s, c); };
       listeners.add(w);

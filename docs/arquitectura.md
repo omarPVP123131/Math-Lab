@@ -1,0 +1,139 @@
+# Arquitectura
+
+Math Lab es una aplicación estática escrita en TypeScript estricto, sin framework de interfaz y sin dependencias de ejecución. Todo el cálculo se realiza en el cliente: en el navegador para la interfaz web y en Node.js para el modo sin interfaz.
+
+## 1. Principios
+
+1. **Exactitud.** Los ejercicios se generan y verifican con aritmética exacta. La comparación numérica es un último recurso explícito.
+2. **Determinismo.** Un ejercicio queda definido por `tipo/dificultad/semilla`. La misma terna produce el mismo resultado en cualquier entorno.
+3. **Separación por capas.** La lógica matemática no conoce la interfaz, y la interfaz no contiene lógica matemática. Las reglas de dependencia se verifican automáticamente.
+4. **Una sola implementación.** La web, la CLI, el protocolo JSON-RPC y el servidor MCP comparten generadores, verificador y reglas de práctica.
+5. **Coste de operación nulo.** Sitio estático sin servidor; las bibliotecas externas se cargan desde una CDN pública con versión fija e integridad verificada.
+
+## 2. Capas
+
+```
+                ┌──────────── app ────────────┐        ┌──── headless ────┐
+                │ composición, store,         │        │ API, sesión,     │
+                │ controlador, atajos         │        │ JSON-RPC, MCP,   │
+                └──────┬───────────────┬──────┘        │ CLI (Node)       │
+                       │               │               └────────┬─────────┘
+                ┌──────▼──────┐  ┌─────▼──────┐                 │
+                │     ui      │  │  services  │                 │
+                │ componentes │  │ CDN, local │                 │
+                │ adaptadores │  │ Storage,   │                 │
+                └──────┬──────┘  │ router, SW │                 │
+                       │         └─────┬──────┘                 │
+                ┌──────▼───────────────▼────────────────────────▼─┐
+                │                    checking                      │
+                │      calificación, validación, normalización     │
+                └──────────────────────────┬───────────────────────┘
+                ┌──────────────────────────▼───────────────────────┐
+                │                     domain                        │
+                │  contratos, generadores, registro, campos de      │
+                │  respuesta, reglas de práctica, RNG con semilla   │
+                └──────────────────────────┬───────────────────────┘
+                ┌──────────────────────────▼───────────────────────┐
+                │                      core                         │
+                │  racionales, radicales, complejos, conjuntos,     │
+                │  tokenizador y parsers de LaTeX                   │
+                └───────────────────────────────────────────────────┘
+```
+
+| Capa | Directorio | Puede importar | Restricciones adicionales |
+|---|---|---|---|
+| core | `src/core` | core | Sin APIs del navegador ni de Node |
+| domain | `src/domain` | core, domain | Igual que core; determinista dada la semilla |
+| checking | `src/checking` | core, domain, checking | Igual que core |
+| services | `src/services` | domain, services | Única capa, junto con ui, que usa APIs del navegador |
+| ui | `src/ui` | core, domain, checking, services, ui | Solo tipos de `app` |
+| app | `src/app` | todas excepto headless | — |
+| headless | `src/headless` | core, domain, checking, headless | Solo `cli.ts` usa APIs de Node |
+
+El test `tests/layers.test.ts` analiza todas las importaciones y falla ante cualquier violación.
+
+## 3. Módulos
+
+### core
+
+| Módulo | Responsabilidad |
+|---|---|
+| `numbers/rational.ts` | Racionales de precisión arbitraria sobre `BigInt`, siempre reducidos. |
+| `numbers/surd.ts` | Números de la forma q₀ + Σ qₖ√mₖ con mₖ libre de cuadrados; aritmética cerrada para suma, producto y división por racionales. |
+| `complex/complex.ts` | Complejos exactos con partes en `Surd`; seno y coseno exactos en múltiplos de π/12; forma polar. |
+| `complex/evaluate.ts` | Evaluación de expresiones: valor exacto cuando existe y valor numérico de respaldo. |
+| `sets/sets.ts` | Expresiones de conjuntos, tablas de pertenencia, equivalencia, conjuntos finitos y representación LaTeX. |
+| `parsing/*` | Tokenizador del subconjunto de LaTeX que produce MathLive y parsers de expresiones complejas, expresiones de conjuntos y conjuntos por extensión. |
+
+### domain
+
+| Módulo | Responsabilidad |
+|---|---|
+| `types.ts` | Contratos: `Exercise`, `AnswerSpec`, `Step`, `VennSpec`, `Generator`. |
+| `rng.ts` | Generador pseudoaleatorio con semilla. |
+| `registry.ts` | Registro único de generadores y `makeExercise(tipo, dificultad, semilla)`. |
+| `complex/*`, `sets/*` | Un generador por archivo. |
+| `answer-fields.ts` | Descripción de los campos de respuesta de cada `AnswerSpec` (etiquetas, ejemplos LaTeX, formato y ejemplos en texto plano). |
+| `practice.ts` | Reglas de práctica: intentos, rachas, estadísticas, historial e identificadores. Funciones puras. |
+
+### checking
+
+| Módulo | Responsabilidad |
+|---|---|
+| `check.ts` | Calificación de una respuesta frente a su `AnswerSpec`. |
+| `binomial.ts` | Detección de formas binómicas no simplificadas. |
+| `validate.ts` | Validación sintáctica en vivo de un campo. |
+| `normalize.ts` | Traducción de texto plano y Unicode al LaTeX que entienden los parsers. |
+
+### services
+
+| Módulo | Responsabilidad |
+|---|---|
+| `cdn.ts` | Versiones y hashes SRI de KaTeX y MathLive; carga con tiempo límite. |
+| `storage.ts` | Preferencias y estadísticas en `localStorage`, con migración de claves de versiones anteriores. |
+| `router.ts` | Enrutado por hash y enlaces compartibles. |
+| `offline.ts` | Registro del service worker en producción. |
+
+### ui
+
+Componentes funcionales que crean DOM con un pequeño ayudante (`dom.ts`) y se suscriben a claves concretas del store: cabecera, barra lateral, panel de ejercicio, campos de respuesta, solución, teclado matemático, diálogos de ayuda y de progreso, notificaciones y diagramas de Venn en SVG. Los adaptadores (`adapters/katex.ts`, `adapters/mathfield.ts`) aíslan las bibliotecas externas. Los iconos son SVG en línea (`icons.ts`).
+
+### app
+
+`main.ts` es la raíz de composición: carga las bibliotecas, crea el store y el controlador y monta los componentes. `store.ts` es un contenedor de estado observable por claves. `controller.ts` implementa los casos de uso (abrir, verificar, pista, solución, práctica mixta, preferencias) sin tocar el DOM. `shortcuts.ts` registra los atajos globales.
+
+### headless
+
+`api.ts` construye vistas serializables; `session.ts` mantiene el estado de práctica; `protocol.ts` declara cada operación una sola vez con su esquema JSON y deriva de esa tabla el despachador JSON-RPC; `mcp.ts` adapta las mismas operaciones a MCP; `markdown.ts` produce la salida legible; `cli.ts` gestiona argumentos, archivos y stdio. Véase [Modo sin interfaz](headless.md).
+
+## 4. Flujo de datos en la web
+
+1. El router lee `#tipo/dificultad/semilla` y llama a `controller.open()`.
+2. El controlador genera el ejercicio con `makeExercise()` y actualiza el store.
+3. Los componentes suscritos a `exercise` se vuelven a dibujar.
+4. Al verificar, el panel lee los campos y llama a `controller.submit()`, que califica con `check()` y aplica `applySubmit()` (reglas de práctica).
+5. El store notifica `attempt` y `stats`; los componentes afectados se actualizan y las estadísticas se guardan.
+
+## 5. Generación de ejercicios
+
+Los generadores trabajan en sentido inverso: eligen primero una solución con valores adecuados para la dificultad y construyen después el enunciado. Así se garantiza que las respuestas sean expresables de forma exacta y que los números sean razonables. Cada generador devuelve el enunciado, la expresión principal, la especificación de respuesta (`AnswerSpec`), las pistas graduales y los pasos de la solución, que pueden incluir diagramas de Venn descritos como datos (`VennSpec`).
+
+## 6. Dependencias externas
+
+| Biblioteca | Uso | Carga |
+|---|---|---|
+| KaTeX 0.19.1 | Composición tipográfica de fórmulas | jsDelivr con SRI |
+| MathLive 0.111.4 | Editor matemático | jsDelivr con SRI |
+
+Las dependencias de desarrollo son Vite, TypeScript, tsx, `@types/node` y KaTeX (para comprobar en los tests que todo el LaTeX generado compila). El modo sin interfaz no utiliza ninguna biblioteca externa.
+
+## 7. Pruebas
+
+| Prueba | Contenido |
+|---|---|
+| `tests/layers.test.ts` | Reglas de dependencia entre capas y uso de APIs de plataforma. |
+| `tests/parser.test.ts` | Casos de entrada representativos de MathLive y su calificación esperada. |
+| `tests/generators.test.ts` | Genera N ejercicios por tipo y dificultad (150 por defecto), compila todo su LaTeX con KaTeX y comprueba que la respuesta oficial se califica como correcta. |
+| `tests/headless.test.ts` | Normalización, ejemplos documentados, reglas de práctica, sesión, JSON-RPC, MCP y la CLI como proceso real. |
+
+`npm run check` ejecuta las pruebas y la compilación, igual que la integración continua.

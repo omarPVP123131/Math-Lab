@@ -1,13 +1,14 @@
 // Verificación de respuestas: recibe el LaTeX del alumno y la especificación del ejercicio.
 // No conoce la interfaz: sólo core + contratos del dominio.
 import type { AnswerSpec } from '../domain/types';
+import type { Outcome } from '../domain/practice';
 import { type Ast, ParseError, parseExpr, parseExprList, parseNumberAnswer, parseSetExpr, parseSetLiteral, canon } from '../core/parsing';
 import { evaluate, sameValue, type Val } from '../core/complex/evaluate';
 import { CS } from '../core/complex/complex';
 import { equivalent, leaves, setTex } from '../core/sets/sets';
 import { binomialIssue } from './binomial';
 
-export type Status = 'correct' | 'partial' | 'wrong' | 'error';
+export type Status = Outcome;
 export interface CheckResult { status: Status; message: string; exact?: boolean }
 
 function evalSafe(a: Ast): Val { return evaluate(a); }

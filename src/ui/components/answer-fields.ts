@@ -1,30 +1,11 @@
 // Campos de respuesta según el tipo de AnswerSpec, con validación sintáctica en vivo.
 import type { AnswerSpec } from '../../domain/types';
+import { answerFields } from '../../domain/answer-fields';
 import { validateField } from '../../checking';
 import { h } from '../dom';
+import { icon } from '../icons';
 import { rich, tex } from '../adapters/katex';
 import { clearField, createMathField } from '../adapters/mathfield';
-
-interface FieldDef { key: string; label: string; placeholder: string; example: string }
-
-function defsFor(a: AnswerSpec): FieldDef[] {
-  switch (a.kind) {
-    case 'complex': return [{ key: 'main', label: 'Tu respuesta', placeholder: 'a+bi', example: '3-2i,\\quad \\frac{3}{5}+\\frac{4}{5}i,\\quad \\sqrt{3}+i' }];
-    case 'complexList': return [{ key: 'main', label: 'Soluciones separadas por coma', placeholder: 'z_1,z_2', example: '2+3i,\\ 2-3i \\quad\\text{o}\\quad 2\\pm 3i' }];
-    case 'polar': return [
-      { key: 'r', label: 'Módulo $r$', placeholder: 'r', example: '2\\sqrt{2}' },
-      { key: 't', label: 'Argumento $\\theta$', placeholder: '\\theta', example: '\\frac{3\\pi}{4}\\quad\\text{o}\\quad 135^{\\circ}' },
-    ];
-    case 'roots': return [
-      { key: 'r', label: 'Módulo común $r$', placeholder: 'r', example: '2' },
-      { key: 't', label: 'Argumentos $\\theta_k$ separados por coma', placeholder: '\\theta_0,\\theta_1', example: '\\frac{\\pi}{6},\\ \\frac{5\\pi}{6},\\ \\frac{3\\pi}{2}' },
-    ];
-    case 'setLiteral': return [{ key: 'main', label: 'Conjunto', placeholder: '\\{\\,\\}', example: '\\{1, 4, 7\\}\\quad\\text{o}\\quad\\varnothing' }];
-    case 'setExpr': return [{ key: 'main', label: 'Expresión simplificada', placeholder: 'A\\cup B', example: 'A\\cap B^{c}' }];
-    case 'integer': return [{ key: 'main', label: 'Número', placeholder: 'n', example: '42' }];
-    case 'choice': return [];
-  }
-}
 
 export interface AnswerFields {
   el: HTMLElement;
@@ -54,7 +35,7 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void): AnswerFiel
     el.appendChild(group);
   }
 
-  defsFor(spec).forEach(d => {
+  answerFields(spec).forEach(d => {
     const id = `fld-${d.key}`;
     const status = h('div', { class: 'field-status', id: `${id}-status`, 'aria-live': 'polite' });
     let timer = 0;
@@ -66,7 +47,7 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void): AnswerFiel
         timer = window.setTimeout(() => {
           const v = validateField(spec, d.key, latex);
           status.className = 'field-status' + (v.ok === false ? ' bad' : v.ok ? ' ok' : '');
-          status.innerHTML = v.ok === false ? `⚠ ${rich(v.message)}` : v.ok ? '✓ Expresión válida' : '';
+          status.innerHTML = v.ok === false ? `${icon('alert', 13)} ${rich(v.message)}` : v.ok ? `${icon('check', 13)} Expresión válida` : '';
         }, 350);
       },
     });

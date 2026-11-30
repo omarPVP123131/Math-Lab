@@ -1,0 +1,76 @@
+# Verificación matemática
+
+Este documento describe cómo Math Lab representa los números, cómo interpreta las respuestas y con qué criterio las califica. Las reglas son idénticas en la interfaz web y en el modo sin interfaz.
+
+## 1. Representación exacta
+
+| Objeto | Representación | Módulo |
+|---|---|---|
+| Racional | Par de enteros `BigInt` reducido, con denominador positivo | `core/numbers/rational.ts` |
+| Radical | q₀ + Σ qₖ√mₖ con qₖ racionales y mₖ enteros libres de cuadrados distintos | `core/numbers/surd.ts` |
+| Complejo | Parte real e imaginaria de tipo radical | `core/complex/complex.ts` |
+| Ángulo | Múltiplo racional de π; seno y coseno exactos en múltiplos de π/12 | `core/complex/complex.ts` |
+| Conjunto finito | Lista canónica ordenada y sin repetidos; admite números, pares ordenados y conjuntos anidados | `core/sets/sets.ts` |
+| Expresión de conjuntos | Árbol con unión, intersección, diferencia, diferencia simétrica y complemento | `core/sets/sets.ts` |
+
+Los generadores solo producen ejercicios cuya respuesta se expresa exactamente con estas estructuras.
+
+## 2. Interpretación de la respuesta
+
+1. **Normalización** (solo en el modo sin interfaz): el texto plano y los símbolos Unicode se traducen a LaTeX (véase [Modo sin interfaz, sección 7](headless.md#7-escritura-de-respuestas)). La transformación es idempotente sobre LaTeX válido; el test `tests/headless.test.ts` comprueba que la respuesta oficial de miles de ejercicios sigue siendo correcta tras normalizarla.
+2. **Tokenización** del subconjunto de LaTeX que produce MathLive: números, `i`, `\pi`, `e`, `\frac`, `\sqrt`, potencias, `\cos`, `\sin`, `\operatorname{cis}`, `\exp`, módulo, conjugado, `\pm`, grados, operadores de conjuntos, llaves y pares ordenados.
+3. **Análisis sintáctico** a un árbol de expresión. Un error de sintaxis produce el estado `error`, con un mensaje que indica el problema, y no cuenta como intento.
+
+## 3. Evaluación
+
+Cada expresión compleja se evalúa en paralelo de dos maneras:
+
+- **Exacta**, con la aritmética de la sección 1, siempre que todas las operaciones la admitan (por ejemplo, potencias enteras, raíces cuadradas de racionales, cos y sen de múltiplos de π/12, exponenciales de argumento imaginario notable).
+- **Numérica**, en coma flotante de doble precisión, como respaldo.
+
+Si existe valor exacto, la comparación es exacta y el resultado se marca como tal (`exact: true`). En caso contrario, se compara el valor numérico con tolerancia relativa de 10⁻⁹ (`exact: false`).
+
+## 4. Criterios por tipo de respuesta
+
+### Número complejo (`complex`)
+
+1. Se compara el valor con la respuesta esperada. Si no coincide: `wrong`.
+2. Si el ejercicio pide forma binómica, se analiza la estructura de la expresión: debe haber como máximo una parte real y una parte imaginaria; la unidad imaginaria debe aparecer una sola vez como factor y nunca en un denominador; no puede haber funciones sin evaluar (cos, sen, exponencial, módulo, conjugado). Si el valor es correcto pero la forma no: `partial`, con una indicación concreta.
+3. En otro caso: `correct`.
+
+### Lista de complejos (`complexList`)
+
+Las soluciones se comparan como multiconjunto. `±` se expande en dos soluciones. Todas presentes y ninguna sobrante: `correct` (o `partial` si alguna no está en forma binómica). Algunas correctas: `partial`, indicando cuántas faltan o sobran. Ninguna: `wrong`.
+
+### Forma polar (`polar`)
+
+El módulo se compara por valor. El argumento debe ser real y se compara módulo 2π con tolerancia de 10⁻⁹ sobre el ángulo; se aceptan radianes y grados. Módulo y argumento correctos: `correct`. Solo uno de los dos: `partial`.
+
+### Raíces n-ésimas (`roots`)
+
+Se comparan el módulo común y el multiconjunto de argumentos, cada uno módulo 2π. El mensaje indica si el módulo es correcto y cuántos argumentos faltan o no corresponden a ninguna raíz.
+
+### Conjunto por extensión (`setLiteral`)
+
+El conjunto se lleva a forma canónica (elementos ordenados, sin repetidos, recursivamente en conjuntos anidados) y se compara con la respuesta. Si no coincide, el mensaje indica cuántos elementos faltan y cuántos sobran.
+
+### Expresión de conjuntos (`setExpr`)
+
+1. Solo se admiten las variables del ejercicio.
+2. La equivalencia se decide por **tabla de pertenencia**: se evalúan ambas expresiones en las 2ⁿ combinaciones de pertenencia de las n variables. Es un procedimiento de decisión completo para el álgebra de conjuntos generada por ∪, ∩, ∖, △ y complemento.
+3. Si es equivalente, se cuenta el número de apariciones de variables. Si supera al de la forma mínima de referencia: `partial` («todavía se puede simplificar»). En otro caso: `correct`.
+
+### Número entero (`integer`)
+
+Se exige un entero y se compara exactamente.
+
+### Opción múltiple (`choice`)
+
+Se compara el identificador de la opción. El modo sin interfaz acepta también la etiqueta y equivalentes habituales (`true`, `false`, `verdadero`, `falso`).
+
+## 5. Garantías y límites
+
+- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (5 400 ejercicios), además de compilar con KaTeX todo el LaTeX producido.
+- La comparación exacta no tiene error de redondeo. La comparación numérica puede, en teoría, aceptar valores distintos a menos de 10⁻⁹ de la respuesta; solo se usa cuando la expresión del usuario no admite evaluación exacta, y la interfaz lo señala.
+- La comprobación de forma binómica es estructural: no exige que las fracciones estén reducidas ni que los radicales estén simplificados, siempre que el valor sea exacto y la estructura sea a + bi.
+- La minimalidad de las expresiones de conjuntos se mide por número de apariciones de variables respecto a una forma de referencia; no se exige una forma concreta entre las equivalentes de igual tamaño.

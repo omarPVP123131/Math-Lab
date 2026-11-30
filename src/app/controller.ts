@@ -1,25 +1,28 @@
 // Casos de uso de la interfaz. Orquesta dominio, verificación y servicios; no toca el DOM.
-import { byId, GENERATORS, makeExercise } from '../domain/registry';
-import type { Difficulty } from '../domain/types';
+import { byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
+import type { Difficulty, Generator } from '../domain/types';
+import { applyHint, applyReveal, applySubmit } from '../domain/practice';
 import { check, type CheckResult } from '../checking';
 import { navigate, randomSeed, type Route } from '../services/router';
-import { storage, type Theme } from '../services/storage';
+import { storage, type MixMode, type Theme } from '../services/storage';
 import { freshAttempt, type Store } from './store';
+
+/** Tipos elegibles en práctica mixta. */
+const pool = (mix: MixMode): readonly Generator[] => (mix === 'all' || mix === 'off' ? GENERATORS : byTopic(mix));
 
 export function createController(store: Store) {
   const s = () => store.get();
-
   const saveStats = () => storage.saveStats(s().stats);
   const savePrefs = () => storage.savePrefs(s().prefs);
+  const setPrefs = (patch: Partial<ReturnType<typeof s>['prefs']>) => { store.set({ prefs: { ...s().prefs, ...patch } }); savePrefs(); };
 
-  function countAttempt() {
-    const { attempt, stats, exercise } = s();
-    if (attempt.counted || !exercise) return;
-    const pt = stats.perType[exercise.type] ?? { a: 0, s: 0 };
-    store.set({
-      attempt: { ...attempt, counted: true },
-      stats: { ...stats, attempted: stats.attempted + 1, perType: { ...stats.perType, [exercise.type]: { ...pt, a: pt.a + 1 } } },
-    });
+  /** Elige el tipo del siguiente ejercicio: aleatorio en práctica mixta (evitando repetir), o el actual. */
+  function nextType(): string {
+    const { prefs, exercise } = s();
+    if (prefs.mix === 'off') return exercise?.type ?? GENERATORS[0].id;
+    const options = pool(prefs.mix).filter(g => g.id !== exercise?.type);
+    const list = options.length ? options : pool(prefs.mix);
+    return list[Math.floor(Math.random() * list.length)].id;
   }
 
   return {
@@ -32,12 +35,20 @@ export function createController(store: Store) {
         return;
       }
       const exercise = makeExercise(type, difficulty, r.seed);
-      store.set({ exercise, attempt: freshAttempt(), drawerOpen: false, prefs: { ...s().prefs, difficulty } });
-      savePrefs();
+      store.set({ exercise, attempt: freshAttempt(), drawerOpen: false });
+      if (s().prefs.difficulty !== difficulty) setPrefs({ difficulty });
     },
-    next() { const e = s().exercise; if (e) navigate({ type: e.type, difficulty: e.difficulty, seed: randomSeed() }); },
-    selectType(type: string) { navigate({ type, difficulty: s().exercise?.difficulty ?? s().prefs.difficulty, seed: randomSeed() }); },
-    selectDifficulty(d: Difficulty) { const e = s().exercise; navigate({ type: e?.type ?? GENERATORS[0].id, difficulty: d, seed: randomSeed() }); },
+    next() { navigate({ type: nextType(), difficulty: s().exercise?.difficulty ?? s().prefs.difficulty, seed: randomSeed() }); },
+    selectType(type: string) {
+      if (s().prefs.mix !== 'off') setPrefs({ mix: 'off' });
+      navigate({ type, difficulty: s().exercise?.difficulty ?? s().prefs.difficulty, seed: randomSeed() });
+    },
+    selectDifficulty(d: Difficulty) { navigate({ type: s().exercise?.type ?? GENERATORS[0].id, difficulty: d, seed: randomSeed() }); },
+    /** Activa la práctica mixta (o la desactiva con 'off') y abre un ejercicio del nuevo conjunto. */
+    setMix(mix: MixMode) {
+      setPrefs({ mix });
+      if (mix !== 'off') this.next();
+    },
 
     submit(inputs: Record<string, string>): CheckResult {
       const { exercise } = s();
@@ -48,38 +59,30 @@ export function createController(store: Store) {
         return r;
       }
       const r = check(exercise.answer, inputs);
-      if (r.status !== 'error') countAttempt();
-      const { attempt, stats } = s();
-      let st = stats; let solved = attempt.solved;
-      if (r.status === 'correct' && !attempt.solved && !attempt.revealed) {
-        const pt = st.perType[exercise.type] ?? { a: 0, s: 0 };
-        const streak = st.streak + 1;
-        st = { ...st, solved: st.solved + 1, streak, best: Math.max(st.best, streak), perType: { ...st.perType, [exercise.type]: { ...pt, s: pt.s + 1 } } };
-        solved = true;
-      } else if (r.status === 'wrong') st = { ...st, streak: 0 };
-      store.set({ attempt: { ...attempt, solved, result: r }, stats: st });
+      const next = applySubmit({ stats: s().stats, attempt: s().attempt }, exercise, r.status);
+      store.set({ attempt: { ...next.attempt, result: r }, stats: next.stats });
       saveStats();
       return r;
     },
 
     hint() {
       const { exercise, attempt } = s();
-      if (!exercise || attempt.hintsShown >= exercise.hints.length) return;
-      store.set({ attempt: { ...attempt, hintsShown: attempt.hintsShown + 1 } });
+      if (!exercise) return;
+      const a = applyHint(attempt, exercise);
+      if (a !== attempt) store.set({ attempt: { ...attempt, ...a } });
     },
 
     reveal() {
-      const { attempt } = s();
-      if (attempt.revealed) return;
-      countAttempt();
-      const a = s().attempt;
-      store.set({ attempt: { ...a, revealed: true }, stats: a.solved ? s().stats : { ...s().stats, streak: 0 } });
+      const { exercise, attempt, stats } = s();
+      if (!exercise || attempt.revealed) return;
+      const next = applyReveal({ stats, attempt }, exercise);
+      store.set({ attempt: { ...attempt, ...next.attempt }, stats: next.stats });
       saveStats();
     },
 
     resetStats() { store.set({ stats: storage.resetStats() }); },
-    setTheme(theme: Theme) { store.set({ prefs: { ...s().prefs, theme } }); savePrefs(); },
-    toggleKeyboard(force?: boolean) { const keyboard = force ?? !s().prefs.keyboard; store.set({ prefs: { ...s().prefs, keyboard } }); savePrefs(); },
+    setTheme(theme: Theme) { setPrefs({ theme }); },
+    toggleKeyboard(force?: boolean) { setPrefs({ keyboard: force ?? !s().prefs.keyboard }); },
     toggleDrawer(force?: boolean) { store.set({ drawerOpen: force ?? !s().drawerOpen }); },
   };
 }

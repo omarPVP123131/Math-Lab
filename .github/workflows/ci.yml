@@ -14,22 +14,38 @@ concurrency:
 
 jobs:
   check:
+    name: Pruebas y compilación (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ matrix.node }}
           cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run test:layers
-      - run: npm run test:parser
-      - run: npm run test:generators
+      - name: Instalación
+        run: npm ci
+      - name: Comprobación de tipos
+        run: npm run typecheck
+      - name: Capas
+        run: npm run test:layers
+      - name: Parser
+        run: npm run test:parser
+      - name: Generadores
+        run: npm run test:generators
         env:
           N: 200
-      - run: npm run build
+      - name: Modo sin interfaz
+        run: npm run test:headless
+      - name: Compilación
+        run: npm run build
+      - name: Catálogo actualizado
+        run: npm run docs:catalog && git diff --exit-code docs/catalogo.md
       - uses: actions/upload-artifact@v4
+        if: matrix.node == 20
         with:
           name: dist
           path: dist

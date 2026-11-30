@@ -3,21 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Álgebra Lab — Ejercicios procedurales de Álgebra Superior</title>
-    <meta name="description" content="Ejercicios infinitos de números complejos y álgebra de conjuntos, con verificación exacta y solución paso a paso." />
+    <title>Math Lab — Ejercicios de álgebra superior con verificación exacta</title>
+    <meta name="description" content="Ejercicios procedurales de números complejos y álgebra de conjuntos, con verificación exacta, pistas graduales y soluciones paso a paso. Funciona sin conexión." />
     <meta name="theme-color" content="#4f46e5" />
+    <meta property="og:title" content="Math Lab" />
+    <meta property="og:description" content="Ejercicios de álgebra superior con verificación exacta y soluciones paso a paso." />
+    <meta property="og:type" content="website" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='serif' font-style='italic'%3Ei%3C/text%3E%3C/svg%3E" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <script>
-      // Aplica el tema guardado antes de pintar (evita parpadeo)
-      try { var p = JSON.parse(localStorage.getItem('algebra-lab:prefs:v1') || '{}'); if (p.theme) document.documentElement.dataset.theme = p.theme; } catch (e) {}
+      // Aplica el tema guardado antes del primer pintado (evita el parpadeo). Lee también la clave de versiones anteriores.
+      try {
+        var raw = localStorage.getItem('math-lab:prefs:v1') || localStorage.getItem('algebra-lab:prefs:v1') || '{}';
+        var p = JSON.parse(raw); if (p.theme) document.documentElement.dataset.theme = p.theme;
+      } catch (e) {}
     </script>
   </head>
   <body>
     <div id="app">
-      <div class="boot" role="status" aria-live="polite"><div class="spinner"></div><p class="muted">Cargando Álgebra Lab…</p></div>
+      <div class="boot" role="status" aria-live="polite"><div class="spinner"></div><p class="muted">Cargando Math Lab…</p></div>
     </div>
-    <noscript><p style="padding:2rem;text-align:center">Álgebra Lab necesita JavaScript.</p></noscript>
+    <noscript><p style="padding:2rem;text-align:center">Math Lab requiere JavaScript.</p></noscript>
     <script type="module" src="/src/app/main.ts"></script>
   </body>
 </html>

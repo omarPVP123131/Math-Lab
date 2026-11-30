@@ -1,0 +1,255 @@
+// API sin interfaz: vistas serializables (JSON) de catálogo, ejercicios, pistas, soluciones y calificaciones.
+// Funciones puras sobre las capas core, domain y checking. No usa el DOM ni APIs de Node.
+import { byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
+import { DIFFICULTY_LABEL, TOPIC_LABEL, type AnswerSpec, type Difficulty, type Exercise, type Topic, type VennSpec } from '../domain/types';
+import { answerFields } from '../domain/answer-fields';
+import { exerciseId, parseExerciseId, type Attempt } from '../domain/practice';
+import { check, normalizeInputs, validateField, type CheckResult } from '../checking';
+import { rows } from '../core/sets/sets';
+
+export const API_VERSION = '1.0';
+export const TOPICS: readonly Topic[] = ['complex', 'sets'];
+export const DIFFICULTIES: readonly Difficulty[] = [1, 2, 3];
+
+/** Error de uso de la API, con un código estable para los clientes. */
+export class ApiError extends Error {
+  constructor(public code: 'invalid_params' | 'not_found' | 'no_exercise', message: string) { super(message); }
+}
+
+// ── Catálogo ──────────────────────────────────────────────────────────────────
+
+export interface TypeInfo { id: string; topic: Topic; title: string; description: string; answerKind: AnswerSpec['kind'] }
+export interface Catalog {
+  apiVersion: string;
+  topics: { id: Topic; label: string; types: TypeInfo[] }[];
+  difficulties: { value: Difficulty; label: string }[];
+  idFormat: string;
+}
+
+/** Tipo de respuesta de un generador (se obtiene generando un ejemplo determinista). */
+const answerKindOf = (id: string): AnswerSpec['kind'] => makeExercise(id, 1, 1).answer.kind;
+
+export function catalog(): Catalog {
+  return {
+    apiVersion: API_VERSION,
+    topics: TOPICS.map(t => ({
+      id: t, label: TOPIC_LABEL[t],
+      types: byTopic(t).map(g => ({ id: g.id, topic: g.topic, title: g.title, description: g.description, answerKind: answerKindOf(g.id) })),
+    })),
+    difficulties: DIFFICULTIES.map(d => ({ value: d, label: DIFFICULTY_LABEL[d] })),
+    idFormat: 'tipo/dificultad/semilla, por ejemplo c-eq/2/1234',
+  };
+}
+
+// ── Creación y resolución de ejercicios ──────────────────────────────────────
+
+export interface NewExerciseParams { type?: string; topic?: Topic; difficulty?: Difficulty; seed?: number }
+
+export const randomSeed = (): number => Math.floor(Math.random() * 1e9);
+
+/** Crea un ejercicio. Sin `type`, elige uno al azar (dentro de `topic` si se indica). */
+export function createExercise(p: NewExerciseParams = {}, random: () => number = Math.random): Exercise {
+  if (p.topic !== undefined && !TOPICS.includes(p.topic)) throw new ApiError('invalid_params', `Tema desconocido "${p.topic}". Valores: ${TOPICS.join(', ')}.`);
+  if (p.type !== undefined && !byId(p.type)) throw new ApiError('not_found', `Tipo de ejercicio desconocido "${p.type}". Consulte el catálogo.`);
+  if (p.difficulty !== undefined && !DIFFICULTIES.includes(p.difficulty)) throw new ApiError('invalid_params', 'La dificultad debe ser 1, 2 o 3.');
+  if (p.seed !== undefined && (!Number.isSafeInteger(p.seed) || p.seed < 0)) throw new ApiError('invalid_params', 'La semilla debe ser un entero no negativo.');
+  const pool = p.topic ? byTopic(p.topic) : GENERATORS;
+  const type = p.type ?? pool[Math.floor(random() * pool.length)].id;
+  return makeExercise(type, p.difficulty ?? 1, p.seed ?? Math.floor(random() * 1e9));
+}
+
+/** Reconstruye un ejercicio a partir de su identificador `tipo/dificultad/semilla`. */
+export function exerciseFromId(id: string): Exercise {
+  const ref = parseExerciseId(id);
+  if (!ref) throw new ApiError('invalid_params', `Identificador no válido "${id}". Formato: tipo/dificultad/semilla (p. ej. c-eq/2/1234).`);
+  if (!byId(ref.type)) throw new ApiError('not_found', `Tipo de ejercicio desconocido "${ref.type}".`);
+  return makeExercise(ref.type, ref.difficulty, ref.seed);
+}
+
+export const idOf = (ex: Exercise): string => exerciseId({ type: ex.type, difficulty: ex.difficulty, seed: ex.seed });
+
+// ── Vistas ────────────────────────────────────────────────────────────────────
+
+export interface FieldView { key: string; label: string; format: string; examples: string[] }
+export interface ExerciseView {
+  id: string;
+  type: string;
+  topic: Topic;
+  topicLabel: string;
+  title: string;
+  difficulty: Difficulty;
+  difficultyLabel: string;
+  seed: number;
+  /** enunciado: texto con LaTeX en línea entre $...$ y negritas Markdown */
+  prompt: string;
+  /** expresión principal en LaTeX (puede faltar) */
+  display: string | null;
+  answer: {
+    kind: AnswerSpec['kind'];
+    fields: FieldView[];
+    /** sólo en preguntas de opción múltiple */
+    options?: { id: string; label: string }[];
+    /** cómo construir el objeto `answers` */
+    instructions: string;
+  };
+  hints: { total: number; shown: number };
+  progress: { tries: number; solved: boolean; revealed: boolean };
+  /** enlace a la versión web, si se configuró una URL base */
+  webUrl?: string;
+}
+
+export function answerInstructions(a: AnswerSpec): string {
+  if (a.kind === 'choice') return `Envíe answers = { "choice": "<id>" } con uno de: ${a.options.map(o => `"${o.id}" (${o.label})`).join(', ')}. También se acepta la etiqueta.`;
+  const keys = answerFields(a).map(f => `"${f.key}": "..."`).join(', ');
+  return `Envíe answers = { ${keys} }. Se acepta LaTeX o texto plano (sqrt(3), pi, ±, ∪, ∩, A', {1,2}); se normaliza antes de calificar.`;
+}
+
+export function exerciseView(ex: Exercise, attempt?: Attempt, webBase?: string): ExerciseView {
+  const g = byId(ex.type)!;
+  const id = idOf(ex);
+  const view: ExerciseView = {
+    id, type: ex.type, topic: g.topic, topicLabel: TOPIC_LABEL[g.topic], title: g.title,
+    difficulty: ex.difficulty, difficultyLabel: DIFFICULTY_LABEL[ex.difficulty], seed: ex.seed,
+    prompt: ex.prompt, display: ex.display ?? null,
+    answer: {
+      kind: ex.answer.kind,
+      fields: answerFields(ex.answer).map(f => ({ key: f.key, label: f.label, format: f.format, examples: f.plainExamples })),
+      ...(ex.answer.kind === 'choice' ? { options: ex.answer.options } : {}),
+      instructions: answerInstructions(ex.answer),
+    },
+    hints: { total: ex.hints.length, shown: attempt?.hintsShown ?? 0 },
+    progress: { tries: attempt?.tries ?? 0, solved: attempt?.solved ?? false, revealed: attempt?.revealed ?? false },
+  };
+  if (webBase) view.webUrl = `${webBase.replace(/#.*$/, '').replace(/\/?$/, '/')}#${id}`;
+  return view;
+}
+
+export interface HintView { id: string; index: number; total: number; remaining: number; hint: string }
+export function hintView(ex: Exercise, index: number): HintView {
+  const total = ex.hints.length;
+  if (total === 0) throw new ApiError('not_found', 'Este ejercicio no tiene pistas.');
+  const i = Math.min(Math.max(index, 1), total);
+  return { id: idOf(ex), index: i, total, remaining: total - i, hint: ex.hints[i - 1] };
+}
+
+// ── Solución ──────────────────────────────────────────────────────────────────
+
+export interface VennView {
+  sets: string[];
+  caption?: string;
+  /** regiones sombreadas, descritas por pertenencia (p. ej. "A ∩ Bᶜ") */
+  shaded: string[];
+  /** contenido de cada región, si el paso lo incluye */
+  regions?: { region: string; content: string[] }[];
+}
+export interface StepView { n: number; text: string; math?: string; venn?: VennView[] }
+export interface SolutionView { id: string; answer: string; steps: StepView[] }
+
+function regionName(vars: string[], row: Record<string, boolean>): string {
+  return vars.map(v => (row[v] ? v : `${v}ᶜ`)).join(' ∩ ');
+}
+
+export function vennView(v: VennSpec): VennView {
+  const rs = rows(v.vars);
+  const out: VennView = { sets: v.vars, shaded: rs.filter((_, i) => v.shade[i]).map(r => regionName(v.vars, r)) };
+  if (v.caption) out.caption = v.caption;
+  if (v.labels) out.regions = rs.map((r, i) => ({ region: regionName(v.vars, r), content: v.labels![i] ?? [] })).filter(x => x.content.length);
+  return out;
+}
+
+export function solutionView(ex: Exercise): SolutionView {
+  return {
+    id: idOf(ex),
+    answer: ex.answerTex,
+    steps: ex.steps.map((s, i) => ({
+      n: i + 1, text: s.text,
+      ...(s.math ? { math: s.math } : {}),
+      ...(s.venn?.length ? { venn: s.venn.map(vennView) } : {}),
+    })),
+  };
+}
+
+// ── Calificación ──────────────────────────────────────────────────────────────
+
+export interface GradeView extends CheckResult {
+  id: string;
+  correct: boolean;
+  /** entradas tal como se calificaron, tras normalizar */
+  normalized: Record<string, string>;
+}
+
+/** Acepta `answers` como objeto o, si el ejercicio tiene un único campo, como cadena. */
+export function coerceAnswers(ex: Exercise, answers: unknown): Record<string, string> {
+  const fields = answerFields(ex.answer).map(f => f.key);
+  const single = ex.answer.kind === 'choice' ? 'choice' : fields.length === 1 ? fields[0] : null;
+  if (typeof answers === 'string') {
+    if (!single) throw new ApiError('invalid_params', `Este ejercicio tiene varios campos (${fields.join(', ')}); envíe un objeto answers.`);
+    return { [single]: answers };
+  }
+  if (answers && typeof answers === 'object' && !Array.isArray(answers)) {
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(answers)) if (v !== undefined && v !== null) out[k] = String(v);
+    const expected = single === 'choice' ? ['choice'] : fields;
+    const unknown = Object.keys(out).filter(k => !expected.includes(k));
+    if (unknown.length) throw new ApiError('invalid_params', `Campos desconocidos: ${unknown.join(', ')}. Campos esperados: ${expected.join(', ')}.`);
+    return out;
+  }
+  throw new ApiError('invalid_params', 'Falta answers: un objeto { campo: valor } o una cadena si hay un solo campo.');
+}
+
+export function grade(ex: Exercise, answers: unknown): GradeView {
+  const raw = coerceAnswers(ex, answers);
+  const normalized = normalizeInputs(ex.answer, raw);
+  const expected = ex.answer.kind === 'choice' ? ['choice'] : answerFields(ex.answer).map(f => f.key);
+  const missing = expected.filter(k => !normalized[k]?.trim());
+  const r: CheckResult = missing.length
+    ? { status: 'error', message: `Falta completar: ${missing.join(', ')}.` }
+    : check(ex.answer, normalized);
+  return { id: idOf(ex), ...r, correct: r.status === 'correct', normalized };
+}
+
+export interface ValidationView { id: string; field: string; valid: boolean | null; message?: string; normalized: string }
+
+export function validate(ex: Exercise, field: string | undefined, value: string): ValidationView {
+  const keys = answerFields(ex.answer).map(f => f.key);
+  if (ex.answer.kind === 'choice') throw new ApiError('invalid_params', 'Las preguntas de opción múltiple no requieren validación de sintaxis.');
+  const key = field ?? keys[0];
+  if (!keys.includes(key)) throw new ApiError('invalid_params', `Campo desconocido "${key}". Campos: ${keys.join(', ')}.`);
+  const normalized = normalizeInputs(ex.answer, { [key]: value })[key];
+  const v = validateField(ex.answer, key, normalized);
+  return { id: idOf(ex), field: key, valid: v.ok, ...(v.ok === false ? { message: v.message } : {}), normalized };
+}
+
+// ── Guía de sintaxis ─────────────────────────────────────────────────────────
+
+export const SYNTAX_GUIDE = `Guía de escritura de respuestas
+
+Las respuestas pueden escribirse en LaTeX o en texto plano. Antes de calificar se normalizan:
+
+Números complejos
+  Unidad imaginaria      i                    3 - 2i, -i, 4i
+  Fracciones             a/b o \\frac{a}{b}     3/5 + 4/5 i
+  Raíces cuadradas       sqrt(x), √x, \\sqrt{x} 2sqrt(3) - i
+  Pi                     pi, π, \\pi            3pi/4
+  Grados                 °, ^\\circ             135°
+  Más-menos              ±, +-, \\pm            2 ± 3i
+  Producto               *, ·, \\cdot           i*sqrt(2)
+  Potencias              ^n, ^(…), ^{…}       (1+i)^2
+  Forma polar            cis(θ), e^(iθ)       2cis(pi/3), 2e^(i pi/3)
+  Listas                 separadas por comas  2 + 3i, 2 - 3i
+
+Conjuntos
+  Por extensión          {1, 2, 3}            también \\{1, 2, 3\\}
+  Vacío                  ∅, {}, \\varnothing
+  Pares ordenados        (a, b)               {(1,2), (1,3)}
+  Unión / intersección   ∪ ∩, cup cap, \\cup \\cap
+  Diferencia             \\setminus, minus     A \\setminus B
+  Diferencia simétrica   △, delta, \\triangle
+  Complemento            A', Aᶜ, A^c, \\overline{A}
+
+Reglas de calificación
+  - Las respuestas complejas se comparan con aritmética exacta; si el valor es correcto pero no está
+    en la forma pedida (por ejemplo, sin simplificar), el resultado es "partial".
+  - Los argumentos se comparan módulo 2π; las listas y conjuntos, sin importar el orden.
+  - Las expresiones de conjuntos se comparan por tabla de pertenencia y deben estar simplificadas.
+  - "error" indica un problema de sintaxis o un campo vacío y no cuenta como intento.`;

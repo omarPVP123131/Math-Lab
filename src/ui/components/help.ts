@@ -1,35 +1,45 @@
-// Diálogo de ayuda: atajos, cómo escribir y ajustes.
-import type { Controller } from '../../app/controller';
+// Diálogo de ayuda: atajos, escritura en el editor y acceso al modo sin interfaz.
 import { h } from '../dom';
 import { tex } from '../adapters/katex';
+import { icon, iconLabel } from '../icons';
 import { CDN } from '../../services/cdn';
 import { toast } from './toast';
 
 const SHORTCUTS: [string, string][] = [
-  ['Enter', 'Verificar respuesta'], ['Alt + N', 'Nuevo ejercicio'], ['Alt + H', 'Mostrar pista'], ['Alt + S', 'Ver solución'],
-  ['Alt + K', 'Mostrar/ocultar teclado matemático'], ['Alt + 1 / 2 / 3', 'Cambiar dificultad'], ['?', 'Abrir esta ayuda'], ['Esc', 'Cerrar'],
+  ['Enter', 'Verificar la respuesta'], ['Alt + N', 'Nuevo ejercicio'], ['Alt + H', 'Mostrar una pista'], ['Alt + S', 'Ver la solución'],
+  ['Alt + K', 'Mostrar u ocultar el teclado matemático'], ['Alt + M', 'Activar o desactivar la práctica mixta'], ['Alt + P', 'Progreso e historial'],
+  ['Alt + 1 / 2 / 3', 'Cambiar la dificultad'], ['?', 'Abrir esta ayuda'], ['Esc', 'Cerrar diálogos y menús'],
 ];
 const SYNTAX: [string, string, string][] = [
-  ['/', '\\frac{a}{b}', 'Fracción'], ['^', 'x^{n}', 'Potencia'], ['sqrt', '\\sqrt{x}', 'Raíz'], ['pi', '\\pi', 'Pi'],
+  ['/', '\\frac{a}{b}', 'Fracción'], ['^', 'x^{n}', 'Potencia'], ['sqrt', '\\sqrt{x}', 'Raíz cuadrada'], ['pi', '\\pi', 'Pi'],
   ['pm', '\\pm', 'Más-menos'], ['cis', '\\operatorname{cis}\\theta', 'cos θ + i sen θ'], ['cup  /  union', '\\cup', 'Unión'],
-  ['cap  /  inter', '\\cap', 'Intersección'], ['menos', '\\setminus', 'Diferencia'], ['delta', '\\triangle', 'Dif. simétrica'],
-  ['comp  o  ^c', 'A^{c}', 'Complemento'], ['vacio', '\\varnothing', 'Conjunto vacío'], ['{', '\\{\\,\\}', 'Llaves'],
+  ['cap  /  inter', '\\cap', 'Intersección'], ['menos', '\\setminus', 'Diferencia'], ['delta', '\\triangle', 'Diferencia simétrica'],
+  ['comp  o  ^c', 'A^{c}', 'Complemento'], ['vacio', '\\varnothing', 'Conjunto vacío'], ['{', '\\{\\,\\}', 'Llaves de conjunto'],
 ];
+const CLI_SNIPPET = 'node math-lab.mjs new --topic complex\nnode math-lab.mjs check "2 ± 3i"\nnode math-lab.mjs mcp   # servidor para agentes de IA';
 
-export function HelpDialog(ctl: Controller): { el: HTMLDialogElement; open(): void } {
-  const reset = h('button', { class: 'btn danger', type: 'button' }, 'Reiniciar estadísticas');
-  reset.addEventListener('click', () => { if (confirm('¿Borrar todas tus estadísticas?')) { ctl.resetStats(); toast('Estadísticas reiniciadas'); } });
+export function HelpDialog(): { el: HTMLDialogElement; open(): void } {
+  const copy = h('button', { class: 'btn ghost sm', type: 'button', html: iconLabel('copy', 'Copiar') });
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(CLI_SNIPPET); toast('Comandos copiados'); } catch { toast('No se pudo copiar'); }
+  });
   const el = h('dialog', { class: 'help', 'aria-labelledby': 'help-title' },
-    h('div', { class: 'help-head' }, h('h2', { id: 'help-title' }, 'Ayuda'), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Cerrar', onclick: () => el.close() }, '✕')),
+    h('div', { class: 'help-head' }, h('h2', { id: 'help-title' }, 'Ayuda'),
+      h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Cerrar', onclick: () => el.close(), html: icon('close') })),
     h('div', { class: 'help-grid' },
       h('section', {}, h('h3', {}, 'Atajos de teclado'),
         h('table', {}, h('tbody', {}, ...SHORTCUTS.map(([k, d]) => h('tr', {}, h('td', {}, h('kbd', {}, k)), h('td', {}, d)))))),
-      h('section', {}, h('h3', {}, 'Cómo escribir'),
-        h('p', { class: 'muted' }, 'En el campo matemático puedes teclear estas palabras y se convierten solas:'),
+      h('section', {}, h('h3', {}, 'Escritura en el editor'),
+        h('p', { class: 'muted' }, 'Al teclear estas palabras en un campo matemático se convierten automáticamente:'),
         h('table', {}, h('tbody', {}, ...SYNTAX.map(([k, t, d]) => h('tr', {}, h('td', {}, h('kbd', {}, k)), h('td', { html: tex(t) }), h('td', { class: 'muted' }, d))))))),
-    h('section', { class: 'help-foot' },
-      h('p', { class: 'muted' }, `Las respuestas se verifican con aritmética exacta en tu navegador. Librerías por CDN: KaTeX ${CDN.katex.version} y MathLive ${CDN.mathlive.version}.`),
-      reset));
+    h('section', { class: 'help-cli' },
+      h('h3', { html: iconLabel('terminal', 'Modo sin interfaz') }),
+      h('p', { class: 'muted' }, 'La misma aplicación funciona desde la terminal y como servidor para agentes de IA (JSON-RPC y Model Context Protocol). Requiere Node 20 o posterior y no tiene dependencias.'),
+      h('pre', { class: 'code' }, CLI_SNIPPET),
+      h('div', { class: 'help-cli-actions' },
+        h('a', { class: 'btn sm', href: './math-lab.mjs', download: 'math-lab.mjs', html: iconLabel('download', 'Descargar math-lab.mjs') }),
+        copy)),
+    h('p', { class: 'help-foot muted' }, `Las respuestas se verifican con aritmética exacta en el navegador. Bibliotecas cargadas por CDN: KaTeX ${CDN.katex.version} y MathLive ${CDN.mathlive.version}.`));
   el.addEventListener('click', ev => { if (ev.target === el) el.close(); });
   return { el, open: () => el.showModal() };
 }

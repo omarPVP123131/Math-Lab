@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve, relative, sep } from 'node:path';
 
 const SRC = resolve('src');
-type Layer = 'core' | 'domain' | 'checking' | 'services' | 'ui' | 'app' | 'types';
+type Layer = 'core' | 'domain' | 'checking' | 'services' | 'ui' | 'app' | 'headless' | 'types';
 const ALLOWED: Record<Layer, Layer[]> = {
   core: ['core'],
   domain: ['core', 'domain'],
@@ -11,6 +11,7 @@ const ALLOWED: Record<Layer, Layer[]> = {
   services: ['services', 'domain'],
   ui: ['ui', 'core', 'domain', 'checking', 'services'],
   app: ['app', 'ui', 'core', 'domain', 'checking', 'services'],
+  headless: ['headless', 'core', 'domain', 'checking'],
   types: [],
 };
 /** importaciones sólo-de-tipos permitidas además de las anteriores */
@@ -30,8 +31,14 @@ for (const f of files(SRC)) {
     const ok = ALLOWED[from].includes(to) || (typeOnly && (TYPE_ONLY[from] ?? []).includes(to));
     if (!ok) { errors++; console.log(`✗ ${relative(SRC, f)} (${from}) importa ${m[2]} (${to})${typeOnly ? ' [type]' : ''}`); }
   }
-  if ((from === 'core' || from === 'domain' || from === 'checking') && /\b(document|window|localStorage)\./.test(src)) {
-    errors++; console.log(`✗ ${relative(SRC, f)} usa APIs del navegador en una capa pura`);
+  const rel = relative(SRC, f).split(sep).join('/');
+  const pure = from === 'core' || from === 'domain' || from === 'checking' || from === 'headless';
+  if (pure && /\b(document|window|localStorage|navigator)\./.test(src)) {
+    errors++; console.log(`✗ ${rel} usa APIs del navegador en una capa pura`);
+  }
+  // Sólo el punto de entrada de la CLI puede usar Node; el resto de headless es portable.
+  if (pure && rel !== 'headless/cli.ts' && (/from\s+'node:/.test(src) || /\bprocess\./.test(src))) {
+    errors++; console.log(`✗ ${rel} usa APIs de Node fuera de headless/cli.ts`);
   }
 }
 console.log(`capas: ${errors ? errors + ' violaciones' : 'todo bien'}`);

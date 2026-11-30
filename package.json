@@ -1,29 +1,50 @@
 {
-  "name": "algebra-lab",
+  "name": "math-lab",
+  "version": "0.3.0",
   "private": true,
-  "version": "0.2.0",
+  "description": "Ejercicios procedurales de álgebra superior (números complejos y álgebra de conjuntos) con verificación exacta, soluciones paso a paso y un modo sin interfaz para agentes de IA (CLI, JSON-RPC y MCP).",
+  "keywords": [
+    "algebra",
+    "complex-numbers",
+    "set-theory",
+    "education",
+    "exercises",
+    "latex",
+    "mcp",
+    "json-rpc"
+  ],
+  "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "math-lab": "bin/math-lab.mjs"
+  },
+  "files": [
+    "bin"
+  ],
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run typecheck && vite build && npm run build:cli && node -e \"require('fs').copyFileSync('bin/math-lab.mjs','dist/math-lab.mjs')\"",
+    "build:cli": "vite build -c vite.headless.config.ts --logLevel warn",
     "preview": "vite preview --host 0.0.0.0",
-    "typecheck": "tsc --noEmit",
-    "test": "npm run test:layers && npm run test:parser && npm run test:generators",
+    "cli": "tsx src/headless/cli.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "test": "npm run test:layers && npm run test:parser && npm run test:generators && npm run test:headless",
     "test:layers": "tsx tests/layers.test.ts",
     "test:parser": "tsx tests/parser.test.ts",
     "test:generators": "tsx tests/generators.test.ts",
-    "show": "tsx scripts/show-exercise.ts",
-    "check": "npm run typecheck && npm test && npm run build"
+    "test:headless": "tsx tests/headless.test.ts",
+    "check": "npm test && npm run build",
+    "prepare": "npm run build:cli",
+    "docs:catalog": "tsx scripts/generate-catalog.ts"
   },
   "devDependencies": {
+    "@types/node": "^20.19.43",
     "katex": "^0.19.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"
-  },
-  "description": "Ejercicios procedurales de álgebra superior, conjuntos y números complejos con verificación exacta y solución paso a paso. 100 % en el navegador.",
-  "license": "MIT",
-  "engines": {
-    "node": ">=20"
   }
 }
