@@ -38,6 +38,8 @@ jobs:
         run: npm run test:generators
         env:
           N: 200
+      - name: Conjuntos por comprensión
+        run: npm run test:comprehension
       - name: Modo sin interfaz
         run: npm run test:headless
       - name: Compilación

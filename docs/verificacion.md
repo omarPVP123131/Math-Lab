@@ -68,9 +68,18 @@ Se exige un entero y se compara exactamente.
 
 Se compara el identificador de la opción. El modo sin interfaz acepta también la etiqueta y equivalentes habituales (`true`, `false`, `verdadero`, `falso`).
 
+### Conjuntos definidos por comprensión
+
+Los ejercicios de extensión y comprensión (`s-ext`, `s-comp`, `s-rel`) dependen de que la extensión calculada sea exactamente el conjunto descrito. Para ello:
+
+1. Cada descripción se genera junto con su predicado, evaluado con aritmética entera exacta sobre un dominio explícito: ℕ = {1, 2, 3, …} (convención que se indica en el enunciado) o ℤ.
+2. Todas las descripciones son finitas por construcción: cotas explícitas, divisores, raíces enteras de ecuaciones o inecuaciones con coeficiente principal positivo, o imágenes de un intervalo finito.
+3. Las opciones incorrectas de `s-comp` se aceptan solo si su extensión difiere de la correcta, de modo que existe una única respuesta válida.
+4. `tests/comprehension.test.ts` evalúa el predicado de cada descripción generada en un intervalo veinte veces mayor que el de búsqueda y exige que el resultado coincida con la extensión declarada, ordenada y sin repetidos.
+
 ## 5. Garantías y límites
 
-- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (5 400 ejercicios), además de compilar con KaTeX todo el LaTeX producido.
+- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (6 750 ejercicios), además de compilar con KaTeX todo el LaTeX producido.
 - La comparación exacta no tiene error de redondeo. La comparación numérica puede, en teoría, aceptar valores distintos a menos de 10⁻⁹ de la respuesta; solo se usa cuando la expresión del usuario no admite evaluación exacta, y la interfaz lo señala.
 - La comprobación de forma binómica es estructural: no exige que las fracciones estén reducidas ni que los radicales estén simplificados, siempre que el valor sea exacto y la estructura sea a + bi.
 - La minimalidad de las expresiones de conjuntos se mide por número de apariciones de variables respecto a una forma de referencia; no se exige una forma concreta entre las equivalentes de igual tamaño.

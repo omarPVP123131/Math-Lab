@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/OWNER/math-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/math-lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.4.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.5.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 
 Math Lab es una aplicación de práctica de álgebra superior que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Cubre números complejos y álgebra de conjuntos.
@@ -25,7 +25,7 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 | Tema | Tipos de ejercicio |
 |---|---|
 | Números complejos | Operaciones en forma binómica, división, potencias de i, forma polar y exponencial, potencias (De Moivre), raíces n-ésimas, ecuaciones en ℂ |
-| Álgebra de conjuntos | Operaciones con conjuntos, simplificación con leyes, identidades, cardinalidad e inclusión-exclusión, producto cartesiano y conjunto potencia |
+| Álgebra de conjuntos | Conjuntos por extensión y por comprensión (conversión en ambos sentidos, igualdad e inclusión), operaciones con conjuntos, simplificación con leyes, identidades, cardinalidad e inclusión-exclusión, producto cartesiano y conjunto potencia |
 
 Cada tipo dispone de tres niveles de dificultad. El [catálogo](docs/catalogo.md) incluye ejemplos de cada uno.
 

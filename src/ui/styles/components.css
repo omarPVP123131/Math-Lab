@@ -83,6 +83,11 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .ex-chip { display: inline-flex; align-items: center; padding: .1rem .5rem; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); }
 .ex-chip .katex { font-size: 1.12em; }
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .75rem; }
+.choices:has(.choice.math) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.choice.math { display: flex; align-items: center; gap: .6rem; text-align: left; font-weight: 500; overflow-x: auto; scrollbar-width: thin; }
+.choice.math .katex { font-size: 1.12em; }
+.choice-id { flex: none; font-weight: 700; color: var(--muted); }
+.choice-body { min-width: 0; }
 .choice { cursor: pointer; min-height: 52px; padding: .9rem; font-weight: 600; font-size: 1rem; border: 1.5px solid var(--line-2); border-radius: 12px; background: var(--panel); color: var(--ink); touch-action: manipulation; }
 .choice:hover:not(:disabled) { border-color: var(--accent); }
 .choice.sel { border-color: var(--accent); background: var(--accent-soft); }

@@ -29,7 +29,8 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
   if (spec.kind === 'choice') {
     const group = h('div', { class: 'choices', role: 'group', 'aria-label': 'Elija una opción' });
     for (const o of spec.options) {
-      const b = h('button', { class: 'choice', type: 'button', 'aria-pressed': 'false', 'data-choice': o.id }, o.label);
+      const math = o.label.includes('$');
+      const b = h('button', { class: `choice${math ? ' math' : ''}`, type: 'button', 'aria-pressed': 'false', 'data-choice': o.id, html: math && spec.options.length > 2 ? `<span class="choice-id">${o.id})</span><span class="choice-body">${rich(o.label)}</span>` : rich(o.label) });
       b.addEventListener('click', () => {
         choice = o.id;
         group.querySelectorAll('.choice').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', String(x === b)); });

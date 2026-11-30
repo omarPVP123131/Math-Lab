@@ -10,7 +10,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Cardinalidad | Disponible | 0.1.0 |
 | Números complejos | Disponible | 0.1.0 |
 | Rediseño de la interfaz (lectura, escritura y adaptación a pantallas) | Disponible | 0.4.0 |
-| Conjuntos por extensión y por comprensión | Planificado | 0.5.0 |
+| Conjuntos por extensión y por comprensión | Disponible | 0.5.0 |
 | Diagramas de Venn | Planificado | 0.6.0 |
 | Funciones: inyectiva, sobreyectiva y biyectiva | Planificado | 0.7.0 |
 | Rango | Planificado | 0.8.0 |

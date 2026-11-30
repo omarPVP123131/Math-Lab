@@ -9,11 +9,84 @@ el mismo identificador produce siempre el mismo ejercicio en la web (`#tipo/difi
 
 | Id | Tipo | Respuesta |
 |---|---|---|
+| `s-ext` | De comprensión a extensión | Conjunto por extensión |
+| `s-comp` | De extensión a comprensión | Opción múltiple |
+| `s-rel` | Igualdad e inclusión | Opción múltiple |
 | `s-ops` | Operaciones con conjuntos | Conjunto por extensión |
 | `s-simp` | Simplificación con leyes | Expresión de conjuntos |
 | `s-ident` | ¿Identidad verdadera? | Opción múltiple |
 | `s-card` | Cardinalidad e inclusión–exclusión | Número entero |
 | `s-cart` | Producto cartesiano y potencia | Conjunto por extensión |
+
+### De comprensión a extensión (`s-ext`)
+
+Enumerar los elementos de un conjunto descrito por una propiedad.
+
+**Ejemplo, nivel Básico** — `s-ext/1/7`
+
+> - Se toma $\mathbb{N} = \{1, 2, 3, \dots\}$.
+>
+> Escribe el conjunto por extensión:
+>
+> $$A = \{x \in \mathbb{N} \mid x \le 8\}$$
+
+Respuesta: $A = \{1, 2, 3, 4, 5, 6, 7, 8\}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `s-ext/3/7`
+
+> Escribe el conjunto por extensión:
+>
+> $$A = \{x \in \mathbb{Z} \mid x^{2} + 3x - 4 \le 0\}$$
+
+Respuesta: $A = \{-4, -3, -2, -1, 0, 1\}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un conjunto por extensión entre llaves. El orden y los repetidos no importan. Use ∅ o {} para el vacío; los pares ordenados se escriben (a, b). Ejemplos: `{1, 4, 7}`, `\{1, 4, 7\}`, `∅`, `{}`, `{(1,a), (2,b)}`, `{∅, {1}}`.
+
+### De extensión a comprensión (`s-comp`)
+
+Reconocer la propiedad que define un conjunto dado por sus elementos.
+
+**Ejemplo, nivel Básico** — `s-comp/1/7`
+
+> - Se toma $\mathbb{N} = \{1, 2, 3, \dots\}$.
+>
+> ¿Qué descripción por comprensión corresponde al conjunto $B$?
+>
+> $$B = \{1, 2, 3, 4, 5, 6, 7, 8\}$$
+
+Respuesta: $B = \{x \in \mathbb{N} \mid x \le 8\}$ · 6 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `s-comp/3/7`
+
+> ¿Qué descripción por comprensión corresponde al conjunto $B$?
+>
+> $$B = \{-4, -3, -2, -1, 0, 1\}$$
+
+Respuesta: $B = \{x \in \mathbb{Z} \mid x^{2} + 3x - 4 \le 0\}$ · 7 pasos de solución · 2 pistas
+
+### Igualdad e inclusión (`s-rel`)
+
+Comparar conjuntos dados por extensión y por comprensión.
+
+**Ejemplo, nivel Básico** — `s-rel/1/7`
+
+> - $A = \{x \in \mathbb{Z} \mid -1 < x < 4\}$
+> - $B = \{0, 1, 2, 3\}$
+>
+> ¿Qué relación hay entre $A$ y $B$? ($\subsetneq$ indica inclusión estricta.)
+
+Respuesta: $A = B$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `s-rel/3/7`
+
+> - $A = \{x \in \mathbb{Z} \mid x^{2} - 8x + 12 \le 0\}$
+> - $B = \{2, 3, 4, 5, 6\}$
+>
+> ¿Qué relación hay entre $A$ y $B$? ($\subsetneq$ indica inclusión estricta.)
+
+Respuesta: $A = B$ · 6 pasos de solución · 2 pistas
 
 ### Operaciones con conjuntos (`s-ops`)
 

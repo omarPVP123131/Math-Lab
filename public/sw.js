@@ -2,7 +2,7 @@
 //  - Navegación: red primero, con la última versión guardada como respaldo.
 //  - Recursos con hash (/assets) y bibliotecas de la CDN con versión fija: caché primero (inmutables).
 // Incrementar CACHE al cambiar la lógica de este archivo.
-const CACHE = 'math-lab-v2';
+const CACHE = 'math-lab-v3';
 const SHELL = ['./', './manifest.webmanifest', './icon.svg', './icon-192.png'];
 
 self.addEventListener('install', event => {

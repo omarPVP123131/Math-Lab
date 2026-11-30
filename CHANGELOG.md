@@ -5,6 +5,23 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.5.0] — 2026-11-30
+
+Primera versión de tema de la hoja de ruta: conjuntos por extensión y por comprensión.
+
+### Añadido
+
+- **De comprensión a extensión** (`s-ext`): escribir por extensión un conjunto definido por una propiedad.
+  - Básico: intervalos de enteros, múltiplos, divisores y paridad.
+  - Intermedio: primos, cuadrados acotados, valor absoluto, ecuaciones de segundo grado e imágenes de la forma {f(k) | k ∈ ℤ, a ≤ k ≤ b}.
+  - Avanzado: inecuaciones cuadráticas, ecuaciones cúbicas, condiciones compuestas y ecuaciones con coeficiente principal distinto de 1.
+- **De extensión a comprensión** (`s-comp`): elegir, entre cuatro descripciones, la que define el conjunto dado. Las opciones incorrectas son, preferentemente, de la misma familia y siempre tienen una extensión distinta.
+- **Igualdad e inclusión** (`s-rel`): decidir si A = B, A ⊊ B, B ⊊ A o ninguna, con un conjunto por comprensión y otro por extensión; en el nivel avanzado, ambos por comprensión.
+- Pistas graduales y solución paso a paso que justifican qué elementos cumplen la propiedad.
+- Las opciones de respuesta con fórmulas se muestran a ancho completo, con su letra, y se ajustan en pantallas estrechas.
+- Prueba `tests/comprehension.test.ts`, que contrasta cada extensión declarada con su predicado en un intervalo veinte veces mayor que el de búsqueda.
+- Convenciones de notación (ℕ sin el cero, inclusión estricta) en la guía de uso, y garantías de estos ejercicios en la documentación de verificación.
+
 ## [0.4.0] — 2026-11-30
 
 Versión dedicada a la interfaz. No añade temas nuevos.
@@ -133,7 +150,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/OWNER/math-lab/compare/v0.4.0...HEAD
+[Sin publicar]: https://github.com/OWNER/math-lab/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/OWNER/math-lab/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/OWNER/math-lab/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/OWNER/math-lab/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/OWNER/math-lab/compare/v0.1.0...v0.2.0

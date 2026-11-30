@@ -25,6 +25,12 @@ Cada ejercicio queda identificado en la dirección de la página (`#tipo/dificul
 
 La etiqueta **exacta** indica una comparación simbólica con aritmética exacta. La etiqueta **numérica** indica una comparación en coma flotante con tolerancia relativa de 10⁻⁹, que solo se utiliza cuando la expresión del usuario contiene funciones sin forma exacta conocida.
 
+### Convenciones de notación
+
+- ℕ = {1, 2, 3, …}: el cero no se considera natural. Cuando un ejercicio usa ℕ, el enunciado lo recuerda.
+- En los conjuntos por extensión, el orden de los elementos y las repeticiones no importan: {3, −1, 0} y {−1, 0, 3} son la misma respuesta.
+- ⊊ indica inclusión estricta: A ⊊ B significa que todo elemento de A está en B y que A ≠ B.
+
 ## 3. Editor matemático
 
 El editor es [MathLive](https://cortexjs.io/mathlive/). Además de la escritura habitual (`/` crea una fracción, `^` un exponente), reconoce las siguientes palabras, que se sustituyen automáticamente:
