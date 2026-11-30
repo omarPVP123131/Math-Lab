@@ -9,7 +9,7 @@ t('frac', check({ kind: 'complex', target: z, form: 'binomial' }, { main: '\\fra
 t('frac i num', check({ kind: 'complex', target: z, form: 'binomial' }, { main: '\\frac{32}{25}+\\frac{24i}{25}' }), 'correct');
 t('single combined frac', check({ kind: 'complex', target: z, form: 'binomial' }, { main: '\\frac{32+24i}{25}' }), 'partial');
 t('decimal', check({ kind: 'complex', target: z, form: 'binomial' }, { main: '1.28+0.96i' }), 'correct');
-t('unsimplified', check({ kind: 'complex', target: CS.of(-5, 10), form: 'binomial' }, { main: '\\left(1+2i\\right)^2' }), 'partial');
+t('unsimplified', check({ kind: 'complex', target: CS.of(-3, 4), form: 'binomial' }, { main: '\\left(1+2i\\right)^2' }), 'partial');
 t('wrong', check({ kind: 'complex', target: CS.of(-3, 4), form: 'binomial' }, { main: '3+4i' }), 'wrong');
 t('i first', check({ kind: 'complex', target: CS.of(-3, 4), form: 'binomial' }, { main: '4i-3' }), 'correct');
 t('cdot', check({ kind: 'complex', target: CS.of(-3, 4), form: 'binomial' }, { main: '-3+4\\cdot i' }), 'correct');
