@@ -1,0 +1,42 @@
+/* Variables de diseño: claro por defecto; oscuro por elección o por el sistema en modo automático. */
+:root {
+  --bg: #f5f6fa; --panel: #ffffff; --panel-2: #fafbff; --ink: #1b2232; --muted: #667085; --line: #e3e6ee; --line-2: #cfd4e2;
+  --accent: #4f46e5; --accent-ink: #ffffff; --accent-soft: #eef0ff; --accent-strong: #4338ca;
+  --ok: #0f9f6e; --ok-bg: #e8f8f1; --ok-ink: #05603a;
+  --warn: #b7791f; --warn-bg: #fff6e5; --warn-ink: #7a4d0b;
+  --bad: #d92d20; --bad-bg: #fdecea; --bad-ink: #912018;
+  --hint-bg: #fffbeb; --hint-line: #fde68a;
+  --field-bg: #ffffff; --focus: #c7cbff;
+  --v-fill: #a5b4fc; --v-line: #3f3d99; --v-universe: #fbfbfe;
+  --shadow: 0 1px 2px rgba(16,24,40,.04), 0 6px 20px rgba(16,24,40,.06);
+  --radius: 14px; --radius-sm: 10px;
+  --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --kb-h: 0px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #0f1320; --panel: #171c2b; --panel-2: #1c2234; --ink: #e6e8f0; --muted: #98a1b6; --line: #2a3145; --line-2: #3a4360;
+  --accent: #818cf8; --accent-ink: #0f1320; --accent-soft: #252b4a; --accent-strong: #a5b4fc;
+  --ok: #34d399; --ok-bg: #10291f; --ok-ink: #a7f3d0;
+  --warn: #fbbf24; --warn-bg: #2b2211; --warn-ink: #fde68a;
+  --bad: #f87171; --bad-bg: #2d1515; --bad-ink: #fecaca;
+  --hint-bg: #262012; --hint-line: #5c4a12;
+  --field-bg: #11162a; --focus: #3b4380;
+  --v-fill: #4f5bd5; --v-line: #c7d2fe; --v-universe: #12172a;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --bg: #0f1320; --panel: #171c2b; --panel-2: #1c2234; --ink: #e6e8f0; --muted: #98a1b6; --line: #2a3145; --line-2: #3a4360;
+    --accent: #818cf8; --accent-ink: #0f1320; --accent-soft: #252b4a; --accent-strong: #a5b4fc;
+    --ok: #34d399; --ok-bg: #10291f; --ok-ink: #a7f3d0;
+    --warn: #fbbf24; --warn-bg: #2b2211; --warn-ink: #fde68a;
+    --bad: #f87171; --bad-bg: #2d1515; --bad-ink: #fecaca;
+    --hint-bg: #262012; --hint-line: #5c4a12;
+    --field-bg: #11162a; --focus: #3b4380;
+    --v-fill: #4f5bd5; --v-line: #c7d2fe; --v-universe: #12172a;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+}

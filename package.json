@@ -1,22 +1,29 @@
 {
   "name": "algebra-lab",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "tsx tests/run.ts"
-  },
-  "dependencies": {
-    "katex": "^0.19.1",
-    "mathlive": "^0.111.4"
+    "typecheck": "tsc --noEmit",
+    "test": "npm run test:layers && npm run test:parser && npm run test:generators",
+    "test:layers": "tsx tests/layers.test.ts",
+    "test:parser": "tsx tests/parser.test.ts",
+    "test:generators": "tsx tests/generators.test.ts",
+    "show": "tsx scripts/show-exercise.ts",
+    "check": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
-    "@types/katex": "^0.16.8",
+    "katex": "^0.19.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"
+  },
+  "description": "Ejercicios procedurales de álgebra superior, conjuntos y números complejos con verificación exacta y solución paso a paso. 100 % en el navegador.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
   }
 }

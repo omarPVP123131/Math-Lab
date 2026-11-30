@@ -1,0 +1,26 @@
+// Validación sintáctica en vivo (sin calificar): ¿se puede interpretar lo que escribió el alumno?
+import type { AnswerSpec } from '../domain/types';
+import { ParseError, parseExpr, parseExprList, parseNumberAnswer, parseSetExpr, parseSetLiteral } from '../core/parsing';
+import { evaluate } from '../core/complex/evaluate';
+
+export type Validation = { ok: true } | { ok: false; message: string } | { ok: null };
+
+/** `field` es la clave del campo ('main', 'r', 't'). */
+export function validateField(spec: AnswerSpec, field: string, latex: string): Validation {
+  if (!latex.trim()) return { ok: null };
+  try {
+    switch (spec.kind) {
+      case 'complex': evaluate(parseExpr(latex)); break;
+      case 'complexList': parseExprList(latex).forEach(evaluate); break;
+      case 'polar': evaluate(parseExpr(latex)); break;
+      case 'roots': field === 't' ? parseExprList(latex).forEach(evaluate) : evaluate(parseExpr(latex)); break;
+      case 'setLiteral': parseSetLiteral(latex); break;
+      case 'setExpr': parseSetExpr(latex); break;
+      case 'integer': parseNumberAnswer(latex); break;
+      case 'choice': break;
+    }
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, message: e instanceof ParseError ? e.message : 'Expresión no válida' };
+  }
+}

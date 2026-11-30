@@ -1,0 +1,34 @@
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1.5rem; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+.brand { display: flex; gap: .8rem; align-items: center; min-width: 0; }
+.brand h1 { margin: 0; font-size: 1.12rem; letter-spacing: -.01em; }
+.brand p { margin: 0; color: var(--muted); font-size: .83rem; }
+.logo { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 11px; background: linear-gradient(135deg, #6366f1, #4338ca); color: white; font-size: 1.4rem; }
+.top-right { display: flex; align-items: center; gap: 1.2rem; }
+.top-actions { display: flex; gap: .4rem; }
+.stats { display: flex; gap: 1.1rem; }
+.stats div { display: flex; flex-direction: column; align-items: center; line-height: 1.1; min-width: 44px; }
+.stats b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.stats span { font-size: .7rem; color: var(--muted); }
+.menu-btn { display: none; }
+
+.layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 1.5rem; max-width: 1240px; margin: 0 auto; padding: 1.5rem; }
+.side { position: sticky; top: 84px; align-self: start; max-height: calc(100vh - 100px - var(--kb-h)); overflow: auto; display: flex; flex-direction: column; gap: 1.1rem; padding-right: 2px; }
+.backdrop { display: none; }
+.main { min-width: 0; }
+.foot { color: var(--muted); font-size: .8rem; text-align: center; padding: .5rem 0 2rem; }
+
+@media (max-width: 920px) {
+  .layout { grid-template-columns: 1fr; padding: 1rem; }
+  .menu-btn { display: inline-grid; }
+  .side { position: fixed; z-index: 40; top: 0; left: 0; bottom: 0; width: min(320px, 86vw); max-height: none; padding: 1rem; background: var(--panel); border-right: 1px solid var(--line); transform: translateX(-102%); transition: transform .22s ease; box-shadow: var(--shadow); }
+  .side.open { transform: none; }
+  .backdrop { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(10,14,25,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .backdrop.open { opacity: 1; pointer-events: auto; }
+  .brand p { display: none; }
+  .stats { gap: .6rem; }
+  .stats div:nth-child(4) { display: none; }
+}
+@media (max-width: 560px) {
+  .top { padding: .6rem .8rem; flex-wrap: wrap; }
+  .top-right { width: 100%; justify-content: space-between; }
+}

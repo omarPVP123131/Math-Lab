@@ -1,0 +1,22 @@
+name: 💡 Propuesta
+description: Un tipo de ejercicio nuevo o una mejora.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: ¿Qué problema resuelve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+      description: Si es un ejercicio, incluye un ejemplo de enunciado, la respuesta esperada y cómo debería verse la solución paso a paso.
+    validations:
+      required: true
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Tema
+      options: [Números complejos, Álgebra de conjuntos, Interfaz, Otro]

@@ -1,0 +1,35 @@
+name: 🐞 Reporte de error
+description: Algo no funciona o un ejercicio está mal calificado.
+labels: [bug]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Enlace del ejercicio
+      description: Usa el botón «Compartir»; incluye tipo, dificultad y semilla (p. ej. `#c-roots/2/1234`).
+      placeholder: https://…/#c-roots/2/1234
+  - type: textarea
+    id: what
+    attributes:
+      label: ¿Qué pasó?
+      description: Qué escribiste (si puedes, el LaTeX), qué respondió la app y qué esperabas.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1. Abrir …
+        2. Escribir …
+        3. Pulsar Verificar
+  - type: input
+    id: env
+    attributes:
+      label: Navegador y dispositivo
+      placeholder: Chrome 131 / Android, Safari 18 / iPhone…
+  - type: textarea
+    id: console
+    attributes:
+      label: Errores en la consola (opcional)
+      render: text

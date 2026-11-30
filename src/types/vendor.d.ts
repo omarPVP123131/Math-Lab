@@ -1,0 +1,28 @@
+// Tipos mínimos de las librerías cargadas por CDN (evita instalar paquetes sólo por sus tipos).
+export {};
+
+declare global {
+  interface KatexOptions { displayMode?: boolean; throwOnError?: boolean; strict?: boolean | string; trust?: boolean }
+  interface KatexStatic { renderToString(tex: string, options?: KatexOptions): string }
+
+  interface MathfieldElement extends HTMLElement {
+    value: string;
+    readonly lastOffset: number;
+    position: number;
+    smartFence: boolean;
+    inlineShortcuts: Record<string, string>;
+    menuItems: unknown[];
+    mathVirtualKeyboardPolicy: 'auto' | 'manual' | 'sandboxed';
+    insert(latex: string, options?: { focus?: boolean; selectionMode?: 'placeholder' | 'after' | 'before' | 'item'; format?: string }): boolean;
+    executeCommand(command: string | [string, ...unknown[]]): boolean;
+    setValue(latex: string, options?: { silenceNotifications?: boolean }): void;
+  }
+  interface MathfieldElementConstructor {
+    new (): MathfieldElement;
+    fontsDirectory: string | null;
+    soundsDirectory: string | null;
+  }
+  interface MathLiveStatic { MathfieldElement: MathfieldElementConstructor }
+
+  interface Window { katex?: KatexStatic; MathLive?: MathLiveStatic }
+}

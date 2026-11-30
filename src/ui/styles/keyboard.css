@@ -1,0 +1,24 @@
+/* Teclado matemático fijo en la parte inferior */
+.kb { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--panel); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(16,24,40,.08); padding: .6rem .8rem calc(.6rem + env(safe-area-inset-bottom)); animation: kb-in .2s ease; }
+@keyframes kb-in { from { transform: translateY(100%); } to { transform: none; } }
+.kb-inner { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: .45rem; }
+.kb-top { display: flex; justify-content: space-between; align-items: center; }
+.kb-tabs { display: flex; gap: .3rem; }
+.kb-tab { cursor: pointer; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); border-radius: 8px; padding: .3rem .8rem; font-weight: 600; min-width: 52px; }
+.kb-tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.kb-close { cursor: pointer; border: none; background: transparent; color: var(--muted); font-size: 1.1rem; padding: .3rem .5rem; border-radius: 8px; }
+.kb-close:hover { background: var(--panel-2); }
+.kb-body { display: flex; flex-direction: column; gap: .35rem; }
+.kb-row, .kb-nav { display: flex; gap: .35rem; }
+.k { cursor: pointer; flex: 1 1 0; min-width: 0; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-bottom-width: 2px; background: var(--panel-2); color: var(--ink); border-radius: 9px; font-size: 1rem; padding: 0 .2rem; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.k:hover { border-color: var(--line-2); background: var(--panel); }
+.k:active { transform: translateY(1px); border-bottom-width: 1px; }
+.k .katex { font-size: 1.1em; }
+.k-fn { background: var(--bg); }
+.k-wide { flex-grow: 2; }
+.k-go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent-strong); }
+.k-go:hover { background: var(--accent-strong); }
+.k-go .katex, .k-fn .katex { font-size: .95em; }
+@media (max-width: 560px) { .k { height: 40px; font-size: .9rem; } .kb { padding: .45rem .4rem; } .kb-row, .kb-nav { gap: .25rem; } }
+.k-txt { font: 600 .9rem var(--font); }
+.k-go .k-txt { color: var(--accent-ink); }

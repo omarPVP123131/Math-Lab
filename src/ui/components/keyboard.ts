@@ -1,0 +1,109 @@
+// Teclado matemático propio (reemplaza al de MathLive, que no funciona dentro de iframes).
+// Funciona con ratón, táctil y teclado; no roba el foco del campo activo.
+import type { Store } from '../../app/store';
+import type { Controller } from '../../app/controller';
+import { h } from '../dom';
+import { tex } from '../adapters/katex';
+import { activeField, command, insertLatex, setNativeKeyboard } from '../adapters/mathfield';
+
+/** [etiqueta LaTeX, acción, descripción, clase extra] — acción: LaTeX a insertar o "cmd:comando" */
+type Key = [label: string, action: string, title: string, cls?: string];
+interface Layer { id: string; label: string; rows: Key[][] }
+
+const D = (n: string): Key => [n, n, n];
+const LAYERS: Layer[] = [
+  {
+    id: 'num', label: '123', rows: [
+      [D('7'), D('8'), D('9'), ['\\div', '\\frac{#@}{#?}', 'Fracción'], ['(', '\\left(#0\\right)', 'Paréntesis'], ['x^{\\square}', '#@^{#?}', 'Potencia']],
+      [D('4'), D('5'), D('6'), ['\\times', '\\cdot', 'Por'], ['\\sqrt{\\square}', '\\sqrt{#0}', 'Raíz cuadrada'], ['i', 'i', 'Unidad imaginaria']],
+      [D('1'), D('2'), D('3'), ['-', '-', 'Menos'], ['\\pi', '\\pi', 'Pi'], [',', ',', 'Coma (separar)']],
+      [D('0'), ['.', '.', 'Punto decimal'], ['\\{\\,\\}', '\\left\\lbrace #0\\right\\rbrace', 'Llaves de conjunto'], ['+', '+', 'Más'], ['\\pm', '\\pm', 'Más-menos'], ['^{\\circ}', '^{\\circ}', 'Grados']],
+    ],
+  },
+  {
+    id: 'cx', label: 'ℂ', rows: [
+      [['i', 'i', 'Unidad imaginaria'], ['\\pi', '\\pi', 'Pi'], ['e^{\\square}', 'e^{#0}', 'Exponencial'], ['\\pm', '\\pm', 'Más-menos'], ['\\frac{\\pi}{\\square}', '\\frac{\\pi}{#0}', 'Fracción de π']],
+      [['\\cos', '\\cos\\left(#0\\right)', 'Coseno'], ['\\sin', '\\sin\\left(#0\\right)', 'Seno'], ['\\operatorname{cis}', '\\operatorname{cis}\\left(#0\\right)', 'cis θ = cos θ + i sen θ'], ['|z|', '\\left|#0\\right|', 'Módulo'], ['\\bar{z}', '\\overline{#0}', 'Conjugado']],
+      [['\\sqrt{\\square}', '\\sqrt{#0}', 'Raíz cuadrada'], ['\\sqrt[n]{\\square}', '\\sqrt[#?]{#0}', 'Raíz n-ésima'], ['x^{\\square}', '#@^{#?}', 'Potencia'], ['\\frac{\\square}{\\square}', '\\frac{#@}{#?}', 'Fracción'], ['^{\\circ}', '^{\\circ}', 'Grados']],
+    ],
+  },
+  {
+    id: 'set', label: '∪ ∩', rows: [
+      [['\\cup', '\\cup', 'Unión'], ['\\cap', '\\cap', 'Intersección'], ['\\setminus', '\\setminus', 'Diferencia'], ['\\triangle', '\\triangle', 'Diferencia simétrica'], ['X^{c}', '#@^{c}', 'Complemento']],
+      [['A', 'A', 'Conjunto A'], ['B', 'B', 'Conjunto B'], ['C', 'C', 'Conjunto C'], ['U', 'U', 'Universo'], ['\\varnothing', '\\varnothing', 'Conjunto vacío']],
+      [['\\{\\,\\}', '\\left\\lbrace #0\\right\\rbrace', 'Llaves de conjunto'], ['(\\,)', '\\left(#0\\right)', 'Paréntesis / par ordenado'], [',', ',', 'Coma'], ['\\overline{X}', '\\overline{#0}', 'Complemento (barra)'], ['\\times', '\\times', 'Producto cartesiano']],
+    ],
+  },
+  {
+    id: 'abc', label: 'abc', rows: [
+      ['abcdefg'.split('').map(D)].flat() as Key[],
+      ['hjkmnpq'.split('').map(D)].flat() as Key[],
+      ['rstuvwx'.split('').map(D)].flat() as Key[],
+      [D('y'), D('z'), ['\\{\\,\\}', '\\left\\lbrace #0\\right\\rbrace', 'Llaves'], ['(\\,)', '\\left(#0\\right)', 'Paréntesis'], [',', ',', 'Coma'], D('0'), D('1')],
+    ],
+  },
+];
+
+export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTMLElement {
+  let layer = 'num';
+  const tabs = h('div', { class: 'kb-tabs', role: 'tablist', 'aria-label': 'Grupos de teclas' });
+  const body = h('div', { class: 'kb-body' });
+  const nav = h('div', { class: 'kb-nav' },
+    key(['\\leftarrow', 'cmd:moveToPreviousChar', 'Mover a la izquierda', 'k-fn']),
+    key(['\\rightarrow', 'cmd:moveToNextChar', 'Mover a la derecha', 'k-fn']),
+    key(['T:⌫', 'cmd:deleteBackward', 'Borrar', 'k-fn']),
+    key(['T:Limpiar', 'cmd:clear', 'Borrar todo el campo', 'k-fn k-wide']),
+    key(['T:Verificar ↵', 'cmd:submit', 'Verificar respuesta', 'k-go k-wide']),
+  );
+  const close = h('button', { class: 'kb-close', type: 'button', 'aria-label': 'Cerrar teclado', title: 'Cerrar (Alt+K)', onclick: () => ctl.toggleKeyboard(false) }, '✕');
+  const el = h('div', { class: 'kb', role: 'region', 'aria-label': 'Teclado matemático', hidden: true },
+    h('div', { class: 'kb-inner' }, h('div', { class: 'kb-top' }, tabs, close), body, nav));
+
+  // Evita que el clic en el teclado quite el foco al campo
+  el.addEventListener('pointerdown', ev => { if ((ev.target as HTMLElement).closest('button')) ev.preventDefault(); });
+
+  function key([label, action, title, cls]: Key): HTMLButtonElement {
+    const html = label.startsWith('T:') ? `<span class="k-txt">${label.slice(2)}</span>` : tex(label);
+    const b = h('button', { class: `k ${cls ?? ''}`, type: 'button', title, 'aria-label': title, html });
+    b.addEventListener('click', () => run(action));
+    return b;
+  }
+  function run(action: string) {
+    if (action === 'cmd:submit') { submit(); return; }
+    if (action === 'cmd:clear') { const mf = activeField(); if (mf) { mf.setValue(''); mf.focus(); mf.dispatchEvent(new Event('input')); } return; }
+    if (action.startsWith('cmd:')) { command(action.slice(4)); return; }
+    insertLatex(action);
+  }
+  function renderLayer() {
+    tabs.innerHTML = '';
+    for (const L of LAYERS) {
+      const t = h('button', { class: 'kb-tab', type: 'button', role: 'tab', 'aria-selected': String(L.id === layer) }, L.label);
+      t.addEventListener('click', () => { layer = L.id; renderLayer(); });
+      tabs.appendChild(t);
+    }
+    body.innerHTML = '';
+    for (const row of LAYERS.find(l => l.id === layer)!.rows) body.appendChild(h('div', { class: 'kb-row' }, ...row.map(key)));
+  }
+  const syncLayerWithExercise = () => {
+    const ex = store.get().exercise; if (!ex) return;
+    const k = ex.answer.kind;
+    layer = k === 'integer' ? 'num' : k === 'setLiteral' ? (ex.type === 's-cart' ? 'abc' : 'num') : ex.type.startsWith('s-') ? 'set' : (k === 'polar' || k === 'roots') ? 'cx' : 'num';
+    renderLayer();
+  };
+  const renderVisibility = () => {
+    const on = store.get().prefs.keyboard;
+    el.hidden = !on;
+    document.body.classList.toggle('kb-open', on);
+    if (!on) document.documentElement.style.setProperty('--kb-h', '0px');
+    setNativeKeyboard(!(on && matchMedia('(pointer: coarse)').matches));
+  };
+  // Reserva espacio al final de la página para que el teclado no tape el contenido
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--kb-h', el.hidden ? '0px' : `${el.offsetHeight}px`);
+  }).observe(el);
+  store.on(['exercise'], () => { syncLayerWithExercise(); renderVisibility(); });
+  store.on(['prefs'], renderVisibility);
+  syncLayerWithExercise();
+  renderVisibility();
+  return el;
+}
