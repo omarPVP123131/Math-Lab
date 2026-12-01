@@ -227,6 +227,84 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     inputOnly: true,
   },
 
+  // ── Relaciones de equivalencia ──────────────────────────────────────────────
+  {
+    id: 'rel', section: 'relations', tex: R`a \mathrel{R} b`, name: 'Relación',
+    meaning: R`$a$ está relacionado con $b$ mediante $R$. Una relación en $A$ es un conjunto de pares de elementos de $A$, y $a \mathrel{R} b$ significa lo mismo que $(a, b) \in R$.`,
+    example: R`Si $R = \{(1, 2), (2, 2)\}$, entonces $1 \mathrel{R} 2$, pero no $2 \mathrel{R} 1$.`,
+    commands: [R`\mathrel`],
+  },
+  {
+    id: 'rel-pair', section: 'relations', tex: R`(a, b) \in R`, name: 'Par de una relación',
+    meaning: R`El par ordenado $(a, b)$ está en la relación: $a$ está relacionado con $b$. El orden importa: $(a, b)$ y $(b, a)$ son pares distintos. En el grafo es una flecha de $a$ a $b$; un par $(a, a)$ es un lazo.`,
+    example: R`Para que $R$ sea simétrica, con $(1, 3) \in R$ también debe estar $(3, 1)$.`,
+    input: { key: 'Números y operaciones › ( )', plain: ['{(1, 2), (2, 1)}'], latex: '(' },
+    pattern: /\(\s*-?\w+\s*,\s*-?\w+\s*\)/,
+  },
+  {
+    id: 'notin', section: 'relations', tex: R`x \notin A`, name: 'No pertenencia',
+    meaning: R`$x$ no es un elemento de $A$. Con pares: $(a, b) \notin R$ significa que $a$ no está relacionado con $b$.`,
+    example: R`$(2, 2) \notin R$ basta para que $R$ no sea reflexiva.`,
+    commands: [R`\notin`],
+  },
+  {
+    id: 'rel-matrix', section: 'relations', tex: R`M_{R}`, name: 'Matriz de una relación',
+    meaning: R`Tabla con un $1$ en la fila $a$, columna $b$ si $a \mathrel{R} b$, y un $0$ si no. Reflexiva: unos en toda la diagonal. Simétrica: la matriz es simétrica respecto a la diagonal.`,
+    pattern: /M_\{[RS]\}/,
+  },
+  {
+    id: 'rel-iff', section: 'relations', tex: R`p \iff q`, name: 'Si y solo si',
+    meaning: R`Las dos afirmaciones son equivalentes. Al definir una relación, $a \mathrel{R} b \iff a \le b$ dice que $(a, b)$ está en $R$ exactamente cuando $a \le b$.`,
+    commands: [R`\iff`],
+  },
+  {
+    id: 'int-congruence', section: 'relations', tex: R`a \equiv b \pmod{n}`, name: 'Congruencia módulo n',
+    meaning: R`$a - b$ es múltiplo de $n$. Para números positivos equivale a que $a$ y $b$ dejen el mismo resto al dividir entre $n$. Es una relación de equivalencia.`,
+    example: R`$17 \equiv 5 \pmod{4}$, porque $17 - 5 = 12 = 4 \cdot 3$; las clases módulo $10$ agrupan los números que terminan en la misma cifra.`,
+    commands: [R`\equiv`, R`\pmod`],
+  },
+  {
+    id: 'divides', section: 'relations', tex: R`a \mid b`, name: 'Divide',
+    meaning: R`$a$ divide a $b$: $b$ es múltiplo de $a$, es decir, $b = a \cdot q$ con $q$ entero. Se lee «$a$ divide a $b$».`,
+    example: R`$3 \mid 12$, porque $12 = 3 \cdot 4$; en cambio, $12 \mid 3$ es falso.`,
+    commands: [R`\mid`],
+  },
+  {
+    id: 'rel-cdot', section: 'relations', tex: R`a \cdot b`, name: 'Multiplicación',
+    meaning: R`Producto de dos números.`,
+    example: R`$12 = 3 \cdot 4$`,
+    commands: [R`\cdot`],
+  },
+  {
+    id: 'rel-abs', section: 'relations', tex: R`|a - b|`, name: 'Valor absoluto',
+    meaning: R`Distancia entre $a$ y $b$ en la recta: $|a - b| \le 1$ significa que $a$ y $b$ son iguales o consecutivos.`,
+    example: R`$|2 - 5| = 3$`,
+    pattern: /\|[^|]+\|/,
+  },
+  {
+    id: 'rel-times', section: 'relations', tex: R`B \times B`, name: 'Producto cartesiano',
+    meaning: R`Todos los pares $(x, y)$ con $x$ e $y$ en $B$. Relacionar entre sí a todos los elementos de un grupo $B$ es agregar los pares de $B \times B$.`,
+    example: R`$\{1, 2\} \times \{1, 2\} = \{(1, 1), (1, 2), (2, 1), (2, 2)\}$`,
+    commands: [R`\times`],
+  },
+  {
+    id: 'rel-union', section: 'relations', tex: R`X \cup Y`, name: 'Unión',
+    meaning: R`Elementos que están en $X$ o en $Y$. Con relaciones, la unión reúne los pares de ambas.`,
+    commands: [R`\cup`],
+  },
+  {
+    id: 'eq-class', section: 'relations', tex: R`[a]`, name: 'Clase de equivalencia',
+    meaning: R`Conjunto de los elementos relacionados con $a$ (incluido $a$). Dos clases son iguales o no tienen elementos en común.`,
+    example: R`Con $a \equiv b \pmod{2}$ en $\{1, 2, 3, 4\}$: $[1] = \{1, 3\}$ y $[2] = \{2, 4\}$.`,
+    pattern: /\[(?:-?\d+|a)\]/,
+  },
+  {
+    id: 'quotient', section: 'relations', tex: R`A/R`, name: 'Conjunto cociente',
+    meaning: R`Conjunto de todas las clases de equivalencia de $R$. Es una partición de $A$: cada elemento está en exactamente una clase. Se escribe como un conjunto de conjuntos.`,
+    example: R`Con $a \equiv b \pmod{2}$ en $\{1, 2, 3, 4\}$: $A/R = \{\{1, 3\}, \{2, 4\}\}$.`,
+    input: { key: 'Números y operaciones › { }', plain: ['{{1, 3}, {2, 4}}'], latex: R`\{` },
+    pattern: /A\/[RS]/,
+  },
   // ── Números complejos ───────────────────────────────────────────────────────
   // ── Funciones ───────────────────────────────────────────────────────────────
   {
@@ -485,9 +563,26 @@ export const AMBIGUOUS: readonly AmbiguousSymbol[] = [
     tex: R`(a, b)`,
     uses: [
       { section: 'sets', tex: R`(a, b)`, meaning: 'Par ordenado: un elemento del producto cartesiano (o de una función dada por pares).' },
+      { section: 'relations', tex: R`(a, b)`, meaning: R`Par de una relación: $(a, b) \in R$ significa que $a$ está relacionado con $b$.` },
       { section: 'functions', tex: R`(a, b)`, meaning: R`Intervalo abierto: los números reales entre $a$ y $b$, sin los extremos.` },
     ],
     tip: 'En las respuestas de intervalos (y siempre que aparezca ∞, ∪ o un corchete) es un intervalo; dentro de llaves, como en {(1, p), (2, q)}, es un par ordenado.',
+  },
+  {
+    tex: R`\mid`,
+    uses: [
+      { section: 'sets', tex: R`\{x \in A \mid P(x)\}`, meaning: '«Tal que», en un conjunto por comprensión.' },
+      { section: 'relations', tex: R`a \mid b`, meaning: R`«Divide a»: $b$ es múltiplo de $a$.` },
+    ],
+    tip: 'Dentro de llaves, después de la variable, es «tal que». Entre dos números o dos letras, fuera de llaves, es «divide a».',
+  },
+  {
+    tex: R`[\;\cdot\;]`,
+    uses: [
+      { section: 'relations', tex: R`[a]`, meaning: R`Clase de equivalencia del elemento $a$.` },
+      { section: 'functions', tex: R`[a, b]`, meaning: R`Intervalo cerrado: los números reales de $a$ a $b$, con los extremos.` },
+    ],
+    tip: 'Con un solo elemento dentro es una clase de equivalencia; con dos extremos separados por una coma, un intervalo.',
   },
 ];
 
@@ -502,11 +597,14 @@ export interface Abbreviation {
 }
 
 export const ABBREVIATIONS: readonly Abbreviation[] = [
-  { abbr: 'c-…, s-…, f-…', full: 'números complejos, álgebra de conjuntos, funciones', usage: 'Prefijo del tipo de ejercicio en los identificadores `tipo/dificultad/semilla` (por ejemplo, `s-ext/2/1`: tipo `s-ext`, dificultad 2, semilla 1). El catálogo describe todos los tipos.', section: 'general' },
+  { abbr: 'c-…, s-…, r-…, f-…', full: 'números complejos, álgebra de conjuntos, relaciones, funciones', usage: 'Prefijo del tipo de ejercicio en los identificadores `tipo/dificultad/semilla` (por ejemplo, `s-ext/2/1`: tipo `s-ext`, dificultad 2, semilla 1). El catálogo describe todos los tipos.', section: 'general' },
   { abbr: '1, 2, 3', full: 'Básico, Intermedio, Avanzado', usage: 'Nivel de dificultad en los identificadores y en el modo sin interfaz.', section: 'general' },
   { abbr: 'U', full: 'universo', usage: 'Conjunto respecto del cual se calcula el complemento.', section: 'sets' },
   { abbr: 'c (en $A^{c}$)', full: 'complemento', usage: R`$A^{c}$, $A'$ y $\overline{A}$ significan lo mismo y se aceptan en las respuestas.`, section: 'sets' },
   { abbr: R`$\mathcal{P}$`, full: 'conjunto potencia (conjunto de las partes)', usage: R`$\mathcal{P}(A)$ reúne todos los subconjuntos de $A$.`, section: 'sets' },
+  { abbr: 'R, S', full: 'relaciones', usage: R`Nombres de las relaciones. No confundir con $\mathbb{R}$, los números reales, que se escribe con doble trazo.`, section: 'relations' },
+  { abbr: 'mod', full: 'módulo (congruencia)', usage: R`$a \equiv b \pmod{n}$: $a - b$ es múltiplo de $n$.`, section: 'relations' },
+  { abbr: 'M', full: 'matriz', usage: R`$M_{R}$ es la matriz de la relación $R$: un $1$ en la fila $a$, columna $b$ si $a \mathrel{R} b$.`, section: 'relations' },
   { abbr: 'Dom', full: 'dominio', usage: R`$\operatorname{Dom} f$ es el dominio de $f$; si solo se da la fórmula, el dominio natural.`, section: 'functions' },
   { abbr: 'A, B', full: 'dominio y codominio', usage: R`En $f\colon A \to B$, $A$ es el conjunto de salida y $B$ el de llegada.`, section: 'functions' },
   { abbr: 'Re, Im', full: 'parte real, parte imaginaria', usage: R`$\operatorname{Re}(a + bi) = a$, $\operatorname{Im}(a + bi) = b$.`, section: 'complex' },

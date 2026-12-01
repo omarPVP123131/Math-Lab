@@ -6,6 +6,29 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.8.0] — 2026-12-01
+
+Nuevo tema: **Relaciones de equivalencia**, con tres tipos de ejercicio y tres niveles cada uno. Ejemplos en el [catálogo](docs/catalogo.md).
+
+### Añadido
+
+- **Reflexiva, simétrica, transitiva** (`r-props`): decidir qué propiedades cumple una relación dada por su grafo (básico), por su matriz o sus pares (intermedio) o por una regla sobre un conjunto de enteros (avanzado: a ≤ b, a ∣ b, a ≡ b (mod n), |a − b| ≤ 1, ab > 0…). Las opciones son la combinación correcta y las tres que difieren de ella en una sola propiedad, así que hay que decidir cada una. La solución da un contraejemplo para cada propiedad que falla (incluido el caso (a, b), (b, a) sin (a, a)) y, con reglas, la justificación general de las que se cumplen.
+- **Completar una relación** (`r-close`): pares mínimos que hay que agregar para que sea reflexiva o simétrica (básico), transitiva o reflexiva y simétrica (intermedio) o de equivalencia (avanzado). La clausura transitiva se explica por rondas, con la cadena que exige cada par nuevo; la de equivalencia, agrupando los elementos conectados en clases.
+- **Clases de equivalencia y cociente** (`r-classes`): clase de un elemento con la relación dada por un grafo o por una regla, y conjunto cociente A/R como conjunto de conjuntos.
+- **Grafos dirigidos** en el enunciado y en la solución, con lazos, flechas de ida y vuelta separadas y los pares agregados, los contraejemplos o la clase resaltados. El nombre accesible enumera los elementos y cada flecha. En la interfaz sin pantalla, campo `graph` en `ExerciseView` y en los pasos de la solución.
+- **Mensajes de conjuntos con su nombre:** en las respuestas de pares y de clases, el mensaje habla de pares o de clases en lugar de elementos, y avisa si se incluyen pares que ya estaban en la relación («solo se piden los que hay que agregar»).
+- **Glosario:** sección *Relaciones de equivalencia* (13 entradas: a R b, (a, b) ∈ R, ∉, matriz M_R, ⟺, congruencia, divide, producto, valor absoluto, producto cartesiano, unión, clase [a] y conjunto cociente A/R), abreviaturas R, S, mod y M, y tres notaciones con varios significados: (a, b) (par de una relación o intervalo abierto), ∣ («tal que» o «divide a») y [a] (clase de equivalencia o intervalo cerrado).
+- Pruebas: `tests/relations.test.ts` (unas 125 000 comprobaciones: propiedades y clausuras comparadas con las definiciones en las 512 relaciones de un conjunto de tres elementos y en relaciones aleatorias mayores, clases, coherencia de las reglas y de sus justificaciones, mensajes y variedad) y `tests/e2e/relaciones.spec.ts` (propiedades con el grafo, clausura con un par ya dado, conjunto cociente, axe en ambos temas y uso sin conexión).
+
+### Cambiado
+
+- El tema se sitúa entre *Álgebra de conjuntos* y *Funciones* en la barra lateral, la práctica mixta y el catálogo.
+- La descripción de la página y del manifiesto nombra los cuatro temas.
+
+### Corregido
+
+- `docs/headless.md` mostraba `R` seguido de dos barras invertidas como forma de escribir ℝ ∖ {1, 2} en texto plano; la forma correcta lleva una sola barra.
+
 ## [0.7.0] — 2026-11-30
 
 Nuevo tema: **Funciones**, con tres tipos de ejercicio y tres niveles cada uno. Ejemplos en el [catálogo](docs/catalogo.md).
@@ -342,7 +365,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.7.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.0...v0.6.1

@@ -52,6 +52,14 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
   }
   const arrowsOk = (s?: { from: { items: string[] }; to: { items: string[] }; map: number[] }) => !s || (s.map.length === s.from.items.length && s.map.every(j => j >= 0 && j < s.to.items.length));
   if (!arrowsOk(ex.arrows) || ex.steps.some(s => !arrowsOk(s.arrows))) { fails++; console.log('ARROWS FAIL', w); }
+  // Grafos: índices válidos, sin pares repetidos y resaltados contenidos en las flechas.
+  const graphOk = (g?: { set: { items: string[] }; edges: [number, number][]; markEdges?: [number, number][]; markNodes?: number[] }) => {
+    if (!g) return true;
+    const n = g.set.items.length, keys = g.edges.map(e => e.join());
+    return g.edges.every(([i, j]) => i >= 0 && i < n && j >= 0 && j < n) && new Set(keys).size === keys.length
+      && (g.markEdges ?? []).every(e => keys.includes(e.join())) && (g.markNodes ?? []).every(i => i >= 0 && i < n);
+  };
+  if (!graphOk(ex.graph) || ex.steps.some(s => !graphOk(s.graph))) { fails++; console.log('GRAPH FAIL', w); }
   if (ex.figure && ex.figure.shade.length !== 2 ** ex.figure.vars.length) { fails++; console.log('FIGURE FAIL', w); }
   if (r.status !== 'correct') { fails++; console.log('CHECK FAIL', w, a.kind, JSON.stringify(inputs), r); }
 }

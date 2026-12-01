@@ -5,6 +5,7 @@ import { h } from '../dom';
 import { rich, tex } from '../adapters/katex';
 import { vennSvg } from './venn';
 import { sagittalSvg } from './sagittal';
+import { digraphSvg } from './digraph';
 
 export function Solution(ex: Exercise): HTMLElement {
   let shown = 1;
@@ -15,7 +16,8 @@ export function Solution(ex: Exercise): HTMLElement {
       h('div', { class: 'st', html: rich(s.text) }),
       s.math ? focusableWhenScrollable(h('div', { class: 'sm', html: tex(s.math, true) })) : null,
       s.venn?.length ? h('div', { class: 'sv', html: s.venn.map(v => vennSvg(v)).join('') }) : null,
-      s.arrows ? h('div', { class: 'sv', html: sagittalSvg(s.arrows) }) : null);
+      s.arrows ? h('div', { class: 'sv', html: sagittalSvg(s.arrows) }) : null,
+      s.graph ? h('div', { class: 'sv', html: digraphSvg(s.graph) }) : null);
     list.appendChild(li);
   });
   const counter = h('span', { class: 'counter' });

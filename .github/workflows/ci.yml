@@ -48,6 +48,8 @@ jobs:
           N: 300
       - name: Funciones (intervalos, imagen y preimagen exactas)
         run: npm run test:functions
+      - name: Relaciones (propiedades y clausuras por fuerza bruta)
+        run: npm run test:relations
       - name: Progreso (pistas, repaso, exportar e importar)
         run: npm run test:progress
       - name: Modo sin interfaz

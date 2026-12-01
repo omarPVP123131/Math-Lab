@@ -1,7 +1,7 @@
 // API sin interfaz: vistas serializables (JSON) de catálogo, ejercicios, pistas, soluciones y calificaciones.
 // Funciones puras sobre las capas core, domain y checking. No usa el DOM ni APIs de Node.
 import { answerKindsOf, byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
-import { DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER, type AnswerSpec, type Difficulty, type Exercise, type Topic, type VennSpec, type ArrowSpec } from '../domain/types';
+import { DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER, type AnswerSpec, type Difficulty, type Exercise, type Topic, type VennSpec, type ArrowSpec, type GraphSpec } from '../domain/types';
 import { answerFields } from '../domain/answer-fields';
 import { exerciseId, parseExerciseId, type Attempt } from '../domain/practice';
 import { check, normalizeInputs, validateField, type CheckResult } from '../checking';
@@ -95,6 +95,8 @@ export interface ExerciseView {
   figure?: VennView;
   /** diagrama sagital que forma parte del enunciado (funciones entre conjuntos finitos) */
   arrows?: ArrowsView;
+  /** grafo dirigido de una relación que forma parte del enunciado (relaciones en conjuntos finitos) */
+  graph?: GraphView;
   answer: {
     kind: AnswerSpec['kind'];
     fields: FieldView[];
@@ -136,6 +138,7 @@ export function exerciseView(ex: Exercise, attempt?: Attempt, webBase?: string):
   };
   if (ex.figure) view.figure = vennView(ex.figure);
   if (ex.arrows) view.arrows = arrowsView(ex.arrows);
+  if (ex.graph) view.graph = graphView(ex.graph);
   if (webBase) view.webUrl = `${webBase.replace(/#.*$/, '').replace(/\/?$/, '/')}#${id}`;
   return view;
 }
@@ -218,7 +221,19 @@ export interface ArrowsView {
   highlighted?: { domain: string[]; codomain: string[] };
   caption?: string;
 }
-export interface StepView { n: number; text: string; math?: string; venn?: VennView[]; arrows?: ArrowsView }
+/** Grafo dirigido de una relación descrito como datos: elementos y un par por flecha. */
+export interface GraphView {
+  relation: string;
+  set: { name: string; elements: string[] };
+  /** una entrada por par de la relación, p. ej. "1 → 2" ("1 → 1" es un lazo) */
+  pairs: string[];
+  /** pares resaltados en la solución (p. ej. los agregados) */
+  highlightedPairs?: string[];
+  /** elementos resaltados en la solución (p. ej. una clase) */
+  highlightedElements?: string[];
+  caption?: string;
+}
+export interface StepView { n: number; text: string; math?: string; venn?: VennView[]; arrows?: ArrowsView; graph?: GraphView }
 export interface SolutionView { id: string; answer: string; steps: StepView[] }
 
 function regionName(vars: string[], row: Record<string, boolean>): string {
@@ -245,6 +260,15 @@ export function arrowsView(a: ArrowSpec): ArrowsView {
   return out;
 }
 
+export function graphView(g: GraphSpec): GraphView {
+  const it = g.set.items;
+  const out: GraphView = { relation: g.rname, set: { name: g.set.name, elements: [...it] }, pairs: g.edges.map(([i, j]) => `${it[i]} → ${it[j]}`) };
+  if (g.markEdges?.length) out.highlightedPairs = g.markEdges.map(([i, j]) => `${it[i]} → ${it[j]}`);
+  if (g.markNodes?.length) out.highlightedElements = g.markNodes.map(i => it[i]);
+  if (g.caption) out.caption = g.caption;
+  return out;
+}
+
 export function solutionView(ex: Exercise): SolutionView {
   return {
     id: idOf(ex),
@@ -254,6 +278,7 @@ export function solutionView(ex: Exercise): SolutionView {
       ...(s.math ? { math: s.math } : {}),
       ...(s.venn?.length ? { venn: s.venn.map(vennView) } : {}),
       ...(s.arrows ? { arrows: arrowsView(s.arrows) } : {}),
+      ...(s.graph ? { graph: graphView(s.graph) } : {}),
     })),
   };
 }

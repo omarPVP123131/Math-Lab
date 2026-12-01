@@ -1,7 +1,7 @@
 {
   "name": "Math Lab — Álgebra superior",
   "short_name": "Math Lab",
-  "description": "Ejercicios procedurales de números complejos y álgebra de conjuntos con verificación exacta y soluciones paso a paso.",
+  "description": "Ejercicios procedurales de conjuntos, relaciones, funciones y números complejos con verificación exacta y soluciones paso a paso.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

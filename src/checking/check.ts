@@ -85,8 +85,11 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
         if (c === spec.canon) return { status: 'correct', message: '¡Correcto!', exact: true };
         const want = spec.canon.slice(1, -1), got = c.slice(1, -1);
         const ws = splitCanon(want), gs = splitCanon(got);
-        const missing = ws.filter(x => !gs.includes(x)).length, extra = gs.filter(x => !ws.includes(x)).length;
-        return { status: 'wrong', message: `No es correcto: ${missing ? `${missing === 1 ? 'falta' : 'faltan'} ${n(missing, 'elemento', 'elementos')}` : ''}${missing && extra ? ' y ' : ''}${extra ? `${extra === 1 ? 'sobra' : 'sobran'} ${n(extra, 'elemento', 'elementos')}` : ''}.`, exact: true };
+        const missing = ws.filter(x => !gs.includes(x)).length, extras = gs.filter(x => !ws.includes(x)), extra = extras.length;
+        const [one, many] = spec.noun ?? ['elemento', 'elementos'];
+        const given = spec.known ? extras.filter(x => spec.known!.includes(x)).length : 0;
+        const note = given ? ` ${given === extra ? (extra === 1 ? 'El que sobra ya está' : 'Los que sobran ya están') : `${given === 1 ? 'Uno de los que sobran ya está' : `${given} de los que sobran ya están`}`} en el enunciado: solo se piden los que hay que agregar.` : '';
+        return { status: 'wrong', message: `No es correcto: ${missing ? `${missing === 1 ? 'falta' : 'faltan'} ${n(missing, one, many)}` : ''}${missing && extra ? ' y ' : ''}${extra ? `${extra === 1 ? 'sobra' : 'sobran'} ${n(extra, one, many)}` : ''}.${note}`, exact: true };
       }
       case 'setExpr': {
         const e = parseSetExpr(inputs.main ?? '');

@@ -10,6 +10,7 @@ import { rich, tex } from '../adapters/katex';
 import { AnswerFields } from './answer-fields';
 import { vennSvg } from './venn';
 import { sagittalSvg } from './sagittal';
+import { digraphSvg } from './digraph';
 import { Solution } from './solution';
 import { toast } from './toast';
 import { icon, iconLabel, type IconName } from '../icons';
@@ -103,8 +104,8 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
     (ex.given ?? []).forEach(item => given.appendChild(focusableWhenScrollable(h('li', { class: isMathOnly(item) ? 'm' : '', html: rich(item) }), 'Dato (desplazable con las flechas)')));
     given.hidden = !ex.given?.length;
     prompt.innerHTML = rich(ex.prompt);
-    figure.hidden = !ex.figure && !ex.arrows;
-    figure.innerHTML = ex.figure ? vennSvg(ex.figure) : ex.arrows ? sagittalSvg(ex.arrows) : '';
+    figure.hidden = !ex.figure && !ex.arrows && !ex.graph;
+    figure.innerHTML = ex.figure ? vennSvg(ex.figure) : ex.arrows ? sagittalSvg(ex.arrows) : ex.graph ? digraphSvg(ex.graph) : '';
     display.hidden = !ex.display;
     display.innerHTML = ex.display ? tex(ex.display, true) : '';
     clear(answerBox);

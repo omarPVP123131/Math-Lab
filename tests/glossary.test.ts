@@ -58,6 +58,10 @@ expectIds('c-roots/2/11', ['root', 'thetak', 'argument', 'exponential']);
 expectIds('f-img/3/2', ['preimage', 'interval', 'interval-union', 'fn-abs', 'fn-value'], ['pair', 'imaginary']);
 expectIds('f-range/1/1', ['fn-arrow', 'fn-range'], ['reals', 'infty']);
 expectIds('f-range/3/1', ['fn-domain', 'reals', 'interval-minus', 'iff', 'infty']);
+expectIds('r-props/1/1', ['rel-pair', 'notin'], ['interval', 'eq-class']);
+expectIds('r-props/2/4', ['rel-matrix', 'rel-pair']);
+expectIds('r-classes/3/1', ['quotient', 'eq-class', 'rel-matrix'], ['interval']);
+expectIds('r-close/3/1', ['rel-times', 'rel-union', 'rel-pair']);
 
 // ── 2. Datos bien formados ──────────────────────────────────────────────────────────────────────
 const idsSeen = new Set<string>();
@@ -109,6 +113,7 @@ const PLAIN_CASES: Record<string, [AnswerSpec, string, string]> = {
   exponential: [complexBin, 'main', '§'], pm: [complexList, 'main', '1 § 2i'],
   reals: [realSet, 'main', '§'], interval: [realSet, 'main', '§'], infty: [realSet, 'main', '[2, §)'],
   'interval-union': [realSet, 'main', '[0, 1) § (2, 3]'], 'interval-minus': [realSet, 'main', '§'], 'fn-empty': [realSet, 'main', '§'],
+  'rel-pair': [setLit, 'main', '§'], quotient: [setLit, 'main', '§'],
 };
 let plainChecked = 0;
 for (const e of GLOSSARY) for (const p of e.input?.plain ?? []) {

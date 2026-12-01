@@ -8,10 +8,10 @@ import type { Rng } from './rng';
 
 export type Difficulty = 1 | 2 | 3;
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: 'Básico', 2: 'Intermedio', 3: 'Avanzado' };
-export type Topic = 'complex' | 'sets' | 'functions';
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', functions: 'Funciones' };
+export type Topic = 'complex' | 'sets' | 'relations' | 'functions';
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones' };
 /** Orden de presentación de los temas (barra lateral, práctica mixta, catálogo). */
-export const TOPIC_ORDER: readonly Topic[] = ['sets', 'functions', 'complex'];
+export const TOPIC_ORDER: readonly Topic[] = ['sets', 'relations', 'functions', 'complex'];
 
 export interface Step {
   /** texto con LaTeX en línea entre $...$ */
@@ -22,6 +22,22 @@ export interface Step {
   venn?: VennSpec[];
   /** Diagrama sagital (datos; la interfaz decide cómo dibujarlo) */
   arrows?: ArrowSpec;
+  /** Grafo dirigido de una relación (datos; la interfaz decide cómo dibujarlo) */
+  graph?: GraphSpec;
+}
+
+/** Grafo dirigido de una relación en un conjunto finito: un vértice por elemento y una flecha por par. */
+export interface GraphSpec {
+  /** nombre de la relación (R, S) */
+  rname: string;
+  set: { name: string; items: string[] };
+  /** pares de índices `[i, j]`: flecha de `items[i]` a `items[j]` (lazo si i = j) */
+  edges: [number, number][];
+  /** flechas resaltadas (por ejemplo, los pares agregados en una clausura); deben estar en `edges` */
+  markEdges?: [number, number][];
+  /** vértices resaltados (por ejemplo, una clase de equivalencia) */
+  markNodes?: number[];
+  caption?: string;
 }
 
 /** Diagrama sagital de una función entre dos conjuntos finitos. */
@@ -53,7 +69,11 @@ export type AnswerSpec =
   | { kind: 'complexList'; targets: CS[]; form: 'binomial' | 'any' }
   | { kind: 'polar'; r: Surd; t: Q }                 // t·π (cualquier representante mod 2π)
   | { kind: 'roots'; r: Surd; ts: Q[] }              // argumentos t·π
-  | { kind: 'setLiteral'; canon: string }
+  /**
+   * `noun`: cómo llamar a los elementos en los mensajes (singular, plural), p. ej. pares o clases.
+   * `known`: elementos (en forma canónica) que ya da el enunciado; si sobran, el mensaje lo dice.
+   */
+  | { kind: 'setLiteral'; canon: string; noun?: [string, string]; known?: string[] }
   /** `minimal: false` acepta cualquier expresión equivalente como correcta (por defecto se exige la más corta). */
   | { kind: 'setExpr'; vars: string[]; target: SetAst; minimal?: boolean }
   /** Regiones de un diagrama de Venn, en el orden de `rows(vars)`. */
@@ -77,6 +97,8 @@ export interface Exercise {
   figure?: VennSpec;
   /** diagrama sagital que forma parte del enunciado */
   arrows?: ArrowSpec;
+  /** grafo dirigido de una relación que forma parte del enunciado */
+  graph?: GraphSpec;
   answer: AnswerSpec;
   /** LaTeX de la respuesta final */
   answerTex: string;

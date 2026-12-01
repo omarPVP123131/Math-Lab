@@ -13,7 +13,7 @@ ejercicio actual destacados, y en el modo sin interfaz (`math-lab glossary`, mé
 Math Lab no usa abreviaturas de texto en los enunciados (como «ec.» o «c.q.d.»); las únicas abreviaturas son las de la
 notación matemática y las de los identificadores de ejercicio, que se recogen al final.
 
-Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Funciones](#funciones) · [Números complejos](#números-complejos) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
+Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Números complejos](#números-complejos) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
 
 ## Notación común
 
@@ -83,6 +83,34 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
   - Ejemplo: $1 \mapsto 3,\ 2 \mapsto 5$ para $f(k) = 2k + 1$.
 - $\overline{A}$ — **Complemento (barra).** Otra forma de escribir el complemento $A^{c}$. Se acepta en las respuestas.
   - Escritura: en el teclado matemático, Conjuntos › X̄.
+
+## Relaciones de equivalencia
+
+- $a \mathrel{R} b$ — **Relación.** $a$ está relacionado con $b$ mediante $R$. Una relación en $A$ es un conjunto de pares de elementos de $A$, y $a \mathrel{R} b$ significa lo mismo que $(a, b) \in R$.
+  - Ejemplo: Si $R = \{(1, 2), (2, 2)\}$, entonces $1 \mathrel{R} 2$, pero no $2 \mathrel{R} 1$.
+- $(a, b) \in R$ — **Par de una relación.** El par ordenado $(a, b)$ está en la relación: $a$ está relacionado con $b$. El orden importa: $(a, b)$ y $(b, a)$ son pares distintos. En el grafo es una flecha de $a$ a $b$; un par $(a, a)$ es un lazo.
+  - Ejemplo: Para que $R$ sea simétrica, con $(1, 3) \in R$ también debe estar $(3, 1)$.
+  - Escritura: en el teclado matemático, Números y operaciones › ( ); en texto plano, `{(1, 2), (2, 1)}`.
+- $x \notin A$ — **No pertenencia.** $x$ no es un elemento de $A$. Con pares: $(a, b) \notin R$ significa que $a$ no está relacionado con $b$.
+  - Ejemplo: $(2, 2) \notin R$ basta para que $R$ no sea reflexiva.
+- $M_{R}$ — **Matriz de una relación.** Tabla con un $1$ en la fila $a$, columna $b$ si $a \mathrel{R} b$, y un $0$ si no. Reflexiva: unos en toda la diagonal. Simétrica: la matriz es simétrica respecto a la diagonal.
+- $p \iff q$ — **Si y solo si.** Las dos afirmaciones son equivalentes. Al definir una relación, $a \mathrel{R} b \iff a \le b$ dice que $(a, b)$ está en $R$ exactamente cuando $a \le b$.
+- $a \equiv b \pmod{n}$ — **Congruencia módulo n.** $a - b$ es múltiplo de $n$. Para números positivos equivale a que $a$ y $b$ dejen el mismo resto al dividir entre $n$. Es una relación de equivalencia.
+  - Ejemplo: $17 \equiv 5 \pmod{4}$, porque $17 - 5 = 12 = 4 \cdot 3$; las clases módulo $10$ agrupan los números que terminan en la misma cifra.
+- $a \mid b$ — **Divide.** $a$ divide a $b$: $b$ es múltiplo de $a$, es decir, $b = a \cdot q$ con $q$ entero. Se lee «$a$ divide a $b$».
+  - Ejemplo: $3 \mid 12$, porque $12 = 3 \cdot 4$; en cambio, $12 \mid 3$ es falso.
+- $a \cdot b$ — **Multiplicación.** Producto de dos números.
+  - Ejemplo: $12 = 3 \cdot 4$
+- $|a - b|$ — **Valor absoluto.** Distancia entre $a$ y $b$ en la recta: $|a - b| \le 1$ significa que $a$ y $b$ son iguales o consecutivos.
+  - Ejemplo: $|2 - 5| = 3$
+- $B \times B$ — **Producto cartesiano.** Todos los pares $(x, y)$ con $x$ e $y$ en $B$. Relacionar entre sí a todos los elementos de un grupo $B$ es agregar los pares de $B \times B$.
+  - Ejemplo: $\{1, 2\} \times \{1, 2\} = \{(1, 1), (1, 2), (2, 1), (2, 2)\}$
+- $X \cup Y$ — **Unión.** Elementos que están en $X$ o en $Y$. Con relaciones, la unión reúne los pares de ambas.
+- $[a]$ — **Clase de equivalencia.** Conjunto de los elementos relacionados con $a$ (incluido $a$). Dos clases son iguales o no tienen elementos en común.
+  - Ejemplo: Con $a \equiv b \pmod{2}$ en $\{1, 2, 3, 4\}$: $[1] = \{1, 3\}$ y $[2] = \{2, 4\}$.
+- $A/R$ — **Conjunto cociente.** Conjunto de todas las clases de equivalencia de $R$. Es una partición de $A$: cada elemento está en exactamente una clase. Se escribe como un conjunto de conjuntos.
+  - Ejemplo: Con $a \equiv b \pmod{2}$ en $\{1, 2, 3, 4\}$: $A/R = \{\{1, 3\}, \{2, 4\}\}$.
+  - Escritura: en el teclado matemático, Números y operaciones › { }; en texto plano, `{{1, 3}, {2, 4}}`.
 
 ## Funciones
 
@@ -186,19 +214,33 @@ Sobre una letra mayúscula que nombra un conjunto es el complemento; sobre un n�
 La diferencia simétrica siempre aparece entre dos conjuntos; el discriminante aparece solo, como un número.
 
 - $(a, b)$ (álgebra de conjuntos): Par ordenado: un elemento del producto cartesiano (o de una función dada por pares).
+- $(a, b)$ (relaciones de equivalencia): Par de una relación: $(a, b) \in R$ significa que $a$ está relacionado con $b$.
 - $(a, b)$ (funciones): Intervalo abierto: los números reales entre $a$ y $b$, sin los extremos.
 
 En las respuestas de intervalos (y siempre que aparezca ∞, ∪ o un corchete) es un intervalo; dentro de llaves, como en {(1, p), (2, q)}, es un par ordenado.
+
+- $\{x \in A \mid P(x)\}$ (álgebra de conjuntos): «Tal que», en un conjunto por comprensión.
+- $a \mid b$ (relaciones de equivalencia): «Divide a»: $b$ es múltiplo de $a$.
+
+Dentro de llaves, después de la variable, es «tal que». Entre dos números o dos letras, fuera de llaves, es «divide a».
+
+- $[a]$ (relaciones de equivalencia): Clase de equivalencia del elemento $a$.
+- $[a, b]$ (funciones): Intervalo cerrado: los números reales de $a$ a $b$, con los extremos.
+
+Con un solo elemento dentro es una clase de equivalencia; con dos extremos separados por una coma, un intervalo.
 
 ## Abreviaturas
 
 | Abreviatura | Significado | Uso |
 |---|---|---|
-| c-…, s-…, f-… | números complejos, álgebra de conjuntos, funciones | Prefijo del tipo de ejercicio en los identificadores `tipo/dificultad/semilla` (por ejemplo, `s-ext/2/1`: tipo `s-ext`, dificultad 2, semilla 1). El catálogo describe todos los tipos. |
+| c-…, s-…, r-…, f-… | números complejos, álgebra de conjuntos, relaciones, funciones | Prefijo del tipo de ejercicio en los identificadores `tipo/dificultad/semilla` (por ejemplo, `s-ext/2/1`: tipo `s-ext`, dificultad 2, semilla 1). El catálogo describe todos los tipos. |
 | 1, 2, 3 | Básico, Intermedio, Avanzado | Nivel de dificultad en los identificadores y en el modo sin interfaz. |
 | U | universo | Conjunto respecto del cual se calcula el complemento. |
 | c (en $A^{c}$) | complemento | $A^{c}$, $A'$ y $\overline{A}$ significan lo mismo y se aceptan en las respuestas. |
 | $\mathcal{P}$ | conjunto potencia (conjunto de las partes) | $\mathcal{P}(A)$ reúne todos los subconjuntos de $A$. |
+| R, S | relaciones | Nombres de las relaciones. No confundir con $\mathbb{R}$, los números reales, que se escribe con doble trazo. |
+| mod | módulo (congruencia) | $a \equiv b \pmod{n}$: $a - b$ es múltiplo de $n$. |
+| M | matriz | $M_{R}$ es la matriz de la relación $R$: un $1$ en la fila $a$, columna $b$ si $a \mathrel{R} b$. |
 | Dom | dominio | $\operatorname{Dom} f$ es el dominio de $f$; si solo se da la fórmula, el dominio natural. |
 | A, B | dominio y codominio | En $f\colon A \to B$, $A$ es el conjunto de salida y $B$ el de llegada. |
 | Re, Im | parte real, parte imaginaria | $\operatorname{Re}(a + bi) = a$, $\operatorname{Im}(a + bi) = b$. |

@@ -34,6 +34,7 @@ Todas las funciones están disponibles sin ratón ni pantalla táctil.
 - **Editor matemático.** Cada campo tiene un nombre accesible derivado de su etiqueta («Módulo común r», «Argumentos theta sub k»). El estado de la escritura («Escritura correcta» o la descripción del error de sintaxis) está asociado al campo y solo se anuncia cuando cambia.
 - **Carga del editor.** Mientras se descarga MathLive, cada campo es una región de estado con el texto «Cargando el editor…». Si el editor no llega a cargarse, el campo de texto plano que lo sustituye conserva la etiqueta y la descripción, y añade una indicación de cómo escribir.
 - **Diagramas de Venn.** Cada diagrama tiene un nombre accesible que describe las regiones sombreadas y el contenido de cada región («solo en A: 5; en A y B: x»). En los ejercicios de sombrear, el control accesible es la lista de casillas «Regiones del diagrama», una por región; el dibujo, que responde al clic, se oculta a las tecnologías de apoyo para no duplicarla.
+- **Grafos de relaciones.** Cada grafo dirigido tiene un nombre accesible con el conjunto y la lista de flechas («1 a 2; lazo en 3»), y en las soluciones, los pares o elementos resaltados. Los colores no son la única pista: el texto del paso nombra los mismos pares.
 - **Contadores e iconos.** Los iconos decorativos están ocultos para las tecnologías de apoyo y los contadores numéricos tienen una descripción textual.
 
 ## 3. Presentación
@@ -56,6 +57,8 @@ La prueba `tests/e2e/accesibilidad.spec.ts` se ejecuta en la integración contin
 
 `tests/e2e/venn.spec.ts` comprueba los tres tipos de diagramas de Venn, la selección de regiones con casillas y con clic, la descripción accesible de los diagramas del enunciado y la ausencia de infracciones de axe en ambos temas.
 
+`tests/e2e/relaciones.spec.ts` comprueba la descripción accesible del grafo, las respuestas de pares y de clases con sus mensajes y la ausencia de infracciones de axe en ambos temas, también con la solución completa desplegada.
+
 `tests/e2e/adaptacion.spec.ts` comprueba la ausencia de desplazamiento horizontal entre 320 y 1366 px y el tamaño de los objetivos táctiles.
 
 Las pruebas automáticas no sustituyen a la revisión manual. Antes de publicar cambios en la interfaz conviene recorrer el flujo con NVDA o VoiceOver.
@@ -77,7 +80,8 @@ Combinaciones recomendadas: NVDA con Firefox o Chrome en Windows, y VoiceOver co
 | 9 | Abrir *Notación* (Alt+G) | Se anuncia el diálogo; «En este ejercicio» lleva a cada entrada; Escape devuelve el foco al botón. |
 | 10 | Elegir una opción en una pregunta de opción múltiple | Se anuncia como botón de alternancia pulsado y después el resultado. |
 | 11 | Leer el diagrama de `#s-vcount/3/5` y marcar regiones en `#s-vshade/3/4` | El diagrama se describe por regiones; cada casilla se anuncia con su región («En A y B, fuera de C») y su estado. |
-| 12 | En móvil, abrir el menú de temas | El resto de la página queda inerte; al cerrar, el foco vuelve al botón de menú. |
+| 12 | Leer el grafo de `#r-props/1/1` y responder `#r-close/1/1` | El grafo se lee como lista de flechas; un par sobrante se anuncia como «sobra 1 par». |
+| 13 | En móvil, abrir el menú de temas | El resto de la página queda inerte; al cerrar, el foco vuelve al botón de menú. |
 
 Anote cualquier discrepancia en una incidencia con el lector, su versión, el navegador y el ejercicio (`#tipo/nivel/semilla`).
 

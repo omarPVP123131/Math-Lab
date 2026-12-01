@@ -1,6 +1,6 @@
 // Presentación en Markdown de los resultados del modo sin interfaz.
 // Pensada tanto para personas en una terminal como para modelos de lenguaje (LaTeX entre $...$).
-import type { Catalog, ExerciseView, GlossaryView, HintView, SolutionView, ValidationView, VennView, ArrowsView } from './api';
+import type { Catalog, ExerciseView, GlossaryView, HintView, SolutionView, ValidationView, VennView, ArrowsView, GraphView } from './api';
 import type { ImportView, StatsView, SubmitView } from './session';
 import { SECTION_LABEL } from '../domain/glossary';
 
@@ -45,6 +45,7 @@ export function mdExercise(v: ExerciseView, ctx: MdContext = {}): string {
   if (v.display) out.push('', `$$${v.display}$$`);
   if (v.figure) out.push('', ...vennLines(v.figure, ''));
   if (v.arrows) out.push('', ...arrowLines(v.arrows, ''));
+  if (v.graph) out.push('', ...graphLines(v.graph, ''));
   out.push('', '## Cómo responder', '');
   if (v.answer.options) {
     out.push('Opciones:', ...v.answer.options.map(o => `- \`${o.id}\`: ${o.label}`));
@@ -105,6 +106,16 @@ function arrowLines(a: ArrowsView, indent: string): string[] {
   return out;
 }
 
+/** Grafo de una relación descrito en texto: elementos y pares. */
+function graphLines(g: GraphView, indent: string): string[] {
+  const set = (xs: string[]) => `{${xs.join(', ')}}`;
+  const out = [`${indent}Grafo de la relación ${g.relation} en ${g.set.name} = ${set(g.set.elements)}${g.caption ? ` — ${g.caption}` : ''}`,
+    `${indent}- Pares (${g.pairs.length}): ${g.pairs.length ? g.pairs.join('; ') : 'ninguno'}`];
+  if (g.highlightedPairs) out.push(`${indent}- Resaltados: ${g.highlightedPairs.join('; ')}`);
+  if (g.highlightedElements) out.push(`${indent}- Elementos resaltados: ${set(g.highlightedElements)}`);
+  return out;
+}
+
 export function mdSolution(s: SolutionView): string {
   const out = [`# Solución de \`${s.id}\``, ''];
   for (const st of s.steps) {
@@ -112,6 +123,7 @@ export function mdSolution(s: SolutionView): string {
     if (st.math) out.push('', `   $$${st.math}$$`);
     for (const v of st.venn ?? []) out.push('', ...vennLines(v, '   '));
     if (st.arrows) out.push('', ...arrowLines(st.arrows, '   '));
+    if (st.graph) out.push('', ...graphLines(st.graph, '   '));
     out.push('');
   }
   out.push('## Respuesta', '', `$$${s.answer}$$`);

@@ -70,10 +70,10 @@ El test `tests/layers.test.ts` analiza todas las importaciones y falla ante cual
 
 | Módulo | Responsabilidad |
 |---|---|
-| `types.ts` | Contratos: `Exercise` (con `figure` o `arrows` opcionales: diagrama de Venn o sagital del enunciado), `AnswerSpec`, `Step`, `VennSpec`, `Generator`. |
+| `types.ts` | Contratos: `Exercise` (con `figure`, `arrows` o `graph` opcionales: diagrama de Venn, sagital o grafo dirigido del enunciado), `AnswerSpec`, `Step`, `VennSpec`, `Generator`. |
 | `rng.ts` | Generador pseudoaleatorio con semilla. |
 | `registry.ts` | Registro único de generadores y `makeExercise(tipo, dificultad, semilla)`. |
-| `complex/*`, `sets/*`, `functions/*` | Un generador por archivo; `sets/venn.ts` reúne los tres de diagramas de Venn. En funciones, `shared.ts` modela las funciones finitas y sus diagramas sagitales, y `real.ts` las funciones reales afines, cuadráticas y racionales simples con imagen y preimagen exactas por tramos monótonos. |
+| `complex/*`, `sets/*`, `relations/*`, `functions/*` | Un generador por archivo; `sets/venn.ts` reúne los tres de diagramas de Venn. En relaciones, `shared.ts` modela las relaciones en un conjunto finito (propiedades, contraejemplos, clausuras, clases y representaciones) y `rules.ts` las definidas por una regla, cada una con la justificación general de las propiedades que cumple. En funciones, `shared.ts` modela las funciones finitas y sus diagramas sagitales, y `real.ts` las funciones reales afines, cuadráticas y racionales simples con imagen y preimagen exactas por tramos monótonos. |
 | `answer-fields.ts` | Descripción de los campos de respuesta de cada `AnswerSpec` (etiquetas, ejemplos LaTeX, formato y ejemplos en texto plano). |
 | `glossary.ts` | Glosario de notación: símbolos por tema (significado, ejemplo, escritura y forma de detectarlos en un ejercicio), símbolos con varios significados y abreviaturas. Fuente única del diálogo *Notación*, del método `glossary`, de `docs/glosario.md` y de los atajos de escritura del editor. |
 | `practice.ts` | Reglas de práctica: intentos, rachas, estadísticas (con pistas por tipo), historial e identificadores. Funciones puras. |
@@ -102,7 +102,7 @@ El test `tests/layers.test.ts` analiza todas las importaciones y falla ante cual
 
 ### ui
 
-Componentes funcionales que crean DOM con un pequeño ayudante (`dom.ts`) y se suscriben a claves concretas del store: cabecera, barra lateral, panel de ejercicio, campos de respuesta, solución, teclado matemático, diálogos de ayuda, de progreso y de notación, notificaciones, diagramas de Venn en SVG (`venn.ts`, con una descripción textual de regiones y contenido), diagramas sagitales (`sagittal.ts`, con la lista de flechas como nombre accesible) y el diagrama interactivo de las respuestas de tipo regiones (`venn-input.ts`: clic sobre el dibujo y lista de casillas sincronizada, que es el control accesible). Los adaptadores (`adapters/katex.ts`, `adapters/mathfield.ts`) aíslan las bibliotecas externas. Los iconos son SVG en línea (`icons.ts`).
+Componentes funcionales que crean DOM con un pequeño ayudante (`dom.ts`) y se suscriben a claves concretas del store: cabecera, barra lateral, panel de ejercicio, campos de respuesta, solución, teclado matemático, diálogos de ayuda, de progreso y de notación, notificaciones, diagramas de Venn en SVG (`venn.ts`, con una descripción textual de regiones y contenido), diagramas sagitales (`sagittal.ts`, con la lista de flechas como nombre accesible), grafos dirigidos de relaciones (`digraph.ts`, con lazos, arcos de ida y vuelta y la lista de pares como nombre accesible) y el diagrama interactivo de las respuestas de tipo regiones (`venn-input.ts`: clic sobre el dibujo y lista de casillas sincronizada, que es el control accesible). Los adaptadores (`adapters/katex.ts`, `adapters/mathfield.ts`) aíslan las bibliotecas externas. Los iconos son SVG en línea (`icons.ts`).
 
 ### app
 

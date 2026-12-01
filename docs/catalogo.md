@@ -305,6 +305,82 @@ Campos de respuesta (número entero):
 
 - `main`: Un número entero. Ejemplos: `42`.
 
+## Relaciones de equivalencia
+
+Notación del tema: [glosario](glosario.md#relaciones-de-equivalencia).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `r-props` | Reflexiva, simétrica, transitiva | Opción múltiple |
+| `r-close` | Completar una relación | Conjunto por extensión |
+| `r-classes` | Clases de equivalencia y cociente | Conjunto por extensión |
+
+### Reflexiva, simétrica, transitiva (`r-props`)
+
+Decidir qué propiedades cumple una relación dada por un grafo, sus pares, su matriz o una regla, con contraejemplos.
+
+**Ejemplo, nivel Básico** — `r-props/1/7`
+
+> La relación $S$ en $A = \{1, 2, 3\}$ está dada por el grafo. ¿Qué propiedades cumple?
+
+Respuesta: $\text{Reflexiva, simétrica y transitiva (de equivalencia)}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `r-props/3/7`
+
+> - $A = \{1, 4, 5, 9, 10, 14\}$
+>
+> En $A$ se define la relación $R$. ¿Qué propiedades cumple?
+>
+> $$a \mathrel{R} b \iff a \equiv b \pmod{4}$$
+
+Respuesta: $\text{Reflexiva, simétrica y transitiva (de equivalencia)}$ · 5 pasos de solución · 2 pistas
+
+### Completar una relación (`r-close`)
+
+Pares mínimos que hay que agregar para que una relación sea reflexiva, simétrica, transitiva o de equivalencia (clausuras).
+
+**Ejemplo, nivel Básico** — `r-close/1/7`
+
+> La relación $S$ en $A = \{1, 2, 3\}$ está dada por el grafo. ¿Qué pares hay que agregar, como mínimo, para que sea reflexiva? Escriba el conjunto de los pares que faltan.
+
+Respuesta: $\{(1, 1), (2, 2), (3, 3)\}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `r-close/3/7`
+
+> La relación $R$ en $A = \{1, 2, 3, 4, 5\}$ está dada por sus pares. ¿Qué pares hay que agregar, como mínimo, para que sea una relación de equivalencia? Escriba el conjunto de los pares que faltan.
+>
+> $$R = \{(3, 2),\ (4, 4),\ (4, 5)\}$$
+
+Respuesta: $\{(1, 1), (2, 2), (2, 3), (3, 3), (5, 4), (5, 5)\}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un conjunto por extensión entre llaves. El orden y los repetidos no importan. Use ∅ o {} para el vacío; los pares ordenados se escriben (a, b). Ejemplos: `{1, 4, 7}`, `\{1, 4, 7\}`, `∅`, `{}`, `{(1,a), (2,b)}`, `{∅, {1}}`.
+
+### Clases de equivalencia y cociente (`r-classes`)
+
+Clase de equivalencia de un elemento y conjunto cociente, con relaciones dadas por un grafo, una matriz o una regla.
+
+**Ejemplo, nivel Básico** — `r-classes/1/7`
+
+> La relación de equivalencia $R$ en $A = \{1, 2, 3, 4\}$ está dada por el grafo. Escriba la clase de equivalencia $[4]$.
+
+Respuesta: $\{1, 3, 4\}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `r-classes/3/7`
+
+> - $A = \{1, 2, 4, 5, 9, 10, 11, 14\}$
+>
+> En $A$ se define la relación de equivalencia $S$. Escriba el conjunto cociente $A/S$ (el conjunto de las clases de equivalencia).
+>
+> $$a \mathrel{S} b \iff a \equiv b \pmod{4}$$
+
+Respuesta: $\{\{1, 5, 9\}, \{2, 10, 14\}, \{4\}, \{11\}\}$ · 7 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un conjunto por extensión entre llaves. El orden y los repetidos no importan. Use ∅ o {} para el vacío; los pares ordenados se escriben (a, b). Ejemplos: `{1, 4, 7}`, `\{1, 4, 7\}`, `∅`, `{}`, `{(1,a), (2,b)}`, `{∅, {1}}`.
+
 ## Funciones
 
 Notación del tema: [glosario](glosario.md#funciones).

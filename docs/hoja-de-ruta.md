@@ -20,7 +20,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Menos bloqueo durante la carga y sin desplazamiento del ejercicio | Disponible | 0.6.1 |
 | Exportar e importar el progreso, pistas en las estadísticas y repaso | Disponible | 0.6.2 |
 | Funciones: inyectiva, sobreyectiva y biyectiva; dominio, codominio, rango e imagen | Disponible | 0.7.0 |
-| Relaciones de equivalencia: propiedades reflexiva, simétrica y transitiva | Planificado | 0.8.0 |
+| Relaciones de equivalencia: propiedades reflexiva, simétrica y transitiva | Disponible | 0.8.0 |
 | Progresión aritmética | Planificado | 0.9.0 |
 | Progresión geométrica | Planificado | 0.10.0 |
 | Progresión armónica | Planificado | 0.11.0 |
@@ -54,7 +54,9 @@ Implementada como `f-range`, `f-img` y `f-class`, con el tipo de respuesta `inte
 
 Niveles básico e intermedio con dominios finitos (diagramas sagitales, tablas y conjuntos de pares), en los que inyectividad, sobreyectividad, rango e imagen se deciden de forma exacta por enumeración. El nivel avanzado usa funciones reales elementales (afines, cuadráticas y racionales simples) en intervalos, con justificaciones que el generador conoce de antemano (vértice, monotonía, asíntotas) y respuestas en forma de intervalo verificadas de forma exacta.
 
-### Relaciones de equivalencia (0.8.0)
+### Relaciones de equivalencia (0.8.0, publicada)
+
+Implementada como `r-props`, `r-close` y `r-classes` (véase el [catálogo](catalogo.md)).
 
 Conjuntos finitos en todos los niveles: matrices, grafos y conjuntos de pares. Se pide comprobar cada propiedad, señalar un contraejemplo cuando falla, completar una relación hasta hacerla de equivalencia y obtener las clases de equivalencia o el conjunto cociente.
 

@@ -156,6 +156,16 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .sg-arrow.on { stroke: var(--accent); stroke-width: 2.2; }
 .sg-head { fill: var(--muted); }
 .sg-head.on { fill: var(--accent); }
+.digraph { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.dg-node { fill: var(--v-universe); stroke: var(--v-line); stroke-width: 1.8; }
+.dg-node.on { stroke: var(--accent); stroke-width: 2.6; }
+.dg-el { font: 600 15px var(--font); fill: var(--ink); text-anchor: middle; }
+.dg-el.on { fill: var(--accent); }
+.dg-name { font: italic 600 18px Georgia, serif; fill: var(--muted); }
+.dg-edge { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+.dg-edge.on { stroke: var(--accent); stroke-width: 2.4; }
+.dg-head { fill: var(--muted); }
+.dg-head.on { fill: var(--accent); }
 
 /* ---- Ayuda ---- */
 .help { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); padding: 1.4rem 1.6rem; width: min(820px, 94vw); box-shadow: var(--shadow); }
