@@ -5,6 +5,36 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.5.3] — 2026-11-30
+
+Versión de accesibilidad y pruebas de extremo a extremo. No añade temas. La guía completa está en [docs/accesibilidad.md](docs/accesibilidad.md).
+
+### Añadido
+
+- **Anuncios para lectores de pantalla** del resultado de cada verificación, de cada pista («Pista 2 de 3: …») y de cada paso de la solución, mediante regiones vivas permanentes. Las respuestas incorrectas se anuncian con prioridad.
+- **Lectura en español de las fórmulas** de enunciados, pistas, soluciones y etiquetas de los campos.
+- Enlace *Saltar al ejercicio* como primer elemento de la página.
+- **Gestión del foco:** al mostrar la solución, el foco pasa a ella; en el último paso, a la respuesta final; con *Mostrar todo*, al primer paso nuevo.
+- Las fórmulas anchas que se desplazan horizontalmente pueden recibir el foco y desplazarse con el teclado.
+- **Pruebas de extremo a extremo con Playwright** sobre la compilación de producción, en escritorio y en móvil emulado: flujo de práctica con respuesta escrita, opción múltiple y campos múltiples, pistas, enlaces reproducibles y no válidos, persistencia del progreso, uso sin conexión, uso con teclado, anuncios, análisis con axe en los temas claro y oscuro, ausencia de desplazamiento horizontal de 320 a 1366 px y tamaño de los objetivos táctiles.
+- Nuevo trabajo `e2e` en la integración continua, que publica el informe de Playwright como artefacto.
+- Documento [docs/accesibilidad.md](docs/accesibilidad.md).
+
+### Cambiado
+
+- **Teclado virtual:** las pestañas siguen el patrón de pestañas de WAI-ARIA (flechas, Inicio y Fin; un único punto de tabulación) y tienen nombres descriptivos («Números complejos», «Conjuntos»…).
+- **Dificultad:** botones de alternancia (`aria-pressed`) en lugar de un grupo de opciones, de modo que desplazarse con el teclado no genera ejercicios nuevos.
+- **Panel lateral en pantallas estrechas:** se comporta como un diálogo modal. El resto de la página queda inerte, el foco pasa al buscador y vuelve al botón de menú al cerrarlo, que indica su estado con `aria-expanded`.
+- **Objetivos táctiles de 44 px** con puntero impreciso en botones, pestañas, teclas del teclado virtual y campos. En pantallas de poca altura el teclado virtual conserva su tamaño compacto.
+- La integración continua prueba 1 000 semillas por tipo y nivel de dificultad (antes 200).
+
+### Corregido
+
+- El nombre accesible de los campos matemáticos incluía marcas SSML (`<mark name="…"/>`) que algunos lectores de pantalla leían en voz alta.
+- Contraste insuficiente del estado «Escritura correcta» y de la marca «exacto».
+- La etiqueta de cada campo se leía como código LaTeX.
+- Los iconos decorativos de la lista de temas se anunciaban como contenido.
+
 ## [0.5.2] — 2026-11-30
 
 Versión de presentación: contenido sin JavaScript, metadatos para compartir y README. No añade temas.
@@ -204,7 +234,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.2...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.4.0...v0.5.0

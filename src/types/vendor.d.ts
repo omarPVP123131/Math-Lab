@@ -21,6 +21,8 @@ declare global {
     new (): MathfieldElement;
     fontsDirectory: string | null;
     soundsDirectory: string | null;
+    textToSpeechMarkup: '' | 'ssml' | 'ssml_step' | 'mac';
+    textToSpeechRules: 'mathlive' | 'sre';
   }
   interface MathLiveStatic { MathfieldElement: MathfieldElementConstructor }
 

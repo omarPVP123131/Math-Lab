@@ -9,6 +9,16 @@ h1, h2, h3 { line-height: 1.25; }
 .muted { color: var(--muted); }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Solo para lectores de pantalla. */
+.sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* Enlace para saltar la navegación: visible solo al recibir el foco con el teclado. */
+.skip-link { position: fixed; top: .5rem; left: .5rem; z-index: 100; padding: .6rem 1rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none; transform: translateY(-200%); }
+.skip-link:focus, .skip-link:focus-visible { transform: none; outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Contenedores que reciben el foco por programa (no por tabulación): sin anillo de foco. */
+main:focus, .solution:focus, .step:focus, .final:focus { outline: none; }
+.solution:focus-visible, .step:focus-visible, .final:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Regiones desplazables que reciben el foco con el teclado. */
+.scroll-x[tabindex="0"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
 kbd { font: 600 .78rem ui-monospace, SFMono-Regular, Menlo, monospace; padding: .1rem .4rem; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 6px; background: var(--panel-2); white-space: nowrap; }
 
 /* Botones */

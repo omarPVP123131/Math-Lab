@@ -32,3 +32,8 @@
   .kb-tab { padding: .15rem .6rem; min-width: 44px; font-size: .85rem; }
   .kb-close { padding: .15rem .4rem; }
 }
+
+@media (pointer: coarse) and (min-height: 521px) {
+  .kb-tab, .kb-close { min-height: 44px; min-width: 44px; }
+  .k { height: 44px; }
+}

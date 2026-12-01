@@ -39,7 +39,7 @@ jobs:
       - name: Generadores
         run: npm run test:generators
         env:
-          N: 200
+          N: 1000
       - name: Conjuntos por comprensión
         run: npm run test:comprehension
       - name: Modo sin interfaz
@@ -54,3 +54,27 @@ jobs:
           name: dist
           path: dist
           retention-days: 7
+
+  e2e:
+    name: Extremo a extremo y accesibilidad
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalación
+        run: npm ci
+      - name: Navegador
+        run: npx playwright install --with-deps chromium
+      - name: Compilación
+        run: npm run build
+      - name: Pruebas de extremo a extremo
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: informe-playwright
+          path: playwright-report
+          retention-days: 14

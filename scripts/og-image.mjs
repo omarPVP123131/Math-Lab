@@ -50,7 +50,7 @@ const dir = mkdtempSync(join(tmpdir(), 'og-'));
 const file = join(dir, 'og.html');
 writeFileSync(file, html);
 
-const { chromium } = await import('playwright');
+const { chromium } = await import('@playwright/test');
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 await page.goto(pathToFileURL(file).href);

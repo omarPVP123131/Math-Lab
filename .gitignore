@@ -5,3 +5,5 @@ dist
 .DS_Store
 coverage
 bin/
+playwright-report/
+test-results/

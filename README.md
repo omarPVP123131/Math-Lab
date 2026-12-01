@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.5.2-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.5.3-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -28,6 +28,7 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 - **Modo sin interfaz** para terminal, JSON-RPC 2.0 y MCP, en un único archivo sin dependencias.
 - **Uso sin conexión** desde la primera visita (incluidas las bibliotecas y sus fuentes), aviso de versiones nuevas e instalación como aplicación web progresiva.
 - **Cabeceras de seguridad** con una política de contenido (CSP) limitada al propio sitio y a la CDN.
+- **Accesible** con teclado y con lector de pantalla: anuncios de resultados, pistas y pasos, lectura en español de las fórmulas, objetivos táctiles de 44 px y cero infracciones de axe (WCAG 2.2 AA). Véase [accesibilidad](docs/accesibilidad.md).
 - **Vistas previas al compartir** (Open Graph y Twitter) y contenido legible sin JavaScript, con la lista de temas generada a partir del catálogo.
 - **Coste de operación nulo:** sin dependencias de ejecución; las bibliotecas externas se cargan desde una CDN pública con integridad verificada.
 
@@ -48,6 +49,7 @@ Requisitos: Node.js 20 o posterior.
 npm install
 npm run dev            # aplicación web en http://localhost:5173
 npm test               # pruebas
+npm run test:e2e       # pruebas de extremo a extremo (tras npm run build)
 npm run build          # compilación en dist/ y bin/math-lab.mjs
 ```
 
@@ -78,6 +80,7 @@ La referencia completa de comandos, del protocolo JSON-RPC y de las herramientas
 | [Guía de uso](docs/guia-de-uso.md) | Funcionamiento de la aplicación web, teclado matemático, atajos, práctica mixta y progreso |
 | [Modo sin interfaz](docs/headless.md) | CLI, JSON-RPC, MCP, modelo de datos y recomendaciones para agentes de IA |
 | [Verificación matemática](docs/verificacion.md) | Representación exacta, criterios de calificación, garantías y límites |
+| [Accesibilidad](docs/accesibilidad.md) | Uso con teclado y lector de pantalla, decisiones de diseño y comprobación |
 | [Arquitectura](docs/arquitectura.md) | Capas, módulos, flujo de datos y pruebas |
 | [Catálogo de ejercicios](docs/catalogo.md) | Tipos de ejercicio con ejemplos (generado automáticamente) |
 | [Despliegue](docs/despliegue.md) | Compilación, Vercel, otros proveedores, CDN y uso sin conexión |
@@ -95,6 +98,7 @@ La referencia completa de comandos, del protocolo JSON-RPC y de las herramientas
 | `npm run cli -- <args>` | Ejecuta la CLI desde el código fuente |
 | `npm run typecheck` | Comprobación de tipos |
 | `npm test` | Todas las pruebas |
+| `npm run test:e2e` | Pruebas de extremo a extremo y de accesibilidad con Playwright sobre `dist/` (requiere `npm run build` y `npx playwright install chromium`) |
 | `npm run check` | Pruebas y compilación (equivalente a la integración continua) |
 | `npm run docs:catalog` | Regenera `docs/catalogo.md` |
 
@@ -110,6 +114,7 @@ src/
   app/         Composición, estado, controlador y atajos
   headless/    API, sesión, JSON-RPC, MCP y CLI
 tests/         Pruebas de capas, parser, generadores y modo sin interfaz
+  e2e/         Pruebas de extremo a extremo y de accesibilidad (Playwright)
 docs/          Documentación
 public/        Service worker, manifiesto e iconos
 ```

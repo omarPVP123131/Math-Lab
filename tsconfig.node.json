@@ -16,5 +16,7 @@
     "tests",
     "scripts"
   ],
-  "exclude": []
+  "exclude": [
+    "tests/e2e"
+  ]
 }

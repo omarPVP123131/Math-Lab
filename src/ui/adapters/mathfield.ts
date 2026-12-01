@@ -23,6 +23,10 @@ function configure() {
   const MF = window.MathLive!.MathfieldElement;
   MF.fontsDirectory = CDN.mathlive.fonts;
   MF.soundsDirectory = null;
+  // Lectura del contenido para lectores de pantalla en texto plano: con marcado SSML, MathLive
+  // incluye etiquetas como <mark/> en el nombre accesible del campo.
+  MF.textToSpeechMarkup = '';
+  MF.textToSpeechRules = 'mathlive';
   configured = true;
 }
 
@@ -52,8 +56,26 @@ export function createMathField(o: FieldOptions): MathfieldElement {
     mf.inlineShortcuts = { ...mf.inlineShortcuts, ...SHORTCUTS };
     mf.menuItems = [];
     applyInputMode(mf);
+    cleanSpeechLabels(mf);
   }, { once: true });
   return mf;
+}
+
+/**
+ * MathLive 0.111 incluye marcas SSML (<mark name="…"/>) en el nombre accesible del campo aunque
+ * el marcado de voz esté desactivado. Se eliminan en cuanto aparecen para que el lector de
+ * pantalla no las lea.
+ */
+function cleanSpeechLabels(mf: MathfieldElement) {
+  const root = mf.shadowRoot;
+  if (!root || typeof MutationObserver === 'undefined') return;
+  const clean = (el: Element) => {
+    const v = el.getAttribute('aria-label');
+    if (v && v.includes('<')) el.setAttribute('aria-label', v.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').replace(/:\s*$/, '').trim());
+  };
+  root.querySelectorAll('[aria-label]').forEach(clean);
+  new MutationObserver(records => { for (const r of records) clean(r.target as Element); })
+    .observe(root, { subtree: true, attributes: true, attributeFilter: ['aria-label'] });
 }
 
 function setActive(mf: MathfieldElement | null) { active = mf; listeners.forEach(l => l(mf)); }

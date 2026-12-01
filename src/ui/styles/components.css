@@ -75,7 +75,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .field-status { display: flex; align-items: flex-start; gap: .35rem; font-size: .86rem; margin-top: .35rem; color: var(--muted); }
 .field-status:empty { display: none; }
 .field-status .ic-svg { flex: none; margin-top: .18em; }
-.field-status.ok { color: var(--ok); }
+.field-status.ok { color: var(--ok-ink); }
 .field-status.bad { color: var(--warn-ink); }
 .field-help { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; margin-top: .45rem; font-size: .86rem; color: var(--muted); }
 .fh-ex { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
@@ -101,7 +101,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .feedback.partial { background: var(--warn-bg); color: var(--warn-ink); } .feedback.partial .ic { background: var(--warn); }
 .feedback.wrong { background: var(--bad-bg); color: var(--bad-ink); } .feedback.wrong .ic { background: var(--bad); }
 .feedback.error { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); } .feedback.error .ic { background: var(--muted); }
-.feedback .exact { flex: none; align-self: center; font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; padding: .12rem .5rem; border-radius: 99px; border: 1px solid currentColor; opacity: .75; }
+.feedback .exact { flex: none; align-self: center; font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; padding: .12rem .5rem; border-radius: 99px; border: 1px solid currentColor; }
 
 /* ── Acciones y pistas ──────────────────────────────────────────────────── */
 .actions { display: flex; gap: .6rem; margin-top: 1.25rem; flex-wrap: wrap; align-items: center; }
@@ -126,7 +126,8 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .sm .katex-display > .katex { text-align: left; }
 .sv { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: .5rem; }
 .sol-controls { display: flex; gap: .6rem; margin: .2rem 0 0 3.5rem; }
-.final { display: flex; align-items: center; gap: 1rem; background: var(--ok-bg); border-radius: 12px; padding: .3rem 1rem; overflow-x: auto; color: var(--ok-ink); }
+.final { display: flex; align-items: center; gap: 1rem; background: var(--ok-bg); border-radius: 12px; padding: .3rem 1rem; color: var(--ok-ink); }
+.final-math { min-width: 0; overflow-x: auto; overflow-y: hidden; }
 .final-label { font-weight: 700; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
 .final .katex-display { margin: .5rem 0; }
 
@@ -252,3 +253,14 @@ p.help-foot { display: block; margin-top: 1rem; font-size: .8rem; }
   .actions .btn:not(.check) .ic-svg { display: none; }
 }
 
+
+/* Objetivos táctiles de al menos 44 × 44 px en pantallas táctiles (WCAG 2.5.5, recomendación de iOS y Android). */
+@media (pointer: coarse) {
+  .icon-btn { width: 44px; height: 44px; }
+  .progress-chip { min-height: 44px; }
+  .seg button { min-height: 44px; }
+  .kb-toggle { height: 44px; }
+  .type, .grp > summary { min-height: 44px; }
+  .side-search, .mix-select { min-height: 44px; }
+  .btn { min-height: 44px; }
+}

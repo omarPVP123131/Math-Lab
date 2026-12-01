@@ -1,5 +1,6 @@
 // Campos de respuesta según el tipo de AnswerSpec: etiqueta, editor, validación en vivo
 // e indicación de formato con ejemplos legibles.
+import { richToSpeech } from '../a11y';
 import type { AnswerSpec } from '../../domain/types';
 import { answerFields } from '../../domain/answer-fields';
 import { validateField } from '../../checking';
@@ -46,15 +47,18 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
     const status = h('div', { class: 'field-status', id: `${id}-status`, 'aria-live': 'polite' });
     let timer = 0;
     const mf = createMathField({
-      key: d.key, placeholder: d.placeholder, ariaLabel: d.label.replace(/\$/g, ''),
+      key: d.key, placeholder: d.placeholder, ariaLabel: richToSpeech(d.label),
       onEnter: onSubmit,
       onInput: latex => {
         clearTimeout(timer);
-        if (!latex.trim()) { status.className = 'field-status'; status.innerHTML = ''; return; }
+        if (!latex.trim()) { status.className = 'field-status'; status.innerHTML = ''; status.dataset.k = ''; return; }
         timer = window.setTimeout(() => {
           const v = validateField(spec, d.key, latex);
-          status.className = 'field-status' + (v.ok === false ? ' bad' : v.ok ? ' ok' : '');
-          status.innerHTML = v.ok === false ? `${icon('alert', 14)}<span>${rich(v.message)}</span>` : v.ok ? `${icon('check', 14)}<span>Escritura correcta</span>` : '';
+          const cls = 'field-status' + (v.ok === false ? ' bad' : v.ok ? ' ok' : '');
+          const html = v.ok === false ? `${icon('alert', 14)}<span>${rich(v.message)}</span>` : v.ok ? `${icon('check', 14)}<span>Escritura correcta</span>` : '';
+          // Solo se modifica si cambia: cada cambio de una región viva se vuelve a anunciar.
+          const key = `${cls}|${v.ok === false ? v.message : ''}`;
+          if (status.dataset.k !== key) { status.dataset.k = key; status.className = cls; status.innerHTML = html; }
         }, 350);
       },
     });

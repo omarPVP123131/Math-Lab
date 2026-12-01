@@ -1,4 +1,5 @@
 // Diálogo de ayuda: atajos, escritura en el editor y acceso al modo sin interfaz.
+import { focusableWhenScrollable } from '../a11y';
 import { h } from '../dom';
 import { tex } from '../adapters/katex';
 import { icon, iconLabel } from '../icons';
@@ -35,7 +36,7 @@ export function HelpDialog(): { el: HTMLDialogElement; open(): void } {
     h('section', { class: 'help-cli' },
       h('h3', { html: iconLabel('terminal', 'Modo sin interfaz') }),
       h('p', { class: 'muted' }, 'La misma aplicación funciona desde la terminal y como servidor para agentes de IA (JSON-RPC y Model Context Protocol). Requiere Node 20 o posterior y no tiene dependencias.'),
-      h('pre', { class: 'code' }, CLI_SNIPPET),
+      focusableWhenScrollable(h('pre', { class: 'code' }, CLI_SNIPPET), 'Comandos de la terminal (desplazable con las flechas)'),
       h('div', { class: 'help-cli-actions' },
         h('a', { class: 'btn sm', href: './math-lab.mjs', download: 'math-lab.mjs', html: iconLabel('download', 'Descargar math-lab.mjs') }),
         copy)),

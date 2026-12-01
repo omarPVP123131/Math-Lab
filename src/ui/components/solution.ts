@@ -1,4 +1,5 @@
 // Solución paso a paso con revelado progresivo.
+import { announce, focusableWhenScrollable, speechFromHtml } from '../a11y';
 import type { Exercise } from '../../domain/types';
 import { h } from '../dom';
 import { rich, tex } from '../adapters/katex';
@@ -9,16 +10,17 @@ export function Solution(ex: Exercise): HTMLElement {
   const total = ex.steps.length;
   const list = h('ol', { class: 'steps' });
   ex.steps.forEach((s, i) => {
-    const li = h('li', { class: 'step', 'data-i': i },
+    const li = h('li', { class: 'step', 'data-i': i, tabindex: -1 },
       h('div', { class: 'st', html: rich(s.text) }),
-      s.math ? h('div', { class: 'sm', html: tex(s.math, true) }) : null,
+      s.math ? focusableWhenScrollable(h('div', { class: 'sm', html: tex(s.math, true) })) : null,
       s.venn?.length ? h('div', { class: 'sv', html: s.venn.map(vennSvg).join('') }) : null);
     list.appendChild(li);
   });
   const counter = h('span', { class: 'counter' });
   const nextBtn = h('button', { class: 'btn', type: 'button' }, 'Siguiente paso');
   const allBtn = h('button', { class: 'btn ghost', type: 'button' }, 'Mostrar todo');
-  const final = h('div', { class: 'final', hidden: true }, h('span', { class: 'final-label' }, 'Respuesta'), h('div', { html: tex(ex.answerTex, true) }));
+  const finalMath = focusableWhenScrollable(h('div', { class: 'final-math', html: tex(ex.answerTex, true) }), 'Respuesta (desplazable con las flechas)');
+  const final = h('div', { class: 'final', hidden: true, tabindex: -1 }, h('span', { class: 'final-label' }, 'Respuesta'), finalMath);
   const controls = h('div', { class: 'sol-controls' }, nextBtn, allBtn);
 
   const update = (scroll: boolean) => {
@@ -29,11 +31,23 @@ export function Solution(ex: Exercise): HTMLElement {
     final.hidden = !done;
     if (scroll) list.querySelector<HTMLElement>(`.step[data-i="${shown - 1}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
-  nextBtn.addEventListener('click', () => { shown++; update(true); });
-  allBtn.addEventListener('click', () => { shown = total; update(false); });
+  const stepSpeech = (i: number) => speechFromHtml(list.querySelector(`.step[data-i="${i}"]`)?.innerHTML ?? '');
+  // Al mostrar el último paso los controles desaparecen: el foco pasa a la respuesta para no perderse.
+  nextBtn.addEventListener('click', () => {
+    shown++; update(true);
+    announce(`Paso ${shown} de ${total}: ${stepSpeech(shown - 1)}`);
+    if (shown >= total) final.focus();
+  });
+  allBtn.addEventListener('click', () => {
+    const first = shown;
+    shown = total; update(false);
+    announce(`Se muestran todos los pasos. Respuesta: ${speechFromHtml(finalMath.innerHTML)}`);
+    const target = list.querySelector<HTMLElement>(`.step[data-i="${first}"]`) ?? final;
+    target.focus();
+  });
   update(false);
 
-  return h('section', { class: 'card solution', 'aria-label': 'Solución paso a paso' },
+  return h('section', { class: 'card solution', 'aria-label': 'Solución paso a paso', tabindex: -1 },
     h('div', { class: 'sol-head' }, h('h2', {}, 'Solución paso a paso'), counter),
     list, controls, final);
 }

@@ -87,6 +87,7 @@ Reglas de las estadísticas:
 | Alt+M | Activar o desactivar la práctica mixta |
 | Alt+P | Progreso e historial |
 | Alt+1, Alt+2, Alt+3 | Cambiar la dificultad |
+| Flechas, Inicio, Fin | Cambiar de pestaña en el teclado matemático (con el foco en una pestaña) |
 | ? | Ayuda |
 | Esc | Cerrar diálogos y el menú lateral |
 
@@ -95,7 +96,7 @@ Reglas de las estadísticas:
 - **Tema:** el botón de tema alterna entre automático (según el sistema), claro y oscuro. La preferencia se aplica antes del primer pintado, sin parpadeo.
 - **Diseño adaptable:** la interfaz se ha verificado desde 320 px de ancho hasta escritorio, en vertical y en horizontal. Por debajo de 960 px, la barra lateral se convierte en un panel desplegable desde el botón de menú; por debajo de 640 px, los botones de acción se reorganizan en una cuadrícula, los diálogos ocupan toda la pantalla y las expresiones largas se desplazan horizontalmente sin desbordar la página. En pantallas bajas (móvil en horizontal) el teclado matemático se compacta, y al abrirlo el campo activo se desplaza para quedar visible.
 - **Tipografía:** los números aislados del enunciado se componen con la fuente del texto, y las fórmulas, con KaTeX a mayor tamaño que el texto.
-- **Accesibilidad:** controles con etiquetas accesibles, grupos de opciones con semántica de radio, retroalimentación anunciada mediante regiones `aria-live` y navegación completa por teclado.
+- **Accesibilidad:** navegación completa por teclado, con un enlace para saltar al ejercicio; anuncio de resultados, pistas y pasos para lectores de pantalla; lectura en español de las fórmulas; y objetivos táctiles de al menos 44 px en pantallas táctiles. Los detalles están en [Accesibilidad](accesibilidad.md).
 
 ## 8. Uso sin conexión e instalación
 

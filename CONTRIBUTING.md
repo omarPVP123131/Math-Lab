@@ -59,6 +59,7 @@ El código se organiza en capas con dependencias en un único sentido. Antes de 
    - añada su caso a `tests/generators.test.ts` y a `tests/headless.test.ts`.
 4. Ejecute `npm test`. La prueba de generadores crea cientos de ejercicios de cada tipo y nivel, compila su LaTeX con KaTeX y comprueba que la respuesta oficial se califica como correcta. La prueba del modo sin interfaz verifica, además, que los ejemplos en texto plano documentados sean válidos.
 5. Regenere el catálogo con `npm run docs:catalog`.
+   Si el tipo nuevo introduce otra forma de respuesta o notación, añada un caso a las pruebas de extremo a extremo (`tests/e2e/practica.spec.ts`) y compruebe con `npm run build && npm run test:e2e` que axe no informa de infracciones. La notación nueva debe tener lectura en español en `texToSpeech` (`src/ui/a11y.ts`).
 6. Inspeccione ejercicios concretos con `npm run cli -- new --type c-ejemplo --seed 1` y `npm run cli -- solution`.
 
 Criterios de diseño de los generadores:

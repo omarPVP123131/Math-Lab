@@ -134,7 +134,10 @@ Las dependencias de desarrollo son Vite, TypeScript, tsx, `@types/node` y KaTeX 
 |---|---|
 | `tests/layers.test.ts` | Reglas de dependencia entre capas y uso de APIs de plataforma. |
 | `tests/parser.test.ts` | Casos de entrada representativos de MathLive y su calificación esperada. |
-| `tests/generators.test.ts` | Genera N ejercicios por tipo y dificultad (150 por defecto), compila todo su LaTeX con KaTeX y comprueba que la respuesta oficial se califica como correcta. |
+| `tests/generators.test.ts` | Genera N ejercicios por tipo y dificultad (150 por defecto; 1 000 en la integración continua), compila todo su LaTeX con KaTeX y comprueba que la respuesta oficial se califica como correcta. |
+| `tests/comprehension.test.ts` | Descripciones de conjuntos por comprensión: cada una define exactamente el conjunto esperado. |
+| `tests/headers.test.ts` | La CSP de `vercel.json` permite exactamente los orígenes de la CDN e incluye el hash del script en línea. |
 | `tests/headless.test.ts` | Normalización, ejemplos documentados, reglas de práctica, sesión, JSON-RPC, MCP y la CLI como proceso real. |
+| `tests/e2e/*.spec.ts` | Pruebas de extremo a extremo con Playwright sobre la compilación de producción servida por `vite preview` (con las mismas cabeceras que Vercel), en escritorio y en móvil emulado: flujo de práctica, uso sin conexión, accesibilidad con axe, uso con teclado y adaptación a pantallas. |
 
-`npm run check` ejecuta las pruebas y la compilación, igual que la integración continua.
+`npm run check` ejecuta las pruebas y la compilación, igual que la integración continua. Las pruebas de extremo a extremo se ejecutan aparte con `npm run test:e2e`, después de `npm run build`; la integración continua las ejecuta en un trabajo propio. Los detalles de accesibilidad están en [accesibilidad.md](accesibilidad.md).

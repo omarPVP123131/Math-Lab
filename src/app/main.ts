@@ -61,10 +61,11 @@ async function boot() {
 
   root.innerHTML = '';
   root.append(
+    h('a', { class: 'skip-link', href: '#main', onclick: (ev: Event) => { ev.preventDefault(); const m = document.getElementById('main'); m?.focus(); m?.scrollIntoView(); } }, 'Saltar al ejercicio'),
     Header(store, ctl, help.open, progress.open),
     h('div', { class: 'layout' },
       ...Sidebar(store, ctl),
-      h('main', { class: 'main', id: 'main' }, panel.el,
+      h('main', { class: 'main', id: 'main', tabindex: -1 }, panel.el,
         h('footer', { class: 'foot' }, 'Ejercicios generados y verificados con aritmética exacta, directamente en su navegador.'))),
     Keyboard(store, ctl, panel.submit),
     help.el,

@@ -13,7 +13,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Conjuntos por extensión y por comprensión | Disponible | 0.5.0 |
 | Uso sin conexión real, cabeceras de seguridad y manejo de errores | Disponible | 0.5.1 |
 | Contenido sin JavaScript, metadatos para compartir y README | Disponible | 0.5.2 |
-| Accesibilidad y pruebas de extremo a extremo | En curso | 0.5.3 |
+| Accesibilidad y pruebas de extremo a extremo | Disponible | 0.5.3 |
 | Diagramas de Venn (ejercicios nuevos) | Planificado | 0.6.0 |
 | Funciones: inyectiva, sobreyectiva y biyectiva; dominio, codominio, rango e imagen | Planificado | 0.7.0 |
 | Relaciones de equivalencia: propiedades reflexiva, simétrica y transitiva | Planificado | 0.8.0 |

@@ -53,7 +53,7 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
     }
     const det = h('details', { class: 'grp', open: true },
       h('summary', {},
-        h('span', { class: 'grp-ic', html: tex(TOPIC_ICON[topic]) }),
+        h('span', { class: 'grp-ic', 'aria-hidden': 'true', html: tex(TOPIC_ICON[topic]) }),
         h('span', { class: 'grp-t' }, TOPIC_LABEL[topic]),
         count,
         h('span', { class: 'grp-chev', html: icon('chevronDown', 16) })),
@@ -97,12 +97,14 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
       const p = stats.perType[el.dataset.badge!];
       el.textContent = p && p.s ? String(p.s) : '';
       el.title = p ? `${p.s} resueltos de ${p.a} intentados` : '';
+      if (p && p.s) el.setAttribute('aria-label', `${p.s} resueltos`); else el.removeAttribute('aria-label');
     });
     for (const [topic, c] of counts) {
       const gens = byTopic(topic);
       const done = gens.filter(g => (stats.perType[g.id]?.s ?? 0) > 0).length;
       c.textContent = `${done}/${gens.length}`;
       c.title = `${done} de ${gens.length} tipos con al menos un ejercicio resuelto`;
+      c.setAttribute('aria-label', `${done} de ${gens.length} tipos resueltos`);
     }
     // Al cambiar de tipo, la sección que lo contiene se despliega.
     if (exercise && exercise.type !== lastType) {
@@ -113,7 +115,23 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
     nav.classList.toggle('open', drawerOpen);
     backdrop.classList.toggle('open', drawerOpen);
     document.body.classList.toggle('drawer-open', drawerOpen);
+    syncDrawerFocus(drawerOpen);
   };
+
+  // Panel lateral como diálogo modal en pantallas estrechas: el resto de la página queda inerte
+  // mientras está abierto, el foco entra en el panel y vuelve al botón de menú al cerrarlo.
+  const drawerMode = matchMedia('(max-width: 960px)');
+  let wasOpen = false;
+  function syncDrawerFocus(open: boolean) {
+    const modal = open && drawerMode.matches;
+    for (const sel of ['.top', '.main', '.kb']) document.querySelector<HTMLElement>(sel)?.toggleAttribute('inert', modal);
+    if (modal) { nav.setAttribute('role', 'dialog'); nav.setAttribute('aria-modal', 'true'); }
+    else { nav.removeAttribute('role'); nav.removeAttribute('aria-modal'); }
+    if (open && !wasOpen && drawerMode.matches) requestAnimationFrame(() => search.focus({ preventScroll: true }));
+    if (!open && wasOpen && drawerMode.matches && nav.contains(document.activeElement)) document.querySelector<HTMLElement>('.menu-btn')?.focus();
+    wasOpen = open;
+  }
+  drawerMode.addEventListener('change', () => syncDrawerFocus(store.get().drawerOpen));
   store.on(['exercise', 'stats', 'drawerOpen', 'prefs'], render);
   render();
   return [nav, backdrop];

@@ -16,9 +16,13 @@ const THEME_LABEL: Record<Theme, string> = { auto: 'Tema: automático', light: '
 export function Header(store: Store, ctl: Controller, openHelp: () => void, openProgress: () => void): HTMLElement {
   const themeBtn = h('button', { class: 'icon-btn', type: 'button', onclick: () => ctl.setTheme(THEME_NEXT[store.get().prefs.theme]) });
   const helpBtn = h('button', { class: 'icon-btn', type: 'button', title: 'Ayuda y atajos (?)', 'aria-label': 'Ayuda y atajos', onclick: openHelp, html: icon('help') });
-  const menuBtn = h('button', { class: 'icon-btn menu-btn', type: 'button', 'aria-label': 'Temas y ejercicios', title: 'Temas y ejercicios', onclick: () => ctl.toggleDrawer(), html: icon('menu') });
+  const menuBtn = h('button', { class: 'icon-btn menu-btn', type: 'button', 'aria-label': 'Temas y ejercicios', 'aria-controls': 'side', 'aria-expanded': 'false', title: 'Temas y ejercicios', onclick: () => ctl.toggleDrawer(), html: icon('menu') });
   // Resumen compacto del progreso; abre el panel completo.
   const chip = h('button', { class: 'progress-chip', type: 'button', title: 'Progreso e historial (Alt+P)', onclick: openProgress });
+
+  const syncMenu = () => menuBtn.setAttribute('aria-expanded', String(store.get().drawerOpen));
+  store.on(['drawerOpen'], syncMenu);
+  syncMenu();
 
   const el = h('header', { class: 'top' },
     h('div', { class: 'brand' }, menuBtn,

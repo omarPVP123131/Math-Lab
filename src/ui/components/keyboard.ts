@@ -9,12 +9,12 @@ import { activeField, command, insertLatex, onActiveFieldChange, setNativeKeyboa
 
 /** [etiqueta LaTeX, acción, descripción, clase extra] — acción: LaTeX a insertar o "cmd:comando" */
 type Key = [label: string, action: string, title: string, cls?: string];
-interface Layer { id: string; label: string; rows: Key[][] }
+interface Layer { id: string; label: string; name: string; rows: Key[][] }
 
 const D = (n: string): Key => [n, n, n];
 const LAYERS: Layer[] = [
   {
-    id: 'num', label: '123', rows: [
+    id: 'num', label: '123', name: 'Números y operaciones', rows: [
       [D('7'), D('8'), D('9'), ['\\div', '\\frac{#@}{#?}', 'Fracción'], ['(', '\\left(#0\\right)', 'Paréntesis'], ['x^{\\square}', '#@^{#?}', 'Potencia']],
       [D('4'), D('5'), D('6'), ['\\times', '\\cdot', 'Por'], ['\\sqrt{\\square}', '\\sqrt{#0}', 'Raíz cuadrada'], ['i', 'i', 'Unidad imaginaria']],
       [D('1'), D('2'), D('3'), ['-', '-', 'Menos'], ['\\pi', '\\pi', 'Pi'], [',', ',', 'Coma (separar)']],
@@ -22,21 +22,21 @@ const LAYERS: Layer[] = [
     ],
   },
   {
-    id: 'cx', label: 'ℂ', rows: [
+    id: 'cx', label: 'ℂ', name: 'Números complejos', rows: [
       [['i', 'i', 'Unidad imaginaria'], ['\\pi', '\\pi', 'Pi'], ['e^{\\square}', 'e^{#0}', 'Exponencial'], ['\\pm', '\\pm', 'Más-menos'], ['\\frac{\\pi}{\\square}', '\\frac{\\pi}{#0}', 'Fracción de π']],
       [['\\cos', '\\cos\\left(#0\\right)', 'Coseno'], ['\\sin', '\\sin\\left(#0\\right)', 'Seno'], ['\\operatorname{cis}', '\\operatorname{cis}\\left(#0\\right)', 'cis θ = cos θ + i sen θ'], ['|z|', '\\left|#0\\right|', 'Módulo'], ['\\bar{z}', '\\overline{#0}', 'Conjugado']],
       [['\\sqrt{\\square}', '\\sqrt{#0}', 'Raíz cuadrada'], ['\\sqrt[n]{\\square}', '\\sqrt[#?]{#0}', 'Raíz n-ésima'], ['x^{\\square}', '#@^{#?}', 'Potencia'], ['\\frac{\\square}{\\square}', '\\frac{#@}{#?}', 'Fracción'], ['^{\\circ}', '^{\\circ}', 'Grados']],
     ],
   },
   {
-    id: 'set', label: '∪ ∩', rows: [
+    id: 'set', label: '∪ ∩', name: 'Conjuntos', rows: [
       [['\\cup', '\\cup', 'Unión'], ['\\cap', '\\cap', 'Intersección'], ['\\setminus', '\\setminus', 'Diferencia'], ['\\triangle', '\\triangle', 'Diferencia simétrica'], ['X^{c}', '#@^{c}', 'Complemento']],
       [['A', 'A', 'Conjunto A'], ['B', 'B', 'Conjunto B'], ['C', 'C', 'Conjunto C'], ['U', 'U', 'Universo'], ['\\varnothing', '\\varnothing', 'Conjunto vacío']],
       [['\\{\\,\\}', '\\left\\lbrace #0\\right\\rbrace', 'Llaves de conjunto'], ['(\\,)', '\\left(#0\\right)', 'Paréntesis / par ordenado'], [',', ',', 'Coma'], ['\\overline{X}', '\\overline{#0}', 'Complemento (barra)'], ['\\times', '\\times', 'Producto cartesiano']],
     ],
   },
   {
-    id: 'abc', label: 'abc', rows: [
+    id: 'abc', label: 'abc', name: 'Letras', rows: [
       ['abcdefg'.split('').map(D)].flat() as Key[],
       ['hjkmnpq'.split('').map(D)].flat() as Key[],
       ['rstuvwx'.split('').map(D)].flat() as Key[],
@@ -48,7 +48,7 @@ const LAYERS: Layer[] = [
 export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTMLElement {
   let layer = 'num';
   const tabs = h('div', { class: 'kb-tabs', role: 'tablist', 'aria-label': 'Grupos de teclas' });
-  const body = h('div', { class: 'kb-body' });
+  const body = h('div', { class: 'kb-body', id: 'kb-panel', role: 'tabpanel' });
   const nav = h('div', { class: 'kb-nav' },
     key(['\\leftarrow', 'cmd:moveToPreviousChar', 'Mover a la izquierda', 'k-fn']),
     key(['\\rightarrow', 'cmd:moveToNextChar', 'Mover a la derecha', 'k-fn']),
@@ -59,6 +59,16 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
   const close = h('button', { class: 'kb-close', type: 'button', 'aria-label': 'Cerrar teclado', title: 'Cerrar (Alt+K)', onclick: () => ctl.toggleKeyboard(false), html: icon('close') });
   const el = h('div', { class: 'kb', role: 'region', 'aria-label': 'Teclado matemático', hidden: true },
     h('div', { class: 'kb-inner' }, h('div', { class: 'kb-top' }, tabs, close), body, nav));
+
+  // Pestañas: flechas, Inicio y Fin cambian de grupo (patrón WAI-ARIA de pestañas con activación automática).
+  tabs.addEventListener('keydown', ev => {
+    const i = LAYERS.findIndex(l => l.id === layer);
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: LAYERS.length - 1 }[ev.key];
+    if (next === undefined) return;
+    ev.preventDefault();
+    layer = LAYERS[(next + LAYERS.length) % LAYERS.length].id;
+    renderLayer();
+  });
 
   // Evita que el clic en el teclado quite el foco al campo
   el.addEventListener('pointerdown', ev => { if ((ev.target as HTMLElement).closest('button')) ev.preventDefault(); });
@@ -76,12 +86,16 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
     insertLatex(action);
   }
   function renderLayer() {
+    const hadFocus = tabs.contains(document.activeElement);
     tabs.innerHTML = '';
     for (const L of LAYERS) {
-      const t = h('button', { class: 'kb-tab', type: 'button', role: 'tab', 'aria-selected': String(L.id === layer) }, L.label);
+      const on = L.id === layer;
+      const t = h('button', { class: 'kb-tab', type: 'button', role: 'tab', id: `kb-tab-${L.id}`, 'aria-selected': String(on), 'aria-controls': 'kb-panel', 'aria-label': L.name, title: L.name, tabindex: on ? 0 : -1, 'data-layer': L.id }, L.label);
       t.addEventListener('click', () => { layer = L.id; renderLayer(); });
       tabs.appendChild(t);
     }
+    body.setAttribute('aria-labelledby', `kb-tab-${layer}`);
+    if (hadFocus) tabs.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
     body.innerHTML = '';
     for (const row of LAYERS.find(l => l.id === layer)!.rows) body.appendChild(h('div', { class: 'kb-row' }, ...row.map(key)));
   }

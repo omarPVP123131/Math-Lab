@@ -1,4 +1,5 @@
 // Panel principal: encabezado del ejercicio, enunciado, respuesta, retroalimentación, pistas y solución.
+import { announce, focusableWhenScrollable, speechFromHtml } from '../a11y';
 import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
 import { byId } from '../../domain/registry';
@@ -25,9 +26,11 @@ export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
   const topicLbl = h('p', { class: 'ex-topic' });
   const title = h('h2', { class: 'ex-title', id: 'ex-title' });
   const desc = h('p', { class: 'ex-desc' });
-  const seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Dificultad' });
+  // Botones conmutables (no radio): elegir una dificultad genera un ejercicio nuevo, por lo que no
+  // debe ocurrir al recorrer las opciones con las flechas.
+  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Dificultad' });
   ([1, 2, 3] as Difficulty[]).forEach(d => seg.appendChild(
-    h('button', { type: 'button', role: 'radio', 'data-d': d, title: `${DIFFICULTY_LABEL[d]} (Alt+${d})`, onclick: () => ctl.selectDifficulty(d) }, DIFFICULTY_LABEL[d])));
+    h('button', { type: 'button', 'aria-pressed': 'false', 'data-d': d, title: `${DIFFICULTY_LABEL[d]} (Alt+${d})`, onclick: () => ctl.selectDifficulty(d) }, DIFFICULTY_LABEL[d])));
   const share = h('button', { class: 'icon-btn', type: 'button', html: icon('share') });
   share.addEventListener('click', async () => {
     const ex = store.get().exercise; if (!ex) return;
@@ -44,10 +47,11 @@ export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
   // ---- tarjeta ----
   const given = h('ul', { class: 'given', 'aria-label': 'Datos' });
   const prompt = h('div', { class: 'prompt' });
-  const display = h('div', { class: 'display' });
+  const display = focusableWhenScrollable(h('div', { class: 'display' }), 'Expresión del enunciado (desplazable con las flechas)');
   const statement = h('div', { class: 'statement' }, given, prompt, display);
   const answerBox = h('div', { class: 'answer' });
-  const feedback = h('div', { class: 'feedback', role: 'status', 'aria-live': 'polite', hidden: true });
+  // El resultado se anuncia con announce(): esta caja es solo visual y aparece a la vez que su contenido.
+  const feedback = h('div', { class: 'feedback', hidden: true });
   const btnCheck = h('button', { class: 'btn primary check', type: 'button', title: 'Verificar (Enter)', html: iconLabel('check', 'Verificar') });
   const btnHint = h('button', { class: 'btn', type: 'button', title: 'Pista (Alt+H)', html: iconLabel('bulb', 'Pista') });
   const btnSol = h('button', { class: 'btn', type: 'button', title: 'Ver solución (Alt+S)', html: iconLabel('eye', 'Solución') });
@@ -88,11 +92,11 @@ export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
     const g = byId(ex.type)!;
     seg.querySelectorAll<HTMLButtonElement>('button').forEach(b => {
       const on = Number(b.dataset.d) === ex.difficulty;
-      b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on));
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
     });
     renderHead();
     clear(given);
-    (ex.given ?? []).forEach(item => given.appendChild(h('li', { class: isMathOnly(item) ? 'm' : '', html: rich(item) })));
+    (ex.given ?? []).forEach(item => given.appendChild(focusableWhenScrollable(h('li', { class: isMathOnly(item) ? 'm' : '', html: rich(item) }), 'Dato (desplazable con las flechas)')));
     given.hidden = !ex.given?.length;
     prompt.innerHTML = rich(ex.prompt);
     display.hidden = !ex.display;
@@ -106,6 +110,7 @@ export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
   };
 
   let lastResult: unknown = null;
+  let lastHints = 0;
   /** Desplaza el elemento a la vista si quedó tapado por el teclado virtual. */
   const revealIfHidden = (target: HTMLElement) => requestAnimationFrame(() => {
     const kb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kb-h')) || 0;
@@ -125,10 +130,18 @@ export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
       const msg = r.message.replace(/^¡Correcto!\s*/, '');
       feedback.innerHTML = `<span class="ic" aria-hidden="true">${icon(ICON[r.status], 15)}</span><div class="msg"><b>${STATUS_TITLE[r.status]}</b>${msg ? ` <span>${rich(msg)}</span>` : ''}</div>${badge}`;
       if (r.status === 'correct') { card.classList.remove('pulse'); void card.offsetWidth; card.classList.add('pulse'); }
-      if (r !== lastResult) revealIfHidden(feedback);
+      if (r !== lastResult) {
+        revealIfHidden(feedback);
+        announce(`${STATUS_TITLE[r.status]}. ${speechFromHtml(msg ? rich(msg) : '')}`.replace(/\.\s*$/, '.'), r.status === 'wrong');
+      }
     }
     lastResult = r;
     // pistas
+    if (attempt.hintsShown > lastHints && attempt.hintsShown > 0) {
+      const n = attempt.hintsShown;
+      announce(`Pista ${n} de ${ex.hints.length}: ${speechFromHtml(rich(ex.hints[n - 1]))}`);
+    }
+    lastHints = attempt.hintsShown;
     clear(hints);
     ex.hints.slice(0, attempt.hintsShown).forEach((t, i) => hints.appendChild(
       h('div', { class: 'hint', html: `<span class="hint-n">${icon('bulb', 14)} Pista ${i + 1} de ${ex.hints.length}</span><div>${rich(t)}</div>` })));
@@ -145,11 +158,13 @@ export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
     if (attempt.revealed && !solutionSlot.firstChild) {
       const sol = Solution(ex);
       solutionSlot.appendChild(sol);
-      sol.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // El foco pasa a la solución para que el lector de pantalla y el teclado continúen desde ella.
+      sol.focus({ preventScroll: true });
+      sol.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     }
   };
 
-  store.on(['exercise'], () => { renderExercise(); renderAttempt(); });
+  store.on(['exercise'], () => { lastHints = 0; renderExercise(); renderAttempt(); });
   store.on(['attempt'], renderAttempt);
   store.on(['prefs'], () => { renderHead(); renderKb(); });
   renderExercise(); renderAttempt(); renderKb();

@@ -1,0 +1,37 @@
+import { expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+/** Abre un ejercicio concreto y espera a que la aplicación esté lista. */
+export async function openExercise(page: Page, id: string) {
+  await page.goto('/#' + id);
+  await expect(page.locator('math-field, .choice').first()).toBeVisible({ timeout: 20_000 });
+}
+
+/**
+ * Escribe en el campo matemático indicado (por defecto el primero) con el teclado físico,
+ * reemplazando su contenido. Se enfoca por programa porque en la emulación táctil un toque
+ * abre el teclado propio y no deja el foco de texto en el campo.
+ */
+export async function typeAnswer(page: Page, text: string, index = 0) {
+  const field = page.locator('math-field').nth(index);
+  await field.evaluate((mf: HTMLElement & { executeCommand(c: string): boolean }) => {
+    mf.focus();
+    mf.executeCommand('selectAll');
+    mf.executeCommand('deleteBackward');
+  });
+  await expect(field).toBeFocused();
+  await page.keyboard.type(text);
+}
+
+export const checkButton = (page: Page) => page.getByRole('button', { name: 'Verificar', exact: true });
+export const feedback = (page: Page) => page.locator('.feedback');
+
+/** Análisis de accesibilidad con axe (WCAG 2.2 A y AA). */
+export async function axe(page: Page) {
+  // Se espera a que terminen las transiciones (avisos que aparecen, paneles que se deslizan):
+  // a mitad de una transición de opacidad el contraste medido no es el real.
+  await page.waitForTimeout(300);
+  await page.waitForFunction(() => document.getAnimations().every(a => !(a instanceof CSSTransition) || a.playState !== 'running'));
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  return r.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.slice(0, 4).map(n => n.target.join(' ') + ' :: ' + n.failureSummary?.split('\n').slice(1, 2).join('')) }));
+}
