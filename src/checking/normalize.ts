@@ -115,8 +115,12 @@ export function normalizeInput(spec: AnswerSpec, field: string, text: string): s
   for (const [re, to] of WORDS) s = s.replace(re, to);
   s = convertExponents(s);
   if (spec.kind === 'setLiteral') s = convertSetBraces(s);
-  if (spec.kind === 'setExpr') s = convertComplement(s);
-  if (spec.kind !== 'setExpr' && spec.kind !== 'setLiteral') s = s.replace(/\*/g, '\\cdot ');
+  if (spec.kind === 'setExpr' || spec.kind === 'regions') {
+    // Diferencia escrita a mano: «A \ B», «A\B» o «A menos B» (como el atajo del editor).
+    s = s.replace(/\\(?=\s|\(|[A-Z](?![a-zA-Z]))/g, '\\setminus ').replace(/(?<![\\a-zA-Z])menos(?![a-zA-Z])/gi, '\\setminus ');
+    s = convertComplement(s);
+  }
+  if (spec.kind !== 'setExpr' && spec.kind !== 'setLiteral' && spec.kind !== 'regions') s = s.replace(/\*/g, '\\cdot ');
   return s.replace(/\s{2,}/g, ' ').trim();
 }
 

@@ -6,6 +6,7 @@ import { type Ast, ParseError, parseExpr, parseExprList, parseNumberAnswer, pars
 import { evaluate, sameValue, type Val } from '../core/complex/evaluate';
 import { CS } from '../core/complex/complex';
 import { equivalent, leaves, setTex } from '../core/sets/sets';
+import { parseRegions } from './regions';
 import { binomialIssue } from './binomial';
 
 export type Status = Outcome;
@@ -91,9 +92,22 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
         const vars = [...new Set([...spec.vars, ...['A', 'B', 'C'].filter(v => (inputs.main ?? '').includes(v))])].sort();
         for (const v of collectNames(e)) if (!['A', 'B', 'C', 'U'].includes(v)) return { status: 'error', message: `El conjunto ${v} no aparece en el ejercicio.` };
         const eq = equivalent(e, spec.target, vars);
+        if (spec.minimal === false) {
+          if (!eq) return { status: 'wrong', message: 'Tu expresión no describe esa región: compárala región por región con el diagrama.', exact: true };
+          const shorter = leaves(e) > leaves(spec.target) ? ` También se puede escribir de forma más breve: $${setTex(spec.target)}$.` : '';
+          return { status: 'correct', message: `¡Correcto! $${setTex(e)}$ describe la región sombreada.${shorter}`, exact: true };
+        }
         if (!eq) return { status: 'wrong', message: 'Tu expresión no es equivalente a la original (compruébalo con una tabla de pertenencia).', exact: true };
         if (leaves(e) > leaves(spec.target)) return { status: 'partial', message: `Es equivalente, pero todavía se puede simplificar más (se puede escribir con ${n(leaves(spec.target), 'símbolo', 'símbolos')} de conjunto).`, exact: true };
         return { status: 'correct', message: `¡Correcto! $${setTex(e)}$ es equivalente y está simplificada.`, exact: true };
+      }
+      case 'regions': {
+        const got = parseRegions(spec.vars, inputs.main ?? '');
+        const missing = spec.shade.filter((s, i) => s && !got[i]).length;
+        const extra = spec.shade.filter((s, i) => !s && got[i]).length;
+        if (!missing && !extra) return { status: 'correct', message: '¡Correcto!', exact: true };
+        const parts = [extra ? `${extra === 1 ? 'sobra' : 'sobran'} ${n(extra, 'región', 'regiones')}` : '', missing ? `${missing === 1 ? 'falta' : 'faltan'} ${n(missing, 'región', 'regiones')}` : ''].filter(Boolean);
+        return { status: 'wrong', message: `No es correcto: ${parts.join(' y ')}. Comprueba cada región con la expresión.`, exact: true };
       }
       case 'integer': {
         const q = parseNumberAnswer(inputs.main ?? '');

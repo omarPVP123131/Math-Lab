@@ -1,9 +1,10 @@
 // Casos de entrada típicos de MathLive y su calificación esperada.
-import { check } from '../src/checking';
+import { check, normalizeInput } from '../src/checking';
 import { CS } from '../src/core/complex/complex';
 import { Q } from '../src/core/numbers/rational';
 import { Surd } from '../src/core/numbers/surd';
 import { parseSetExpr } from '../src/core/parsing';
+import type { AnswerSpec } from '../src/domain/types';
 let failed = 0;
 const t = (name: string, r: any, want: string) => {
   if (r.status !== want) { failed++; console.log('FAIL', name, '→', r.status, 'esperado', want, '·', r.message); }
@@ -45,6 +46,26 @@ t('setexpr long', check({ kind: 'setExpr', vars: ['A', 'B'], target: tgt }, { ma
 t('setexpr wrong', check({ kind: 'setExpr', vars: ['A', 'B'], target: tgt }, { main: 'B\\setminus A' }), 'wrong');
 t('integer', check({ kind: 'integer', value: 17n }, { main: '17' }), 'correct');
 t('garbage', check({ kind: 'complex', target: z, form: 'binomial' }, { main: '\\frac{3}{' }), 'error');
+
+// Leer una región (minimal: false): cualquier expresión equivalente es correcta.
+const anyForm: AnswerSpec = { kind: 'setExpr', vars: ['A', 'B'], target: tgt, minimal: false };
+t('región: forma larga', check(anyForm, { main: 'A\\cap\\left(A\\cap B^{c}\\right)' }), 'correct');
+t('región: distinta', check(anyForm, { main: 'A\\cap B' }), 'wrong');
+
+// Regiones de un diagrama (A \ B con dos conjuntos: solo la región «10»).
+const reg: AnswerSpec = { kind: 'regions', vars: ['A', 'B'], shade: [false, true, false, false] };
+t('regiones: código', check(reg, { main: '10' }), 'correct');
+t('regiones: intersección', check(reg, { main: 'A\\cap B^{c}' }), 'correct');
+t('regiones: sobra una', check(reg, { main: '10, 11' }), 'wrong');
+t('regiones: vacío', check(reg, { main: '' }), 'error');
+t('regiones: código corto', check(reg, { main: '1' }), 'error');
+t('regiones: expresión de varias regiones', check(reg, { main: 'A' }), 'error');
+const reg3: AnswerSpec = { kind: 'regions', vars: ['A', 'B', 'C'], shade: [true, false, false, false, false, false, false, true] };
+t('regiones: dentro y fuera de todos', check(reg3, { main: '111;000' }), 'correct');
+
+// Diferencia escrita a mano en expresiones de conjuntos.
+for (const txt of ['A \\ B', 'A\\B', 'A menos B', 'A - B', 'A ∖ B'])
+  t(`diferencia «${txt}»`, check(anyForm, { main: normalizeInput(anyForm, 'main', txt) }), 'correct');
 
 console.log(`parser: ${failed ? failed + ' fallos' : 'todo bien'}`);
 if (failed) process.exit(1);

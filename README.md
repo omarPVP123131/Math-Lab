@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.5.5-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.6.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -23,6 +23,7 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 - **Verificación exacta.** Racionales de precisión arbitraria, radicales y ángulos notables. La comparación numérica solo se utiliza cuando no existe forma exacta, y la interfaz lo indica.
 - **Retroalimentación precisa.** Distingue entre respuestas correctas, correctas en una forma no pedida, incompletas e incorrectas, y explica el motivo.
 - **Glosario de notación** por tema, con los símbolos del ejercicio actual destacados, los símbolos que cambian de significado según el tema y las abreviaturas; también en el modo sin interfaz y en [docs/glosario.md](docs/glosario.md).
+- **Diagramas de Venn interactivos:** leer la región sombreada, sombrear una expresión con clic o con casillas accesibles y contar elementos por regiones.
 - **Soluciones paso a paso** con revelado progresivo y diagramas de Venn generados.
 - **Editor matemático** con validación de sintaxis en tiempo real y un teclado virtual propio que funciona en dispositivos táctiles y dentro de marcos incrustados.
 - **Práctica mixta, progreso e historial**, almacenados únicamente en el navegador.
@@ -38,7 +39,7 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 | Tema | Tipos de ejercicio |
 |---|---|
 | Números complejos | Operaciones en forma binómica, división, potencias de i, forma polar y exponencial, potencias (De Moivre), raíces n-ésimas, ecuaciones en ℂ |
-| Álgebra de conjuntos | Conjuntos por extensión y por comprensión (conversión en ambos sentidos, igualdad e inclusión), operaciones con conjuntos, simplificación con leyes, identidades, cardinalidad e inclusión-exclusión, producto cartesiano y conjunto potencia |
+| Álgebra de conjuntos | Conjuntos por extensión y por comprensión (conversión en ambos sentidos, igualdad e inclusión), operaciones con conjuntos, simplificación con leyes, identidades, diagramas de Venn (leer, sombrear y contar por regiones), cardinalidad e inclusión-exclusión, producto cartesiano y conjunto potencia |
 
 Cada tipo dispone de tres niveles de dificultad. El [catálogo](docs/catalogo.md) incluye ejemplos de cada uno.
 

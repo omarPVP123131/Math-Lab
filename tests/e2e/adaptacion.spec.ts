@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { openExercise } from './helpers';
 
-const EXERCISES = ['s-comp/3/2', 'c-roots/2/11', 's-rel/3/1', 'c-polar/3/7', 's-cart/3/4'];
+const EXERCISES = ['s-comp/3/2', 'c-roots/2/11', 's-rel/3/1', 'c-polar/3/7', 's-cart/3/4', 's-vshade/3/4', 's-vcount/3/5'];
 
 test('sin desplazamiento horizontal de 320 a 1366 px', async ({ page }, info) => {
   test.skip(info.project.name !== 'escritorio', 'Los anchos se recorren en un solo proyecto.');

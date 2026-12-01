@@ -90,6 +90,8 @@ export interface ExerciseView {
   given: string[];
   /** expresión principal en LaTeX (puede faltar) */
   display: string | null;
+  /** diagrama de Venn que forma parte del enunciado (s-vread, s-vcount) */
+  figure?: VennView;
   answer: {
     kind: AnswerSpec['kind'];
     fields: FieldView[];
@@ -129,6 +131,7 @@ export function exerciseView(ex: Exercise, attempt?: Attempt, webBase?: string):
     progress: { tries: attempt?.tries ?? 0, solved: attempt?.solved ?? false, revealed: attempt?.revealed ?? false },
     notation: notationIn(ex, g.topic).map(e => ({ notation: e.tex, name: e.name })),
   };
+  if (ex.figure) view.figure = vennView(ex.figure);
   if (webBase) view.webUrl = `${webBase.replace(/#.*$/, '').replace(/\/?$/, '/')}#${id}`;
   return view;
 }

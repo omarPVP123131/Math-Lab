@@ -2,6 +2,7 @@
 import type { AnswerSpec } from '../domain/types';
 import { ParseError, parseExpr, parseExprList, parseNumberAnswer, parseSetExpr, parseSetLiteral } from '../core/parsing';
 import { evaluate } from '../core/complex/evaluate';
+import { parseRegions } from './regions';
 
 export type Validation = { ok: true } | { ok: false; message: string } | { ok: null };
 
@@ -16,6 +17,7 @@ export function validateField(spec: AnswerSpec, field: string, latex: string): V
       case 'roots': field === 't' ? parseExprList(latex).forEach(evaluate) : evaluate(parseExpr(latex)); break;
       case 'setLiteral': parseSetLiteral(latex); break;
       case 'setExpr': parseSetExpr(latex); break;
+      case 'regions': parseRegions(spec.vars, latex); break;
       case 'integer': parseNumberAnswer(latex); break;
       case 'choice': break;
     }

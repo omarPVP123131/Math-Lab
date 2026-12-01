@@ -62,17 +62,17 @@ El test `tests/layers.test.ts` analiza todas las importaciones y falla ante cual
 | `numbers/surd.ts` | Números de la forma q₀ + Σ qₖ√mₖ con mₖ libre de cuadrados; aritmética cerrada para suma, producto y división por racionales. |
 | `complex/complex.ts` | Complejos exactos con partes en `Surd`; seno y coseno exactos en múltiplos de π/12; forma polar. |
 | `complex/evaluate.ts` | Evaluación de expresiones: valor exacto cuando existe y valor numérico de respaldo. |
-| `sets/sets.ts` | Expresiones de conjuntos, tablas de pertenencia, equivalencia, conjuntos finitos y representación LaTeX. |
+| `sets/sets.ts` | Expresiones de conjuntos, tablas de pertenencia, equivalencia, conjuntos finitos, representación LaTeX y regiones de un diagrama de Venn (código, intersección y descripción en lenguaje llano). |
 | `parsing/*` | Tokenizador del subconjunto de LaTeX que produce MathLive y parsers de expresiones complejas, expresiones de conjuntos y conjuntos por extensión. |
 
 ### domain
 
 | Módulo | Responsabilidad |
 |---|---|
-| `types.ts` | Contratos: `Exercise`, `AnswerSpec`, `Step`, `VennSpec`, `Generator`. |
+| `types.ts` | Contratos: `Exercise` (con `figure` opcional, un diagrama del enunciado), `AnswerSpec`, `Step`, `VennSpec`, `Generator`. |
 | `rng.ts` | Generador pseudoaleatorio con semilla. |
 | `registry.ts` | Registro único de generadores y `makeExercise(tipo, dificultad, semilla)`. |
-| `complex/*`, `sets/*` | Un generador por archivo. |
+| `complex/*`, `sets/*` | Un generador por archivo; `sets/venn.ts` reúne los tres de diagramas de Venn. |
 | `answer-fields.ts` | Descripción de los campos de respuesta de cada `AnswerSpec` (etiquetas, ejemplos LaTeX, formato y ejemplos en texto plano). |
 | `glossary.ts` | Glosario de notación: símbolos por tema (significado, ejemplo, escritura y forma de detectarlos en un ejercicio), símbolos con varios significados y abreviaturas. Fuente única del diálogo *Notación*, del método `glossary`, de `docs/glosario.md` y de los atajos de escritura del editor. |
 | `practice.ts` | Reglas de práctica: intentos, rachas, estadísticas, historial e identificadores. Funciones puras. |
@@ -84,6 +84,7 @@ El test `tests/layers.test.ts` analiza todas las importaciones y falla ante cual
 | `check.ts` | Calificación de una respuesta frente a su `AnswerSpec`. |
 | `binomial.ts` | Detección de formas binómicas no simplificadas. |
 | `validate.ts` | Validación sintáctica en vivo de un campo. |
+| `regions.ts` | Lectura de una selección de regiones de un diagrama (códigos o intersecciones, una región por elemento). |
 | `normalize.ts` | Traducción de texto plano y Unicode al LaTeX que entienden los parsers. |
 
 ### services
@@ -98,7 +99,7 @@ El test `tests/layers.test.ts` analiza todas las importaciones y falla ante cual
 
 ### ui
 
-Componentes funcionales que crean DOM con un pequeño ayudante (`dom.ts`) y se suscriben a claves concretas del store: cabecera, barra lateral, panel de ejercicio, campos de respuesta, solución, teclado matemático, diálogos de ayuda, de progreso y de notación, notificaciones y diagramas de Venn en SVG. Los adaptadores (`adapters/katex.ts`, `adapters/mathfield.ts`) aíslan las bibliotecas externas. Los iconos son SVG en línea (`icons.ts`).
+Componentes funcionales que crean DOM con un pequeño ayudante (`dom.ts`) y se suscriben a claves concretas del store: cabecera, barra lateral, panel de ejercicio, campos de respuesta, solución, teclado matemático, diálogos de ayuda, de progreso y de notación, notificaciones y diagramas de Venn en SVG (`venn.ts`, con una descripción textual de regiones y contenido) y el diagrama interactivo de las respuestas de tipo regiones (`venn-input.ts`: clic sobre el dibujo y lista de casillas sincronizada, que es el control accesible). Los adaptadores (`adapters/katex.ts`, `adapters/mathfield.ts`) aíslan las bibliotecas externas. Los iconos son SVG en línea (`icons.ts`).
 
 ### app
 

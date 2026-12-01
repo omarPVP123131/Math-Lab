@@ -13,6 +13,8 @@ import { Session } from '../src/headless/session';
 import { call, handle, OPERATIONS, RPC_ERRORS, RpcError } from '../src/headless/protocol';
 import { createMcpServer } from '../src/headless/mcp';
 import { VERSION } from '../src/headless/version';
+import { mdExercise } from '../src/headless/markdown';
+import { exerciseView } from '../src/headless/api';
 
 let failed = 0, passed = 0;
 function ok(cond: unknown, name: string, detail?: unknown) {
@@ -177,6 +179,32 @@ for (const [id, answers] of plain) {
   throwsCode(() => call(s, 'glossary', { id: 'x/y/z' }), RPC_ERRORS.invalidParams, 'glossary: id no válido');
   const v = call(s, 'exercise.new', { type: 'c-eq', difficulty: 1, seed: 77 }) as { notation: { name: string }[] };
   ok(v.notation.some(n => n.name === 'Discriminante') && v.notation.some(n => n.name === 'Más-menos'), 'la vista del ejercicio incluye su notación');
+}
+
+// 8c. Diagramas de Venn: figura del enunciado y respuesta por regiones
+{
+  const s = new Session();
+  const read = call(s, 'exercise.new', { type: 's-vread', difficulty: 2, seed: 5 }) as { figure?: { sets: string[]; shaded: string[] }; answer: { kind: string; fields: { label: string }[] } };
+  ok(read.figure?.sets.join() === 'A,B,C' && read.figure.shaded.length > 0, 'leer: la vista incluye la figura con sus regiones sombreadas', read.figure);
+  ok(read.answer.fields[0].label === 'Expresión de la región', 'leer: campo de expresión de la región');
+  const count = call(s, 'exercise.new', { type: 's-vcount', difficulty: 3, seed: 5 }) as { figure?: { regions?: { content: string[] }[] } };
+  ok(count.figure?.regions?.some(r => r.content.join() === 'x') && count.figure.regions.some(r => r.content.join() === 'y'), 'contar: las incógnitas aparecen en la figura');
+  const shade = call(s, 'exercise.new', { type: 's-vshade', difficulty: 2, seed: 5 }) as { figure?: unknown; display: string; answer: { kind: string } };
+  ok(shade.figure === undefined && shade.answer.kind === 'regions', 'sombrear: sin figura en el enunciado y respuesta de tipo regiones');
+  const ex = makeExercise('s-vshade', 2, 5);
+  if (ex.answer.kind !== 'regions') throw new Error('se esperaba regiones');
+  const { vars, shade: want } = ex.answer;
+  const codes = want.map((b, i) => (b ? (2 ** vars.length - 1 - i).toString(2).padStart(vars.length, '0') : null)).filter(Boolean).join(', ');
+  const good = call(s, 'answer.submit', { answers: codes }) as { correct: boolean };
+  ok(good.correct, 'sombrear: códigos de región', codes);
+  // Con varias regiones, copiar la expresión del enunciado no vale (con una sola, la expresión ya nombra la región).
+  let seed = 1;
+  while (seed < 50) { const e = makeExercise('s-vshade', 2, seed); if (e.answer.kind === 'regions' && e.answer.shade.filter(Boolean).length >= 2) break; seed++; }
+  const multi = makeExercise('s-vshade', 2, seed);
+  const echo = call(new Session(), 'answer.submit', { id: `s-vshade/2/${seed}`, answers: multi.display }) as { status: string; message: string };
+  ok(echo.status === 'error' && /una sola región/.test(echo.message), 'sombrear: copiar la expresión del enunciado no vale', echo);
+  const md = mdExercise(exerciseView(makeExercise('s-vcount', 3, 5)), {});
+  ok(/Diagrama de Venn \(A, B, C\):/.test(md) && /: x$/m.test(md) && !/Regiones sombreadas: ninguna/.test(md), 'Markdown: figura del enunciado', md);
 }
 
 // 9. CLI por stdio (proceso real)

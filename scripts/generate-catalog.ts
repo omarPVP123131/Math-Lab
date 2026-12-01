@@ -10,7 +10,7 @@ import { mdGlossary } from '../src/headless/markdown';
 const KIND: Record<string, string> = {
   complex: 'Número complejo', complexList: 'Lista de números complejos', polar: 'Módulo y argumento',
   roots: 'Módulo común y lista de argumentos', setLiteral: 'Conjunto por extensión', setExpr: 'Expresión de conjuntos',
-  integer: 'Número entero', choice: 'Opción múltiple',
+  integer: 'Número entero', choice: 'Opción múltiple', regions: 'Regiones de un diagrama de Venn',
 };
 
 /** Ancla de GitHub para un título: minúsculas, sin signos, espacios como guiones. */

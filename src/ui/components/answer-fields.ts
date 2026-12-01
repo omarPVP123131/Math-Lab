@@ -13,6 +13,7 @@ import { h } from '../dom';
 import { icon } from '../icons';
 import { rich, tex } from '../adapters/katex';
 import { clearField, createMathField, editorState, whenEditor } from '../adapters/mathfield';
+import { VennInput } from './venn-input';
 
 export interface AnswerFields {
   el: HTMLElement;
@@ -39,6 +40,7 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
   const fields: Field[] = [];
   let choice: string | null = null;
   let wantFocus = false;
+  let focusRegions: (() => void) | null = null;
 
   if (spec.kind === 'choice') {
     const group = h('div', { class: 'choices', role: 'group', 'aria-label': 'Elija una opción' });
@@ -55,7 +57,14 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
     el.appendChild(group);
   }
 
-  answerFields(spec).forEach((d, i) => {
+  if (spec.kind === 'regions') {
+    const venn = VennInput(spec.vars);
+    el.appendChild(venn.el);
+    fields.push({ key: 'main', el: venn.el, value: venn.read, clear: venn.clear });
+    focusRegions = venn.focus;
+  }
+
+  if (spec.kind !== 'regions') answerFields(spec).forEach((d, i) => {
     const id = `fld-${d.key}`;
     const status = h('div', { class: 'field-status', id: `${id}-status`, 'aria-live': 'polite' });
     let timer = 0;
@@ -130,6 +139,7 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
     },
     clear() { fields.forEach(f => f.clear()); choice = null; el.querySelectorAll('.choice').forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-pressed', 'false'); }); },
     focus() {
+      if (focusRegions) { focusRegions(); return; }
       const first = fields[0];
       if (first && first.el.classList.contains('field-loading')) { wantFocus = true; return; }
       (first?.el ?? el.querySelector('.choice') as HTMLElement | null)?.focus();

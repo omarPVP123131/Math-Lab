@@ -1,4 +1,5 @@
 // Genera N ejercicios por tipo y dificultad; valida LaTeX con KaTeX y que la respuesta oficial sea aceptada.
+import { regionCode, rows } from '../src/core/sets/sets';
 import katex from 'katex';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
 import { check } from '../src/checking';
@@ -33,9 +34,16 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
   else if (a.kind === 'complexList') inputs = { main: ex.answerTex.replace(/z_\d = /g, '').replace(/,\\quad/g, ',') };
   else if (a.kind === 'polar') inputs = { r: a.r.tex(), t: angleTex(a.t) };
   else if (a.kind === 'roots') inputs = { r: a.r.tex(), t: a.ts.map(angleTex).join(', ') };
-  else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer') inputs = { main: ex.answerTex };
+  else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer' || a.kind === 'regions') inputs = { main: ex.answerTex };
   else if (a.kind === 'choice') inputs = { choice: a.correct };
   const r = check(a, inputs);
+  if (a.kind === 'regions') {
+    // La interfaz web envía códigos de región: también deben calificarse como correctos.
+    const codes = rows(a.vars).filter((_, i) => a.shade[i]).map(rw => regionCode(a.vars, rw)).join(',');
+    const rc = check(a, { main: codes });
+    if (rc.status !== 'correct') { fails++; console.log('CHECK FAIL (códigos)', w, codes, rc); }
+  }
+  if (ex.figure && ex.figure.shade.length !== 2 ** ex.figure.vars.length) { fails++; console.log('FIGURE FAIL', w); }
   if (r.status !== 'correct') { fails++; console.log('CHECK FAIL', w, a.kind, JSON.stringify(inputs), r); }
 }
 console.log(`generadores: ${total} ejercicios, ${fails} fallos`);

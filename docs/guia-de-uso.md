@@ -25,6 +25,12 @@ Cada ejercicio queda identificado en la dirección de la página (`#tipo/dificul
 
 La etiqueta **exacta** indica una comparación simbólica con aritmética exacta. La etiqueta **numérica** indica una comparación en coma flotante con tolerancia relativa de 10⁻⁹, que solo se utiliza cuando la expresión del usuario contiene funciones sin forma exacta conocida.
 
+### Ejercicios con diagramas de Venn
+
+- **Leer un diagrama:** se escribe una expresión de conjuntos que describa la región sombreada. Se acepta cualquier expresión equivalente; si existe una más breve, el mensaje la muestra.
+- **Sombrear un diagrama:** se seleccionan las regiones que forman el conjunto, con un clic (o toque) sobre cada región del diagrama o con la lista de casillas que lo acompaña («Solo en A», «En A y B, fuera de C»…). Ambos controles están sincronizados; la lista se usa con el teclado y con lector de pantalla. Al verificar, el mensaje indica cuántas regiones sobran o faltan.
+- **Contar con un diagrama:** el diagrama indica el número de elementos de cada región; las regiones desconocidas aparecen como x o y y se deducen de los totales dados. La respuesta es un número entero.
+
 ### Convenciones de notación
 
 - ℕ = {1, 2, 3, …}: el cero no se considera natural. Cuando un ejercicio usa ℕ, el enunciado lo recuerda.

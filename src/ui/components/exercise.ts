@@ -8,6 +8,7 @@ import type { CheckResult } from '../../checking';
 import { clear, h } from '../dom';
 import { rich, tex } from '../adapters/katex';
 import { AnswerFields } from './answer-fields';
+import { vennSvg } from './venn';
 import { Solution } from './solution';
 import { toast } from './toast';
 import { icon, iconLabel, type IconName } from '../icons';
@@ -49,7 +50,8 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
   const given = h('ul', { class: 'given', 'aria-label': 'Datos' });
   const prompt = h('div', { class: 'prompt' });
   const display = focusableWhenScrollable(h('div', { class: 'display' }), 'Expresión del enunciado (desplazable con las flechas)');
-  const statement = h('div', { class: 'statement' }, given, prompt, display);
+  const figure = h('div', { class: 'ex-figure' });
+  const statement = h('div', { class: 'statement' }, given, prompt, figure, display);
   const answerBox = h('div', { class: 'answer' });
   // El resultado se anuncia con announce(): esta caja es solo visual y aparece a la vez que su contenido.
   const feedback = h('div', { class: 'feedback', hidden: true });
@@ -100,6 +102,8 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
     (ex.given ?? []).forEach(item => given.appendChild(focusableWhenScrollable(h('li', { class: isMathOnly(item) ? 'm' : '', html: rich(item) }), 'Dato (desplazable con las flechas)')));
     given.hidden = !ex.given?.length;
     prompt.innerHTML = rich(ex.prompt);
+    figure.hidden = !ex.figure;
+    figure.innerHTML = ex.figure ? vennSvg(ex.figure) : '';
     display.hidden = !ex.display;
     display.innerHTML = ex.display ? tex(ex.display, true) : '';
     clear(answerBox);

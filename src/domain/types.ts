@@ -37,7 +37,10 @@ export type AnswerSpec =
   | { kind: 'polar'; r: Surd; t: Q }                 // t·π (cualquier representante mod 2π)
   | { kind: 'roots'; r: Surd; ts: Q[] }              // argumentos t·π
   | { kind: 'setLiteral'; canon: string }
-  | { kind: 'setExpr'; vars: string[]; target: SetAst }
+  /** `minimal: false` acepta cualquier expresión equivalente como correcta (por defecto se exige la más corta). */
+  | { kind: 'setExpr'; vars: string[]; target: SetAst; minimal?: boolean }
+  /** Regiones de un diagrama de Venn, en el orden de `rows(vars)`. */
+  | { kind: 'regions'; vars: string[]; shade: boolean[] }
   | { kind: 'integer'; value: bigint }
   | { kind: 'choice'; options: { id: string; label: string }[]; correct: string };
 
@@ -51,6 +54,8 @@ export interface Exercise {
   given?: string[];
   /** expresión principal centrada */
   display?: string;
+  /** diagrama de Venn que forma parte del enunciado */
+  figure?: VennSpec;
   answer: AnswerSpec;
   /** LaTeX de la respuesta final */
   answerTex: string;

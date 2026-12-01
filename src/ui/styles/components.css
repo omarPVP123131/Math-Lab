@@ -317,3 +317,22 @@ p.help-foot { display: block; margin-top: 1rem; font-size: .8rem; }
 .plain-note { margin: .4rem 0 0; font-size: .85rem; color: var(--muted); }
 /* Sin editor no hay dónde insertar teclas: se oculta el teclado virtual. */
 :root[data-editor="failed"] .kb, :root[data-editor="failed"] .kb-toggle { display: none !important; }
+
+/* Diagramas de Venn en el enunciado y como respuesta (0.6.0). */
+.ex-figure { display: flex; justify-content: center; margin: 1rem 0 0; }
+.ex-figure .venn { max-width: 360px; }
+.ex-figure .v-num { font-size: 15px; }
+.venn-input { display: grid; grid-template-columns: minmax(240px, 360px) 1fr; gap: 1rem 1.25rem; align-items: center; }
+.vi-diagram { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.vi-diagram .venn { max-width: 360px; }
+.v-hover { fill: var(--accent); opacity: .18; }
+.vi-list { border: 0; margin: 0; padding: 0; display: grid; gap: .35rem; min-width: 0; }
+.vi-list legend { padding: 0; margin-bottom: .4rem; font-weight: 600; font-size: .9rem; }
+.vi-opt { display: flex; align-items: center; gap: .55rem; padding: .4rem .6rem; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); cursor: pointer; font-size: .92rem; }
+.vi-opt.on { border-color: var(--accent); background: var(--accent-soft); }
+.vi-opt input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; margin: 0; }
+.vi-opt:focus-within { box-shadow: 0 0 0 3px var(--focus); }
+@media (max-width: 640px) { .venn-input { grid-template-columns: 1fr; } .vi-diagram { justify-self: center; width: 100%; max-width: 360px; } }
+@media (pointer: coarse) { .vi-opt { min-height: 44px; } }
+.v-num.v-var { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 600; font-size: 13.5px; }
+.ex-figure .v-num.v-var { font-size: 18px; }

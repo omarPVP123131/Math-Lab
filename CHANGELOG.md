@@ -6,6 +6,24 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.6.0] — 2026-11-30
+
+Diagramas de Venn: tres tipos de ejercicio nuevos en *Álgebra de conjuntos*, en los que el diagrama forma parte del enunciado o de la respuesta. Ejemplos en el [catálogo](docs/catalogo.md).
+
+### Añadido
+
+- **Leer un diagrama de Venn** (`s-vread`): escribir una expresión que represente la región sombreada de un diagrama de dos o tres conjuntos. Se acepta cualquier expresión equivalente; si hay una más breve, el mensaje la muestra.
+- **Sombrear un diagrama de Venn** (`s-vshade`): seleccionar las regiones que forman una expresión. Nuevo tipo de respuesta, «regiones», con un diagrama interactivo: clic o toque sobre cada región y una lista de casillas sincronizada («Solo en A», «En A y B, fuera de C»…) para teclado y lector de pantalla. El mensaje indica cuántas regiones sobran o faltan. La solución construye la tabla de pertenencia de cada parte de la expresión.
+- **Contar con un diagrama de Venn** (`s-vcount`): el diagrama indica los elementos de cada región, con hasta dos incógnitas que se deducen de los totales dados; se pide el número de elementos de una expresión.
+- Los diagramas tienen un nombre accesible que describe las regiones sombreadas y el contenido de cada región, también en las soluciones.
+- **Interfaz sin pantalla:** campo `figure` en `ExerciseView` con el diagrama del enunciado y respuestas de tipo `regions` con códigos de región (`110, 000`) o intersecciones (`A ∩ B ∩ C'`). Cada elemento debe ser una sola región, de modo que copiar la expresión del enunciado no basta.
+- Pruebas: `tests/e2e/venn.spec.ts` (los tres tipos, clic y casillas, axe en ambos temas), casos de regiones en `tests/parser.test.ts` y del modo sin interfaz en `tests/headless.test.ts`.
+
+### Corregido
+
+- La diferencia de conjuntos escrita como `A \ B`, `A\B` o `A menos B` no se reconocía en texto plano, aunque el formato de los campos de expresiones de conjuntos indicaba `\` como operador.
+- La documentación del modo sin interfaz decía que había doce tipos de ejercicio; antes de esta versión había quince y ahora hay dieciocho.
+
 ## [0.5.5] — 2026-11-30
 
 Versión de rendimiento y robustez. No añade temas.
@@ -269,7 +287,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.5...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.5...v0.6.0
 [0.5.5]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.2...v0.5.3

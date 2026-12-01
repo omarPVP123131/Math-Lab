@@ -17,6 +17,9 @@ Notación del tema: [glosario](glosario.md#álgebra-de-conjuntos).
 | `s-ops` | Operaciones con conjuntos | Conjunto por extensión |
 | `s-simp` | Simplificación con leyes | Expresión de conjuntos |
 | `s-ident` | ¿Identidad verdadera? | Opción múltiple |
+| `s-vread` | Leer un diagrama de Venn | Expresión de conjuntos |
+| `s-vshade` | Sombrear un diagrama de Venn | Regiones de un diagrama de Venn |
+| `s-vcount` | Contar con un diagrama de Venn | Número entero |
 | `s-card` | Cardinalidad e inclusión–exclusión | Número entero |
 | `s-cart` | Producto cartesiano y potencia | Conjunto por extensión |
 
@@ -145,7 +148,7 @@ Respuesta: $A$ · 5 pasos de solución · 3 pistas
 
 Campos de respuesta:
 
-- `main`: Una expresión de conjuntos con las variables A, C, equivalente a la dada y con el menor número de apariciones de variables. Operadores: ∪, ∩, \ (diferencia), △, complemento (A' o A^c), paréntesis. Ejemplos: `A ∩ B'`, `A \cap B^{c}`, `A cap B^c`, `(A ∪ B)^c`.
+- `main`: Una expresión de conjuntos con las variables A, C, equivalente a la dada y con el menor número de apariciones de variables. Operadores: ∪, ∩, \ o - (diferencia), △, complemento (A' o A^c), paréntesis. Ejemplos: `A ∩ B'`, `A \cap B^{c}`, `A cap B^c`, `(A ∪ B)^c`.
 
 ### ¿Identidad verdadera? (`s-ident`)
 
@@ -166,6 +169,73 @@ Respuesta: $\text{Verdadera}$ · 3 pasos de solución · 2 pistas
 > $$\left(A \cup B\right)^{c} = A^{c} \cap B^{c}$$
 
 Respuesta: $\text{Verdadera}$ · 3 pasos de solución · 2 pistas
+
+### Leer un diagrama de Venn (`s-vread`)
+
+Escribe la expresión de conjuntos que representa la región sombreada.
+
+**Ejemplo, nivel Básico** — `s-vread/1/7`
+
+> Escriba una expresión de conjuntos que represente la región sombreada del diagrama.
+
+Respuesta: $A \cap B$ · 2 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `s-vread/3/7`
+
+> Escriba una expresión de conjuntos que represente la región sombreada del diagrama.
+
+Respuesta: $\left(B \cup C\right) \setminus \left(A \cap B \cap C\right)$ · 3 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Una expresión de conjuntos con las variables A, B que describa exactamente la región sombreada. Se acepta cualquier expresión equivalente. Operadores: ∪, ∩, \ o - (diferencia), △, complemento (A' o A^c), paréntesis. Ejemplos: `A ∩ B'`, `A \cap B^{c}`, `(A ∪ B) \ C`, `A △ B`.
+
+### Sombrear un diagrama de Venn (`s-vshade`)
+
+Selecciona en el diagrama las regiones que forman una expresión de conjuntos.
+
+**Ejemplo, nivel Básico** — `s-vshade/1/7`
+
+> Sombree en el diagrama todas las regiones que forman el conjunto:
+>
+> $$A \cap B$$
+
+Respuesta: $A \cap B$ · 2 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `s-vshade/3/7`
+
+> Sombree en el diagrama todas las regiones que forman el conjunto:
+>
+> $$\left(B \cup C\right) \setminus \left(A \cap B \cap C\right)$$
+
+Respuesta: $A \cap B \cap C^{c}, A \cap B^{c} \cap C, A^{c} \cap B \cap C, A^{c} \cap B \cap C^{c}, A^{c} \cap B^{c} \cap C$ · 2 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Las regiones del diagrama que forman el conjunto, separadas por comas. Cada región se escribe con un código de 2 cifras, una por conjunto en el orden A, B (1 dentro, 0 fuera; p. ej. 10 = solo en A), o como intersección de todos los conjuntos o sus complementos (p. ej. A ∩ B'). Cada elemento debe ser una sola región. Ejemplos: `10, 01`, `A ∩ B', A' ∩ B`, `11`.
+
+### Contar con un diagrama de Venn (`s-vcount`)
+
+Completa las regiones desconocidas a partir de los totales y cuenta los elementos de una expresión.
+
+**Ejemplo, nivel Básico** — `s-vcount/1/7`
+
+> El diagrama indica el número de elementos de cada región. ¿Cuántos elementos tiene $\left(A \cap B\right)^{c}$?
+
+Respuesta: $28$ · 1 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `s-vcount/3/7`
+
+> - $|A| = 25$
+> - $|U| = 49$
+>
+> El diagrama indica el número de elementos de cada región; las regiones $x$ e $y$ son desconocidas. ¿Cuántos elementos tiene $A \cap \left(B \cup C\right)$?
+
+Respuesta: $16$ · 3 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Un número entero. Ejemplos: `42`.
 
 ### Cardinalidad e inclusión–exclusión (`s-card`)
 

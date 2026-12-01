@@ -154,3 +154,22 @@ export function setAt(e: SetAst, p: Path, v: SetAst): SetAst {
   if (!p.length) return v;
   const [h, ...t] = p; const x: any = { ...e }; x[h] = setAt(x[h], t, v); return x;
 }
+
+// ---------- regiones de un diagrama de Venn ----------
+/** Código de una región: una cifra por conjunto, 1 si está dentro (p. ej. «101»: en A y C, fuera de B). */
+export function regionCode(vars: string[], row: Record<string, boolean>): string {
+  return vars.map(v => (row[v] ? '1' : '0')).join('');
+}
+/** Región como intersección de conjuntos y complementos (LaTeX), p. ej. `A \cap B^{c}`. */
+export function regionTex(vars: string[], row: Record<string, boolean>): string {
+  return vars.map(v => (row[v] ? v : `${v}^{c}`)).join(' \\cap ');
+}
+/** Descripción en lenguaje llano: «solo en A», «en A y B, fuera de C», «fuera de todos los conjuntos». */
+export function regionLabel(vars: string[], row: Record<string, boolean>): string {
+  const ins = vars.filter(v => row[v]), outs = vars.filter(v => !row[v]);
+  const list = (xs: string[]) => (xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`);
+  if (!ins.length) return vars.length === 2 ? `fuera de ${vars[0]} y de ${vars[1]}` : 'fuera de los tres conjuntos';
+  if (ins.length === 1) return `solo en ${ins[0]}`;
+  if (!outs.length) return `en ${list(ins)}`;
+  return `en ${list(ins)}, fuera de ${list(outs)}`;
+}

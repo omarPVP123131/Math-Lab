@@ -62,7 +62,7 @@ En el resto del documento se escribe `math-lab` para referirse a cualquiera de e
 
 **Ejercicio.** Se identifica por la terna `tipo/dificultad/semilla`, por ejemplo `c-roots/2/1234`. La generación es determinista: el mismo identificador produce exactamente el mismo enunciado, la misma respuesta y la misma solución en la CLI, en el protocolo y en la web (`https://<su-dominio>/#c-roots/2/1234`).
 
-**Tipos.** Doce tipos en dos temas (`complex` y `sets`). La lista completa está en el [catálogo](catalogo.md) y se obtiene con `math-lab types`.
+**Tipos.** Dieciocho tipos en dos temas (`complex` y `sets`). La lista completa está en el [catálogo](catalogo.md) y se obtiene con `math-lab types`.
 
 **Dificultad.** `1` (Básico), `2` (Intermedio) o `3` (Avanzado).
 
@@ -202,7 +202,7 @@ Los parámetros se validan contra el esquema publicado por `rpc.describe`; los p
 
 Parámetros:
 
-- `type`: identificador de tipo (`c-ops`, `c-div`, `c-powi`, `c-polar`, `c-moivre`, `c-roots`, `c-eq`, `s-ext`, `s-comp`, `s-rel`, `s-ops`, `s-simp`, `s-ident`, `s-card`, `s-cart`).
+- `type`: identificador de tipo (`c-ops`, `c-div`, `c-powi`, `c-polar`, `c-moivre`, `c-roots`, `c-eq`, `s-ext`, `s-comp`, `s-rel`, `s-ops`, `s-simp`, `s-ident`, `s-vread`, `s-vshade`, `s-vcount`, `s-card`, `s-cart`).
 - `topic`: `complex` o `sets`. En `glossary` también se admite `general` (notación común a todos los temas).
 - `difficulty`: `1`, `2` o `3`. Por defecto, `1`.
 - `seed`: entero no negativo.
@@ -353,8 +353,9 @@ Todos los textos están en español. Las fórmulas se expresan en LaTeX: en lín
   prompt: string;                // pregunta, con $LaTeX$ y **negritas**
   given: string[];               // datos del enunciado, uno por elemento (puede estar vacío)
   display: string | null;        // expresión principal en LaTeX
+  figure?: VennView;             // diagrama de Venn del enunciado (s-vread, s-vcount), como en las soluciones
   answer: {
-    kind: "complex" | "complexList" | "polar" | "roots" | "setLiteral" | "setExpr" | "integer" | "choice";
+    kind: "complex" | "complexList" | "polar" | "roots" | "setLiteral" | "setExpr" | "regions" | "integer" | "choice";
     fields: { key: string; label: string; format: string; examples: string[] }[];
     options?: { id: string; label: string }[];   // solo en opción múltiple
     instructions: string;        // cómo construir answers
@@ -367,6 +368,8 @@ Todos los textos están en español. Las fórmulas se expresan en LaTeX: en lín
 ```
 
 El enunciado nunca incluye la respuesta. La respuesta solo se obtiene con `exercise.solution`.
+
+`figure` describe el diagrama del enunciado con la misma estructura que los diagramas de las soluciones: `shaded` lista las regiones sombreadas y `regions`, el contenido de cada región (en `s-vcount`, el número de elementos o una incógnita `x`, `y`). Cada región se nombra por pertenencia, por ejemplo `A ∩ Bᶜ ∩ C`.
 
 ### HintView
 
@@ -474,9 +477,10 @@ Las respuestas pueden escribirse en LaTeX o en texto plano. Antes de calificar, 
 | Conjunto | `{1, 2, 3}`, `\{1, 2, 3\}` |
 | Vacío | `∅`, `{}`, `\varnothing`, `\emptyset` |
 | Unión, intersección | `∪`, `∩`, `cup`, `cap`, `union`, `inter`, `\cup`, `\cap` |
-| Diferencia | `\setminus`, `minus`, `∖`, `-` |
+| Diferencia | `\setminus`, `minus`, `menos`, `∖`, `\`, `-` |
 | Diferencia simétrica | `△`, `delta`, `symdiff`, `\triangle` |
 | Complemento | `A'`, `Aᶜ`, `A^c`, `\overline{A}` |
+| Regiones de un diagrama | Códigos separados por comas, una cifra por conjunto (`110, 000`: en A y B fuera de C, y fuera de los tres), o cada región como intersección (`A ∩ B ∩ C', A' ∩ B' ∩ C'`). Cada elemento debe ser una sola región. |
 | Opción múltiple | Identificador (`v`, `f`) o etiqueta (`Verdadera`, `falsa`, `true`, `false`) |
 
 El [glosario de notación](glosario.md) indica, para cada símbolo, su significado y sus formas en texto plano. El detalle de cada formato de campo figura en `answer.fields[].format` de cada ejercicio y en el [catálogo](catalogo.md). Las reglas de calificación se describen en [Verificación matemática](verificacion.md).
@@ -488,6 +492,7 @@ El [glosario de notación](glosario.md) indica, para cada símbolo, su significa
 - **Forma de la respuesta:** en ejercicios de forma binómica, exprese el resultado como una sola parte real más una sola parte imaginaria, sin `i` en denominadores ni funciones por evaluar. Un estado `partial` indica que el valor es correcto pero la forma no, o que la respuesta está incompleta; el mensaje indica el motivo.
 - **Tutoría:** para acompañar a una persona, envíe sus respuestas con `submit_answer` sin corregirlas antes; ofrezca `get_hint` tras un error y `get_solution` solo cuando se solicite. El prompt `practice-session` implementa este comportamiento.
 - **Notación:** `answer.fields` explica cómo escribir; `notation` lista los símbolos del enunciado. Si un símbolo es ambiguo para la persona (por ejemplo, $|A|$ frente a $|z|$), `get_notation_glossary` con el `id` del ejercicio devuelve su significado y un ejemplo.
+- **Diagramas de Venn:** en `s-vread` y `s-vcount` el diagrama está en `figure`. En `s-vshade` la respuesta es la lista de regiones (`kind: "regions"`); copiar la expresión del enunciado no se acepta, porque cada elemento debe ser una sola región.
 - **Reproducibilidad:** cite el `id` del ejercicio. Con `--web-url`, el campo `webUrl` permite a la persona abrir el mismo ejercicio en la web.
 - **Errores:** `isError: true` (MCP) o un error JSON-RPC indican una llamada incorrecta; el mensaje explica cómo corregirla.
 

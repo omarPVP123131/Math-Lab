@@ -1,6 +1,6 @@
 // Presentación en Markdown de los resultados del modo sin interfaz.
 // Pensada tanto para personas en una terminal como para modelos de lenguaje (LaTeX entre $...$).
-import type { Catalog, ExerciseView, GlossaryView, HintView, SolutionView, ValidationView } from './api';
+import type { Catalog, ExerciseView, GlossaryView, HintView, SolutionView, ValidationView, VennView } from './api';
 import type { StatsView, SubmitView } from './session';
 import { SECTION_LABEL } from '../domain/glossary';
 
@@ -43,6 +43,7 @@ export function mdExercise(v: ExerciseView, ctx: MdContext = {}): string {
   if (v.given.length) out.push(...v.given.map(g => `- ${g}`), '');
   out.push(v.prompt);
   if (v.display) out.push('', `$$${v.display}$$`);
+  if (v.figure) out.push('', ...vennLines(v.figure, ''));
   out.push('', '## Cómo responder', '');
   if (v.answer.options) {
     out.push('Opciones:', ...v.answer.options.map(o => `- \`${o.id}\`: ${o.label}`));
@@ -85,16 +86,20 @@ export function mdSubmit(r: SubmitView, ctx: MdContext = {}): string {
   return out.join('\n');
 }
 
+/** Diagrama de Venn descrito en texto: regiones sombreadas y contenido de cada región. */
+function vennLines(v: VennView, indent: string): string[] {
+  const out = [`${indent}Diagrama de Venn (${v.sets.join(', ')})${v.caption ? ` — ${v.caption}` : ''}:`];
+  if (v.shaded.length || !v.regions?.length) out.push(`${indent}- Regiones sombreadas: ${v.shaded.length ? v.shaded.join('; ') : 'ninguna'}`);
+  for (const r of v.regions ?? []) out.push(`${indent}- ${r.region}: ${r.content.join(', ')}`);
+  return out;
+}
+
 export function mdSolution(s: SolutionView): string {
   const out = [`# Solución de \`${s.id}\``, ''];
   for (const st of s.steps) {
     out.push(`${st.n}. ${st.text}`);
     if (st.math) out.push('', `   $$${st.math}$$`);
-    for (const v of st.venn ?? []) {
-      out.push('', `   Diagrama de Venn (${v.sets.join(', ')})${v.caption ? ` — ${v.caption}` : ''}:`);
-      out.push(`   - Regiones sombreadas: ${v.shaded.length ? v.shaded.join('; ') : 'ninguna'}`);
-      for (const r of v.regions ?? []) out.push(`   - ${r.region}: ${r.content.join(', ')}`);
-    }
+    for (const v of st.venn ?? []) out.push('', ...vennLines(v, '   '));
     out.push('');
   }
   out.push('## Respuesta', '', `$$${s.answer}$$`);

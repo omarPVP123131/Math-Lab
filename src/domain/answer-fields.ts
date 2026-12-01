@@ -59,11 +59,22 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
       format: 'Un conjunto por extensión entre llaves. El orden y los repetidos no importan. Use ∅ o {} para el vacío; los pares ordenados se escriben (a, b).',
       plainExamples: ['{1, 4, 7}', '\\{1, 4, 7\\}', '∅', '{}', '{(1,a), (2,b)}', '{∅, {1}}'],
     }];
-    case 'setExpr': return [{
+    case 'setExpr': return a.minimal === false ? [{
+      key: 'main', label: 'Expresión de la región', placeholder: 'A\\cup B', examples: ['A\\cap B^{c}', '(A\\cup B)\\setminus C'],
+      help: 'Cualquier expresión que describa exactamente la región sombreada. $U$ es el universo.',
+      format: `Una expresión de conjuntos con las variables ${a.vars.join(', ')} que describa exactamente la región sombreada. Se acepta cualquier expresión equivalente. Operadores: ∪, ∩, \\ o - (diferencia), △, complemento (A' o A^c), paréntesis.`,
+      plainExamples: ["A ∩ B'", 'A \\cap B^{c}', '(A ∪ B) \\ C', 'A △ B'],
+    }] : [{
       key: 'main', label: 'Expresión simplificada', placeholder: 'A\\cup B', examples: ['A\\cap B^{c}', '(A\\cup B)^{c}'],
       help: 'La expresión equivalente más corta. $U$ es el universo.',
-      format: `Una expresión de conjuntos con las variables ${a.vars.join(', ')}, equivalente a la dada y con el menor número de apariciones de variables. Operadores: ∪, ∩, \\ (diferencia), △, complemento (A' o A^c), paréntesis.`,
+      format: `Una expresión de conjuntos con las variables ${a.vars.join(', ')}, equivalente a la dada y con el menor número de apariciones de variables. Operadores: ∪, ∩, \\ o - (diferencia), △, complemento (A' o A^c), paréntesis.`,
       plainExamples: ["A ∩ B'", 'A \\cap B^{c}', 'A cap B^c', '(A ∪ B)^c'],
+    }];
+    case 'regions': return [{
+      key: 'main', label: 'Regiones', placeholder: '', examples: [],
+      help: 'Seleccione en el diagrama todas las regiones que forman el conjunto.',
+      format: `Las regiones del diagrama que forman el conjunto, separadas por comas. Cada región se escribe con un código de ${a.vars.length} cifras, una por conjunto en el orden ${a.vars.join(', ')} (1 dentro, 0 fuera; p. ej. ${a.vars.length === 2 ? '10 = solo en ' + a.vars[0] : '110 = en A y B, fuera de C'}), o como intersección de todos los conjuntos o sus complementos (p. ej. ${a.vars.length === 2 ? "A ∩ B'" : "A ∩ B ∩ C'"}). Cada elemento debe ser una sola región.`,
+      plainExamples: a.vars.length === 2 ? ['10, 01', "A ∩ B', A' ∩ B", '11'] : ['100, 110', "A ∩ B ∩ C', A ∩ B' ∩ C'", '111, 000'],
     }];
     case 'integer': return [{
       key: 'main', label: 'Respuesta', placeholder: 'n', examples: ['42'], help: 'Un número entero.',

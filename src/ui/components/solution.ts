@@ -13,7 +13,7 @@ export function Solution(ex: Exercise): HTMLElement {
     const li = h('li', { class: 'step', 'data-i': i, tabindex: -1 },
       h('div', { class: 'st', html: rich(s.text) }),
       s.math ? focusableWhenScrollable(h('div', { class: 'sm', html: tex(s.math, true) })) : null,
-      s.venn?.length ? h('div', { class: 'sv', html: s.venn.map(vennSvg).join('') }) : null);
+      s.venn?.length ? h('div', { class: 'sv', html: s.venn.map(v => vennSvg(v)).join('') }) : null);
     list.appendChild(li);
   });
   const counter = h('span', { class: 'counter' });

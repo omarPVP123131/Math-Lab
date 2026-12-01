@@ -16,7 +16,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Accesibilidad y pruebas de extremo a extremo | Disponible | 0.5.3 |
 | Glosario de notación y abreviaturas ([#1](https://github.com/omarPVP123131/Math-Lab/issues/1)) | Disponible | 0.5.4 |
 | Carga diferida del editor y respuesta en texto si no carga | Disponible | 0.5.5 |
-| Diagramas de Venn (ejercicios nuevos) | Planificado | 0.6.0 |
+| Diagramas de Venn (ejercicios nuevos) | Disponible | 0.6.0 |
 | Funciones: inyectiva, sobreyectiva y biyectiva; dominio, codominio, rango e imagen | Planificado | 0.7.0 |
 | Relaciones de equivalencia: propiedades reflexiva, simétrica y transitiva | Planificado | 0.8.0 |
 | Progresión aritmética | Planificado | 0.9.0 |
@@ -37,7 +37,10 @@ Revisión del 30 de noviembre de 2026.
 
 ## Diseño previsto de los temas con riesgos
 
-### Diagramas de Venn (0.6.0)
+### Diagramas de Venn (0.6.0, publicada)
+
+Implementada como `s-vread`, `s-vshade` y `s-vcount` (véase el [catálogo](catalogo.md)).
+
 
 1. **Leer una región:** dado un diagrama sombreado de dos o tres conjuntos, escribir la expresión de conjuntos que representa. Se verifica por tabla de pertenencia, como `setExpr`.
 2. **Sombrear una expresión:** dada una expresión, seleccionar las regiones del diagrama. Requiere un tipo de respuesta nuevo, «regiones», con un diagrama interactivo que se pueda manejar con teclado y con lector de pantalla (cada región como casilla con su descripción).
