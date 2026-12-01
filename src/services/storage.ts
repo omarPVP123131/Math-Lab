@@ -41,14 +41,43 @@ function read<T extends object>(key: string, fallback: () => T): T {
     return fallback();
   }
 }
+type StorageFailure = 'unavailable' | 'quota';
+let onFailure: ((kind: StorageFailure) => void) | null = null;
+let failureReported = false;
+function report(kind: StorageFailure) {
+  if (failureReported) return;
+  failureReported = true;
+  onFailure?.(kind);
+}
+
 function write(key: string, v: unknown) {
-  try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* modo privado o cuota llena: se ignora */ }
+  try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {
+    // Modo privado, almacenamiento bloqueado o cuota llena: la aplicación sigue funcionando sin guardar.
+    report((e as DOMException)?.name === 'QuotaExceededError' ? 'quota' : 'unavailable');
+  }
+}
+
+/** ¿Se puede escribir en localStorage? */
+function probe(): boolean {
+  try {
+    const k = 'math-lab:probe';
+    localStorage.setItem(k, '1'); localStorage.removeItem(k);
+    return true;
+  } catch { return false; }
 }
 
 let migrated = false;
 const ensureMigrated = () => { if (!migrated) { migrate(); migrated = true; } };
 
 export const storage = {
+  /**
+   * Registra un aviso para el primer fallo de escritura (se notifica una sola vez por sesión).
+   * Si el almacenamiento ya no está disponible al registrarlo, se notifica de inmediato.
+   */
+  onFailure(cb: (kind: StorageFailure) => void) {
+    onFailure = cb;
+    if (!probe()) report('unavailable');
+  },
   loadStats: (): Stats => { ensureMigrated(); const s = read(STORAGE_KEYS.stats, emptyStats); return { ...s, history: Array.isArray(s.history) ? s.history : [] }; },
   saveStats: (s: Stats) => write(STORAGE_KEYS.stats, s),
   resetStats: (): Stats => { const s = emptyStats(); write(STORAGE_KEYS.stats, s); return s; },

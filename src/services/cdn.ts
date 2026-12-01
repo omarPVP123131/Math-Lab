@@ -1,18 +1,7 @@
 // Carga de librerías externas desde CDN libre (jsDelivr) con Subresource Integrity.
-// Mantener versiones y hashes sólo aquí. Para actualizar: ver CONTRIBUTING.md.
-
-export const CDN = {
-  katex: {
-    version: '0.19.1',
-    js: { url: 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js', sri: 'sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE' },
-    css: { url: 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css', sri: 'sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG' },
-  },
-  mathlive: {
-    version: '0.111.4',
-    js: { url: 'https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.js', sri: 'sha384-hj519vrYDxB1rjur97NMghN5V5lnd9OiU+oQfErACNlTzHfjseG1isF/qtuWQ8fs' },
-    fonts: 'https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts',
-  },
-} as const;
+// Las versiones y hashes están en cdn-manifest.ts.
+import { CDN } from './cdn-manifest';
+export { CDN, CDN_PRECACHE } from './cdn-manifest';
 
 const TIMEOUT_MS = 20000;
 

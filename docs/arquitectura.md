@@ -89,10 +89,11 @@ El test `tests/layers.test.ts` analiza todas las importaciones y falla ante cual
 
 | Módulo | Responsabilidad |
 |---|---|
-| `cdn.ts` | Versiones y hashes SRI de KaTeX y MathLive; carga con tiempo límite. |
-| `storage.ts` | Preferencias y estadísticas en `localStorage`, con migración de claves de versiones anteriores. |
-| `router.ts` | Enrutado por hash y enlaces compartibles. |
-| `offline.ts` | Registro del service worker en producción. |
+| `cdn-manifest.ts` | Versiones, URL, hashes SRI y fuentes de KaTeX y MathLive (módulo puro, compartido con la compilación y las pruebas). |
+| `cdn.ts` | Carga de las bibliotecas con verificación de integridad y tiempo límite. |
+| `storage.ts` | Preferencias y estadísticas en `localStorage`, con migración de claves de versiones anteriores y aviso si el almacenamiento está bloqueado o lleno. |
+| `router.ts` | Enrutado por hash y enlaces compartibles; informa de las partes no válidas de un enlace. |
+| `offline.ts` | Registro del service worker en producción y notificación de disponibilidad sin conexión y de versiones nuevas. |
 
 ### ui
 

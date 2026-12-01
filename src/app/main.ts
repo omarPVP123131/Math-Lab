@@ -18,17 +18,34 @@ import { Keyboard } from '../ui/components/keyboard';
 import { HelpDialog } from '../ui/components/help';
 import { ProgressDialog } from '../ui/components/progress';
 import { registerServiceWorker } from '../services/offline';
+import { toast } from '../ui/components/toast';
 
 const root = document.getElementById('app')!;
 
 function showError(err: unknown) {
   console.error(err);
+  const offline = !navigator.onLine;
   root.innerHTML = '';
   root.append(h('div', { class: 'boot boot-error', role: 'alert' },
-    h('h1', {}, 'No se pudieron cargar las bibliotecas'),
-    h('p', {}, 'Math Lab utiliza KaTeX y MathLive desde la CDN de jsDelivr. Compruebe la conexión o permita el dominio cdn.jsdelivr.net en los bloqueadores de contenido.'),
+    h('h1', {}, offline ? 'Sin conexión' : 'No se pudieron cargar las bibliotecas'),
+    h('p', {}, offline
+      ? 'Este navegador todavía no tiene guardada una copia de Math Lab. Ábralo una vez con conexión; a partir de entonces funcionará también sin ella.'
+      : 'Math Lab utiliza KaTeX y MathLive desde la CDN de jsDelivr. Compruebe la conexión o permita el dominio cdn.jsdelivr.net en los bloqueadores de contenido.'),
     h('p', { class: 'muted' }, String((err as Error)?.message ?? err)),
     h('button', { class: 'btn primary', type: 'button', onclick: () => location.reload() }, 'Reintentar')));
+}
+
+/** Avisos globales que no dependen de un componente concreto. */
+function installNotices() {
+  storage.onFailure(kind => toast(kind === 'quota'
+    ? 'El almacenamiento del navegador está lleno: el progreso de esta sesión no se guardará.'
+    : 'Este navegador no permite guardar datos (modo privado o almacenamiento bloqueado): el progreso no se conservará al cerrar.', { ms: 0 }));
+  window.addEventListener('offline', () => toast('Sin conexión. Puede seguir practicando: todo funciona en su navegador.', 3500));
+  let reported = false;
+  window.addEventListener('unhandledrejection', e => {
+    console.error(e.reason);
+    if (!reported) { reported = true; toast('Se produjo un error inesperado. Si la página no responde, recárguela.', { ms: 6000, urgent: true }); }
+  });
 }
 
 async function boot() {
@@ -37,7 +54,7 @@ async function boot() {
   await loadVendors();
 
   const store = createStore({ exercise: null, attempt: freshAttempt(), stats: storage.loadStats(), prefs, drawerOpen: false });
-  const ctl = createController(store);
+  const ctl = createController(store, msg => toast(msg, 5000));
   const help = HelpDialog();
   const progress = ProgressDialog(store, ctl);
   const panel = ExercisePanel(store, ctl);
@@ -53,9 +70,13 @@ async function boot() {
     help.el,
     progress.el,
   );
+  installNotices();
   installShortcuts(ctl, help.open, progress.open, () => store.get().prefs.mix);
   onRoute(r => ctl.open(r));
 }
 
 boot().catch(showError);
-registerServiceWorker();
+registerServiceWorker({
+  onOfflineReady: () => toast('Math Lab ya está disponible sin conexión.', 3500),
+  onUpdate: apply => toast('Hay una versión nueva de Math Lab.', { action: { label: 'Actualizar', run: apply } }),
+});

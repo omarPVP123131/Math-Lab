@@ -158,6 +158,10 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .toasts { position: fixed; left: 50%; bottom: calc(1.2rem + var(--kb-h)); transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: .4rem; align-items: center; pointer-events: none; }
 .toast { background: var(--ink); color: var(--panel); padding: .55rem 1rem; border-radius: 99px; font-size: .88rem; box-shadow: var(--shadow); opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; }
 .toast.in { opacity: 1; transform: none; }
+.toast.interactive { pointer-events: auto; display: flex; align-items: center; gap: .75rem; max-width: min(92vw, 34rem); border-radius: var(--radius); padding: .5rem .5rem .5rem 1rem; }
+.toast-action { background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 8px; padding: .35rem .8rem; min-height: 2.25rem; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.toast-close { background: transparent; color: inherit; border: 0; font-size: 1.3rem; line-height: 1; min-width: 2.25rem; min-height: 2.25rem; cursor: pointer; opacity: .8; }
+.toast-action:focus-visible, .toast-close:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 /* ── Iconos ─────────────────────────────────────────────────────────────── */
 .ic-svg { display: inline-block; vertical-align: -0.18em; flex: none; }

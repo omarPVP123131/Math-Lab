@@ -99,4 +99,12 @@ Reglas de las estadísticas:
 
 ## 8. Uso sin conexión e instalación
 
-Tras la primera visita, la aplicación funciona sin conexión: un *service worker* conserva la página, los recursos de la aplicación y las bibliotecas de la CDN. En navegadores compatibles puede instalarse como aplicación desde el menú del navegador.
+Tras la primera visita, la aplicación funciona sin conexión: un *service worker* guarda la página, los recursos de la aplicación, las bibliotecas de la CDN y sus fuentes. Cuando la copia está lista, aparece el aviso «Math Lab ya está disponible sin conexión». En navegadores compatibles puede instalarse como aplicación desde el menú del navegador.
+
+Cuando se publica una versión nueva, aparece el aviso «Hay una versión nueva de Math Lab» con el botón *Actualizar*. Hasta pulsarlo se sigue usando la versión anterior, de modo que un ejercicio en curso nunca se interrumpe.
+
+### Avisos y errores
+
+- **Enlace no válido.** Si un enlace no corresponde a ningún tipo de ejercicio o tiene una dificultad o semilla incorrectas, se abre un ejercicio equivalente y un aviso lo indica.
+- **Progreso no guardado.** En modo privado, con el almacenamiento bloqueado o lleno, la aplicación funciona con normalidad, pero un aviso indica que el progreso no se conservará.
+- **Bibliotecas no disponibles.** Si KaTeX o MathLive no pueden cargarse (sin conexión en la primera visita, o la CDN bloqueada por un filtro de contenido), una pantalla explica la causa y ofrece reintentar.

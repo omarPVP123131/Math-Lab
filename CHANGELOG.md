@@ -5,6 +5,39 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.5.1] — 2026-11-30
+
+Versión de robustez: uso sin conexión real, cabeceras de seguridad y manejo de errores. No añade temas.
+
+### Corregido
+
+- **Uso sin conexión en la primera visita.** El service worker solo guardaba los recursos que se solicitaban cuando ya controlaba la página, de modo que tras la primera visita faltaban el JavaScript y el CSS de la aplicación, KaTeX, MathLive y sus fuentes, y la aplicación no arrancaba sin red. Ahora todos ellos se descargan durante la instalación.
+
+### Añadido
+
+- Precaché generada en la compilación: el complemento `math-lab-precache` completa `sw.js` con los archivos de `assets/` y los recursos de la CDN. La caché toma su nombre de un hash de esa lista, por lo que ya no hay que incrementar ninguna constante a mano.
+- Aviso «Hay una versión nueva de Math Lab» con el botón *Actualizar*. La versión nueva no se activa hasta que el usuario la acepta, para no interrumpir un ejercicio. Comprobación de actualizaciones cada hora en sesiones largas.
+- Aviso «Math Lab ya está disponible sin conexión» cuando termina la primera instalación, y aviso al perder la conexión.
+- Cabeceras de seguridad en `vercel.json`:
+  - `Content-Security-Policy` limitada al propio sitio y a `cdn.jsdelivr.net`, sin `'unsafe-inline'` ni `'unsafe-eval'` en scripts; el script en línea del tema se autoriza por su hash;
+  - `frame-ancestors *`, para permitir explícitamente la incrustación en otros sitios;
+  - `Permissions-Policy`, `Strict-Transport-Security` y `Cross-Origin-Opener-Policy`.
+- `vite preview` aplica las mismas cabeceras que Vercel, para probar la CSP en local.
+- Prueba `tests/headers.test.ts` (también en la integración continua): exige las cabeceras de seguridad, que la CSP permita exactamente los orígenes que usa la aplicación y que incluya el hash vigente del script en línea.
+- Mensajes claros ante errores:
+  - enlace con un tipo, una dificultad o una semilla no válidos: se abre un ejercicio equivalente y se indica;
+  - fallo al generar un ejercicio: se genera otro del mismo tipo en lugar de dejar la pantalla vacía;
+  - almacenamiento bloqueado (modo privado) o lleno: se avisa de que el progreso no se guardará;
+  - primera visita sin conexión: la pantalla de error lo explica en lugar de culpar a la CDN;
+  - errores no previstos: aviso único que sugiere recargar.
+- Los avisos admiten un botón de acción y de cierre, y los importantes se anuncian de inmediato a los lectores de pantalla.
+
+### Cambiado
+
+- MathLive usa las fuentes de KaTeX, que son idénticas byte a byte; se descarga y guarda un único juego (unos 250 KB menos).
+- Las versiones, hashes y fuentes de la CDN pasan a `src/services/cdn-manifest.ts`, un módulo sin DOM que comparten la aplicación, la compilación y las pruebas.
+- Se elimina la cabecera redundante `Service-Worker-Allowed`.
+
 ## [0.5.0] — 2026-11-30
 
 Primera versión de tema de la hoja de ruta: conjuntos por extensión y por comprensión.
@@ -150,7 +183,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.2.0...v0.3.0

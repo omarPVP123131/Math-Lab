@@ -3,16 +3,24 @@ import type { Difficulty } from '../domain/types';
 import { exerciseId, type ExerciseRef } from '../domain/practice';
 
 export type Route = ExerciseRef;
+/** Ruta interpretada; `invalid` enumera las partes del enlace que se han descartado. */
+export type ParsedRoute = Partial<Route> & { invalid?: ('tipo' | 'dificultad' | 'semilla')[] };
 
 export const randomSeed = () => Math.floor(Math.random() * 1e9);
 
 /** Interpreta el hash de forma tolerante: devuelve las partes válidas que encuentre. */
-export function parseHash(hash: string): Partial<Route> {
-  const [type, d, s] = hash.replace(/^#\/?/, '').split('/');
-  const out: Partial<Route> = {};
+export function parseHash(hash: string): ParsedRoute {
+  let raw = hash.replace(/^#\/?/, '');
+  try { raw = decodeURIComponent(raw); } catch { /* se conserva tal cual */ }
+  const [type, d, s] = raw.split('/');
+  const out: ParsedRoute = {};
+  const invalid: NonNullable<ParsedRoute['invalid']> = [];
   if (type) out.type = type;
   if (['1', '2', '3'].includes(d)) out.difficulty = Number(d) as Difficulty;
+  else if (d) invalid.push('dificultad');
   if (s && /^\d{1,15}$/.test(s)) out.seed = Number(s);
+  else if (s) invalid.push('semilla');
+  if (invalid.length) out.invalid = invalid;
   return out;
 }
 
@@ -27,7 +35,7 @@ export function navigate(r: Route) {
   else location.hash = h;
 }
 
-export function onRoute(cb: (r: Partial<Route>) => void) {
+export function onRoute(cb: (r: ParsedRoute) => void) {
   const fire = () => cb(parseHash(location.hash));
   window.addEventListener('hashchange', fire);
   fire();

@@ -30,6 +30,8 @@ jobs:
         run: npm ci
       - name: Comprobación de tipos
         run: npm run typecheck
+      - name: Cabeceras y CSP
+        run: npm run test:headers
       - name: Capas
         run: npm run test:layers
       - name: Parser

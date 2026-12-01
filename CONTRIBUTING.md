@@ -79,7 +79,7 @@ Cada operación se declara una única vez en `src/headless/protocol.ts` (método
 
 ## Actualizar las bibliotecas de la CDN
 
-Las versiones y los hashes de integridad se definen únicamente en `src/services/cdn.ts`.
+Las versiones, los hashes de integridad y la lista de fuentes se definen únicamente en `src/services/cdn-manifest.ts`. De ese módulo se derivan la carga en la aplicación, la precaché del service worker y la prueba de la CSP.
 
 1. Actualice la versión en las URL.
 2. Calcule los nuevos hashes:
@@ -94,7 +94,13 @@ Las versiones y los hashes de integridad se definen únicamente en `src/services
    ```
 
 3. Actualice la versión de `katex` en `devDependencies` para que las pruebas usen la misma.
-4. Compruebe en el navegador el editor, el teclado virtual, las fuentes y las fórmulas. Si un hash no coincide, el navegador bloquea el archivo y la aplicación muestra la pantalla de error.
+4. Compruebe que las fuentes de MathLive siguen siendo idénticas a las de KaTeX (la aplicación usa un único juego, el de KaTeX). Si dejaran de serlo, apunte `CDN.mathlive.fonts` al directorio `fonts` de MathLive y añada sus archivos a la precaché.
+5. Ejecute `npm run test:headers`: falla si la CSP de `vercel.json` no permite exactamente los orígenes que usa la aplicación.
+6. Compruebe en el navegador, con `npm run build && npx vite preview`, el editor, el teclado virtual, las fuentes, las fórmulas y el uso sin conexión. `vite preview` aplica las mismas cabeceras que Vercel. Si un hash no coincide, el navegador bloquea el archivo y la aplicación muestra la pantalla de error.
+
+## Modificar el script en línea de `index.html`
+
+La CSP autoriza el único script en línea (la aplicación del tema antes del primer pintado) mediante su hash SHA-256. Si se modifica, `npm run test:headers` falla e indica el hash nuevo, que debe sustituir al anterior en la directiva `script-src` de `vercel.json`.
 
 ## Convenciones
 

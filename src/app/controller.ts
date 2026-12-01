@@ -3,14 +3,18 @@ import { byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
 import type { Difficulty, Generator } from '../domain/types';
 import { applyHint, applyReveal, applySubmit } from '../domain/practice';
 import { check, type CheckResult } from '../checking';
-import { navigate, randomSeed, type Route } from '../services/router';
+import { navigate, randomSeed, type ParsedRoute } from '../services/router';
 import { storage, type MixMode, type Theme } from '../services/storage';
 import { freshAttempt, type Store } from './store';
 
 /** Tipos elegibles en práctica mixta. */
 const pool = (mix: MixMode): readonly Generator[] => (mix === 'all' || mix === 'off' ? GENERATORS : byTopic(mix));
 
-export function createController(store: Store) {
+/** Avisos al usuario (la interfaz decide cómo mostrarlos). */
+export type Notify = (message: string) => void;
+
+export function createController(store: Store, notify: Notify = () => {}) {
+  let failures = 0;
   const s = () => store.get();
   const saveStats = () => storage.saveStats(s().stats);
   const savePrefs = () => storage.savePrefs(s().prefs);
@@ -27,14 +31,28 @@ export function createController(store: Store) {
 
   return {
     /** Abre el ejercicio indicado por la ruta (completa lo que falte). */
-    open(r: Partial<Route>) {
-      const type = r.type && byId(r.type) ? r.type : GENERATORS[0].id;
+    open(r: ParsedRoute) {
+      const known = !r.type || !!byId(r.type);
+      const type = r.type && known ? r.type : (s().exercise?.type ?? GENERATORS[0].id);
       const difficulty = r.difficulty ?? s().prefs.difficulty;
+      if (!known) notify(`El enlace no corresponde a ningún tipo de ejercicio («${r.type!.slice(0, 40)}»). Se ha abierto otro ejercicio.`);
+      else if (r.invalid) notify(`El enlace tiene ${r.invalid.length > 1 ? 'partes no válidas' : 'una parte no válida'} (${r.invalid.join(' y ')}). Se ha abierto un ejercicio equivalente.`);
       if (r.seed === undefined || r.type !== type || r.difficulty === undefined) {
         navigate({ type, difficulty, seed: r.seed ?? randomSeed() });
         return;
       }
-      const exercise = makeExercise(type, difficulty, r.seed);
+      let exercise;
+      try {
+        exercise = makeExercise(type, difficulty, r.seed);
+      } catch (err) {
+        // Un fallo del generador no debe dejar la pantalla vacía: se prueba con otra semilla.
+        console.error(err);
+        if (++failures > 3) { notify('No se pudo generar este tipo de ejercicio. Pruebe otro tipo.'); return; }
+        notify('No se pudo generar ese ejercicio; se ha creado otro del mismo tipo.');
+        navigate({ type, difficulty, seed: randomSeed() });
+        return;
+      }
+      failures = 0;
       store.set({ exercise, attempt: freshAttempt(), drawerOpen: false });
       if (s().prefs.difficulty !== difficulty) setPrefs({ difficulty });
     },

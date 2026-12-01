@@ -8,6 +8,8 @@ Solo la versión más reciente publicada recibe correcciones de seguridad.
 
 - La aplicación web es estática y no envía datos a ningún servidor. Las preferencias y estadísticas se guardan únicamente en el almacenamiento local del navegador.
 - Las bibliotecas externas (KaTeX y MathLive) se cargan desde jsDelivr con versión fija y verificación de integridad (SRI).
+- La política de seguridad de contenido (CSP) solo permite scripts del propio sitio, de `cdn.jsdelivr.net` y del script en línea del tema, autorizado por su hash; no permite `eval`. Las cabeceras completas se describen en [docs/despliegue.md](docs/despliegue.md#2-vercel).
+- Se permite incrustar la aplicación en otros sitios (`frame-ancestors *`): no tiene cuentas, formularios ni acciones con efectos fuera del navegador que pudieran aprovecharse mediante *clickjacking*.
 - El modo sin interfaz no abre puertos de red: se comunica exclusivamente por la entrada y la salida estándar. Solo escribe en el archivo de sesión indicado (por defecto, `~/.math-lab/session.json`).
 
 ## Comunicación de vulnerabilidades

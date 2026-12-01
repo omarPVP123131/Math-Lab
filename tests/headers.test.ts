@@ -1,0 +1,40 @@
+// Coherencia de la configuración de despliegue: cabeceras de seguridad de vercel.json,
+// hashes de los scripts en línea de index.html y marcadores del service worker.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { CDN, CDN_PRECACHE } from '../src/services/cdn-manifest';
+
+const errors: string[] = [];
+const expect = (ok: boolean, msg: string) => { if (!ok) errors.push(msg); };
+
+const cfg = JSON.parse(readFileSync('vercel.json', 'utf8')) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
+const all = Object.fromEntries((cfg.headers.find(h => h.source === '/(.*)')?.headers ?? []).map(h => [h.key.toLowerCase(), h.value]));
+
+for (const k of ['content-security-policy', 'x-content-type-options', 'referrer-policy', 'permissions-policy', 'strict-transport-security'])
+  expect(!!all[k], `falta la cabecera ${k}`);
+
+const csp = Object.fromEntries((all['content-security-policy'] ?? '').split(';').map(d => d.trim().split(/\s+/)).filter(p => p[0]).map(([k, ...v]) => [k, v]));
+const has = (dir: string, v: string) => (csp[dir] ?? csp['default-src'] ?? []).includes(v);
+
+// Cada script en línea de index.html debe estar autorizado por su hash.
+const html = readFileSync('index.html', 'utf8');
+for (const [, body] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+  const hash = `'sha256-${createHash('sha256').update(body).digest('base64')}'`;
+  expect(has('script-src', hash), `script-src no incluye el hash del script en línea de index.html: ${hash}`);
+}
+expect(!has('script-src', "'unsafe-inline'") && !has('script-src', "'unsafe-eval'"), "script-src no debe permitir 'unsafe-inline' ni 'unsafe-eval'");
+
+// Todos los orígenes externos que usa la aplicación deben estar permitidos, y solo esos.
+const hosts = new Set([...CDN_PRECACHE, CDN.katex.css.url].map(u => new URL(u).origin));
+for (const o of hosts) for (const dir of ['script-src', 'style-src', 'font-src', 'connect-src']) expect(has(dir, o), `${dir} no permite ${o}`);
+for (const [dir, vals] of Object.entries(csp)) for (const v of vals) if (/^https?:/.test(v)) expect(hosts.has(v), `${dir} permite un origen que no se usa: ${v}`);
+expect(has('object-src', "'none'"), "object-src debe ser 'none'");
+expect(!!csp['base-uri'], 'falta base-uri');
+expect(!!csp['frame-ancestors'], 'falta frame-ancestors (política de incrustación explícita)');
+
+// El service worker debe conservar los marcadores que completa la compilación.
+const sw = readFileSync('public/sw.js', 'utf8');
+expect(sw.includes("const BUILD = 'dev';") && sw.includes('const PRECACHE = { local: [], cdn: [] };'), 'public/sw.js ha perdido los marcadores BUILD/PRECACHE');
+
+if (errors.length) { for (const e of errors) console.error('  ✗', e); process.exit(1); }
+console.log(`cabeceras: ${Object.keys(all).length} cabeceras y CSP coherentes`);

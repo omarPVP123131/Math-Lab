@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.5.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.5.1-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 
 Math Lab es una aplicación de práctica de álgebra superior que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Cubre números complejos y álgebra de conjuntos.
@@ -17,7 +17,8 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 - **Editor matemático** con validación de sintaxis en tiempo real y un teclado virtual propio que funciona en dispositivos táctiles y dentro de marcos incrustados.
 - **Práctica mixta, progreso e historial**, almacenados únicamente en el navegador.
 - **Modo sin interfaz** para terminal, JSON-RPC 2.0 y MCP, en un único archivo sin dependencias.
-- **Uso sin conexión** e instalación como aplicación web progresiva.
+- **Uso sin conexión** desde la primera visita (incluidas las bibliotecas y sus fuentes), aviso de versiones nuevas e instalación como aplicación web progresiva.
+- **Cabeceras de seguridad** con una política de contenido (CSP) limitada al propio sitio y a la CDN.
 - **Coste de operación nulo:** sin dependencias de ejecución; las bibliotecas externas se cargan desde una CDN pública con integridad verificada.
 
 ## Contenido
