@@ -150,9 +150,9 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/OWNER/math-lab/compare/v0.5.0...HEAD
-[0.5.0]: https://github.com/OWNER/math-lab/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/OWNER/math-lab/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/OWNER/math-lab/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/OWNER/math-lab/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/OWNER/math-lab/releases/tag/v0.1.0
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/omarPVP123131/Math-Lab/releases/tag/v0.1.0

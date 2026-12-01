@@ -1,6 +1,6 @@
 # Math Lab
 
-[![CI](https://github.com/OWNER/math-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/math-lab/actions/workflows/ci.yml)
+[![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
 ![Versión](https://img.shields.io/badge/versión-0.5.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 

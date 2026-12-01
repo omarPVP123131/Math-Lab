@@ -42,8 +42,8 @@ La descarga también está disponible en la aplicación web, en el diálogo de a
 **b) Compilación desde el repositorio.**
 
 ```bash
-git clone https://github.com/OWNER/math-lab.git
-cd math-lab
+git clone https://github.com/omarPVP123131/Math-Lab.git
+cd Math-Lab
 npm install          # el script prepare compila bin/math-lab.mjs
 node bin/math-lab.mjs --help
 ```

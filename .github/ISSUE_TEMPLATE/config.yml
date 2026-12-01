@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Documentación
-    url: https://github.com/OWNER/math-lab/tree/main/docs
+    url: https://github.com/omarPVP123131/Math-Lab/tree/master/docs
     about: Guía de uso, modo sin interfaz y criterios de verificación.
   - name: Vulnerabilidades de seguridad
-    url: https://github.com/OWNER/math-lab/security/advisories/new
+    url: https://github.com/omarPVP123131/Math-Lab/security/advisories/new
     about: Comunique vulnerabilidades de forma privada, no mediante issues públicos.
