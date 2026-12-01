@@ -337,3 +337,14 @@ p.help-foot { display: block; margin-top: 1rem; font-size: .8rem; }
 @media (pointer: coarse) { .vi-opt { min-height: 44px; } }
 .v-num.v-var { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 600; font-size: 13.5px; }
 .ex-figure .v-num.v-var { font-size: 18px; }
+
+/* 0.6.2 · Progreso: repaso, pistas y exportación */
+.pg-review { margin: .6rem 0 .2rem; padding: .7rem .9rem; border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: var(--radius-sm); background: var(--panel-2); }
+.pg-review-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.pg-review h3 { margin: 0; }
+.pg-review ul { list-style: none; margin: .4rem 0 0; padding: 0; }
+.pg-review li { display: flex; align-items: center; gap: .6rem; padding: .45rem 0; border-top: 1px solid var(--line); }
+.pg-review li:first-child { border-top: none; }
+.pg-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+/* En pantallas estrechas la columna de pistas no cabe; las pistas siguen en el repaso y el historial. */
+@media (max-width: 480px) { .pg-hints { display: none; } }

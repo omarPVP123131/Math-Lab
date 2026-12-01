@@ -46,6 +46,8 @@ jobs:
         run: npm run test:glossary
         env:
           N: 300
+      - name: Progreso (pistas, repaso, exportar e importar)
+        run: npm run test:progress
       - name: Modo sin interfaz
         run: npm run test:headless
       - name: Compilación

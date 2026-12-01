@@ -1,14 +1,21 @@
 // Casos de uso de la interfaz. Orquesta dominio, verificación y servicios; no toca el DOM.
 import { byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
 import type { Difficulty, Generator } from '../domain/types';
-import { applyHint, applyReveal, applySubmit } from '../domain/practice';
+import { applyHint, applyReveal, applySubmit, type Stats } from '../domain/practice';
+import { reviewCandidates } from '../domain/progress';
 import { check, type CheckResult } from '../checking';
 import { navigate, randomSeed, replaceRoute, type ParsedRoute } from '../services/router';
 import { storage, type MixMode, type Theme } from '../services/storage';
 import { freshAttempt, type Store } from './store';
 
-/** Tipos elegibles en práctica mixta. */
-const pool = (mix: MixMode): readonly Generator[] => (mix === 'all' || mix === 'off' ? GENERATORS : byTopic(mix));
+/** Tipos que entran en el repaso mixto. */
+const REVIEW_POOL = 5;
+
+/** Tipos elegibles en práctica mixta. En repaso, los de menor precisión (puede quedar vacío). */
+function pool(mix: MixMode, stats: Stats): readonly Generator[] {
+  if (mix === 'review') return reviewCandidates(stats, REVIEW_POOL).map(r => byId(r.type)!);
+  return mix === 'all' || mix === 'off' ? GENERATORS : byTopic(mix);
+}
 
 /** Avisos al usuario (la interfaz decide cómo mostrarlos). */
 export type Notify = (message: string) => void;
@@ -22,10 +29,17 @@ export function createController(store: Store, notify: Notify = () => {}) {
 
   /** Elige el tipo del siguiente ejercicio: aleatorio en práctica mixta (evitando repetir), o el actual. */
   function nextType(): string {
-    const { prefs, exercise } = s();
+    const { prefs, exercise, stats } = s();
     if (prefs.mix === 'off') return exercise?.type ?? GENERATORS[0].id;
-    const options = pool(prefs.mix).filter(g => g.id !== exercise?.type);
-    const list = options.length ? options : pool(prefs.mix);
+    const all = pool(prefs.mix, stats);
+    if (!all.length) {
+      // Repaso sin tipos pendientes: se vuelve a la práctica normal.
+      notify('Ya no quedan tipos con fallos para repasar. Se desactiva el repaso.');
+      setPrefs({ mix: 'off' });
+      return exercise?.type ?? GENERATORS[0].id;
+    }
+    const options = all.filter(g => g.id !== exercise?.type);
+    const list = options.length ? options : all;
     return list[Math.floor(Math.random() * list.length)].id;
   }
 
@@ -68,6 +82,11 @@ export function createController(store: Store, notify: Notify = () => {}) {
     selectDifficulty(d: Difficulty) { navigate({ type: s().exercise?.type ?? GENERATORS[0].id, difficulty: d, seed: randomSeed() }); },
     /** Activa la práctica mixta (o la desactiva con 'off') y abre un ejercicio del nuevo conjunto. */
     setMix(mix: MixMode) {
+      if (mix === 'review' && !pool(mix, s().stats).length) {
+        notify('Aún no hay tipos para repasar: el repaso elige los tipos con al menos dos intentos y menos del 80 % de precisión.');
+        setPrefs({ mix: s().prefs.mix }); // devuelve el selector a su valor
+        return;
+      }
       setPrefs({ mix });
       if (mix !== 'off') this.next();
     },
@@ -88,10 +107,12 @@ export function createController(store: Store, notify: Notify = () => {}) {
     },
 
     hint() {
-      const { exercise, attempt } = s();
+      const { exercise, attempt, stats } = s();
       if (!exercise) return;
-      const a = applyHint(attempt, exercise);
-      if (a !== attempt) store.set({ attempt: { ...attempt, ...a } });
+      const next = applyHint({ stats, attempt }, exercise);
+      if (next.attempt === attempt) return;
+      store.set({ attempt: { ...attempt, ...next.attempt }, stats: next.stats });
+      saveStats();
     },
 
     reveal() {
@@ -103,6 +124,11 @@ export function createController(store: Store, notify: Notify = () => {}) {
     },
 
     resetStats() { store.set({ stats: storage.resetStats() }); },
+    /** Sustituye el progreso por el de un archivo importado (ya validado con parseProgress). */
+    importStats(stats: Stats) {
+      store.set({ stats: storage.replaceStats(stats) });
+      if (s().prefs.mix === 'review' && !pool('review', stats).length) setPrefs({ mix: 'off' });
+    },
     setTheme(theme: Theme) { setPrefs({ theme }); },
     toggleKeyboard(force?: boolean) { setPrefs({ keyboard: force ?? !s().prefs.keyboard }); },
     toggleDrawer(force?: boolean) { store.set({ drawerOpen: force ?? !s().drawerOpen }); },

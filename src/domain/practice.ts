@@ -5,7 +5,7 @@ import type { Difficulty, Exercise } from './types';
 /** Resultado de calificar una respuesta. */
 export type Outcome = 'correct' | 'partial' | 'wrong' | 'error';
 
-export interface TypeStats { /** intentados */ a: number; /** resueltos */ s: number }
+export interface TypeStats { /** intentados */ a: number; /** resueltos */ s: number; /** pistas vistas (desde la 0.6.2) */ h?: number }
 
 export interface HistoryEntry {
   /** identificador `tipo/dificultad/semilla` */
@@ -109,9 +109,20 @@ export function applyReveal(state: PracticeState, ex: Exercise, now = Date.now()
   return { attempt, stats: { ...stats, history: upsertHistory(stats, ex, attempt, now) } };
 }
 
-/** Avanza una pista. Devuelve el mismo intento si ya no quedan. */
-export function applyHint(attempt: Attempt, ex: Exercise): Attempt {
-  return attempt.hintsShown >= ex.hints.length ? attempt : { ...attempt, hintsShown: attempt.hintsShown + 1 };
+/**
+ * Avanza una pista: la suma a las pistas del tipo y, si el ejercicio ya está en el historial
+ * (se respondió o se vio la solución), actualiza allí el número de pistas. Ver una pista no cuenta
+ * como intento. Devuelve el mismo estado si ya no quedan pistas.
+ */
+export function applyHint(state: PracticeState, ex: Exercise, now = Date.now()): PracticeState {
+  const { attempt, stats } = state;
+  if (attempt.hintsShown >= ex.hints.length) return state;
+  const next = { ...attempt, hintsShown: attempt.hintsShown + 1 };
+  const pt = stats.perType[ex.type] ?? { a: 0, s: 0 };
+  let updated: Stats = { ...stats, perType: { ...stats.perType, [ex.type]: { ...pt, h: (pt.h ?? 0) + 1 } } };
+  const id = exerciseId({ type: ex.type, difficulty: ex.difficulty, seed: ex.seed });
+  if (stats.history.some(h => h.id === id)) updated = { ...updated, history: upsertHistory(updated, ex, next, now) };
+  return { attempt: next, stats: updated };
 }
 
 /** Precisión en porcentaje entero (0 si no hay intentos). */

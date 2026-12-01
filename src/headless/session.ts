@@ -3,6 +3,8 @@
 import type { Exercise } from '../domain/types';
 import { applyHint, applyReveal, applySubmit, emptyStats, freshAttempt, accuracy, type Attempt, type Stats } from '../domain/practice';
 import { byId } from '../domain/registry';
+import { exportProgress, parseProgress, reviewCandidates, type ProgressFile } from '../domain/progress';
+import { VERSION } from './version';
 import {
   ApiError, catalog, createExercise, exerciseFromId, exerciseView, glossary, grade, hintView, idOf, solutionView, validate, SYNTAX_GUIDE,
   type Catalog, type ExerciseView, type GlossaryView, type GradeView, type HintView, type NewExerciseParams, type SolutionView, type ValidationView,
@@ -27,9 +29,19 @@ export interface SessionOptions {
 export interface SubmitView extends GradeView { progress: { tries: number; solved: boolean; revealed: boolean }; stats: StatsSummary }
 export interface StatsSummary { attempted: number; solved: number; accuracy: number; streak: number; best: number }
 export interface StatsView extends StatsSummary {
-  byType: { type: string; title: string; attempted: number; solved: number; accuracy: number }[];
+  byType: { type: string; title: string; attempted: number; solved: number; accuracy: number; hints: number }[];
+  /** tipos que conviene repasar (al menos 2 intentos y menos del 80 % de precisión), del peor al mejor */
+  review: { type: string; title: string; attempted: number; solved: number; accuracy: number; hints: number }[];
   recent: Stats['history'];
 }
+export interface NewExerciseOptions extends NewExerciseParams {
+  /** elegir el tipo entre los que conviene repasar */
+  review?: boolean;
+}
+export interface ImportView { imported: true; ignored: number; exportedAt: string | null; stats: StatsView }
+
+/** Tipos entre los que se elige al pedir un ejercicio de repaso. */
+const REVIEW_POOL = 5;
 
 const MAX_ATTEMPTS = 200;
 
@@ -79,8 +91,15 @@ export class Session {
 
   catalog(): Catalog { return catalog(); }
 
-  newExercise(p: NewExerciseParams = {}): ExerciseView {
-    this.current = createExercise(p, this.opts.random);
+  newExercise(p: NewExerciseOptions = {}): ExerciseView {
+    const { review, ...params } = p;
+    if (review) {
+      if (params.type !== undefined) throw new ApiError('invalid_params', 'Indique "type" o "review", no ambos.');
+      const pool = reviewCandidates(this.stats, REVIEW_POOL).filter(r => params.topic === undefined || byId(r.type)?.topic === params.topic);
+      if (!pool.length) throw new ApiError('not_found', 'Aún no hay tipos para repasar: el repaso elige los tipos con al menos dos intentos y menos del 80 % de precisión.');
+      params.type = pool[Math.floor((this.opts.random ?? Math.random)() * pool.length)].type;
+    }
+    this.current = createExercise(params, this.opts.random);
     this.changed();
     return this.view();
   }
@@ -95,9 +114,9 @@ export class Session {
     const ex = this.resolve(id);
     if (index !== undefined) return hintView(ex, index);
     const before = this.attemptOf(ex);
-    const after = applyHint(before, ex);
-    if (after !== before) { this.setAttempt(ex, after); this.changed(); }
-    return hintView(ex, Math.max(after.hintsShown, 1));
+    const next = applyHint({ stats: this.stats, attempt: before }, ex);
+    if (next.attempt !== before) { this.stats = next.stats; this.setAttempt(ex, next.attempt); this.changed(); }
+    return hintView(ex, Math.max(next.attempt.hintsShown, 1));
   }
 
   validate(value: string, field?: string, id?: string): ValidationView {
@@ -126,9 +145,23 @@ export class Session {
 
   statsView(): StatsView {
     const byType = Object.entries(this.stats.perType).map(([type, t]) => ({
-      type, title: byId(type)?.title ?? type, attempted: t.a, solved: t.s, accuracy: accuracy(t),
+      type, title: byId(type)?.title ?? type, attempted: t.a, solved: t.s, accuracy: accuracy(t), hints: t.h ?? 0,
     }));
-    return { ...this.summary(), byType, recent: this.stats.history.slice(0, 20) };
+    const review = reviewCandidates(this.stats).map(r => ({ ...r, title: byId(r.type)!.title }));
+    return { ...this.summary(), byType, review, recent: this.stats.history.slice(0, 20) };
+  }
+
+  /** Progreso en el formato de archivo compartido con la versión web. */
+  exportProgress(): ProgressFile { return exportProgress(this.stats, VERSION); }
+
+  /** Sustituye las estadísticas por las de un archivo de progreso (web, terminal o session.json). */
+  importProgress(data: unknown): ImportView {
+    const r = parseProgress(data);
+    if (!r.ok) throw new ApiError('invalid_params', r.error);
+    this.stats = r.stats;
+    this.attempts.clear();
+    this.changed();
+    return { imported: true, ignored: r.ignored, exportedAt: r.exportedAt, stats: this.statsView() };
   }
 
   resetStats(): StatsView {

@@ -29,13 +29,14 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
 
   // ---- práctica mixta ----
   const mix = h('select', { class: 'mix-select', id: 'mix-select', 'aria-describedby': 'mix-help' }) as HTMLSelectElement;
-  const MIX: [MixMode, string][] = [['off', 'Desactivada'], ['all', 'Todos los temas'], ...TOPIC_ORDER.map(t => [t, TOPIC_LABEL[t]] as [MixMode, string])];
+  const mixHelp = h('p', { id: 'mix-help', class: 'mix-help' });
+  const MIX: [MixMode, string][] = [['off', 'Desactivada'], ['all', 'Todos los temas'], ...TOPIC_ORDER.map(t => [t, TOPIC_LABEL[t]] as [MixMode, string]), ['review', 'Repaso: tipos con más fallos']];
   for (const [m, label] of MIX) mix.appendChild(h('option', { value: m }, label));
   mix.addEventListener('change', () => ctl.setMix(mix.value as MixMode));
   nav.appendChild(h('div', { class: 'mix' },
     h('label', { for: 'mix-select', html: `${icon('shuffle', 15)}<span>Práctica mixta</span>` }),
     mix,
-    h('p', { id: 'mix-help', class: 'mix-help' }, 'Cada ejercicio nuevo es de un tipo al azar.')));
+    mixHelp));
 
   // ---- temas ----
   const groups = new Map<Topic, HTMLDetailsElement>();
@@ -88,6 +89,9 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
     const { exercise, stats, drawerOpen, prefs } = store.get();
     mix.value = prefs.mix;
     mix.classList.toggle('on', prefs.mix !== 'off');
+    mixHelp.textContent = prefs.mix === 'review'
+      ? 'Cada ejercicio nuevo es de uno de los tipos con menor precisión.'
+      : 'Cada ejercicio nuevo es de un tipo al azar.';
     nav.querySelectorAll<HTMLButtonElement>('.type').forEach(b => {
       const on = b.dataset.id === exercise?.type;
       b.classList.toggle('active', on);

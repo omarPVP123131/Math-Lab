@@ -6,6 +6,22 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.6.2] — 2026-11-30
+
+Progreso portátil, pistas en las estadísticas y repaso. No añade temas.
+
+### Añadido
+
+- **Exportar e importar el progreso.** En el diálogo *Progreso*, *Exportar* descarga `math-lab-progreso-AAAA-MM-DD.json` con las estadísticas, las pistas y el historial. *Importar…* lee un archivo, muestra lo que contiene y, tras confirmar, sustituye el progreso del navegador. Los totales deben ser válidos; las entradas sueltas dañadas se descartan y se indica cuántas, y un archivo de una versión futura del formato se rechaza con un mensaje claro.
+- **El mismo archivo sirve en la terminal:** `math-lab export [ARCHIVO]` y `math-lab import ARCHIVO`, y los métodos `progress.export` y `progress.import` (herramientas MCP `export_progress` e `import_progress`, esta marcada como destructiva). También se puede importar un `session.json` de la terminal.
+- **Repaso.** El diálogo *Progreso* muestra *Para repasar*: hasta tres tipos con al menos dos intentos y menos del 80 % de precisión, del peor al mejor, con un botón *Practicar*. La práctica mixta tiene un modo *Repaso: tipos con más fallos*, que se desactiva solo cuando ningún tipo queda por debajo del 80 %. En la terminal, `stats` incluye `review` y `new --review` (`review: true` en `exercise.new`) genera un ejercicio de esos tipos.
+- **Pistas en las estadísticas.** Cada tipo cuenta las pistas vistas (columna *Pistas* del desglose y campo `hints` en `byType`). Ver una pista sigue sin contar como intento; si el ejercicio ya está en el historial, su entrada se actualiza con el nuevo número de pistas.
+- Pruebas: `tests/progress.test.ts` (45 comprobaciones de pistas, repaso, saneado e ida y vuelta, también por el protocolo) y `tests/e2e/progreso.spec.ts` (repaso, repaso mixto, exportación, importación confirmada, cancelada y no válida, y axe del diálogo).
+
+### Corregido
+
+- Una pista vista después de responder no se reflejaba en el historial, que mostraba el número de pistas del momento de la última respuesta.
+
 ## [0.6.1] — 2026-11-30
 
 Versión de rendimiento. No añade temas.
@@ -309,7 +325,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.1...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.2...HEAD
+[0.6.2]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.5...v0.6.0
 [0.5.5]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.4...v0.5.5

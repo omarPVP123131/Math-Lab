@@ -102,5 +102,6 @@ export default defineConfig({
   server: { host: '0.0.0.0', port: 5173, allowedHosts: true },
   preview: { host: '0.0.0.0', allowedHosts: true, headers: vercelHeaders() },
   build: { target: 'es2022', chunkSizeWarningLimit: 1500 },
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [staticContent(), precache()],
 });

@@ -76,23 +76,28 @@ La capa adecuada se selecciona automáticamente según el ejercicio. Las teclas 
 
 ## 4. Práctica mixta
 
-En la parte superior de la barra lateral, el selector **Práctica mixta** permite elegir entre todo el catálogo o un único tema. Con la práctica mixta activa, cada ejercicio nuevo es de un tipo elegido al azar dentro del conjunto (sin repetir el tipo inmediatamente anterior). Seleccionar un tipo concreto en la barra lateral desactiva la práctica mixta. El atajo Alt+M la activa o desactiva.
+En la parte superior de la barra lateral, el selector **Práctica mixta** permite elegir entre todo el catálogo, un único tema o el **repaso**, que solo propone los tipos con menor precisión (véase la sección 5). Con la práctica mixta activa, cada ejercicio nuevo es de un tipo elegido al azar dentro del conjunto (sin repetir el tipo inmediatamente anterior). Seleccionar un tipo concreto en la barra lateral desactiva la práctica mixta. El atajo Alt+M la activa o desactiva.
 
 ## 5. Progreso e historial
 
 El indicador de progreso de la cabecera, que muestra los ejercicios resueltos, la racha actual y la precisión (o Alt+P), abre un panel con:
 
 - resumen: resueltos, intentados, precisión, racha actual y mejor racha;
-- desglose por tipo de ejercicio, con acceso directo a cada tipo;
+- **Para repasar:** hasta tres tipos con al menos dos intentos y menos del 80 % de precisión, del peor al mejor, cada uno con un botón *Practicar*. El botón *Repaso mixto* activa la práctica mixta con esos tipos (hasta cinco); cuando ninguno queda por debajo del 80 %, el repaso se desactiva solo;
+- desglose por tipo de ejercicio, con acceso directo a cada tipo y el número de pistas vistas;
 - historial de los últimos ejercicios, con su estado (resuelto, solución consultada o intentado), número de respuestas y pistas. Cada entrada abre de nuevo el ejercicio.
 
-Los datos se guardan exclusivamente en el almacenamiento local del navegador. El mismo panel permite reiniciarlos.
+Los datos se guardan exclusivamente en el almacenamiento local del navegador. El mismo panel permite reiniciarlos y **exportarlos e importarlos**:
+
+- *Exportar* descarga un archivo `math-lab-progreso-AAAA-MM-DD.json` con las estadísticas, las pistas y el historial.
+- *Importar…* lee un archivo exportado (en este u otro navegador, o en la terminal con `math-lab export`), muestra su contenido y, tras confirmar, **sustituye** el progreso del navegador. Las entradas dañadas se descartan y se indica cuántas.
 
 Reglas de las estadísticas:
 
 - Un ejercicio cuenta como intento con la primera respuesta calificada o al consultar su solución.
 - Un ejercicio cuenta como resuelto si se responde correctamente antes de consultar la solución.
 - La racha aumenta con cada ejercicio resuelto y se reinicia con una respuesta incorrecta o al consultar la solución de un ejercicio no resuelto.
+- Ver una pista no cuenta como intento, pero se suma a las pistas del tipo; si el ejercicio ya estaba en el historial, su entrada se actualiza.
 
 ## 6. Atajos de teclado
 

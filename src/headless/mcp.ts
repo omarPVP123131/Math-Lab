@@ -85,7 +85,7 @@ export function createMcpServer(session: Session, info: ServerInfo) {
       case 'tools/list': return {
         tools: OPERATIONS.map(o => ({
           name: o.tool, title: o.title, description: o.description, inputSchema: mcpSchema(o.params),
-          annotations: { title: o.title, readOnlyHint: o.readOnly, destructiveHint: o.tool === 'reset_stats', idempotentHint: o.readOnly, openWorldHint: false },
+          annotations: { title: o.title, readOnlyHint: o.readOnly, destructiveHint: o.tool === 'reset_stats' || o.tool === 'import_progress', idempotentHint: o.readOnly, openWorldHint: false },
         })),
       };
       case 'tools/call': return callTool(String(p.name ?? ''), p.arguments);

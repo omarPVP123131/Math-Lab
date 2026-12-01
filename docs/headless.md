@@ -98,7 +98,10 @@ math-lab <comando> [argumentos] [opciones]
 | `check [ID] --field K=V [--field K=V ...]` | Califica una respuesta de varios campos. |
 | `check [ID] --answers JSON` | Califica una respuesta expresada como objeto JSON. |
 | `solution [ID]` | Muestra la solución paso a paso y la respuesta final. |
-| `stats [--reset]` | Muestra (o reinicia) las estadísticas. |
+| `new --review [--topic T] [--difficulty N]` | Genera un ejercicio de uno de los tipos que conviene repasar (al menos dos intentos y menos del 80 % de precisión). |
+| `stats [--reset]` | Muestra (o reinicia) las estadísticas, con las pistas por tipo y los tipos para repasar. |
+| `export [ARCHIVO]` | Exporta el progreso en el formato de archivo de Math Lab (el mismo que la web). Sin `ARCHIVO`, lo escribe en la salida estándar. |
+| `import ARCHIVO` | Sustituye las estadísticas de la sesión por las de un archivo exportado en la web o en la terminal; también acepta un `session.json`. |
 | `syntax` | Guía de escritura de respuestas. |
 | `glossary [ID \| TEMA]` | Glosario de notación: completo, de un tema (`general`, `sets`, `complex`) o solo de los símbolos que aparecen en un ejercicio. |
 | `call METODO [PARAMS_JSON]` | Ejecuta un método del protocolo JSON-RPC y escribe el resultado en JSON. |
@@ -186,7 +189,7 @@ Para una única petición sin mantener un proceso abierto, utilice `math-lab cal
 | Método | Parámetros | Resultado | Modifica la sesión |
 |---|---|---|---|
 | `catalog` | — | `Catalog` | No |
-| `exercise.new` | `type?`, `topic?`, `difficulty?`, `seed?` | `ExerciseView` | Sí |
+| `exercise.new` | `type?`, `topic?`, `difficulty?`, `seed?`, `review?` | `ExerciseView` | Sí |
 | `exercise.get` | `id?` | `ExerciseView` | No |
 | `exercise.hint` | `id?`, `index?` | `HintView` | Sí |
 | `answer.validate` | `value`, `field?`, `id?` | `ValidationView` | No |
@@ -194,6 +197,8 @@ Para una única petición sin mantener un proceso abierto, utilice `math-lab cal
 | `exercise.solution` | `id?` | `SolutionView` | Sí |
 | `stats.get` | — | `StatsView` | No |
 | `stats.reset` | — | `StatsView` | Sí |
+| `progress.export` | — | `ProgressFile` | No |
+| `progress.import` | `data` | `ImportView` | Sí |
 | `syntax.guide` | — | `{ guide: string }` | No |
 | `glossary` | `topic?`, `id?` | `GlossaryView` | No |
 | `rpc.describe` | — | Descripción del protocolo con el esquema JSON de cada método | No |
@@ -320,6 +325,8 @@ Cada herramienta corresponde a un método JSON-RPC y acepta los mismos parámetr
 | `get_solution` | `exercise.solution` | — |
 | `get_stats` | `stats.get` | Solo lectura |
 | `reset_stats` | `stats.reset` | Destructiva |
+| `export_progress` | `progress.export` | Solo lectura |
+| `import_progress` | `progress.import` | Destructiva |
 | `answer_syntax_guide` | `syntax.guide` | Solo lectura |
 | `get_notation_glossary` | `glossary` | Solo lectura |
 
@@ -425,10 +432,38 @@ El enunciado nunca incluye la respuesta. La respuesta solo se obtiene con `exerc
 ```ts
 {
   attempted: number; solved: number; accuracy: number; streak: number; best: number;
-  byType: { type: string; title: string; attempted: number; solved: number; accuracy: number }[];
+  byType: { type: string; title: string; attempted: number; solved: number; accuracy: number; hints: number }[];
+  // Tipos que conviene repasar: al menos 2 intentos y menos del 80 % de precisión, del peor al mejor (máximo 3).
+  review: { type: string; title: string; attempted: number; solved: number; accuracy: number; hints: number }[];
   recent: { id: string; type: string; difficulty: 1|2|3; result: "solved"|"revealed"|"attempted"; tries: number; hints: number; at: number }[];
 }
 ```
+
+`hints` cuenta las pistas vistas de cada tipo (desde la versión 0.6.2). Ver una pista no cuenta como intento; si el ejercicio ya está en el historial, la entrada se actualiza con el nuevo número de pistas.
+
+### ProgressFile e ImportView
+
+Formato del archivo de progreso, compartido por la web (diálogo *Progreso*, botones *Exportar* e *Importar*) y la terminal (`export`, `import`, `progress.export`, `progress.import`):
+
+```ts
+// ProgressFile
+{
+  app: "math-lab";
+  format: 1;              // aumenta solo con cambios incompatibles
+  version: string;        // versión de Math Lab que lo creó (informativa)
+  exportedAt: string;     // ISO 8601
+  stats: {
+    attempted: number; solved: number; streak: number; best: number;
+    perType: Record<string, { a: number; s: number; h?: number }>;   // intentos, resueltos, pistas
+    history: { id: string; type: string; difficulty: 1|2|3; result: "solved"|"revealed"|"attempted"; tries: number; hints: number; at: number }[];
+  };
+}
+
+// ImportView
+{ imported: true; ignored: number; exportedAt: string | null; stats: StatsView }
+```
+
+La importación sustituye las estadísticas (no las combina) y borra el progreso por ejercicio de la sesión. Acepta también un `session.json` de la terminal y el contenido guardado en el navegador. Los totales deben ser enteros no negativos; las entradas sueltas que no sean válidas (un tipo con datos dañados o un registro del historial con un identificador incorrecto) se descartan y se cuentan en `ignored`. Un archivo con un `format` mayor que el admitido se rechaza con un mensaje que pide actualizar.
 
 ### Catalog
 
@@ -493,6 +528,7 @@ El [glosario de notación](glosario.md) indica, para cada símbolo, su significa
 - **Tutoría:** para acompañar a una persona, envíe sus respuestas con `submit_answer` sin corregirlas antes; ofrezca `get_hint` tras un error y `get_solution` solo cuando se solicite. El prompt `practice-session` implementa este comportamiento.
 - **Notación:** `answer.fields` explica cómo escribir; `notation` lista los símbolos del enunciado. Si un símbolo es ambiguo para la persona (por ejemplo, $|A|$ frente a $|z|$), `get_notation_glossary` con el `id` del ejercicio devuelve su significado y un ejemplo.
 - **Diagramas de Venn:** en `s-vread` y `s-vcount` el diagrama está en `figure`. En `s-vshade` la respuesta es la lista de regiones (`kind: "regions"`); copiar la expresión del enunciado no se acepta, porque cada elemento debe ser una sola región.
+- **Repaso:** `get_stats` devuelve en `review` los tipos con menor precisión; `new_exercise` con `review: true` genera un ejercicio de uno de ellos. Para continuar en la web el progreso de una sesión, `export_progress` devuelve el archivo que se importa en el diálogo *Progreso*.
 - **Reproducibilidad:** cite el `id` del ejercicio. Con `--web-url`, el campo `webUrl` permite a la persona abrir el mismo ejercicio en la web.
 - **Errores:** `isError: true` (MCP) o un error JSON-RPC indican una llamada incorrecta; el mensaje explica cómo corregirla.
 
@@ -502,3 +538,4 @@ El [glosario de notación](glosario.md) indica, para cada símbolo, su significa
 - `rpc` y `mcp` mantienen la sesión en memoria durante la vida del proceso. Con `--state` (o `MATH_LAB_STATE`) también la persisten.
 - La escritura es atómica (archivo temporal y renombrado). No está pensada para que varios procesos escriban simultáneamente el mismo archivo; asigne un archivo distinto a cada proceso concurrente.
 - La sesión guarda como máximo los 200 ejercicios usados más recientemente y los 50 últimos registros de historial.
+- Para mover el progreso entre la web y la terminal, o entre equipos, use `export` e `import` (véase [ProgressFile](#progressfile-e-importview)).

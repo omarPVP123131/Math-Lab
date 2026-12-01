@@ -75,7 +75,8 @@ El test `tests/layers.test.ts` analiza todas las importaciones y falla ante cual
 | `complex/*`, `sets/*` | Un generador por archivo; `sets/venn.ts` reúne los tres de diagramas de Venn. |
 | `answer-fields.ts` | Descripción de los campos de respuesta de cada `AnswerSpec` (etiquetas, ejemplos LaTeX, formato y ejemplos en texto plano). |
 | `glossary.ts` | Glosario de notación: símbolos por tema (significado, ejemplo, escritura y forma de detectarlos en un ejercicio), símbolos con varios significados y abreviaturas. Fuente única del diálogo *Notación*, del método `glossary`, de `docs/glosario.md` y de los atajos de escritura del editor. |
-| `practice.ts` | Reglas de práctica: intentos, rachas, estadísticas, historial e identificadores. Funciones puras. |
+| `practice.ts` | Reglas de práctica: intentos, rachas, estadísticas (con pistas por tipo), historial e identificadores. Funciones puras. |
+| `progress.ts` | Archivo de progreso (exportación e importación validada, compartida por la web y la terminal) y selección de los tipos para repasar. Funciones puras. |
 
 ### checking
 

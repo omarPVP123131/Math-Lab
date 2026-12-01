@@ -28,7 +28,11 @@ Ejercicios:
                                      Califica una respuesta de varios campos.
   check [ID] --answers '{"r":"2","t":"pi/6"}'
   solution [ID]                      Solución paso a paso (cuenta como intento).
-  stats [--reset]                    Estadísticas de la sesión.
+  new --review [--topic T]           Ejercicio de uno de los tipos con menor precisión.
+  stats [--reset]                    Estadísticas de la sesión (incluye los tipos para repasar).
+  export [ARCHIVO]                   Exporta el progreso (JSON; sin ARCHIVO, a la salida estándar).
+  import ARCHIVO                     Sustituye el progreso por el de un archivo exportado en la
+                                     web o en la terminal (también acepta un session.json).
   syntax                             Guía de escritura de respuestas.
   glossary [ID | TEMA]               Glosario de notación: completo, de un tema (general,
                                      sets, complex) o de los símbolos de un ejercicio.
@@ -55,7 +59,7 @@ Documentación completa: docs/headless.md`;
 
 interface Args { cmd: string; pos: string[]; flags: Map<string, string[]> }
 
-const BOOL_FLAGS = new Set(['json', 'no-state', 'help', 'version', 'reset']);
+const BOOL_FLAGS = new Set(['json', 'no-state', 'help', 'version', 'reset', 'review']);
 const SHORT: Record<string, string> = { h: 'help', v: 'version', t: 'type', d: 'difficulty', s: 'seed', f: 'field', j: 'json' };
 
 function parseArgs(argv: string[]): Args {
@@ -235,7 +239,7 @@ function request(a: Args): { method: string; params: Record<string, unknown> } {
   const pos = [...a.pos];
   switch (a.cmd) {
     case 'types': case 'catalog': return { method: 'catalog', params: {} };
-    case 'new': return { method: 'exercise.new', params: clean({ type: flag(a, 'type'), topic: flag(a, 'topic'), difficulty: intFlag(a, 'difficulty'), seed: intFlag(a, 'seed') }) };
+    case 'new': return { method: 'exercise.new', params: clean({ type: flag(a, 'type'), topic: flag(a, 'topic'), difficulty: intFlag(a, 'difficulty'), seed: intFlag(a, 'seed'), review: has(a, 'review') || undefined }) };
     case 'show': return { method: 'exercise.get', params: clean({ id: onlyId(pos) }) };
     case 'hint': return { method: 'exercise.hint', params: clean({ id: onlyId(pos), index: intFlag(a, 'index') }) };
     case 'validate': {
@@ -250,6 +254,19 @@ function request(a: Args): { method: string; params: Record<string, unknown> } {
     case 'solution': return { method: 'exercise.solution', params: clean({ id: onlyId(pos) }) };
     case 'stats': return { method: has(a, 'reset') ? 'stats.reset' : 'stats.get', params: {} };
     case 'syntax': return { method: 'syntax.guide', params: {} };
+    case 'export': {
+      if (pos.length > 1) throw new UsageError('Uso: math-lab export [ARCHIVO]');
+      return { method: 'progress.export', params: {} };
+    }
+    case 'import': {
+      const [file] = pos;
+      if (!file || pos.length > 1) throw new UsageError('Uso: math-lab import ARCHIVO');
+      let text: string;
+      try { text = readFileSync(resolve(file), 'utf8'); } catch (e) { throw new UsageError(`No se pudo leer ${file}: ${(e as Error).message}`); }
+      let data: unknown;
+      try { data = JSON.parse(text); } catch { throw new UsageError(`${file} no es JSON válido.`); }
+      return { method: 'progress.import', params: { data } };
+    }
     case 'glossary': case 'notacion': case 'notación': {
       const [arg] = pos;
       if (pos.length > 1) throw new UsageError('Uso: math-lab glossary [ID | TEMA]');
@@ -286,6 +303,15 @@ export async function main(argv: string[]): Promise<number> {
   try {
     const { method, params } = request(a);
     const result = call(makeSession(a, true), method, params);
+    if (method === 'progress.export') {
+      const text = JSON.stringify(result, null, 2) + '\n';
+      if (a.pos[0]) {
+        const file = resolve(a.pos[0]);
+        try { writeFileSync(file, text); } catch (e) { throw new UsageError(`No se pudo escribir ${a.pos[0]}: ${(e as Error).message}`); }
+        process.stdout.write(`Progreso exportado en ${file}\n`);
+      } else process.stdout.write(text);
+      return 0;
+    }
     process.stdout.write((json ? JSON.stringify(result, null, 2) : toMarkdown(method, result, { cli: true })) + '\n');
     return 0;
   } catch (e) {

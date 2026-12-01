@@ -18,6 +18,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Carga diferida del editor y respuesta en texto si no carga | Disponible | 0.5.5 |
 | Diagramas de Venn (ejercicios nuevos) | Disponible | 0.6.0 |
 | Menos bloqueo durante la carga y sin desplazamiento del ejercicio | Disponible | 0.6.1 |
+| Exportar e importar el progreso, pistas en las estadísticas y repaso | Disponible | 0.6.2 |
 | Funciones: inyectiva, sobreyectiva y biyectiva; dominio, codominio, rango e imagen | Planificado | 0.7.0 |
 | Relaciones de equivalencia: propiedades reflexiva, simétrica y transitiva | Planificado | 0.8.0 |
 | Progresión aritmética | Planificado | 0.9.0 |
@@ -70,7 +71,6 @@ Una demostración libre no puede calificarse con aritmética exacta. La versión
 
 ## Mejoras transversales sin versión asignada
 
-- **Progreso:** exportar e importar el progreso (hoy solo vive en el navegador), registrar las pistas usadas por ejercicio en el historial y proponer repaso de los tipos con más fallos.
 - **Idiomas:** la aplicación se mantiene solo en español por decisión actual.
 
 ## Criterios de cada versión de tema

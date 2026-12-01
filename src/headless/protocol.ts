@@ -53,8 +53,9 @@ export const OPERATIONS: readonly Operation[] = [
       topic: { type: 'string', enum: [...TOPIC_ORDER], description: 'Tema para la elección aleatoria cuando no se indica "type".' },
       difficulty: { type: 'integer', enum: [1, 2, 3], description: '1 = Básico, 2 = Intermedio, 3 = Avanzado. Por defecto 1.' },
       seed: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER, description: 'Semilla para reproducir un ejercicio concreto.' },
+      review: { type: 'boolean', description: 'Elegir el tipo entre los que conviene repasar (ver "review" en las estadísticas). Incompatible con "type"; se puede combinar con "topic".' },
     }),
-    run: (s, p) => s.newExercise({ type: str(p, 'type'), topic: str(p, 'topic') as never, difficulty: int(p, 'difficulty') as never, seed: int(p, 'seed') }),
+    run: (s, p) => s.newExercise({ type: str(p, 'type'), topic: str(p, 'topic') as never, difficulty: int(p, 'difficulty') as never, seed: int(p, 'seed'), review: p.review === true }),
   },
   {
     method: 'exercise.get', tool: 'get_exercise', title: 'Consultar ejercicio', readOnly: true,
@@ -99,7 +100,7 @@ export const OPERATIONS: readonly Operation[] = [
   },
   {
     method: 'stats.get', tool: 'get_stats', title: 'Estadísticas', readOnly: true,
-    description: 'Estadísticas de la sesión: intentos, resueltos, precisión, racha, desglose por tipo e historial reciente.',
+    description: 'Estadísticas de la sesión: intentos, resueltos, precisión, racha, desglose por tipo (con pistas vistas), tipos que conviene repasar e historial reciente.',
     params: obj(),
     run: s => s.statsView(),
   },
@@ -108,6 +109,18 @@ export const OPERATIONS: readonly Operation[] = [
     description: 'Borra las estadísticas, el historial y los intentos de la sesión.',
     params: obj(),
     run: s => s.resetStats(),
+  },
+  {
+    method: 'progress.export', tool: 'export_progress', title: 'Exportar progreso', readOnly: true,
+    description: 'Devuelve el progreso (estadísticas, pistas e historial) en el formato de archivo de Math Lab, el mismo que exporta la versión web. Se puede guardar e importar después en la web o en otra sesión.',
+    params: obj(),
+    run: s => s.exportProgress(),
+  },
+  {
+    method: 'progress.import', tool: 'import_progress', title: 'Importar progreso', readOnly: false,
+    description: 'Sustituye las estadísticas de la sesión por las de un archivo de progreso: el exportado por la web o por export_progress, o un archivo de sesión de la terminal. Las entradas no válidas se descartan y se informa de cuántas.',
+    params: obj({ data: { type: 'object', description: 'Contenido del archivo de progreso (objeto JSON).' } }, ['data']),
+    run: (s, p) => s.importProgress(p.data),
   },
   {
     method: 'syntax.guide', tool: 'answer_syntax_guide', title: 'Guía de sintaxis', readOnly: true,

@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.6.1-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.6.2-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -26,7 +26,7 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 - **Diagramas de Venn interactivos:** leer la región sombreada, sombrear una expresión con clic o con casillas accesibles y contar elementos por regiones.
 - **Soluciones paso a paso** con revelado progresivo y diagramas de Venn generados.
 - **Editor matemático** con validación de sintaxis en tiempo real y un teclado virtual propio que funciona en dispositivos táctiles y dentro de marcos incrustados.
-- **Práctica mixta, progreso e historial**, almacenados únicamente en el navegador.
+- **Práctica mixta, repaso de los tipos con más fallos, progreso e historial**, almacenados únicamente en el navegador y exportables a un archivo que también lee el modo sin interfaz.
 - **Modo sin interfaz** para terminal, JSON-RPC 2.0 y MCP, en un único archivo sin dependencias.
 - **Uso sin conexión** desde la primera visita (incluidas las bibliotecas y sus fuentes), aviso de versiones nuevas e instalación como aplicación web progresiva.
 - **Cabeceras de seguridad** con una política de contenido (CSP) limitada al propio sitio y a la CDN.

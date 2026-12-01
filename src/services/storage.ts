@@ -5,8 +5,11 @@ import type { Difficulty, Topic } from '../domain/types';
 
 export type { Stats } from '../domain/practice';
 export type Theme = 'auto' | 'light' | 'dark';
-/** Práctica mixta: tipo de ejercicio aleatorio dentro de un tema o de todo el catálogo. */
-export type MixMode = 'off' | 'all' | Topic;
+/**
+ * Práctica mixta: tipo de ejercicio aleatorio dentro de un tema, de todo el catálogo o, en
+ * repaso ('review'), de los tipos con menor precisión.
+ */
+export type MixMode = 'off' | 'all' | 'review' | Topic;
 export interface Prefs { theme: Theme; keyboard: boolean; difficulty: Difficulty; mix: MixMode }
 
 export const STORAGE_KEYS = { stats: 'math-lab:stats:v1', prefs: 'math-lab:prefs:v1' } as const;
@@ -80,6 +83,8 @@ export const storage = {
   },
   loadStats: (): Stats => { ensureMigrated(); const s = read(STORAGE_KEYS.stats, emptyStats); return { ...s, history: Array.isArray(s.history) ? s.history : [] }; },
   saveStats: (s: Stats) => write(STORAGE_KEYS.stats, s),
+  /** Sustituye las estadísticas guardadas (importación de un archivo de progreso). */
+  replaceStats: (s: Stats): Stats => { write(STORAGE_KEYS.stats, s); return s; },
   resetStats: (): Stats => { const s = emptyStats(); write(STORAGE_KEYS.stats, s); return s; },
   loadPrefs: (): Prefs => { ensureMigrated(); return read(STORAGE_KEYS.prefs, defaultPrefs); },
   savePrefs: (p: Prefs) => write(STORAGE_KEYS.prefs, p),

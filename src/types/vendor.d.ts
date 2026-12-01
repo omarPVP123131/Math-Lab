@@ -2,6 +2,9 @@
 export {};
 
 declare global {
+  /** Versión de package.json, inyectada en la compilación (vite.config.ts). */
+  const __APP_VERSION__: string;
+
   interface KatexOptions { displayMode?: boolean; throwOnError?: boolean; strict?: boolean | string; trust?: boolean }
   interface KatexStatic { renderToString(tex: string, options?: KatexOptions): string }
 

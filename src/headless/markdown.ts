@@ -1,7 +1,7 @@
 // Presentación en Markdown de los resultados del modo sin interfaz.
 // Pensada tanto para personas en una terminal como para modelos de lenguaje (LaTeX entre $...$).
 import type { Catalog, ExerciseView, GlossaryView, HintView, SolutionView, ValidationView, VennView } from './api';
-import type { StatsView, SubmitView } from './session';
+import type { ImportView, StatsView, SubmitView } from './session';
 import { SECTION_LABEL } from '../domain/glossary';
 
 export interface MdContext {
@@ -112,9 +112,14 @@ export function mdStats(s: StatsView): string {
     `- Resueltos: ${s.solved} de ${s.attempted} (${s.accuracy} %)`,
     `- Racha actual: ${s.streak} · Mejor racha: ${s.best}`,
   ];
+  if (s.review.length) {
+    out.push('', 'Para repasar (menos del 80 % de precisión):');
+    for (const r of s.review) out.push(`- ${r.title} (\`${r.type}\`): ${r.accuracy} %, ${r.solved} de ${r.attempted}${r.hints ? `, ${r.hints} pista(s)` : ''}`);
+    out.push('', 'Practíquelos con `math-lab new --review`.');
+  }
   if (s.byType.length) {
-    out.push('', '| Tipo | Intentos | Resueltos | Precisión |', '|---|---|---|---|');
-    for (const t of s.byType) out.push(`| ${t.title} (\`${t.type}\`) | ${t.attempted} | ${t.solved} | ${t.accuracy} % |`);
+    out.push('', '| Tipo | Intentos | Resueltos | Precisión | Pistas |', '|---|---|---|---|---|');
+    for (const t of s.byType) out.push(`| ${t.title} (\`${t.type}\`) | ${t.attempted} | ${t.solved} | ${t.accuracy} % | ${t.hints} |`);
   }
   if (s.recent.length) {
     out.push('', 'Historial reciente:');
@@ -172,6 +177,11 @@ export function toMarkdown(method: string, result: unknown, ctx: MdContext = {})
     case 'answer.submit': return mdSubmit(result as SubmitView, ctx);
     case 'exercise.solution': return mdSolution(result as SolutionView);
     case 'stats.get': case 'stats.reset': return mdStats(result as StatsView);
+    case 'progress.import': {
+      const r = result as ImportView;
+      const when = r.exportedAt ? ` (exportado el ${new Date(r.exportedAt).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })})` : '';
+      return [`Progreso importado${when}.${r.ignored ? ` Se descartaron ${r.ignored} entradas no válidas.` : ''}`, '', mdStats(r.stats)].join('\n');
+    }
     case 'syntax.guide': return (result as { guide: string }).guide;
     case 'glossary': return mdGlossary(result as GlossaryView);
     default: return '```json\n' + JSON.stringify(result, null, 2) + '\n```';
