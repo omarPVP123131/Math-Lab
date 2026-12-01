@@ -21,6 +21,7 @@ import { ProgressDialog } from '../ui/components/progress';
 import { NotationDialog } from '../ui/components/notation';
 import { registerServiceWorker } from '../services/offline';
 import { toast } from '../ui/components/toast';
+import { nextTask, whenIdle } from '../services/schedule';
 
 const root = document.getElementById('app')!;
 
@@ -50,18 +51,35 @@ function installNotices() {
   });
 }
 
+type Dialog = { el: HTMLDialogElement; open(): void };
+
+/**
+ * Diálogo que se construye la primera vez que hace falta: al abrirlo o, antes, cuando el navegador
+ * queda inactivo tras la carga. Construir los tres al arrancar alargaba la primera tarea.
+ */
+function lazyDialog(make: () => Dialog): { open(): void; ensure(): void } {
+  let d: Dialog | null = null;
+  const ensure = () => { if (!d) { d = make(); root.appendChild(d.el); } return d; };
+  return { open: () => ensure().open(), ensure };
+}
+
 async function boot() {
   const prefs = storage.loadPrefs();
   document.documentElement.dataset.theme = prefs.theme;
   await loadKatex();
   preloadMathLive();
+  await nextTask(); // la evaluación de KaTeX ocupó la tarea actual
 
   const store = createStore({ exercise: null, attempt: freshAttempt(), stats: storage.loadStats(), prefs, drawerOpen: false });
   const ctl = createController(store, msg => toast(msg, 5000));
-  const help = HelpDialog();
-  const progress = ProgressDialog(store, ctl);
-  const notation = NotationDialog(store);
+  const help = lazyDialog(HelpDialog);
+  const progress = lazyDialog(() => ProgressDialog(store, ctl));
+  const notation = lazyDialog(() => NotationDialog(store));
   const panel = ExercisePanel(store, ctl, notation.open);
+  // Primero se genera y compone el ejercicio (aún fuera del documento) y, en otra tarea, se monta
+  // el resto de la interfaz y se sustituye el contenido estático de una vez, sin estados intermedios.
+  onRoute(r => ctl.open(r));
+  await nextTask();
 
   root.innerHTML = '';
   root.append(
@@ -72,18 +90,16 @@ async function boot() {
       h('main', { class: 'main', id: 'main', tabindex: -1 }, panel.el,
         h('footer', { class: 'foot' }, 'Ejercicios generados y verificados con aritmética exacta, directamente en su navegador.'))),
     Keyboard(store, ctl, panel.submit),
-    help.el,
-    progress.el,
-    notation.el,
   );
   installNotices();
   installShortcuts(ctl, { help: help.open, progress: progress.open, notation: notation.open }, () => store.get().prefs.mix);
-  onRoute(r => ctl.open(r));
   // El editor de respuestas se descarga después de pintar el primer ejercicio: el callback de
   // requestAnimationFrame corre justo antes del pintado y el setTimeout, justo después.
   requestAnimationFrame(() => setTimeout(() => void loadEditor().then(ok => {
     document.documentElement.dataset.editor = ok ? 'ready' : 'failed';
     if (!ok) toast('No se pudo cargar el editor matemático. Puede responder escribiendo en texto.', { ms: 8000 });
+    // Con el editor listo, los diálogos se preparan uno por tarea en los ratos libres.
+    for (const d of [help, notation, progress]) whenIdle(d.ensure);
   }), 0));
 }
 

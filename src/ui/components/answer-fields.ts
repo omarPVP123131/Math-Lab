@@ -14,6 +14,7 @@ import { icon } from '../icons';
 import { rich, tex } from '../adapters/katex';
 import { clearField, createMathField, editorState, whenEditor } from '../adapters/mathfield';
 import { VennInput } from './venn-input';
+import { nextTask } from '../../services/schedule';
 
 export interface AnswerFields {
   el: HTMLElement;
@@ -104,9 +105,12 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
     else {
       const slot = h('div', { class: 'field-loading', id, role: 'status' }, 'Cargando el editor…');
       field = { key: d.key, el: slot, value: () => '', clear: () => {} };
-      void whenEditor().then(ok => {
+      void whenEditor().then(async ok => {
         if (!slot.isConnected) return; // se pasó a otro ejercicio mientras cargaba
         const next = ok ? mathField() : plainField();
+        // Crear el campo y montarlo (MathLive compone su contenido al conectarse) en tareas distintas.
+        await nextTask();
+        if (!slot.isConnected) return;
         const refocus = wantFocus && i === 0 && (document.activeElement === document.body || document.activeElement === null);
         slot.replaceWith(next.el);
         fields[i] = next;

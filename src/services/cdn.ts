@@ -1,6 +1,7 @@
 // Carga de librerías externas desde CDN libre (jsDelivr) con Subresource Integrity.
 // Las versiones y hashes están en cdn-manifest.ts.
 import { CDN } from './cdn-manifest';
+import { nextTask } from './schedule';
 export { CDN, CDN_PRECACHE } from './cdn-manifest';
 
 const TIMEOUT_MS = 20000;
@@ -62,5 +63,7 @@ export function loadMathLive(): Promise<void> {
     await withTimeout(loadScript(CDN.mathlive.js.url, CDN.mathlive.js.sri), TIMEOUT_MS);
     if (!window.MathLive) throw new Error('MathLive se descargó pero no se inicializó');
     await customElements.whenDefined('math-field');
+    // La evaluación del script ya ocupó una tarea larga: los campos se crean en la siguiente.
+    await nextTask();
   })());
 }

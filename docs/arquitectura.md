@@ -95,6 +95,7 @@ El test `tests/layers.test.ts` analiza todas las importaciones y falla ante cual
 | `cdn.ts` | Carga de las bibliotecas con verificación de integridad y tiempo límite. |
 | `storage.ts` | Preferencias y estadísticas en `localStorage`, con migración de claves de versiones anteriores y aviso si el almacenamiento está bloqueado o lleno. |
 | `router.ts` | Enrutado por hash y enlaces compartibles; informa de las partes no válidas de un enlace. |
+| `schedule.ts` | Reparto del trabajo de arranque en tareas cortas (`nextTask`) y trabajo diferido a los ratos libres del navegador (`whenIdle`). |
 | `offline.ts` | Registro del service worker en producción y notificación de disponibilidad sin conexión y de versiones nuevas. |
 
 ### ui

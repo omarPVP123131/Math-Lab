@@ -28,8 +28,8 @@
   .layout { grid-template-columns: minmax(0, 1fr); padding: 1rem 1rem 0; }
   .main { margin: 0 auto; }
   .menu-btn { display: inline-grid; }
-  .side { position: fixed; z-index: 40; top: 0; left: 0; bottom: 0; width: min(340px, 88vw); max-height: none; padding: 0 1rem 1.5rem; padding-left: max(1rem, env(safe-area-inset-left)); background: var(--panel); border-right: 1px solid var(--line); transform: translateX(-102%); transition: transform .22s ease, visibility 0s linear .22s; visibility: hidden; box-shadow: var(--shadow); }
-  .side.open { transform: none; visibility: visible; transition: transform .22s ease; }
+  .side { position: fixed; z-index: 40; top: 0; left: 0; bottom: 0; width: min(340px, 88vw); max-height: none; padding: 0 1rem 1.5rem; padding-left: max(1rem, env(safe-area-inset-left)); background: var(--panel); border-right: 1px solid var(--line); transform: translateX(-102%); transition: transform .22s ease, visibility 0s linear .22s, content-visibility 0s linear .22s; transition-behavior: allow-discrete; visibility: hidden; content-visibility: hidden; box-shadow: var(--shadow); }
+  .side.open { transform: none; visibility: visible; content-visibility: visible; transition: transform .22s ease; }
   .side-head { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1; margin: 0 -1rem; padding: .7rem 1rem; background: var(--panel); border-bottom: 1px solid var(--line); font-weight: 700; }
   .backdrop { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(10,14,25,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
   .backdrop.open { opacity: 1; pointer-events: auto; }

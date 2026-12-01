@@ -35,6 +35,14 @@ export function navigate(r: Route) {
   else location.hash = h;
 }
 
+/**
+ * Sustituye la ruta actual sin añadir una entrada al historial ni disparar `hashchange`: sirve
+ * para completar un enlace incompleto (sin semilla, por ejemplo) y abrirlo en la misma tarea.
+ */
+export function replaceRoute(r: Route) {
+  history.replaceState(history.state, '', formatHash(r));
+}
+
 export function onRoute(cb: (r: ParsedRoute) => void) {
   const fire = () => cb(parseHash(location.hash));
   window.addEventListener('hashchange', fire);

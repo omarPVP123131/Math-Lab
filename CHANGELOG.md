@@ -6,6 +6,28 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.6.1] — 2026-11-30
+
+Versión de rendimiento. No añade temas.
+
+### Cambiado
+
+- **Menos bloqueo durante la carga.** El tiempo total de bloqueo en Lighthouse para móvil baja de 426 ms a 92 ms (mediana de tres ejecuciones) y la puntuación de rendimiento pasa de 89 a 98. Una traza mostró que la evaluación de MathLive ocupa solo unos 30 ms con la CPU a 1/4; el bloqueo venía de hacer todo el arranque en una sola tarea. Ahora:
+  - los diálogos *Ayuda*, *Notación* y *Progreso* se construyen al abrirlos por primera vez o cuando el navegador queda inactivo, uno por tarea, en lugar de al arrancar;
+  - el arranque se reparte en tareas cortas: evaluación de KaTeX, composición del ejercicio y montaje del resto de la interfaz, que sustituye el contenido estático de una vez;
+  - el campo del editor se crea y se monta en tareas distintas de la evaluación de MathLive;
+  - en pantallas estrechas, la barra lateral cerrada no se compone (`content-visibility: hidden`), lo que reduce el primer cálculo de diseño.
+- Al abrir la dirección sin ejercicio (`/`), la dirección completada sustituye a la original en el historial: el botón Atrás ya no vuelve a una página que generaba otro ejercicio.
+
+### Corregido
+
+- **El ejercicio se desplazaba al cargar la página sin dirección de ejercicio.** La página se pintaba sin ejercicio y este se insertaba un instante después, desplazando el contenido (desplazamiento acumulado de diseño de 0,24 en un móvil emulado; el umbral de «bueno» es 0,1). Ahora el ejercicio se abre en la misma tarea y el desplazamiento es de 0,002.
+- El indicador «Cargando el editor…» tiene la altura del campo que lo sustituye, así que el resto del ejercicio ya no salta unos píxeles cuando aparece el editor.
+
+### Añadido
+
+- Prueba de extremo a extremo de la carga sin dirección de ejercicio: sin desplazamiento de diseño y sin entrada adicional en el historial.
+
 ## [0.6.0] — 2026-11-30
 
 Diagramas de Venn: tres tipos de ejercicio nuevos en *Álgebra de conjuntos*, en los que el diagrama forma parte del enunciado o de la respuesta. Ejemplos en el [catálogo](docs/catalogo.md).
@@ -287,7 +309,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.5...v0.6.0
 [0.5.5]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.3...v0.5.4

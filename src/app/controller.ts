@@ -3,7 +3,7 @@ import { byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
 import type { Difficulty, Generator } from '../domain/types';
 import { applyHint, applyReveal, applySubmit } from '../domain/practice';
 import { check, type CheckResult } from '../checking';
-import { navigate, randomSeed, type ParsedRoute } from '../services/router';
+import { navigate, randomSeed, replaceRoute, type ParsedRoute } from '../services/router';
 import { storage, type MixMode, type Theme } from '../services/storage';
 import { freshAttempt, type Store } from './store';
 
@@ -38,7 +38,11 @@ export function createController(store: Store, notify: Notify = () => {}) {
       if (!known) notify(`El enlace no corresponde a ningún tipo de ejercicio («${r.type!.slice(0, 40)}»). Se ha abierto otro ejercicio.`);
       else if (r.invalid) notify(`El enlace tiene ${r.invalid.length > 1 ? 'partes no válidas' : 'una parte no válida'} (${r.invalid.join(' y ')}). Se ha abierto un ejercicio equivalente.`);
       if (r.seed === undefined || r.type !== type || r.difficulty === undefined) {
-        navigate({ type, difficulty, seed: r.seed ?? randomSeed() });
+        // Se completa la dirección y se abre el ejercicio en la misma tarea: esperar al evento
+        // hashchange dejaba pintar la página sin ejercicio y lo insertaba después, desplazando todo.
+        const full = { type, difficulty, seed: r.seed ?? randomSeed() };
+        replaceRoute(full);
+        this.open(full);
         return;
       }
       let exercise;

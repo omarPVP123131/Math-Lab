@@ -310,7 +310,8 @@ p.help-foot { display: block; margin-top: 1rem; font-size: .8rem; }
 
 /* Campo mientras se descarga el editor y campo de texto plano si no está disponible. */
 .field-loading, .plain-field { display: flex; align-items: center; width: 100%; min-height: 56px; padding: .55rem .85rem; border: 1.5px solid var(--line-2); border-radius: 12px; background: var(--field-bg); color: var(--ink); }
-.field-loading { color: var(--muted); font-size: .95rem; }
+.field-loading { color: var(--muted); font-size: .95rem; min-height: 68px; } /* alto del campo de MathLive: el cambio no desplaza la página */
+@media (max-width: 640px) { .field-loading { min-height: 64px; } }
 .field-loading::before { content: ''; width: 14px; height: 14px; margin-right: .6rem; border: 2px solid var(--line-2); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
 .plain-field { font: inherit; font-size: 1.15rem; font-family: var(--mono, ui-monospace, monospace); }
 .plain-field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--focus); }

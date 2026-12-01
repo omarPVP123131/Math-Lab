@@ -50,3 +50,21 @@ test('sin editor se responde en texto plano', async ({ page }) => {
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/);
 });
+
+test('la carga no desplaza el contenido (también sin dirección de ejercicio)', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __cls: number };
+    w.__cls = 0;
+    new PerformanceObserver(l => l.getEntries().forEach(e => { w.__cls += (e as unknown as { value: number }).value; }))
+      .observe({ type: 'layout-shift', buffered: true });
+  });
+  // Sin hash: la dirección se completa y el ejercicio se abre en la misma tarea, sin esperar a
+  // hashchange (antes se pintaba la página sin ejercicio y luego se insertaba, desplazándolo todo).
+  await page.goto('/');
+  await expect(page.locator('math-field')).toHaveCount(1, { timeout: 20_000 });
+  await expect(page).toHaveURL(/#[a-z]+-[a-z]+\/[123]\/\d+$/);
+  // about:blank y la página: completar la dirección no añade una entrada (antes había una tercera).
+  expect(await page.evaluate(() => history.length)).toBe(2);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.05);
+});
