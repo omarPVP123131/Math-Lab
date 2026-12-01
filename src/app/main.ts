@@ -4,7 +4,8 @@ import '../ui/styles/base.css';
 import '../ui/styles/layout.css';
 import '../ui/styles/components.css';
 import '../ui/styles/keyboard.css';
-import { loadVendors } from '../services/cdn';
+import { loadKatex, preloadMathLive } from '../services/cdn';
+import { loadEditor } from '../ui/adapters/mathfield';
 import { storage } from '../services/storage';
 import { onRoute } from '../services/router';
 import { createStore, freshAttempt } from './store';
@@ -52,7 +53,8 @@ function installNotices() {
 async function boot() {
   const prefs = storage.loadPrefs();
   document.documentElement.dataset.theme = prefs.theme;
-  await loadVendors();
+  await loadKatex();
+  preloadMathLive();
 
   const store = createStore({ exercise: null, attempt: freshAttempt(), stats: storage.loadStats(), prefs, drawerOpen: false });
   const ctl = createController(store, msg => toast(msg, 5000));
@@ -77,6 +79,12 @@ async function boot() {
   installNotices();
   installShortcuts(ctl, { help: help.open, progress: progress.open, notation: notation.open }, () => store.get().prefs.mix);
   onRoute(r => ctl.open(r));
+  // El editor de respuestas se descarga después de pintar el primer ejercicio: el callback de
+  // requestAnimationFrame corre justo antes del pintado y el setTimeout, justo después.
+  requestAnimationFrame(() => setTimeout(() => void loadEditor().then(ok => {
+    document.documentElement.dataset.editor = ok ? 'ready' : 'failed';
+    if (!ok) toast('No se pudo cargar el editor matemático. Puede responder escribiendo en texto.', { ms: 8000 });
+  }), 0));
 }
 
 boot().catch(showError);

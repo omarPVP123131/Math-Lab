@@ -29,13 +29,38 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('Tiempo de espera agotado al cargar la CDN')), ms))]);
 }
 
-/** Carga KaTeX y MathLive en paralelo. Resuelve cuando ambos están listos. */
-export async function loadVendors(): Promise<void> {
+/** Carga KaTeX (hoja de estilos y script): imprescindible para mostrar el enunciado. */
+export async function loadKatex(): Promise<void> {
   await withTimeout(Promise.all([
     loadStyle(CDN.katex.css.url, CDN.katex.css.sri),
     loadScript(CDN.katex.js.url, CDN.katex.js.sri),
-    loadScript(CDN.mathlive.js.url, CDN.mathlive.js.sri),
   ]), TIMEOUT_MS);
-  if (!window.katex || !window.MathLive) throw new Error('Las librerías se descargaron pero no se inicializaron');
-  await customElements.whenDefined('math-field');
+  if (!window.katex) throw new Error('KaTeX se descargó pero no se inicializó');
+}
+
+let mathLive: Promise<void> | null = null;
+
+/**
+ * Pide MathLive a la red sin ejecutarlo (`<link rel="preload">`). La descarga avanza mientras se
+ * pinta el ejercicio y `loadMathLive` reutiliza la respuesta. Integridad y CORS deben coincidir
+ * con los del `<script>` para que el navegador la reutilice.
+ */
+export function preloadMathLive(): void {
+  if (document.querySelector('link[data-preload="mathlive"]')) return;
+  const l = document.createElement('link');
+  l.rel = 'preload'; l.as = 'script'; l.href = CDN.mathlive.js.url;
+  l.integrity = CDN.mathlive.js.sri; l.crossOrigin = 'anonymous'; l.dataset.preload = 'mathlive';
+  document.head.appendChild(l);
+}
+
+/**
+ * Carga MathLive, el editor de los campos de respuesta. Se pide después de mostrar el primer
+ * ejercicio para no retrasarlo; las llamadas siguientes devuelven la misma promesa.
+ */
+export function loadMathLive(): Promise<void> {
+  return (mathLive ??= (async () => {
+    await withTimeout(loadScript(CDN.mathlive.js.url, CDN.mathlive.js.sri), TIMEOUT_MS);
+    if (!window.MathLive) throw new Error('MathLive se descargó pero no se inicializó');
+    await customElements.whenDefined('math-field');
+  })());
 }

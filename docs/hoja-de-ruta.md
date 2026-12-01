@@ -15,6 +15,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Contenido sin JavaScript, metadatos para compartir y README | Disponible | 0.5.2 |
 | Accesibilidad y pruebas de extremo a extremo | Disponible | 0.5.3 |
 | Glosario de notación y abreviaturas ([#1](https://github.com/omarPVP123131/Math-Lab/issues/1)) | Disponible | 0.5.4 |
+| Carga diferida del editor y respuesta en texto si no carga | Disponible | 0.5.5 |
 | Diagramas de Venn (ejercicios nuevos) | Planificado | 0.6.0 |
 | Funciones: inyectiva, sobreyectiva y biyectiva; dominio, codominio, rango e imagen | Planificado | 0.7.0 |
 | Relaciones de equivalencia: propiedades reflexiva, simétrica y transitiva | Planificado | 0.8.0 |
@@ -65,7 +66,7 @@ Una demostración libre no puede calificarse con aritmética exacta. La versión
 
 ## Mejoras transversales sin versión asignada
 
-- **Rendimiento:** cargar MathLive de forma diferida, después de mostrar el enunciado, y medir con Lighthouse en móvil.
+- **Rendimiento:** reducir el tiempo total de bloqueo (430 ms en Lighthouse para móvil, en su mayor parte la evaluación de MathLive), por ejemplo evaluando el editor cuando el navegador está inactivo o al enfocar el campo. La carga diferida se publicó en la 0.5.5.
 - **Progreso:** exportar e importar el progreso (hoy solo vive en el navegador), registrar las pistas usadas por ejercicio en el historial y proponer repaso de los tipos con más fallos.
 - **Idiomas:** la aplicación se mantiene solo en español por decisión actual.
 

@@ -1,10 +1,36 @@
 // Adaptador de MathLive (cargado por CDN): crea campos configurados y rastrea el campo activo.
 // El teclado virtual nativo de MathLive se desactiva: dentro de un iframe intenta mostrarse en la
 // ventana padre y no aparece. Usamos un teclado propio (ui/components/keyboard.ts).
-import { CDN } from '../../services/cdn';
+import { CDN, loadMathLive } from '../../services/cdn';
 import { EDITOR_SHORTCUTS } from '../../domain/glossary';
 
 let configured = false;
+
+/** Estado del editor: se descarga en segundo plano tras mostrar el primer ejercicio. */
+export type EditorState = 'loading' | 'ready' | 'failed';
+let editor: EditorState = 'loading';
+let settle!: (ok: boolean) => void;
+const editorSettled = new Promise<boolean>(r => (settle = r));
+let started = false;
+export const editorState = (): EditorState => editor;
+
+/**
+ * Inicia (una sola vez) la carga de MathLive. La llama el punto de entrada después de pintar el
+ * primer ejercicio: si el script llegara antes, su evaluación retrasaría ese primer pintado.
+ */
+export function loadEditor(): Promise<boolean> {
+  if (!started) {
+    started = true;
+    loadMathLive().then(
+      () => { editor = 'ready'; settle(true); },
+      err => { console.error(err); editor = 'failed'; settle(false); },
+    );
+  }
+  return editorSettled;
+}
+
+/** Resuelve cuando termina la carga del editor (`true` si está disponible), sin iniciarla. */
+export const whenEditor = (): Promise<boolean> => editorSettled;
 let nativeKeyboard = true;
 
 /** En táctil, con el teclado propio abierto, evita que aparezca también el teclado del sistema. */

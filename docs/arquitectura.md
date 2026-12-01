@@ -102,7 +102,7 @@ Componentes funcionales que crean DOM con un pequeño ayudante (`dom.ts`) y se s
 
 ### app
 
-`main.ts` es la raíz de composición: carga las bibliotecas, crea el store y el controlador y monta los componentes. `store.ts` es un contenedor de estado observable por claves. `controller.ts` implementa los casos de uso (abrir, verificar, pista, solución, práctica mixta, preferencias) sin tocar el DOM. `shortcuts.ts` registra los atajos globales.
+`main.ts` es la raíz de composición: carga KaTeX, crea el store y el controlador y monta los componentes. MathLive, que pesa unas tres veces más que KaTeX, no retrasa el primer ejercicio: se pide con `<link rel="preload">` en cuanto KaTeX está listo y se ejecuta después del primer pintado. Hasta entonces, cada campo de respuesta es un marcador que `answer-fields.ts` sustituye por el editor; si la descarga falla, por un campo de texto plano cuya entrada pasa por `normalizeInput`, como en el modo sin interfaz. `store.ts` es un contenedor de estado observable por claves. `controller.ts` implementa los casos de uso (abrir, verificar, pista, solución, práctica mixta, preferencias) sin tocar el DOM. `shortcuts.ts` registra los atajos globales.
 
 ### headless
 
@@ -125,7 +125,7 @@ Los generadores trabajan en sentido inverso: eligen primero una solución con va
 | Biblioteca | Uso | Carga |
 |---|---|---|
 | KaTeX 0.19.1 | Composición tipográfica de fórmulas | jsDelivr con SRI |
-| MathLive 0.111.4 | Editor matemático | jsDelivr con SRI |
+| MathLive 0.111.4 | Editor matemático | jsDelivr con SRI, después del primer pintado |
 
 Las dependencias de desarrollo son Vite, TypeScript, tsx, `@types/node` y KaTeX (para comprobar en los tests que todo el LaTeX generado compila). El modo sin interfaz no utiliza ninguna biblioteca externa.
 

@@ -32,6 +32,7 @@ Todas las funciones están disponibles sin ratón ni pantalla táctil.
 - **Anuncios.** El resultado de cada verificación, cada pista y cada paso de la solución se anuncian mediante dos regiones vivas permanentes, `polite` y `assertive`, ocultas visualmente. Las respuestas incorrectas usan la región `assertive`. Las regiones existen desde el inicio, porque una región viva que aparece al mismo tiempo que su contenido no siempre se anuncia.
 - **Fórmulas.** Las fórmulas de enunciados, pistas, soluciones y etiquetas se leen en español (por ejemplo, «A igual a llave menos 5, 0 llave»). KaTeX genera además MathML para los lectores que lo interpretan.
 - **Editor matemático.** Cada campo tiene un nombre accesible derivado de su etiqueta («Módulo común r», «Argumentos theta sub k»). El estado de la escritura («Escritura correcta» o la descripción del error de sintaxis) está asociado al campo y solo se anuncia cuando cambia.
+- **Carga del editor.** Mientras se descarga MathLive, cada campo es una región de estado con el texto «Cargando el editor…». Si el editor no llega a cargarse, el campo de texto plano que lo sustituye conserva la etiqueta y la descripción, y añade una indicación de cómo escribir.
 - **Contadores e iconos.** Los iconos decorativos están ocultos para las tecnologías de apoyo y los contadores numéricos tienen una descripción textual.
 
 ## 3. Presentación
@@ -55,6 +56,26 @@ La prueba `tests/e2e/accesibilidad.spec.ts` se ejecuta en la integración contin
 `tests/e2e/adaptacion.spec.ts` comprueba la ausencia de desplazamiento horizontal entre 320 y 1366 px y el tamaño de los objetivos táctiles.
 
 Las pruebas automáticas no sustituyen a la revisión manual. Antes de publicar cambios en la interfaz conviene recorrer el flujo con NVDA o VoiceOver.
+
+### Revisión manual con lector de pantalla
+
+Combinaciones recomendadas: NVDA con Firefox o Chrome en Windows, y VoiceOver con Safari en macOS e iOS. En cada versión que cambie la interfaz, recorra la lista con un ejercicio de respuesta escrita (`#s-ops/1/5`), uno de opción múltiple (`#s-comp/2/1`) y uno de campos múltiples (`#c-roots/2/11`).
+
+| # | Acción | Resultado esperado |
+|---|---|---|
+| 1 | Cargar la página y pulsar Tab | Se anuncia «Saltar al ejercicio»; al activarlo, el foco pasa al ejercicio. |
+| 2 | Recorrer el enunciado con las flechas | Las fórmulas se leen en español («A unión B», «llave 1, 2 llave»), no como código. |
+| 3 | Llegar al campo de respuesta | Se anuncia la etiqueta («Resultado», «Módulo común r») y la ayuda de formato. |
+| 4 | Escribir una respuesta mal formada y esperar | Se anuncia una sola vez la descripción del error de escritura. |
+| 5 | Pulsar Intro con una respuesta incorrecta | El resultado se anuncia de inmediato, interrumpiendo la lectura. |
+| 6 | Pedir una pista (Alt+H) | Se anuncia «Pista 1 de N» seguida del texto. |
+| 7 | Abrir la solución y avanzar paso a paso | Cada paso se anuncia; el foco va al paso nuevo y, al final, a la respuesta. |
+| 8 | Abrir el teclado virtual (Alt+K) | Las pestañas se anuncian por nombre («Números complejos») y se recorren con las flechas. |
+| 9 | Abrir *Notación* (Alt+G) | Se anuncia el diálogo; «En este ejercicio» lleva a cada entrada; Escape devuelve el foco al botón. |
+| 10 | Elegir una opción en una pregunta de opción múltiple | Se anuncia como botón de alternancia pulsado y después el resultado. |
+| 11 | En móvil, abrir el menú de temas | El resto de la página queda inerte; al cerrar, el foco vuelve al botón de menú. |
+
+Anote cualquier discrepancia en una incidencia con el lector, su versión, el navegador y el ejercicio (`#tipo/nivel/semilla`).
 
 ## 5. Limitaciones conocidas
 

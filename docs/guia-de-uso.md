@@ -55,6 +55,8 @@ El editor es [MathLive](https://cortexjs.io/mathlive/). Además de la escritura 
 | `conj` | conjugado | `comp` | complemento |
 | | | `vacio`, `empty` | ∅ |
 
+El editor se descarga después de mostrar el enunciado, de modo que en conexiones lentas el ejercicio puede leerse antes de que el campo esté listo; mientras tanto, el campo indica «Cargando el editor…». Las preguntas de opción múltiple no lo necesitan.
+
 ### Teclado matemático
 
 El botón **Teclado**, situado junto a la etiqueta del campo de respuesta (o Alt+K), muestra un teclado virtual con cuatro capas:
@@ -120,4 +122,5 @@ Cuando se publica una versión nueva, aparece el aviso «Hay una versión nueva 
 
 - **Enlace no válido.** Si un enlace no corresponde a ningún tipo de ejercicio o tiene una dificultad o semilla incorrectas, se abre un ejercicio equivalente y un aviso lo indica.
 - **Progreso no guardado.** En modo privado, con el almacenamiento bloqueado o lleno, la aplicación funciona con normalidad, pero un aviso indica que el progreso no se conservará.
-- **Bibliotecas no disponibles.** Si KaTeX o MathLive no pueden cargarse (sin conexión en la primera visita, o la CDN bloqueada por un filtro de contenido), una pantalla explica la causa y ofrece reintentar.
+- **Bibliotecas no disponibles.** Si KaTeX no puede cargarse (sin conexión en la primera visita, o la CDN bloqueada por un filtro de contenido), una pantalla explica la causa y ofrece reintentar.
+- **Editor no disponible.** Si solo falla MathLive, los campos pasan a ser de texto plano y se responde escribiendo, por ejemplo, `sqrt(3)`, `pi/6`, `2+3i`, `{1, 2}` o `A union B` (la misma escritura que acepta el [modo sin interfaz](headless.md)). El teclado virtual se oculta, porque no hay editor en el que insertar.

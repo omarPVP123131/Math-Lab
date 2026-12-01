@@ -2,8 +2,24 @@
 
 Este documento recoge los cambios relevantes de cada versión.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto utiliza [Versionado Semántico](https://semver.org/lang/es/).
+Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquetas de git, que usan UTC, las versiones publicadas por la tarde aparecen con el día siguiente.
 
 ## [Sin publicar]
+
+## [0.5.5] — 2026-11-30
+
+Versión de rendimiento y robustez. No añade temas.
+
+### Cambiado
+
+- **El enunciado ya no espera al editor.** La aplicación arranca con KaTeX y muestra el ejercicio; MathLive (188 KB comprimidos, tres cuartas partes del código externo) se descarga mientras tanto y se ejecuta después del primer pintado. Mientras carga, cada campo muestra «Cargando el editor…». En un móvil emulado con 4G lenta y CPU a 1/4, el enunciado aparece en 1,4 s en lugar de 2,6 s y las preguntas de opción múltiple quedan listas un 39 % antes; en las de respuesta escrita el campo está disponible unos 0,35 s más tarde, el tiempo que tarda MathLive en evaluarse tras el pintado.
+
+### Añadido
+
+- **Respuesta en texto si el editor no carga.** Si MathLive no se puede descargar (CDN bloqueada por un filtro de contenido, por ejemplo), los campos pasan a ser de texto plano con la misma escritura que el modo sin interfaz (`sqrt(3)`, `pi/6`, `{1, 2}`, `A union B`), con validación en vivo. Antes, la aplicación mostraba una pantalla de error.
+- Prueba de extremo a extremo `tests/e2e/editor.spec.ts`: enunciado visible con el editor retenido y resolución completa en texto plano con el editor bloqueado.
+- Lista de revisión manual con NVDA y VoiceOver en [docs/accesibilidad.md](docs/accesibilidad.md).
+- Nota sobre la zona horaria de las fechas de este registro.
 
 ## [0.5.4] — 2026-11-30
 
@@ -253,7 +269,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.4...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.5...HEAD
+[0.5.5]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.1...v0.5.2
