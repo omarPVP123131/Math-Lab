@@ -1,6 +1,6 @@
 // Presentación en Markdown de los resultados del modo sin interfaz.
 // Pensada tanto para personas en una terminal como para modelos de lenguaje (LaTeX entre $...$).
-import type { Catalog, ExerciseView, GlossaryView, HintView, SolutionView, ValidationView, VennView } from './api';
+import type { Catalog, ExerciseView, GlossaryView, HintView, SolutionView, ValidationView, VennView, ArrowsView } from './api';
 import type { ImportView, StatsView, SubmitView } from './session';
 import { SECTION_LABEL } from '../domain/glossary';
 
@@ -18,7 +18,7 @@ export function mdCatalog(c: Catalog, ctx: MdContext = {}): string {
   const out = ['# Catálogo de ejercicios', ''];
   for (const t of c.topics) {
     out.push(`## ${t.label} (\`${t.id}\`)`, '', '| Id | Título | Descripción | Respuesta |', '|---|---|---|---|');
-    for (const g of t.types) out.push(`| \`${g.id}\` | ${g.title} | ${g.description} | ${g.answerKind} |`);
+    for (const g of t.types) out.push(`| \`${g.id}\` | ${g.title} | ${g.description} | ${g.answerKinds.join(', ')} |`);
     out.push('');
   }
   out.push(`Dificultades: ${c.difficulties.map(d => `${d.value} = ${d.label}`).join(', ')}.`);
@@ -44,6 +44,7 @@ export function mdExercise(v: ExerciseView, ctx: MdContext = {}): string {
   out.push(v.prompt);
   if (v.display) out.push('', `$$${v.display}$$`);
   if (v.figure) out.push('', ...vennLines(v.figure, ''));
+  if (v.arrows) out.push('', ...arrowLines(v.arrows, ''));
   out.push('', '## Cómo responder', '');
   if (v.answer.options) {
     out.push('Opciones:', ...v.answer.options.map(o => `- \`${o.id}\`: ${o.label}`));
@@ -94,12 +95,23 @@ function vennLines(v: VennView, indent: string): string[] {
   return out;
 }
 
+/** Diagrama sagital descrito en texto: conjuntos y una flecha por línea. */
+function arrowLines(a: ArrowsView, indent: string): string[] {
+  const set = (xs: string[]) => `{${xs.join(', ')}}`;
+  const out = [`${indent}Diagrama sagital de ${a.function}: ${a.domain.name} → ${a.codomain.name}${a.caption ? ` — ${a.caption}` : ''}`,
+    `${indent}- ${a.domain.name} = ${set(a.domain.elements)}, ${a.codomain.name} = ${set(a.codomain.elements)}`,
+    `${indent}- Flechas: ${a.arrows.join('; ')}`];
+  if (a.highlighted) out.push(`${indent}- Resaltados: ${[...a.highlighted.domain.length ? [`en ${a.domain.name}: ${set(a.highlighted.domain)}`] : [], ...a.highlighted.codomain.length ? [`en ${a.codomain.name}: ${set(a.highlighted.codomain)}`] : []].join('; ')}`);
+  return out;
+}
+
 export function mdSolution(s: SolutionView): string {
   const out = [`# Solución de \`${s.id}\``, ''];
   for (const st of s.steps) {
     out.push(`${st.n}. ${st.text}`);
     if (st.math) out.push('', `   $$${st.math}$$`);
     for (const v of st.venn ?? []) out.push('', ...vennLines(v, '   '));
+    if (st.arrows) out.push('', ...arrowLines(st.arrows, '   '));
     out.push('');
   }
   out.push('## Respuesta', '', `$$${s.answer}$$`);

@@ -6,6 +6,23 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.7.0] — 2026-11-30
+
+Nuevo tema: **Funciones**, con tres tipos de ejercicio y tres niveles cada uno. Ejemplos en el [catálogo](docs/catalogo.md).
+
+### Añadido
+
+- **Dominio, codominio y rango** (`f-range`): rango de una función dada por un diagrama sagital (básico) o por una tabla o un conjunto de pares (intermedio), o los elementos del codominio que no son imagen de ninguno. En el nivel avanzado, dominio natural y rango de funciones reales racionales y cuadráticas.
+- **Imagen y preimagen** (`f-img`): imagen f(S) de un subconjunto y preimagen f⁻¹(T) en funciones finitas (por diagrama o por fórmula sobre un conjunto de enteros); en el nivel avanzado, imagen y preimagen de intervalos por funciones afines, cuadráticas y racionales simples.
+- **Inyectiva, sobreyectiva, biyectiva** (`f-class`): clasificación por diagrama sagital, pares o fórmula en conjuntos finitos, y de funciones reales f: I → J entre intervalos. La solución da un contraejemplo cuando falla una propiedad (dos elementos con la misma imagen, o un elemento del codominio sin preimagen).
+- **Respuestas con intervalos.** Nuevo tipo de respuesta `interval`: uniones de intervalos con extremos racionales, puntos aislados, ℝ, ℝ ∖ {a} y ∅. La comparación es exacta: dos escrituras del mismo conjunto, como (−∞, 1) ∪ (1, ∞) y ℝ ∖ {1}, son igualmente correctas. Si los extremos son correctos pero no los cierres, el mensaje lo dice; también indica si faltan o sobran números. La validación en vivo señala un intervalo al revés, vacío o con un corchete junto a ∞. En texto plano se acepta `[2, inf)`, `(-inf, 1) U (1, inf)` o `R \ {3}`.
+- Las imágenes y preimágenes se calculan de forma exacta por tramos monótonos (en el vértice o en la asíntota vertical); las preimágenes de las cuadráticas se generan con extremos racionales.
+- **Diagramas sagitales** en el enunciado y en la solución, con el rango o la preimagen resaltados y un nombre accesible que enumera los conjuntos y cada flecha. En la interfaz sin pantalla, campo `arrows` en `ExerciseView` y en los pasos de la solución.
+- **Teclado *Intervalos*** con corchetes, paréntesis, ∞, ∪, ℝ, ∖ y llaves; se elige solo en las respuestas de intervalos. Las respuestas de conjuntos con letras abren el grupo *Letras*.
+- **Glosario:** sección *Funciones* (14 entradas: f: A → B, imagen de un elemento y de un conjunto, dominio, codominio y rango, preimagen, ℝ, intervalos, ∞, unión de intervalos, ℝ ∖ {a}, vacío, ⟺ y valor absoluto), abreviatura *Dom* y el doble significado de (a, b): par ordenado o intervalo abierto.
+- **Tipos de respuesta por nivel.** `TypeInfo` incluye `answerKinds`, con los tipos de respuesta de todos los niveles (`answerKind` sigue indicando el del nivel básico). El catálogo y `math-lab types` los muestran todos, con los campos de respuesta de cada uno; antes solo aparecía el del nivel básico, también en tipos existentes como `s-cart`, `c-polar` y `c-eq`.
+- Pruebas: `tests/functions.test.ts` (unas 83 000 comprobaciones: parser de intervalos, aritmética de subconjuntos de ℝ, imagen y preimagen comparadas punto a punto con la evaluación directa, calificación y variedad de los ejercicios) y `tests/e2e/funciones.spec.ts` (intervalos con el teclado físico y con el propio, diagrama sagital, letras, axe en ambos temas y uso sin conexión).
+
 ## [0.6.2] — 2026-11-30
 
 Progreso portátil, pistas en las estadísticas y repaso. No añade temas.
@@ -325,7 +342,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.2...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.5...v0.6.0

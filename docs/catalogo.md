@@ -21,7 +21,7 @@ Notación del tema: [glosario](glosario.md#álgebra-de-conjuntos).
 | `s-vshade` | Sombrear un diagrama de Venn | Regiones de un diagrama de Venn |
 | `s-vcount` | Contar con un diagrama de Venn | Número entero |
 | `s-card` | Cardinalidad e inclusión–exclusión | Número entero |
-| `s-cart` | Producto cartesiano y potencia | Conjunto por extensión |
+| `s-cart` | Producto cartesiano y potencia | Conjunto por extensión; número entero |
 
 ### De comprensión a extensión (`s-ext`)
 
@@ -148,7 +148,7 @@ Respuesta: $A$ · 5 pasos de solución · 3 pistas
 
 Campos de respuesta:
 
-- `main`: Una expresión de conjuntos con las variables A, C, equivalente a la dada y con el menor número de apariciones de variables. Operadores: ∪, ∩, \ o - (diferencia), △, complemento (A' o A^c), paréntesis. Ejemplos: `A ∩ B'`, `A \cap B^{c}`, `A cap B^c`, `(A ∪ B)^c`.
+- `main`: Una expresión de conjuntos con las variables A, B, equivalente a la dada y con el menor número de apariciones de variables. Operadores: ∪, ∩, \ o - (diferencia), △, complemento (A' o A^c), paréntesis. Ejemplos: `A ∩ B'`, `A \cap B^{c}`, `A cap B^c`, `(A ∪ B)^c`.
 
 ### ¿Identidad verdadera? (`s-ident`)
 
@@ -297,9 +297,93 @@ Respuesta: $\{(x, 2), (x, 5), (y, 2), (y, 5)\}$ · 2 pasos de solución · 2 pis
 
 Respuesta: $\{\varnothing, \{5\}\}$ · 3 pasos de solución · 2 pistas
 
-Campos de respuesta:
+Campos de respuesta (conjunto por extensión):
 
 - `main`: Un conjunto por extensión entre llaves. El orden y los repetidos no importan. Use ∅ o {} para el vacío; los pares ordenados se escriben (a, b). Ejemplos: `{1, 4, 7}`, `\{1, 4, 7\}`, `∅`, `{}`, `{(1,a), (2,b)}`, `{∅, {1}}`.
+
+Campos de respuesta (número entero):
+
+- `main`: Un número entero. Ejemplos: `42`.
+
+## Funciones
+
+Notación del tema: [glosario](glosario.md#funciones).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `f-range` | Dominio, codominio y rango | Conjunto por extensión; intervalo o unión de intervalos |
+| `f-img` | Imagen y preimagen | Conjunto por extensión; intervalo o unión de intervalos |
+| `f-class` | Inyectiva, sobreyectiva, biyectiva | Opción múltiple |
+
+### Dominio, codominio y rango (`f-range`)
+
+Dominio, codominio y rango de funciones dadas por diagramas sagitales, tablas, pares ordenados o fórmulas reales.
+
+**Ejemplo, nivel Básico** — `f-range/1/7`
+
+> La función $h\colon A\to B$ está dada por el diagrama sagital. ¿Qué elementos del **codominio** no son imagen de ningún elemento? (Escriba $\varnothing$ si no hay ninguno.)
+
+Respuesta: $\{p, q, s, t\}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `f-range/3/7`
+
+> Determine el **dominio natural** de la función real $f$. Escríbalo con intervalos.
+>
+> $$f(x) = \frac{4}{x-2}$$
+
+Respuesta: $\mathbb{R}\setminus\{2\}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta (conjunto por extensión):
+
+- `main`: Un conjunto por extensión entre llaves. El orden y los repetidos no importan. Use ∅ o {} para el vacío; los pares ordenados se escriben (a, b). Ejemplos: `{1, 4, 7}`, `\{1, 4, 7\}`, `∅`, `{}`, `{(1,a), (2,b)}`, `{∅, {1}}`.
+
+Campos de respuesta (intervalo o unión de intervalos):
+
+- `main`: Un subconjunto de ℝ en notación de intervalos: [a, b], (a, b), [a, b) o (a, b]. -∞ y ∞ (escriba inf o ∞) van siempre con paréntesis. Una varios intervalos con ∪ (o U) y escriba los puntos aislados entre llaves, p. ej. {3}. También se aceptan ℝ (o R), ℝ \ {a, b} y ∅. Los extremos son exactos: enteros o fracciones como 3/2. Ejemplos: `[2, inf)`, `(-inf, 1) U (1, inf)`, `R \ {3}`, `[-1/2, 4]`, `(-∞, 0] ∪ [4, ∞)`, `∅`.
+
+### Imagen y preimagen (`f-img`)
+
+Imagen de un subconjunto y preimagen de un conjunto, en funciones finitas y en funciones reales sobre intervalos.
+
+**Ejemplo, nivel Básico** — `f-img/1/7`
+
+> Para la función $h\colon A\to B$ del diagrama: calcule la **preimagen** $h^{-1}(T)$ del conjunto $T = \{p\}$. (Escriba $\varnothing$ si es vacía.)
+
+Respuesta: $\varnothing$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `f-img/3/7`
+
+> Calcule la **imagen** $f(I)$ del intervalo $I = (-2,\ 2]$. Escríbala con intervalos.
+>
+> $$f(x) = -2x$$
+
+Respuesta: $[-4,\ 4)$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (conjunto por extensión):
+
+- `main`: Un conjunto por extensión entre llaves. El orden y los repetidos no importan. Use ∅ o {} para el vacío; los pares ordenados se escriben (a, b). Ejemplos: `{1, 4, 7}`, `\{1, 4, 7\}`, `∅`, `{}`, `{(1,a), (2,b)}`, `{∅, {1}}`.
+
+Campos de respuesta (intervalo o unión de intervalos):
+
+- `main`: Un subconjunto de ℝ en notación de intervalos: [a, b], (a, b), [a, b) o (a, b]. -∞ y ∞ (escriba inf o ∞) van siempre con paréntesis. Una varios intervalos con ∪ (o U) y escriba los puntos aislados entre llaves, p. ej. {3}. También se aceptan ℝ (o R), ℝ \ {a, b} y ∅. Los extremos son exactos: enteros o fracciones como 3/2. Ejemplos: `[2, inf)`, `(-inf, 1) U (1, inf)`, `R \ {3}`, `[-1/2, 4]`, `(-∞, 0] ∪ [4, ∞)`, `∅`.
+
+### Inyectiva, sobreyectiva, biyectiva (`f-class`)
+
+Clasificar funciones dadas por diagramas sagitales, pares, fórmulas en conjuntos finitos y funciones reales entre intervalos.
+
+**Ejemplo, nivel Básico** — `f-class/1/7`
+
+> La función $h\colon A\to B$ está dada por el diagrama sagital. ¿Cómo se clasifica?
+
+Respuesta: $\text{Biyectiva (inyectiva y sobreyectiva)}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `f-class/3/7`
+
+> ¿Cómo se clasifica la función $f$?
+>
+> $$f\colon (0,\ \infty) \to (-\infty,\ -1),\quad f(x) = \frac{-x-2}{x}$$
+
+Respuesta: $\text{Biyectiva (inyectiva y sobreyectiva)}$ · 6 pasos de solución · 2 pistas
 
 ## Números complejos
 
@@ -310,10 +394,10 @@ Notación del tema: [glosario](glosario.md#números-complejos).
 | `c-ops` | Operaciones en forma binómica | Número complejo |
 | `c-div` | División de complejos | Número complejo |
 | `c-powi` | Potencias de i | Número complejo |
-| `c-polar` | Forma polar y exponencial | Módulo y argumento |
+| `c-polar` | Forma polar y exponencial | Módulo y argumento; número complejo |
 | `c-moivre` | Potencias (De Moivre) | Número complejo |
 | `c-roots` | Raíces n-ésimas | Módulo común y lista de argumentos |
-| `c-eq` | Ecuaciones en ℂ | Lista de números complejos |
+| `c-eq` | Ecuaciones en ℂ | Lista de números complejos; número complejo |
 
 ### Operaciones en forma binómica (`c-ops`)
 
@@ -410,10 +494,14 @@ Respuesta: $r = 5,\quad \theta = 0 \;(+2k\pi)$ · 3 pasos de solución · 2 pist
 
 Respuesta: $r = 24,\quad \theta = -\frac{\pi}{2}\;(+2k\pi)$ · 4 pasos de solución · 1 pistas
 
-Campos de respuesta:
+Campos de respuesta (módulo y argumento):
 
 - `r`: El módulo exacto (entero, fracción o radical). Ejemplos: `2`, `2sqrt(2)`, `2\sqrt{2}`, `3/2`.
 - `t`: Un argumento en radianes (múltiplo de π) o en grados con °. Se acepta cualquier representante módulo 2π. Ejemplos: `3pi/4`, `\frac{3\pi}{4}`, `-5π/4`, `135°`.
+
+Campos de respuesta (número complejo):
+
+- `main`: Un número complejo en forma binómica a + bi: una sola parte real y una sola parte imaginaria, con i como factor una única vez, sin i en denominadores y sin funciones por evaluar (cos, sen, e, módulo, conjugado). Ejemplos: `3 - 2i`, `3/5 + 4/5 i`, `\frac{3}{5}+\frac{4}{5}i`, `sqrt(3) + i`, `-1 + √3 i`.
 
 ### Potencias (De Moivre) (`c-moivre`)
 
@@ -484,6 +572,10 @@ Respuesta: $z = -5 \pm i$ · 4 pasos de solución · 2 pistas
 
 Respuesta: $z_1 = -3 - 3i,\quad z_2 = 3 + i$ · 5 pasos de solución · 2 pistas
 
-Campos de respuesta:
+Campos de respuesta (lista de números complejos):
 
 - `main`: Todas las soluciones separadas por comas, cada una en forma binómica a + bi. Se admite ± para abreviar pares de soluciones. El orden no importa; no repita soluciones. Ejemplos: `2 + 3i, 2 - 3i`, `2 ± 3i`, `2 \pm 3i`, `-1/2, 3i`.
+
+Campos de respuesta (número complejo):
+
+- `main`: Un número complejo en forma binómica a + bi: una sola parte real y una sola parte imaginaria, con i como factor una única vez, sin i en denominadores y sin funciones por evaluar (cos, sen, e, módulo, conjugado). Ejemplos: `3 - 2i`, `3/5 + 4/5 i`, `\frac{3}{5}+\frac{4}{5}i`, `sqrt(3) + i`, `-1 + √3 i`.

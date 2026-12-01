@@ -228,6 +228,96 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
   },
 
   // ── Números complejos ───────────────────────────────────────────────────────
+  // ── Funciones ───────────────────────────────────────────────────────────────
+  {
+    id: 'fn-arrow', section: 'functions', tex: R`f\colon A \to B`, name: 'Función de A en B',
+    meaning: R`Regla que asigna a **cada** elemento de $A$ (el dominio) **exactamente un** elemento de $B$ (el codominio).`,
+    example: R`$f\colon \{1, 2\} \to \{p, q\}$ con $f(1) = q,\ f(2) = q$ es una función; no hace falta usar todo $B$.`,
+    commands: [R`\colon`, R`\to`],
+  },
+  {
+    id: 'fn-value', section: 'functions', tex: 'f(x)', name: 'Imagen de un elemento',
+    meaning: R`Elemento del codominio que la función asigna a $x$. Se dice que $x$ es una preimagen de $f(x)$.`,
+    example: R`Si $f(x) = x^{2}$, entonces $f(-2) = 4$: $4$ es la imagen de $-2$.`,
+    pattern: /(^|[^\\a-zA-Z])[fgh]\((?:-?\d|x)/,
+  },
+  {
+    id: 'fn-domain', section: 'functions', tex: R`\operatorname{Dom} f`, name: 'Dominio',
+    meaning: R`Conjunto de salida de la función. Si solo se da la fórmula de una función real, se toma su **dominio natural**: los $x$ reales para los que la fórmula tiene sentido.`,
+    example: R`$\operatorname{Dom} \frac{1}{x - 2} = \mathbb{R} \setminus \{2\}$`,
+    commands: [R`\operatorname{Dom}`],
+  },
+  {
+    id: 'fn-range', section: 'functions', tex: R`\text{rango}`, name: 'Codominio y rango',
+    meaning: R`El **codominio** es el conjunto de llegada; el **rango** (o conjunto imagen) son los elementos del codominio que de verdad son imagen de alguno: $\{f(x) \mid x \in \operatorname{Dom} f\}$. El rango puede ser más pequeño que el codominio.`,
+    example: R`Para $f\colon \{1, 2\} \to \{p, q, r\}$ con $f(1) = f(2) = q$: el codominio es $\{p, q, r\}$ y el rango, $\{q\}$.`,
+    textPattern: /\brango\b/,
+  },
+  {
+    id: 'fn-image-set', section: 'functions', tex: 'f(S)', name: 'Imagen de un conjunto',
+    meaning: R`Conjunto de las imágenes de los elementos de $S$: $f(S) = \{f(x) \mid x \in S\}$. La imagen de todo el dominio es el rango.`,
+    example: R`Si $f(x) = x^{2}$, entonces $f([-1, 2]) = [0, 4]$.`,
+    pattern: /[fgh]\((?:S|I)\)|[fgh]\\left\(/,
+  },
+  {
+    id: 'preimage', section: 'functions', tex: R`f^{-1}(T)`, name: 'Preimagen (imagen inversa)',
+    meaning: R`Elementos del dominio cuya imagen está en $T$: $f^{-1}(T) = \{x \in \operatorname{Dom} f \mid f(x) \in T\}$. Existe para **cualquier** función, aunque no tenga inversa, y puede ser vacía.`,
+    example: R`Si $f(x) = x^{2}$, entonces $f^{-1}(\{4\}) = \{-2, 2\}$ y $f^{-1}(\{-1\}) = \varnothing$.`,
+    pattern: /[fgh]\^\{-1\}/,
+  },
+  {
+    id: 'reals', section: 'functions', tex: R`\mathbb{R}`, name: 'Números reales',
+    meaning: 'Todos los números de la recta: enteros, fracciones e irracionales.',
+    example: R`$\mathbb{R} = (-\infty, \infty)$`,
+    input: { editor: ['reales'], key: 'Intervalos › ℝ', plain: ['R', 'ℝ'], latex: R`\mathbb{R}` },
+    commands: [R`\mathbb{R}`],
+  },
+  {
+    id: 'interval', section: 'functions', tex: R`[a, b],\ (a, b),\ [a, b)`, name: 'Intervalo',
+    meaning: R`Números entre $a$ y $b$. El corchete incluye el extremo y el paréntesis lo excluye: $[a, b) = \{x \mid a \le x < b\}$. Un solo punto se escribe $\{a\}$.`,
+    example: R`$[1, 3)$ contiene al $1$ y al $2{,}9$, pero no al $3$.`,
+    input: { key: 'Intervalos › [ ) y ( ]', plain: ['[1, 3)', '(-2, 5]', ']1, 3['], latex: R`[a,\ b)` },
+    pattern: /[[(](?:-?\d|-\\infty|-?\\frac)[^,]*,\\ /,
+  },
+  {
+    id: 'infty', section: 'functions', tex: R`\infty`, name: 'Infinito',
+    meaning: R`No es un número: indica que el intervalo no tiene cota por ese lado. Por eso junto a $\infty$ y $-\infty$ siempre va paréntesis.`,
+    example: R`$[2, \infty) = \{x \mid x \ge 2\}$`,
+    input: { editor: ['infinito'], key: 'Intervalos › ∞', plain: ['∞', 'inf', 'oo', 'infinito'], latex: R`\infty` },
+    commands: [R`\infty`],
+  },
+  {
+    id: 'interval-union', section: 'functions', tex: R`I \cup J`, name: 'Unión de intervalos',
+    meaning: R`Números que están en alguno de los intervalos. Un conjunto con «huecos» se escribe como unión de intervalos.`,
+    example: R`$\{x \mid x^{2} \ge 1\} = (-\infty, -1] \cup [1, \infty)$`,
+    input: { key: 'Intervalos › ∪', plain: ['∪', 'U', 'u'], latex: R`\cup` },
+    commands: [R`\cup`],
+  },
+  {
+    id: 'interval-minus', section: 'functions', tex: R`\mathbb{R} \setminus \{a\}`, name: 'Todos los reales salvo puntos',
+    meaning: R`Los números reales excepto los indicados. Equivale a una unión de intervalos abiertos.`,
+    example: R`$\mathbb{R} \setminus \{1\} = (-\infty, 1) \cup (1, \infty)$`,
+    input: { key: 'Intervalos › ∖', plain: ['R \\ {1}', 'R - {1}', 'R menos {1}'], latex: R`\setminus` },
+    commands: [R`\setminus`],
+  },
+  {
+    id: 'fn-empty', section: 'functions', tex: R`\varnothing`, name: 'Conjunto vacío',
+    meaning: R`Conjunto sin elementos; por ejemplo, la preimagen de un conjunto que no corta al rango.`,
+    input: { key: 'Intervalos › ∅', plain: ['∅', '{}', 'vacio'], latex: R`\varnothing` },
+    commands: [R`\varnothing`, R`\emptyset`],
+  },
+  {
+    id: 'iff', section: 'functions', tex: R`p \iff q`, name: 'Si y solo si',
+    meaning: R`Las dos afirmaciones son equivalentes: cada una implica la otra.`,
+    example: R`$x - 4 = 0 \iff x = 4$`,
+    commands: [R`\iff`],
+  },
+  {
+    id: 'fn-abs', section: 'functions', tex: '|x|', name: 'Valor absoluto',
+    meaning: R`Distancia de $x$ al $0$; $|x - h|$ es la distancia de $x$ a $h$. Así, $|x - h| \le r$ significa $h - r \le x \le h + r$.`,
+    example: R`$|x - 1| < 2 \iff -1 < x < 3$`,
+    pattern: /\|[^|]*x[^|]*\|/,
+  },
   {
     id: 'complexes', section: 'complex', tex: R`\mathbb{C}`, name: 'Números complejos',
     meaning: R`Conjunto de los números $a + bi$ con $a$ y $b$ reales.`,
@@ -391,6 +481,14 @@ export const AMBIGUOUS: readonly AmbiguousSymbol[] = [
     ],
     tip: 'La diferencia simétrica siempre aparece entre dos conjuntos; el discriminante aparece solo, como un número.',
   },
+  {
+    tex: R`(a, b)`,
+    uses: [
+      { section: 'sets', tex: R`(a, b)`, meaning: 'Par ordenado: un elemento del producto cartesiano (o de una función dada por pares).' },
+      { section: 'functions', tex: R`(a, b)`, meaning: R`Intervalo abierto: los números reales entre $a$ y $b$, sin los extremos.` },
+    ],
+    tip: 'En las respuestas de intervalos (y siempre que aparezca ∞, ∪ o un corchete) es un intervalo; dentro de llaves, como en {(1, p), (2, q)}, es un par ordenado.',
+  },
 ];
 
 /** Abreviaturas que aparecen en los ejercicios, en las soluciones o en los identificadores. */
@@ -404,11 +502,13 @@ export interface Abbreviation {
 }
 
 export const ABBREVIATIONS: readonly Abbreviation[] = [
-  { abbr: 'c-…, s-…', full: 'números complejos, álgebra de conjuntos', usage: 'Prefijo del tipo de ejercicio en los identificadores `tipo/dificultad/semilla` (por ejemplo, `s-ext/2/1`: tipo `s-ext`, dificultad 2, semilla 1). El catálogo describe todos los tipos.', section: 'general' },
+  { abbr: 'c-…, s-…, f-…', full: 'números complejos, álgebra de conjuntos, funciones', usage: 'Prefijo del tipo de ejercicio en los identificadores `tipo/dificultad/semilla` (por ejemplo, `s-ext/2/1`: tipo `s-ext`, dificultad 2, semilla 1). El catálogo describe todos los tipos.', section: 'general' },
   { abbr: '1, 2, 3', full: 'Básico, Intermedio, Avanzado', usage: 'Nivel de dificultad en los identificadores y en el modo sin interfaz.', section: 'general' },
   { abbr: 'U', full: 'universo', usage: 'Conjunto respecto del cual se calcula el complemento.', section: 'sets' },
   { abbr: 'c (en $A^{c}$)', full: 'complemento', usage: R`$A^{c}$, $A'$ y $\overline{A}$ significan lo mismo y se aceptan en las respuestas.`, section: 'sets' },
   { abbr: R`$\mathcal{P}$`, full: 'conjunto potencia (conjunto de las partes)', usage: R`$\mathcal{P}(A)$ reúne todos los subconjuntos de $A$.`, section: 'sets' },
+  { abbr: 'Dom', full: 'dominio', usage: R`$\operatorname{Dom} f$ es el dominio de $f$; si solo se da la fórmula, el dominio natural.`, section: 'functions' },
+  { abbr: 'A, B', full: 'dominio y codominio', usage: R`En $f\colon A \to B$, $A$ es el conjunto de salida y $B$ el de llegada.`, section: 'functions' },
   { abbr: 'Re, Im', full: 'parte real, parte imaginaria', usage: R`$\operatorname{Re}(a + bi) = a$, $\operatorname{Im}(a + bi) = b$.`, section: 'complex' },
   { abbr: 'cis', full: 'coseno más i por seno', usage: R`$\operatorname{cis}\theta = \cos\theta + i\sin\theta$. Una respuesta escrita así se reconoce, pero si se pide la forma binómica se califica como parcialmente correcta.`, section: 'complex' },
   { abbr: 'sin, cos', full: 'seno, coseno', usage: R`La notación matemática escribe $\sin$; en español es habitual $\operatorname{sen}$. Significan lo mismo.`, section: 'complex' },

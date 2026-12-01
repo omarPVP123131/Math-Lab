@@ -1,7 +1,7 @@
 // API sin interfaz: vistas serializables (JSON) de catálogo, ejercicios, pistas, soluciones y calificaciones.
 // Funciones puras sobre las capas core, domain y checking. No usa el DOM ni APIs de Node.
-import { byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
-import { DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER, type AnswerSpec, type Difficulty, type Exercise, type Topic, type VennSpec } from '../domain/types';
+import { answerKindsOf, byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
+import { DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER, type AnswerSpec, type Difficulty, type Exercise, type Topic, type VennSpec, type ArrowSpec } from '../domain/types';
 import { answerFields } from '../domain/answer-fields';
 import { exerciseId, parseExerciseId, type Attempt } from '../domain/practice';
 import { check, normalizeInputs, validateField, type CheckResult } from '../checking';
@@ -22,7 +22,9 @@ export class ApiError extends Error {
 
 // ── Catálogo ──────────────────────────────────────────────────────────────────
 
-export interface TypeInfo { id: string; topic: Topic; title: string; description: string; answerKind: AnswerSpec['kind'] }
+export interface TypeInfo { id: string; topic: Topic; title: string; description: string; answerKind: AnswerSpec['kind']; answerKinds: AnswerSpec['kind'][] }
+/** `answerKind` es el del nivel básico (compatibilidad); `answerKinds`, los de todos los niveles. */
+const kindsOf = (id: string) => { const answerKinds = answerKindsOf(id); return { answerKind: answerKinds[0], answerKinds }; };
 export interface Catalog {
   apiVersion: string;
   topics: { id: Topic; label: string; types: TypeInfo[] }[];
@@ -31,14 +33,13 @@ export interface Catalog {
 }
 
 /** Tipo de respuesta de un generador (se obtiene generando un ejemplo determinista). */
-const answerKindOf = (id: string): AnswerSpec['kind'] => makeExercise(id, 1, 1).answer.kind;
 
 export function catalog(): Catalog {
   return {
     apiVersion: API_VERSION,
     topics: TOPICS.map(t => ({
       id: t, label: TOPIC_LABEL[t],
-      types: byTopic(t).map(g => ({ id: g.id, topic: g.topic, title: g.title, description: g.description, answerKind: answerKindOf(g.id) })),
+      types: byTopic(t).map(g => ({ id: g.id, topic: g.topic, title: g.title, description: g.description, ...kindsOf(g.id) })),
     })),
     difficulties: DIFFICULTIES.map(d => ({ value: d, label: DIFFICULTY_LABEL[d] })),
     idFormat: 'tipo/dificultad/semilla, por ejemplo c-eq/2/1234',
@@ -92,6 +93,8 @@ export interface ExerciseView {
   display: string | null;
   /** diagrama de Venn que forma parte del enunciado (s-vread, s-vcount) */
   figure?: VennView;
+  /** diagrama sagital que forma parte del enunciado (funciones entre conjuntos finitos) */
+  arrows?: ArrowsView;
   answer: {
     kind: AnswerSpec['kind'];
     fields: FieldView[];
@@ -132,6 +135,7 @@ export function exerciseView(ex: Exercise, attempt?: Attempt, webBase?: string):
     notation: notationIn(ex, g.topic).map(e => ({ notation: e.tex, name: e.name })),
   };
   if (ex.figure) view.figure = vennView(ex.figure);
+  if (ex.arrows) view.arrows = arrowsView(ex.arrows);
   if (webBase) view.webUrl = `${webBase.replace(/#.*$/, '').replace(/\/?$/, '/')}#${id}`;
   return view;
 }
@@ -203,7 +207,18 @@ export interface VennView {
   /** contenido de cada región, si el paso lo incluye */
   regions?: { region: string; content: string[] }[];
 }
-export interface StepView { n: number; text: string; math?: string; venn?: VennView[] }
+/** Diagrama sagital descrito como datos: conjuntos y flecha de cada elemento. */
+export interface ArrowsView {
+  function: string;
+  domain: { name: string; elements: string[] };
+  codomain: { name: string; elements: string[] };
+  /** una flecha por elemento del dominio, p. ej. "1 → p" */
+  arrows: string[];
+  /** elementos resaltados en la solución */
+  highlighted?: { domain: string[]; codomain: string[] };
+  caption?: string;
+}
+export interface StepView { n: number; text: string; math?: string; venn?: VennView[]; arrows?: ArrowsView }
 export interface SolutionView { id: string; answer: string; steps: StepView[] }
 
 function regionName(vars: string[], row: Record<string, boolean>): string {
@@ -218,6 +233,18 @@ export function vennView(v: VennSpec): VennView {
   return out;
 }
 
+export function arrowsView(a: ArrowSpec): ArrowsView {
+  const out: ArrowsView = {
+    function: a.fname,
+    domain: { name: a.from.name, elements: [...a.from.items] },
+    codomain: { name: a.to.name, elements: [...a.to.items] },
+    arrows: a.from.items.map((x, i) => `${x} → ${a.to.items[a.map[i]]}`),
+  };
+  if (a.markFrom?.length || a.markTo?.length) out.highlighted = { domain: (a.markFrom ?? []).map(i => a.from.items[i]), codomain: (a.markTo ?? []).map(j => a.to.items[j]) };
+  if (a.caption) out.caption = a.caption;
+  return out;
+}
+
 export function solutionView(ex: Exercise): SolutionView {
   return {
     id: idOf(ex),
@@ -226,6 +253,7 @@ export function solutionView(ex: Exercise): SolutionView {
       n: i + 1, text: s.text,
       ...(s.math ? { math: s.math } : {}),
       ...(s.venn?.length ? { venn: s.venn.map(vennView) } : {}),
+      ...(s.arrows ? { arrows: arrowsView(s.arrows) } : {}),
     })),
   };
 }

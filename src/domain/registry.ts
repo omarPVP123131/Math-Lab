@@ -1,10 +1,11 @@
 // Registro central de generadores. Único punto que conoce todos los tipos de ejercicio.
 import { complexGenerators } from './complex';
 import { setGenerators } from './sets';
+import { functionGenerators } from './functions';
 import { Rng } from './rng';
-import { TOPIC_ORDER, type Difficulty, type Exercise, type Generator, type Topic } from './types';
+import { TOPIC_ORDER, type AnswerSpec, type Difficulty, type Exercise, type Generator, type Topic } from './types';
 
-const ALL: readonly Generator[] = [...complexGenerators, ...setGenerators];
+const ALL: readonly Generator[] = [...complexGenerators, ...setGenerators, ...functionGenerators];
 /** Todos los generadores, en el orden de presentación de los temas. */
 export const GENERATORS: readonly Generator[] = TOPIC_ORDER.flatMap(t => ALL.filter(g => g.topic === t));
 
@@ -16,4 +17,18 @@ export function makeExercise(id: string, d: Difficulty, seed: number): Exercise 
   const g = byId(id);
   if (!g) throw new Error('Tipo desconocido: ' + id);
   return g.generate(new Rng(seed), d, seed);
+}
+
+/**
+ * Tipos de respuesta de un tipo de ejercicio en todos sus niveles (por ejemplo, conjunto por extensión
+ * en los niveles finitos e intervalo en el avanzado), en orden de aparición. Se muestrean varias semillas por nivel.
+ */
+export function answerKindsOf(id: string): AnswerSpec['kind'][] {
+  const kinds: AnswerSpec['kind'][] = [];
+  for (const d of [1, 2, 3] as Difficulty[])
+    for (let seed = 1; seed <= 6; seed++) {
+      const k = makeExercise(id, d, seed).answer.kind;
+      if (!kinds.includes(k)) kinds.push(k);
+    }
+  return kinds;
 }

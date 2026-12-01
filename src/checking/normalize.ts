@@ -120,6 +120,12 @@ export function normalizeInput(spec: AnswerSpec, field: string, text: string): s
     s = s.replace(/\\(?=\s|\(|[A-Z](?![a-zA-Z]))/g, '\\setminus ').replace(/(?<![\\a-zA-Z])menos(?![a-zA-Z])/gi, '\\setminus ');
     s = convertComplement(s);
   }
+  if (spec.kind === 'interval') {
+    // «inf», «infinito», «oo» → ∞ ;  «R \ {1}» o «R menos {1}» → ℝ ∖ {1}
+    s = s.replace(/(?<![\\a-zA-Z])(infinity|infinito|infty|inf|oo)(?![a-zA-Z])/gi, '\\infty ');
+    // Solo una barra seguida de un conjunto entre llaves: «\ » sin más es el espacio de LaTeX («[1,\ 2]»).
+    s = s.replace(/\\(?=\s*\{(?![^}]*\\\}))/g, '\\setminus ').replace(/(?<![\\a-zA-Z])menos(?![a-zA-Z])/gi, '\\setminus ');
+  }
   if (spec.kind !== 'setExpr' && spec.kind !== 'setLiteral' && spec.kind !== 'regions') s = s.replace(/\*/g, '\\cdot ');
   return s.replace(/\s{2,}/g, ' ').trim();
 }

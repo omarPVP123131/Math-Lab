@@ -55,6 +55,9 @@ expectIds('s-ops/2/5', ['union', 'difference', 'symdiff', 'complement', 'univers
 expectIds('c-eq/1/77', ['complexes', 'imaginary', 'pm', 'discriminant'], ['union']);
 expectIds('s-simp/1/3', ['membership', 'complement'], ['abs']);
 expectIds('c-roots/2/11', ['root', 'thetak', 'argument', 'exponential']);
+expectIds('f-img/3/2', ['preimage', 'interval', 'interval-union', 'fn-abs', 'fn-value'], ['pair', 'imaginary']);
+expectIds('f-range/1/1', ['fn-arrow', 'fn-range'], ['reals', 'infty']);
+expectIds('f-range/3/1', ['fn-domain', 'reals', 'interval-minus', 'iff', 'infty']);
 
 // ── 2. Datos bien formados ──────────────────────────────────────────────────────────────────────
 const idsSeen = new Set<string>();
@@ -96,6 +99,7 @@ const complexBin = sample(a => a.kind === 'complex');
 const complexList = sample(a => a.kind === 'complexList');
 const polar = sample(a => a.kind === 'polar');
 /** Cómo probar cada forma en texto plano: respuesta, campo y plantilla (§ se sustituye por la forma). */
+const realSet: AnswerSpec = { kind: 'interval', target: [] };
 const PLAIN_CASES: Record<string, [AnswerSpec, string, string]> = {
   braces: [setLit, 'main', '§'], empty: [setLit, 'main', '§'], pair: [setLit, 'main', '{§, (3, 4)}'],
   universe: [setExpr, 'main', 'A ∩ §'], union: [setExpr, 'main', 'A § B'], intersection: [setExpr, 'main', 'A § B'],
@@ -103,6 +107,8 @@ const PLAIN_CASES: Record<string, [AnswerSpec, string, string]> = {
   cdot: [complexBin, 'main', '2§i'], imaginary: [complexBin, 'main', '1 + 2§'], pi: [polar, 't', '§/4'],
   degrees: [polar, 't', '§'], trig: [complexBin, 'main', '2(§ + i sin(pi/4))'], cis: [complexBin, 'main', '§'],
   exponential: [complexBin, 'main', '§'], pm: [complexList, 'main', '1 § 2i'],
+  reals: [realSet, 'main', '§'], interval: [realSet, 'main', '§'], infty: [realSet, 'main', '[2, §)'],
+  'interval-union': [realSet, 'main', '[0, 1) § (2, 3]'], 'interval-minus': [realSet, 'main', '§'], 'fn-empty': [realSet, 'main', '§'],
 };
 let plainChecked = 0;
 for (const e of GLOSSARY) for (const p of e.input?.plain ?? []) {

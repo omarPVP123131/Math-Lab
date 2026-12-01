@@ -62,7 +62,7 @@ En el resto del documento se escribe `math-lab` para referirse a cualquiera de e
 
 **Ejercicio.** Se identifica por la terna `tipo/dificultad/semilla`, por ejemplo `c-roots/2/1234`. La generación es determinista: el mismo identificador produce exactamente el mismo enunciado, la misma respuesta y la misma solución en la CLI, en el protocolo y en la web (`https://<su-dominio>/#c-roots/2/1234`).
 
-**Tipos.** Dieciocho tipos en dos temas (`complex` y `sets`). La lista completa está en el [catálogo](catalogo.md) y se obtiene con `math-lab types`.
+**Tipos.** Veintiún tipos en tres temas (`sets`, `functions` y `complex`). La lista completa está en el [catálogo](catalogo.md) y se obtiene con `math-lab types`.
 
 **Dificultad.** `1` (Básico), `2` (Intermedio) o `3` (Avanzado).
 
@@ -361,8 +361,9 @@ Todos los textos están en español. Las fórmulas se expresan en LaTeX: en lín
   given: string[];               // datos del enunciado, uno por elemento (puede estar vacío)
   display: string | null;        // expresión principal en LaTeX
   figure?: VennView;             // diagrama de Venn del enunciado (s-vread, s-vcount), como en las soluciones
+  arrows?: ArrowsView;           // diagrama sagital del enunciado (funciones finitas), como en las soluciones
   answer: {
-    kind: "complex" | "complexList" | "polar" | "roots" | "setLiteral" | "setExpr" | "regions" | "integer" | "choice";
+    kind: "complex" | "complexList" | "polar" | "roots" | "setLiteral" | "setExpr" | "regions" | "interval" | "integer" | "choice";
     fields: { key: string; label: string; format: string; examples: string[] }[];
     options?: { id: string; label: string }[];   // solo en opción múltiple
     instructions: string;        // cómo construir answers
@@ -375,6 +376,8 @@ Todos los textos están en español. Las fórmulas se expresan en LaTeX: en lín
 ```
 
 El enunciado nunca incluye la respuesta. La respuesta solo se obtiene con `exercise.solution`.
+
+`arrows` describe un diagrama sagital: `function` (nombre), `domain` y `codomain` (`{ name, elements }`), `arrows` con una flecha por elemento del dominio (`"1 → p"`) y, en las soluciones, `highlighted` con los elementos resaltados.
 
 `figure` describe el diagrama del enunciado con la misma estructura que los diagramas de las soluciones: `shaded` lista las regiones sombreadas y `regions`, el contenido de cada región (en `s-vcount`, el número de elementos o una incógnita `x`, `y`). Cada región se nombra por pertenencia, por ejemplo `A ∩ Bᶜ ∩ C`.
 
@@ -423,6 +426,7 @@ El enunciado nunca incluye la respuesta. La respuesta solo se obtiene con `exerc
       shaded: string[];          // regiones sombreadas, p. ej. "A ∩ Bᶜ ∩ C"
       regions?: { region: string; content: string[] }[];   // elementos o cardinalidades por región
     }[];
+    arrows?: ArrowsView;         // diagrama sagital, con los elementos resaltados en highlighted
   }[];
 }
 ```
@@ -471,7 +475,8 @@ La importación sustituye las estadísticas (no las combina) y borra el progreso
 {
   apiVersion: string;
   topics: { id: "complex" | "sets"; label: string;
-            types: { id: string; topic: string; title: string; description: string; answerKind: string }[] }[];
+            types: { id: string; topic: string; title: string; description: string; answerKind: string; answerKinds: string[] }[] }[];
+            // answerKind: tipo de respuesta del nivel básico; answerKinds: los de todos los niveles (f-range: setLiteral e interval)
   difficulties: { value: 1 | 2 | 3; label: string }[];
   idFormat: string;
 }
@@ -527,6 +532,7 @@ El [glosario de notación](glosario.md) indica, para cada símbolo, su significa
 - **Forma de la respuesta:** en ejercicios de forma binómica, exprese el resultado como una sola parte real más una sola parte imaginaria, sin `i` en denominadores ni funciones por evaluar. Un estado `partial` indica que el valor es correcto pero la forma no, o que la respuesta está incompleta; el mensaje indica el motivo.
 - **Tutoría:** para acompañar a una persona, envíe sus respuestas con `submit_answer` sin corregirlas antes; ofrezca `get_hint` tras un error y `get_solution` solo cuando se solicite. El prompt `practice-session` implementa este comportamiento.
 - **Notación:** `answer.fields` explica cómo escribir; `notation` lista los símbolos del enunciado. Si un símbolo es ambiguo para la persona (por ejemplo, $|A|$ frente a $|z|$), `get_notation_glossary` con el `id` del ejercicio devuelve su significado y un ejemplo.
+- **Intervalos** (`kind: "interval"`, en `f-range` y `f-img` de nivel avanzado): `[a, b]`, `(a, b)`, `[a, b)`; `inf` o `∞` siempre con paréntesis; uniones con `∪` o `U`; puntos aislados entre llaves (`{3}`); `R`, `R \\ {1, 2}` y `∅`. Los extremos son exactos (enteros o fracciones como `3/2`). Cualquier escritura del mismo conjunto es correcta.
 - **Diagramas de Venn:** en `s-vread` y `s-vcount` el diagrama está en `figure`. En `s-vshade` la respuesta es la lista de regiones (`kind: "regions"`); copiar la expresión del enunciado no se acepta, porque cada elemento debe ser una sola región.
 - **Repaso:** `get_stats` devuelve en `review` los tipos con menor precisión; `new_exercise` con `review: true` genera un ejercicio de uno de ellos. Para continuar en la web el progreso de una sesión, `export_progress` devuelve el archivo que se importa en el diálogo *Progreso*.
 - **Reproducibilidad:** cite el `id` del ejercicio. Con `--web-url`, el campo `webUrl` permite a la persona abrir el mismo ejercicio en la web.

@@ -141,6 +141,21 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .v-label { font: italic 600 17px Georgia, serif; fill: var(--v-line); text-anchor: middle; }
 .v-u { font-size: 14px; text-anchor: start; }
 .v-num { font: 600 11.5px var(--font); fill: var(--ink); text-anchor: middle; }
+/* Diagrama sagital */
+.sagittal { width: 100%; max-width: 330px; min-width: 240px; height: auto; display: block; }
+.ex-figure .sagittal { max-width: 360px; }
+.sg-set { fill: var(--v-universe); stroke: var(--v-line); stroke-width: 1.8; }
+.sg-name { font: italic 600 17px Georgia, serif; fill: var(--v-line); text-anchor: middle; }
+.sg-fn { font-size: 16px; fill: var(--muted); }
+.sg-el { font: 600 15px var(--font); fill: var(--ink); }
+.sg-el.sg-var { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 17px; }
+.sg-el.on { fill: var(--accent); }
+.sg-dot { fill: var(--ink); }
+.sg-dot.on { fill: var(--accent); }
+.sg-arrow { stroke: var(--muted); stroke-width: 1.6; }
+.sg-arrow.on { stroke: var(--accent); stroke-width: 2.2; }
+.sg-head { fill: var(--muted); }
+.sg-head.on { fill: var(--accent); }
 
 /* ---- Ayuda ---- */
 .help { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); padding: 1.4rem 1.6rem; width: min(820px, 94vw); box-shadow: var(--shadow); }

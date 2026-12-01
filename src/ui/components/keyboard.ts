@@ -36,6 +36,14 @@ const LAYERS: Layer[] = [
     ],
   },
   {
+    id: 'iv', label: '[a,b)', name: 'Intervalos', rows: [
+      [['[\\,', '[', 'Corchete izquierdo (incluye el extremo)'], ['(\\,', '(', 'Paréntesis izquierdo (excluye el extremo)'], [',', ',', 'Coma'], ['\\,]', ']', 'Corchete derecho (incluye el extremo)'], ['\\,)', ')', 'Paréntesis derecho (excluye el extremo)'], ['\\infty', '\\infty', 'Infinito']],
+      [D('7'), D('8'), D('9'), ['-', '-', 'Menos'], ['\\cup', '\\cup', 'Unión de intervalos'], ['\\mathbb{R}', '\\mathbb{R}', 'Números reales']],
+      [D('4'), D('5'), D('6'), ['\\frac{\\square}{\\square}', '\\frac{#@}{#?}', 'Fracción'], ['\\setminus', '\\setminus', 'Quitar (todos los reales salvo…)'], ['\\{\\,\\}', '\\left\\lbrace #0\\right\\rbrace', 'Llaves (puntos aislados)']],
+      [D('1'), D('2'), D('3'), D('0'), ['.', '.', 'Punto decimal'], ['\\varnothing', '\\varnothing', 'Conjunto vacío']],
+    ],
+  },
+  {
     id: 'abc', label: 'abc', name: 'Letras', rows: [
       ['abcdefg'.split('').map(D)].flat() as Key[],
       ['hjkmnpq'.split('').map(D)].flat() as Key[],
@@ -102,7 +110,8 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
   const syncLayerWithExercise = () => {
     const ex = store.get().exercise; if (!ex) return;
     const k = ex.answer.kind;
-    layer = k === 'integer' ? 'num' : k === 'setLiteral' ? (ex.type === 's-cart' ? 'abc' : 'num') : ex.type.startsWith('s-') ? 'set' : (k === 'polar' || k === 'roots') ? 'cx' : 'num';
+    const letters = ex.answer.kind === 'setLiteral' && /[a-z]/.test(ex.answer.canon);
+    layer = k === 'interval' ? 'iv' : k === 'integer' ? 'num' : k === 'setLiteral' ? (ex.type === 's-cart' || letters ? 'abc' : 'num') : ex.type.startsWith('s-') ? 'set' : (k === 'polar' || k === 'roots') ? 'cx' : 'num';
     renderLayer();
   };
   /** Desplaza el campo activo (o el primero) por encima del teclado si queda tapado. */

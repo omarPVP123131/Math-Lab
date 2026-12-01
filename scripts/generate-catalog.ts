@@ -1,7 +1,7 @@
 // Genera docs/catalogo.md a partir del registro de generadores y docs/glosario.md a partir del
 // glosario de notación (npm run docs:catalog). Cada ejemplo es reproducible con su identificador.
 import { writeFileSync } from 'node:fs';
-import { byTopic, makeExercise } from '../src/domain/registry';
+import { answerKindsOf, byTopic, makeExercise } from '../src/domain/registry';
 import { TOPIC_LABEL, TOPIC_ORDER, DIFFICULTY_LABEL, type Difficulty } from '../src/domain/types';
 import { answerFields } from '../src/domain/answer-fields';
 import { glossary } from '../src/headless/api';
@@ -11,6 +11,7 @@ const KIND: Record<string, string> = {
   complex: 'Número complejo', complexList: 'Lista de números complejos', polar: 'Módulo y argumento',
   roots: 'Módulo común y lista de argumentos', setLiteral: 'Conjunto por extensión', setExpr: 'Expresión de conjuntos',
   integer: 'Número entero', choice: 'Opción múltiple', regions: 'Regiones de un diagrama de Venn',
+  interval: 'Intervalo o unión de intervalos',
 };
 
 /** Ancla de GitHub para un título: minúsculas, sin signos, espacios como guiones. */
@@ -28,7 +29,7 @@ const out: string[] = [
 for (const topic of TOPIC_ORDER) {
   out.push(`## ${TOPIC_LABEL[topic]}`, '', `Notación del tema: [glosario](glosario.md#${anchor(TOPIC_LABEL[topic])}).`, '');
   out.push('| Id | Tipo | Respuesta |', '|---|---|---|');
-  for (const g of byTopic(topic)) out.push(`| \`${g.id}\` | ${g.title} | ${KIND[makeExercise(g.id, 1, 1).answer.kind]} |`);
+  for (const g of byTopic(topic)) out.push(`| \`${g.id}\` | ${g.title} | ${answerKindsOf(g.id).map((k, i) => i ? KIND[k].toLowerCase() : KIND[k]).join('; ')} |`);
   out.push('');
   for (const g of byTopic(topic)) {
     out.push(`### ${g.title} (\`${g.id}\`)`, '', g.description, '');
@@ -40,9 +41,13 @@ for (const topic of TOPIC_ORDER) {
       if (ex.display) out.push('>', `> $$${ex.display}$$`);
       out.push('', `Respuesta: $${ex.answerTex}$ · ${ex.steps.length} pasos de solución · ${ex.hints.length} pistas`, '');
     }
-    const fields = answerFields(makeExercise(g.id, 1, 7).answer);
-    if (fields.length) {
-      out.push('Campos de respuesta:', '');
+    const kinds = answerKindsOf(g.id);
+    for (const kind of kinds) {
+      let spec = null;
+      for (const d of [1, 2, 3] as Difficulty[]) for (let s = 1; s <= 6 && !spec; s++) { const a = makeExercise(g.id, d, s).answer; if (a.kind === kind) spec = a; }
+      const fields = spec ? answerFields(spec) : [];
+      if (!fields.length) continue;
+      out.push(kinds.length > 1 ? `Campos de respuesta (${KIND[kind].toLowerCase()}):` : 'Campos de respuesta:', '');
       for (const f of fields) out.push(`- \`${f.key}\`: ${f.format} Ejemplos: ${f.plainExamples.map(e => `\`${e}\``).join(', ')}.`);
       out.push('');
     }

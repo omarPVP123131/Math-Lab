@@ -2,7 +2,8 @@
 // No conoce la interfaz: sólo core + contratos del dominio.
 import type { AnswerSpec } from '../domain/types';
 import type { Outcome } from '../domain/practice';
-import { type Ast, ParseError, parseExpr, parseExprList, parseNumberAnswer, parseSetExpr, parseSetLiteral, canon } from '../core/parsing';
+import { type Ast, ParseError, parseExpr, parseExprList, parseIntervals, parseNumberAnswer, parseSetExpr, parseSetLiteral, canon } from '../core/parsing';
+import { equals as sameReals, sameEndpoints, subset, toTex as realsTex } from '../core/sets/intervals';
 import { evaluate, sameValue, type Val } from '../core/complex/evaluate';
 import { CS } from '../core/complex/complex';
 import { equivalent, leaves, setTex } from '../core/sets/sets';
@@ -108,6 +109,14 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
         if (!missing && !extra) return { status: 'correct', message: '¡Correcto!', exact: true };
         const parts = [extra ? `${extra === 1 ? 'sobra' : 'sobran'} ${n(extra, 'región', 'regiones')}` : '', missing ? `${missing === 1 ? 'falta' : 'faltan'} ${n(missing, 'región', 'regiones')}` : ''].filter(Boolean);
         return { status: 'wrong', message: `No es correcto: ${parts.join(' y ')}. Comprueba cada región con la expresión.`, exact: true };
+      }
+      case 'interval': {
+        const got = parseIntervals(inputs.main ?? '');
+        if (sameReals(got, spec.target)) return { status: 'correct', message: '¡Correcto!', exact: true };
+        if (sameEndpoints(got, spec.target)) return { status: 'wrong', message: 'Los extremos son correctos, pero revise cuáles pertenecen al conjunto: el corchete [ ] incluye el extremo y el paréntesis ( ) lo excluye.', exact: true };
+        if (subset(got, spec.target)) return { status: 'wrong', message: `No es correcto: a $${realsTex(got)}$ le faltan números que sí pertenecen al conjunto.`, exact: true };
+        if (subset(spec.target, got)) return { status: 'wrong', message: `No es correcto: $${realsTex(got)}$ incluye números que no pertenecen al conjunto.`, exact: true };
+        return { status: 'wrong', message: 'No es correcto. Compruebe los extremos con la gráfica o evaluando la función.', exact: true };
       }
       case 'integer': {
         const q = parseNumberAnswer(inputs.main ?? '');

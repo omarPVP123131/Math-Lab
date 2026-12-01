@@ -2,7 +2,8 @@
 import { regionCode, rows } from '../src/core/sets/sets';
 import katex from 'katex';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
-import { check } from '../src/checking';
+import { check, normalizeInput } from '../src/checking';
+import { toPlain } from '../src/core/sets/intervals';
 import { Difficulty } from '../src/domain/types';
 import { angleTex } from '../src/core/complex/complex';
 
@@ -34,7 +35,7 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
   else if (a.kind === 'complexList') inputs = { main: ex.answerTex.replace(/z_\d = /g, '').replace(/,\\quad/g, ',') };
   else if (a.kind === 'polar') inputs = { r: a.r.tex(), t: angleTex(a.t) };
   else if (a.kind === 'roots') inputs = { r: a.r.tex(), t: a.ts.map(angleTex).join(', ') };
-  else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer' || a.kind === 'regions') inputs = { main: ex.answerTex };
+  else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer' || a.kind === 'regions' || a.kind === 'interval') inputs = { main: ex.answerTex };
   else if (a.kind === 'choice') inputs = { choice: a.correct };
   const r = check(a, inputs);
   if (a.kind === 'regions') {
@@ -43,6 +44,14 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
     const rc = check(a, { main: codes });
     if (rc.status !== 'correct') { fails++; console.log('CHECK FAIL (códigos)', w, codes, rc); }
   }
+  if (a.kind === 'interval') {
+    // También en texto plano, como lo escribiría un cliente sin interfaz.
+    const plain = toPlain(a.target);
+    const rp = check(a, { main: normalizeInput(a, 'main', plain) });
+    if (rp.status !== 'correct') { fails++; console.log('CHECK FAIL (texto plano)', w, plain, rp); }
+  }
+  const arrowsOk = (s?: { from: { items: string[] }; to: { items: string[] }; map: number[] }) => !s || (s.map.length === s.from.items.length && s.map.every(j => j >= 0 && j < s.to.items.length));
+  if (!arrowsOk(ex.arrows) || ex.steps.some(s => !arrowsOk(s.arrows))) { fails++; console.log('ARROWS FAIL', w); }
   if (ex.figure && ex.figure.shade.length !== 2 ** ex.figure.vars.length) { fails++; console.log('FIGURE FAIL', w); }
   if (r.status !== 'correct') { fails++; console.log('CHECK FAIL', w, a.kind, JSON.stringify(inputs), r); }
 }

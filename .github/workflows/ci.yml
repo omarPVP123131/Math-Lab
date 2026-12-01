@@ -46,6 +46,8 @@ jobs:
         run: npm run test:glossary
         env:
           N: 300
+      - name: Funciones (intervalos, imagen y preimagen exactas)
+        run: npm run test:functions
       - name: Progreso (pistas, repaso, exportar e importar)
         run: npm run test:progress
       - name: Modo sin interfaz

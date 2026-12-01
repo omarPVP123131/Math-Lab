@@ -4,6 +4,7 @@ import type { Exercise } from '../../domain/types';
 import { h } from '../dom';
 import { rich, tex } from '../adapters/katex';
 import { vennSvg } from './venn';
+import { sagittalSvg } from './sagittal';
 
 export function Solution(ex: Exercise): HTMLElement {
   let shown = 1;
@@ -13,7 +14,8 @@ export function Solution(ex: Exercise): HTMLElement {
     const li = h('li', { class: 'step', 'data-i': i, tabindex: -1 },
       h('div', { class: 'st', html: rich(s.text) }),
       s.math ? focusableWhenScrollable(h('div', { class: 'sm', html: tex(s.math, true) })) : null,
-      s.venn?.length ? h('div', { class: 'sv', html: s.venn.map(v => vennSvg(v)).join('') }) : null);
+      s.venn?.length ? h('div', { class: 'sv', html: s.venn.map(v => vennSvg(v)).join('') }) : null,
+      s.arrows ? h('div', { class: 'sv', html: sagittalSvg(s.arrows) }) : null);
     list.appendChild(li);
   });
   const counter = h('span', { class: 'counter' });

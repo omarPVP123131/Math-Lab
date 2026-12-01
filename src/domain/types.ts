@@ -3,14 +3,15 @@ import type { CS } from '../core/complex/complex';
 import type { Q } from '../core/numbers/rational';
 import type { Surd } from '../core/numbers/surd';
 import type { SetAst } from '../core/parsing';
+import type { RealSet } from '../core/sets/intervals';
 import type { Rng } from './rng';
 
 export type Difficulty = 1 | 2 | 3;
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: 'Básico', 2: 'Intermedio', 3: 'Avanzado' };
-export type Topic = 'complex' | 'sets';
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos' };
+export type Topic = 'complex' | 'sets' | 'functions';
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', functions: 'Funciones' };
 /** Orden de presentación de los temas (barra lateral, práctica mixta, catálogo). */
-export const TOPIC_ORDER: readonly Topic[] = ['sets', 'complex'];
+export const TOPIC_ORDER: readonly Topic[] = ['sets', 'functions', 'complex'];
 
 export interface Step {
   /** texto con LaTeX en línea entre $...$ */
@@ -19,6 +20,22 @@ export interface Step {
   math?: string;
   /** Diagramas de Venn (datos; la interfaz decide cómo dibujarlos) */
   venn?: VennSpec[];
+  /** Diagrama sagital (datos; la interfaz decide cómo dibujarlo) */
+  arrows?: ArrowSpec;
+}
+
+/** Diagrama sagital de una función entre dos conjuntos finitos. */
+export interface ArrowSpec {
+  /** nombre de la función (f, g, h) */
+  fname: string;
+  from: { name: string; items: string[] };
+  to: { name: string; items: string[] };
+  /** `map[i]` es el índice en `to.items` de la imagen de `from.items[i]` */
+  map: number[];
+  /** elementos resaltados en cada conjunto (p. ej. el rango en la solución) */
+  markFrom?: number[];
+  markTo?: number[];
+  caption?: string;
 }
 
 /** Descripción de un diagrama de Venn de 2 o 3 conjuntos. Las regiones siguen el orden de `rows(vars)`. */
@@ -41,6 +58,8 @@ export type AnswerSpec =
   | { kind: 'setExpr'; vars: string[]; target: SetAst; minimal?: boolean }
   /** Regiones de un diagrama de Venn, en el orden de `rows(vars)`. */
   | { kind: 'regions'; vars: string[]; shade: boolean[] }
+  /** Subconjunto de ℝ escrito con intervalos; se compara de forma exacta. */
+  | { kind: 'interval'; target: RealSet }
   | { kind: 'integer'; value: bigint }
   | { kind: 'choice'; options: { id: string; label: string }[]; correct: string };
 
@@ -56,6 +75,8 @@ export interface Exercise {
   display?: string;
   /** diagrama de Venn que forma parte del enunciado */
   figure?: VennSpec;
+  /** diagrama sagital que forma parte del enunciado */
+  arrows?: ArrowSpec;
   answer: AnswerSpec;
   /** LaTeX de la respuesta final */
   answerTex: string;

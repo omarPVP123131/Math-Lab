@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.6.2-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.7.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -24,7 +24,8 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 - **Retroalimentación precisa.** Distingue entre respuestas correctas, correctas en una forma no pedida, incompletas e incorrectas, y explica el motivo.
 - **Glosario de notación** por tema, con los símbolos del ejercicio actual destacados, los símbolos que cambian de significado según el tema y las abreviaturas; también en el modo sin interfaz y en [docs/glosario.md](docs/glosario.md).
 - **Diagramas de Venn interactivos:** leer la región sombreada, sombrear una expresión con clic o con casillas accesibles y contar elementos por regiones.
-- **Soluciones paso a paso** con revelado progresivo y diagramas de Venn generados.
+- **Funciones** con diagramas sagitales y respuestas en forma de intervalo, comparadas de forma exacta: (−∞, 1) ∪ (1, ∞) y ℝ ∖ {1} valen lo mismo.
+- **Soluciones paso a paso** con revelado progresivo y diagramas de Venn y sagitales generados.
 - **Editor matemático** con validación de sintaxis en tiempo real y un teclado virtual propio que funciona en dispositivos táctiles y dentro de marcos incrustados.
 - **Práctica mixta, repaso de los tipos con más fallos, progreso e historial**, almacenados únicamente en el navegador y exportables a un archivo que también lee el modo sin interfaz.
 - **Modo sin interfaz** para terminal, JSON-RPC 2.0 y MCP, en un único archivo sin dependencias.
@@ -40,6 +41,7 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 |---|---|
 | Números complejos | Operaciones en forma binómica, división, potencias de i, forma polar y exponencial, potencias (De Moivre), raíces n-ésimas, ecuaciones en ℂ |
 | Álgebra de conjuntos | Conjuntos por extensión y por comprensión (conversión en ambos sentidos, igualdad e inclusión), operaciones con conjuntos, simplificación con leyes, identidades, diagramas de Venn (leer, sombrear y contar por regiones), cardinalidad e inclusión-exclusión, producto cartesiano y conjunto potencia |
+| Funciones | Dominio, codominio y rango; imagen y preimagen de elementos, subconjuntos e intervalos; inyectiva, sobreyectiva y biyectiva. Funciones finitas (diagramas sagitales, tablas y pares) y funciones reales afines, cuadráticas y racionales |
 
 Cada tipo dispone de tres niveles de dificultad. El [catálogo](docs/catalogo.md) incluye ejemplos de cada uno.
 

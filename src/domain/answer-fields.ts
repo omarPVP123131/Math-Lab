@@ -76,6 +76,13 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
       format: `Las regiones del diagrama que forman el conjunto, separadas por comas. Cada región se escribe con un código de ${a.vars.length} cifras, una por conjunto en el orden ${a.vars.join(', ')} (1 dentro, 0 fuera; p. ej. ${a.vars.length === 2 ? '10 = solo en ' + a.vars[0] : '110 = en A y B, fuera de C'}), o como intersección de todos los conjuntos o sus complementos (p. ej. ${a.vars.length === 2 ? "A ∩ B'" : "A ∩ B ∩ C'"}). Cada elemento debe ser una sola región.`,
       plainExamples: a.vars.length === 2 ? ['10, 01', "A ∩ B', A' ∩ B", '11'] : ['100, 110', "A ∩ B ∩ C', A ∩ B' ∩ C'", '111, 000'],
     }];
+    case 'interval': return [{
+      key: 'main', label: 'Conjunto', placeholder: '[a,\\ b)',
+      examples: ['[2,\\ \\infty)', '(-\\infty,\\ 1)\\cup(1,\\ \\infty)', '\\mathbb{R}\\setminus\\{3\\}'],
+      help: 'Notación de intervalos: $[\\;]$ incluye el extremo y $(\\;)$ lo excluye; junto a $\\infty$ va siempre paréntesis. Una varios con $\\cup$.',
+      format: 'Un subconjunto de ℝ en notación de intervalos: [a, b], (a, b), [a, b) o (a, b]. -∞ y ∞ (escriba inf o ∞) van siempre con paréntesis. Una varios intervalos con ∪ (o U) y escriba los puntos aislados entre llaves, p. ej. {3}. También se aceptan ℝ (o R), ℝ \\ {a, b} y ∅. Los extremos son exactos: enteros o fracciones como 3/2.',
+      plainExamples: ['[2, inf)', '(-inf, 1) U (1, inf)', 'R \\ {3}', '[-1/2, 4]', '(-∞, 0] ∪ [4, ∞)', '∅'],
+    }];
     case 'integer': return [{
       key: 'main', label: 'Respuesta', placeholder: 'n', examples: ['42'], help: 'Un número entero.',
       format: 'Un número entero.', plainExamples: ['42'],

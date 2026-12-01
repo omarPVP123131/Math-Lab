@@ -31,7 +31,7 @@ export interface AnswerFields {
  */
 /** Aviso bajo un campo de texto plano (sin editor matemático). */
 function plainNote(fieldId: string) {
-  return h('p', { class: 'plain-note', id: `${fieldId}-plain` }, 'El editor matemático no está disponible. Escriba en texto: por ejemplo sqrt(3), pi/6, 2+3i, {1, 2} o A union B.');
+  return h('p', { class: 'plain-note', id: `${fieldId}-plain` }, 'El editor matemático no está disponible. Escriba en texto: por ejemplo sqrt(3), pi/6, 2+3i, {1, 2}, A union B o [1, inf).');
 }
 
 export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTMLElement): AnswerFields {
