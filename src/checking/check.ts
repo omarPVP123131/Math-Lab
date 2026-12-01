@@ -2,7 +2,8 @@
 // No conoce la interfaz: sólo core + contratos del dominio.
 import type { AnswerSpec } from '../domain/types';
 import type { Outcome } from '../domain/practice';
-import { type Ast, ParseError, parseExpr, parseExprList, parseIntervals, parseNumberAnswer, parseSetExpr, parseSetLiteral, canon } from '../core/parsing';
+import { type Ast, ParseError, parseExpr, parseExprList, parseIntervals, parseNumberAnswer, parseNumberList, parsePoly, parseSetExpr, parseSetLiteral, canon } from '../core/parsing';
+import { Q } from '../core/numbers/rational';
 import { equals as sameReals, sameEndpoints, subset, toTex as realsTex } from '../core/sets/intervals';
 import { evaluate, sameValue, type Val } from '../core/complex/evaluate';
 import { CS } from '../core/complex/complex';
@@ -126,6 +127,47 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
         if (!q.isInt()) return { status: 'wrong', message: 'Se espera un número entero.' };
         return q.n === spec.value ? { status: 'correct', message: '¡Correcto!', exact: true } : { status: 'wrong', message: 'No es correcto. Revisa las regiones del diagrama.', exact: true };
       }
+      case 'number': {
+        const q = parseNumberAnswer(inputs.main ?? '');
+        if (q.eq(spec.value)) return { status: 'correct', message: '¡Correcto!', exact: true };
+        const trap = spec.traps?.find(t => t.value.eq(q));
+        if (trap) return { status: 'wrong', message: `No es correcto. ${trap.message}`, exact: true };
+        // Un decimal muy cercano a una fracción periódica: se pide el valor exacto.
+        const v = spec.value.toNumber(), x = q.toNumber();
+        if (!terminates(spec.value) && Math.abs(x - v) <= 0.01 * Math.max(1, Math.abs(v)))
+          return { status: 'wrong', message: 'Te acercas, pero se pide el valor exacto: escríbelo como fracción.', exact: true };
+        return { status: 'wrong', message: 'No es correcto. Revisa tus operaciones.', exact: true };
+      }
+      case 'poly': {
+        const v = spec.variable;
+        const got = parsePoly(inputs.main ?? '', v);
+        if (got.equals(spec.target)) return { status: 'correct', message: '¡Correcto!', exact: true };
+        const trap = spec.traps?.find(t => t.value.equals(got));
+        if (trap) return { status: 'wrong', message: `No es correcto. ${trap.message}`, exact: true };
+        if (got.isConst() && !spec.target.isConst()) return { status: 'wrong', message: `No es correcto: la expresión debe depender de $${v}$.`, exact: true };
+        if (got.degree !== spec.target.degree) return { status: 'wrong', message: `No es correcto: la expresión buscada es de grado ${spec.target.degree} en $${v}$ y la tuya es de grado ${Math.max(got.degree, 0)}.`, exact: true };
+        // Primer valor de la variable en el que difieren: un contraejemplo concreto.
+        for (let k = 1; k <= spec.target.degree + 2; k++) {
+          const a = got.eval(Q.of(k)), b = spec.target.eval(Q.of(k));
+          if (!a.eq(b)) {
+            const name = spec.seq ? `$${spec.seq}_{${k}} = ${b.tex()}$` : `debe dar $${b.tex()}$`;
+            return { status: 'wrong', message: `No es correcto: para $${v} = ${k}$ tu expresión da $${a.tex()}$, pero ${name}.`, exact: true };
+          }
+        }
+        return { status: 'wrong', message: 'No es correcto. Revisa tus operaciones.', exact: true };
+      }
+      case 'sequence': {
+        const got = parseNumberList(inputs.main ?? '');
+        const want = spec.values;
+        if (got.length !== want.length) return { status: 'wrong', message: `Se ${want.length === 1 ? 'espera 1 número' : `esperan ${want.length} números`} y ${got.length === 1 ? 'escribiste 1' : `escribiste ${got.length}`}.`, exact: true };
+        const bad = want.map((w, i) => (w.eq(got[i]) ? -1 : i)).filter(i => i >= 0);
+        if (!bad.length) return { status: 'correct', message: '¡Correcto!', exact: true };
+        const key = (xs: Q[]) => xs.map(String).sort().join('|');
+        if (key(got) === key(want)) return { status: 'partial', message: 'Son los números correctos, pero no en el orden que pide el enunciado.', exact: true };
+        const ord = bad.map(i => `${i + 1}.º`);
+        const which = ord.length === 1 ? `el ${ord[0]} número no es correcto` : `${ord.length === want.length ? 'ninguno es correcto' : `los números ${ord.slice(0, -1).join(', ')} y ${ord[ord.length - 1]} no son correctos`}`;
+        return { status: bad.length < want.length ? 'partial' : 'wrong', message: `${bad.length < want.length ? 'Vas bien, pero ' : 'No es correcto: '}${which}.`, exact: true };
+      }
       case 'choice':
         return inputs.choice === spec.correct ? { status: 'correct', message: '¡Correcto!' } : { status: 'wrong', message: 'No es correcto. Mira la solución para ver por qué.' };
     }
@@ -133,6 +175,11 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
     if (err instanceof ParseError) return { status: 'error', message: err.message };
     return { status: 'error', message: 'No pude interpretar tu respuesta: ' + (err as Error).message };
   }
+}
+
+/** ¿Tiene el racional una expresión decimal finita? (denominador de la forma 2^a·5^b) */
+function terminates(q: Q): boolean {
+  let d = q.d; while (d % 2n === 0n) d /= 2n; while (d % 5n === 0n) d /= 5n; return d === 1n;
 }
 
 function angleEq(a: number, b: number) {

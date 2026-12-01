@@ -4,3 +4,4 @@ export { type Ast, parseExpr, parseExprList, expandPm, containsI, parseNumberAns
 export { type SetAst, parseSetExpr } from './set-expr';
 export { type SetVal, parseSetLiteral, canon, cmpCanon } from './set-literal';
 export { parseIntervals } from './intervals';
+export { parsePoly, parseNumberList } from './poly';

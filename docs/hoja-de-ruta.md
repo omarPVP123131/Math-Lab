@@ -22,7 +22,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Funciones: inyectiva, sobreyectiva y biyectiva; dominio, codominio, rango e imagen | Disponible | 0.7.0 |
 | Relaciones de equivalencia: propiedades reflexiva, simétrica y transitiva | Disponible | 0.8.0 |
 | Panel de temas desplazable y pulido de la interfaz en teléfonos | Disponible | 0.8.1 |
-| Progresión aritmética | Planificado | 0.9.0 |
+| Progresión aritmética: término general, sumas y medios aritméticos | Disponible | 0.9.0 |
 | Progresión geométrica | Planificado | 0.10.0 |
 | Progresión armónica | Planificado | 0.11.0 |
 | Teorema del binomio | Planificado | 0.12.0 |
@@ -60,6 +60,12 @@ Niveles básico e intermedio con dominios finitos (diagramas sagitales, tablas y
 Implementada como `r-props`, `r-close` y `r-classes` (véase el [catálogo](catalogo.md)).
 
 Conjuntos finitos en todos los niveles: matrices, grafos y conjuntos de pares. Se pide comprobar cada propiedad, señalar un contraejemplo cuando falla, completar una relación hasta hacerla de equivalencia y obtener las clases de equivalencia o el conjunto cociente.
+
+### Progresión aritmética (0.9.0, publicada)
+
+Implementada como `pa-term`, `pa-sum` y `pa-means` (véase el [catálogo](catalogo.md)).
+
+Todo se calcula con racionales exactos, también con diferencias fraccionarias. Introduce tres tipos de respuesta que reutilizarán las versiones siguientes: número exacto con mensajes para errores típicos, expresión polinómica en n (comparada como polinomio, de modo que cualquier forma equivalente es correcta) y lista ordenada con calificación parcial. La comparación de polinomios es también la base prevista para el paso inductivo de la versión 0.13.0.
 
 ### Progresión armónica (0.11.0)
 

@@ -10,7 +10,7 @@ export const MCP_PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', 
 
 export interface ServerInfo { name: string; title: string; version: string }
 
-const INSTRUCTIONS = `Math Lab genera ejercicios de álgebra superior (números complejos y álgebra de conjuntos), califica respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso.
+const INSTRUCTIONS = `Math Lab genera ejercicios de álgebra superior (conjuntos, relaciones, funciones, progresiones aritméticas y números complejos), califica respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso.
 
 Flujo recomendado:
 1. list_exercise_types para conocer los tipos (opcional).
@@ -32,7 +32,7 @@ const PROMPTS = [{
   title: 'Sesión de práctica',
   description: 'Guía una sesión de práctica: plantea ejercicios, espera la respuesta del usuario, la califica y explica.',
   arguments: [
-    { name: 'topic', description: 'complex o sets (opcional)', required: false },
+    { name: 'topic', description: 'sets, relations, functions, sequences o complex (opcional)', required: false },
     { name: 'difficulty', description: '1, 2 o 3 (opcional)', required: false },
     { name: 'count', description: 'Número de ejercicios (opcional, por defecto 5)', required: false },
   ],

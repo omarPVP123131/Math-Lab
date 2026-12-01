@@ -305,7 +305,6 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     input: { key: 'Números y operaciones › { }', plain: ['{{1, 3}, {2, 4}}'], latex: R`\{` },
     pattern: /A\/[RS]/,
   },
-  // ── Números complejos ───────────────────────────────────────────────────────
   // ── Funciones ───────────────────────────────────────────────────────────────
   {
     id: 'fn-arrow', section: 'functions', tex: R`f\colon A \to B`, name: 'Función de A en B',
@@ -396,6 +395,46 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     example: R`$|x - 1| < 2 \iff -1 < x < 3$`,
     pattern: /\|[^|]*x[^|]*\|/,
   },
+  // ── Progresiones ────────────────────────────────────────────────────────────
+  {
+    id: 'seq-term', section: 'sequences', tex: R`a_n`, name: 'Término general (término n-ésimo)',
+    meaning: R`El término que ocupa el lugar $n$ de la sucesión: $a_1$ es el primero, $a_2$ el segundo, etc. En una progresión aritmética, $a_n = a_1 + (n - 1)\,d$, una expresión de grado $1$ en $n$.`,
+    example: R`En $3,\ 7,\ 11,\ 15,\ \dots$: $a_1 = 3$, $d = 4$ y $a_n = 3 + (n - 1)\cdot 4 = 4n - 1$; por ejemplo, $a_{10} = 39$.`,
+    input: { key: 'Sucesiones › aₙ =', plain: ['a_n = 4n - 1'], latex: R`a_{n}=` },
+    pattern: /(^|[^\\a-zA-Z])a_\{?(n|\d+|k|p)/,
+  },
+  {
+    id: 'seq-diff', section: 'sequences', tex: R`d`, name: 'Diferencia',
+    meaning: R`Cantidad fija que se suma a cada término para obtener el siguiente: $d = a_{n+1} - a_n$. Si $d > 0$ la progresión crece; si $d < 0$, decrece. Puede ser una fracción.`,
+    example: R`En $10,\ 7,\ 4,\ 1,\ \dots$ la diferencia es $d = 7 - 10 = -3$.`,
+    pattern: /(^|[^\\a-zA-Z])d\s*(=|>|<)/,
+  },
+  {
+    id: 'seq-sum', section: 'sequences', tex: R`S_n`, name: 'Suma de los n primeros términos',
+    meaning: R`$S_n = a_1 + a_2 + \cdots + a_n$. El primero y el último suman lo mismo que el segundo y el penúltimo, así que $S_n = \dfrac{n\,(a_1 + a_n)}{2}$.`,
+    example: R`$1 + 2 + \cdots + 100 = \dfrac{100\,(1 + 100)}{2} = 5050$.`,
+    input: { key: 'Sucesiones › Sₙ =', plain: ['S_n = n(n + 1)/2'], latex: R`S_{n}=` },
+    pattern: /S_\{?(n|\d+)/,
+  },
+  {
+    id: 'seq-means', section: 'sequences', tex: R`a,\ m_1,\ \dots,\ m_k,\ b`, name: 'Medios aritméticos',
+    meaning: R`Números que, colocados entre $a$ y $b$, forman con ellos una progresión aritmética. Con $k$ medios hay $k + 1$ saltos, así que $d = \dfrac{b - a}{k + 1}$. Con un solo medio, es la media $\dfrac{a + b}{2}$.`,
+    example: R`Tres medios entre $2$ y $14$: $d = \dfrac{14 - 2}{4} = 3$, y la progresión es $2,\ 5,\ 8,\ 11,\ 14$.`,
+    textPattern: /medios? aritméticos?|término central/i,
+  },
+  {
+    id: 'approx', section: 'sequences', tex: R`a \approx b`, name: 'Aproximadamente igual',
+    meaning: R`$a$ vale más o menos $b$. Solo sirve para orientarse: los cálculos y la respuesta se hacen con valores exactos.`,
+    example: R`$\dfrac{130}{3} \approx 43.3$, así que el primer entero mayor es $44$.`,
+    commands: [R`\approx`],
+  },
+  {
+    id: 'seq-discriminant', section: 'sequences', tex: R`\Delta`, name: 'Discriminante',
+    meaning: R`$\Delta = b^2 - 4ac$ en una ecuación de segundo grado $an^2 + bn + c = 0$. Al buscar cuántos términos dan una suma, si $\Delta$ es un cuadrado perfecto las soluciones son racionales, y solo vale la que es un entero positivo.`,
+    example: R`$n^2 + n - 12 = 0$: $\Delta = 1 + 48 = 49 = 7^2$, de donde $n = 3$ o $n = -4$; el número de términos es $3$.`,
+    commands: [R`\Delta`],
+  },
+  // ── Números complejos ───────────────────────────────────────────────────────
   {
     id: 'complexes', section: 'complex', tex: R`\mathbb{C}`, name: 'Números complejos',
     meaning: R`Conjunto de los números $a + bi$ con $a$ y $b$ reales.`,
@@ -556,6 +595,7 @@ export const AMBIGUOUS: readonly AmbiguousSymbol[] = [
     uses: [
       { section: 'sets', tex: R`A \triangle B`, meaning: 'Diferencia simétrica: operación entre dos conjuntos.' },
       { section: 'complex', tex: R`\Delta`, meaning: 'Discriminante de una ecuación de segundo grado: un número.' },
+      { section: 'sequences', tex: R`\Delta`, meaning: 'Discriminante de la ecuación en $n$ que da el número de términos: un número.' },
     ],
     tip: 'La diferencia simétrica siempre aparece entre dos conjuntos; el discriminante aparece solo, como un número.',
   },
@@ -597,7 +637,7 @@ export interface Abbreviation {
 }
 
 export const ABBREVIATIONS: readonly Abbreviation[] = [
-  { abbr: 'c-…, s-…, r-…, f-…', full: 'números complejos, álgebra de conjuntos, relaciones, funciones', usage: 'Prefijo del tipo de ejercicio en los identificadores `tipo/dificultad/semilla` (por ejemplo, `s-ext/2/1`: tipo `s-ext`, dificultad 2, semilla 1). El catálogo describe todos los tipos.', section: 'general' },
+  { abbr: 'c-…, s-…, r-…, f-…, pa-…', full: 'números complejos, álgebra de conjuntos, relaciones, funciones, progresiones aritméticas', usage: 'Prefijo del tipo de ejercicio en los identificadores `tipo/dificultad/semilla` (por ejemplo, `s-ext/2/1`: tipo `s-ext`, dificultad 2, semilla 1). El catálogo describe todos los tipos.', section: 'general' },
   { abbr: '1, 2, 3', full: 'Básico, Intermedio, Avanzado', usage: 'Nivel de dificultad en los identificadores y en el modo sin interfaz.', section: 'general' },
   { abbr: 'U', full: 'universo', usage: 'Conjunto respecto del cual se calcula el complemento.', section: 'sets' },
   { abbr: 'c (en $A^{c}$)', full: 'complemento', usage: R`$A^{c}$, $A'$ y $\overline{A}$ significan lo mismo y se aceptan en las respuestas.`, section: 'sets' },

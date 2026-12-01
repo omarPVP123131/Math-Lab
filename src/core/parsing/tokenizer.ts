@@ -86,6 +86,14 @@ export function tokenize(src: string): Tok[] {
     if (c === '∩') { out.push({ t: 'cmd', v: 'cap' }); i++; continue; }
     if (c === '∅') { out.push({ t: 'cmd', v: 'emptyset' }); i++; continue; }
     if (c === 'π') { out.push({ t: 'cmd', v: 'pi' }); i++; continue; }
+    const sup = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+    if (sup.includes(c)) {
+      // Exponente en superíndice (n², z³): equivale a ^{2}
+      let j = i, digits = '';
+      while (j < s.length && sup.includes(s[j])) digits += String(sup.indexOf(s[j++]));
+      out.push({ t: 'sym', v: '^' }, { t: 'sym', v: '{' }, { t: 'num', v: digits }, { t: 'sym', v: '}' });
+      i = j; continue;
+    }
     i++; // ignorar desconocidos
   }
   return out;

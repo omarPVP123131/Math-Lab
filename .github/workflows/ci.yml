@@ -50,6 +50,8 @@ jobs:
         run: npm run test:functions
       - name: Relaciones (propiedades y clausuras por fuerza bruta)
         run: npm run test:relations
+      - name: Progresiones (polinomios exactos y fórmulas contra sumas término a término)
+        run: npm run test:sequences
       - name: Progreso (pistas, repaso, exportar e importar)
         run: npm run test:progress
       - name: Modo sin interfaz

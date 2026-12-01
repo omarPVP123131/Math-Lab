@@ -2,16 +2,17 @@
 // glosario de notación (npm run docs:catalog). Cada ejemplo es reproducible con su identificador.
 import { writeFileSync } from 'node:fs';
 import { answerKindsOf, byTopic, makeExercise } from '../src/domain/registry';
-import { TOPIC_LABEL, TOPIC_ORDER, DIFFICULTY_LABEL, type Difficulty } from '../src/domain/types';
+import { TOPIC_LABEL, TOPIC_ORDER, DIFFICULTY_LABEL, type AnswerSpec, type Difficulty } from '../src/domain/types';
 import { answerFields } from '../src/domain/answer-fields';
 import { glossary } from '../src/headless/api';
 import { mdGlossary } from '../src/headless/markdown';
 
-const KIND: Record<string, string> = {
+const KIND: Record<AnswerSpec['kind'], string> = {
   complex: 'Número complejo', complexList: 'Lista de números complejos', polar: 'Módulo y argumento',
   roots: 'Módulo común y lista de argumentos', setLiteral: 'Conjunto por extensión', setExpr: 'Expresión de conjuntos',
   integer: 'Número entero', choice: 'Opción múltiple', regions: 'Regiones de un diagrama de Venn',
-  interval: 'Intervalo o unión de intervalos',
+  interval: 'Intervalo o unión de intervalos', number: 'Número exacto', poly: 'Expresión en n',
+  sequence: 'Lista ordenada de números',
 };
 
 /** Ancla de GitHub para un título: minúsculas, sin signos, espacios como guiones. */

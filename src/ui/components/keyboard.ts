@@ -44,6 +44,14 @@ const LAYERS: Layer[] = [
     ],
   },
   {
+    id: 'seq', label: 'aₙ', name: 'Sucesiones', rows: [
+      [D('7'), D('8'), D('9'), ['\\frac{\\square}{\\square}', '\\frac{#@}{#?}', 'Fracción'], ['(\\,)', '\\left(#0\\right)', 'Paréntesis'], ['x^{\\square}', '#@^{#?}', 'Potencia']],
+      [D('4'), D('5'), D('6'), ['\\cdot', '\\cdot', 'Por'], ['n', 'n', 'Variable n'], ['a_{n}', 'a_{n}=', 'a sub n igual']],
+      [D('1'), D('2'), D('3'), ['-', '-', 'Menos'], ['+', '+', 'Más'], [',', ',', 'Coma (separar)']],
+      [D('0'), ['.', '.', 'Punto decimal'], ['=', '=', 'Igual'], ['S_{n}', 'S_{n}=', 'S sub n igual'], ['n^{2}', 'n^{2}', 'n al cuadrado'], ['x', 'x', 'Incógnita x']],
+    ],
+  },
+  {
     id: 'abc', label: 'abc', name: 'Letras', rows: [
       ['abcdefg'.split('').map(D)].flat() as Key[],
       ['hjkmnpq'.split('').map(D)].flat() as Key[],
@@ -111,7 +119,7 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
     const ex = store.get().exercise; if (!ex) return;
     const k = ex.answer.kind;
     const letters = ex.answer.kind === 'setLiteral' && /[a-z]/.test(ex.answer.canon);
-    layer = k === 'interval' ? 'iv' : k === 'integer' ? 'num' : k === 'setLiteral' ? (ex.type === 's-cart' || letters ? 'abc' : 'num') : ex.type.startsWith('s-') ? 'set' : (k === 'polar' || k === 'roots') ? 'cx' : 'num';
+    layer = k === 'number' || k === 'poly' || k === 'sequence' ? 'seq' : k === 'interval' ? 'iv' : k === 'integer' ? 'num' : k === 'setLiteral' ? (ex.type === 's-cart' || letters ? 'abc' : 'num') : ex.type.startsWith('s-') ? 'set' : (k === 'polar' || k === 'roots') ? 'cx' : 'num';
     renderLayer();
   };
   /** Desplaza el campo activo (o el primero) por encima del teclado si queda tapado. */

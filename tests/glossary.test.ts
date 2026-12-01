@@ -94,7 +94,7 @@ for (const e of GLOSSARY) for (const w of e.input?.editor ?? []) {
 
 // Formas en texto plano: el modo sin interfaz las acepta en una respuesta del tipo correspondiente.
 const sample = (pred: (a: AnswerSpec) => boolean): AnswerSpec => {
-  for (const g of GENERATORS) for (let s = 1; s < 50; s++) { const a = makeExercise(g.id, 1, s).answer; if (pred(a)) return a; }
+  for (const d of [1, 2, 3] as Difficulty[]) for (const g of GENERATORS) for (let s = 1; s < 50; s++) { const a = makeExercise(g.id, d, s).answer; if (pred(a)) return a; }
   throw new Error('sin ejemplo');
 };
 const setExpr = sample(a => a.kind === 'setExpr' && a.vars.includes('A') && a.vars.includes('B'));
@@ -102,6 +102,8 @@ const setLit = sample(a => a.kind === 'setLiteral');
 const complexBin = sample(a => a.kind === 'complex');
 const complexList = sample(a => a.kind === 'complexList');
 const polar = sample(a => a.kind === 'polar');
+const termPoly = sample(a => a.kind === 'poly');
+const sumPoly: AnswerSpec = { ...(termPoly as Extract<AnswerSpec, { kind: 'poly' }>), seq: 'S' };
 /** Cómo probar cada forma en texto plano: respuesta, campo y plantilla (§ se sustituye por la forma). */
 const realSet: AnswerSpec = { kind: 'interval', target: [] };
 const PLAIN_CASES: Record<string, [AnswerSpec, string, string]> = {
@@ -114,6 +116,7 @@ const PLAIN_CASES: Record<string, [AnswerSpec, string, string]> = {
   reals: [realSet, 'main', '§'], interval: [realSet, 'main', '§'], infty: [realSet, 'main', '[2, §)'],
   'interval-union': [realSet, 'main', '[0, 1) § (2, 3]'], 'interval-minus': [realSet, 'main', '§'], 'fn-empty': [realSet, 'main', '§'],
   'rel-pair': [setLit, 'main', '§'], quotient: [setLit, 'main', '§'],
+  'seq-term': [termPoly, 'main', '§'], 'seq-sum': [sumPoly, 'main', '§'],
 };
 let plainChecked = 0;
 for (const e of GLOSSARY) for (const p of e.input?.plain ?? []) {

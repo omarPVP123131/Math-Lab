@@ -1,6 +1,6 @@
 // Parser de expresiones complejas en LaTeX → AST.
 import { Q } from '../numbers/rational';
-import { tokenize } from './tokenizer';
+import { tokenize, type Tok } from './tokenizer';
 import { ParseError, Stream, numFromStr, rhs, splitTop } from './stream';
 
 export type Ast =
@@ -195,7 +195,21 @@ export function containsI(a: Ast): boolean {
 
 
 export function parseNumberAnswer(src: string): Q {
-  const e = parseExpr(src);
+  return numberFromAst(parseExpr(src));
+}
+
+/** Expresión a partir de tokens ya separados (p. ej. un elemento de una lista). */
+export function parseExprTokens(toks: Tok[]): Ast {
+  const t = rhs(toks);
+  if (!t.length) throw new ParseError('Respuesta vacía');
+  const s = new Stream(t);
+  const e = new ExprParser(s).parseTop();
+  if (!s.done()) throw new ParseError('No pude interpretar toda la expresión (revisa paréntesis).');
+  return e;
+}
+
+/** Valor racional exacto de una expresión numérica (sin variables, i, π ni funciones). */
+export function numberFromAst(e: Ast): Q {
   const ev = (a: Ast): Q => {
     switch (a.k) {
       case 'num': return a.v;
@@ -204,8 +218,10 @@ export function parseNumberAnswer(src: string): Q {
       case 'sub': return ev(a.a).sub(ev(a.b));
       case 'mul': return ev(a.a).mul(ev(a.b));
       case 'div': return ev(a.a).div(ev(a.b));
-      case 'pow': { const b = ev(a.b); if (!b.isInt()) throw new ParseError('Exponente no entero'); return ev(a.a).pow(Number(b.n)); }
-      default: throw new ParseError('Se esperaba un número');
+      case 'pow': { const b = ev(a.b); if (!b.isInt()) throw new ParseError('Exponente no entero'); if (b.abs().cmp(Q.of(64)) > 0) throw new ParseError('Exponente demasiado grande'); return ev(a.a).pow(Number(b.n)); }
+      case 'var': throw new ParseError(`Se espera un número, sin variables (aparece ${a.name}).`);
+      case 'i': throw new ParseError('Se espera un número real, sin i.');
+      default: throw new ParseError('Se espera un número exacto: entero, fracción o decimal.');
     }
   };
   return ev(e);

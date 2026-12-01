@@ -6,6 +6,33 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.9.0] — 2026-12-01
+
+Nuevo tema: **Progresiones** (progresión aritmética), con tres tipos de ejercicio y tres niveles cada uno. Ejemplos en el [catálogo](docs/catalogo.md).
+
+### Añadido
+
+- **Término general** (`pa-term`): un término concreto o la posición de un valor a partir de los primeros términos (básico); el término general aₙ como expresión en n, o un término a partir de otros dos (intermedio); aₙ a partir de dos términos no consecutivos con diferencia fraccionaria, o el primer término que supera (o queda por debajo de) una cota (avanzado). En este último, la solución explica por qué la desigualdad cambia de sentido al dividir entre una diferencia negativa.
+- **Suma de términos** (`pa-sum`): suma de los n primeros términos (básico); sumas escritas con puntos suspensivos y suma de los múltiplos de un número entre dos cotas (intermedio); Sₙ como expresión en n, o cuántos términos hay que sumar para obtener un valor, con una ecuación de segundo grado cuya solución negativa o fraccionaria se descarta (avanzado).
+- **Medios e incógnitas** (`pa-means`): interpolar medios aritméticos con diferencia entera (básico) o fraccionaria o negativa (intermedio); hallar x para que tres expresiones estén en progresión, y tres números en progresión con suma y producto dados (avanzado).
+- **Tres tipos de respuesta nuevos.** `number`: un número exacto (entero, fracción o decimal finito); un decimal que aproxima una fracción periódica recibe «se pide el valor exacto». `poly`: una expresión en n; cualquier forma equivalente es correcta (`3(n − 1) + 7`, `(9n − 27)/2`, `aₙ = …`) y, si no lo es, el mensaje da el primer valor de n en el que difiere o avisa si el grado no coincide. `sequence`: una lista ordenada separada por comas, punto y coma o espacios; con algunos números bien, o todos en otro orden, la respuesta es parcialmente correcta y el mensaje señala la posición que falla.
+- **Mensajes para los errores típicos:** contar n saltos en lugar de n − 1, olvidar dividir entre 2 en la suma, confundir a₁ con d, dar el término general cuando se pide la suma, quedarse a un término de la cota o usar b = a + c en lugar de 2b = a + c. Si dos errores dan el mismo valor, se muestra el primero.
+- **Teclado:** nuevo grupo *Sucesiones* (aₙ =, Sₙ =, n, n², fracción, paréntesis), que se selecciona automáticamente en estos ejercicios.
+- **Glosario:** sección *Progresiones* (6 entradas: término general aₙ, diferencia d, suma Sₙ, medios aritméticos, ≈ y discriminante Δ), el prefijo `pa-` en las abreviaturas y el uso de Δ en este tema en la tabla de símbolos con varios significados.
+- Pruebas: `tests/sequences.test.ts` (unas 2 100 comprobaciones: polinomios exactos, parser de expresiones y de listas, fórmulas de aₙ y Sₙ comparadas con la suma término a término, mensajes de los tres tipos de respuesta, coherencia de las respuestas oficiales y variedad) y `tests/e2e/progresiones.spec.ts` (menú y búsqueda, trampa de la suma, expresión con el teclado propio, lista en otro orden, axe en ambos temas y uso sin conexión). La prueba de generadores comprueba además cada respuesta en texto plano y que cada trampa produzca su propio mensaje. La integración continua tiene un paso propio para las progresiones.
+
+### Cambiado
+
+- El tema se sitúa entre *Funciones* y *Números complejos* en la barra lateral, la práctica mixta y el catálogo.
+- La descripción de la página, del manifiesto, del README y de las instrucciones del servidor MCP nombra los cinco temas.
+- Las listas de números aceptan también la lista entre paréntesis o llaves y los números separados solo por espacios.
+- El catálogo y el modo sin interfaz deducen los tipos de respuesta de cada ejercicio con una muestra de 20 semillas por nivel (antes 6, que podía omitir una variante).
+
+### Corregido
+
+- Los exponentes escritos como superíndice (n², z³) se ignoraban sin aviso: `7/2n²` se leía como `7/2n`. Ahora equivalen a `^2`, `^3` en todas las respuestas.
+- El parámetro `topic` del prompt MCP `practice-session` se describía como «complex o sets»; ahora enumera los cinco temas.
+
 ## [0.8.1] — 2026-12-01
 
 Corrección de errores y pulido de la interfaz en teléfonos.
@@ -19,7 +46,7 @@ Corrección de errores y pulido de la interfaz en teléfonos.
 
 ### Cambiado
 
-- **Panel de temas:** al abrirse en el teléfono solo queda desplegado el tema actual; los demás se ven como encabezados, de modo que cambiar de tema no exige recorrer los 30 tipos.
+- **Panel de temas:** al abrirse en el teléfono solo queda desplegado el tema actual; los demás se ven como encabezados, de modo que cambiar de tema no exige recorrer los 24 tipos.
 - **Cabecera en el teléfono:** botones sin borde, con fondo solo al pulsarlos.
 - **Opciones de respuesta:** alineadas a la izquierda, con un indicador de selección como el de un botón de radio; en el teléfono, una por fila.
 - **Fórmulas desplazables:** una sombra en el borde indica que hay más contenido a un lado.
@@ -384,7 +411,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.8.1...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.2...v0.7.0

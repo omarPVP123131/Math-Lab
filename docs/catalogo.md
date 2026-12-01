@@ -461,6 +461,84 @@ Respuesta: $\text{Biyectiva (inyectiva y sobreyectiva)}$ · 3 pasos de solución
 
 Respuesta: $\text{Biyectiva (inyectiva y sobreyectiva)}$ · 6 pasos de solución · 2 pistas
 
+## Progresiones
+
+Notación del tema: [glosario](glosario.md#progresiones).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `pa-term` | Término general | Número exacto; expresión en n |
+| `pa-sum` | Suma de términos | Número exacto; expresión en n |
+| `pa-means` | Medios e incógnitas | Lista ordenada de números; número exacto |
+
+### Término general (`pa-term`)
+
+Términos, posiciones y la fórmula a_n = a_1 + (n − 1)d de una progresión aritmética.
+
+**Ejemplo, nivel Básico** — `pa-term/1/7`
+
+> Halla el término $a_{46}$ de la progresión aritmética $-13,\ -4,\ 5,\ 14,\ \dots$
+
+Respuesta: $392$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pa-term/3/7`
+
+> En una progresión aritmética, $a_{3} = 0$ y $a_{7} = 18$. Halla su término general $a_n$.
+
+Respuesta: $a_n = \frac{9}{2}n - \frac{27}{2}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Suma de términos (`pa-sum`)
+
+Suma de los n primeros términos, sumas con puntos suspensivos, múltiplos en un intervalo y número de términos.
+
+**Ejemplo, nivel Básico** — `pa-sum/1/7`
+
+> Calcula la suma de los $40$ primeros términos de la progresión aritmética $-10,\ -17,\ -24,\ -31,\ \dots$
+
+Respuesta: $S_{40} = -5860$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pa-sum/3/7`
+
+> ¿Cuántos términos de la progresión aritmética $1,\ 7,\ 13,\ 19,\ \dots$ hay que sumar, empezando por el primero, para obtener $1541$?
+
+Respuesta: $n = 23$ · 6 pasos de solución · 2 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+Campos de respuesta (expresión en n):
+
+- `main`: Una expresión polinómica en la variable n con coeficientes exactos (enteros o fracciones). Se acepta cualquier forma equivalente, desarrollada o no, y opcionalmente precedida de «S_n =». Ejemplos: `4n - 1`, `(n + 5)/2`, `3(n - 1) + 7`, `S_n = 4n - 1`.
+
+### Medios e incógnitas (`pa-means`)
+
+Interpolar medios aritméticos, hallar x para que tres expresiones estén en progresión y términos con suma y producto dados.
+
+**Ejemplo, nivel Básico** — `pa-means/1/7`
+
+> Interpola 2 medios aritméticos entre $19$ y $13$, es decir, 2 números que, colocados entre ambos, formen con ellos una progresión aritmética. Escríbelos en orden.
+
+Respuesta: $17,\ 15$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pa-means/3/7`
+
+> Halla $x$ para que los números $5x - 8$, $x + 4$ y $-2x - 2$ estén, en este orden, en progresión aritmética.
+
+Respuesta: $x = 18$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta (lista ordenada de números):
+
+- `main`: 3 números exactos en orden, separados por comas (o punto y coma). Fracciones como 3/2; decimales con punto. Ejemplos: `5, 9, 13`, `1/2, 1, 3/2`, `5; 9; 13`.
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
 ## Números complejos
 
 Notación del tema: [glosario](glosario.md#números-complejos).

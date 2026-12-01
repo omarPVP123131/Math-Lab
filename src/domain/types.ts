@@ -1,6 +1,7 @@
 // Contratos del dominio de ejercicios. Sin dependencias de la interfaz.
 import type { CS } from '../core/complex/complex';
 import type { Q } from '../core/numbers/rational';
+import type { Poly } from '../core/numbers/poly';
 import type { Surd } from '../core/numbers/surd';
 import type { SetAst } from '../core/parsing';
 import type { RealSet } from '../core/sets/intervals';
@@ -8,10 +9,10 @@ import type { Rng } from './rng';
 
 export type Difficulty = 1 | 2 | 3;
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: 'Básico', 2: 'Intermedio', 3: 'Avanzado' };
-export type Topic = 'complex' | 'sets' | 'relations' | 'functions';
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones' };
+export type Topic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences';
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones' };
 /** Orden de presentación de los temas (barra lateral, práctica mixta, catálogo). */
-export const TOPIC_ORDER: readonly Topic[] = ['sets', 'relations', 'functions', 'complex'];
+export const TOPIC_ORDER: readonly Topic[] = ['sets', 'relations', 'functions', 'sequences', 'complex'];
 
 export interface Step {
   /** texto con LaTeX en línea entre $...$ */
@@ -81,7 +82,16 @@ export type AnswerSpec =
   /** Subconjunto de ℝ escrito con intervalos; se compara de forma exacta. */
   | { kind: 'interval'; target: RealSet }
   | { kind: 'integer'; value: bigint }
+  /** número racional exacto; `traps` asocia errores habituales a un mensaje propio */
+  | { kind: 'number'; value: Q; label?: string; traps?: Trap<Q>[] }
+  /** polinomio en `variable` (p. ej. el término general a_n); `seq` nombra la sucesión en los mensajes («a» → a_1) */
+  | { kind: 'poly'; variable: string; target: Poly; label?: string; seq?: string; traps?: Trap<Poly>[] }
+  /** lista ordenada de números exactos (p. ej. medios aritméticos) */
+  | { kind: 'sequence'; values: Q[]; label?: string }
   | { kind: 'choice'; options: { id: string; label: string }[]; correct: string };
+
+/** Error habitual previsto por el generador: si la respuesta vale `value`, se muestra `message`. */
+export interface Trap<T> { value: T; message: string }
 
 export interface Exercise {
   type: string;

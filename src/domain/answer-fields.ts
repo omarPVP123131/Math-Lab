@@ -87,6 +87,27 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
       key: 'main', label: 'Respuesta', placeholder: 'n', examples: ['42'], help: 'Un número entero.',
       format: 'Un número entero.', plainExamples: ['42'],
     }];
+    case 'number': return [{
+      key: 'main', label: a.label ?? 'Respuesta', placeholder: '',
+      examples: ['42', '-\\frac{7}{2}', '0.25'],
+      help: 'Un número exacto: entero, fracción o decimal finito.',
+      format: 'Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción.',
+      plainExamples: ['42', '-7/2', '\\frac{-7}{2}', '0.25'],
+    }];
+    case 'poly': return [{
+      key: 'main', label: a.label ?? `Expresión en $${a.variable}$`, placeholder: a.variable,
+      examples: [`4${a.variable}-1`, `\\frac{${a.variable}+5}{2}`, `3(${a.variable}-1)+7`],
+      help: `Una expresión en $${a.variable}$; cualquier forma equivalente es válida.`,
+      format: `Una expresión polinómica en la variable ${a.variable} con coeficientes exactos (enteros o fracciones). Se acepta cualquier forma equivalente, desarrollada o no, y opcionalmente precedida de «${a.seq ? `${a.seq}_${a.variable} =` : `f(${a.variable}) =`}».`,
+      plainExamples: [`4${a.variable} - 1`, `(${a.variable} + 5)/2`, `3(${a.variable} - 1) + 7`, `${a.seq ?? 'a'}_${a.variable} = 4${a.variable} - 1`],
+    }];
+    case 'sequence': return [{
+      key: 'main', label: a.label ?? 'Números', placeholder: '',
+      examples: ['5,\\ 9,\\ 13', '\\frac{1}{2},\\ 1,\\ \\frac{3}{2}'],
+      help: 'Sepárelos con comas, en orden. Para decimales use punto.',
+      format: `${a.values.length} números exactos en orden, separados por comas (o punto y coma). Fracciones como 3/2; decimales con punto.`,
+      plainExamples: ['5, 9, 13', '1/2, 1, 3/2', '5; 9; 13'],
+    }];
     case 'choice': return [];
   }
 }

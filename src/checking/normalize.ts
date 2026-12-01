@@ -5,7 +5,10 @@
 // notaciones al subconjunto de LaTeX que entienden los parsers. Es idempotente sobre LaTeX válido.
 import type { AnswerSpec } from '../domain/types';
 
-const UNICODE: [RegExp, string][] = [
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const fromSuperscript = (m: string) => [...m].map(c => (c === '⁻' ? '-' : String(SUP.indexOf(c)))).join('');
+
+const UNICODE: [RegExp, string | ((m: string) => string)][] = [
   [/[−–—]/g, '-'],
   [/±|\+\/-|\+-/g, '\\pm '],
   [/∓|-\/\+/g, '\\mp '],
@@ -20,6 +23,8 @@ const UNICODE: [RegExp, string][] = [
   [/[·⋅]/g, '\\cdot '],
   [/[′’]/g, "'"],
   [/ⅈ/g, 'i'],
+  // Exponentes en superíndice: n² → n^{2}, x⁻¹ → x^{-1}
+  [/[⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => `^{${fromSuperscript(m)}}`],
 ];
 
 const WORDS: [RegExp, string][] = [
@@ -110,7 +115,7 @@ export function normalizeInput(spec: AnswerSpec, field: string, text: string): s
   let s = text.trim();
   // Quitar delimitadores matemáticos que suelen añadir los modelos de lenguaje.
   s = s.replace(/^\$\$?([\s\S]*?)\$?\$$/, '$1').replace(/^\\\(([\s\S]*)\\\)$/, '$1').replace(/^\\\[([\s\S]*)\\\]$/, '$1').trim();
-  for (const [re, to] of UNICODE) s = s.replace(re, to);
+  for (const [re, to] of UNICODE) s = s.replace(re, to as string);
   s = convertRoots(s);
   for (const [re, to] of WORDS) s = s.replace(re, to);
   s = convertExponents(s);

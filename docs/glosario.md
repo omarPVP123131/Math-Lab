@@ -13,7 +13,7 @@ ejercicio actual destacados, y en el modo sin interfaz (`math-lab glossary`, mé
 Math Lab no usa abreviaturas de texto en los enunciados (como «ec.» o «c.q.d.»); las únicas abreviaturas son las de la
 notación matemática y las de los identificadores de ejercicio, que se recogen al final.
 
-Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Números complejos](#números-complejos) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
+Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Números complejos](#números-complejos) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
 
 ## Notación común
 
@@ -148,6 +148,23 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
 - $|x|$ — **Valor absoluto.** Distancia de $x$ al $0$; $|x - h|$ es la distancia de $x$ a $h$. Así, $|x - h| \le r$ significa $h - r \le x \le h + r$.
   - Ejemplo: $|x - 1| < 2 \iff -1 < x < 3$
 
+## Progresiones
+
+- $a_n$ — **Término general (término n-ésimo).** El término que ocupa el lugar $n$ de la sucesión: $a_1$ es el primero, $a_2$ el segundo, etc. En una progresión aritmética, $a_n = a_1 + (n - 1)\,d$, una expresión de grado $1$ en $n$.
+  - Ejemplo: En $3,\ 7,\ 11,\ 15,\ \dots$: $a_1 = 3$, $d = 4$ y $a_n = 3 + (n - 1)\cdot 4 = 4n - 1$; por ejemplo, $a_{10} = 39$.
+  - Escritura: en el teclado matemático, Sucesiones › aₙ =; en texto plano, `a_n = 4n - 1`.
+- $d$ — **Diferencia.** Cantidad fija que se suma a cada término para obtener el siguiente: $d = a_{n+1} - a_n$. Si $d > 0$ la progresión crece; si $d < 0$, decrece. Puede ser una fracción.
+  - Ejemplo: En $10,\ 7,\ 4,\ 1,\ \dots$ la diferencia es $d = 7 - 10 = -3$.
+- $S_n$ — **Suma de los n primeros términos.** $S_n = a_1 + a_2 + \cdots + a_n$. El primero y el último suman lo mismo que el segundo y el penúltimo, así que $S_n = \dfrac{n\,(a_1 + a_n)}{2}$.
+  - Ejemplo: $1 + 2 + \cdots + 100 = \dfrac{100\,(1 + 100)}{2} = 5050$.
+  - Escritura: en el teclado matemático, Sucesiones › Sₙ =; en texto plano, `S_n = n(n + 1)/2`.
+- $a,\ m_1,\ \dots,\ m_k,\ b$ — **Medios aritméticos.** Números que, colocados entre $a$ y $b$, forman con ellos una progresión aritmética. Con $k$ medios hay $k + 1$ saltos, así que $d = \dfrac{b - a}{k + 1}$. Con un solo medio, es la media $\dfrac{a + b}{2}$.
+  - Ejemplo: Tres medios entre $2$ y $14$: $d = \dfrac{14 - 2}{4} = 3$, y la progresión es $2,\ 5,\ 8,\ 11,\ 14$.
+- $a \approx b$ — **Aproximadamente igual.** $a$ vale más o menos $b$. Solo sirve para orientarse: los cálculos y la respuesta se hacen con valores exactos.
+  - Ejemplo: $\dfrac{130}{3} \approx 43.3$, así que el primer entero mayor es $44$.
+- $\Delta$ — **Discriminante.** $\Delta = b^2 - 4ac$ en una ecuación de segundo grado $an^2 + bn + c = 0$. Al buscar cuántos términos dan una suma, si $\Delta$ es un cuadrado perfecto las soluciones son racionales, y solo vale la que es un entero positivo.
+  - Ejemplo: $n^2 + n - 12 = 0$: $\Delta = 1 + 48 = 49 = 7^2$, de donde $n = 3$ o $n = -4$; el número de términos es $3$.
+
 ## Números complejos
 
 - $\mathbb{C}$ — **Números complejos.** Conjunto de los números $a + bi$ con $a$ y $b$ reales.
@@ -210,6 +227,7 @@ Sobre una letra mayúscula que nombra un conjunto es el complemento; sobre un n�
 
 - $A \triangle B$ (álgebra de conjuntos): Diferencia simétrica: operación entre dos conjuntos.
 - $\Delta$ (números complejos): Discriminante de una ecuación de segundo grado: un número.
+- $\Delta$ (progresiones): Discriminante de la ecuación en $n$ que da el número de términos: un número.
 
 La diferencia simétrica siempre aparece entre dos conjuntos; el discriminante aparece solo, como un número.
 
@@ -233,7 +251,7 @@ Con un solo elemento dentro es una clase de equivalencia; con dos extremos separ
 
 | Abreviatura | Significado | Uso |
 |---|---|---|
-| c-…, s-…, r-…, f-… | números complejos, álgebra de conjuntos, relaciones, funciones | Prefijo del tipo de ejercicio en los identificadores `tipo/dificultad/semilla` (por ejemplo, `s-ext/2/1`: tipo `s-ext`, dificultad 2, semilla 1). El catálogo describe todos los tipos. |
+| c-…, s-…, r-…, f-…, pa-… | números complejos, álgebra de conjuntos, relaciones, funciones, progresiones aritméticas | Prefijo del tipo de ejercicio en los identificadores `tipo/dificultad/semilla` (por ejemplo, `s-ext/2/1`: tipo `s-ext`, dificultad 2, semilla 1). El catálogo describe todos los tipos. |
 | 1, 2, 3 | Básico, Intermedio, Avanzado | Nivel de dificultad en los identificadores y en el modo sin interfaz. |
 | U | universo | Conjunto respecto del cual se calcula el complemento. |
 | c (en $A^{c}$) | complemento | $A^{c}$, $A'$ y $\overline{A}$ significan lo mismo y se aceptan en las respuestas. |

@@ -1,6 +1,6 @@
 {
   "name": "math-lab",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "private": true,
   "description": "Ejercicios procedurales de álgebra superior (números complejos y álgebra de conjuntos) con verificación exacta, soluciones paso a paso y un modo sin interfaz para agentes de IA (CLI, JSON-RPC y MCP).",
   "keywords": [
@@ -31,7 +31,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "cli": "tsx src/headless/cli.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.e2e.json",
-    "test": "npm run test:layers && npm run test:headers && npm run test:parser && npm run test:generators && npm run test:comprehension && npm run test:glossary && npm run test:functions && npm run test:relations && npm run test:progress && npm run test:headless",
+    "test": "npm run test:layers && npm run test:headers && npm run test:parser && npm run test:generators && npm run test:comprehension && npm run test:glossary && npm run test:functions && npm run test:relations && npm run test:sequences && npm run test:progress && npm run test:headless",
     "test:layers": "tsx tests/layers.test.ts",
     "test:parser": "tsx tests/parser.test.ts",
     "test:generators": "tsx tests/generators.test.ts",
@@ -39,6 +39,7 @@
     "test:progress": "tsx tests/progress.test.ts",
     "test:functions": "tsx tests/functions.test.ts",
     "test:relations": "tsx tests/relations.test.ts",
+    "test:sequences": "tsx tests/sequences.test.ts",
     "check": "npm test && npm run build",
     "prepare": "npm run build:cli",
     "docs:catalog": "tsx scripts/generate-catalog.ts",
