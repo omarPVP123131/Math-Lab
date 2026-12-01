@@ -25,7 +25,7 @@ Todas las funciones están disponibles sin ratón ni pantalla táctil.
 - **Dificultad.** Los tres niveles son botones de alternancia (`aria-pressed`). No se usa un grupo de opciones con flechas, porque cambiar de nivel genera un ejercicio nuevo y no debe ocurrir al desplazarse.
 - **Fórmulas anchas.** Las fórmulas que no caben en pantalla se desplazan horizontalmente. Cuando hay desbordamiento, la región recibe el foco para poder desplazarla con las flechas.
 - **Foco tras cada acción.** Al mostrar la solución, el foco pasa a ella. *Siguiente paso* lo mantiene en el botón y, en el último paso, lo lleva a la respuesta final. *Mostrar todo* lo lleva al primer paso nuevo. El foco nunca queda en un control que desaparece.
-- **Panel lateral en pantallas estrechas.** Se comporta como un diálogo modal: el resto de la página queda inerte (`inert`), el foco pasa al buscador y, al cerrarlo con Escape, vuelve al botón de menú.
+- **Panel lateral en pantallas estrechas.** Se comporta como un diálogo modal: el resto de la página queda inerte (`inert`), el foco pasa al buscador (en pantallas táctiles, al ejercicio actual, para no abrir el teclado del sistema) y, al cerrarlo con Escape, vuelve al botón de menú. Solo queda desplegado el tema actual; los demás se ven como encabezados.
 
 ## 2. Lectores de pantalla
 

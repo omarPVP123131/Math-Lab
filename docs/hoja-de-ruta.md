@@ -21,6 +21,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Exportar e importar el progreso, pistas en las estadísticas y repaso | Disponible | 0.6.2 |
 | Funciones: inyectiva, sobreyectiva y biyectiva; dominio, codominio, rango e imagen | Disponible | 0.7.0 |
 | Relaciones de equivalencia: propiedades reflexiva, simétrica y transitiva | Disponible | 0.8.0 |
+| Panel de temas desplazable y pulido de la interfaz en teléfonos | Disponible | 0.8.1 |
 | Progresión aritmética | Planificado | 0.9.0 |
 | Progresión geométrica | Planificado | 0.10.0 |
 | Progresión armónica | Planificado | 0.11.0 |

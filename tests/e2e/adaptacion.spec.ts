@@ -31,3 +31,33 @@ test('objetivos táctiles de al menos 44 px en móvil', async ({ page }, info) =
   });
   expect(small).toEqual([]);
 });
+
+test('el panel de temas cabe en la pantalla y se desplaza hasta el último tema', async ({ page }, info) => {
+  test.skip(info.project.name !== 'movil');
+  await openExercise(page, 'r-props/1/2');
+  await page.locator('.menu-btn').click();
+  const side = page.locator('.side');
+  // Solo el tema actual queda desplegado; los demás se ven como encabezados.
+  await expect(page.locator('.grp[open]')).toHaveCount(1);
+  await expect(page.locator('.grp[open] summary')).toContainText('Relaciones');
+  await page.evaluate(() => document.querySelectorAll('.grp').forEach(d => ((d as HTMLDetailsElement).open = true)));
+  const m = await side.evaluate(el => ({ h: el.getBoundingClientRect().height, vh: innerHeight, sh: el.scrollHeight, ch: el.clientHeight }));
+  expect(m.h).toBeLessThanOrEqual(m.vh);
+  expect(m.sh).toBeGreaterThan(m.ch);
+  await side.hover();
+  await page.mouse.wheel(0, 5000);
+  const last = page.locator('.side .type').last();
+  await expect(last).toBeInViewport();
+  await last.click();
+  await expect(page).toHaveURL(/#c-/);
+});
+
+test('las listas de la solución se reparten en líneas en móvil', async ({ page }, info) => {
+  test.skip(info.project.name !== 'movil');
+  await openExercise(page, 'r-close/2/3');
+  await page.getByRole('button', { name: /^Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  const sm = page.locator('.steps .step').nth(1).locator('.sm');
+  await expect(sm.locator('.tex-item')).toHaveCount(3);
+  expect(await sm.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+});

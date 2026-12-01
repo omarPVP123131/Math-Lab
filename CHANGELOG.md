@@ -6,6 +6,25 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.8.1] — 2026-12-01
+
+Corrección de errores y pulido de la interfaz en teléfonos.
+
+### Corregido
+
+- **El panel de temas no se podía desplazar en el teléfono.** Los navegadores actuales ajustaban la altura del panel a su contenido (más alto que la pantalla) y, con la página bloqueada detrás, los temas de abajo quedaban fuera de alcance. El panel ocupa ahora exactamente la altura de la pantalla y se desplaza.
+- Al abrir el panel en una pantalla táctil, el foco iba al buscador y en Android se abría el teclado del sistema, que tapaba medio panel. Ahora va al ejercicio actual, que además queda a la vista.
+- Las listas de los pasos de la solución (por ejemplo, los inversos que hay que agregar) se cortaban en el borde de la pantalla sin indicar que había más. Ahora se reparten en varias líneas cuando no caben.
+- El símbolo f(x) de *Funciones* se montaba sobre el nombre del tema en el panel.
+
+### Cambiado
+
+- **Panel de temas:** al abrirse en el teléfono solo queda desplegado el tema actual; los demás se ven como encabezados, de modo que cambiar de tema no exige recorrer los 30 tipos.
+- **Cabecera en el teléfono:** botones sin borde, con fondo solo al pulsarlos.
+- **Opciones de respuesta:** alineadas a la izquierda, con un indicador de selección como el de un botón de radio; en el teléfono, una por fila.
+- **Fórmulas desplazables:** una sombra en el borde indica que hay más contenido a un lado.
+- En el teléfono, menos recuadros anidados en el enunciado y un grafo de relación más compacto.
+
 ## [0.8.0] — 2026-12-01
 
 Nuevo tema: **Relaciones de equivalencia**, con tres tipos de ejercicio y tres niveles cada uno. Ejemplos en el [catálogo](docs/catalogo.md).
@@ -365,7 +384,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.8.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/omarPVP123131/Math-Lab/compare/v0.6.1...v0.6.2

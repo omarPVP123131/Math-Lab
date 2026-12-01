@@ -10,17 +10,17 @@
 .mix-select.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
 .mix-select:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
 .mix-help { margin: 0; font-size: .78rem; color: var(--muted); }
-.grp > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .5rem; min-height: 40px; padding: .4rem .5rem; border-radius: 8px; font-size: .95rem; font-weight: 700; color: var(--ink); user-select: none; }
+.grp > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .45rem; min-height: 40px; padding: .4rem .5rem; border-radius: 8px; font-size: .95rem; font-weight: 700; color: var(--ink); user-select: none; }
 .grp > summary::-webkit-details-marker { display: none; }
 .grp > summary:hover { background: var(--panel-2); }
-.grp-ic { width: 1.4rem; text-align: center; color: var(--accent); text-transform: none; }
-.grp-ic .katex { font-size: 1.05em; }
+.grp-ic { flex: none; width: 1.7rem; text-align: center; color: var(--accent); text-transform: none; white-space: nowrap; }
+.grp-ic .katex { font-size: .9em; }
 .grp-t { flex: 1; }
 .grp-count { font-size: .72rem; font-weight: 600; letter-spacing: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .grp-chev { display: grid; transition: transform .15s; }
 .grp:not([open]) .grp-chev { transform: rotate(-90deg); }
 .type-list { list-style: none; margin: .2rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.type { cursor: pointer; color: var(--muted); display: flex; align-items: center; gap: .5rem; width: 100%; min-height: 40px; text-align: left; padding: .45rem .7rem .45rem 2.4rem; border-radius: 8px; border: none; background: transparent; font-size: .93rem; line-height: 1.3; transition: background .12s, color .12s; }
+.type { cursor: pointer; color: var(--muted); display: flex; align-items: center; gap: .5rem; width: 100%; min-height: 40px; text-align: left; padding: .45rem .7rem .45rem 2.65rem; border-radius: 8px; border: none; background: transparent; font-size: .93rem; line-height: 1.3; transition: background .12s, color .12s; }
 .type:hover { background: var(--panel-2); color: var(--ink); }
 .type .t { flex: 1; }
 .type .badge { flex: none; font-size: .72rem; color: var(--ok); font-weight: 700; display: inline-flex; align-items: center; font-variant-numeric: tabular-nums; }
@@ -82,7 +82,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .fh-lbl { margin-right: .1rem; }
 .ex-chip { display: inline-flex; align-items: center; padding: .1rem .5rem; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); }
 .ex-chip .katex { font-size: 1.12em; }
-.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .75rem; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .6rem; }
 .choices:has(.choice.math) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
 .choice.math { display: flex; align-items: center; gap: .6rem; text-align: left; font-weight: 500; overflow-x: auto; scrollbar-width: thin; }
 .choice.math .katex { font-size: 1.12em; }
@@ -91,6 +91,14 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .choice { cursor: pointer; min-height: 52px; padding: .9rem; font-weight: 600; font-size: 1rem; border: 1.5px solid var(--line-2); border-radius: 12px; background: var(--panel); color: var(--ink); touch-action: manipulation; }
 .choice:hover:not(:disabled) { border-color: var(--accent); }
 .choice.sel { border-color: var(--accent); background: var(--accent-soft); }
+/* Opciones de texto: alineadas a la izquierda, con un indicador de selección como el de un botón de radio. */
+.choice:not(.math) { display: flex; align-items: center; gap: .75rem; text-align: left; font-weight: 500; line-height: 1.35; padding: .8rem 1rem; transition: border-color .12s, background .12s; }
+.choice:not(.math)::before { content: ''; flex: none; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 2px solid var(--line-2); background: var(--panel); transition: border-color .12s, box-shadow .12s; }
+.choice:not(.math):hover:not(:disabled)::before { border-color: var(--accent); }
+.choice.sel:not(.math) { color: var(--accent-strong); font-weight: 600; }
+.choice.sel:not(.math)::before { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px var(--panel); }
+.choice:disabled { cursor: default; }
+.choice:disabled:not(.sel) { opacity: .6; }
 
 /* ── Retroalimentación ──────────────────────────────────────────────────── */
 .feedback { margin-top: 1rem; display: flex; align-items: flex-start; gap: .75rem; padding: .85rem 1rem; border-radius: 12px; }
@@ -124,6 +132,16 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .sm { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
 .sm .katex-display { margin: .5rem 0; text-align: left; }
 .sm .katex-display > .katex { text-align: left; }
+.tex-list { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1.4em; row-gap: 0; margin: .5rem 0; }
+.tex-list .katex-display { margin: 0; }
+/* Sombra en el borde de las fórmulas desplazables: indica que hay más contenido a un lado. */
+.sm, .display, .given li { background:
+  linear-gradient(to right, var(--sc-bg, var(--panel)) 30%, transparent) left center / 28px 100% no-repeat local,
+  linear-gradient(to left, var(--sc-bg, var(--panel)) 30%, transparent) right center / 28px 100% no-repeat local,
+  radial-gradient(farthest-side at 0 50%, var(--sc-shadow), transparent) left center / 12px 100% no-repeat scroll,
+  radial-gradient(farthest-side at 100% 50%, var(--sc-shadow), transparent) right center / 12px 100% no-repeat scroll; }
+.display, .given li { --sc-bg: var(--panel-2); }
+.display { background-color: var(--panel-2); }
 .sv { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: .5rem; }
 .sol-controls { display: flex; gap: .6rem; margin: .2rem 0 0 3.5rem; }
 .final { display: flex; align-items: center; gap: 1rem; background: var(--ok-bg); border-radius: 12px; padding: .3rem 1rem; color: var(--ok-ink); }
@@ -273,6 +291,18 @@ p.help-foot { display: block; margin-top: 1rem; font-size: .8rem; }
   /* Diálogos a pantalla completa */
   .help { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; border: none; padding: 1.2rem 1rem; }
   .help-head { top: -1.2rem; margin: -1.2rem -1rem 0; padding: .8rem 1rem; }
+}
+@media (max-width: 640px) {
+  /* Menos recuadros anidados: dentro de la tarjeta, los bloques del enunciado se distinguen por el fondo. */
+  .given, .display { border-color: transparent; }
+  .card { box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+  .answer { margin-top: 1.1rem; padding-top: 1rem; }
+  .choices { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .exercise .digraph { max-width: min(100%, 290px); }
+  .choice:not(.math) { min-height: 48px; padding: .7rem .9rem; }
+  .actions { margin-top: 1rem; }
+  .sol-head h2 { font-size: 1.05rem; }
+  .final { padding: .3rem .8rem; gap: .6rem; flex-wrap: wrap; }
 }
 @media (max-width: 380px) {
   .actions .btn span { font-size: .9rem; }

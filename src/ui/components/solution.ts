@@ -2,7 +2,7 @@
 import { announce, focusableWhenScrollable, speechFromHtml } from '../a11y';
 import type { Exercise } from '../../domain/types';
 import { h } from '../dom';
-import { rich, tex } from '../adapters/katex';
+import { rich, tex, texWrapped } from '../adapters/katex';
 import { vennSvg } from './venn';
 import { sagittalSvg } from './sagittal';
 import { digraphSvg } from './digraph';
@@ -14,7 +14,7 @@ export function Solution(ex: Exercise): HTMLElement {
   ex.steps.forEach((s, i) => {
     const li = h('li', { class: 'step', 'data-i': i, tabindex: -1 },
       h('div', { class: 'st', html: rich(s.text) }),
-      s.math ? focusableWhenScrollable(h('div', { class: 'sm', html: tex(s.math, true) })) : null,
+      s.math ? focusableWhenScrollable(h('div', { class: 'sm', html: texWrapped(s.math) })) : null,
       s.venn?.length ? h('div', { class: 'sv', html: s.venn.map(v => vennSvg(v)).join('') }) : null,
       s.arrows ? h('div', { class: 'sv', html: sagittalSvg(s.arrows) }) : null,
       s.graph ? h('div', { class: 'sv', html: digraphSvg(s.graph) }) : null);

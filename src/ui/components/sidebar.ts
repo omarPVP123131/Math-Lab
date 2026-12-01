@@ -125,13 +125,26 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
   // Panel lateral como diálogo modal en pantallas estrechas: el resto de la página queda inerte
   // mientras está abierto, el foco entra en el panel y vuelve al botón de menú al cerrarlo.
   const drawerMode = matchMedia('(max-width: 960px)');
+  const touch = matchMedia('(pointer: coarse)');
   let wasOpen = false;
   function syncDrawerFocus(open: boolean) {
     const modal = open && drawerMode.matches;
     for (const sel of ['.top', '.main', '.kb']) document.querySelector<HTMLElement>(sel)?.toggleAttribute('inert', modal);
     if (modal) { nav.setAttribute('role', 'dialog'); nav.setAttribute('aria-modal', 'true'); }
     else { nav.removeAttribute('role'); nav.removeAttribute('aria-modal'); }
-    if (open && !wasOpen && drawerMode.matches) requestAnimationFrame(() => search.focus({ preventScroll: true }));
+    if (open && !wasOpen && drawerMode.matches) {
+      // Al abrir: solo queda desplegado el tema actual (los demás se ven como encabezados) y el
+      // ejercicio actual queda a la vista. En pantallas táctiles el foco va al ejercicio actual y no
+      // al buscador, que abriría el teclado del sistema y taparía media pantalla.
+      const t = store.get().exercise ? byId(store.get().exercise!.type)?.topic : undefined;
+      if (t && !search.value) for (const [topic, det] of groups) det.open = topic === t;
+      const current = nav.querySelector<HTMLButtonElement>('.type.active');
+      requestAnimationFrame(() => {
+        current?.scrollIntoView({ block: 'center' });
+        if (touch.matches) (current ?? nav.querySelector<HTMLElement>('.side-head .icon-btn'))?.focus({ preventScroll: true });
+        else search.focus({ preventScroll: true });
+      });
+    }
     if (!open && wasOpen && drawerMode.matches && nav.contains(document.activeElement)) document.querySelector<HTMLElement>('.menu-btn')?.focus();
     wasOpen = open;
   }

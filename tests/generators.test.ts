@@ -6,6 +6,7 @@ import { check, normalizeInput } from '../src/checking';
 import { toPlain } from '../src/core/sets/intervals';
 import { Difficulty } from '../src/domain/types';
 import { angleTex } from '../src/core/complex/complex';
+import { splitTexList } from '../src/core/tex-list';
 
 let fails = 0, total = 0;
 function tex(s: string, where: string) {
@@ -27,7 +28,7 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
   (ex.given ?? []).forEach((g, i) => inline(g, `${w} given[${i}]`));
   tex(ex.answerTex, w + ' answerTex');
   ex.hints.forEach(h => inline(h, w + ' hint'));
-  ex.steps.forEach((s, i) => { inline(s.text, w + ' step' + i); if (s.math) tex(s.math, w + " step" + i); (s.venn ?? []).forEach(v => { if (v.shade.length !== 2 ** v.vars.length) { fails++; console.log("VENN FAIL", w); } }); });
+  ex.steps.forEach((s, i) => { inline(s.text, w + ' step' + i); if (s.math) { tex(s.math, w + " step" + i); const parts = splitTexList(s.math); if (parts.length > 1) parts.forEach((p, k) => tex(p, `${w} step${i} pieza ${k}`)); } (s.venn ?? []).forEach(v => { if (v.shade.length !== 2 ** v.vars.length) { fails++; console.log("VENN FAIL", w); } }); });
   // auto-check: answerTex must be accepted
   const a = ex.answer;
   let inputs: Record<string, string> = {};

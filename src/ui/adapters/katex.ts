@@ -1,4 +1,5 @@
 // Adaptador de KaTeX (cargado por CDN). Toda la interfaz renderiza LaTeX a través de aquí.
+import { splitTexList } from '../../core/tex-list';
 
 export function tex(s: string, display = false): string {
   const k = window.katex;
@@ -8,6 +9,13 @@ export function tex(s: string, display = false): string {
   } catch {
     return `<code>${esc(s)}</code>`;
   }
+}
+
+/** Fórmula destacada que, si es una lista («a, \quad b, \quad c»), se reparte en varias líneas cuando no cabe. */
+export function texWrapped(s: string): string {
+  const parts = splitTexList(s);
+  if (parts.length < 2) return tex(s, true);
+  return `<div class="tex-list">${parts.map(p => `<span class="tex-item">${tex(p, true)}</span>`).join('')}</div>`;
 }
 
 export function esc(s: string): string {

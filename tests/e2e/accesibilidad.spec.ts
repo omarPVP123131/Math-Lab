@@ -124,7 +124,8 @@ test.describe('lector de pantalla', () => {
     await expect(menu).toHaveAttribute('aria-controls', 'side');
     await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.getByRole('searchbox', { name: 'Buscar tipo de ejercicio' })).toBeFocused();
+    // En pantallas táctiles el foco va al ejercicio actual: el buscador abriría el teclado del sistema.
+    await expect(page.locator('.side .type[aria-current="page"]')).toBeFocused();
     await expect(page.locator('main')).toHaveAttribute('inert', '');
     await page.keyboard.press('Escape');
     await expect(menu).toBeFocused();
