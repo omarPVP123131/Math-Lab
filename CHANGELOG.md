@@ -5,6 +5,27 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.5.2] — 2026-11-30
+
+Versión de presentación: contenido sin JavaScript, metadatos para compartir y README. No añade temas.
+
+### Añadido
+
+- **Pantalla de carga con contenido.** Mientras cargan las bibliotecas se muestra qué es Math Lab y la lista de temas y tipos de ejercicio. La lista se genera en la compilación a partir del registro de generadores, por lo que no puede quedar desactualizada. Este contenido es también el que leen los buscadores y los servicios de vista previa.
+- **Mensaje sin JavaScript** que explica por qué se necesita y ofrece como alternativa el modo sin interfaz (`math-lab.mjs`), en lugar del aviso de una línea.
+- **Metadatos para compartir:**
+  - URL canónica, `og:url`, `og:site_name` y `og:locale`;
+  - imagen de vista previa `og-image.jpg` (1200 × 630, 83 KB) con texto alternativo, y tarjeta grande de Twitter;
+  - datos estructurados JSON-LD (`WebApplication`) con la versión publicada.
+- La URL pública se toma de `SITE_URL`, del dominio de producción de Vercel o, en su defecto, del despliegue oficial.
+- `robots.txt` y `sitemap.xml` generados en la compilación.
+- `scripts/og-image.mjs`, que regenera la imagen de vista previa con KaTeX y Playwright.
+- README con capturas de escritorio y de móvil, enlace a la aplicación e insignia de estado del sitio.
+
+### Cambiado
+
+- La pantalla de carga respeta las zonas seguras de los dispositivos con muesca (`env(safe-area-inset-*)`) y usa `100dvh`.
+
 ## [0.5.1] — 2026-11-30
 
 Versión de robustez: uso sin conexión real, cabeceras de seguridad y manejo de errores. No añade temas.
@@ -183,7 +204,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.1...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.3.0...v0.4.0

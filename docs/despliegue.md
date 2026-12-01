@@ -25,11 +25,13 @@ Contenido de `dist/`:
 | `sw.js` | Service worker para uso sin conexión, con la lista de precaché completada por la compilación |
 | `manifest.webmanifest`, `icon*.png`, `icon.svg`, `apple-touch-icon.png` | Instalación como aplicación |
 | `math-lab.mjs` | Modo sin interfaz descargable |
+| `og-image.jpg` | Imagen de vista previa al compartir (1200 × 630) |
+| `robots.txt`, `sitemap.xml` | Indexación por buscadores, con la URL pública del sitio |
 
 ## 2. Vercel
 
 1. Importe el repositorio en Vercel. El archivo `vercel.json` define el comando de compilación (`npm run build`) y el directorio de salida (`dist`).
-2. No se necesitan variables de entorno.
+2. No se necesitan variables de entorno. La URL pública que aparece en la etiqueta canónica, en los metadatos para compartir y en `sitemap.xml` se toma, por este orden, de la variable `SITE_URL`, del dominio de producción que Vercel expone durante la compilación (`VERCEL_PROJECT_PRODUCTION_URL`) y, en su defecto, de `https://math-lab-iota.vercel.app`.
 
 Cabeceras configuradas en `vercel.json`:
 
@@ -56,7 +58,20 @@ Cabeceras de seguridad, aplicadas a todas las rutas:
 
 Al no haber funciones sin servidor, el despliegue no consume cuota de cómputo.
 
-## 3. Otros proveedores
+## 3. Contenido estático y metadatos
+
+El complemento `math-lab-static-content` de `vite.config.ts` completa `index.html` durante la compilación (y en desarrollo):
+
+- **URL canónica y metadatos para compartir.** `canonical`, Open Graph (`og:url`, `og:image` con dimensiones y texto alternativo) y Twitter (`summary_large_image`), con la URL pública descrita en la sección anterior.
+- **Datos estructurados.** Un bloque JSON-LD de tipo `WebApplication` con la versión de `package.json`.
+- **Contenido sin JavaScript.** La pantalla de carga muestra qué es Math Lab y la lista de temas y tipos de ejercicio, generada a partir del registro de generadores, por lo que nunca queda desactualizada. Sin JavaScript se sustituye el indicador de carga por una explicación y por el enlace al modo sin interfaz.
+- **Indexación.** Escribe `robots.txt` y `sitemap.xml` en `dist/`.
+
+Los ejercicios se comparten con enlaces del tipo `#tipo/dificultad/semilla`. Los servicios que generan vistas previas no reciben el fragmento (la parte tras `#`), así que todos los enlaces muestran la misma imagen general.
+
+La imagen `public/og-image.jpg` se genera con `node scripts/og-image.mjs`, que compone las fórmulas con KaTeX y hace la captura con Playwright. Requiere Playwright y su navegador (`npx playwright install chromium`).
+
+## 4. Otros proveedores
 
 El contenido de `dist/` puede publicarse en cualquier alojamiento estático (GitHub Pages, Netlify, Cloudflare Pages, un bucket de almacenamiento o un servidor web). Recomendaciones:
 
@@ -66,13 +81,13 @@ El contenido de `dist/` puede publicarse en cualquier alojamiento estático (Git
 - Las rutas de la aplicación usan el fragmento (`#tipo/dificultad/semilla`), por lo que no se necesitan reglas de reescritura.
 - La aplicación funciona en un subdirectorio: el service worker, el manifiesto y la descarga usan rutas relativas. Si se publica en un subdirectorio, configure `base` en `vite.config.ts`.
 
-## 4. Bibliotecas por CDN
+## 5. Bibliotecas por CDN
 
 KaTeX y MathLive se cargan desde jsDelivr con versión fija y *Subresource Integrity*; si el archivo recibido no coincide con el hash, el navegador lo rechaza y la aplicación muestra una pantalla de error con opción de reintento. Las versiones, los hashes y la lista de fuentes están únicamente en `src/services/cdn-manifest.ts`. El procedimiento de actualización se describe en [CONTRIBUTING.md](../CONTRIBUTING.md#actualizar-las-bibliotecas-de-la-cdn).
 
 Si la política de la organización no permite CDN externas, pueden servirse copias locales de los mismos archivos ajustando las URL de `src/services/cdn-manifest.ts` y la CSP de `vercel.json`.
 
-## 5. Uso sin conexión
+## 6. Uso sin conexión
 
 La aplicación funciona sin conexión desde la primera visita completa.
 
@@ -86,6 +101,6 @@ El service worker solo se registra en compilaciones de producción.
 
 Prueba manual: abra el sitio, espere al aviso «Math Lab ya está disponible sin conexión», active el modo sin conexión en las herramientas de desarrollo (*Network → Offline*), recargue y resuelva un ejercicio.
 
-## 6. Integración continua
+## 7. Integración continua
 
 `.github/workflows/ci.yml` ejecuta, en Node 20 y 22, la instalación limpia, la comprobación de tipos, las baterías de pruebas (cabeceras, capas, parser, generadores, conjuntos por comprensión y modo sin interfaz) y la compilación, y publica `dist/` como artefacto.

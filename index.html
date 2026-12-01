@@ -4,15 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Math Lab — Ejercicios de álgebra superior con verificación exacta</title>
-    <meta name="description" content="Ejercicios procedurales de números complejos y álgebra de conjuntos, con verificación exacta, pistas graduales y soluciones paso a paso. Funciona sin conexión." />
+    <meta name="description" content="Ejercicios procedurales de números complejos y álgebra de conjuntos, con verificación exacta, pistas graduales y soluciones paso a paso. Gratuito y sin conexión." />
     <meta name="theme-color" content="#4f46e5" />
-    <meta property="og:title" content="Math Lab" />
-    <meta property="og:description" content="Ejercicios de álgebra superior con verificación exacta y soluciones paso a paso." />
+    <link rel="canonical" href="%SITE_URL%/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Math Lab" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:title" content="Math Lab — Álgebra superior con verificación exacta" />
+    <meta property="og:description" content="Ejercicios de números complejos y álgebra de conjuntos generados al momento, con verificación exacta, pistas y soluciones paso a paso." />
+    <meta property="og:image" content="%SITE_URL%/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Math Lab: ejercicios de álgebra superior con verificación exacta, con ejemplos de fórmulas calificadas como correctas." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Math Lab — Álgebra superior con verificación exacta" />
+    <meta name="twitter:description" content="Ejercicios de números complejos y álgebra de conjuntos con verificación exacta y soluciones paso a paso." />
+    <meta name="twitter:image" content="%SITE_URL%/og-image.jpg" />
+    <script type="application/ld+json">%JSON_LD%</script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <noscript><style>.boot .boot-status { display: none; }</style></noscript>
     <script>
       // Aplica el tema guardado antes del primer pintado (evita el parpadeo). Lee también la clave de versiones anteriores.
       try {
@@ -23,9 +38,28 @@
   </head>
   <body>
     <div id="app">
-      <div class="boot" role="status" aria-live="polite"><div class="spinner"></div><p class="muted">Cargando Math Lab…</p></div>
+      <!-- Contenido estático: visible mientras cargan las bibliotecas y legible para buscadores y vistas previas.
+           La aplicación lo sustituye al arrancar. La lista de tipos se genera en la compilación. -->
+      <div class="boot">
+        <header class="boot-head">
+          <img src="/icon.svg" width="56" height="56" alt="" />
+          <h1>Math Lab</h1>
+        </header>
+        <p class="boot-lead">Ejercicios de álgebra superior generados al momento, con verificación exacta, pistas graduales y soluciones paso a paso.</p>
+        <div class="boot-status" role="status" aria-live="polite"><div class="spinner"></div><span class="muted">Cargando…</span></div>
+        <noscript>
+          <div class="noscript">
+            <h2>Math Lab necesita JavaScript</h2>
+            <p>Los ejercicios se generan y se verifican en su navegador con aritmética exacta, por lo que es necesario activar JavaScript para este sitio.</p>
+            <p>Como alternativa, el modo sin interfaz funciona en la terminal con Node.js 20 o posterior: descargue <a href="/math-lab.mjs">math-lab.mjs</a> y ejecute <code>node math-lab.mjs play</code>. Más información en el <a href="https://github.com/omarPVP123131/Math-Lab">repositorio</a>.</p>
+          </div>
+        </noscript>
+        <section class="boot-topics" aria-label="Temas disponibles">
+%STATIC_TOPICS%
+        </section>
+        <p class="boot-foot muted">Gratuito, sin registro y sin conexión tras la primera visita. <a href="https://github.com/omarPVP123131/Math-Lab">Código fuente</a></p>
+      </div>
     </div>
-    <noscript><p style="padding:2rem;text-align:center">Math Lab requiere JavaScript.</p></noscript>
     <script type="module" src="/src/app/main.ts"></script>
   </body>
 </html>

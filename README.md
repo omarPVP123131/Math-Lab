@@ -1,8 +1,17 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.5.1-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.5.2-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
+[![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
+
+**Abrir la aplicación: [math-lab-iota.vercel.app](https://math-lab-iota.vercel.app)**
+
+<p align="center">
+  <img src="docs/img/captura-escritorio.png" alt="Math Lab en escritorio: ejercicio «De comprensión a extensión» resuelto, con la respuesta calificada como correcta" width="68%" />
+  &nbsp;
+  <img src="docs/img/captura-movil.png" alt="Math Lab en un teléfono, con tema oscuro: ejercicio de raíces n-ésimas" width="24%" />
+</p>
 
 Math Lab es una aplicación de práctica de álgebra superior que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Cubre números complejos y álgebra de conjuntos.
 
@@ -19,6 +28,7 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 - **Modo sin interfaz** para terminal, JSON-RPC 2.0 y MCP, en un único archivo sin dependencias.
 - **Uso sin conexión** desde la primera visita (incluidas las bibliotecas y sus fuentes), aviso de versiones nuevas e instalación como aplicación web progresiva.
 - **Cabeceras de seguridad** con una política de contenido (CSP) limitada al propio sitio y a la CDN.
+- **Vistas previas al compartir** (Open Graph y Twitter) y contenido legible sin JavaScript, con la lista de temas generada a partir del catálogo.
 - **Coste de operación nulo:** sin dependencias de ejecución; las bibliotecas externas se cargan desde una CDN pública con integridad verificada.
 
 ## Contenido
