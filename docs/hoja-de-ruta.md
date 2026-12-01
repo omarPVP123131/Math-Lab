@@ -14,6 +14,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Uso sin conexión real, cabeceras de seguridad y manejo de errores | Disponible | 0.5.1 |
 | Contenido sin JavaScript, metadatos para compartir y README | Disponible | 0.5.2 |
 | Accesibilidad y pruebas de extremo a extremo | Disponible | 0.5.3 |
+| Glosario de notación y abreviaturas ([#1](https://github.com/omarPVP123131/Math-Lab/issues/1)) | Disponible | 0.5.4 |
 | Diagramas de Venn (ejercicios nuevos) | Planificado | 0.6.0 |
 | Funciones: inyectiva, sobreyectiva y biyectiva; dominio, codominio, rango e imagen | Planificado | 0.7.0 |
 | Relaciones de equivalencia: propiedades reflexiva, simétrica y transitiva | Planificado | 0.8.0 |
@@ -78,3 +79,4 @@ Una demostración libre no puede calificarse con aritmética exacta. La versión
 6. Prueba de extremo a extremo del tema: abrir un ejercicio, responderlo y ver la solución, también sin conexión.
 7. Revisión de accesibilidad: el tema se puede usar solo con teclado y con lector de pantalla, sin infracciones de axe.
 8. Catálogo regenerado y entrada propia en el registro de cambios.
+9. Glosario actualizado: toda la notación nueva tiene significado, ejemplo y, si procede, escritura (lo comprueba `npm run test:glossary`).

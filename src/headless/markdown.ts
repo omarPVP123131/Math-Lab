@@ -1,7 +1,8 @@
 // Presentación en Markdown de los resultados del modo sin interfaz.
 // Pensada tanto para personas en una terminal como para modelos de lenguaje (LaTeX entre $...$).
-import type { Catalog, ExerciseView, HintView, SolutionView, ValidationView } from './api';
+import type { Catalog, ExerciseView, GlossaryView, HintView, SolutionView, ValidationView } from './api';
 import type { StatsView, SubmitView } from './session';
+import { SECTION_LABEL } from '../domain/glossary';
 
 export interface MdContext {
   /** añade sugerencias de comandos de la CLI */
@@ -50,6 +51,10 @@ export function mdExercise(v: ExerciseView, ctx: MdContext = {}): string {
     out.push(`- Campo \`${f.key}\` (${f.label}): ${f.format}`, `  Ejemplos: ${f.examples.map(e => `\`${e}\``).join(', ')}`);
   }
   out.push('', v.answer.instructions);
+  if (v.notation.length) {
+    out.push('', '## Notación', '', v.notation.map(n => `$${n.notation}$ (${n.name.charAt(0).toLowerCase()}${n.name.slice(1)})`).join(' · '));
+    if (ctx.cli) out.push('', `Significado y escritura de cada símbolo: \`math-lab glossary ${v.id}\``);
+  }
   out.push('', `Pistas: ${v.hints.shown} de ${v.hints.total} mostradas.`);
   if (ctx.cli) {
     const one = v.answer.options ? '<opción>' : v.answer.fields.length === 1 ? '"<respuesta>"' : v.answer.fields.map(f => `--field ${f.key}="<valor>"`).join(' ');
@@ -114,6 +119,45 @@ export function mdStats(s: StatsView): string {
 }
 
 /** Formatea el resultado de un método del protocolo. */
+/** Celda de tabla: las barras de las fórmulas romperían la tabla, se escriben como \vert. */
+const cell = (s: string) => s.replace(/\$([^$]+)\$/g, (_, m: string) => '$' + m.replace(/\|/g, '\\vert ') + '$');
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+export interface GlossaryMdOptions { title?: string; intro?: string[] }
+
+/** Glosario en Markdown: lo usan la CLI, el recurso MCP y docs/glosario.md. */
+export function mdGlossary(g: GlossaryView, o: GlossaryMdOptions = {}): string {
+  const out = [`# ${o.title ?? 'Glosario de notación'}`, ''];
+  if (o.intro) out.push(...o.intro, '');
+  if (g.exercise) out.push(`Notación que aparece en el ejercicio \`${g.exercise}\`.`, '');
+  for (const s of g.sections) {
+    out.push(`## ${s.label}`, '');
+    for (const e of s.entries) {
+      out.push(`- $${e.notation}$ — **${e.name}.** ${e.meaning}`);
+      if (e.example) out.push(`  - Ejemplo: ${e.example}`);
+      const w: string[] = [];
+      if (e.input?.editor) w.push(`en el editor, ${e.input.editor.map(x => `\`${x}\``).join(' o ')}`);
+      if (e.input?.key) w.push(`en el teclado matemático, ${e.input.key}`);
+      if (e.input?.plain) w.push(`en texto plano, ${e.input.plain.map(x => `\`${x}\``).join(', ')}`);
+      if (w.length) out.push(`  - Escritura: ${w.join('; ')}.`);
+    }
+    out.push('');
+  }
+  if (g.ambiguous.length) {
+    out.push('## Símbolos con varios significados', '');
+    for (const a of g.ambiguous) {
+      out.push(...a.uses.map(u => `- $${u.notation}$ (${lowerFirst(SECTION_LABEL[u.section])}): ${u.meaning}`));
+      out.push('', a.tip, '');
+    }
+  }
+  if (g.abbreviations.length) {
+    out.push('## Abreviaturas', '', '| Abreviatura | Significado | Uso |', '|---|---|---|');
+    for (const a of g.abbreviations) out.push(`| ${cell(a.abbr)} | ${cell(a.full)} | ${cell(a.usage)} |`);
+    out.push('');
+  }
+  return out.join('\n').trimEnd();
+}
+
 export function toMarkdown(method: string, result: unknown, ctx: MdContext = {}): string {
   switch (method) {
     case 'catalog': return mdCatalog(result as Catalog, ctx);
@@ -124,6 +168,7 @@ export function toMarkdown(method: string, result: unknown, ctx: MdContext = {})
     case 'exercise.solution': return mdSolution(result as SolutionView);
     case 'stats.get': case 'stats.reset': return mdStats(result as StatsView);
     case 'syntax.guide': return (result as { guide: string }).guide;
+    case 'glossary': return mdGlossary(result as GlossaryView);
     default: return '```json\n' + JSON.stringify(result, null, 2) + '\n```';
   }
 }

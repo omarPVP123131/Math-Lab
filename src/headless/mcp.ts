@@ -2,8 +2,8 @@
 // Expone las operaciones del protocolo como herramientas, la guía y el catálogo como recursos,
 // y una plantilla de sesión de práctica como prompt. Implementación sin dependencias.
 import { OPERATIONS, operationByTool, call, RpcError, RPC_ERRORS, type JsonSchema, type RpcResponse } from './protocol';
-import { toMarkdown } from './markdown';
-import { SYNTAX_GUIDE, catalog } from './api';
+import { mdGlossary, toMarkdown } from './markdown';
+import { SYNTAX_GUIDE, catalog, glossary } from './api';
 import type { Session } from './session';
 
 export const MCP_PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'] as const;
@@ -17,11 +17,13 @@ Flujo recomendado:
 2. new_exercise (con type, topic y/o difficulty) para obtener un enunciado y los campos de respuesta.
 3. Resolver y llamar a submit_answer con answers = { campo: valor }. validate_answer comprueba la sintaxis sin contar un intento.
 4. get_hint para pistas graduales; get_solution para la solución completa (cuenta como intento si no estaba resuelto).
+5. get_notation_glossary (con el id del ejercicio) explica el significado de cada símbolo del enunciado.
 
 Las respuestas aceptan LaTeX o texto plano (sqrt(3), pi, ±, ∪, ∩, A', {1,2}). Cada ejercicio tiene un id "tipo/dificultad/semilla" que lo reproduce de forma exacta; las herramientas que lo aceptan usan el ejercicio actual si se omite.`;
 
 const RESOURCES = [
   { uri: 'math-lab://guide/syntax', name: 'syntax-guide', title: 'Guía de sintaxis de respuestas', mimeType: 'text/plain', description: 'Cómo escribir respuestas y cómo se califican.' },
+  { uri: 'math-lab://glossary', name: 'glossary', title: 'Glosario de notación', mimeType: 'text/markdown', description: 'Símbolos y abreviaturas de cada tema, con su significado, un ejemplo y cómo escribirlos.' },
   { uri: 'math-lab://catalog', name: 'catalog', title: 'Catálogo de ejercicios', mimeType: 'application/json', description: 'Temas, tipos de ejercicio y dificultades.' },
 ];
 
@@ -92,6 +94,7 @@ export function createMcpServer(session: Session, info: ServerInfo) {
       case 'resources/read': {
         const uri = String(p.uri ?? '');
         if (uri === 'math-lab://guide/syntax') return { contents: [{ uri, mimeType: 'text/plain', text: SYNTAX_GUIDE }] };
+        if (uri === 'math-lab://glossary') return { contents: [{ uri, mimeType: 'text/markdown', text: mdGlossary(glossary()) }] };
         if (uri === 'math-lab://catalog') return { contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(catalog(), null, 2) }] };
         throw new RpcError(RPC_ERRORS.notFound, `Recurso desconocido "${uri}".`);
       }

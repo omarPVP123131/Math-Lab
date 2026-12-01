@@ -6,7 +6,7 @@ Este documento describe el funcionamiento de la interfaz web de Math Lab. Para e
 
 1. **Elegir un tipo de ejercicio** en la barra lateral, donde los tipos se agrupan por tema en secciones plegables y pueden buscarse por nombre (sin distinguir tildes; Enter abre el primer resultado). También puede activarse la **práctica mixta** para recibir tipos aleatorios.
 2. **Elegir la dificultad** junto al título del ejercicio: Básico, Intermedio o Avanzado.
-3. **Leer el enunciado.** Los datos (conjuntos, valores, condiciones) aparecen agrupados en un recuadro, uno por línea; debajo figuran la pregunta y, si la hay, la expresión principal destacada.
+3. **Leer el enunciado.** Los datos (conjuntos, valores, condiciones) aparecen agrupados en un recuadro, uno por línea; debajo figuran la pregunta y, si la hay, la expresión principal destacada. Si algún símbolo no resulta familiar, el botón **Notación y abreviaturas** (icono de libro, junto al selector de dificultad, o Alt+G) explica su significado; véase [Notación](#notación).
 4. **Escribir la respuesta** en el editor matemático. Bajo cada campo se indican el formato esperado, ejemplos válidos y, en tiempo real, si la escritura es correcta.
 5. **Verificar** con el botón correspondiente o con la tecla Enter. La retroalimentación explica el resultado e indica si la comparación fue exacta o numérica.
 6. Si es necesario, **solicitar pistas**, que son graduales (el botón indica cuántas quedan), o **consultar la solución** paso a paso.
@@ -31,6 +31,17 @@ La etiqueta **exacta** indica una comparación simbólica con aritmética exacta
 - En los conjuntos por extensión, el orden de los elementos y las repeticiones no importan: {3, −1, 0} y {−1, 0, 3} son la misma respuesta.
 - ⊊ indica inclusión estricta: A ⊊ B significa que todo elemento de A está en B y que A ≠ B.
 
+### Notación
+
+El botón **Notación y abreviaturas** (o Alt+G) abre una referencia rápida del tema del ejercicio:
+
+- **En este ejercicio:** los símbolos que aparecen en el enunciado, las pistas o la solución del ejercicio actual. Al pulsar uno se muestra su descripción.
+- **Símbolos del tema y notación común:** cada símbolo con su nombre, su significado, un ejemplo y, si puede formar parte de una respuesta, cómo escribirlo (palabra que se convierte al teclearla o tecla del teclado matemático).
+- **Símbolos con varios significados:** por ejemplo, las barras indican la cardinalidad en |A|, el valor absoluto en |x − a| y el módulo en |z|.
+- **Abreviaturas:** cis, Re, Im, mod, cuadrantes I a IV, prefijos de los identificadores, etc.
+
+Los botones de la parte superior permiten consultar la notación de otro tema. El [glosario completo](glosario.md) reúne todos los temas.
+
 ## 3. Editor matemático
 
 El editor es [MathLive](https://cortexjs.io/mathlive/). Además de la escritura habitual (`/` crea una fracción, `^` un exponente), reconoce las siguientes palabras, que se sustituyen automáticamente:
@@ -39,10 +50,10 @@ El editor es [MathLive](https://cortexjs.io/mathlive/). Además de la escritura 
 |---|---|---|---|
 | `sqrt` | √ | `cup`, `union` | ∪ |
 | `pi` | π | `cap`, `inter` | ∩ |
-| `pm` | ± | `menos` | ∖ |
+| `pm` | ± | `menos`, `setminus` | ∖ |
 | `cis` | cis | `delta` | △ |
 | `conj` | conjugado | `comp` | complemento |
-| | | `vacio` | ∅ |
+| | | `vacio`, `empty` | ∅ |
 
 ### Teclado matemático
 
@@ -86,6 +97,7 @@ Reglas de las estadísticas:
 | Alt+K | Mostrar u ocultar el teclado matemático |
 | Alt+M | Activar o desactivar la práctica mixta |
 | Alt+P | Progreso e historial |
+| Alt+G | Notación y abreviaturas del tema |
 | Alt+1, Alt+2, Alt+3 | Cambiar la dificultad |
 | Flechas, Inicio, Fin | Cambiar de pestaña en el teclado matemático (con el foco en una pestaña) |
 | ? | Ayuda |

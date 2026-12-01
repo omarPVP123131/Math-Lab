@@ -5,6 +5,25 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.5.4] — 2026-11-30
+
+Glosario de notación y abreviaturas, propuesto en [#1](https://github.com/omarPVP123131/Math-Lab/issues/1). No añade temas. La referencia completa está en [docs/glosario.md](docs/glosario.md).
+
+### Añadido
+
+- **Diálogo *Notación*** (botón con icono de libro junto al selector de dificultad, o Alt+G). Muestra primero los símbolos del ejercicio actual («En este ejercicio»), que llevan a su entrada, y después la referencia del tema: símbolo, nombre, significado en lenguaje llano, ejemplo de uso y forma de escribirlo en la respuesta. Incluye los símbolos que cambian de significado según el contexto y las abreviaturas, con su significado y cómo interpretarlas. Se puede cambiar de tema dentro del diálogo.
+- **Glosario por tema** en `src/domain/glossary.ts`: 48 símbolos agrupados en *General*, *Álgebra de conjuntos* y *Números complejos*, 11 abreviaturas y la tabla de símbolos ambiguos. Es la fuente única del diálogo, de la interfaz sin pantalla, de los atajos de escritura del editor y de la tabla de sintaxis de la ayuda.
+- Documento generado [docs/glosario.md](docs/glosario.md), con índice general y un bloque por tema. `npm run docs:catalog` lo regenera y la integración continua comprueba que está actualizado.
+- **Interfaz sin pantalla:** método JSON-RPC `glossary` (completo, por tema o con los símbolos de un ejercicio), herramienta MCP `get_notation_glossary`, recurso `math-lab://glossary`, comando `glossary [ID | TEMA]` (alias `notacion`) en la línea de órdenes, `:notacion` en el modo interactivo y campo `notation` en `ExerciseView`, que lista los símbolos de cada ejercicio.
+- Prueba `tests/glossary.test.ts` (`npm run test:glossary`): toda la notación de los ejercicios generados tiene entrada en el glosario de su tema, cada entrada aparece en algún ejercicio, el LaTeX compila, las formas en texto plano documentadas se aceptan como respuesta y cada atajo del editor está registrado.
+- Prueba de extremo a extremo `tests/e2e/notacion.spec.ts`, con análisis de axe del diálogo en los temas claro y oscuro.
+- La guía de uso documenta los atajos `vacio`/`empty` y `menos`/`setminus`, y la referencia de respuestas de la interfaz sin pantalla, `-` y `symdiff`.
+
+### Cambiado
+
+- **Lectura de fórmulas:** el complemento (`A^c`), la barra superior, las raíces n-ésimas, la congruencia módulo, seno, coseno, arco tangente, argumento, parte real e imaginaria, delta, prima y `\mathcal`/`\mathbf` se leen en español en lugar de como comandos LaTeX.
+- En pantallas de menos de 380 px, el selector de dificultad ocupa su propia línea y los botones de herramientas pasan debajo.
+
 ## [0.5.3] — 2026-11-30
 
 Versión de accesibilidad y pruebas de extremo a extremo. No añade temas. La guía completa está en [docs/accesibilidad.md](docs/accesibilidad.md).
@@ -234,7 +253,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.3...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.4...HEAD
+[0.5.4]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.5.0...v0.5.1

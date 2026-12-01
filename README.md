@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.5.3-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.5.4-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -22,6 +22,7 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 - **Ejercicios ilimitados y reproducibles.** Cada ejercicio se determina por la terna `tipo/dificultad/semilla`, que forma parte de la dirección y puede compartirse.
 - **Verificación exacta.** Racionales de precisión arbitraria, radicales y ángulos notables. La comparación numérica solo se utiliza cuando no existe forma exacta, y la interfaz lo indica.
 - **Retroalimentación precisa.** Distingue entre respuestas correctas, correctas en una forma no pedida, incompletas e incorrectas, y explica el motivo.
+- **Glosario de notación** por tema, con los símbolos del ejercicio actual destacados, los símbolos que cambian de significado según el tema y las abreviaturas; también en el modo sin interfaz y en [docs/glosario.md](docs/glosario.md).
 - **Soluciones paso a paso** con revelado progresivo y diagramas de Venn generados.
 - **Editor matemático** con validación de sintaxis en tiempo real y un teclado virtual propio que funciona en dispositivos táctiles y dentro de marcos incrustados.
 - **Práctica mixta, progreso e historial**, almacenados únicamente en el navegador.
@@ -82,6 +83,7 @@ La referencia completa de comandos, del protocolo JSON-RPC y de las herramientas
 | [Verificación matemática](docs/verificacion.md) | Representación exacta, criterios de calificación, garantías y límites |
 | [Accesibilidad](docs/accesibilidad.md) | Uso con teclado y lector de pantalla, decisiones de diseño y comprobación |
 | [Arquitectura](docs/arquitectura.md) | Capas, módulos, flujo de datos y pruebas |
+| [Glosario de notación](docs/glosario.md) | Símbolos y abreviaturas de cada tema, con su significado y su escritura (generado automáticamente) |
 | [Catálogo de ejercicios](docs/catalogo.md) | Tipos de ejercicio con ejemplos (generado automáticamente) |
 | [Despliegue](docs/despliegue.md) | Compilación, Vercel, otros proveedores, CDN y uso sin conexión |
 | [Contribuir](CONTRIBUTING.md) | Entorno de desarrollo, convenciones y procedimientos |
@@ -100,7 +102,7 @@ La referencia completa de comandos, del protocolo JSON-RPC y de las herramientas
 | `npm test` | Todas las pruebas |
 | `npm run test:e2e` | Pruebas de extremo a extremo y de accesibilidad con Playwright sobre `dist/` (requiere `npm run build` y `npx playwright install chromium`) |
 | `npm run check` | Pruebas y compilación (equivalente a la integración continua) |
-| `npm run docs:catalog` | Regenera `docs/catalogo.md` |
+| `npm run docs:catalog` | Regenera `docs/catalogo.md` y `docs/glosario.md` |
 
 ## Estructura del proyecto
 

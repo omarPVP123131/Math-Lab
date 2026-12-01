@@ -42,12 +42,16 @@ jobs:
           N: 1000
       - name: Conjuntos por comprensión
         run: npm run test:comprehension
+      - name: Glosario de notación
+        run: npm run test:glossary
+        env:
+          N: 300
       - name: Modo sin interfaz
         run: npm run test:headless
       - name: Compilación
         run: npm run build
       - name: Catálogo actualizado
-        run: npm run docs:catalog && git diff --exit-code docs/catalogo.md
+        run: npm run docs:catalog && git diff --exit-code docs/catalogo.md docs/glosario.md
       - uses: actions/upload-artifact@v4
         if: matrix.node == 20
         with:

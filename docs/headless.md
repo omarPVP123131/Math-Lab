@@ -100,12 +100,13 @@ math-lab <comando> [argumentos] [opciones]
 | `solution [ID]` | Muestra la solución paso a paso y la respuesta final. |
 | `stats [--reset]` | Muestra (o reinicia) las estadísticas. |
 | `syntax` | Guía de escritura de respuestas. |
+| `glossary [ID \| TEMA]` | Glosario de notación: completo, de un tema (`general`, `sets`, `complex`) o solo de los símbolos que aparecen en un ejercicio. |
 | `call METODO [PARAMS_JSON]` | Ejecuta un método del protocolo JSON-RPC y escribe el resultado en JSON. |
 | `rpc` | Inicia el servidor JSON-RPC por stdin/stdout. |
 | `mcp` | Inicia el servidor MCP por stdio. |
 | `play` | Sesión interactiva en la terminal (véase 3.5). |
 
-Alias: `catalog` equivale a `types`; `submit` y `answer` equivalen a `check`. Las opciones cortas `-t`, `-d`, `-s` y `-f` equivalen a `--type`, `--difficulty`, `--seed` y `--field`.
+Alias: `catalog` equivale a `types`; `notacion` equivale a `glossary`; `submit` y `answer` equivalen a `check`. Las opciones cortas `-t`, `-d`, `-s` y `-f` equivalen a `--type`, `--difficulty`, `--seed` y `--field`.
 
 ### 3.2 Opciones globales
 
@@ -168,6 +169,7 @@ $ math-lab check c-roots/2/11 --field r=2 --field t="pi/6, 2pi/3, 7pi/6, 5pi/3"
 | `:solucion` | `:s` | Muestra la solución. |
 | `:nuevo` | `:n` | Genera otro ejercicio. |
 | `:stats` | — | Muestra las estadísticas. |
+| `:notacion` | `:g` | Muestra la notación del ejercicio actual. |
 | `:ayuda` | `:h` | Muestra la guía de escritura de respuestas. |
 | `:salir` | `:q` | Termina la sesión (también al cerrar la entrada). |
 
@@ -193,17 +195,18 @@ Para una única petición sin mantener un proceso abierto, utilice `math-lab cal
 | `stats.get` | — | `StatsView` | No |
 | `stats.reset` | — | `StatsView` | Sí |
 | `syntax.guide` | — | `{ guide: string }` | No |
+| `glossary` | `topic?`, `id?` | `GlossaryView` | No |
 | `rpc.describe` | — | Descripción del protocolo con el esquema JSON de cada método | No |
 
 Los parámetros se validan contra el esquema publicado por `rpc.describe`; los parámetros desconocidos se rechazan.
 
 Parámetros:
 
-- `type`: identificador de tipo (`c-ops`, `c-div`, `c-powi`, `c-polar`, `c-moivre`, `c-roots`, `c-eq`, `s-ops`, `s-simp`, `s-ident`, `s-card`, `s-cart`).
-- `topic`: `complex` o `sets`.
+- `type`: identificador de tipo (`c-ops`, `c-div`, `c-powi`, `c-polar`, `c-moivre`, `c-roots`, `c-eq`, `s-ext`, `s-comp`, `s-rel`, `s-ops`, `s-simp`, `s-ident`, `s-card`, `s-cart`).
+- `topic`: `complex` o `sets`. En `glossary` también se admite `general` (notación común a todos los temas).
 - `difficulty`: `1`, `2` o `3`. Por defecto, `1`.
 - `seed`: entero no negativo.
-- `id`: `tipo/dificultad/semilla`.
+- `id`: `tipo/dificultad/semilla`. En `glossary` limita el resultado a la notación que aparece en ese ejercicio; si se omite, el glosario no depende del ejercicio actual.
 - `index`: número de pista, empezando en 1.
 - `field`: `main`, `r` o `t`, según el ejercicio.
 - `answers`: objeto `{ campo: valor }`. Si el ejercicio tiene un único campo, también se acepta una cadena. En opción múltiple, la clave es `choice` y el valor es el identificador o la etiqueta de la opción.
@@ -318,6 +321,7 @@ Cada herramienta corresponde a un método JSON-RPC y acepta los mismos parámetr
 | `get_stats` | `stats.get` | Solo lectura |
 | `reset_stats` | `stats.reset` | Destructiva |
 | `answer_syntax_guide` | `syntax.guide` | Solo lectura |
+| `get_notation_glossary` | `glossary` | Solo lectura |
 
 Cada resultado incluye dos representaciones: `content` (texto Markdown para el modelo) y `structuredContent` (el objeto JSON del [modelo de datos](#6-modelo-de-datos)). Los errores de ejecución, como un identificador mal formado, se devuelven como resultado con `isError: true` para que el modelo pueda corregir la llamada.
 
@@ -327,6 +331,7 @@ Cada resultado incluye dos representaciones: `content` (texto Markdown para el m
 |---|---|---|
 | Recurso | `math-lab://guide/syntax` | Guía de escritura de respuestas (texto). |
 | Recurso | `math-lab://catalog` | Catálogo de ejercicios (JSON). |
+| Recurso | `math-lab://glossary` | Glosario de notación completo (Markdown, el mismo contenido que [glosario.md](glosario.md)). |
 | Prompt | `practice-session` | Plantilla para dirigir una sesión de práctica con un usuario. Argumentos opcionales: `topic`, `difficulty`, `count`. |
 
 ## 6. Modelo de datos
@@ -356,6 +361,7 @@ Todos los textos están en español. Las fórmulas se expresan en LaTeX: en lín
   };
   hints: { total: number; shown: number };
   progress: { tries: number; solved: boolean; revealed: boolean };
+  notation: { notation: string; name: string }[];  // notación del ejercicio; detalles con glossary
   webUrl?: string;               // si se configuró --web-url
 }
 ```
@@ -433,6 +439,23 @@ El enunciado nunca incluye la respuesta. La respuesta solo se obtiene con `exerc
 }
 ```
 
+### GlossaryView
+
+```ts
+{
+  exercise?: string;             // id, si se pidió el glosario de un ejercicio
+  sections: { id: "general" | "sets" | "complex"; label: string;
+              entries: { notation: string;        // LaTeX
+                         name: string; meaning: string; example?: string;
+                         input?: { editor?: string[]; key?: string; plain?: string[] } }[] }[];
+  ambiguous: { notation: string; tip: string;
+               uses: { section: string; notation: string; meaning: string }[] }[];
+  abbreviations: { abbr: string; full: string; usage: string; section: string }[];
+}
+```
+
+`input.plain` son las formas en texto plano que acepta el normalizador para esa notación (véase la sección 7).
+
 ## 7. Escritura de respuestas
 
 Las respuestas pueden escribirse en LaTeX o en texto plano. Antes de calificar, el normalizador traduce las notaciones habituales al LaTeX que interpreta el verificador. La forma normalizada se devuelve en `normalized`, de modo que el cliente puede comprobar cómo se interpretó su entrada.
@@ -451,12 +474,12 @@ Las respuestas pueden escribirse en LaTeX o en texto plano. Antes de calificar, 
 | Conjunto | `{1, 2, 3}`, `\{1, 2, 3\}` |
 | Vacío | `∅`, `{}`, `\varnothing`, `\emptyset` |
 | Unión, intersección | `∪`, `∩`, `cup`, `cap`, `union`, `inter`, `\cup`, `\cap` |
-| Diferencia | `\setminus`, `minus`, `∖` |
-| Diferencia simétrica | `△`, `delta`, `\triangle` |
+| Diferencia | `\setminus`, `minus`, `∖`, `-` |
+| Diferencia simétrica | `△`, `delta`, `symdiff`, `\triangle` |
 | Complemento | `A'`, `Aᶜ`, `A^c`, `\overline{A}` |
 | Opción múltiple | Identificador (`v`, `f`) o etiqueta (`Verdadera`, `falsa`, `true`, `false`) |
 
-El detalle de cada formato de campo figura en `answer.fields[].format` de cada ejercicio y en el [catálogo](catalogo.md). Las reglas de calificación se describen en [Verificación matemática](verificacion.md).
+El [glosario de notación](glosario.md) indica, para cada símbolo, su significado y sus formas en texto plano. El detalle de cada formato de campo figura en `answer.fields[].format` de cada ejercicio y en el [catálogo](catalogo.md). Las reglas de calificación se describen en [Verificación matemática](verificacion.md).
 
 ## 8. Recomendaciones para agentes de IA
 
@@ -464,6 +487,7 @@ El detalle de cada formato de campo figura en `answer.fields[].format` de cada e
 - **Campos:** construya `answers` con las claves de `answer.fields[].key` (o `choice` si hay `answer.options`). Para un solo campo puede enviar una cadena.
 - **Forma de la respuesta:** en ejercicios de forma binómica, exprese el resultado como una sola parte real más una sola parte imaginaria, sin `i` en denominadores ni funciones por evaluar. Un estado `partial` indica que el valor es correcto pero la forma no, o que la respuesta está incompleta; el mensaje indica el motivo.
 - **Tutoría:** para acompañar a una persona, envíe sus respuestas con `submit_answer` sin corregirlas antes; ofrezca `get_hint` tras un error y `get_solution` solo cuando se solicite. El prompt `practice-session` implementa este comportamiento.
+- **Notación:** `answer.fields` explica cómo escribir; `notation` lista los símbolos del enunciado. Si un símbolo es ambiguo para la persona (por ejemplo, $|A|$ frente a $|z|$), `get_notation_glossary` con el `id` del ejercicio devuelve su significado y un ejemplo.
 - **Reproducibilidad:** cite el `id` del ejercicio. Con `--web-url`, el campo `webUrl` permite a la persona abrir el mismo ejercicio en la web.
 - **Errores:** `isError: true` (MCP) o un error JSON-RPC indican una llamada incorrecta; el mensaje explica cómo corregirla.
 

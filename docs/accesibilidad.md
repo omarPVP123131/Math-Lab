@@ -17,6 +17,7 @@ Todas las funciones están disponibles sin ratón ni pantalla táctil.
 | Alt+K | Abre o cierra el teclado virtual. |
 | Alt+M | Activa o desactiva la práctica mixta. |
 | Alt+P | Abre el progreso y el historial. |
+| Alt+G | Abre la notación y las abreviaturas del tema. |
 | ? | Abre la ayuda. |
 | Escape | Cierra el diálogo o el panel lateral abierto. |
 
@@ -48,6 +49,8 @@ La prueba `tests/e2e/accesibilidad.spec.ts` se ejecuta en la integración contin
 - el flujo completo con teclado: enlace de salto, respuesta, pista, solución y teclado virtual;
 - los anuncios y los nombres accesibles de los campos;
 - el comportamiento modal del panel lateral móvil.
+
+`tests/e2e/notacion.spec.ts` comprueba el diálogo de notación: apertura con el botón y con Alt+G, salto del foco desde «En este ejercicio» a la entrada correspondiente, cambio de tema, cierre con Escape con retorno del foco y ausencia de infracciones de axe en ambos temas.
 
 `tests/e2e/adaptacion.spec.ts` comprueba la ausencia de desplazamiento horizontal entre 320 y 1366 px y el tamaño de los objetivos táctiles.
 

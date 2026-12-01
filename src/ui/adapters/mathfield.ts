@@ -2,6 +2,7 @@
 // El teclado virtual nativo de MathLive se desactiva: dentro de un iframe intenta mostrarse en la
 // ventana padre y no aparece. Usamos un teclado propio (ui/components/keyboard.ts).
 import { CDN } from '../../services/cdn';
+import { EDITOR_SHORTCUTS } from '../../domain/glossary';
 
 let configured = false;
 let nativeKeyboard = true;
@@ -30,11 +31,8 @@ function configure() {
   configured = true;
 }
 
-const SHORTCUTS: Record<string, string> = {
-  cup: '\\cup', union: '\\cup', cap: '\\cap', inter: '\\cap',
-  vacio: '\\varnothing', empty: '\\varnothing', menos: '\\setminus', setminus: '\\setminus',
-  delta: '\\triangle', comp: '^{c}', cis: '\\operatorname{cis}', pm: '\\pm', conj: '\\overline{#?}',
-};
+/** Atajos de escritura: se definen en el glosario (domain/glossary.ts), que también los documenta. */
+const SHORTCUTS = EDITOR_SHORTCUTS;
 
 export interface FieldOptions { key: string; placeholder?: string; ariaLabel: string; onEnter?: () => void; onInput?: (latex: string) => void }
 

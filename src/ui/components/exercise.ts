@@ -21,7 +21,7 @@ const isMathOnly = (s: string) => /^\$[^$]+\$$/.test(s.trim());
 
 export interface ExerciseView { el: HTMLElement; submit(): void; clearAnswer(): void }
 
-export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
+export function ExercisePanel(store: Store, ctl: Controller, openNotation: () => void): ExerciseView {
   // ---- encabezado ----
   const topicLbl = h('p', { class: 'ex-topic' });
   const title = h('h2', { class: 'ex-title', id: 'ex-title' });
@@ -31,6 +31,7 @@ export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Dificultad' });
   ([1, 2, 3] as Difficulty[]).forEach(d => seg.appendChild(
     h('button', { type: 'button', 'aria-pressed': 'false', 'data-d': d, title: `${DIFFICULTY_LABEL[d]} (Alt+${d})`, onclick: () => ctl.selectDifficulty(d) }, DIFFICULTY_LABEL[d])));
+  const notation = h('button', { class: 'icon-btn', type: 'button', title: 'Notación y abreviaturas (Alt+G)', 'aria-label': 'Notación y abreviaturas', 'aria-haspopup': 'dialog', onclick: openNotation, html: icon('book') });
   const share = h('button', { class: 'icon-btn', type: 'button', html: icon('share') });
   share.addEventListener('click', async () => {
     const ex = store.get().exercise; if (!ex) return;
@@ -42,7 +43,7 @@ export function ExercisePanel(store: Store, ctl: Controller): ExerciseView {
   });
   const head = h('div', { class: 'ex-head' },
     h('div', { class: 'ex-heading' }, topicLbl, title, desc),
-    h('div', { class: 'ex-tools' }, seg, share));
+    h('div', { class: 'ex-tools' }, seg, notation, share));
 
   // ---- tarjeta ----
   const given = h('ul', { class: 'given', 'aria-label': 'Datos' });

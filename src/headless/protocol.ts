@@ -115,6 +115,15 @@ export const OPERATIONS: readonly Operation[] = [
     params: obj(),
     run: s => s.syntaxGuide(),
   },
+  {
+    method: 'glossary', tool: 'get_notation_glossary', title: 'Glosario de notación', readOnly: true,
+    description: 'Significado de los símbolos y abreviaturas de cada tema, con un ejemplo y la forma de escribirlos en una respuesta (texto plano incluido), además de los símbolos que cambian de significado según el tema. Sin parámetros devuelve el glosario completo; con "topic", el de ese tema y la notación común; con "id", solo la notación que aparece en ese ejercicio.',
+    params: obj({
+      topic: { type: 'string', enum: ['general', ...TOPIC_ORDER], description: 'Tema: general (notación común), ' + TOPIC_ORDER.join(' o ') + '.' },
+      id: { type: 'string', description: 'Identificador "tipo/dificultad/semilla" de un ejercicio: limita el glosario a la notación que aparece en él.', examples: ['s-ops/2/5'] },
+    }),
+    run: (s, p) => s.glossary({ topic: str(p, 'topic'), id: str(p, 'id') }),
+  },
 ];
 
 const byMethod = new Map(OPERATIONS.map(o => [o.method, o]));

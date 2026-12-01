@@ -30,6 +30,8 @@ Ejercicios:
   solution [ID]                      Solución paso a paso (cuenta como intento).
   stats [--reset]                    Estadísticas de la sesión.
   syntax                             Guía de escritura de respuestas.
+  glossary [ID | TEMA]               Glosario de notación: completo, de un tema (general,
+                                     sets, complex) o de los símbolos de un ejercicio.
 
 Integración:
   call METODO [PARAMS_JSON]          Ejecuta un método del protocolo y devuelve JSON.
@@ -172,7 +174,7 @@ async function play(session: Session, a: Args) {
   });
   const out = (s: string) => process.stdout.write(s + '\n\n');
   const params = { type: flag(a, 'type'), topic: flag(a, 'topic') as never, difficulty: intFlag(a, 'difficulty') as never };
-  out('Math Lab — sesión interactiva. Escriba su respuesta o uno de estos comandos: :pista, :solucion, :nuevo, :stats, :ayuda, :salir.');
+  out('Math Lab — sesión interactiva. Escriba su respuesta o uno de estos comandos: :pista, :solucion, :nuevo, :notacion, :stats, :ayuda, :salir.');
   let view = session.newExercise({ ...params, seed: intFlag(a, 'seed') });
   out(toMarkdown('exercise.new', view));
   for (;;) {
@@ -187,7 +189,8 @@ async function play(session: Session, a: Args) {
       else if (cmd === ':nuevo' || cmd === ':n') { view = session.newExercise(params); out(toMarkdown('exercise.new', view)); }
       else if (cmd === ':stats') out(toMarkdown('stats.get', session.statsView()));
       else if (cmd === ':ayuda' || cmd === ':h') out(toMarkdown('syntax.guide', session.syntaxGuide()));
-      else if (cmd.startsWith(':')) out(`Comando desconocido "${cmd}". Comandos: :pista, :solucion, :nuevo, :stats, :ayuda, :salir.`);
+      else if (cmd === ':notacion' || cmd === ':notación' || cmd === ':g') out(toMarkdown('glossary', session.glossary({ id: view.id })));
+      else if (cmd.startsWith(':')) out(`Comando desconocido "${cmd}". Comandos: :pista, :solucion, :nuevo, :notacion, :stats, :ayuda, :salir.`);
       else {
         let answers: Record<string, string> | string = cmd;
         if (view.answer.fields.length > 1) {
@@ -247,6 +250,13 @@ function request(a: Args): { method: string; params: Record<string, unknown> } {
     case 'solution': return { method: 'exercise.solution', params: clean({ id: onlyId(pos) }) };
     case 'stats': return { method: has(a, 'reset') ? 'stats.reset' : 'stats.get', params: {} };
     case 'syntax': return { method: 'syntax.guide', params: {} };
+    case 'glossary': case 'notacion': case 'notación': {
+      const [arg] = pos;
+      if (pos.length > 1) throw new UsageError('Uso: math-lab glossary [ID | TEMA]');
+      const topic = flag(a, 'topic');
+      if (arg && arg.includes('/')) return { method: 'glossary', params: clean({ id: arg, topic }) };
+      return { method: 'glossary', params: clean({ topic: arg ?? topic }) };
+    }
     case 'call': {
       const [method, raw] = pos;
       if (!method) throw new UsageError('Uso: math-lab call METODO [PARAMS_JSON]');

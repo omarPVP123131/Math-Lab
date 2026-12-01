@@ -7,6 +7,8 @@ el mismo identificador produce siempre el mismo ejercicio en la web (`#tipo/difi
 
 ## Álgebra de conjuntos
 
+Notación del tema: [glosario](glosario.md#álgebra-de-conjuntos).
+
 | Id | Tipo | Respuesta |
 |---|---|---|
 | `s-ext` | De comprensión a extensión | Conjunto por extensión |
@@ -230,6 +232,8 @@ Campos de respuesta:
 - `main`: Un conjunto por extensión entre llaves. El orden y los repetidos no importan. Use ∅ o {} para el vacío; los pares ordenados se escriben (a, b). Ejemplos: `{1, 4, 7}`, `\{1, 4, 7\}`, `∅`, `{}`, `{(1,a), (2,b)}`, `{∅, {1}}`.
 
 ## Números complejos
+
+Notación del tema: [glosario](glosario.md#números-complejos).
 
 | Id | Tipo | Respuesta |
 |---|---|---|

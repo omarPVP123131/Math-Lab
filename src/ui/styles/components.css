@@ -177,6 +177,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .code { margin: 0 0 .7rem; padding: .75rem .9rem; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius-sm); font: .82rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-x: auto; white-space: pre; }
 .help-cli-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 a.btn { text-decoration: none; }
+.notation { width: min(780px, 94vw); }
 p.help-foot { display: block; margin-top: 1rem; font-size: .8rem; }
 
 /* ── Progreso ───────────────────────────────────────────────────────────── */
@@ -263,4 +264,46 @@ p.help-foot { display: block; margin-top: 1rem; font-size: .8rem; }
   .type, .grp > summary { min-height: 44px; }
   .side-search, .mix-select { min-height: 44px; }
   .btn { min-height: 44px; }
+}
+
+/* ---------------------------------------------------------------- diálogo de notación */
+.nt-topics { margin-top: .9rem; flex-wrap: wrap; }
+.nt-content section { margin-top: 1.1rem; }
+.nt-content h3 { font-size: .95rem; margin: 0 0 .5rem; }
+.nt-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.nt-chip { display: inline-flex; align-items: center; gap: .45rem; min-height: 34px; padding: .2rem .75rem; border: 1px solid var(--line-2); border-radius: 999px; background: var(--accent-soft); color: var(--ink); font: inherit; font-size: .85rem; cursor: pointer; touch-action: manipulation; }
+.nt-chip:hover { border-color: var(--accent); }
+.nt-chip-sym .katex { font-size: 1em; }
+.nt-list { list-style: none; margin: 0; padding: 0; }
+.nt-item { display: grid; grid-template-columns: minmax(6rem, 10rem) 1fr; gap: .3rem 1.1rem; padding: .65rem .35rem; border-bottom: 1px solid var(--line); scroll-margin: 5rem 0 2rem; border-radius: 6px; }
+.nt-item:last-child { border-bottom: none; }
+.nt-item:focus { outline: 3px solid var(--focus); outline-offset: 1px; }
+.nt-sym { font-size: 1.05rem; overflow-x: auto; overflow-y: hidden; padding: .1rem 0; }
+.nt-body p { margin: 0 0 .25rem; font-size: .9rem; line-height: 1.5; }
+.nt-body p:last-child { margin-bottom: 0; }
+.nt-name { font-weight: 650; }
+.nt-k { color: var(--muted); }
+.nt-input kbd { font-size: .74rem; }
+.nt-amb, .nt-amb ul { list-style: none; margin: 0; padding: 0; }
+.nt-amb > li { padding: .55rem .7rem; border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: .5rem; }
+.nt-amb ul li { display: grid; grid-template-columns: 5.5rem 1fr; gap: .8rem; padding: .2rem 0; font-size: .9rem; }
+.nt-amb ul li.here .nt-amb-sym { font-weight: 700; }
+.nt-amb p { margin: .35rem 0 0; font-size: .85rem; }
+.nt-abbr { border-collapse: collapse; width: 100%; font-size: .88rem; }
+.nt-abbr th, .nt-abbr td { text-align: left; vertical-align: top; padding: .4rem .45rem; border-bottom: 1px solid var(--line); }
+.nt-abbr thead th { font-size: .8rem; color: var(--muted); font-weight: 600; }
+.nt-abbr tbody th { white-space: nowrap; font-weight: 650; }
+.nt-abbr code { font-size: .82rem; }
+@media (max-width: 560px) {
+  .nt-item { grid-template-columns: 1fr; gap: .2rem; }
+  .nt-abbr thead { display: none; }
+  .nt-abbr tr { display: block; padding: .45rem 0; border-bottom: 1px solid var(--line); }
+  .nt-abbr th, .nt-abbr td { display: block; border: none; padding: .1rem 0; }
+  .nt-abbr tbody th { white-space: normal; }
+}
+@media (pointer: coarse) { .nt-chip { min-height: 44px; } }
+/* Pantallas muy estrechas: la dificultad ocupa su propia línea y las herramientas pasan debajo. */
+@media (max-width: 380px) {
+  .ex-tools { flex-wrap: wrap; justify-content: flex-end; }
+  .ex-tools .seg { flex-basis: 100%; }
 }

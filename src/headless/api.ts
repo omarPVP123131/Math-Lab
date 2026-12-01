@@ -6,6 +6,10 @@ import { answerFields } from '../domain/answer-fields';
 import { exerciseId, parseExerciseId, type Attempt } from '../domain/practice';
 import { check, normalizeInputs, validateField, type CheckResult } from '../checking';
 import { rows } from '../core/sets/sets';
+import {
+  abbreviationsIn, AMBIGUOUS, ambiguousIn, entriesIn, notationIn, SECTION_LABEL, SECTION_ORDER,
+  type GlossaryEntry, type GlossarySection,
+} from '../domain/glossary';
 
 export const API_VERSION = '1.0';
 export const TOPICS: readonly Topic[] = TOPIC_ORDER;
@@ -96,6 +100,8 @@ export interface ExerciseView {
   };
   hints: { total: number; shown: number };
   progress: { tries: number; solved: boolean; revealed: boolean };
+  /** notación que aparece en el ejercicio (detalles con el método glossary) */
+  notation: { notation: string; name: string }[];
   /** enlace a la versión web, si se configuró una URL base */
   webUrl?: string;
 }
@@ -121,9 +127,59 @@ export function exerciseView(ex: Exercise, attempt?: Attempt, webBase?: string):
     },
     hints: { total: ex.hints.length, shown: attempt?.hintsShown ?? 0 },
     progress: { tries: attempt?.tries ?? 0, solved: attempt?.solved ?? false, revealed: attempt?.revealed ?? false },
+    notation: notationIn(ex, g.topic).map(e => ({ notation: e.tex, name: e.name })),
   };
   if (webBase) view.webUrl = `${webBase.replace(/#.*$/, '').replace(/\/?$/, '/')}#${id}`;
   return view;
+}
+
+// ── Glosario de notación ──────────────────────────────────────────────────────
+
+export interface NotationView {
+  /** notación en LaTeX */
+  notation: string;
+  name: string;
+  meaning: string;
+  example?: string;
+  /** cómo escribirla: palabras del editor web, tecla del teclado virtual y formas en texto plano */
+  input?: { editor?: string[]; key?: string; plain?: string[] };
+}
+export interface GlossaryView {
+  /** ejercicio al que se limita el glosario, si se indicó */
+  exercise?: string;
+  sections: { id: GlossarySection; label: string; entries: NotationView[] }[];
+  ambiguous: { notation: string; uses: { section: GlossarySection; notation: string; meaning: string }[]; tip: string }[];
+  abbreviations: { abbr: string; full: string; usage: string; section: GlossarySection }[];
+}
+
+const notationView = (e: GlossaryEntry): NotationView => ({
+  notation: e.tex, name: e.name, meaning: e.meaning,
+  ...(e.example ? { example: e.example } : {}),
+  ...(e.input ? { input: { ...(e.input.editor ? { editor: e.input.editor } : {}), ...(e.input.key ? { key: e.input.key } : {}), ...(e.input.plain ? { plain: e.input.plain } : {}) } } : {}),
+});
+
+/**
+ * Glosario de notación. Sin parámetros, completo; con `topic`, el de ese tema y la notación común;
+ * con `exercise`, solo la notación que aparece en ese ejercicio.
+ */
+export function glossary(opts: { topic?: GlossarySection; exercise?: Exercise } = {}): GlossaryView {
+  const ex = opts.exercise;
+  const topic = ex ? byId(ex.type)!.topic : opts.topic;
+  if (topic !== undefined && !SECTION_ORDER.includes(topic)) throw new ApiError('invalid_params', `Tema desconocido "${String(topic)}". Use general, ${TOPIC_ORDER.join(', ')}.`);
+  const secs: GlossarySection[] = topic === undefined ? [...SECTION_ORDER] : topic === 'general' ? ['general'] : [topic, 'general'];
+  const here = ex ? new Set(notationIn(ex, byId(ex.type)!.topic)) : null;
+  return {
+    ...(ex ? { exercise: idOf(ex) } : {}),
+    sections: secs
+      .map(s => ({ id: s, label: SECTION_LABEL[s], entries: entriesIn(s).filter(e => !here || here.has(e)).map(notationView) }))
+      .filter(s => s.entries.length),
+    ambiguous: (topic === undefined ? [...AMBIGUOUS] : ambiguousIn(topic))
+      .filter(a => !here || a.uses.some(u => [...here].some(e => e.tex === u.tex)))
+      .map(a => ({
+      notation: a.tex, tip: a.tip, uses: a.uses.map(u => ({ section: u.section, notation: u.tex, meaning: u.meaning })),
+    })),
+    abbreviations: secs.flatMap(s => abbreviationsIn(s)).map(a => ({ ...a })),
+  };
 }
 
 export interface HintView { id: string; index: number; total: number; remaining: number; hint: string }

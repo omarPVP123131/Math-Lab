@@ -28,7 +28,9 @@ export function announce(text: string, assertive = false) {
 // ---------------------------------------------------------------- fórmulas habladas
 
 const WORDS: Record<string, string> = {
-  pi: 'pi', theta: 'theta', alpha: 'alfa', beta: 'beta', varphi: 'fi', phi: 'fi', omega: 'omega',
+  pi: ' pi ', theta: ' theta ', alpha: ' alfa ', beta: ' beta ', varphi: ' fi ', phi: ' fi ', omega: ' omega ', Delta: ' delta ',
+  cos: ' coseno ', sin: ' seno ', tan: ' tangente ', arctan: ' arco tangente ', arg: ' argumento ', equiv: ' congruente con ', pmod: ' módulo ',
+  mathcal: '', mathbf: '', mathit: '', colon: ':',
   cup: ' unión ', cap: ' intersección ', setminus: ' menos ', triangle: ' diferencia simétrica ', times: ' por ', cdot: ' por ', div: ' entre ',
   in: ' pertenece a ', notin: ' no pertenece a ', subseteq: ' contenido en ', subsetneq: ' contenido estrictamente en ', subset: ' contenido en ',
   supseteq: ' contiene a ', supsetneq: ' contiene estrictamente a ', emptyset: 'conjunto vacío', varnothing: 'conjunto vacío',
@@ -47,7 +49,10 @@ export function texToSpeech(src: string): string {
   for (let i = 0; i < 3; i++) {
     s = s
       .replace(rx(String.raw`\\[dt]?frac\s*GG`), ' $1 entre $2 ')
-      .replace(rx(String.raw`\\sqrt\s*\[(\d+)\]\s*G`), ' raíz $1 de $2 ')
+      .replace(rx(String.raw`\\sqrt\s*\[(\w+)\]\s*G`), (_, n: string, x: string) => ` raíz ${n === '3' ? 'cúbica' : n} de ${x} `)
+      .replace(rx(String.raw`\\overline\s*G`), ' $1 barra ')
+      .replace(rx(String.raw`\\operatorname\s*\{(Re|Im)\}`), (_, w: string) => (w === 'Re' ? ' parte real de ' : ' parte imaginaria de '))
+      .replace(rx(String.raw`\^\s*\{\s*c\s*\}`), ' complemento ')
       .replace(rx(String.raw`\\sqrt\s*G`), ' raíz cuadrada de $1 ')
       .replace(rx(String.raw`\\mathbb\s*G`), (_, x: string) => ` ${SETS[x] ?? x} `)
       .replace(rx(String.raw`\\(?:text|mathrm|operatorname)\s*G`), ' $1 ')
@@ -55,12 +60,13 @@ export function texToSpeech(src: string): string {
       .replace(rx(String.raw`_\s*G`), ' sub $1 ');
   }
   s = s
+    .replace(/\^\s*\\circ/g, ' grados ').replace(/\^\s*c\b/g, ' complemento ').replace(/\\bar\s*(\w)/g, ' $1 barra ')
     .replace(/\^\s*2\b/g, ' al cuadrado ').replace(/\^\s*3\b/g, ' al cubo ').replace(/\^\s*(\w)/g, ' elevado a $1 ')
     .replace(/_\s*(\w)/g, ' sub $1 ')
     .replace(/\\([A-Za-z]+)/g, (_, w: string) => WORDS[w] ?? ` ${w} `)
     .replace(/\\[{}]/g, ' llave ').replace(/\\[,;:! ]/g, ' ')
     .replace(/[{}]/g, ' ')
-    .replace(/'/g, ' complemento ')
+    .replace(/([A-Z])\s*'/g, '$1 complemento ').replace(/'/g, ' prima ')
     .replace(/=/g, ' igual a ').replace(/\+/g, ' más ').replace(/(^|[^a-záéíóú])-/g, '$1 menos ')
     .replace(/</g, ' menor que ').replace(/>/g, ' mayor que ').replace(/\|/g, ' barra ');
   return s.replace(/\s+/g, ' ').replace(/\s+([,.;:])/g, '$1').trim();

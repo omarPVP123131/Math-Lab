@@ -17,6 +17,7 @@ import { ExercisePanel } from '../ui/components/exercise';
 import { Keyboard } from '../ui/components/keyboard';
 import { HelpDialog } from '../ui/components/help';
 import { ProgressDialog } from '../ui/components/progress';
+import { NotationDialog } from '../ui/components/notation';
 import { registerServiceWorker } from '../services/offline';
 import { toast } from '../ui/components/toast';
 
@@ -57,7 +58,8 @@ async function boot() {
   const ctl = createController(store, msg => toast(msg, 5000));
   const help = HelpDialog();
   const progress = ProgressDialog(store, ctl);
-  const panel = ExercisePanel(store, ctl);
+  const notation = NotationDialog(store);
+  const panel = ExercisePanel(store, ctl, notation.open);
 
   root.innerHTML = '';
   root.append(
@@ -70,9 +72,10 @@ async function boot() {
     Keyboard(store, ctl, panel.submit),
     help.el,
     progress.el,
+    notation.el,
   );
   installNotices();
-  installShortcuts(ctl, help.open, progress.open, () => store.get().prefs.mix);
+  installShortcuts(ctl, { help: help.open, progress: progress.open, notation: notation.open }, () => store.get().prefs.mix);
   onRoute(r => ctl.open(r));
 }
 

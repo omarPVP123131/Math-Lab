@@ -5,17 +5,19 @@ import { tex } from '../adapters/katex';
 import { icon, iconLabel } from '../icons';
 import { CDN } from '../../services/cdn';
 import { toast } from './toast';
+import { GLOSSARY } from '../../domain/glossary';
 
 const SHORTCUTS: [string, string][] = [
   ['Enter', 'Verificar la respuesta'], ['Alt + N', 'Nuevo ejercicio'], ['Alt + H', 'Mostrar una pista'], ['Alt + S', 'Ver la solución'],
   ['Alt + K', 'Mostrar u ocultar el teclado matemático'], ['Alt + M', 'Activar o desactivar la práctica mixta'], ['Alt + P', 'Progreso e historial'],
-  ['Alt + 1 / 2 / 3', 'Cambiar la dificultad'], ['?', 'Abrir esta ayuda'], ['Esc', 'Cerrar diálogos y menús'],
+  ['Alt + G', 'Notación y abreviaturas del tema'], ['Alt + 1 / 2 / 3', 'Cambiar la dificultad'], ['?', 'Abrir esta ayuda'], ['Esc', 'Cerrar diálogos y menús'],
 ];
+// Atajos de escritura: los propios vienen del glosario, que es también su documentación.
 const SYNTAX: [string, string, string][] = [
-  ['/', '\\frac{a}{b}', 'Fracción'], ['^', 'x^{n}', 'Potencia'], ['sqrt', '\\sqrt{x}', 'Raíz cuadrada'], ['pi', '\\pi', 'Pi'],
-  ['pm', '\\pm', 'Más-menos'], ['cis', '\\operatorname{cis}\\theta', 'cos θ + i sen θ'], ['cup  /  union', '\\cup', 'Unión'],
-  ['cap  /  inter', '\\cap', 'Intersección'], ['menos', '\\setminus', 'Diferencia'], ['delta', '\\triangle', 'Diferencia simétrica'],
-  ['comp  o  ^c', 'A^{c}', 'Complemento'], ['vacio', '\\varnothing', 'Conjunto vacío'], ['{', '\\{\\,\\}', 'Llaves de conjunto'],
+  ['/', '\\frac{a}{b}', 'Fracción'], ['^', 'x^{n}', 'Potencia'], ['sqrt', '\\sqrt{x}', 'Raíz cuadrada'],
+  ...GLOSSARY.filter(e => e.input?.editor?.some(w => /^[a-z]+$/.test(w)) && !e.input.editor.includes('cos'))
+    .map(e => [e.input!.editor!.join('  /  '), e.tex, e.name] as [string, string, string]),
+  ['{', '\\{\\,\\}', 'Llaves de conjunto'],
 ];
 const CLI_SNIPPET = 'node math-lab.mjs new --topic complex\nnode math-lab.mjs check "2 ± 3i"\nnode math-lab.mjs mcp   # servidor para agentes de IA';
 

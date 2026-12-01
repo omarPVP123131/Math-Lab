@@ -1,15 +1,20 @@
-// Genera docs/catalogo.md a partir del registro de generadores (npm run docs:catalog).
-// Cada ejemplo es reproducible con su identificador.
+// Genera docs/catalogo.md a partir del registro de generadores y docs/glosario.md a partir del
+// glosario de notación (npm run docs:catalog). Cada ejemplo es reproducible con su identificador.
 import { writeFileSync } from 'node:fs';
 import { byTopic, makeExercise } from '../src/domain/registry';
 import { TOPIC_LABEL, TOPIC_ORDER, DIFFICULTY_LABEL, type Difficulty } from '../src/domain/types';
 import { answerFields } from '../src/domain/answer-fields';
+import { glossary } from '../src/headless/api';
+import { mdGlossary } from '../src/headless/markdown';
 
 const KIND: Record<string, string> = {
   complex: 'Número complejo', complexList: 'Lista de números complejos', polar: 'Módulo y argumento',
   roots: 'Módulo común y lista de argumentos', setLiteral: 'Conjunto por extensión', setExpr: 'Expresión de conjuntos',
   integer: 'Número entero', choice: 'Opción múltiple',
 };
+
+/** Ancla de GitHub para un título: minúsculas, sin signos, espacios como guiones. */
+const anchor = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
 
 const out: string[] = [
   '# Catálogo de ejercicios',
@@ -21,7 +26,7 @@ const out: string[] = [
   '',
 ];
 for (const topic of TOPIC_ORDER) {
-  out.push(`## ${TOPIC_LABEL[topic]}`, '');
+  out.push(`## ${TOPIC_LABEL[topic]}`, '', `Notación del tema: [glosario](glosario.md#${anchor(TOPIC_LABEL[topic])}).`, '');
   out.push('| Id | Tipo | Respuesta |', '|---|---|---|');
   for (const g of byTopic(topic)) out.push(`| \`${g.id}\` | ${g.title} | ${KIND[makeExercise(g.id, 1, 1).answer.kind]} |`);
   out.push('');
@@ -45,3 +50,23 @@ for (const topic of TOPIC_ORDER) {
 }
 writeFileSync('docs/catalogo.md', out.join('\n'));
 console.log('docs/catalogo.md generado');
+
+writeFileSync('docs/glosario.md', mdGlossary(glossary(), {
+  intro: [
+    '> Documento generado automáticamente con `npm run docs:catalog` a partir de `src/domain/glossary.ts`. No se edita a mano.',
+    '',
+    'Significado de la notación que aparece en los enunciados, las pistas y las soluciones de Math Lab, organizada por tema,',
+    'con un ejemplo de uso y la forma de escribir en una respuesta la que puede formar parte de ella: en el editor de la web',
+    '(palabras que se convierten al teclearlas y teclas del teclado matemático) y en texto plano, en el modo sin interfaz.',
+    '',
+    'La misma referencia está disponible en la aplicación web (botón *Notación y abreviaturas* junto al título del ejercicio, o Alt+G), con los símbolos del',
+    'ejercicio actual destacados, y en el modo sin interfaz (`math-lab glossary`, método `glossary`, herramienta MCP',
+    '`get_notation_glossary` y recurso `math-lab://glossary`).',
+    '',
+    'Math Lab no usa abreviaturas de texto en los enunciados (como «ec.» o «c.q.d.»); las únicas abreviaturas son las de la',
+    'notación matemática y las de los identificadores de ejercicio, que se recogen al final.',
+    '',
+    `Temas: ${['general', ...TOPIC_ORDER].map(s => s === 'general' ? '[Notación común](#notación-común)' : `[${TOPIC_LABEL[s as keyof typeof TOPIC_LABEL]}](#${anchor(TOPIC_LABEL[s as keyof typeof TOPIC_LABEL])})`).join(' · ')} · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).`,
+  ],
+}) + '\n');
+console.log('docs/glosario.md generado');

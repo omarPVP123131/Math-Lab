@@ -160,6 +160,23 @@ for (const [id, answers] of plain) {
   ok(mcp.handle({ jsonrpc: '2.0', method: 'notifications/initialized' }) === null, 'notificación initialized');
   const res = mcp.handle({ jsonrpc: '2.0', id: 6, method: 'resources/read', params: { uri: 'math-lab://catalog' } }) as { result: { contents: { text: string }[] } };
   ok(JSON.parse(res.result.contents[0].text).topics.length === 2, 'recurso de catálogo');
+  const gl = mcp.handle({ jsonrpc: '2.0', id: 7, method: 'resources/read', params: { uri: 'math-lab://glossary' } }) as { result: { contents: { text: string; mimeType: string }[] } };
+  ok(gl.result.contents[0].mimeType === 'text/markdown' && gl.result.contents[0].text.includes('## Símbolos con varios significados'), 'recurso de glosario');
+  const gt = mcp.handle({ jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'get_notation_glossary', arguments: { id: 's-ops/2/5' } } }) as { result: { structuredContent: { exercise: string; sections: { entries: { name: string }[] }[] }; isError: boolean } };
+  ok(!gt.result.isError && gt.result.structuredContent.exercise === 's-ops/2/5' && gt.result.structuredContent.sections[0].entries.some(e => e.name === 'Unión'), 'herramienta de glosario por ejercicio');
+}
+
+// 8b. Glosario por JSON-RPC y notación en la vista del ejercicio
+{
+  const s = new Session();
+  const all = call(s, 'glossary') as { sections: { id: string }[]; abbreviations: unknown[] };
+  ok(all.sections.map(x => x.id).join() === 'general,sets,complex' && all.abbreviations.length > 5, 'glossary completo');
+  const cx = call(s, 'glossary', { topic: 'complex' }) as { sections: { id: string }[] };
+  ok(cx.sections.map(x => x.id).join() === 'complex,general', 'glossary por tema');
+  throwsCode(() => call(s, 'glossary', { topic: 'algebra' }), RPC_ERRORS.invalidParams, 'glossary: tema desconocido');
+  throwsCode(() => call(s, 'glossary', { id: 'x/y/z' }), RPC_ERRORS.invalidParams, 'glossary: id no válido');
+  const v = call(s, 'exercise.new', { type: 'c-eq', difficulty: 1, seed: 77 }) as { notation: { name: string }[] };
+  ok(v.notation.some(n => n.name === 'Discriminante') && v.notation.some(n => n.name === 'Más-menos'), 'la vista del ejercicio incluye su notación');
 }
 
 // 9. CLI por stdio (proceso real)
@@ -181,6 +198,10 @@ for (const [id, answers] of plain) {
   ok(out.length === 3 && out[2].result.structuredContent.correct === true, 'cli mcp por stdio', mcp.stdout + mcp.stderr);
   const play = run(['play', '--no-state', '-t', 'c-eq', '-s', '77', '-d', '1'], ':pista\n-1 ± i\n:x\n:salir\n');
   ok(play.status === 0 && play.stdout.includes('c-eq/1/77') && play.stdout.includes('Pista 1 de 2') && play.stdout.includes('**Correcto.**') && play.stdout.includes('Comando desconocido'), 'cli play con entrada canalizada', play.stdout.slice(-600) + play.stderr);
+  const g = run(['glossary', 's-ops/2/5', '--no-state']);
+  ok(g.status === 0 && g.stdout.includes('**Unión.**') && !g.stdout.includes('Unidad imaginaria'), 'cli glossary por ejercicio', g.stderr);
+  const gt = run(['glossary', 'sets', '--no-state', '--json']);
+  ok(gt.status === 0 && JSON.parse(gt.stdout).sections[0].id === 'sets', 'cli glossary por tema en JSON', gt.stderr);
   const bad = run(['show', 'x/y']);
   ok(bad.status === 2, 'cli: argumento no válido → código 2');
 }

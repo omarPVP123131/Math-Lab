@@ -74,6 +74,7 @@ El test `tests/layers.test.ts` analiza todas las importaciones y falla ante cual
 | `registry.ts` | Registro único de generadores y `makeExercise(tipo, dificultad, semilla)`. |
 | `complex/*`, `sets/*` | Un generador por archivo. |
 | `answer-fields.ts` | Descripción de los campos de respuesta de cada `AnswerSpec` (etiquetas, ejemplos LaTeX, formato y ejemplos en texto plano). |
+| `glossary.ts` | Glosario de notación: símbolos por tema (significado, ejemplo, escritura y forma de detectarlos en un ejercicio), símbolos con varios significados y abreviaturas. Fuente única del diálogo *Notación*, del método `glossary`, de `docs/glosario.md` y de los atajos de escritura del editor. |
 | `practice.ts` | Reglas de práctica: intentos, rachas, estadísticas, historial e identificadores. Funciones puras. |
 
 ### checking
@@ -97,7 +98,7 @@ El test `tests/layers.test.ts` analiza todas las importaciones y falla ante cual
 
 ### ui
 
-Componentes funcionales que crean DOM con un pequeño ayudante (`dom.ts`) y se suscriben a claves concretas del store: cabecera, barra lateral, panel de ejercicio, campos de respuesta, solución, teclado matemático, diálogos de ayuda y de progreso, notificaciones y diagramas de Venn en SVG. Los adaptadores (`adapters/katex.ts`, `adapters/mathfield.ts`) aíslan las bibliotecas externas. Los iconos son SVG en línea (`icons.ts`).
+Componentes funcionales que crean DOM con un pequeño ayudante (`dom.ts`) y se suscriben a claves concretas del store: cabecera, barra lateral, panel de ejercicio, campos de respuesta, solución, teclado matemático, diálogos de ayuda, de progreso y de notación, notificaciones y diagramas de Venn en SVG. Los adaptadores (`adapters/katex.ts`, `adapters/mathfield.ts`) aíslan las bibliotecas externas. Los iconos son SVG en línea (`icons.ts`).
 
 ### app
 
@@ -137,6 +138,7 @@ Las dependencias de desarrollo son Vite, TypeScript, tsx, `@types/node` y KaTeX 
 | `tests/generators.test.ts` | Genera N ejercicios por tipo y dificultad (150 por defecto; 1 000 en la integración continua), compila todo su LaTeX con KaTeX y comprueba que la respuesta oficial se califica como correcta. |
 | `tests/comprehension.test.ts` | Descripciones de conjuntos por comprensión: cada una define exactamente el conjunto esperado. |
 | `tests/headers.test.ts` | La CSP de `vercel.json` permite exactamente los orígenes de la CDN e incluye el hash del script en línea. |
+| `tests/glossary.test.ts` | Toda la notación de los ejercicios generados tiene entrada en el glosario de su tema; cada entrada aparece en algún ejercicio; el LaTeX compila; las formas en texto plano se aceptan y `docs/glosario.md` está actualizado. |
 | `tests/headless.test.ts` | Normalización, ejemplos documentados, reglas de práctica, sesión, JSON-RPC, MCP y la CLI como proceso real. |
 | `tests/e2e/*.spec.ts` | Pruebas de extremo a extremo con Playwright sobre la compilación de producción servida por `vite preview` (con las mismas cabeceras que Vercel), en escritorio y en móvil emulado: flujo de práctica, uso sin conexión, accesibilidad con axe, uso con teclado y adaptación a pantallas. |
 

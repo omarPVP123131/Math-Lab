@@ -4,8 +4,8 @@ import type { Exercise } from '../domain/types';
 import { applyHint, applyReveal, applySubmit, emptyStats, freshAttempt, accuracy, type Attempt, type Stats } from '../domain/practice';
 import { byId } from '../domain/registry';
 import {
-  ApiError, catalog, createExercise, exerciseFromId, exerciseView, grade, hintView, idOf, solutionView, validate, SYNTAX_GUIDE,
-  type Catalog, type ExerciseView, type GradeView, type HintView, type NewExerciseParams, type SolutionView, type ValidationView,
+  ApiError, catalog, createExercise, exerciseFromId, exerciseView, glossary, grade, hintView, idOf, solutionView, validate, SYNTAX_GUIDE,
+  type Catalog, type ExerciseView, type GlossaryView, type GradeView, type HintView, type NewExerciseParams, type SolutionView, type ValidationView,
 } from './api';
 
 export interface SessionSnapshot {
@@ -139,4 +139,10 @@ export class Session {
   }
 
   syntaxGuide(): { guide: string } { return { guide: SYNTAX_GUIDE }; }
+
+  /** Glosario de notación, completo, de un tema o de un ejercicio (sin modificar la sesión). */
+  glossary(p: { topic?: string; id?: string } = {}): GlossaryView {
+    if (p.id !== undefined) return glossary({ exercise: this.resolve(p.id) });
+    return glossary({ topic: p.topic as never });
+  }
 }
