@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-Cada tema nuevo se publica en una versión propia, con sus generadores, su verificación, sus pruebas y su documentación. Ninguna versión mezcla varios temas nuevos, de modo que cada una pueda revisarse, probarse y, si fuera necesario, revertirse de forma independiente.
+Cada tema nuevo se publica en una versión propia, con sus generadores, su verificación, sus pruebas y su documentación. Ninguna versión mezcla varios temas nuevos, de modo que cada una pueda revisarse, probarse y, si fuera necesario, revertirse de forma independiente. Las mejoras que no son temas (robustez, presentación, accesibilidad) se publican como versiones de revisión (0.5.1, 0.5.2…), también separadas entre sí.
 
 ## Temas del programa
 
@@ -11,17 +11,62 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Números complejos | Disponible | 0.1.0 |
 | Rediseño de la interfaz (lectura, escritura y adaptación a pantallas) | Disponible | 0.4.0 |
 | Conjuntos por extensión y por comprensión | Disponible | 0.5.0 |
-| Diagramas de Venn | Planificado | 0.6.0 |
-| Funciones: inyectiva, sobreyectiva y biyectiva | Planificado | 0.7.0 |
-| Rango | Planificado | 0.8.0 |
-| Imagen | Planificado | 0.9.0 |
-| Relaciones de equivalencia: propiedades reflexiva, simétrica y transitiva | Planificado | 0.10.0 |
-| Inducción matemática | Planificado | 0.11.0 |
-| Progresión aritmética | Planificado | 0.12.0 |
-| Progresión geométrica | Planificado | 0.13.0 |
-| Progresión armónica | Planificado | 0.14.0 |
-| Teorema del binomio | Planificado | 0.15.0 |
-| Polinomios | Planificado | 0.16.0 |
+| Uso sin conexión real, cabeceras de seguridad y manejo de errores | Disponible | 0.5.1 |
+| Contenido sin JavaScript, metadatos para compartir y README | Disponible | 0.5.2 |
+| Accesibilidad y pruebas de extremo a extremo | En curso | 0.5.3 |
+| Diagramas de Venn (ejercicios nuevos) | Planificado | 0.6.0 |
+| Funciones: inyectiva, sobreyectiva y biyectiva; dominio, codominio, rango e imagen | Planificado | 0.7.0 |
+| Relaciones de equivalencia: propiedades reflexiva, simétrica y transitiva | Planificado | 0.8.0 |
+| Progresión aritmética | Planificado | 0.9.0 |
+| Progresión geométrica | Planificado | 0.10.0 |
+| Progresión armónica | Planificado | 0.11.0 |
+| Teorema del binomio | Planificado | 0.12.0 |
+| Inducción matemática | Planificado | 0.13.0 |
+| Polinomios | Planificado | 0.14.0 |
+
+## Decisiones de orden y alcance
+
+Revisión del 30 de noviembre de 2026.
+
+- **Rango e imagen forman parte de Funciones.** Como versiones separadas habrían dado ejercicios casi idénticos. La versión 0.7.0 incluye dominio, codominio, rango (conjunto imagen) e imagen y preimagen de elementos y subconjuntos, junto con la clasificación en inyectiva, sobreyectiva y biyectiva.
+- **Progresiones y binomio antes que inducción.** Los ejercicios habituales de inducción demuestran fórmulas de sumas y propiedades de los coeficientes binomiales, que se presentan antes en las progresiones y en el teorema del binomio.
+- **Polinomios al final.** Reutiliza el motor de números complejos (raíces en ℂ, teorema fundamental del álgebra) y el teorema del binomio.
+- **Diagramas de Venn como ejercicios nuevos.** Las soluciones ya incluyen diagramas generados desde la versión 0.1.0. La versión 0.6.0 añade ejercicios en los que el diagrama forma parte del enunciado o de la respuesta (véase más abajo).
+
+## Diseño previsto de los temas con riesgos
+
+### Diagramas de Venn (0.6.0)
+
+1. **Leer una región:** dado un diagrama sombreado de dos o tres conjuntos, escribir la expresión de conjuntos que representa. Se verifica por tabla de pertenencia, como `setExpr`.
+2. **Sombrear una expresión:** dada una expresión, seleccionar las regiones del diagrama. Requiere un tipo de respuesta nuevo, «regiones», con un diagrama interactivo que se pueda manejar con teclado y con lector de pantalla (cada región como casilla con su descripción).
+3. **Contar por regiones:** dados cardinales parciales, completar las regiones y responder una cantidad. La respuesta es un entero exacto.
+
+### Funciones (0.7.0)
+
+Niveles básico e intermedio con dominios finitos (diagramas sagitales, tablas y conjuntos de pares), en los que inyectividad, sobreyectividad, rango e imagen se deciden de forma exacta por enumeración. El nivel avanzado usa funciones reales elementales (afines, cuadráticas y racionales simples) en intervalos, con justificaciones que el generador conoce de antemano (vértice, monotonía, asíntotas) y respuestas en forma de intervalo verificadas de forma exacta.
+
+### Relaciones de equivalencia (0.8.0)
+
+Conjuntos finitos en todos los niveles: matrices, grafos y conjuntos de pares. Se pide comprobar cada propiedad, señalar un contraejemplo cuando falla, completar una relación hasta hacerla de equivalencia y obtener las clases de equivalencia o el conjunto cociente.
+
+### Progresión armónica (0.11.0)
+
+Se resuelve pasando a la progresión aritmética de los recíprocos. Con racionales exactos no hay pérdida de precisión.
+
+### Inducción matemática (0.13.0)
+
+Una demostración libre no puede calificarse con aritmética exacta. La versión usará un formato estructurado, verificable en cada parte:
+
+1. **Caso base:** valor numérico de ambos lados para el primer índice.
+2. **Hipótesis de inducción:** elección entre enunciados (P(k), P(k+1), «para todo n»…).
+3. **Paso inductivo:** expresión de P(k+1) a partir de la hipótesis, verificada como identidad polinómica o racional en k mediante aritmética exacta de polinomios.
+4. **Conclusión:** elección del enunciado que se ha demostrado.
+
+## Mejoras transversales sin versión asignada
+
+- **Rendimiento:** cargar MathLive de forma diferida, después de mostrar el enunciado, y medir con Lighthouse en móvil.
+- **Progreso:** exportar e importar el progreso (hoy solo vive en el navegador), registrar las pistas usadas por ejercicio en el historial y proponer repaso de los tipos con más fallos.
+- **Idiomas:** la aplicación se mantiene solo en español por decisión actual.
 
 ## Criterios de cada versión de tema
 
@@ -29,5 +74,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 2. Respuestas verificadas con aritmética exacta; cualquier comparación aproximada se indica explícitamente.
 3. Pistas graduales y solución paso a paso.
 4. Disponible por igual en la web y en el modo sin interfaz (CLI, JSON-RPC y MCP).
-5. Pruebas automáticas: la respuesta oficial de cada ejercicio generado debe calificarse como correcta y todo su LaTeX debe compilar.
-6. Catálogo regenerado y entrada propia en el registro de cambios.
+5. Pruebas automáticas: la respuesta oficial de cada ejercicio generado debe calificarse como correcta y todo su LaTeX debe compilar. En la integración continua se prueban 1 000 semillas por tipo y nivel de dificultad.
+6. Prueba de extremo a extremo del tema: abrir un ejercicio, responderlo y ver la solución, también sin conexión.
+7. Revisión de accesibilidad: el tema se puede usar solo con teclado y con lector de pantalla, sin infracciones de axe.
+8. Catálogo regenerado y entrada propia en el registro de cambios.
