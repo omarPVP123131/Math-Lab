@@ -6,6 +6,16 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.11.1] — 2026-12-01
+
+### Corregido
+
+- Las tres entradas del glosario añadidas en la 0.11.0 (progresión armónica, media armónica y suma telescópica) mostraban mal sus fórmulas: cada comando de LaTeX aparecía como un salto de línea seguido de su nombre en texto («frac», «cdot»). La entrada de la suma telescópica tampoco se destacaba en las sumas escritas con Σ o como lista de fracciones, solo cuando la solución mencionaba la palabra «telescópica».
+
+### Cambiado
+
+- La prueba del glosario rechaza las barras invertidas dobles delante de un comando, el error que KaTeX compila sin avisar.
+
 ## [0.11.0] — 2026-12-01
 
 Progresión armónica dentro del tema **Progresiones**, con tres tipos de ejercicio de nivel de examen. Ejemplos en el [catálogo](docs/catalogo.md).
@@ -458,7 +468,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.11.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.11.1...HEAD
+[0.11.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.8.1...v0.9.0

@@ -43,6 +43,10 @@ for (const g of GENERATORS) {
 for (const [k, where] of uncovered) fail('notación sin entrada en el glosario:', k, 'p. ej. en', where);
 for (const e of GLOSSARY) if (!e.inputOnly && !seen.has(e.id)) fail('entrada que no aparece en ningún ejercicio (¿falta inputOnly?):', e.id);
 for (const e of GLOSSARY) if (!e.inputOnly && !e.commands?.length && !e.pattern && !e.textPattern) fail('entrada sin forma de detectarla:', e.id);
+// Las entradas se escriben con String.raw: una barra doble delante de un comando (\\frac) es un salto de
+// línea seguido de texto, que KaTeX compila sin error pero muestra mal.
+for (const e of GLOSSARY) for (const [k, v] of Object.entries({ tex: e.tex, meaning: e.meaning, example: e.example, latex: e.input?.latex ?? '' }))
+  if (/\\\\[a-zA-Z]/.test(v ?? '')) fail('barra invertida doble delante de un comando (¿String.raw con barras escapadas?):', e.id, k);
 
 // Detección en ejercicios concretos (y ausencia de falsos positivos conocidos).
 const ids = (ex: Exercise) => notationIn(ex).map(e => e.id);
