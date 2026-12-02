@@ -63,6 +63,8 @@ const LAYERS: Layer[] = [
 
 export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTMLElement {
   let layer = 'num';
+  /** Variable de la tecla «n»: en las demostraciones por inducción el paso inductivo se escribe en k. */
+  let seqVar = 'n';
   const tabs = h('div', { class: 'kb-tabs', role: 'tablist', 'aria-label': 'Grupos de teclas' });
   const body = h('div', { class: 'kb-body', id: 'kb-panel', role: 'tabpanel' });
   const nav = h('div', { class: 'kb-nav' },
@@ -90,6 +92,7 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
   el.addEventListener('pointerdown', ev => { if ((ev.target as HTMLElement).closest('button')) ev.preventDefault(); });
 
   function key([label, action, title, cls]: Key): HTMLButtonElement {
+    if (action === 'n' && seqVar !== 'n') { label = action = seqVar; title = `Variable ${seqVar}`; }
     const html = label.startsWith('T:') ? `<span class="k-txt">${label.slice(2)}</span>` : tex(label);
     const b = h('button', { class: `k ${cls ?? ''}`, type: 'button', title, 'aria-label': title, html });
     b.addEventListener('click', () => run(action));
@@ -118,8 +121,9 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
   const syncLayerWithExercise = () => {
     const ex = store.get().exercise; if (!ex) return;
     const k = ex.answer.kind;
+    seqVar = k === 'proof' ? 'k' : 'n';
     const letters = ex.answer.kind === 'setLiteral' && /[a-z]/.test(ex.answer.canon);
-    layer = k === 'number' || k === 'poly' || k === 'nexpr' || k === 'sequence' ? 'seq' : k === 'interval' ? 'iv' : k === 'integer' ? 'num' : k === 'setLiteral' ? (ex.type === 's-cart' || letters ? 'abc' : 'num') : ex.type.startsWith('s-') ? 'set' : (k === 'polar' || k === 'roots') ? 'cx' : 'num';
+    layer = k === 'number' || k === 'poly' || k === 'nexpr' || k === 'sequence' || k === 'proof' ? 'seq' : k === 'interval' ? 'iv' : k === 'integer' ? 'num' : k === 'setLiteral' ? (ex.type === 's-cart' || letters ? 'abc' : 'num') : ex.type.startsWith('s-') ? 'set' : (k === 'polar' || k === 'roots') ? 'cx' : 'num';
     renderLayer();
   };
   /** Desplaza el campo activo (o el primero) por encima del teclado si queda tapado. */

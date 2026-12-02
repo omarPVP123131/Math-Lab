@@ -132,11 +132,12 @@ function applyScrollable(el: HTMLElement, scrollable: boolean) {
   if (scrollable && !focusable) {
     el.tabIndex = 0;
     el.setAttribute('role', 'region');
-    if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', el.dataset.scrollLabel ?? 'Fórmula (desplazable con las flechas)');
+    if (!el.hasAttribute('aria-label')) { el.setAttribute('aria-label', el.dataset.scrollLabel ?? 'Fórmula (desplazable con las flechas)'); el.dataset.scrollLabeled = ''; }
   } else if (!scrollable && focusable) {
     el.removeAttribute('tabindex');
     el.removeAttribute('role');
-    if (el.dataset.scrollLabel === undefined) el.removeAttribute('aria-label');
+    // Solo se quita la etiqueta puesta aquí: sin rol, un aria-label en un div no está permitido.
+    if (el.dataset.scrollLabeled !== undefined) { el.removeAttribute('aria-label'); delete el.dataset.scrollLabeled; }
   }
 }
 

@@ -34,6 +34,7 @@ function officialInputs(ex: Exercise): Record<string, string> {
     case 'polar': return { r: a.r.tex(), t: angleTex(a.t) };
     case 'roots': return { r: a.r.tex(), t: a.ts.map(angleTex).join(', ') };
     case 'choice': return { choice: a.correct };
+    case 'proof': return Object.fromEntries(a.parts.map(p => [p.key, p.spec.kind === 'choice' ? p.spec.correct : p.answerTex]));
     default: return { main: ex.answerTex };
   }
 }
@@ -58,6 +59,7 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) {
   for (const f of answerFields(ex.answer)) for (const e of f.plainExamples) {
     const n = normalizeInputs(ex.answer, { [f.key]: e })[f.key];
     const v = validateField(ex.answer, f.key, n);
+    if (ex.answer.kind === 'proof' && ex.answer.parts.find(p => p.key === f.key)?.spec.kind === 'choice') { ok(v.ok === null, `parte de opción sin validación ${g.id}.${f.key}`, v); continue; }
     ok(v.ok === true, `ejemplo válido ${g.id}.${f.key}: ${e}`, { n, v });
   }
 }
@@ -101,6 +103,23 @@ for (const [id, answers] of plain) {
   s2 = applySubmit(s2, ex2, 'correct');
   ok(s2.stats.solved === 1 && s2.stats.streak === 0 && s2.stats.attempted === 2, 'resolver tras ver la solución no suma');
   ok(s2.stats.history[0].id === 'c-ops/1/2' && s2.stats.history[0].result === 'revealed', 'historial registra la consulta de la solución');
+}
+
+// 5b. Demostraciones por partes: cada parte se califica por separado
+{
+  const id = 'in-sum/1/1', ex = makeExercise('in-sum', 1, 1);
+  const good = officialInputs(ex);
+  const view = call(new Session(), 'exercise.new', { type: 'in-sum', difficulty: 1, seed: 1 }) as { answer: { fields: { key: string }[]; instructions: string } };
+  ok(view.answer.fields.map(f => f.key).join() === 'base,hyp,step,concl', 'una entrada por parte', view.answer.fields);
+  ok(/base/.test(view.answer.instructions) && /concl/.test(view.answer.instructions), 'instrucciones con las claves de las partes', view.answer.instructions);
+  const half = call(new Session(), 'answer.submit', { id, answers: { ...good, step: '0' } }) as { status: string; feedback?: string; message?: string };
+  ok(half.status === 'partial', 'demostración con una parte mal: parcial', half);
+  const empty = call(new Session(), 'answer.submit', { id, answers: { ...good, base: '' } }) as { status: string };
+  ok(empty.status === 'error', 'parte vacía: no se califica', empty);
+  throwsCode(() => call(new Session(), 'answer.submit', { id, answers: { main: '1' } }), -32602, 'clave «main» en una demostración');
+  throwsCode(() => call(new Session(), 'answer.validate', { id, field: 'hyp', value: 'a' }), -32602, 'validar una parte de opción múltiple');
+  const v = call(new Session(), 'answer.validate', { id, field: 'step', value: '2^{k+2' }) as { valid: boolean };
+  ok(v.valid === false, 'validación de sintaxis de una parte', v);
 }
 
 // 6. Sesión: ejercicio actual, pistas y persistencia
@@ -161,7 +180,7 @@ for (const [id, answers] of plain) {
   ok(bad.result.isError === true, 'errores de herramienta como isError');
   ok(mcp.handle({ jsonrpc: '2.0', method: 'notifications/initialized' }) === null, 'notificación initialized');
   const res = mcp.handle({ jsonrpc: '2.0', id: 6, method: 'resources/read', params: { uri: 'math-lab://catalog' } }) as { result: { contents: { text: string }[] } };
-  ok(JSON.parse(res.result.contents[0].text).topics.length === 6, 'recurso de catálogo');
+  ok(JSON.parse(res.result.contents[0].text).topics.length === 7, 'recurso de catálogo');
   const gl = mcp.handle({ jsonrpc: '2.0', id: 7, method: 'resources/read', params: { uri: 'math-lab://glossary' } }) as { result: { contents: { text: string; mimeType: string }[] } };
   ok(gl.result.contents[0].mimeType === 'text/markdown' && gl.result.contents[0].text.includes('## Símbolos con varios significados'), 'recurso de glosario');
   const gt = mcp.handle({ jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'get_notation_glossary', arguments: { id: 's-ops/2/5' } } }) as { result: { structuredContent: { exercise: string; sections: { entries: { name: string }[] }[] }; isError: boolean } };
@@ -172,7 +191,7 @@ for (const [id, answers] of plain) {
 {
   const s = new Session();
   const all = call(s, 'glossary') as { sections: { id: string }[]; abbreviations: unknown[] };
-  ok(all.sections.map(x => x.id).join() === 'general,sets,relations,functions,sequences,binomial,complex' && all.abbreviations.length > 5, 'glossary completo');
+  ok(all.sections.map(x => x.id).join() === 'general,sets,relations,functions,sequences,binomial,induction,complex' && all.abbreviations.length > 5, 'glossary completo');
   const cx = call(s, 'glossary', { topic: 'complex' }) as { sections: { id: string }[] };
   ok(cx.sections.map(x => x.id).join() === 'complex,general', 'glossary por tema');
   throwsCode(() => call(s, 'glossary', { topic: 'algebra' }), RPC_ERRORS.invalidParams, 'glossary: tema desconocido');

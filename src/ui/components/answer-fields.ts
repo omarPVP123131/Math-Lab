@@ -7,7 +7,7 @@
 // «sqrt(3)», «pi/6» o «{1, 2}» (checking/normalize.ts), de modo que el ejercicio sigue resolviéndose.
 import { richToSpeech } from '../a11y';
 import type { AnswerSpec } from '../../domain/types';
-import { answerFields } from '../../domain/answer-fields';
+import { answerFields, type FieldDef } from '../../domain/answer-fields';
 import { normalizeInput, validateField } from '../../checking';
 import { h } from '../dom';
 import { icon } from '../icons';
@@ -65,15 +65,17 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
     focusRegions = venn.focus;
   }
 
-  if (spec.kind !== 'regions') answerFields(spec).forEach((d, i) => {
-    const id = `fld-${d.key}`;
+  /** Añade a `parent` el campo `d` de la respuesta `s`; su valor se lee con la clave `key`. */
+  const addField = (s: AnswerSpec, d: FieldDef, parent: HTMLElement, key = d.key) => {
+    const i = fields.length;
+    const id = `fld-${key}`;
     const status = h('div', { class: 'field-status', id: `${id}-status`, 'aria-live': 'polite' });
     let timer = 0;
     const onInput = (latex: string) => {
       clearTimeout(timer);
       if (!latex.trim()) { status.className = 'field-status'; status.innerHTML = ''; status.dataset.k = ''; return; }
       timer = window.setTimeout(() => {
-        const v = validateField(spec, d.key, latex);
+        const v = validateField(s, d.key, latex);
         const cls = 'field-status' + (v.ok === false ? ' bad' : v.ok ? ' ok' : '');
         const html = v.ok === false ? `${icon('alert', 14)}<span>${rich(v.message)}</span>` : v.ok ? `${icon('check', 14)}<span>Escritura correcta</span>` : '';
         // Solo se modifica si cambia: cada cambio de una región viva se vuelve a anunciar.
@@ -85,17 +87,17 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
     const label = richToSpeech(d.label);
 
     const mathField = (): Field => {
-      const mf = createMathField({ key: d.key, placeholder: d.placeholder, ariaLabel: label, onEnter: onSubmit, onInput });
+      const mf = createMathField({ key, placeholder: d.placeholder, ariaLabel: label, onEnter: onSubmit, onInput });
       mf.id = id;
       mf.setAttribute('aria-describedby', describedBy);
-      return { key: d.key, el: mf, value: () => mf.value, clear: () => clearField(mf) };
+      return { key, el: mf, value: () => mf.value, clear: () => clearField(mf) };
     };
     const plainField = (): Field => {
       const input = h('input', { class: 'plain-field', id, type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': `${describedBy} ${id}-plain` }) as HTMLInputElement;
-      const value = () => normalizeInput(spec, d.key, input.value);
+      const value = () => normalizeInput(s, d.key, input.value);
       input.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); onSubmit(); } });
       input.addEventListener('input', () => onInput(input.value.trim() ? value() : ''));
-      return { key: d.key, el: input, value, clear: () => { input.value = ''; onInput(''); } };
+      return { key, el: input, value, clear: () => { input.value = ''; onInput(''); } };
     };
 
     let field: Field;
@@ -104,7 +106,7 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
     else if (state === 'failed') field = plainField();
     else {
       const slot = h('div', { class: 'field-loading', id, role: 'status' }, 'Cargando el editor…');
-      field = { key: d.key, el: slot, value: () => '', clear: () => {} };
+      field = { key, el: slot, value: () => '', clear: () => {} };
       void whenEditor().then(async ok => {
         if (!slot.isConnected) return; // se pasó a otro ejercicio mientras cargaba
         const next = ok ? mathField() : plainField();
@@ -121,7 +123,7 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
     }
     fields.push(field);
     const examples = d.examples.map(x => `<span class="ex-chip">${tex(x)}</span>`).join('');
-    el.appendChild(h('div', { class: 'field' },
+    parent.appendChild(h('div', { class: 'field' },
       h('div', { class: 'field-head' },
         h('label', { for: id, html: rich(d.label) }),
         i === 0 && extra ? extra : null),
@@ -131,6 +133,32 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
       h('div', { class: 'field-help', id: `${id}-help` },
         h('span', { class: 'fh-text', html: rich(d.help) }),
         h('span', { class: 'fh-ex', html: `<span class="fh-lbl">Ejemplo${d.examples.length > 1 ? 's' : ''}:</span>${examples}` }))));
+  };
+  if (spec.kind !== 'regions' && spec.kind !== 'proof') answerFields(spec).forEach(d => addField(spec, d, el));
+
+  // Demostración por partes: un grupo numerado por parte, con su enunciado y su campo u opciones.
+  // Elegir una opción no envía la respuesta (hay que completar todas las partes).
+  const proofChoices = new Map<string, string>();
+  if (spec.kind === 'proof') spec.parts.forEach((part, n) => {
+    const qid = `pp-${part.key}-q`;
+    const sec = h('fieldset', { class: 'proof-part' },
+      h('legend', {}, h('span', { class: 'pp-n', 'aria-hidden': 'true' }, String(n + 1)), h('span', { class: 'pp-t' }, part.title)),
+      h('p', { class: 'pp-q', id: qid, html: rich(part.prompt) }));
+    if (part.spec.kind === 'choice') {
+      const group = h('div', { class: 'choices', role: 'group', 'aria-labelledby': qid });
+      for (const o of part.spec.options) {
+        // Las opciones son frases (con fórmulas en línea): estilo de botón de radio, en una columna.
+        const b = h('button', { class: 'choice', type: 'button', 'aria-pressed': 'false', 'data-choice': o.id, 'data-part': part.key },
+          h('span', { class: 'choice-body', html: rich(o.label) }));
+        b.addEventListener('click', () => {
+          proofChoices.set(part.key, o.id);
+          group.querySelectorAll('.choice').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+        });
+        group.appendChild(b);
+      }
+      sec.appendChild(group);
+    } else answerFields(part.spec).forEach(d => addField(part.spec, d, sec, part.key));
+    el.appendChild(sec);
   });
   // Sin campos de texto (opción múltiple): el control extra no aplica.
 
@@ -140,9 +168,10 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
       const out: Record<string, string> = {};
       fields.forEach(f => (out[f.key] = f.value()));
       if (choice) out.choice = choice;
+      for (const [k, v] of proofChoices) out[k] = v;
       return out;
     },
-    clear() { fields.forEach(f => f.clear()); choice = null; el.querySelectorAll('.choice').forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-pressed', 'false'); }); },
+    clear() { fields.forEach(f => f.clear()); choice = null; proofChoices.clear(); el.querySelectorAll('.choice').forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-pressed', 'false'); }); },
     focus() {
       if (focusRegions) { focusRegions(); return; }
       const first = fields[0];

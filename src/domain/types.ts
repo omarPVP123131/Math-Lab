@@ -4,9 +4,13 @@ import type { Q } from '../core/numbers/rational';
 import type { Poly } from '../core/numbers/poly';
 import type { ExpSum } from '../core/numbers/expsum';
 import type { RatFn } from '../core/numbers/ratfn';
+import type { PolyExp } from '../core/numbers/polyexp';
 
-/** Función de n que se compara por sus valores: exponenciales (geométrica) o fracciones de polinomios (armónica). */
-export type NTarget = ExpSum | RatFn;
+/**
+ * Función de n que se compara por sus valores: exponenciales (geométrica), fracciones de polinomios
+ * (armónica, sumas telescópicas) o polinomios por potencias (fórmulas cerradas de la inducción).
+ */
+export type NTarget = ExpSum | RatFn | PolyExp;
 import type { Surd } from '../core/numbers/surd';
 import type { SetAst } from '../core/parsing';
 import type { RealSet } from '../core/sets/intervals';
@@ -23,12 +27,12 @@ export type Area = 'algebra';
 export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior' };
 export const AREA_ORDER: readonly Area[] = ['algebra'];
 
-export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial';
+export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial' | 'induction';
 export type Topic = AlgebraTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio' };
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
-  algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'complex'],
+  algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex'],
 };
 /** Orden de presentación de todos los temas (barra lateral, práctica mixta, catálogo). */
 export const TOPIC_ORDER: readonly Topic[] = AREA_ORDER.flatMap(a => AREA_TOPICS[a]);
@@ -101,7 +105,7 @@ export type AnswerSpec =
   | { kind: 'regions'; vars: string[]; shade: boolean[] }
   /** Subconjunto de ℝ escrito con intervalos; se compara de forma exacta. */
   | { kind: 'interval'; target: RealSet }
-  | { kind: 'integer'; value: bigint }
+  | { kind: 'integer'; value: bigint; label?: string }
   /** número racional exacto; `traps` asocia errores habituales a un mensaje propio */
   | { kind: 'number'; value: Q; label?: string; traps?: Trap<Q>[] }
   /** polinomio en `variable` (p. ej. el término general a_n); `seq` nombra la sucesión en los mensajes («a» → a_1) */
@@ -110,7 +114,24 @@ export type AnswerSpec =
   | { kind: 'nexpr'; variable: string; target: NTarget; label?: string; seq?: string; traps?: Trap<NTarget>[] }
   /** lista ordenada de números exactos (p. ej. medios aritméticos) */
   | { kind: 'sequence'; values: Q[]; label?: string }
-  | { kind: 'choice'; options: { id: string; label: string }[]; correct: string };
+  | { kind: 'choice'; options: { id: string; label: string }[]; correct: string }
+  // Demostración estructurada (inducción): varias partes, cada una con su propia respuesta y calificación.
+  | { kind: 'proof'; parts: ProofPart[] };
+
+/** Tipos de respuesta que puede tener una parte de una demostración. */
+export type ProofPartSpec = Extract<AnswerSpec, { kind: 'number' | 'integer' | 'poly' | 'nexpr' | 'choice' }>;
+/** Una parte calificable de una demostración: caso base, hipótesis, paso inductivo, conclusión… */
+export interface ProofPart {
+  /** clave con la que se envía su respuesta ('base', 'hyp', 'step', 'concl'…) */
+  key: string;
+  /** título breve («Caso base») */
+  title: string;
+  /** qué se pide en esta parte (texto + $LaTeX$) */
+  prompt: string;
+  spec: ProofPartSpec;
+  /** respuesta oficial de la parte: LaTeX, o el identificador de la opción correcta */
+  answerTex: string;
+}
 
 /** Error habitual previsto por el generador: si la respuesta vale `value`, se muestra `message`. */
 export interface Trap<T> { value: T; message: string }

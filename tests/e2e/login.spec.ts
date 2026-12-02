@@ -1,6 +1,7 @@
 // Inicio de sesión simulado (0.10.0): credenciales de demostración, error, ruta conservada y salida.
 import { test, expect } from '@playwright/test';
 import { axe } from './helpers';
+import { TOPIC_ORDER } from '../../src/domain/types';
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -17,7 +18,7 @@ test('acceso: error con contraseña incorrecta, entrada, ruta conservada y cierr
   await expect(eye).toHaveAttribute('aria-pressed', 'true');
   await eye.click();
   await expect(page.getByLabel('Contraseña')).toHaveAttribute('type', 'password');
-  await expect(page.getByRole('list', { name: 'Temas disponibles' }).getByRole('listitem')).toHaveCount(6);
+  await expect(page.getByRole('list', { name: 'Temas disponibles' }).getByRole('listitem')).toHaveCount(TOPIC_ORDER.length);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByRole('alert')).toHaveText('Usuario o contraseña incorrectos.');
   await expect(page.getByLabel('Contraseña')).toHaveValue('');

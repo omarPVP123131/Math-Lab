@@ -112,6 +112,12 @@ function convertComplement(s: string): string {
  */
 export function normalizeInput(spec: AnswerSpec, field: string, text: string): string {
   if (field === 'choice') return normalizeChoice(spec, text);
+  if (spec.kind === 'proof') {
+    // Cada parte se normaliza según su propio tipo de respuesta.
+    const part = spec.parts.find(p => p.key === field);
+    if (!part) return text.trim();
+    return part.spec.kind === 'choice' ? normalizeChoice(part.spec, text) : normalizeInput(part.spec, 'main', text);
+  }
   let s = text.trim();
   // Quitar delimitadores matemáticos que suelen añadir los modelos de lenguaje.
   s = s.replace(/^\$\$?([\s\S]*?)\$?\$$/, '$1').replace(/^\\\(([\s\S]*)\\\)$/, '$1').replace(/^\\\[([\s\S]*)\\\]$/, '$1').trim();

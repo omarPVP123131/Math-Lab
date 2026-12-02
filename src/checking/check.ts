@@ -1,6 +1,6 @@
 // Verificación de respuestas: recibe el LaTeX del alumno y la especificación del ejercicio.
 // No conoce la interfaz: sólo core + contratos del dominio.
-import type { AnswerSpec } from '../domain/types';
+import type { AnswerSpec, ProofPart } from '../domain/types';
 import type { Outcome } from '../domain/practice';
 import { type Ast, ParseError, parseExpr, parseExprList, parseIntervals, parseNumberAnswer, parseNExpr, parseNumberList, parsePoly, parseSetExpr, parseSetLiteral, canon, UndefinedAt } from '../core/parsing';
 import type { NTarget } from '../domain/types';
@@ -193,6 +193,7 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
       }
       case 'choice':
         return inputs.choice === spec.correct ? { status: 'correct', message: '¡Correcto!' } : { status: 'wrong', message: 'No es correcto. Mira la solución para ver por qué.' };
+      case 'proof': return checkProof(spec.parts, inputs);
     }
   } catch (err) {
     if (err instanceof ParseError) return { status: 'error', message: err.message };
@@ -237,4 +238,24 @@ export function hasGroupWith(latex: string, v: string): boolean {
     }
   }
   return false;
+}
+
+/**
+ * Demostración por partes: cada parte se califica con su propio tipo de respuesta. Es correcta si lo
+ * son todas; si solo lo son algunas, es parcial y el mensaje dice qué parte falla y por qué.
+ */
+function checkProof(parts: ProofPart[], inputs: Record<string, string>): CheckResult {
+  // Una parte sin responder no se califica (ni cuenta como intento): se pide completarla.
+  const missing = parts.filter(p => !(inputs[p.key] ?? '').trim());
+  if (missing.length) return { status: 'error', message: `Falta completar: ${missing.map(p => p.title.toLowerCase()).join(', ')}.` };
+  const results = parts.map(p => ({ part: p, r: check(p.spec, p.spec.kind === 'choice' ? { choice: inputs[p.key] } : { main: inputs[p.key] }) }));
+  const exact = results.every(x => x.r.exact !== false);
+  // Si alguna parte no se puede leer, se avisa solo de eso: es un error de escritura, no de contenido.
+  const unreadable = results.filter(x => x.r.status === 'error');
+  if (unreadable.length) return { status: 'error', message: unreadable.map(x => `**${x.part.title}:** ${x.r.message}`).join('\n\n') };
+  const ok = results.filter(x => x.r.status === 'correct');
+  if (ok.length === parts.length) return { status: 'correct', message: '¡Correcto! La demostración está completa.', exact };
+  const lines = results.filter(x => x.r.status !== 'correct').map(x => `**${x.part.title}:** ${x.r.message}`);
+  const head = ok.length ? `${ok.length} de ${parts.length} partes son correctas.` : 'Ninguna parte es correcta todavía.';
+  return { status: ok.length ? 'partial' : 'wrong', message: [head, ...lines].join('\n\n'), exact };
 }

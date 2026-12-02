@@ -6,6 +6,7 @@ import { functionGenerators } from './functions';
 import { relationGenerators } from './relations';
 import { sequenceGenerators } from './sequences';
 import { binomialGenerators } from './binomial';
+import { inductionGenerators } from './induction';
 import type { Generator } from '../types';
 
-export const algebraGenerators: readonly Generator[] = [...complexGenerators, ...setGenerators, ...relationGenerators, ...functionGenerators, ...sequenceGenerators, ...binomialGenerators];
+export const algebraGenerators: readonly Generator[] = [...complexGenerators, ...setGenerators, ...relationGenerators, ...functionGenerators, ...sequenceGenerators, ...binomialGenerators, ...inductionGenerators];

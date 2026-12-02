@@ -81,11 +81,11 @@ export const OPERATIONS: readonly Operation[] = [
   },
   {
     method: 'answer.submit', tool: 'submit_answer', title: 'Enviar respuesta', readOnly: false,
-    description: 'Califica una respuesta. Estados: "correct", "partial" (valor correcto en forma no pedida), "wrong" o "error" (sintaxis o campo vacío; no cuenta como intento). Actualiza la racha y las estadísticas.',
+    description: 'Califica una respuesta. Estados: "correct", "partial" (valor correcto en forma no pedida, o demostración con solo algunas partes correctas), "wrong" o "error" (sintaxis o campo vacío; no cuenta como intento). Actualiza la racha y las estadísticas.',
     params: obj({
       id: ID,
       answers: {
-        description: 'Objeto { campo: valor } con las claves indicadas en el ejercicio ("main", "r", "t" o "choice"). Si el ejercicio tiene un solo campo, también se acepta una cadena.',
+        description: 'Objeto { campo: valor } con las claves indicadas en el ejercicio ("main", "r", "t", "choice" o, en demostraciones por inducción, una clave por parte: "base", "hyp", "step", "concl"). Si el ejercicio tiene un solo campo, también se acepta una cadena.',
         oneOf: [{ type: 'string' }, { type: 'object', additionalProperties: { type: 'string' } }],
         examples: ['2 ± 3i', { r: '2', t: 'pi/6, 5pi/6, 3pi/2' }, { choice: 'v' }],
       },

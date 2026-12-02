@@ -7,7 +7,8 @@ import { createExercise } from '../src/domain/loader';
 import { AREA_ORDER, AREA_TOPICS, TOPIC_ORDER, areaOf } from '../src/domain/types';
 import { check, normalizeInput } from '../src/checking';
 import { toPlain } from '../src/core/sets/intervals';
-import { Difficulty, type NTarget } from '../src/domain/types';
+import { Difficulty, type NTarget, type ProofPartSpec } from '../src/domain/types';
+import { PolyExp } from '../src/core/numbers/polyexp';
 import { RatFn } from '../src/core/numbers/ratfn';
 import { angleTex } from '../src/core/complex/complex';
 import { splitTexList } from '../src/core/tex-list';
@@ -25,7 +26,14 @@ const q = (x: { n: bigint; d: bigint }) => (x.d === 1n ? `${x.n}` : `${x.n}/${x.
 const polyPlain = (c: readonly { n: bigint; d: bigint }[], v: string) => c.map((x, k) => `(${q(x)})*${v}^${k}`).join(' + ') || '0';
 const expPlain = (e: NTarget, v: string) => e instanceof RatFn
   ? `(${polyPlain(e.num.c, v)})/(${polyPlain(e.den.c, v)})`
-  : e.terms.map(t => `(${q(t.c)})*(${q(t.r)})^${v}`).join(' + ') || '0';
+  : e instanceof PolyExp
+    ? e.parts.map(t => `(${polyPlain(t.p.c, v)})*(${q(t.r)})^${v}`).join(' + ') || '0'
+    : e.terms.map(t => `(${q(t.c)})*(${q(t.r)})^${v}`).join(' + ') || '0';
+/** Respuesta en texto plano para un campo numérico, polinómico o en n. */
+const specPlain = (a: ProofPartSpec): string => a.kind === 'number' ? q(a.value)
+  : a.kind === 'integer' ? String(a.value)
+  : a.kind === 'nexpr' ? expPlain(a.target, a.variable)
+  : a.kind === 'poly' ? polyPlain(a.target.c, a.variable) : '';
 const N = Number(process.env.N ?? 150);
 for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   total++;
@@ -47,6 +55,7 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
   else if (a.kind === 'roots') inputs = { r: a.r.tex(), t: a.ts.map(angleTex).join(', ') };
   else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer' || a.kind === 'regions' || a.kind === 'interval' || a.kind === 'number' || a.kind === 'poly' || a.kind === 'nexpr' || a.kind === 'sequence') inputs = { main: ex.answerTex };
   else if (a.kind === 'choice') inputs = { choice: a.correct };
+  else if (a.kind === 'proof') for (const p of a.parts) inputs[p.key] = p.spec.kind === 'choice' ? p.spec.correct : p.answerTex;
   const r = check(a, inputs);
   if (a.kind === 'regions') {
     // La interfaz web envía códigos de región: también deben calificarse como correctos.
@@ -76,6 +85,38 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
       if (same || rt.status !== 'wrong' || !rt.message.includes(t.message)) { fails++; console.log('TRAP FAIL', w, tin, rt); }
       inline(t.message, w + ' trap');
     }
+  }
+  if (a.kind === 'proof') {
+    if (a.parts.length < 3 || new Set(a.parts.map(p => p.key)).size !== a.parts.length) { fails++; console.log('PROOF FAIL (partes)', w); }
+    for (const p of a.parts) {
+      inline(p.prompt, `${w} ${p.key} prompt`);
+      if (p.spec.kind === 'choice') {
+        const correct = p.spec.correct;
+        p.spec.options.forEach(o => inline(o.label, `${w} ${p.key} opción`));
+        if (!p.spec.options.some(o => o.id === correct) || p.spec.options.length < 2) { fails++; console.log('PROOF FAIL (opciones)', w, p.key); }
+        // Una opción incorrecta deja la demostración incompleta (parcial), con el mensaje de esa parte.
+        const bad = p.spec.options.find(o => o.id !== correct)!;
+        const rb = check(a, { ...inputs, [p.key]: bad.id });
+        if (rb.status !== 'partial' || !rb.message.includes(p.title)) { fails++; console.log('PROOF FAIL (opción mala)', w, p.key, rb); }
+        continue;
+      }
+      tex(p.answerTex, `${w} ${p.key} answerTex`);
+      // Cada parte también en texto plano, como la enviaría un cliente sin interfaz.
+      const plain = specPlain(p.spec);
+      const rp = check(a, { ...inputs, [p.key]: normalizeInput(a, p.key, plain) });
+      if (rp.status !== 'correct') { fails++; console.log('CHECK FAIL (parte en texto plano)', w, p.key, plain, rp); }
+      // Trampas de la parte: la demostración queda parcial y se explica el error de esa parte.
+      const spec = p.spec as { traps?: { value: any; message: string }[]; variable?: string };
+      for (const t of spec.traps ?? []) {
+        const tin = p.spec.kind === 'number' ? q(t.value) : p.spec.kind === 'nexpr' ? expPlain(t.value, spec.variable!) : p.spec.kind === 'poly' ? polyPlain(t.value.c, spec.variable!) : String(t.value);
+        const rt = check(a, { ...inputs, [p.key]: tin });
+        if (rt.status !== 'partial' || !rt.message.includes(t.message)) { fails++; console.log('TRAP FAIL (parte)', w, p.key, tin, rt); }
+        inline(t.message, `${w} ${p.key} trap`);
+      }
+    }
+    // Una parte vacía no se califica.
+    const re = check(a, { ...inputs, [a.parts[0].key]: '' });
+    if (re.status !== 'error') { fails++; console.log('PROOF FAIL (parte vacía)', w, re); }
   }
   const arrowsOk = (s?: { from: { items: string[] }; to: { items: string[] }; map: number[] }) => !s || (s.map.length === s.from.items.length && s.map.every(j => j >= 0 && j < s.to.items.length));
   if (!arrowsOk(ex.arrows) || ex.steps.some(s => !arrowsOk(s.arrows))) { fails++; console.log('ARROWS FAIL', w); }

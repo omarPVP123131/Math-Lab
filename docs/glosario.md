@@ -13,7 +13,7 @@ ejercicio actual destacados, y en el modo sin interfaz (`math-lab glossary`, mé
 Math Lab no usa abreviaturas de texto en los enunciados (como «ec.» o «c.q.d.»); las únicas abreviaturas son las de la
 notación matemática y las de los identificadores de ejercicio, que se recogen al final.
 
-Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Números complejos](#números-complejos) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
+Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
 
 ## Notación común
 
@@ -205,6 +205,25 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
   - Ejemplo: $(1 + 2x)^{10}$: $\frac{10-k}{k+1}\cdot 2 > 1 \Rightarrow k < \frac{19}{3} \approx 6.33$, así que crece hasta $k = 7$ y el mayor coeficiente es $\binom{10}{7}2^{7} = 15360$.
 - $(m + 1)^{N} = m\cdot M + 1$ — **Restos con el binomio.** Para hallar el resto de una potencia grande entre $m$ se escribe la base (o una potencia de ella) como un múltiplo de $m$ más o menos $1$. En el desarrollo, todos los términos menos el último son múltiplos de $m$, así que el resto es el de $(\pm 1)^{N}$. Entre $m^{2}$ cuentan los **dos** últimos términos: $(m + 1)^{N} = m^{2}M + Nm + 1$. El resto debe quedar entre $0$ y el divisor menos $1$.
   - Ejemplo: $2^{100} = 2\cdot(2^{3})^{33} = 2\,(7 + 1)^{33}$, que deja resto $2\cdot 1 = 2$ al dividir entre $7$.
+
+## Inducción matemática
+
+- $P(n)$ — **Enunciado que depende de n.** Afirmación que puede ser verdadera o falsa para cada entero $n$: una fórmula, una divisibilidad o una desigualdad. **Principio de inducción:** si $P(n_0)$ es verdadera (caso base) y $P(k) \Rightarrow P(k+1)$ para todo $k \ge n_0$ (paso inductivo), entonces $P(n)$ es verdadera para todo $n \ge n_0$.
+  - Ejemplo: $P(n)$: «$1 + 2 + \cdots + n = \frac{n(n+1)}{2}$». $P(1)$ dice $1 = 1$, y de $P(k)$ se deduce $P(k+1)$ sumando $k+1$ a ambos lados.
+- $P(k) \Rightarrow P(k+1)$ — **Hipótesis de inducción y paso inductivo.** En el paso inductivo se fija un $k \ge n_0$ **cualquiera**, se supone $P(k)$ (la hipótesis de inducción) y con ella se demuestra $P(k+1)$. No se supone $P(k)$ para todo $k$, que es justo lo que se quiere demostrar.
+  - Ejemplo: Para $2^{n} > n$: si $2^{k} > k$, entonces $2^{k+1} = 2\cdot 2^{k} > 2k \ge k + 1$.
+- $\sum_{i=1}^{n} f(i)$ — **Sumatorio (sigma).** Suma de $f(i)$ para $i$ desde el índice de abajo hasta el de arriba. Clave del paso inductivo: la suma hasta $k+1$ es la suma hasta $k$ más el último término, $\sum_{i=1}^{k+1} f(i) = \sum_{i=1}^{k} f(i) + f(k+1)$.
+  - Ejemplo: $\sum_{i=1}^{3} i^{2} = 1 + 4 + 9 = 14$.
+- $m \mid a$ — **Divide a.** Se lee «$m$ divide a $a$»: $a$ es múltiplo de $m$, es decir, $a = m\cdot t$ para algún entero $t$. Si $m \mid a$ y $m \mid b$, entonces $m$ divide a cualquier $x\,a + y\,b$ con $x, y$ enteros.
+  - Ejemplo: $7 \mid 35$ porque $35 = 7\cdot 5$; $7 \nmid 20$.
+- $\binom{p}{j}$ — **Número combinatorio.** Coeficiente de $k^{j}$ al desarrollar $(k+1)^{p}$ con el teorema del binomio: $\binom{p}{j} = \frac{p!}{j!\,(p-j)!}$. Si $p$ es primo y $1 \le j \le p-1$, es múltiplo de $p$.
+  - Ejemplo: $(k+1)^{5} = k^{5} + 5k^{4} + 10k^{3} + 10k^{2} + 5k + 1$: los coeficientes intermedios $5, 10, 10, 5$ son múltiplos de $5$.
+- $n!$ — **Factorial.** Producto $n! = 1\cdot 2\cdots n$. En el paso inductivo se usa $(k+1)! = (k+1)\cdot k!$: el factorial crece más deprisa que cualquier potencia $a^{n}$ a partir de cierto $n$.
+  - Ejemplo: $4! = 24 > 2^{4} = 16$, y $5! = 5\cdot 4! = 120$.
+- $n_0$ — **Primer valor del enunciado.** Entero desde el que se demuestra el enunciado; es el caso base. En una desigualdad puede no ser $1$: hay que comprobar los primeros valores y empezar donde la desigualdad ya no deja de cumplirse.
+  - Ejemplo: $2^{n} > n^{2}$ se cumple en $n = 1$, falla en $n = 2, 3, 4$ y vale para todo $n \ge 5$: $n_0 = 5$.
+- $P(k-1),\ P(k) \Rightarrow P(k+1)$ — **Inducción fuerte.** Variante en la que se suponen verdaderos **varios** casos anteriores (o todos desde $n_0$) para demostrar $P(k+1)$. Hace falta cuando la recurrencia usa $a_k$ y $a_{k-1}$; entonces se comprueban dos casos base.
+  - Ejemplo: Si $a_{n+1} = 5a_n - 6a_{n-1}$, para probar la fórmula de $a_{k+1}$ se usan las de $a_k$ y $a_{k-1}$, y se comprueban $n = 1$ y $n = 2$.
 
 ## Números complejos
 

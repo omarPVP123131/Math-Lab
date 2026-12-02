@@ -1,8 +1,9 @@
 // Descripción de los campos de respuesta de cada tipo de AnswerSpec.
 // La comparten la interfaz web (etiquetas y ejemplos en LaTeX) y el modo sin interfaz
 // (formato esperado y ejemplos en texto plano).
+import { PolyExp } from '../core/numbers/polyexp';
 import { RatFn } from '../core/numbers/ratfn';
-import type { AnswerSpec } from './types';
+import type { AnswerSpec, ProofPart } from './types';
 
 export interface FieldDef {
   /** clave con la que se envía el valor ('main', 'r', 't') */
@@ -85,7 +86,7 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
       plainExamples: ['[2, inf)', '(-inf, 1) U (1, inf)', 'R \\ {3}', '[-1/2, 4]', '(-∞, 0] ∪ [4, ∞)', '∅'],
     }];
     case 'integer': return [{
-      key: 'main', label: 'Respuesta', placeholder: 'n', examples: ['42'], help: 'Un número entero.',
+      key: 'main', label: a.label ?? 'Respuesta', placeholder: a.label ? '' : 'n', examples: ['42'], help: 'Un número entero.',
       format: 'Un número entero.', plainExamples: ['42'],
     }];
     case 'number': return [{
@@ -111,6 +112,13 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
         format: `Una expresión en la variable ${v} con números exactos, operaciones y fracciones que pueden tener ${v} en el denominador (p. ej. 6/(3${v} - 1)). Se acepta cualquier forma equivalente, opcionalmente precedida de «${name} =». Se compara por sus valores exactos para ${v} = 1, …, 10, 15 y 20.`,
         plainExamples: [`6/(3${v} - 1)`, `${v}/(2${v} + 4)`, `${name} = 1/(${v}*(${v} + 1))`],
       }];
+      if (a.target instanceof PolyExp) return [{
+        key: 'main', label: a.label ?? `Expresión en $${v}$`, placeholder: v,
+        examples: a.target.isPoly() ? [`\\frac{${v}(${v}+1)}{2}`, `(${v}+1)^{2}`, `${v}^{2}+3${v}+2`] : [`3\\cdot 2^{${v}}-1`, `(${v}-1)2^{${v}+1}+2`, `7\\cdot 7^{${v}}-1`],
+        help: a.target.isPoly() ? `Una expresión polinómica en $${v}$, factorizada o desarrollada; cualquier forma equivalente es válida.` : `Una expresión en $${v}$ que puede combinar polinomios y potencias como $2^{${v}+1}$; cualquier forma equivalente es válida.`,
+        format: `Una expresión en la variable ${v} con números exactos, productos, fracciones y potencias cuyo exponente puede depender de ${v} (p. ej. ${a.target.isPoly() ? `${v}(${v}+1)(2${v}+1)/6` : `(${v}-1)*2^(${v}+1) + 2`}). Se acepta cualquier forma equivalente, factorizada o desarrollada. Se compara por sus valores exactos para ${v} = 1, …, 10, 15 y 20.`,
+        plainExamples: a.target.isPoly() ? [`${v}(${v}+1)/2`, `(${v}+1)^2`, `${v}^2 + 3${v} + 2`] : [`3*2^${v} - 1`, `(${v}-1)*2^(${v}+1) + 2`, `7*7^${v} - 1`],
+      }];
       return [{
         key: 'main', label: a.label ?? `Expresión en $${v}$`, placeholder: v,
         examples: [`3\\cdot 2^{${v}-1}`, `5\\left(\\frac{1}{2}\\right)^{${v}}`, `\\frac{2^{${v}}-1}{3}`],
@@ -127,5 +135,25 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
       plainExamples: ['5, 9, 13', '1/2, 1, 3/2', '5; 9; 13'],
     }];
     case 'choice': return [];
+    // Una demostración: un campo por parte. Las partes de opción múltiple se describen con sus opciones.
+    case 'proof': return a.parts.flatMap(part => part.spec.kind === 'choice'
+      ? [{
+        key: part.key, label: `${part.title}: ${part.prompt}`, placeholder: '', examples: [], help: '',
+        format: `Una de las opciones: ${part.spec.options.map(o => `"${o.id}" (${o.label})`).join('; ')}. También se acepta el texto de la opción.`,
+        plainExamples: part.spec.options.map(o => o.id),
+      }]
+      : answerFields(part.spec).map(f => ({ ...f, key: part.key, label: `${part.title}: ${part.prompt}` })));
   }
+}
+
+/** Parte de una demostración que corresponde a la clave `key`. */
+export function proofPart(a: AnswerSpec, key: string): ProofPart | undefined {
+  return a.kind === 'proof' ? a.parts.find(p => p.key === key) : undefined;
+}
+
+/** Claves del objeto de respuestas: «choice» en opción múltiple, una por parte en una demostración. */
+export function answerKeys(a: AnswerSpec): string[] {
+  if (a.kind === 'choice') return ['choice'];
+  if (a.kind === 'proof') return a.parts.map(p => p.key);
+  return answerFields(a).map(f => f.key);
 }

@@ -819,6 +819,129 @@ Campos de respuesta (número exacto):
 
 - `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
 
+## Inducción matemática
+
+Notación del tema: [glosario](glosario.md#inducción-matemática).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `in-sum` | Fórmulas de sumas | Demostración por inducción, por partes |
+| `in-div` | Divisibilidad | Demostración por inducción, por partes |
+| `in-ineq` | Desigualdades | Demostración por inducción, por partes |
+| `in-rec` | Sucesiones recurrentes | Demostración por inducción, por partes |
+
+### Fórmulas de sumas (`in-sum`)
+
+Demostrar por inducción fórmulas cerradas de sumas: aritméticas, de cuadrados y cubos, geométricas, con i·rⁱ y telescópicas.
+
+**Ejemplo, nivel Básico** — `in-sum/1/7`
+
+> - Es decir: $7 + 8 + 9 + \cdots + \left(n + 6\right) = \frac{n\left(n + 13\right)}{2}$.
+>
+> Demuestra por inducción que, para todo entero $n \ge 1$, se cumple la fórmula:
+>
+> $$\sum_{i=1}^{n} \left(i + 6\right) = \frac{n\left(n + 13\right)}{2}$$
+
+Respuesta: $\begin{aligned}&\text{Caso base: } 7 \\ &\text{Paso inductivo: } \frac{\left(k + 1\right)\left(k + 14\right)}{2}\end{aligned}$ · 7 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `in-sum/3/7`
+
+> - Es decir: $6 + 24 + 60 + \cdots + n\left(n + 1\right)\left(n + 2\right) = \frac{n\left(n + 1\right)\left(n + 2\right)\left(n + 3\right)}{4}$.
+>
+> Demuestra por inducción que, para todo entero $n \ge 1$, se cumple la fórmula:
+>
+> $$\sum_{i=1}^{n} i\left(i + 1\right)\left(i + 2\right) = \frac{n\left(n + 1\right)\left(n + 2\right)\left(n + 3\right)}{4}$$
+
+Respuesta: $\begin{aligned}&\text{Caso base: } 6 \\ &\text{Paso inductivo: } \frac{\left(k + 1\right)\left(k + 2\right)\left(k + 3\right)\left(k + 4\right)}{4}\end{aligned}$ · 7 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `base`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `hyp`: Una de las opciones: "a" (Se supone que el enunciado es verdadero solo para $k = 1$.); "b" (Se supone que $\sum_{i=1}^{k+1} i^{2} = \frac{\left(k + 1\right)\left(k + 2\right)\left(2k + 3\right)}{6}$.); "c" (Se supone que $\sum_{i=1}^{k} i^{2} = \frac{k\left(k + 1\right)\left(2k + 1\right)}{6}$ para **todo** entero $k \ge 1$.); "d" (Para un entero $k \ge 1$ fijo, se supone que el enunciado es verdadero en $n = k$: $\sum_{i=1}^{k} i^{2} = \frac{k\left(k + 1\right)\left(2k + 1\right)}{6}$.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `step`: Una expresión en la variable k con números exactos, productos, fracciones y potencias cuyo exponente puede depender de k (p. ej. k(k+1)(2k+1)/6). Se acepta cualquier forma equivalente, factorizada o desarrollada. Se compara por sus valores exactos para k = 1, …, 10, 15 y 20. Ejemplos: `k(k+1)/2`, `(k+1)^2`, `k^2 + 3k + 2`.
+- `concl`: Una de las opciones: "a" (Basta probar $P(k) \Rightarrow P(k+1)$; el caso base no hace falta.); "b" (Basta haber comprobado $P(1)$, $P(2)$ y $P(3)$: si se cumple en varios casos, se cumple siempre.); "c" (Como $P(1)$ es verdadera y $P(k) \Rightarrow P(k+1)$ para todo $k \ge 1$, por el principio de inducción $P(n)$ es verdadera para todo entero $n \ge 1$.); "d" ($P(n)$ es verdadera solo para $n \ge 2$, porque el paso inductivo empieza en $k+1$.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+
+### Divisibilidad (`in-div`)
+
+Demostrar por inducción que una expresión con potencias o polinomios en n es divisible entre un entero, escribiendo g(k+1) como múltiplo de la hipótesis más un múltiplo del divisor.
+
+**Ejemplo, nivel Básico** — `in-div/1/7`
+
+> Demuestra por inducción que $13^{n} + 5$ es divisible entre $6$ para todo entero $n \ge 1$.
+>
+> $$6 \mid 13^{n} + 5$$
+
+Respuesta: $\begin{aligned}&\text{Caso base: } 18 \\ &\text{Paso inductivo: } -10\end{aligned}$ · 7 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `in-div/3/7`
+
+> Demuestra por inducción que $3^{2n + 2} + 6^{2n + 1}$ es divisible entre $27$ para todo entero $n \ge 1$.
+>
+> $$27 \mid 3^{2n + 2} + 6^{2n + 1}$$
+
+Respuesta: $\begin{aligned}&\text{Caso base: } 297 \\ &\text{Paso inductivo: } 6\cdot 36^{k}\end{aligned}$ · 7 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `base`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `hyp`: Una de las opciones: "a" (Para un entero $k \ge 1$ fijo, se supone que el enunciado es verdadero en $n = k$: $3 \mid k^{3} - k$.); "b" (Se supone que $3 \mid k^{3} - k$ para **todo** entero $k \ge 1$.); "c" (Se supone que el enunciado es verdadero solo para $k = 1$.); "d" (Se supone que $3 \mid (k+1)^{3} - (k+1)$.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `step`: Una expresión en la variable k con números exactos, productos, fracciones y potencias cuyo exponente puede depender de k (p. ej. k(k+1)(2k+1)/6). Se acepta cualquier forma equivalente, factorizada o desarrollada. Se compara por sus valores exactos para k = 1, …, 10, 15 y 20. Ejemplos: `k(k+1)/2`, `(k+1)^2`, `k^2 + 3k + 2`.
+- `concl`: Una de las opciones: "a" (Como $P(1)$ es verdadera y $P(k) \Rightarrow P(k+1)$ para todo $k \ge 1$, por el principio de inducción $P(n)$ es verdadera para todo entero $n \ge 1$.); "b" (Basta probar $P(k) \Rightarrow P(k+1)$; el caso base no hace falta.); "c" ($P(n)$ es verdadera solo para $n \ge 2$, porque el paso inductivo empieza en $k+1$.); "d" (Basta haber comprobado $P(1)$, $P(2)$ y $P(3)$: si se cumple en varios casos, se cumple siempre.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+
+### Desigualdades (`in-ineq`)
+
+Encontrar desde qué entero se cumple una desigualdad (2ⁿ > n², n! > aⁿ, Bernoulli…) y demostrarla por inducción, reduciendo el paso inductivo a una desigualdad polinómica.
+
+**Ejemplo, nivel Básico** — `in-ineq/1/7`
+
+> Determina desde qué entero se cumple la desigualdad y demuéstrala por inducción:
+>
+> $$2^{n} > 7n + 6$$
+
+Respuesta: $\begin{aligned}&\text{Caso base: } 6 \\ &\text{Paso inductivo: } 7k - 1\end{aligned}$ · 6 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `in-ineq/3/7`
+
+> Determina desde qué entero se cumple la desigualdad y demuéstrala por inducción:
+>
+> $$2^{n} > 2n^{3} + 2$$
+
+Respuesta: $\begin{aligned}&\text{Caso base: } 12 \\ &\text{Paso inductivo: } 2k^{3} - 6k^{2} - 6k\end{aligned}$ · 6 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `base`: Un número entero. Ejemplos: `42`.
+- `hyp`: Una de las opciones: "a" (Se supone que $2^{k+1} > 4(k+1) + 9$.); "b" (Se supone que $2^{k} > 4k + 9$ para **todo** entero $k \ge 5$.); "c" (Para un entero $k \ge 5$ fijo, se supone que el enunciado es verdadero en $n = k$: $2^{k} > 4k + 9$.); "d" (Se supone que el enunciado es verdadero solo para $k = 5$.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `step`: Una expresión polinómica en la variable k con coeficientes exactos (enteros o fracciones). Se acepta cualquier forma equivalente, desarrollada o no, y opcionalmente precedida de «f(k) =». Ejemplos: `4k - 1`, `(k + 5)/2`, `3(k - 1) + 7`, `a_k = 4k - 1`.
+- `concl`: Una de las opciones: "a" (Como $P(5)$ es verdadera y $P(k) \Rightarrow P(k+1)$ para todo $k \ge 5$, por el principio de inducción $P(n)$ es verdadera para todo entero $n \ge 5$.); "b" (Como el paso inductivo vale, $P(n)$ es verdadera para todo entero $n \ge 1$.); "c" (Basta haber comprobado $P(5)$, $P(6)$ y $P(7)$: si se cumple en varios casos, se cumple siempre.); "d" (Basta probar $P(k) \Rightarrow P(k+1)$; el caso base no hace falta.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+
+### Sucesiones recurrentes (`in-rec`)
+
+Demostrar por inducción la fórmula cerrada de una sucesión definida por recurrencia: de primer orden (aₙ₊₁ = p·aₙ + q(n)) y de segundo orden, con inducción fuerte.
+
+**Ejemplo, nivel Básico** — `in-rec/1/7`
+
+> La sucesión $(a_n)$ está definida por $a_{1} = 6$ y $a_{n+1} = 2a_{n} - 2$ para $n \ge 1$. Demuestra por inducción que, para todo $n \ge 1$:
+>
+> $$a_{n} = 4\cdot 2^{n-1} + 2$$
+
+Respuesta: $\begin{aligned}&\text{Caso base: } 6 \\ &\text{Paso inductivo: } 4\cdot 2^{k} + 2\end{aligned}$ · 6 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `in-rec/3/7`
+
+> La sucesión $(a_n)$ está definida por $a_{1} = 6,\ a_{2} = 20$ y $a_{n+1} = 6a_{n} - 8a_{n-1}$ para $n \ge 2$. Demuestra por inducción que, para todo $n \ge 1$:
+>
+> $$a_{n} = 4^{n} + 2^{n}$$
+
+Respuesta: $\begin{aligned}&\text{Caso base: } 20 \\ &\text{Paso inductivo: } 4^{k+1} + 2^{k+1}\end{aligned}$ · 6 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `base`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `hyp`: Una de las opciones: "a" (Se supone que $a_{k+1} = 2^{k} + 5$.); "b" (Se supone que $a_{k} = 2^{k-1} + 5$ para **todo** entero $k \ge 1$.); "c" (Para un entero $k \ge 1$ fijo, se supone que el enunciado es verdadero en $n = k$: $a_{k} = 2^{k-1} + 5$.); "d" (Se supone que el enunciado es verdadero solo para $k = 1$.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `step`: Una expresión en la variable k con números exactos, productos, fracciones y potencias cuyo exponente puede depender de k (p. ej. (k-1)*2^(k+1) + 2). Se acepta cualquier forma equivalente, factorizada o desarrollada. Se compara por sus valores exactos para k = 1, …, 10, 15 y 20. Ejemplos: `3*2^k - 1`, `(k-1)*2^(k+1) + 2`, `7*7^k - 1`.
+- `concl`: Una de las opciones: "a" (Como $P(1)$ es verdadera y $P(k) \Rightarrow P(k+1)$ para todo $k \ge 1$, por el principio de inducción $P(n)$ es verdadera para todo entero $n \ge 1$.); "b" ($P(n)$ es verdadera solo para $n \ge 2$, porque el paso inductivo empieza en $k+1$.); "c" (Basta haber comprobado $P(1)$, $P(2)$ y $P(3)$: si se cumple en varios casos, se cumple siempre.); "d" (Basta probar $P(k) \Rightarrow P(k+1)$; el caso base no hace falta.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+
 ## Números complejos
 
 Notación del tema: [glosario](glosario.md#números-complejos).

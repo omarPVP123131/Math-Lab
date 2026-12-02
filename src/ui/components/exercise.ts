@@ -135,7 +135,7 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
         `<span class="exact" title="${r.exact ? 'Comparación simbólica exacta' : 'Comparación numérica con tolerancia 10⁻⁹'}">${r.exact ? 'exacta' : 'numérica'}</span>`;
       // El mensaje del verificador ya empieza por «¡Correcto!» en los aciertos; se evita repetirlo.
       const msg = r.message.replace(/^¡Correcto!\s*/, '');
-      feedback.innerHTML = `<span class="ic" aria-hidden="true">${icon(ICON[r.status], 15)}</span><div class="msg"><b>${STATUS_TITLE[r.status]}</b>${msg ? ` <span>${rich(msg)}</span>` : ''}</div>${badge}`;
+      feedback.innerHTML = `<span class="ic" aria-hidden="true">${icon(ICON[r.status], 15)}</span><div class="msg"><b>${STATUS_TITLE[r.status]}</b>${msg ? (/\n\s*\n/.test(msg) ? `<div class="msg-body">${rich(msg)}</div>` : ` <span>${rich(msg)}</span>`) : ''}</div>${badge}`;
       if (r.status === 'correct') { card.classList.remove('pulse'); void card.offsetWidth; card.classList.add('pulse'); }
       if (r !== lastResult) {
         revealIfHidden(feedback);

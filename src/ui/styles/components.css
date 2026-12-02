@@ -98,6 +98,15 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .choice:not(.math)::before { content: ''; flex: none; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 2px solid var(--line-2); background: var(--panel); transition: border-color .12s, box-shadow .12s; }
 .choice:not(.math):hover:not(:disabled)::before { border-color: var(--accent); }
 .choice.sel:not(.math) { color: var(--accent-strong); font-weight: 600; }
+/* Demostración por partes: un recuadro numerado por parte (caso base, hipótesis, paso, conclusión). */
+.proof-part { min-width: 0; margin: 0 0 .85rem; padding: .75rem 1rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.proof-part legend { display: flex; align-items: center; gap: .5rem; padding: 0 .4rem; font-weight: 700; font-size: .95rem; }
+.pp-n { flex: none; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent-strong); font-size: .82rem; }
+.pp-q { margin: .1rem 0 .75rem; line-height: 1.55; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.proof-part .field { margin: 0; }
+.proof-part .choices { grid-template-columns: 1fr; }
+.proof-part .choice { min-width: 0; }
+.proof-part .choice-body { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
 .choice.sel:not(.math)::before { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px var(--panel); }
 .choice:disabled { cursor: default; }
 .choice:disabled:not(.sel) { opacity: .6; }
@@ -107,6 +116,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .feedback .ic { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: #fff; flex: none; }
 .feedback .msg { flex: 1; min-width: 0; padding-top: .15rem; line-height: 1.5; }
 .feedback .msg b { margin-right: .15rem; }
+.feedback .msg-body p { margin: .35rem 0 0; }
 .feedback.correct { background: var(--ok-bg); color: var(--ok-ink); } .feedback.correct .ic { background: var(--ok); }
 .feedback.partial { background: var(--warn-bg); color: var(--warn-ink); } .feedback.partial .ic { background: var(--warn); }
 .feedback.wrong { background: var(--bad-bg); color: var(--bad-ink); } .feedback.wrong .ic { background: var(--bad); }

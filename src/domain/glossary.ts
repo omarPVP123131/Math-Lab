@@ -563,6 +563,54 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     pattern: /(^|[^a-zA-Z\\])i(?![a-zA-Z])/,
   },
   {
+    id: 'ind-statement', section: 'induction', tex: R`P(n)`, name: 'Enunciado que depende de n',
+    meaning: R`Afirmación que puede ser verdadera o falsa para cada entero $n$: una fórmula, una divisibilidad o una desigualdad. **Principio de inducción:** si $P(n_0)$ es verdadera (caso base) y $P(k) \Rightarrow P(k+1)$ para todo $k \ge n_0$ (paso inductivo), entonces $P(n)$ es verdadera para todo $n \ge n_0$.`,
+    example: R`$P(n)$: «$1 + 2 + \cdots + n = \frac{n(n+1)}{2}$». $P(1)$ dice $1 = 1$, y de $P(k)$ se deduce $P(k+1)$ sumando $k+1$ a ambos lados.`,
+    pattern: /P\([nk]/,
+  },
+  {
+    id: 'ind-hypothesis', section: 'induction', tex: R`P(k) \Rightarrow P(k+1)`, name: 'Hipótesis de inducción y paso inductivo',
+    meaning: R`En el paso inductivo se fija un $k \ge n_0$ **cualquiera**, se supone $P(k)$ (la hipótesis de inducción) y con ella se demuestra $P(k+1)$. No se supone $P(k)$ para todo $k$, que es justo lo que se quiere demostrar.`,
+    example: R`Para $2^{n} > n$: si $2^{k} > k$, entonces $2^{k+1} = 2\cdot 2^{k} > 2k \ge k + 1$.`,
+    textPattern: /[Hh]ipótesis de inducción/,
+  },
+  {
+    id: 'ind-sigma', section: 'induction', tex: R`\sum_{i=1}^{n} f(i)`, name: 'Sumatorio (sigma)',
+    meaning: R`Suma de $f(i)$ para $i$ desde el índice de abajo hasta el de arriba. Clave del paso inductivo: la suma hasta $k+1$ es la suma hasta $k$ más el último término, $\sum_{i=1}^{k+1} f(i) = \sum_{i=1}^{k} f(i) + f(k+1)$.`,
+    example: R`$\sum_{i=1}^{3} i^{2} = 1 + 4 + 9 = 14$.`,
+    commands: [R`\sum`],
+  },
+  {
+    id: 'ind-divides', section: 'induction', tex: R`m \mid a`, name: 'Divide a',
+    meaning: R`Se lee «$m$ divide a $a$»: $a$ es múltiplo de $m$, es decir, $a = m\cdot t$ para algún entero $t$. Si $m \mid a$ y $m \mid b$, entonces $m$ divide a cualquier $x\,a + y\,b$ con $x, y$ enteros.`,
+    example: R`$7 \mid 35$ porque $35 = 7\cdot 5$; $7 \nmid 20$.`,
+    commands: [R`\mid`],
+  },
+  {
+    id: 'ind-binom', section: 'induction', tex: R`\binom{p}{j}`, name: 'Número combinatorio',
+    meaning: R`Coeficiente de $k^{j}$ al desarrollar $(k+1)^{p}$ con el teorema del binomio: $\binom{p}{j} = \frac{p!}{j!\,(p-j)!}$. Si $p$ es primo y $1 \le j \le p-1$, es múltiplo de $p$.`,
+    example: R`$(k+1)^{5} = k^{5} + 5k^{4} + 10k^{3} + 10k^{2} + 5k + 1$: los coeficientes intermedios $5, 10, 10, 5$ son múltiplos de $5$.`,
+    commands: [R`\binom`],
+  },
+  {
+    id: 'ind-fact', section: 'induction', tex: R`n!`, name: 'Factorial',
+    meaning: R`Producto $n! = 1\cdot 2\cdots n$. En el paso inductivo se usa $(k+1)! = (k+1)\cdot k!$: el factorial crece más deprisa que cualquier potencia $a^{n}$ a partir de cierto $n$.`,
+    example: R`$4! = 24 > 2^{4} = 16$, y $5! = 5\cdot 4! = 120$.`,
+    pattern: /(\d|n|k|\))!/,
+  },
+  {
+    id: 'ind-n0', section: 'induction', tex: R`n_0`, name: 'Primer valor del enunciado',
+    meaning: R`Entero desde el que se demuestra el enunciado; es el caso base. En una desigualdad puede no ser $1$: hay que comprobar los primeros valores y empezar donde la desigualdad ya no deja de cumplirse.`,
+    example: R`$2^{n} > n^{2}$ se cumple en $n = 1$, falla en $n = 2, 3, 4$ y vale para todo $n \ge 5$: $n_0 = 5$.`,
+    pattern: /n_0/,
+  },
+  {
+    id: 'ind-strong', section: 'induction', tex: R`P(k-1),\ P(k) \Rightarrow P(k+1)`, name: 'Inducción fuerte',
+    meaning: R`Variante en la que se suponen verdaderos **varios** casos anteriores (o todos desde $n_0$) para demostrar $P(k+1)$. Hace falta cuando la recurrencia usa $a_k$ y $a_{k-1}$; entonces se comprueban dos casos base.`,
+    example: R`Si $a_{n+1} = 5a_n - 6a_{n-1}$, para probar la fórmula de $a_{k+1}$ se usan las de $a_k$ y $a_{k-1}$, y se comprueban $n = 1$ y $n = 2$.`,
+    textPattern: /inducción fuerte|\(fuerte\)/,
+  },
+  {
     id: 'binomial', section: 'complex', tex: R`z = a + bi`, name: 'Forma binómica',
     meaning: R`$a$ es la parte real y $b$ la parte imaginaria, ambas números reales. Es la forma pedida cuando el enunciado dice «forma binómica».`,
     example: R`$\dfrac{1}{i} = -i = 0 + (-1)i$`,
@@ -787,8 +835,14 @@ export const EDITOR_SHORTCUTS: Readonly<Record<string, string>> = Object.fromEnt
 export function exerciseSources(ex: Exercise): { text: string; math: string } {
   const texts = [ex.prompt, ...(ex.given ?? []), ...ex.hints, ...ex.steps.map(s => s.text)];
   if (ex.answer.kind === 'choice') texts.push(...ex.answer.options.map(o => o.label));
+  const partTex: string[] = [];
+  if (ex.answer.kind === 'proof') for (const p of ex.answer.parts) {
+    texts.push(p.title, p.prompt);
+    if (p.spec.kind === 'choice') texts.push(...p.spec.options.map(o => o.label));
+    else partTex.push(p.answerTex);
+  }
   const inline = texts.flatMap(t => [...t.matchAll(/\$([^$]+)\$/g)].map(m => m[1]));
-  const math = [...inline, ex.display ?? '', ex.answerTex, ...ex.steps.map(s => s.math ?? '')].join('\n')
+  const math = [...inline, ex.display ?? '', ex.answerTex, ...partTex, ...ex.steps.map(s => s.math ?? '')].join('\n')
     // La especificación de columnas de una tabla ({cc|cc}) no es notación del ejercicio.
     .replace(/\\begin\{array\}\{[^}]*\}/g, '\\begin{array}');
   return { text: texts.join('\n') + '\n' + math, math };

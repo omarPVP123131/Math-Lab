@@ -26,7 +26,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Progresión geométrica: término general, sumas finitas e infinitas, medios y problemas | Disponible | 0.10.0 |
 | Progresión armónica: término general, medias armónicas y sumas telescópicas | Disponible | 0.11.0 |
 | Teorema del binomio: números combinatorios, término general, desarrollos y problemas | Disponible | 0.12.0 |
-| Inducción matemática | Planificado | 0.13.0 |
+| Inducción matemática: sumas, divisibilidad, desigualdades y recurrencias | Disponible | 0.13.0 |
 | Polinomios | Planificado | 0.14.0 |
 
 ## Decisiones de orden y alcance
@@ -98,14 +98,22 @@ Decisiones:
 - **Exponentes de varias cifras en texto plano:** `x^10` se lee como x elevado a 10 (antes se leía como en TeX, x¹·0). Los grados de los desarrollos se mantienen por debajo del límite del analizador de polinomios (12).
 - **Verificación independiente:** la prueba del tema lee el binomio escrito en el enunciado y lo multiplica término a término como polinomio de Laurent, sin usar las funciones de los generadores (véase [verificación](verificacion.md)).
 
-### Inducción matemática (0.13.0)
+### Inducción matemática (0.13.0, publicada)
 
-Una demostración libre no puede calificarse con aritmética exacta. La versión usará un formato estructurado, verificable en cada parte:
+Tema propio, implementado como `in-sum`, `in-div`, `in-ineq` e `in-rec` (véase el [catálogo](catalogo.md)): fórmulas de sumas (aritméticas, de cuadrados, cubos e impares, geométricas desde 0 o desde 1, de productos de consecutivos, con i·rⁱ e i²·2ⁱ, y telescópicas como Σ 1/((ai + b)(ai + a + b)) o Σ 1/(i² − 1) desde 2); divisibilidad (aⁿ + c, n³ + cn, aⁿ + cn + e como 4ⁿ + 15n − 1, aⁿ − bⁿ, a^{2n+1} + 1, dos bases como 3^{2n+1} + 2^{n+2}, nᵖ − n con p primo y aⁿ − (a − 1)n − 1 entre (a − 1)²); desigualdades (aⁿ frente a polinomios de grado 1 a 3, n! frente a aⁿ y a nʲ, y Bernoulli con x concreto), en las que hay que encontrar el primer n desde el que se cumplen; y sucesiones recurrentes de primer orden (con término independiente constante, polinómico o exponencial) y de segundo orden, con inducción fuerte y dos casos base.
 
-1. **Caso base:** valor numérico de ambos lados para el primer índice.
-2. **Hipótesis de inducción:** elección entre enunciados (P(k), P(k+1), «para todo n»…).
-3. **Paso inductivo:** expresión de P(k+1) a partir de la hipótesis, verificada como identidad polinómica o racional en k mediante aritmética exacta de polinomios.
-4. **Conclusión:** elección del enunciado que se ha demostrado.
+Cada demostración se responde por partes, y cada parte se califica con aritmética exacta:
+
+1. **Caso base:** el valor de ambos lados en el primer índice (en las desigualdades, ese primer índice n₀).
+2. **Hipótesis de inducción:** elección entre enunciados (P(k) para un k fijo, P(k + 1), «para todo k», solo el caso base; en segundo orden, P(k − 1) y P(k)).
+3. **Paso inductivo:** una expresión en k comprobada como identidad: el lado derecho de P(k + 1) en las sumas y recurrencias, el cociente h(k) de g(k + 1) = b·g(k) + m·h(k) en divisibilidad y el polinomio que debe ser ≥ 0 en las desigualdades.
+4. **Conclusión:** elección de la justificación correcta frente a errores clásicos (comprobar varios casos, omitir el caso base, empezar en otro índice).
+
+Decisiones:
+
+- **Nuevo tipo de respuesta `proof`:** una lista de partes, cada una con su propio tipo (número, entero, polinomio, expresión en k u opción múltiple). Con todas bien es correcta; con algunas, parcialmente correcta, y el mensaje explica cada parte que falla. Una parte vacía se pide sin calificar y no cuenta como intento. En la web, elegir una opción no envía la respuesta; en el modo sin interfaz se envía un objeto con una clave por parte (`base`, `hyp`, `step`, `concl`).
+- **Fórmulas cerradas exactas:** `core/numbers/polyexp.ts` representa sumas de polinomios por potencias, Σ pᵣ(n)·rⁿ. Las fórmulas de las sumas se calculan resolviendo un sistema exacto y se comprueban en puntos adicionales.
+- **Verificación independiente:** la prueba del tema analiza el LaTeX que ve el estudiante y lo comprueba por fuerza bruta: suma término a término, divisibilidad en n = 1…30, n₀ y la diferencia del paso en las desigualdades, la recurrencia con la fórmula y cada paso intermedio de las soluciones (véase [verificación](verificacion.md)).
 
 ## Mejoras transversales sin versión asignada
 

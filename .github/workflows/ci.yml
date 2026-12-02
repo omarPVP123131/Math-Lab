@@ -54,6 +54,8 @@ jobs:
         run: npm run test:sequences
       - name: Teorema del binomio (triángulo de Pascal, desarrollos contra productos término a término y respuestas rehechas desde el enunciado)
         run: npm run test:binomial
+      - name: Inducción matemática (enunciados comprobados por fuerza bruta y calificación por partes)
+        run: npm run test:induction
       - name: Progreso (pistas, repaso, exportar e importar)
         run: npm run test:progress
       - name: Modo sin interfaz

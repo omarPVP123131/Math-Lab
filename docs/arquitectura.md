@@ -59,6 +59,7 @@ El test `tests/layers.test.ts` analiza todas las importaciones y falla ante cual
 | Módulo | Responsabilidad |
 |---|---|
 | `numbers/rational.ts` | Racionales de precisión arbitraria sobre `BigInt`, siempre reducidos. |
+| `numbers/poly.ts`, `numbers/ratfn.ts`, `numbers/expsum.ts`, `numbers/polyexp.ts` | Polinomios, cocientes de polinomios, sumas de exponenciales y sumas de polinomios por potencias (Σ pᵣ(n)·rⁿ, con desplazamiento n ↦ n + s) con coeficientes racionales exactos: las funciones de n de progresiones e inducción. |
 | `numbers/surd.ts` | Números de la forma q₀ + Σ qₖ√mₖ con mₖ libre de cuadrados; aritmética cerrada para suma, producto y división por racionales. |
 | `complex/complex.ts` | Complejos exactos con partes en `Surd`; seno y coseno exactos en múltiplos de π/12; forma polar. |
 | `complex/evaluate.ts` | Evaluación de expresiones: valor exacto cuando existe y valor numérico de respaldo. |
@@ -76,8 +77,8 @@ El test `tests/layers.test.ts` analiza todas las importaciones y falla ante cual
 | `catalog.ts`, `catalog.gen.ts` | Metadatos de todos los tipos (id, tema, título, descripción, tipos de respuesta) sin el código de los generadores: barra lateral, progreso, práctica mixta y enrutado. `catalog.gen.ts` lo genera `npm run docs:catalog` y las pruebas comprueban que coincide con el registro. |
 | `loader.ts` | Carga bajo demanda de los generadores de un tema (`loadTopic`, una sola descarga y reintentable) y `createExercise`, asíncrono, que produce exactamente el mismo ejercicio que `makeExercise` con la misma semilla. |
 | `algebra/index.ts`, `algebra/loaders.ts` | Punto de entrada del área de Álgebra superior: todos sus generadores (síncrono) y un `import()` por tema (cada tema es un archivo aparte en la compilación). |
-| `algebra/complex/*`, `algebra/sets/*`, `algebra/relations/*`, `algebra/functions/*`, `algebra/sequences/*`, `algebra/binomial/*` | Un generador por archivo; `sets/venn.ts` reúne los tres de diagramas de Venn. En relaciones, `shared.ts` modela las relaciones en un conjunto finito (propiedades, contraejemplos, clausuras, clases y representaciones) y `rules.ts` las definidas por una regla, cada una con la justificación general de las propiedades que cumple. En funciones, `shared.ts` modela las funciones finitas y sus diagramas sagitales, y `real.ts` las funciones reales afines, cuadráticas y racionales simples con imagen y preimagen exactas por tramos monótonos. |
-| `answer-fields.ts` | Descripción de los campos de respuesta de cada `AnswerSpec` (etiquetas, ejemplos LaTeX, formato y ejemplos en texto plano). |
+| `algebra/complex/*`, `algebra/sets/*`, `algebra/relations/*`, `algebra/functions/*`, `algebra/sequences/*`, `algebra/binomial/*`, `algebra/induction/*` | Un generador por archivo; `sets/venn.ts` reúne los tres de diagramas de Venn. En relaciones, `shared.ts` modela las relaciones en un conjunto finito (propiedades, contraejemplos, clausuras, clases y representaciones) y `rules.ts` las definidas por una regla, cada una con la justificación general de las propiedades que cumple. En funciones, `shared.ts` modela las funciones finitas y sus diagramas sagitales, y `real.ts` las funciones reales afines, cuadráticas y racionales simples con imagen y preimagen exactas por tramos monótonos. |
+| `answer-fields.ts` | Descripción de los campos de respuesta de cada `AnswerSpec` (etiquetas, ejemplos LaTeX, formato y ejemplos en texto plano); en una demostración (`proof`), un campo por parte (`answerKeys`, `proofPart`). |
 | `glossary.ts` | Glosario de notación: símbolos por tema (significado, ejemplo, escritura y forma de detectarlos en un ejercicio), símbolos con varios significados y abreviaturas. Fuente única del diálogo *Notación*, del método `glossary`, de `docs/glosario.md` y de los atajos de escritura del editor. |
 | `practice.ts` | Reglas de práctica: intentos, rachas, estadísticas (con pistas por tipo), historial e identificadores. Funciones puras. |
 | `progress.ts` | Archivo de progreso (exportación e importación validada, compartida por la web y la terminal) y selección de los tipos para repasar. Funciones puras. |
@@ -86,7 +87,7 @@ El test `tests/layers.test.ts` analiza todas las importaciones y falla ante cual
 
 | Módulo | Responsabilidad |
 |---|---|
-| `check.ts` | Calificación de una respuesta frente a su `AnswerSpec`. |
+| `check.ts` | Calificación de una respuesta frente a su `AnswerSpec`; las demostraciones se califican parte por parte (`checkProof`), con calificación parcial. |
 | `binomial.ts` | Detección de formas binómicas no simplificadas. |
 | `validate.ts` | Validación sintáctica en vivo de un campo. |
 | `regions.ts` | Lectura de una selección de regiones de un diagrama (códigos o intersecciones, una región por elemento). |

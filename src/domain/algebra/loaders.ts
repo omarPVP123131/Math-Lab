@@ -8,5 +8,6 @@ export const algebraLoaders: Record<AlgebraTopic, () => Promise<readonly Generat
   functions: () => import('./functions').then(m => m.functionGenerators),
   sequences: () => import('./sequences').then(m => m.sequenceGenerators),
   binomial: () => import('./binomial').then(m => m.binomialGenerators),
+  induction: () => import('./induction').then(m => m.inductionGenerators),
   complex: () => import('./complex').then(m => m.complexGenerators),
 };

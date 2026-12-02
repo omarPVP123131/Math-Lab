@@ -6,6 +6,67 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.13.0] — 2026-12-02
+
+Nuevo tema **Inducción matemática**, con demostraciones que se responden y califican por partes. La aplicación arranca más rápido y el código queda organizado por áreas, para añadir más adelante otras áreas además de Álgebra superior. Ejemplos en el [catálogo](docs/catalogo.md).
+
+### Añadido
+
+- **Demostraciones por partes:** caso base, hipótesis de inducción, paso inductivo y conclusión, cada parte con su propio campo o sus opciones. Cada parte se califica con aritmética exacta. Con algunas partes bien, la respuesta es parcialmente correcta y el mensaje explica cada parte que falla. Una parte vacía se pide sin calificar y no cuenta como intento. Elegir una opción no envía la respuesta.
+- **Fórmulas de sumas** (`in-sum`):
+  - Básico: aritméticas, de cuadrados y geométricas desde 0 o desde 1.
+  - Intermedio: productos de consecutivos, cubos, cuadrados de impares, Σ i·rⁱ y la telescópica Σ 1/((i + b)(i + b + 1)).
+  - Avanzado: Σ i(i + 1)(i + 2), telescópicas Σ 1/((ai + b)(ai + a + b)), Σ i²·2ⁱ, cubos de impares y Σ 1/(i² − 1) desde i = 2.
+  - En el paso se pide el lado derecho de P(k + 1), y la solución muestra cada paso de la simplificación.
+- **Divisibilidad** (`in-div`):
+  - Básico: aⁿ + c y n³ + cn.
+  - Intermedio: aⁿ + cn + e (como 4ⁿ + 15n − 1, múltiplo de 9), aⁿ − bⁿ y a^{2n+1} + 1.
+  - Avanzado: dos bases como 3^{2n+1} + 2^{n+2}, nᵖ − n con p primo (con el binomio) y aⁿ − (a − 1)n − 1, múltiplo de (a − 1)².
+  - En el paso se pide el cociente h(k) de g(k + 1) = b·g(k) + m·h(k).
+- **Desigualdades** (`in-ineq`):
+  - Básico: aⁿ > bn + c y Bernoulli con x concreto.
+  - Intermedio: aⁿ frente a polinomios de grado 2 y n! > aⁿ.
+  - Avanzado: aⁿ frente a polinomios de grado 3, n! > aⁿ con a = 5 o 6, y n! > nʲ.
+  - El caso base pide el primer n₀ desde el que se cumple siempre (2ⁿ > n² − 1 falla en n = 3), y el paso pide la diferencia polinómica que debe ser no negativa.
+- **Sucesiones recurrentes** (`in-rec`):
+  - Básico: aₙ₊₁ = p·aₙ + q y aₙ₊₁ = aₙ + αn + β.
+  - Intermedio: término independiente lineal o exponencial, como aₙ = (A + cn)·rⁿ.
+  - Avanzado: segundo orden con raíces distintas o doble, con inducción fuerte y dos casos base, y primer orden con término cuadrático.
+- **Mensajes para los errores típicos:**
+  - No sumar el término siguiente, o sumar el término k en lugar del k + 1.
+  - No sacar el factor del divisor, o equivocar el signo o el coeficiente de la hipótesis.
+  - Hacer la resta al revés.
+  - Olvidar el factor k + 1 del factorial.
+  - Dar aₖ en lugar de aₖ₊₁.
+  - Empezar en otro índice.
+  - En la hipótesis y la conclusión, las opciones incluyen los errores de lógica clásicos: suponer lo que se quiere probar, dar por buena una comprobación de varios casos u omitir el caso base.
+- **Modo sin interfaz:** las demostraciones se responden con un objeto que lleva una clave por parte (`base`, `hyp`, `step`, `concl`). Las instrucciones del ejercicio las indican, y la validación de sintaxis funciona por parte.
+- **Glosario:** ocho entradas en la nueva sección *Inducción matemática*: enunciado P(n), hipótesis y paso inductivo, sumatorio, «divide a», número combinatorio, factorial, primer valor n₀ e inducción fuerte. Hay 107 entradas en total.
+- **Pruebas:**
+  - `tests/induction.test.ts`, con unas 198 000 comprobaciones. Analiza el LaTeX que ve el estudiante y lo verifica por fuerza bruta, sin las fórmulas de los generadores (véase [verificación](docs/verificacion.md)).
+  - `tests/e2e/induccion.spec.ts`: crédito parcial, opciones que no envían, parte vacía, teclado en k, inducción fuerte, uso sin conexión y axe en ambos temas.
+
+### Cambiado
+
+- **Arranque más rápido.** Medido con un teléfono lento simulado, frente a la 0.12.0:
+  - El ejercicio aparece en 1,9 s (antes 2,4 s).
+  - El editor está listo en 2,8 s (antes 3,1 s).
+  - La pantalla de acceso aparece en 0,6 s (antes 1,6 s).
+  - El JavaScript inicial pasa de un archivo de 141 kB a una entrada mínima de unos 11 kB comprimida con gzip. La interfaz y cada tema se descargan aparte, solo el que se abre, y KaTeX, la interfaz y el tema de la ruta se piden en paralelo.
+  - El arranque se reparte en tareas cortas: el teclado en pantalla se crea al abrirlo; la cabecera, el panel lateral y el foco del editor van en tareas propias; y los diálogos y el glosario se cargan al usarlos.
+- **Organización por áreas:** el dominio se organiza en `src/domain/<área>/<tema>`, con las áreas declaradas en `types.ts`, y el catálogo de tipos se genera aparte para no cargar los generadores. La barra lateral muestra el encabezado del área. [docs/arquitectura.md](docs/arquitectura.md) explica cómo añadir un área nueva.
+- **Diseño:**
+  - En el móvil, los avisos ocupan todo el ancho y un aviso repetido no se apila.
+  - La pantalla de acceso tiene un fondo con degradado, la lista de temas y un botón «Mostrar lo escrito» para la contraseña, fuera de la etiqueta del campo.
+  - Los mensajes de varias partes se muestran en párrafos.
+- Las comprobaciones del modo sin interfaz y la integración continua incluyen el nuevo tema: 42 tipos en total, en siete temas.
+
+### Corregido
+
+- **Fórmulas con potencias:** una expresión cuyo término polinómico empezaba con signo negativo se escribía mal. Por ejemplo, −(9k − 1) aparecía como −9k − 1. No afectaba a ningún ejercicio publicado: se detectó con los nuevos.
+- **Accesibilidad de las fórmulas anchas:** una fórmula que había dejado de desbordar al cambiar de ejercicio conservaba su etiqueta accesible sin rol, lo que axe señala como atributo no permitido.
+- **Medida de las fórmulas desplazables:** comprobar si una fórmula desbordaba obligaba al navegador a recalcular la maquetación durante el arranque. Ahora solo se mide cuando cambia de tamaño.
+
 ## [0.12.0] — 2026-12-01
 
 Nuevo tema **Teorema del binomio**, con cuatro tipos de ejercicio de nivel de examen. Ejemplos en el [catálogo](docs/catalogo.md).
@@ -496,7 +557,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.12.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.10.0...v0.11.0

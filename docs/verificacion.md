@@ -84,6 +84,12 @@ Números exactos separados por comas, punto y coma o espacios, comparados posici
 
 Se compara el identificador de la opción. El modo sin interfaz acepta también la etiqueta y equivalentes habituales (`true`, `false`, `verdadero`, `falso`).
 
+### Demostración por partes (`proof`)
+
+Cada parte se califica con el criterio de su propio tipo (número, entero, polinomio, expresión en k u opción múltiple). En el paso inductivo, la expresión en k se evalúa en k = 1, …, 10, 15 y 20 como en `nexpr`; cuando la respuesta oficial es un polinomio o un cociente de polinomios de grado pequeño, la coincidencia en doce valores es una demostración de la identidad. La demostración es correcta si lo son todas las partes y parcialmente correcta si lo son algunas. Una parte vacía o ilegible se señala sin calificar el resto.
+
+`tests/induction.test.ts` comprueba, sin usar las fórmulas exactas de los generadores, que el enunciado mostrado es verdadero y que las respuestas oficiales son las que corresponden: suma término a término el término general escrito y lo compara con la fórmula escrita, comprueba la divisibilidad para n = 1…30 y la identidad g(k + 1) = b·g(k) + m·h(k) con la respuesta oficial, busca por fuerza bruta el primer n₀ de cada desigualdad y comprueba que la diferencia del paso no es negativa desde n₀, comprueba que la fórmula de cada recurrencia la cumple y evalúa cada paso intermedio de las soluciones.
+
 ### Conjuntos definidos por comprensión
 
 Los ejercicios de extensión y comprensión (`s-ext`, `s-comp`, `s-rel`) dependen de que la extensión calculada sea exactamente el conjunto descrito. Para ello:
@@ -95,7 +101,7 @@ Los ejercicios de extensión y comprensión (`s-ext`, `s-comp`, `s-rel`) depende
 
 ## 5. Garantías y límites
 
-- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (6 750 ejercicios), además de compilar con KaTeX todo el LaTeX producido.
+- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (18 900 ejercicios; 1 000 semillas en la integración continua), además de compilar con KaTeX todo el LaTeX producido.
 - La comparación exacta no tiene error de redondeo. La comparación numérica puede, en teoría, aceptar valores distintos a menos de 10⁻⁹ de la respuesta; solo se usa cuando la expresión del usuario no admite evaluación exacta, y la interfaz lo señala.
 - La comprobación de forma binómica es estructural: no exige que las fracciones estén reducidas ni que los radicales estén simplificados, siempre que el valor sea exacto y la estructura sea a + bi.
 - La minimalidad de las expresiones de conjuntos se mide por número de apariciones de variables respecto a una forma de referencia; no se exige una forma concreta entre las equivalentes de igual tamaño.

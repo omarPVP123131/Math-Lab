@@ -24,6 +24,10 @@ export function validateField(spec: AnswerSpec, field: string, latex: string): V
       case 'nexpr': parseNExpr(latex, spec.variable); break;
       case 'sequence': parseNumberList(latex); break;
       case 'choice': break;
+      case 'proof': {
+        const part = spec.parts.find(p => p.key === field);
+        return part && part.spec.kind !== 'choice' ? validateField(part.spec, 'main', latex) : { ok: null };
+      }
     }
     return { ok: true };
   } catch (e) {

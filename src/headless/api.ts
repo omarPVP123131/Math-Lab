@@ -2,7 +2,7 @@
 // Funciones puras sobre las capas core, domain y checking. No usa el DOM ni APIs de Node.
 import { answerKindsOf, byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
 import { DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER, type AnswerSpec, type Difficulty, type Exercise, type Topic, type VennSpec, type ArrowSpec, type GraphSpec } from '../domain/types';
-import { answerFields } from '../domain/answer-fields';
+import { answerFields, answerKeys, proofPart } from '../domain/answer-fields';
 import { exerciseId, parseExerciseId, type Attempt } from '../domain/practice';
 import { check, normalizeInputs, validateField, type CheckResult } from '../checking';
 import { rows } from '../core/sets/sets';
@@ -115,6 +115,7 @@ export interface ExerciseView {
 
 export function answerInstructions(a: AnswerSpec): string {
   if (a.kind === 'choice') return `Envíe answers = { "choice": "<id>" } con uno de: ${a.options.map(o => `"${o.id}" (${o.label})`).join(', ')}. También se acepta la etiqueta.`;
+  if (a.kind === 'proof') return `Demostración por partes: envíe answers = { ${a.parts.map(p => `"${p.key}": ${p.spec.kind === 'choice' ? '"<id>"' : '"..."'}`).join(', ')} } con una respuesta por parte (${a.parts.map(p => `${p.key} = ${p.title.toLowerCase()}`).join('; ')}). Cada parte se califica por separado; el formato de cada una está en fields.`;
   const keys = answerFields(a).map(f => `"${f.key}": "..."`).join(', ');
   return `Envíe answers = { ${keys} }. Se acepta LaTeX o texto plano (sqrt(3), pi, ±, ∪, ∩, A', {1,2}); se normaliza antes de calificar.`;
 }
@@ -294,8 +295,8 @@ export interface GradeView extends CheckResult {
 
 /** Acepta `answers` como objeto o, si el ejercicio tiene un único campo, como cadena. */
 export function coerceAnswers(ex: Exercise, answers: unknown): Record<string, string> {
-  const fields = answerFields(ex.answer).map(f => f.key);
-  const single = ex.answer.kind === 'choice' ? 'choice' : fields.length === 1 ? fields[0] : null;
+  const fields = answerKeys(ex.answer);
+  const single = fields.length === 1 ? fields[0] : null;
   if (typeof answers === 'string') {
     if (!single) throw new ApiError('invalid_params', `Este ejercicio tiene varios campos (${fields.join(', ')}); envíe un objeto answers.`);
     return { [single]: answers };
@@ -303,7 +304,7 @@ export function coerceAnswers(ex: Exercise, answers: unknown): Record<string, st
   if (answers && typeof answers === 'object' && !Array.isArray(answers)) {
     const out: Record<string, string> = {};
     for (const [k, v] of Object.entries(answers)) if (v !== undefined && v !== null) out[k] = String(v);
-    const expected = single === 'choice' ? ['choice'] : fields;
+    const expected = fields;
     const unknown = Object.keys(out).filter(k => !expected.includes(k));
     if (unknown.length) throw new ApiError('invalid_params', `Campos desconocidos: ${unknown.join(', ')}. Campos esperados: ${expected.join(', ')}.`);
     return out;
@@ -314,7 +315,7 @@ export function coerceAnswers(ex: Exercise, answers: unknown): Record<string, st
 export function grade(ex: Exercise, answers: unknown): GradeView {
   const raw = coerceAnswers(ex, answers);
   const normalized = normalizeInputs(ex.answer, raw);
-  const expected = ex.answer.kind === 'choice' ? ['choice'] : answerFields(ex.answer).map(f => f.key);
+  const expected = answerKeys(ex.answer);
   const missing = expected.filter(k => !normalized[k]?.trim());
   const r: CheckResult = missing.length
     ? { status: 'error', message: `Falta completar: ${missing.join(', ')}.` }
@@ -325,10 +326,11 @@ export function grade(ex: Exercise, answers: unknown): GradeView {
 export interface ValidationView { id: string; field: string; valid: boolean | null; message?: string; normalized: string }
 
 export function validate(ex: Exercise, field: string | undefined, value: string): ValidationView {
-  const keys = answerFields(ex.answer).map(f => f.key);
+  const keys = answerKeys(ex.answer);
   if (ex.answer.kind === 'choice') throw new ApiError('invalid_params', 'Las preguntas de opción múltiple no requieren validación de sintaxis.');
   const key = field ?? keys[0];
   if (!keys.includes(key)) throw new ApiError('invalid_params', `Campo desconocido "${key}". Campos: ${keys.join(', ')}.`);
+  if (proofPart(ex.answer, key)?.spec.kind === 'choice') throw new ApiError('invalid_params', `La parte "${key}" es de opción múltiple y no requiere validación de sintaxis.`);
   const normalized = normalizeInputs(ex.answer, { [key]: value })[key];
   const v = validateField(ex.answer, key, normalized);
   return { id: idOf(ex), field: key, valid: v.ok, ...(v.ok === false ? { message: v.message } : {}), normalized };
