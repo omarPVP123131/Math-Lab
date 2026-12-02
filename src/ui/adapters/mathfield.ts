@@ -2,7 +2,7 @@
 // El teclado virtual nativo de MathLive se desactiva: dentro de un iframe intenta mostrarse en la
 // ventana padre y no aparece. Usamos un teclado propio (ui/components/keyboard.ts).
 import { CDN, loadMathLive } from '../../services/cdn';
-import { EDITOR_SHORTCUTS } from '../../domain/glossary';
+import { EDITOR_SHORTCUTS_DATA as EDITOR_SHORTCUTS } from '../../domain/shortcuts.gen';
 
 let configured = false;
 

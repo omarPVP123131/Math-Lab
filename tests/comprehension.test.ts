@@ -3,7 +3,7 @@
 // (lo que garantiza que el conjunto es finito y que la cota de búsqueda no recorta elementos),
 // y la extensión está ordenada y sin repetidos.
 import { Rng } from '../src/domain/rng';
-import { FAMILIES, SEARCH } from '../src/domain/sets/comprehension';
+import { FAMILIES, SEARCH } from '../src/domain/algebra/sets/comprehension';
 import type { Difficulty } from '../src/domain/types';
 
 const WIDE = 20 * SEARCH;

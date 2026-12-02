@@ -22,6 +22,11 @@ for (const [, body] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
   const hash = `'sha256-${createHash('sha256').update(body).digest('base64')}'`;
   expect(has('script-src', hash), `script-src no incluye el hash del script en línea de index.html: ${hash}`);
 }
+// La precarga de KaTeX del script en línea debe usar las mismas URL e integridad que el manifiesto.
+const SESSION_KEY = /SESSION_KEY = '([^']+)'/.exec(readFileSync('src/services/auth.ts', 'utf8'))?.[1];
+expect(!!SESSION_KEY && html.includes(`localStorage.getItem('${SESSION_KEY}')`), 'index.html comprueba la sesión con otra clave que services/auth.ts');
+for (const f of ['Main-Regular', 'Math-Italic']) expect(html.includes(`'${CDN.mathlive.fonts}/KaTeX_${f}.woff2'`) && CDN_PRECACHE.includes(`${CDN.mathlive.fonts}/KaTeX_${f}.woff2`), `index.html precarga la fuente ${f} con otra URL que cdn-manifest.ts`);
+for (const r of [CDN.katex.js, CDN.katex.css]) expect(html.includes(`'${r.url}', '${r.sri}'`), `index.html precarga ${r.url} con otra URL o integridad que cdn-manifest.ts`);
 expect(!has('script-src', "'unsafe-inline'") && !has('script-src', "'unsafe-eval'"), "script-src no debe permitir 'unsafe-inline' ni 'unsafe-eval'");
 
 // Todos los orígenes externos que usa la aplicación deben estar permitidos, y solo esos.

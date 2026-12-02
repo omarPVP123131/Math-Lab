@@ -3,7 +3,7 @@
 import { Q } from '../src/core/numbers/rational';
 import { parseIntervals, ParseError } from '../src/core/parsing';
 import { closed, complement, contains, equals, intersection, iv, normalize, open, point, REALS, toPlain, toTex, union, type RealSet } from '../src/core/sets/intervals';
-import { affine, evalAt, image, injectiveOn, naturalDomain, preimage, quad, rat, type RealFn } from '../src/domain/functions/real';
+import { affine, evalAt, image, injectiveOn, naturalDomain, preimage, quad, rat, type RealFn } from '../src/domain/algebra/functions/real';
 import { makeExercise } from '../src/domain/registry';
 import { check, normalizeInput, validateField } from '../src/checking';
 import type { AnswerSpec, Difficulty } from '../src/domain/types';

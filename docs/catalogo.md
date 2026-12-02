@@ -5,6 +5,8 @@
 Cada tipo de ejercicio admite tres niveles de dificultad. Los ejemplos se identifican como `tipo/dificultad/semilla`;
 el mismo identificador produce siempre el mismo ejercicio en la web (`#tipo/dificultad/semilla`) y en el modo sin interfaz.
 
+<!-- Área: Álgebra superior -->
+
 ## Álgebra de conjuntos
 
 Notación del tema: [glosario](glosario.md#álgebra-de-conjuntos).

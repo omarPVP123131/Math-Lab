@@ -2,7 +2,7 @@
 import { announce, focusableWhenScrollable, speechFromHtml } from '../a11y';
 import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
-import { byId } from '../../domain/registry';
+import { infoById } from '../../domain/catalog';
 import { DIFFICULTY_LABEL, TOPIC_LABEL, type Difficulty } from '../../domain/types';
 import type { CheckResult } from '../../checking';
 import { clear, h } from '../dom';
@@ -40,7 +40,7 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
     const ex = store.get().exercise; if (!ex) return;
     const url = shareUrl({ type: ex.type, difficulty: ex.difficulty, seed: ex.seed });
     try {
-      if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: `${byId(ex.type)?.title} · Math Lab`, url });
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: `${infoById(ex.type)?.title} · Math Lab`, url });
       else { await navigator.clipboard.writeText(url); toast('Enlace al ejercicio copiado'); }
     } catch (e) { if ((e as Error)?.name !== 'AbortError') toast('Copie el enlace de la barra de direcciones'); }
   });
@@ -80,7 +80,7 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
   // ---- render ----
   const renderHead = () => {
     const { exercise: ex, prefs } = store.get(); if (!ex) return;
-    const g = byId(ex.type)!;
+    const g = infoById(ex.type)!;
     topicLbl.innerHTML = prefs.mix !== 'off' ? `${icon('shuffle', 13)}<span>Práctica mixta · ${TOPIC_LABEL[g.topic]}</span>` : `<span>${TOPIC_LABEL[g.topic]}</span>`;
     title.textContent = g.title;
     desc.textContent = g.description;
@@ -94,7 +94,7 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
   };
   const renderExercise = () => {
     const ex = store.get().exercise; if (!ex) return;
-    const g = byId(ex.type)!;
+    const g = infoById(ex.type)!;
     seg.querySelectorAll<HTMLButtonElement>('button').forEach(b => {
       const on = Number(b.dataset.d) === ex.difficulty;
       b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));

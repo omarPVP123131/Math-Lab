@@ -30,9 +30,21 @@
     <noscript><style>.boot .boot-status { display: none; }</style></noscript>
     <script>
       // Aplica el tema guardado antes del primer pintado (evita el parpadeo). Lee también la clave de versiones anteriores.
+      // Con la sesión abierta, empieza a descargar KaTeX y sus dos fuentes más usadas (mismas URL e integridad que
+      // src/services/cdn-manifest.ts) en cuanto se pinta la portada: antes competirían con la hoja de estilos.
       try {
         var raw = localStorage.getItem('math-lab:prefs:v1') || localStorage.getItem('algebra-lab:prefs:v1') || '{}';
         var p = JSON.parse(raw); if (p.theme) document.documentElement.dataset.theme = p.theme;
+        if (localStorage.getItem('math-lab:session:v1')) requestAnimationFrame(function () { [
+          ['style', 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css', 'sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG'],
+          ['script', 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js', 'sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE'],
+          ['font', 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/fonts/KaTeX_Main-Regular.woff2', ''],
+          ['font', 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/fonts/KaTeX_Math-Italic.woff2', '']
+        ].forEach(function (r) {
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = r[0]; l.href = r[1]; if (r[2]) l.integrity = r[2]; l.crossOrigin = 'anonymous';
+          document.head.appendChild(l);
+        }); });
       } catch (e) {}
     </script>
   </head>

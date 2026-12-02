@@ -1,7 +1,7 @@
 // Exportación, importación y repaso del progreso.
 // Funciones puras compartidas por la interfaz web y por el modo sin interfaz: un archivo exportado
 // en el navegador se puede importar en la terminal y al revés.
-import { byId } from './registry';
+import { infoById } from './catalog';
 import type { Difficulty } from './types';
 import { HISTORY_LIMIT, accuracy, emptyStats, parseExerciseId, type HistoryEntry, type Stats, type TypeStats } from './practice';
 
@@ -126,7 +126,7 @@ export const REVIEW_MAX_ACCURACY = 80;
  */
 export function reviewCandidates(stats: Stats, limit = 3): ReviewItem[] {
   return Object.entries(stats.perType)
-    .filter(([id, t]) => byId(id) && t.a >= REVIEW_MIN_ATTEMPTS && accuracy(t) < REVIEW_MAX_ACCURACY)
+    .filter(([id, t]) => infoById(id) && t.a >= REVIEW_MIN_ATTEMPTS && accuracy(t) < REVIEW_MAX_ACCURACY)
     .map(([type, t]) => ({ type, attempted: t.a, solved: t.s, accuracy: accuracy(t), hints: t.h ?? 0 }))
     .sort((x, y) => x.accuracy - y.accuracy || (y.attempted - y.solved) - (x.attempted - x.solved) || y.hints - x.hints || x.type.localeCompare(y.type))
     .slice(0, limit);

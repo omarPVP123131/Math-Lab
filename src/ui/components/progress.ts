@@ -2,7 +2,7 @@
 // exportación o importación del progreso a un archivo.
 import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
-import { byId, byTopic } from '../../domain/registry';
+import { infoById, infoByTopic } from '../../domain/catalog';
 import { DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER } from '../../domain/types';
 import { accuracy, type HistoryEntry } from '../../domain/practice';
 import { exportProgress, parseProgress, progressFileName, reviewCandidates } from '../../domain/progress';
@@ -92,7 +92,7 @@ export function ProgressDialog(store: Store, ctl: Controller): { el: HTMLDialogE
       <div><b>${stats.best}</b><span>mejor racha</span></div>`;
     clear(table);
     let topic = '';
-    for (const g of TOPIC_ORDER.flatMap(t => byTopic(t))) {
+    for (const g of TOPIC_ORDER.flatMap(t => infoByTopic(t))) {
       if (g.topic !== topic) { topic = g.topic; table.appendChild(h('tr', { class: 'pg-topic' }, h('td', { colspan: 4 }, TOPIC_LABEL[g.topic]))); }
       const t = stats.perType[g.id] ?? { a: 0, s: 0 };
       const pct = accuracy(t);
@@ -112,14 +112,14 @@ export function ProgressDialog(store: Store, ctl: Controller): { el: HTMLDialogE
           h('button', { class: 'btn ghost sm', type: 'button', onclick: () => { el.close(); ctl.setMix('review'); } }, 'Repaso mixto')),
         h('ul', {}, ...items.map(r => h('li', {},
           h('span', { class: 'pg-h-main' },
-            h('b', {}, byId(r.type)!.title),
+            h('b', {}, infoById(r.type)!.title),
             h('small', {}, `${r.accuracy} % de precisión (${r.solved} de ${r.attempted})${r.hints ? ` · ${r.hints} ${r.hints === 1 ? 'pista' : 'pistas'}` : ''}`)),
-          h('button', { class: 'btn sm', type: 'button', 'aria-label': `Practicar ${byId(r.type)!.title}`, onclick: () => { el.close(); ctl.selectType(r.type); } }, 'Practicar')))));
+          h('button', { class: 'btn sm', type: 'button', 'aria-label': `Practicar ${infoById(r.type)!.title}`, onclick: () => { el.close(); ctl.selectType(r.type); } }, 'Practicar')))));
     }
     clear(history);
     if (!stats.history.length) history.appendChild(h('li', { class: 'muted pg-empty' }, 'Aún no hay ejercicios registrados.'));
     for (const e of stats.history.slice(0, 25)) {
-      const g = byId(e.type); const r = RESULT[e.result];
+      const g = infoById(e.type); const r = RESULT[e.result];
       history.appendChild(h('li', {},
         h('a', { href: `#${e.id}`, title: `Abrir ${e.id}` },
           h('span', { class: `pg-dot ${r.cls}`, 'aria-hidden': 'true' }),

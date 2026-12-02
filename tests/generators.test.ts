@@ -2,6 +2,9 @@
 import { regionCode, rows } from '../src/core/sets/sets';
 import katex from 'katex';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
+import { CATALOG } from '../src/domain/catalog';
+import { createExercise } from '../src/domain/loader';
+import { AREA_ORDER, AREA_TOPICS, TOPIC_ORDER, areaOf } from '../src/domain/types';
 import { check, normalizeInput } from '../src/checking';
 import { toPlain } from '../src/core/sets/intervals';
 import { Difficulty, type NTarget } from '../src/domain/types';
@@ -86,6 +89,16 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
   if (!graphOk(ex.graph) || ex.steps.some(s => !graphOk(s.graph))) { fails++; console.log('GRAPH FAIL', w); }
   if (ex.figure && ex.figure.shade.length !== 2 ** ex.figure.vars.length) { fails++; console.log('FIGURE FAIL', w); }
   if (r.status !== 'correct') { fails++; console.log('CHECK FAIL', w, a.kind, JSON.stringify(inputs), r); }
+}
+// Catálogo ligero de la web (catalog.gen.ts) y carga por tema: deben coincidir con el registro.
+const sig = (g: { id: string; topic: string; title: string; description: string }) => JSON.stringify([g.id, g.topic, g.title, g.description]);
+if (CATALOG.map(sig).join('\n') !== GENERATORS.map(sig).join('\n')) { fails++; console.log('FALLO el catálogo de la web no coincide con el registro: ejecuta npm run docs:catalog'); }
+if (new Set(GENERATORS.map(g => g.id)).size !== GENERATORS.length) { fails++; console.log('FALLO identificadores repetidos'); }
+for (const t of TOPIC_ORDER) if (AREA_ORDER.filter(a => AREA_TOPICS[a].includes(t)).length !== 1 || !areaOf(t)) { fails++; console.log('FALLO tema sin área o en varias:', t); }
+for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) {
+  const ser = (x: unknown) => JSON.stringify(x, (_, v) => (typeof v === 'bigint' ? `${v}n` : v));
+  const a = ser(makeExercise(g.id, d, 11)), b = ser(await createExercise(g.id, d, 11));
+  if (a !== b) { fails++; console.log('FALLO la carga por tema da otro ejercicio:', g.id, d); }
 }
 console.log(`generadores: ${total} ejercicios, ${fails} fallos`);
 if (fails) process.exit(1);

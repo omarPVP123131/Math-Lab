@@ -1,7 +1,7 @@
 // Pantalla de acceso (inicio de sesión simulado; véase services/auth).
 import { h } from '../dom';
 import { signIn } from '../../services/auth';
-import { LOGO } from './header';
+import { LOGO } from '../icons';
 
 /** Devuelve la pantalla y una promesa que se cumple al iniciar sesión. */
 export function LoginScreen(): { el: HTMLElement; done: Promise<void> } {

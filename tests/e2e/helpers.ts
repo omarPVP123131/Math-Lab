@@ -33,6 +33,13 @@ export async function axe(page: Page) {
   // (el texto se compara con lo que queda detrás). Las infinitas, como los indicadores de carga, no cuentan.
   await page.waitForTimeout(300);
   await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity));
+  // Un desplazamiento suave (p. ej. el que deja el campo activo por encima del teclado al abrirlo) no es
+  // una animación de getAnimations(): se espera a que la posición no cambie durante unos fotogramas.
+  await page.evaluate(() => new Promise<void>(resolve => {
+    let last = scrollY, still = 0;
+    const tick = () => { if (scrollY === last) still++; else { still = 0; last = scrollY; } if (still >= 6) resolve(); else requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }));
   const run = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   let r = await run();
   // Un aviso (p. ej. «disponible sin conexión», que depende del service worker) puede aparecer entre la

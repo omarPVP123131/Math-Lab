@@ -39,3 +39,6 @@ export function icon(name: IconName, size = 18): string {
 
 /** Icono seguido de un texto, para botones. */
 export const iconLabel = (name: IconName, text: string) => `${icon(name, 16)}<span>${text}</span>`;
+
+/** Logotipo (dos círculos que se cortan). */
+export const LOGO = '<svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><defs><clipPath id="logo-c"><circle cx="25" cy="32" r="13"/></clipPath></defs><circle cx="39" cy="32" r="13" fill="#fff" fill-opacity=".45" clip-path="url(#logo-c)"/><circle cx="25" cy="32" r="13" fill="none" stroke="#fff" stroke-width="4"/><circle cx="39" cy="32" r="13" fill="none" stroke="#fff" stroke-width="4"/></svg>';

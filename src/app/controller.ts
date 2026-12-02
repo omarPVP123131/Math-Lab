@@ -1,6 +1,7 @@
 // Casos de uso de la interfaz. Orquesta dominio, verificación y servicios; no toca el DOM.
-import { byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
-import type { Difficulty, Generator } from '../domain/types';
+import { CATALOG, infoById, infoByTopic } from '../domain/catalog';
+import { createExercise } from '../domain/loader';
+import type { Difficulty, Exercise, GeneratorInfo } from '../domain/types';
 import { applyHint, applyReveal, applySubmit, type Stats } from '../domain/practice';
 import { reviewCandidates } from '../domain/progress';
 import { check, type CheckResult } from '../checking';
@@ -12,9 +13,9 @@ import { freshAttempt, type Store } from './store';
 const REVIEW_POOL = 5;
 
 /** Tipos elegibles en práctica mixta. En repaso, los de menor precisión (puede quedar vacío). */
-function pool(mix: MixMode, stats: Stats): readonly Generator[] {
-  if (mix === 'review') return reviewCandidates(stats, REVIEW_POOL).map(r => byId(r.type)!);
-  return mix === 'all' || mix === 'off' ? GENERATORS : byTopic(mix);
+function pool(mix: MixMode, stats: Stats): readonly GeneratorInfo[] {
+  if (mix === 'review') return reviewCandidates(stats, REVIEW_POOL).map(r => infoById(r.type)!);
+  return mix === 'all' || mix === 'off' ? CATALOG : infoByTopic(mix);
 }
 
 /** Avisos al usuario (la interfaz decide cómo mostrarlos). */
@@ -22,6 +23,7 @@ export type Notify = (message: string) => void;
 
 export function createController(store: Store, notify: Notify = () => {}) {
   let failures = 0;
+  let opening = 0; // cada apertura invalida las anteriores que sigan cargando su tema
   const s = () => store.get();
   const saveStats = () => storage.saveStats(s().stats);
   const savePrefs = () => storage.savePrefs(s().prefs);
@@ -30,13 +32,13 @@ export function createController(store: Store, notify: Notify = () => {}) {
   /** Elige el tipo del siguiente ejercicio: aleatorio en práctica mixta (evitando repetir), o el actual. */
   function nextType(): string {
     const { prefs, exercise, stats } = s();
-    if (prefs.mix === 'off') return exercise?.type ?? GENERATORS[0].id;
+    if (prefs.mix === 'off') return exercise?.type ?? CATALOG[0].id;
     const all = pool(prefs.mix, stats);
     if (!all.length) {
       // Repaso sin tipos pendientes: se vuelve a la práctica normal.
       notify('Ya no quedan tipos con fallos para repasar. Se desactiva el repaso.');
       setPrefs({ mix: 'off' });
-      return exercise?.type ?? GENERATORS[0].id;
+      return exercise?.type ?? CATALOG[0].id;
     }
     const options = all.filter(g => g.id !== exercise?.type);
     const list = options.length ? options : all;
@@ -44,10 +46,13 @@ export function createController(store: Store, notify: Notify = () => {}) {
   }
 
   return {
-    /** Abre el ejercicio indicado por la ruta (completa lo que falte). */
-    open(r: ParsedRoute) {
-      const known = !r.type || !!byId(r.type);
-      const type = r.type && known ? r.type : (s().exercise?.type ?? GENERATORS[0].id);
+    /**
+     * Abre el ejercicio indicado por la ruta (completa lo que falte). El código del tema se descarga
+     * la primera vez; si mientras tanto se pide otro ejercicio, el anterior se descarta.
+     */
+    async open(r: ParsedRoute): Promise<void> {
+      const known = !r.type || !!infoById(r.type);
+      const type = r.type && known ? r.type : (s().exercise?.type ?? CATALOG[0].id);
       const difficulty = r.difficulty ?? s().prefs.difficulty;
       if (!known) notify(`El enlace no corresponde a ningún tipo de ejercicio («${r.type!.slice(0, 40)}»). Se ha abierto otro ejercicio.`);
       else if (r.invalid) notify(`El enlace tiene ${r.invalid.length > 1 ? 'partes no válidas' : 'una parte no válida'} (${r.invalid.join(' y ')}). Se ha abierto un ejercicio equivalente.`);
@@ -56,20 +61,27 @@ export function createController(store: Store, notify: Notify = () => {}) {
         // hashchange dejaba pintar la página sin ejercicio y lo insertaba después, desplazando todo.
         const full = { type, difficulty, seed: r.seed ?? randomSeed() };
         replaceRoute(full);
-        this.open(full);
-        return;
+        return this.open(full);
       }
-      let exercise;
+      const token = ++opening;
+      let exercise: Exercise;
       try {
-        exercise = makeExercise(type, difficulty, r.seed);
+        exercise = await createExercise(type, difficulty, r.seed);
       } catch (err) {
-        // Un fallo del generador no debe dejar la pantalla vacía: se prueba con otra semilla.
+        if (token !== opening) return;
         console.error(err);
+        if (!navigator.onLine || /import|fetch|module/i.test(String((err as Error)?.message))) {
+          // No se pudo descargar el tema (sin conexión y sin copia guardada, o despliegue nuevo).
+          notify('No se pudo descargar este tema. Compruebe la conexión e inténtelo de nuevo.');
+          return;
+        }
+        // Un fallo del generador no debe dejar la pantalla vacía: se prueba con otra semilla.
         if (++failures > 3) { notify('No se pudo generar este tipo de ejercicio. Pruebe otro tipo.'); return; }
         notify('No se pudo generar ese ejercicio; se ha creado otro del mismo tipo.');
         navigate({ type, difficulty, seed: randomSeed() });
         return;
       }
+      if (token !== opening) return;
       failures = 0;
       store.set({ exercise, attempt: freshAttempt(), drawerOpen: false });
       if (s().prefs.difficulty !== difficulty) setPrefs({ difficulty });
@@ -79,7 +91,7 @@ export function createController(store: Store, notify: Notify = () => {}) {
       if (s().prefs.mix !== 'off') setPrefs({ mix: 'off' });
       navigate({ type, difficulty: s().exercise?.difficulty ?? s().prefs.difficulty, seed: randomSeed() });
     },
-    selectDifficulty(d: Difficulty) { navigate({ type: s().exercise?.type ?? GENERATORS[0].id, difficulty: d, seed: randomSeed() }); },
+    selectDifficulty(d: Difficulty) { navigate({ type: s().exercise?.type ?? CATALOG[0].id, difficulty: d, seed: randomSeed() }); },
     /** Activa la práctica mixta (o la desactiva con 'off') y abre un ejercicio del nuevo conjunto. */
     setMix(mix: MixMode) {
       if (mix === 'review' && !pool(mix, s().stats).length) {

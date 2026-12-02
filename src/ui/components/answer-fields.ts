@@ -108,14 +108,15 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
       void whenEditor().then(async ok => {
         if (!slot.isConnected) return; // se pasó a otro ejercicio mientras cargaba
         const next = ok ? mathField() : plainField();
-        // Crear el campo y montarlo (MathLive compone su contenido al conectarse) en tareas distintas.
+        // Crear el campo, montarlo (MathLive compone su contenido al conectarse) y enfocarlo, en tareas distintas.
         await nextTask();
         if (!slot.isConnected) return;
         const refocus = wantFocus && i === 0 && (document.activeElement === document.body || document.activeElement === null);
         slot.replaceWith(next.el);
         fields[i] = next;
         if (!ok) next.el.after(plainNote(id));
-        if (refocus) next.el.focus();
+        // El foco hace que MathLive prepare la edición: también en su propia tarea.
+        if (refocus) setTimeout(() => { if (next.el.isConnected && (document.activeElement === document.body || document.activeElement === null)) next.el.focus(); }, 0);
       });
     }
     fields.push(field);

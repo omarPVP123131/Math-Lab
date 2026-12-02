@@ -2,7 +2,7 @@
 // Los contenidos vienen del glosario del dominio (domain/glossary.ts), el mismo que usan el modo
 // sin interfaz y docs/glosario.md.
 import type { Store } from '../../app/store';
-import { byId } from '../../domain/registry';
+import { infoById } from '../../domain/catalog';
 import { TOPIC_ORDER, type Topic } from '../../domain/types';
 import {
   abbreviationsIn, ambiguousIn, entriesIn, notationIn, SECTION_LABEL,
@@ -58,7 +58,7 @@ export function NotationDialog(store: Store): { el: HTMLDialogElement; open(): v
     seg.querySelectorAll<HTMLButtonElement>('button').forEach(b => { const on = b.dataset.t === topic; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
     clear(body);
     const ex = store.get().exercise;
-    if (ex && byId(ex.type)?.topic === topic) {
+    if (ex && infoById(ex.type)?.topic === topic) {
       const here = notationIn(ex, topic);
       if (here.length) body.append(h('section', { class: 'nt-here', 'aria-labelledby': 'nt-here-title' },
         h('h3', { id: 'nt-here-title' }, 'En este ejercicio'),
@@ -98,7 +98,7 @@ export function NotationDialog(store: Store): { el: HTMLDialogElement; open(): v
     el,
     open() {
       const ex = store.get().exercise;
-      topic = (ex && byId(ex.type)?.topic) || topic;
+      topic = (ex && infoById(ex.type)?.topic) || topic;
       render();
       el.showModal();
       body.scrollTop = 0;

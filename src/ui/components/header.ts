@@ -3,11 +3,10 @@ import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
 import type { Theme } from '../../services/storage';
 import { h } from '../dom';
-import { icon, type IconName } from '../icons';
+import { icon, LOGO, type IconName } from '../icons';
 import { accuracy } from '../../domain/practice';
 
 /** Marca: dos conjuntos que se intersecan. */
-export const LOGO = '<svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><defs><clipPath id="logo-c"><circle cx="25" cy="32" r="13"/></clipPath></defs><circle cx="39" cy="32" r="13" fill="#fff" fill-opacity=".45" clip-path="url(#logo-c)"/><circle cx="25" cy="32" r="13" fill="none" stroke="#fff" stroke-width="4"/><circle cx="39" cy="32" r="13" fill="none" stroke="#fff" stroke-width="4"/></svg>';
 
 const THEME_NEXT: Record<Theme, Theme> = { auto: 'light', light: 'dark', dark: 'auto' };
 const THEME_ICON: Record<Theme, IconName> = { auto: 'contrast', light: 'sun', dark: 'moon' };

@@ -7,8 +7,8 @@ import type { AnswerSpec, Difficulty } from '../src/domain/types';
 import {
   classes, comboId, comboOptions, equivalenceClosure, isEquivalence, propsOf, reflexiveClosure, symmetricClosure,
   transitiveClosure, type Matrix,
-} from '../src/domain/relations/shared';
-import { EQUIVALENCE_RULES, PROP_RULES, ruleRelation } from '../src/domain/relations/rules';
+} from '../src/domain/algebra/relations/shared';
+import { EQUIVALENCE_RULES, PROP_RULES, ruleRelation } from '../src/domain/algebra/relations/rules';
 
 let fails = 0, checks = 0;
 const ok = (c: boolean, ...m: unknown[]) => { checks++; if (!c) { fails++; if (fails < 30) console.log('FALLO', ...m); } };

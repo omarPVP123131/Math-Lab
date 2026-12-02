@@ -14,10 +14,25 @@ import type { Rng } from './rng';
 
 export type Difficulty = 1 | 2 | 3;
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: 'Básico', 2: 'Intermedio', 3: 'Avanzado' };
-export type Topic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial';
+/**
+ * Áreas de las matemáticas. Cada una agrupa temas y vive en su propia carpeta (src/domain/<área>/),
+ * con sus generadores y su cargador por tema. Para añadir un área (p. ej. cálculo o geometría):
+ * su tipo de temas, sus etiquetas, su entrada en AREA_TOPICS y su carpeta (véase docs/arquitectura.md).
+ */
+export type Area = 'algebra';
+export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior' };
+export const AREA_ORDER: readonly Area[] = ['algebra'];
+
+export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial';
+export type Topic = AlgebraTopic;
 export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio' };
-/** Orden de presentación de los temas (barra lateral, práctica mixta, catálogo). */
-export const TOPIC_ORDER: readonly Topic[] = ['sets', 'relations', 'functions', 'sequences', 'binomial', 'complex'];
+/** Temas de cada área, en orden de presentación. */
+export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
+  algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'complex'],
+};
+/** Orden de presentación de todos los temas (barra lateral, práctica mixta, catálogo). */
+export const TOPIC_ORDER: readonly Topic[] = AREA_ORDER.flatMap(a => AREA_TOPICS[a]);
+export const areaOf = (t: Topic): Area => AREA_ORDER.find(a => AREA_TOPICS[a].includes(t))!;
 
 export interface Step {
   /** texto con LaTeX en línea entre $...$ */
@@ -122,6 +137,9 @@ export interface Exercise {
   hints: string[];
   steps: Step[];
 }
+
+/** Datos de un tipo de ejercicio que la interfaz necesita sin cargar su generador. */
+export type GeneratorInfo = Pick<Generator, 'id' | 'topic' | 'title' | 'description'>;
 
 export interface Generator {
   id: string;

@@ -4,7 +4,7 @@
 import { Q } from '../src/core/numbers/rational';
 import { Poly } from '../src/core/numbers/poly';
 import { parseNumberList, parsePoly, ParseError } from '../src/core/parsing';
-import { generalTerm, nth, sumN, sumPoly, distinctTraps } from '../src/domain/sequences/shared';
+import { generalTerm, nth, sumN, sumPoly, distinctTraps } from '../src/domain/algebra/sequences/shared';
 import { answerKindsOf, makeExercise } from '../src/domain/registry';
 import { check, normalizeInput, validateField } from '../src/checking';
 import type { AnswerSpec, Difficulty, Exercise } from '../src/domain/types';

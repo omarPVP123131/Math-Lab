@@ -5,8 +5,8 @@
 import { Q } from '../src/core/numbers/rational';
 import { Poly } from '../src/core/numbers/poly';
 import { type Ast, parseExpr, parsePoly } from '../src/core/parsing';
-import { C, coefOf, expAt, fact, kFor, type Bin } from '../src/domain/binomial/binom';
-import { expand } from '../src/domain/binomial/bexpand';
+import { C, coefOf, expAt, fact, kFor, type Bin } from '../src/domain/algebra/binomial/binom';
+import { expand } from '../src/domain/algebra/binomial/bexpand';
 import { answerKindsOf, makeExercise } from '../src/domain/registry';
 import { check } from '../src/checking';
 import { hasGroupWith } from '../src/checking/check';

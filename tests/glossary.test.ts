@@ -10,6 +10,7 @@ import {
   latexCommands, MATHLIVE_BUILTIN, notationIn, SECTION_ORDER,
 } from '../src/domain/glossary';
 import { normalizeInput, validateField } from '../src/checking';
+import { EDITOR_SHORTCUTS_DATA } from '../src/domain/shortcuts.gen';
 import { glossary } from '../src/headless/api';
 import { mdGlossary } from '../src/headless/markdown';
 
@@ -50,6 +51,7 @@ for (const e of GLOSSARY) for (const re of [e.pattern, e.textPattern]) {
   const tel = GLOSSARY.find(e => e.id === 'seq-telescopic')?.textPattern;
   for (const t of [String.raw`\sum_{k=1}^{20} \frac{1}{k(k+1)}`, String.raw`\frac{1}{2\cdot 3} + \frac{1}{3\cdot 4}`]) if (!tel?.test(t)) fail('seq-telescopic no reconoce', t);
 }
+if (JSON.stringify(EDITOR_SHORTCUTS_DATA) !== JSON.stringify(EDITOR_SHORTCUTS)) fail('los atajos del editor (shortcuts.gen.ts) no coinciden con el glosario: ejecuta npm run docs:catalog');
 for (const e of GLOSSARY) if (!e.inputOnly && !seen.has(e.id)) fail('entrada que no aparece en ningún ejercicio (¿falta inputOnly?):', e.id);
 for (const e of GLOSSARY) if (!e.inputOnly && !e.commands?.length && !e.pattern && !e.textPattern) fail('entrada sin forma de detectarla:', e.id);
 // Las entradas se escriben con String.raw: una barra doble delante de un comando (\\frac) es un salto de

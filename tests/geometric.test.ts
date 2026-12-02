@@ -4,7 +4,7 @@
 import { Q } from '../src/core/numbers/rational';
 import { ExpSum } from '../src/core/numbers/expsum';
 import { parseNExpr, ParseError } from '../src/core/parsing';
-import { gnth, gsum } from '../src/domain/sequences/geo';
+import { gnth, gsum } from '../src/domain/algebra/sequences/geo';
 import { answerKindsOf, makeExercise } from '../src/domain/registry';
 import { check, normalizeInput, validateField } from '../src/checking';
 import type { AnswerSpec, Difficulty, Exercise } from '../src/domain/types';

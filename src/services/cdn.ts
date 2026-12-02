@@ -30,13 +30,18 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('Tiempo de espera agotado al cargar la CDN')), ms))]);
 }
 
-/** Carga KaTeX (hoja de estilos y script): imprescindible para mostrar el enunciado. */
-export async function loadKatex(): Promise<void> {
-  await withTimeout(Promise.all([
+let katex: Promise<void> | null = null;
+
+/** Carga KaTeX (hoja de estilos y script): imprescindible para mostrar el enunciado. Las llamadas siguientes reutilizan la carga; si falla, se puede reintentar. */
+export function loadKatex(): Promise<void> {
+  katex ??= withTimeout(Promise.all([
     loadStyle(CDN.katex.css.url, CDN.katex.css.sri),
     loadScript(CDN.katex.js.url, CDN.katex.js.sri),
-  ]), TIMEOUT_MS);
-  if (!window.katex) throw new Error('KaTeX se descargó pero no se inicializó');
+  ]), TIMEOUT_MS).then(() => {
+    if (!window.katex) throw new Error('KaTeX se descargó pero no se inicializó');
+  });
+  katex.catch(() => { katex = null; });
+  return katex;
 }
 
 let mathLive: Promise<void> | null = null;

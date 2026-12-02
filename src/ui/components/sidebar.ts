@@ -1,9 +1,9 @@
-// Navegación por temas: búsqueda, práctica mixta y tipos de ejercicio agrupados en
-// secciones plegables. En pantallas estrechas funciona como cajón lateral.
+// Navegación por temas: búsqueda, práctica mixta y tipos de ejercicio agrupados por área
+// (encabezado) y tema (sección plegable). En pantallas estrechas funciona como cajón lateral.
 import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
-import { byId, byTopic } from '../../domain/registry';
-import { TOPIC_LABEL, TOPIC_ORDER, type Topic } from '../../domain/types';
+import { infoById, infoByTopic } from '../../domain/catalog';
+import { AREA_LABEL, AREA_ORDER, AREA_TOPICS, TOPIC_LABEL, TOPIC_ORDER, type Area, type Topic } from '../../domain/types';
 import { h } from '../dom';
 import { tex } from '../adapters/katex';
 import { icon } from '../icons';
@@ -38,29 +38,36 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
     mix,
     mixHelp));
 
-  // ---- temas ----
+  // ---- áreas y temas ----
   const groups = new Map<Topic, HTMLDetailsElement>();
   const counts = new Map<Topic, HTMLElement>();
-  for (const topic of TOPIC_ORDER) {
-    const gens = byTopic(topic);
-    if (!gens.length) continue;
-    const count = h('span', { class: 'grp-count' });
-    const list = h('ul', { class: 'type-list' });
-    for (const g of gens) {
-      list.appendChild(h('li', { 'data-search': fold(`${g.title} ${g.description} ${TOPIC_LABEL[topic]}`) },
-        h('button', { class: 'type', type: 'button', 'data-id': g.id, title: g.description, onclick: () => ctl.selectType(g.id) },
-          h('span', { class: 't' }, g.title),
-          h('span', { class: 'badge', 'data-badge': g.id }))));
+  const areaHeads = new Map<Area, HTMLElement>();
+  for (const area of AREA_ORDER) {
+    if (!AREA_TOPICS[area].some(t => infoByTopic(t).length)) continue;
+    const head = h('h2', { class: 'side-area' }, AREA_LABEL[area]);
+    areaHeads.set(area, head);
+    nav.appendChild(head);
+    for (const topic of AREA_TOPICS[area]) {
+      const gens = infoByTopic(topic);
+      if (!gens.length) continue;
+      const count = h('span', { class: 'grp-count' });
+      const list = h('ul', { class: 'type-list' });
+      for (const g of gens) {
+        list.appendChild(h('li', { 'data-search': fold(`${g.title} ${g.description} ${TOPIC_LABEL[topic]}`) },
+          h('button', { class: 'type', type: 'button', 'data-id': g.id, title: g.description, onclick: () => ctl.selectType(g.id) },
+            h('span', { class: 't' }, g.title),
+            h('span', { class: 'badge', 'data-badge': g.id }))));
+      }
+      const det = h('details', { class: 'grp', open: true },
+        h('summary', {},
+          h('span', { class: 'grp-ic', 'aria-hidden': 'true', html: tex(TOPIC_ICON[topic]) }),
+          h('span', { class: 'grp-t' }, TOPIC_LABEL[topic]),
+          count,
+          h('span', { class: 'grp-chev', html: icon('chevronDown', 16) })),
+        list) as HTMLDetailsElement;
+      groups.set(topic, det); counts.set(topic, count);
+      nav.appendChild(det);
     }
-    const det = h('details', { class: 'grp', open: true },
-      h('summary', {},
-        h('span', { class: 'grp-ic', 'aria-hidden': 'true', html: tex(TOPIC_ICON[topic]) }),
-        h('span', { class: 'grp-t' }, TOPIC_LABEL[topic]),
-        count,
-        h('span', { class: 'grp-chev', html: icon('chevronDown', 16) })),
-      list) as HTMLDetailsElement;
-    groups.set(topic, det); counts.set(topic, count);
-    nav.appendChild(det);
   }
   const empty = h('p', { class: 'side-empty', hidden: true }, 'No hay ejercicios que coincidan.');
   nav.appendChild(empty);
@@ -75,6 +82,7 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
       if (q && n) det.open = true;
       any ||= n > 0;
     }
+    for (const [area, head] of areaHeads) head.hidden = AREA_TOPICS[area].every(t => groups.get(t)?.hidden ?? true);
     empty.hidden = any;
   });
   search.addEventListener('keydown', ev => {
@@ -104,7 +112,7 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
       if (p && p.s) el.setAttribute('aria-label', `${p.s} resueltos`); else el.removeAttribute('aria-label');
     });
     for (const [topic, c] of counts) {
-      const gens = byTopic(topic);
+      const gens = infoByTopic(topic);
       const done = gens.filter(g => (stats.perType[g.id]?.s ?? 0) > 0).length;
       c.textContent = `${done}/${gens.length}`;
       c.title = `${done} de ${gens.length} tipos con al menos un ejercicio resuelto`;
@@ -113,7 +121,7 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
     // Al cambiar de tipo, la sección que lo contiene se despliega.
     if (exercise && exercise.type !== lastType) {
       lastType = exercise.type;
-      const t = byId(exercise.type)?.topic;
+      const t = infoById(exercise.type)?.topic;
       if (t) { const det = groups.get(t); if (det) det.open = true; }
     }
     nav.classList.toggle('open', drawerOpen);
@@ -136,7 +144,7 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
       // Al abrir: solo queda desplegado el tema actual (los demás se ven como encabezados) y el
       // ejercicio actual queda a la vista. En pantallas táctiles el foco va al ejercicio actual y no
       // al buscador, que abriría el teclado del sistema y taparía media pantalla.
-      const t = store.get().exercise ? byId(store.get().exercise!.type)?.topic : undefined;
+      const t = store.get().exercise ? infoById(store.get().exercise!.type)?.topic : undefined;
       if (t && !search.value) for (const [topic, det] of groups) det.open = topic === t;
       const current = nav.querySelector<HTMLButtonElement>('.type.active');
       requestAnimationFrame(() => {

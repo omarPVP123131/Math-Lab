@@ -70,10 +70,13 @@ El test `tests/layers.test.ts` analiza todas las importaciones y falla ante cual
 
 | Módulo | Responsabilidad |
 |---|---|
-| `types.ts` | Contratos: `Exercise` (con `figure`, `arrows` o `graph` opcionales: diagrama de Venn, sagital o grafo dirigido del enunciado), `AnswerSpec`, `Step`, `VennSpec`, `Generator`. |
+| `types.ts` | Áreas y temas (`Area`, `AREA_TOPICS`, `TOPIC_ORDER`, `areaOf`) y contratos: `Exercise` (con `figure`, `arrows` o `graph` opcionales: diagrama de Venn, sagital o grafo dirigido del enunciado), `AnswerSpec`, `Step`, `VennSpec`, `Generator`. |
 | `rng.ts` | Generador pseudoaleatorio con semilla. |
-| `registry.ts` | Registro único de generadores y `makeExercise(tipo, dificultad, semilla)`. |
-| `complex/*`, `sets/*`, `relations/*`, `functions/*` | Un generador por archivo; `sets/venn.ts` reúne los tres de diagramas de Venn. En relaciones, `shared.ts` modela las relaciones en un conjunto finito (propiedades, contraejemplos, clausuras, clases y representaciones) y `rules.ts` las definidas por una regla, cada una con la justificación general de las propiedades que cumple. En funciones, `shared.ts` modela las funciones finitas y sus diagramas sagitales, y `real.ts` las funciones reales afines, cuadráticas y racionales simples con imagen y preimagen exactas por tramos monótonos. |
+| `registry.ts` | Registro completo y síncrono de generadores y `makeExercise(tipo, dificultad, semilla)`: lo usan el modo sin interfaz, las pruebas, la documentación y la compilación. La web no lo importa. |
+| `catalog.ts`, `catalog.gen.ts` | Metadatos de todos los tipos (id, tema, título, descripción, tipos de respuesta) sin el código de los generadores: barra lateral, progreso, práctica mixta y enrutado. `catalog.gen.ts` lo genera `npm run docs:catalog` y las pruebas comprueban que coincide con el registro. |
+| `loader.ts` | Carga bajo demanda de los generadores de un tema (`loadTopic`, una sola descarga y reintentable) y `createExercise`, asíncrono, que produce exactamente el mismo ejercicio que `makeExercise` con la misma semilla. |
+| `algebra/index.ts`, `algebra/loaders.ts` | Punto de entrada del área de Álgebra superior: todos sus generadores (síncrono) y un `import()` por tema (cada tema es un archivo aparte en la compilación). |
+| `algebra/complex/*`, `algebra/sets/*`, `algebra/relations/*`, `algebra/functions/*`, `algebra/sequences/*`, `algebra/binomial/*` | Un generador por archivo; `sets/venn.ts` reúne los tres de diagramas de Venn. En relaciones, `shared.ts` modela las relaciones en un conjunto finito (propiedades, contraejemplos, clausuras, clases y representaciones) y `rules.ts` las definidas por una regla, cada una con la justificación general de las propiedades que cumple. En funciones, `shared.ts` modela las funciones finitas y sus diagramas sagitales, y `real.ts` las funciones reales afines, cuadráticas y racionales simples con imagen y preimagen exactas por tramos monótonos. |
 | `answer-fields.ts` | Descripción de los campos de respuesta de cada `AnswerSpec` (etiquetas, ejemplos LaTeX, formato y ejemplos en texto plano). |
 | `glossary.ts` | Glosario de notación: símbolos por tema (significado, ejemplo, escritura y forma de detectarlos en un ejercicio), símbolos con varios significados y abreviaturas. Fuente única del diálogo *Notación*, del método `glossary`, de `docs/glosario.md` y de los atajos de escritura del editor. |
 | `practice.ts` | Reglas de práctica: intentos, rachas, estadísticas (con pistas por tipo), historial e identificadores. Funciones puras. |
@@ -106,7 +109,7 @@ Componentes funcionales que crean DOM con un pequeño ayudante (`dom.ts`) y se s
 
 ### app
 
-`main.ts` es la raíz de composición: carga KaTeX, crea el store y el controlador y monta los componentes. MathLive, que pesa unas tres veces más que KaTeX, no retrasa el primer ejercicio: se pide con `<link rel="preload">` en cuanto KaTeX está listo y se ejecuta después del primer pintado. Hasta entonces, cada campo de respuesta es un marcador que `answer-fields.ts` sustituye por el editor; si la descarga falla, por un campo de texto plano cuya entrada pasa por `normalizeInput`, como en el modo sin interfaz. `store.ts` es un contenedor de estado observable por claves. `controller.ts` implementa los casos de uso (abrir, verificar, pista, solución, práctica mixta, preferencias) sin tocar el DOM. `shortcuts.ts` registra los atajos globales.
+`main.ts` es el punto de entrada y se mantiene pequeño (unos 10 kB comprimido): aplica el tema, muestra la pantalla de acceso si no hay sesión y pide en paralelo lo que necesita el primer ejercicio: la interfaz completa (`shell.ts`), KaTeX y el tema del ejercicio de la ruta. Con la sesión abierta, el script en línea de `index.html` pide además KaTeX y sus dos fuentes más usadas en cuanto se pinta la portada; sin sesión, todo se descarga en un rato libre mientras se escribe en el formulario. `shell.ts` (`startApp`) es la raíz de composición: crea el store y el controlador, compone el ejercicio, la cabecera y el panel lateral en tareas cortas y separadas, y sustituye la portada de una vez. El teclado en pantalla se construye cuando se pide, y los diálogos de ayuda, progreso y notación (con el glosario) son archivos aparte que se preparan en los ratos libres. MathLive, que pesa unas tres veces más que KaTeX, no retrasa el primer ejercicio: se pide con `<link rel="preload">` en cuanto KaTeX está listo y se ejecuta después del primer pintado. Hasta entonces, cada campo de respuesta es un marcador que `answer-fields.ts` sustituye por el editor; si la descarga falla, por un campo de texto plano cuya entrada pasa por `normalizeInput`, como en el modo sin interfaz. `store.ts` es un contenedor de estado observable por claves. `controller.ts` implementa los casos de uso (abrir, verificar, pista, solución, práctica mixta, preferencias) sin tocar el DOM; abrir un ejercicio es asíncrono porque puede descargar su tema, y una apertura posterior anula la anterior. `shortcuts.ts` registra los atajos globales.
 
 ### headless
 
@@ -115,7 +118,7 @@ Componentes funcionales que crean DOM con un pequeño ayudante (`dom.ts`) y se s
 ## 4. Flujo de datos en la web
 
 1. El router lee `#tipo/dificultad/semilla` y llama a `controller.open()`.
-2. El controlador genera el ejercicio con `makeExercise()` y actualiza el store.
+2. El controlador genera el ejercicio con `createExercise()` (que descarga el tema si aún no está) y actualiza el store.
 3. Los componentes suscritos a `exercise` se vuelven a dibujar.
 4. Al verificar, el panel lee los campos y llama a `controller.submit()`, que califica con `check()` y aplica `applySubmit()` (reglas de práctica).
 5. El store notifica `attempt` y `stats`; los componentes afectados se actualizan y las estadísticas se guardan.
@@ -147,3 +150,18 @@ Las dependencias de desarrollo son Vite, TypeScript, tsx, `@types/node` y KaTeX 
 | `tests/e2e/*.spec.ts` | Pruebas de extremo a extremo con Playwright sobre la compilación de producción servida por `vite preview` (con las mismas cabeceras que Vercel), en escritorio y en móvil emulado: flujo de práctica, uso sin conexión, accesibilidad con axe, uso con teclado y adaptación a pantallas. |
 
 `npm run check` ejecuta las pruebas y la compilación, igual que la integración continua. Las pruebas de extremo a extremo se ejecutan aparte con `npm run test:e2e`, después de `npm run build`; la integración continua las ejecuta en un trabajo propio. Los detalles de accesibilidad están en [accesibilidad.md](accesibilidad.md).
+
+## 8. Añadir un área
+
+El código de los ejercicios está separado por áreas para poder añadir otras (cálculo, geometría) sin tocar las existentes. Un área nueva necesita:
+
+1. **Tipos** (`src/domain/types.ts`): su nombre en `Area`, `AREA_LABEL` y `AREA_ORDER`; un tipo con sus temas (como `AlgebraTopic`), añadido a la unión `Topic`; las etiquetas en `TOPIC_LABEL`; y la lista de temas, en orden, en `AREA_TOPICS`. `TOPIC_ORDER` y `areaOf` se derivan solos.
+2. **Carpeta** `src/domain/<área>/`: una subcarpeta por tema con un generador por archivo, más
+   - `index.ts`, que exporta todos sus generadores (como `algebraGenerators`);
+   - `loaders.ts`, con un `import()` por tema (como `algebraLoaders`).
+3. **Registro y carga**: añadir los generadores del área al array de `registry.ts` y sus cargadores al objeto `LOADERS` de `loader.ts`.
+4. **Interfaz**: el símbolo de cada tema en `TOPIC_ICON` (`src/ui/components/sidebar.ts`). La barra lateral muestra un encabezado por área y la práctica mixta ofrece los temas nuevos sin más cambios.
+5. **Notación**: las entradas del glosario de cada tema (`src/domain/glossary.ts`); la prueba del glosario exige que toda la notación de los ejercicios tenga entrada.
+6. **Generar y comprobar**: `npm run docs:catalog` regenera el catálogo de la web y la documentación; después, `npm run check`. Las pruebas de generadores recorren todos los tipos del registro y comprueban que el catálogo y la carga por tema coinciden con él.
+
+Las capas no cambian: el área nueva pertenece a `domain` y solo puede depender de `core` y de `domain`. Si necesita aritmética o representaciones nuevas (por ejemplo, vectores o límites), van en `src/core/`, con sus pruebas.

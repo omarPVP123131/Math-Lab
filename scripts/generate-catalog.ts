@@ -1,10 +1,12 @@
-// Genera docs/catalogo.md a partir del registro de generadores y docs/glosario.md a partir del
-// glosario de notación (npm run docs:catalog). Cada ejemplo es reproducible con su identificador.
+// Genera docs/catalogo.md a partir del registro de generadores, docs/glosario.md a partir del
+// glosario de notación y src/domain/catalog.gen.ts, los metadatos que la web usa sin cargar los
+// generadores (npm run docs:catalog). Cada ejemplo es reproducible con su identificador.
 import { writeFileSync } from 'node:fs';
-import { answerKindsOf, byTopic, makeExercise } from '../src/domain/registry';
-import { TOPIC_LABEL, TOPIC_ORDER, DIFFICULTY_LABEL, type AnswerSpec, type Difficulty } from '../src/domain/types';
+import { answerKindsOf, byTopic, GENERATORS, makeExercise } from '../src/domain/registry';
+import { AREA_LABEL, AREA_ORDER, AREA_TOPICS, TOPIC_LABEL, TOPIC_ORDER, DIFFICULTY_LABEL, type AnswerSpec, type Difficulty } from '../src/domain/types';
 import { answerFields } from '../src/domain/answer-fields';
 import { glossary } from '../src/headless/api';
+import { EDITOR_SHORTCUTS } from '../src/domain/glossary';
 import { mdGlossary } from '../src/headless/markdown';
 
 const KIND: Record<AnswerSpec['kind'], string> = {
@@ -27,7 +29,8 @@ const out: string[] = [
   'el mismo identificador produce siempre el mismo ejercicio en la web (`#tipo/dificultad/semilla`) y en el modo sin interfaz.',
   '',
 ];
-for (const topic of TOPIC_ORDER) {
+for (const area of AREA_ORDER) for (const topic of AREA_TOPICS[area]) {
+  if (topic === AREA_TOPICS[area][0]) out.push(`<!-- Área: ${AREA_LABEL[area]} -->`, '');
   out.push(`## ${TOPIC_LABEL[topic]}`, '', `Notación del tema: [glosario](glosario.md#${anchor(TOPIC_LABEL[topic])}).`, '');
   out.push('| Id | Tipo | Respuesta |', '|---|---|---|');
   for (const g of byTopic(topic)) out.push(`| \`${g.id}\` | ${g.title} | ${answerKindsOf(g.id).map((k, i) => i ? KIND[k].toLowerCase() : KIND[k]).join('; ')} |`);
@@ -76,3 +79,23 @@ writeFileSync('docs/glosario.md', mdGlossary(glossary(), {
   ],
 }) + '\n');
 console.log('docs/glosario.md generado');
+
+export {};
+writeFileSync('src/domain/catalog.gen.ts', [
+  '// Generado por `npm run docs:catalog` a partir del registro de generadores. No se edita a mano.',
+  "import type { GeneratorInfo } from './types';",
+  '',
+  'export const CATALOG_DATA: readonly GeneratorInfo[] = [',
+  ...GENERATORS.map(g => `  ${JSON.stringify({ id: g.id, topic: g.topic, title: g.title, description: g.description })},`),
+  '];',
+  '',
+].join('\n'));
+writeFileSync('src/domain/shortcuts.gen.ts', [
+  '// Generado por `npm run docs:catalog` a partir del glosario (EDITOR_SHORTCUTS). No se edita a mano:',
+  '// el editor lo usa para no cargar el glosario completo.',
+  '',
+  'export const EDITOR_SHORTCUTS_DATA: Readonly<Record<string, string>> = {',
+  ...Object.entries(EDITOR_SHORTCUTS).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`),
+  '};',
+  '',
+].join('\n'));

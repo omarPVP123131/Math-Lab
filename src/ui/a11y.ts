@@ -89,30 +89,51 @@ export function speechFromHtml(html: string): string {
 
 // ---------------------------------------------------------------- regiones desplazables
 
+// Medir el desbordamiento (scrollWidth) obliga a maquetar la página si hay cambios pendientes: medir
+// desde un MutationObserver, un requestAnimationFrame o un setTimeout metía en la tarea la maquetación
+// completa de cada ejercicio nuevo. Por eso solo se mide dentro del ResizeObserver, que el navegador
+// llama justo después de maquetar, cuando leer medidas no cuesta nada. Para pedir una comprobación
+// (contenido nuevo, fuentes cargadas) basta con volver a observar el elemento: la primera
+// notificación de una observación nueva llega en el siguiente fotograma.
+const scrollRoot = (n: Node | null) => (n instanceof Element ? n : n?.parentElement)?.closest<HTMLElement>('.scroll-x');
+
 const scrollObserver = typeof ResizeObserver !== 'undefined'
-  ? new ResizeObserver(entries => { for (const e of entries) { const t = e.target as HTMLElement; syncScrollable(t.classList.contains('scroll-x') ? t : t.parentElement?.closest<HTMLElement>('.scroll-x') ?? t); } })
-  : null;
-// El ResizeObserver solo ve cambios del tamaño de la caja: si cambia el contenido (otro ejercicio) y la
-// caja mide lo mismo, el desbordamiento nuevo pasaría inadvertido. Por eso también se vigila el contenido.
-const contentObserver = typeof MutationObserver !== 'undefined'
-  ? new MutationObserver(records => {
-    const els = new Set(records.map(r => (r.target instanceof HTMLElement ? r.target : r.target.parentElement)?.closest<HTMLElement>('.scroll-x')).filter((e): e is HTMLElement => !!e));
-    // Se vigila también el tamaño del contenido nuevo: la fórmula se ensancha al cargar sus fuentes.
-    els.forEach(e => { if (e.firstElementChild) scrollObserver?.observe(e.firstElementChild); });
-    if (els.size) requestAnimationFrame(() => els.forEach(syncScrollable));
+  ? new ResizeObserver(entries => {
+    const els = [...new Set(entries.map(e => scrollRoot(e.target)))].filter((e): e is HTMLElement => !!e?.isConnected);
+    const over = els.map(e => e.scrollWidth > e.clientWidth + 1); // primero todas las lecturas…
+    els.forEach((e, i) => applyScrollable(e, over[i])); // …después las escrituras (no cambian la maquetación)
   })
   : null;
-// Las fuentes de KaTeX cambian el ancho de las fórmulas al terminar de cargar (se piden al pintar la
-// primera fórmula, así que «fonts.ready» al arrancar no basta).
-if (typeof document !== 'undefined') document.fonts?.addEventListener?.('loadingdone', () => document.querySelectorAll<HTMLElement>('.scroll-x').forEach(syncScrollable));
 
-function syncScrollable(el: HTMLElement) {
-  const scrollable = el.scrollWidth > el.clientWidth + 1;
-  if (scrollable) {
+function recheck(el: HTMLElement | null | undefined) {
+  if (!el) return;
+  if (!scrollObserver) { requestAnimationFrame(() => applyScrollable(el, el.scrollWidth > el.clientWidth + 1)); return; }
+  scrollObserver.unobserve(el);
+  scrollObserver.observe(el);
+}
+
+// El ResizeObserver solo ve cambios del tamaño de la caja: si cambia el contenido (otro ejercicio) y la
+// caja mide lo mismo, el desbordamiento nuevo pasaría inadvertido. Por eso también se vigila el contenido
+// y, en cuanto aparece, el tamaño de la fórmula nueva (se ensancha al cargar sus fuentes).
+const contentObserver = typeof MutationObserver !== 'undefined'
+  ? new MutationObserver(records => {
+    for (const el of new Set(records.map(r => scrollRoot(r.target)))) {
+      if (!el) continue;
+      if (el.firstElementChild) scrollObserver?.observe(el.firstElementChild);
+      recheck(el);
+    }
+  })
+  : null;
+// Las fuentes de las fórmulas cambian su ancho al terminar de cargar.
+if (typeof document !== 'undefined') document.fonts?.addEventListener?.('loadingdone', () => document.querySelectorAll<HTMLElement>('.scroll-x').forEach(recheck));
+
+function applyScrollable(el: HTMLElement, scrollable: boolean) {
+  const focusable = el.hasAttribute('tabindex');
+  if (scrollable && !focusable) {
     el.tabIndex = 0;
     el.setAttribute('role', 'region');
     if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', el.dataset.scrollLabel ?? 'Fórmula (desplazable con las flechas)');
-  } else if (el.hasAttribute('tabindex')) {
+  } else if (!scrollable && focusable) {
     el.removeAttribute('tabindex');
     el.removeAttribute('role');
     if (el.dataset.scrollLabel === undefined) el.removeAttribute('aria-label');
@@ -129,6 +150,6 @@ export function focusableWhenScrollable<T extends HTMLElement>(el: T, label?: st
   scrollObserver?.observe(el);
   contentObserver?.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
   if (el.firstElementChild) scrollObserver?.observe(el.firstElementChild);
-  requestAnimationFrame(() => syncScrollable(el));
+  if (!scrollObserver) recheck(el);
   return el;
 }
