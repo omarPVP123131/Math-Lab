@@ -4,7 +4,18 @@ Este documento describe el funcionamiento de la interfaz web de Math Lab. Para e
 
 ## 1. Flujo de trabajo
 
-1. **Elegir un tipo de ejercicio** en la barra lateral, donde los tipos se agrupan por tema en secciones plegables y pueden buscarse por nombre (sin distinguir tildes; Enter abre el primer resultado). También puede activarse la **práctica mixta** para recibir tipos aleatorios.
+### Materias y página de inicio
+
+Los ejercicios se organizan por materias: **Álgebra superior**, **Cálculo** y **Geometría**. Cálculo y Geometría aún no tienen temas y se muestran como «Próximamente».
+
+- La **página de inicio** (la dirección principal, el logotipo o «Inicio» en la barra lateral) presenta las tres materias, las tarjetas de los temas con su progreso y, si ya se ha practicado, **Continuar donde te quedaste**, que abre un ejercicio nuevo del último tipo.
+- En cada tarjeta de tema, **Empezar** (o **Seguir practicando**) abre el primer tipo del tema que aún no tiene ningún ejercicio resuelto, y **Mezclar** activa la práctica mixta de ese tema.
+- La **página de una materia** (`#materia/algebra`, `#materia/calculo`, `#materia/geometria`) muestra sus temas con todos sus tipos de ejercicio. Se abre desde las pestañas de la barra superior (en pantallas anchas), desde el encabezado de la materia en la barra lateral o desde la ruta que aparece sobre el título de cada ejercicio («Álgebra superior › Polinomios»).
+- El botón **Atrás** del navegador recorre las páginas y los ejercicios visitados.
+
+### Práctica
+
+1. **Elegir un tipo de ejercicio** en una tarjeta de tema o en la barra lateral, donde los tipos se agrupan por materia y por tema en secciones plegables y pueden buscarse por nombre (sin distinguir tildes; Enter abre el primer resultado). También puede activarse la **práctica mixta** para recibir tipos aleatorios.
 2. **Elegir la dificultad** junto al título del ejercicio: Básico, Intermedio o Avanzado.
 3. **Leer el enunciado.** Los datos (conjuntos, valores, condiciones) aparecen agrupados en un recuadro, uno por línea; debajo figuran la pregunta y, si la hay, la expresión principal destacada. Si algún símbolo no resulta familiar, el botón **Notación y abreviaturas** (icono de libro, junto al selector de dificultad, o Alt+G) explica su significado; véase [Notación](#notación).
 4. **Escribir la respuesta** en el editor matemático. Bajo cada campo se indican el formato esperado, ejemplos válidos y, en tiempo real, si la escritura es correcta.
@@ -125,7 +136,7 @@ Reglas de las estadísticas:
 
 ## 8. Uso sin conexión e instalación
 
-Tras la primera visita, la aplicación funciona sin conexión: un *service worker* guarda la página, los recursos de la aplicación, las bibliotecas de la CDN y sus fuentes. Cuando la copia está lista, aparece el aviso «Math Lab ya está disponible sin conexión». En navegadores compatibles puede instalarse como aplicación desde el menú del navegador.
+Tras la primera visita, la aplicación funciona sin conexión: un *service worker* guarda la página, los recursos de la aplicación, las bibliotecas KaTeX y MathLive y sus fuentes. Cuando la copia está lista, aparece el aviso «Math Lab ya está disponible sin conexión». En navegadores compatibles puede instalarse como aplicación desde el menú del navegador.
 
 Cuando se publica una versión nueva, aparece el aviso «Hay una versión nueva de Math Lab» con el botón *Actualizar*. Hasta pulsarlo se sigue usando la versión anterior, de modo que un ejercicio en curso nunca se interrumpe.
 
@@ -133,5 +144,5 @@ Cuando se publica una versión nueva, aparece el aviso «Hay una versión nueva 
 
 - **Enlace no válido.** Si un enlace no corresponde a ningún tipo de ejercicio o tiene una dificultad o semilla incorrectas, se abre un ejercicio equivalente y un aviso lo indica.
 - **Progreso no guardado.** En modo privado, con el almacenamiento bloqueado o lleno, la aplicación funciona con normalidad, pero un aviso indica que el progreso no se conservará.
-- **Bibliotecas no disponibles.** Si KaTeX no puede cargarse (sin conexión en la primera visita, o la CDN bloqueada por un filtro de contenido), una pantalla explica la causa y ofrece reintentar.
+- **Bibliotecas no disponibles.** Si KaTeX no puede cargarse (sin conexión en la primera visita, por ejemplo), una pantalla explica la causa y ofrece reintentar.
 - **Editor no disponible.** Si solo falla MathLive, los campos pasan a ser de texto plano y se responde escribiendo, por ejemplo, `sqrt(3)`, `pi/6`, `2+3i`, `{1, 2}` o `A union B` (la misma escritura que acepta el [modo sin interfaz](headless.md)). El teclado virtual se oculta, porque no hay editor en el que insertar.

@@ -46,7 +46,7 @@ Cabeceras de seguridad, aplicadas a todas las rutas:
 
 | Cabecera | Valor y motivo |
 |---|---|
-| `Content-Security-Policy` | Solo se ejecutan scripts del propio sitio, de `https://cdn.jsdelivr.net` y el script en línea del tema, autorizado por su hash SHA-256. No se permiten `'unsafe-inline'` ni `'unsafe-eval'` en scripts. Los estilos admiten `'unsafe-inline'` porque KaTeX y MathLive aplican estilos en línea. `object-src 'none'`, `base-uri 'self'`, `form-action 'none'` y `upgrade-insecure-requests`. |
+| `Content-Security-Policy` | Solo se ejecutan scripts del propio sitio y el script en línea del tema, autorizado por su hash SHA-256. No se permiten `'unsafe-inline'` ni `'unsafe-eval'` en scripts. Los estilos admiten `'unsafe-inline'` porque KaTeX y MathLive aplican estilos en línea. `object-src 'none'`, `base-uri 'self'`, `form-action 'none'` y `upgrade-insecure-requests`. |
 | `frame-ancestors *` (dentro de la CSP) | Se permite incrustar Math Lab en otros sitios (aulas virtuales, wikis, blogs) mediante `iframe`. Para impedirlo, sustitúyase por `'self'`. |
 | `X-Content-Type-Options: nosniff` | Impide que el navegador reinterprete el tipo de los archivos. |
 | `Referrer-Policy: strict-origin-when-cross-origin` | No envía la ruta ni el fragmento a otros sitios. |
@@ -54,7 +54,7 @@ Cabeceras de seguridad, aplicadas a todas las rutas:
 | `Strict-Transport-Security: max-age=63072000; includeSubDomains` | Obliga a usar HTTPS. |
 | `Cross-Origin-Opener-Policy: same-origin` | Aísla la ventana de las que abra o la abran. |
 
-`npm run test:headers` comprueba en cada ejecución de la integración continua que la CSP permite exactamente los orígenes de la CDN que usa la aplicación y que incluye el hash vigente del script en línea. `vite preview` aplica las mismas cabeceras, de modo que la política puede probarse en local antes de desplegar.
+`npm run test:headers` comprueba en cada ejecución de la integración continua que la CSP no permite ningún origen externo (la aplicación no usa ninguno) y que incluye el hash vigente del script en línea. `vite preview` aplica las mismas cabeceras, de modo que la política puede probarse en local antes de desplegar.
 
 Al no haber funciones sin servidor, el despliegue no consume cuota de cómputo.
 
@@ -81,19 +81,17 @@ El contenido de `dist/` puede publicarse en cualquier alojamiento estático (Git
 - Las rutas de la aplicación usan el fragmento (`#tipo/dificultad/semilla`), por lo que no se necesitan reglas de reescritura.
 - La aplicación funciona en un subdirectorio: el service worker, el manifiesto y la descarga usan rutas relativas. Si se publica en un subdirectorio, configure `base` en `vite.config.ts`.
 
-## 5. Bibliotecas por CDN
+## 5. Bibliotecas (KaTeX y MathLive)
 
-KaTeX y MathLive se cargan desde jsDelivr con versión fija y *Subresource Integrity*; si el archivo recibido no coincide con el hash, el navegador lo rechaza y la aplicación muestra una pantalla de error con opción de reintento. Las versiones, los hashes y la lista de fuentes están únicamente en `src/services/cdn-manifest.ts`. El procedimiento de actualización se describe en [CONTRIBUTING.md](../CONTRIBUTING.md#actualizar-las-bibliotecas-de-la-cdn).
-
-Si la política de la organización no permite CDN externas, pueden servirse copias locales de los mismos archivos ajustando las URL de `src/services/cdn-manifest.ts` y la CSP de `vercel.json`.
+KaTeX y MathLive se sirven desde el propio sitio, en `/assets/vendor/<biblioteca>@<versión>/`: la compilación copia los archivos de `node_modules` y comprueba que coinciden con su hash. Se cargan con *Subresource Integrity*; si el archivo recibido no coincide con el hash, el navegador lo rechaza y la aplicación muestra una pantalla de error con opción de reintento. Al no depender de otro dominio, el arranque se ahorra la conexión (DNS, TCP y TLS) con la CDN, y los archivos reciben la misma caché inmutable de un año que el resto de `/assets/`. Las versiones, las rutas, los hashes y la lista de fuentes están únicamente en `src/services/vendor-manifest.ts`. El procedimiento de actualización se describe en [CONTRIBUTING.md](../CONTRIBUTING.md#actualizar-katex-o-mathlive).
 
 ## 6. Uso sin conexión
 
 La aplicación funciona sin conexión desde la primera visita completa.
 
-1. **Precaché.** Durante la compilación, el complemento `math-lab-precache` de `vite.config.ts` completa `dist/sw.js` con la lista de archivos de `assets/` y de los recursos de la CDN: KaTeX (script y hoja de estilos), MathLive y las veinte fuentes WOFF2. Las fuentes de MathLive son idénticas a las de KaTeX, por lo que se descarga un único juego (unos 250 KB).
+1. **Precaché.** Durante la compilación, el complemento `math-lab-precache` de `vite.config.ts` completa `dist/sw.js` con la lista de archivos de `assets/`, entre ellos los de `assets/vendor/`: KaTeX (script y hoja de estilos), MathLive y las veinte fuentes WOFF2. Las fuentes de MathLive son idénticas a las de KaTeX, por lo que se descarga un único juego (unos 250 KB).
 2. **Instalación.** El service worker descarga y guarda esa lista junto con la página y el manifiesto. Si alguna descarga falla, la instalación se repite en la siguiente visita, de modo que la caché nunca queda a medias.
-3. **Estrategias.** Navegación: red primero, con la página guardada en la instalación como respaldo. Recursos inmutables (`/assets/` y archivos de jsDelivr con versión): caché primero. Manifiesto e iconos: copia guardada mientras se actualiza en segundo plano.
+3. **Estrategias.** Navegación: red primero, con la página guardada en la instalación como respaldo. Recursos inmutables (`/assets/`, con hash o con versión en la ruta): caché primero. Manifiesto e iconos: copia guardada mientras se actualiza en segundo plano.
 4. **Versiones.** El nombre de la caché deriva de un hash de la lista de precaché y del propio `sw.js`, de modo que cada despliegue con cambios crea una caché nueva y elimina las anteriores al activarse. No hay que incrementar ninguna constante a mano.
 5. **Actualización.** Cuando se publica una versión nueva, la aplicación muestra el aviso «Hay una versión nueva de Math Lab» con el botón *Actualizar*. La versión nueva no sustituye a la anterior hasta que el usuario lo acepta, para no recargar la página en mitad de un ejercicio. En sesiones largas se comprueba si hay actualizaciones cada hora.
 

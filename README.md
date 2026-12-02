@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.14.1-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.15.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -13,12 +13,13 @@
   <img src="docs/img/captura-movil.png" alt="Math Lab en un teléfono, con tema oscuro: ejercicio de raíces n-ésimas" width="24%" />
 </p>
 
-Math Lab es una aplicación de práctica de álgebra superior que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Cubre conjuntos, relaciones, funciones, progresiones aritméticas y números complejos.
+Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** y **Geometría** ya tienen su espacio y recibirán sus temas en próximas versiones.
 
 Funciona por completo en el cliente: la versión web es un sitio estático, sin servidor ni cuentas reales (el inicio de sesión es una demostración, véase más abajo), y el modo sin interfaz permite que personas, scripts y agentes de inteligencia artificial utilicen todas sus funciones desde la terminal, mediante JSON-RPC o a través del Model Context Protocol.
 
 ## Características
 
+- **Organizada por materias**, con una página de inicio (materias, temas con su progreso y «Continuar donde te quedaste»), una página por materia y la ruta de cada ejercicio.
 - **Ejercicios ilimitados y reproducibles.** Cada ejercicio se determina por la terna `tipo/dificultad/semilla`, que forma parte de la dirección y puede compartirse.
 - **Verificación exacta.** Racionales de precisión arbitraria, radicales y ángulos notables. La comparación numérica solo se utiliza cuando no existe forma exacta, y la interfaz lo indica.
 - **Retroalimentación precisa.** Distingue entre respuestas correctas, correctas en una forma no pedida, incompletas e incorrectas, y explica el motivo.
@@ -31,12 +32,14 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 - **Práctica mixta, repaso de los tipos con más fallos, progreso e historial**, almacenados únicamente en el navegador y exportables a un archivo que también lee el modo sin interfaz.
 - **Modo sin interfaz** para terminal, JSON-RPC 2.0 y MCP, en un único archivo sin dependencias.
 - **Uso sin conexión** desde la primera visita (incluidas las bibliotecas y sus fuentes), aviso de versiones nuevas e instalación como aplicación web progresiva.
-- **Cabeceras de seguridad** con una política de contenido (CSP) limitada al propio sitio y a la CDN.
+- **Cabeceras de seguridad** con una política de contenido (CSP) limitada al propio sitio: no se carga nada de otros dominios.
 - **Accesible** con teclado y con lector de pantalla: anuncios de resultados, pistas y pasos, lectura en español de las fórmulas, objetivos táctiles de 44 px y cero infracciones de axe (WCAG 2.2 AA). Véase [accesibilidad](docs/accesibilidad.md).
 - **Vistas previas al compartir** (Open Graph y Twitter) y contenido legible sin JavaScript, con la lista de temas generada a partir del catálogo.
-- **Coste de operación nulo:** sin dependencias de ejecución; las bibliotecas externas se cargan desde una CDN pública con integridad verificada.
+- **Coste de operación nulo:** sin dependencias de ejecución; KaTeX y MathLive se sirven desde el propio sitio con integridad verificada.
 
 ## Contenido
+
+### Álgebra superior
 
 | Tema | Tipos de ejercicio |
 |---|---|
@@ -48,6 +51,10 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 | Inducción matemática | Demostraciones por partes (caso base, hipótesis, paso inductivo y conclusión, con calificación parcial): fórmulas de sumas (potencias, geométricas, con i·rⁱ, telescópicas), divisibilidad (aⁿ + cn + e, dos bases, nᵖ − n), desigualdades con el primer n desde el que se cumplen (2ⁿ > n², n! > aⁿ, Bernoulli) y sucesiones recurrentes de primer y segundo orden (inducción fuerte) |
 | Polinomios | División (Ruffini, división larga, divisores no mónicos, coeficientes para que sea exacta), teoremas del residuo y del factor (exponentes grandes, parámetros, residuos entre divisores de grado 2), raíces racionales y factorización (raíces fraccionarias, irracionales, complejas y múltiples), relaciones de Cardano-Vieta (expresiones simétricas, raíces en progresión, raíces transformadas) y raíces complejas conjugadas (completar raíces, polinomio de menor grado, coeficientes desconocidos) |
 | Funciones | Dominio, codominio y rango; imagen y preimagen de elementos, subconjuntos e intervalos; inyectiva, sobreyectiva y biyectiva. Funciones finitas (diagramas sagitales, tablas y pares) y funciones reales afines, cuadráticas y racionales |
+
+### Cálculo y Geometría
+
+Próximamente: las dos materias ya aparecen en la aplicación y recibirán sus temas en próximas versiones (véase la [hoja de ruta](docs/hoja-de-ruta.md#cálculo-y-geometría)).
 
 Cada tipo dispone de tres niveles de dificultad. El [catálogo](docs/catalogo.md) incluye ejemplos de cada uno.
 
@@ -98,7 +105,7 @@ La referencia completa de comandos, del protocolo JSON-RPC y de las herramientas
 | [Arquitectura](docs/arquitectura.md) | Capas, módulos, flujo de datos y pruebas |
 | [Glosario de notación](docs/glosario.md) | Símbolos y abreviaturas de cada tema, con su significado y su escritura (generado automáticamente) |
 | [Catálogo de ejercicios](docs/catalogo.md) | Tipos de ejercicio con ejemplos (generado automáticamente) |
-| [Despliegue](docs/despliegue.md) | Compilación, Vercel, otros proveedores, CDN y uso sin conexión |
+| [Despliegue](docs/despliegue.md) | Compilación, Vercel, otros proveedores, bibliotecas y uso sin conexión |
 | [Contribuir](CONTRIBUTING.md) | Entorno de desarrollo, convenciones y procedimientos |
 | [Hoja de ruta](docs/hoja-de-ruta.md) | Temas planificados, uno por versión |
 | [Registro de cambios](CHANGELOG.md) | Historial de versiones |
@@ -124,7 +131,7 @@ src/
   core/        Aritmética exacta, conjuntos y parsers de LaTeX
   domain/      Contratos, generadores, campos de respuesta y reglas de práctica
   checking/    Calificación, validación y normalización de respuestas
-  services/    CDN, almacenamiento local, enrutado y service worker
+  services/    bibliotecas (KaTeX, MathLive), almacenamiento local, enrutado y service worker
   ui/          Componentes, adaptadores de KaTeX y MathLive, iconos y estilos
   app/         Composición, estado, controlador y atajos
   headless/    API, sesión, JSON-RPC, MCP y CLI

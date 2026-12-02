@@ -3,6 +3,7 @@ import type { Exercise } from '../domain/types';
 import { freshAttempt as freshPracticeAttempt, type Attempt as PracticeAttempt } from '../domain/practice';
 import type { CheckResult } from '../checking';
 import type { Prefs, Stats } from '../services/storage';
+import type { View } from '../services/router';
 
 /** Intento en curso: reglas de práctica más el último resultado mostrado. */
 export interface Attempt extends PracticeAttempt { result: CheckResult | null }
@@ -13,6 +14,8 @@ export interface State {
   stats: Stats;
   prefs: Prefs;
   drawerOpen: boolean;
+  /** Página que se muestra en lugar del ejercicio (inicio o materia); null mientras se practica. */
+  view: View | null;
 }
 
 export type Key = keyof State;

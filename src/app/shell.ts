@@ -1,6 +1,6 @@
 // Interfaz completa de la práctica. Se descarga aparte del punto de entrada (main.ts) para que la
 // pantalla de acceso se pinte sin esperar a este código ni a KaTeX.
-import { loadKatex, preloadMathLive } from '../services/cdn';
+import { loadKatex, preloadMathLive } from '../services/vendor';
 import { loadEditor } from '../ui/adapters/mathfield';
 import { storage, type Prefs } from '../services/storage';
 import { onRoute } from '../services/router';
@@ -11,6 +11,7 @@ import { h } from '../ui/dom';
 import { Header } from '../ui/components/header';
 import { Sidebar } from '../ui/components/sidebar';
 import { ExercisePanel } from '../ui/components/exercise';
+import { HomeView } from '../ui/components/home';
 import { Keyboard } from '../ui/components/keyboard';
 import { toast } from '../ui/components/toast';
 import { nextTask, whenIdle } from '../services/schedule';
@@ -52,7 +53,7 @@ export async function startApp(root: HTMLElement, prefs: Prefs): Promise<void> {
   preloadMathLive();
   await nextTask(); // la evaluación de KaTeX ocupó la tarea actual
 
-  const store = createStore({ exercise: null, attempt: freshAttempt(), stats: storage.loadStats(), prefs, drawerOpen: false });
+  const store = createStore({ exercise: null, attempt: freshAttempt(), stats: storage.loadStats(), prefs, drawerOpen: false, view: null });
   const ctl = createController(store, msg => toast(msg, 5000));
   const help = lazyDialog(root, () => import('../ui/components/help').then(m => m.HelpDialog));
   const progress = lazyDialog(root, () => import('../ui/components/progress').then(m => () => m.ProgressDialog(store, ctl)));
@@ -61,21 +62,38 @@ export async function startApp(root: HTMLElement, prefs: Prefs): Promise<void> {
   // Primero se genera y compone el ejercicio (aún fuera del documento); en otras tareas se compone el
   // resto de la interfaz y se sustituye el contenido estático de una vez, sin estados intermedios.
   // La primera apertura descarga el tema del ejercicio pedido; las siguientes se encadenan solas.
-  await new Promise<void>(resolve => { let first = true; onRoute(r => { const p = ctl.open(r); if (first) { first = false; void p.finally(resolve); } }); });
+  // Las páginas de inicio y de materia no descargan ningún tema.
+  await new Promise<void>(resolve => {
+    let first = true;
+    onRoute(r => {
+      const p = r.kind ? (ctl.show(r), Promise.resolve()) : ctl.open(r);
+      if (first) { first = false; void p.finally(resolve); }
+    });
+  });
   await nextTask();
   // La cabecera y el panel lateral (unos 350 nodos) se componen en otra tarea: ninguna pasa de unos
   // pocos milisegundos y el montaje final solo inserta lo ya construido.
   const header = Header(store, ctl, help.open, progress.open, () => { signOut(); location.reload(); });
   const side = Sidebar(store, ctl);
+  const home = HomeView(store, ctl);
+  const skip = h('a', { class: 'skip-link', href: '#main', onclick: (ev: Event) => { ev.preventDefault(); const m = document.getElementById('main'); m?.focus(); m?.scrollIntoView(); } });
+  const syncView = () => {
+    const v = store.get().view;
+    panel.el.hidden = !!v;
+    document.body.dataset.view = v ? v.kind : 'exercise';
+    skip.textContent = v ? 'Saltar al contenido' : 'Saltar al ejercicio';
+  };
+  store.on(['view'], syncView);
+  syncView();
   await nextTask();
 
   root.innerHTML = '';
   root.append(
-    h('a', { class: 'skip-link', href: '#main', onclick: (ev: Event) => { ev.preventDefault(); const m = document.getElementById('main'); m?.focus(); m?.scrollIntoView(); } }, 'Saltar al ejercicio'),
+    skip,
     header,
     h('div', { class: 'layout' },
       ...side,
-      h('main', { class: 'main', id: 'main', tabindex: -1 }, panel.el,
+      h('main', { class: 'main', id: 'main', tabindex: -1 }, home, panel.el,
         h('footer', { class: 'foot' }, 'Ejercicios generados y verificados con aritmética exacta, directamente en su navegador.'))),
   );
   // El teclado en pantalla (unos 400 nodos y una fórmula KaTeX por tecla) solo se construye ya si

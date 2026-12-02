@@ -1,8 +1,8 @@
-// Carga de librerías externas desde CDN libre (jsDelivr) con Subresource Integrity.
-// Las versiones y hashes están en cdn-manifest.ts.
-import { CDN } from './cdn-manifest';
+// Carga de las bibliotecas de terceros (KaTeX y MathLive), servidas desde el propio sitio y
+// comprobadas con Subresource Integrity. Las versiones, rutas y hashes están en vendor-manifest.ts.
+import { VENDOR } from './vendor-manifest';
 import { nextTask } from './schedule';
-export { CDN, CDN_PRECACHE } from './cdn-manifest';
+export { VENDOR } from './vendor-manifest';
 
 const TIMEOUT_MS = 20000;
 
@@ -27,7 +27,7 @@ function loadStyle(url: string, sri: string): Promise<void> {
 }
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
-  return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('Tiempo de espera agotado al cargar la CDN')), ms))]);
+  return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('Tiempo de espera agotado al cargar las bibliotecas')), ms))]);
 }
 
 let katex: Promise<void> | null = null;
@@ -35,8 +35,8 @@ let katex: Promise<void> | null = null;
 /** Carga KaTeX (hoja de estilos y script): imprescindible para mostrar el enunciado. Las llamadas siguientes reutilizan la carga; si falla, se puede reintentar. */
 export function loadKatex(): Promise<void> {
   katex ??= withTimeout(Promise.all([
-    loadStyle(CDN.katex.css.url, CDN.katex.css.sri),
-    loadScript(CDN.katex.js.url, CDN.katex.js.sri),
+    loadStyle(VENDOR.katex.css.url, VENDOR.katex.css.sri),
+    loadScript(VENDOR.katex.js.url, VENDOR.katex.js.sri),
   ]), TIMEOUT_MS).then(() => {
     if (!window.katex) throw new Error('KaTeX se descargó pero no se inicializó');
   });
@@ -54,8 +54,8 @@ let mathLive: Promise<void> | null = null;
 export function preloadMathLive(): void {
   if (document.querySelector('link[data-preload="mathlive"]')) return;
   const l = document.createElement('link');
-  l.rel = 'preload'; l.as = 'script'; l.href = CDN.mathlive.js.url;
-  l.integrity = CDN.mathlive.js.sri; l.crossOrigin = 'anonymous'; l.dataset.preload = 'mathlive';
+  l.rel = 'preload'; l.as = 'script'; l.href = VENDOR.mathlive.js.url;
+  l.integrity = VENDOR.mathlive.js.sri; l.crossOrigin = 'anonymous'; l.dataset.preload = 'mathlive';
   document.head.appendChild(l);
 }
 
@@ -65,7 +65,7 @@ export function preloadMathLive(): void {
  */
 export function loadMathLive(): Promise<void> {
   return (mathLive ??= (async () => {
-    await withTimeout(loadScript(CDN.mathlive.js.url, CDN.mathlive.js.sri), TIMEOUT_MS);
+    await withTimeout(loadScript(VENDOR.mathlive.js.url, VENDOR.mathlive.js.sri), TIMEOUT_MS);
     if (!window.MathLive) throw new Error('MathLive se descargó pero no se inicializó');
     await customElements.whenDefined('math-field');
     // La evaluación del script ya ocupó una tarea larga: los campos se crean en la siguiente.

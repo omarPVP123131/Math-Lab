@@ -59,6 +59,8 @@ La prueba `tests/e2e/accesibilidad.spec.ts` se ejecuta en la integración contin
 
 `tests/e2e/relaciones.spec.ts` comprueba la descripción accesible del grafo, las respuestas de pares y de clases con sus mensajes y la ausencia de infracciones de axe en ambos temas, también con la solución completa desplegada.
 
+`tests/e2e/materias.spec.ts` comprueba la página de inicio y las de materia: encabezados y regiones con nombre, la ruta (`nav` «Ruta», con la página actual marcada con `aria-current`), las pestañas de materia de la barra superior (`aria-current` en la materia actual), el foco que pasa al título al cambiar de página, la navegación con Atrás y la ausencia de infracciones de axe en el inicio, en Álgebra superior y en una materia «Próximamente», en ambos temas.
+
 `tests/e2e/adaptacion.spec.ts` comprueba la ausencia de desplazamiento horizontal entre 320 y 1366 px y el tamaño de los objetivos táctiles.
 
 Las pruebas automáticas no sustituyen a la revisión manual. Antes de publicar cambios en la interfaz conviene recorrer el flujo con NVDA o VoiceOver.

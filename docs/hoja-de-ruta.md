@@ -28,6 +28,11 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Teorema del binomio: números combinatorios, término general, desarrollos y problemas | Disponible | 0.12.0 |
 | Inducción matemática: sumas, divisibilidad, desigualdades y recurrencias | Disponible | 0.13.0 |
 | Polinomios: división, residuo y factor, raíces racionales, Cardano-Vieta y raíces conjugadas | Disponible | 0.14.0 |
+| Organización por materias (Álgebra superior, Cálculo, Geometría), página de inicio y arranque más rápido | Disponible | 0.15.0 |
+
+## Cálculo y Geometría
+
+Las dos materias ya tienen su espacio en la aplicación (inicio, página propia, barra superior y panel lateral), marcadas como «Próximamente». Sus temas se definirán a partir del programa que se proporcione; cada tema se publicará, como los de Álgebra superior, en una versión propia. El procedimiento técnico está en [Arquitectura, §8](arquitectura.md#8-añadir-temas-a-una-materia).
 
 ## Decisiones de orden y alcance
 

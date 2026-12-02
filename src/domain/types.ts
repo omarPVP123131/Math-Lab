@@ -19,21 +19,41 @@ import type { Rng } from './rng';
 export type Difficulty = 1 | 2 | 3;
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: 'Básico', 2: 'Intermedio', 3: 'Avanzado' };
 /**
- * Áreas de las matemáticas. Cada una agrupa temas y vive en su propia carpeta (src/domain/<área>/),
- * con sus generadores y su cargador por tema. Para añadir un área (p. ej. cálculo o geometría):
- * su tipo de temas, sus etiquetas, su entrada en AREA_TOPICS y su carpeta (véase docs/arquitectura.md).
+ * Materias (áreas de las matemáticas). Cada una agrupa temas y vive en su propia carpeta
+ * (src/domain/<área>/), con sus generadores y su cargador por tema. Cálculo y Geometría están
+ * declaradas, sin temas todavía: la interfaz las muestra como «Próximamente». Para añadir un tema a
+ * una materia: su tipo de temas, sus etiquetas, su entrada en AREA_TOPICS y su carpeta
+ * (véase docs/arquitectura.md).
  */
-export type Area = 'algebra';
-export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior' };
-export const AREA_ORDER: readonly Area[] = ['algebra'];
+export type Area = 'algebra' | 'calculus' | 'geometry';
+export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior', calculus: 'Cálculo', geometry: 'Geometría' };
+/** Nombre corto, para el selector de materia. */
+export const AREA_SHORT: Record<Area, string> = { algebra: 'Álgebra', calculus: 'Cálculo', geometry: 'Geometría' };
+/** Segmento de la dirección de la página de cada materia (#materia/<segmento>). */
+export const AREA_SLUG: Record<Area, string> = { algebra: 'algebra', calculus: 'calculo', geometry: 'geometria' };
+/** Resumen de cada materia, para su página. */
+export const AREA_BLURB: Record<Area, string> = {
+  algebra: 'Conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios.',
+  calculus: 'Los temas de Cálculo se añadirán en próximas versiones.',
+  geometry: 'Los temas de Geometría se añadirán en próximas versiones.',
+};
+export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'geometry'];
+export const areaBySlug = (slug: string): Area | undefined => AREA_ORDER.find(a => AREA_SLUG[a] === slug);
 
 export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial' | 'induction' | 'polynomials';
-export type Topic = AlgebraTopic;
+/** Temas de Cálculo y Geometría: ninguno todavía. */
+export type CalculusTopic = never;
+export type GeometryTopic = never;
+export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic;
 export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
+  calculus: [],
+  geometry: [],
 };
+/** Una materia está disponible si tiene al menos un tema. */
+export const areaAvailable = (a: Area): boolean => AREA_TOPICS[a].length > 0;
 /** Orden de presentación de todos los temas (barra lateral, práctica mixta, catálogo). */
 export const TOPIC_ORDER: readonly Topic[] = AREA_ORDER.flatMap(a => AREA_TOPICS[a]);
 export const areaOf = (t: Topic): Area => AREA_ORDER.find(a => AREA_TOPICS[a].includes(t))!;

@@ -1,0 +1,100 @@
+// Organización por materias: página de inicio, páginas de materia (Cálculo y Geometría, aún sin
+// temas, como «Próximamente»), ruta del ejercicio y navegación con el historial del navegador.
+import { test, expect } from '@playwright/test';
+import { axe, openExercise } from './helpers';
+
+const home = (page: import('@playwright/test').Page) => page.getByRole('heading', { name: 'Elige una materia' });
+
+test('el inicio presenta las tres materias y los temas de Álgebra superior', async ({ page }) => {
+  await page.goto('/');
+  await expect(home(page)).toBeVisible({ timeout: 20_000 });
+  const picker = page.getByRole('list', { name: 'Materias' });
+  await expect(picker.getByRole('link')).toHaveText([/Álgebra superior/, /Cálculo.*Próximamente/, /Geometría.*Próximamente/]);
+  await expect(page.locator('.topic-card')).toHaveCount(8);
+  await expect(page.locator('.subject.soon')).toHaveCount(2);
+  // Sin ejercicio a la vista: ni panel, ni teclado, ni tipo activo en el panel lateral.
+  await expect(page.locator('.exercise-panel')).toBeHidden();
+  await expect(page.locator('.type.active')).toHaveCount(0);
+  await expect(page).toHaveTitle(/Math Lab/);
+});
+
+test('las materias sin temas se muestran como «Próximamente»', async ({ page }) => {
+  await page.goto('/#materia/calculo');
+  await expect(page.locator('.home-title')).toHaveText('Cálculo', { timeout: 20_000 });
+  await expect(page.locator('.subj-badge')).toHaveText('Próximamente');
+  await expect(page).toHaveTitle('Cálculo · Math Lab');
+  // La ruta lleva de vuelta al inicio; desde ahí, a Geometría.
+  await page.getByRole('navigation', { name: 'Ruta' }).getByRole('link', { name: 'Inicio' }).click();
+  await expect(home(page)).toBeVisible();
+  await page.getByRole('list', { name: 'Materias' }).getByRole('link', { name: /Geometría/ }).click();
+  await expect(page).toHaveURL(/#materia\/geometria$/);
+  await expect(page.locator('.home-title')).toHaveText('Geometría');
+  // El panel lateral también las incluye.
+  await expect(page.locator('.side-soon')).toHaveCount(2);
+});
+
+test('una materia desconocida lleva al inicio', async ({ page }) => {
+  await page.goto('/#materia/quimica');
+  await expect(home(page)).toBeVisible({ timeout: 20_000 });
+});
+
+test('la ruta del ejercicio enlaza a su materia y la materia a cada tipo', async ({ page }) => {
+  await openExercise(page, 'po-div/1/1');
+  const crumbs = page.getByRole('navigation', { name: 'Ruta del ejercicio' });
+  await expect(crumbs).toContainText('Polinomios');
+  await crumbs.getByRole('link', { name: 'Álgebra superior' }).click();
+  await expect(page).toHaveURL(/#materia\/algebra$/);
+  await expect(page.locator('.home-title')).toHaveText('Álgebra superior');
+  await expect(page.locator('.exercise-panel')).toBeHidden();
+  // Cada tema muestra sus tipos; elegir uno abre un ejercicio de ese tipo.
+  await page.getByRole('list', { name: 'Tipos de ejercicio de Teorema del binomio' }).getByRole('button').first().click();
+  await expect(page).toHaveURL(/#bn-[a-z]+\/1\/\d+$/);
+  await expect(page.locator('.exercise-panel')).toBeVisible();
+  // Atrás vuelve a la página de la materia, y otra vez atrás, al ejercicio anterior.
+  await page.goBack();
+  await expect(page.locator('.home-title')).toHaveText('Álgebra superior');
+  await page.goBack();
+  await expect(page).toHaveURL(/#po-div\/1\/1$/);
+  await expect(page.locator('.exercise-panel')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'División de polinomios' })).toBeVisible();
+});
+
+test('«Empezar» abre el primer tipo sin resolver del tema y «Continuar» retoma el último', async ({ page }) => {
+  await page.goto('/');
+  await expect(home(page)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Continuar donde te quedaste')).toHaveCount(0);
+  await page.locator('.btn.primary[aria-describedby="tc-polynomials"]').click();
+  await expect(page).toHaveURL(/#po-div\//);
+  await expect(page.locator('math-field').first()).toBeVisible({ timeout: 20_000 });
+  // Ver la solución deja el ejercicio en el historial.
+  await page.getByRole('button', { name: /^Solución/ }).click();
+  await expect(page.locator('.solution-slot')).not.toBeEmpty();
+  await page.locator('.brand-link').click();
+  await expect(home(page)).toBeVisible();
+  const cont = page.getByRole('region', { name: 'Continuar donde te quedaste' });
+  await expect(cont).toContainText('División de polinomios');
+  await cont.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page).toHaveURL(/#po-div\//);
+});
+
+test('las pestañas de materia de la barra superior marcan la materia actual', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'en pantallas estrechas las materias están en el panel lateral');
+  await openExercise(page, 'c-div/1/1');
+  const tabs = page.getByRole('navigation', { name: 'Materias' });
+  await expect(tabs.getByRole('link', { name: 'Álgebra' })).toHaveAttribute('aria-current', 'true');
+  await tabs.getByRole('link', { name: /Cálculo/ }).click();
+  await expect(tabs.getByRole('link', { name: /Cálculo/ })).toHaveAttribute('aria-current', 'page');
+  await expect(tabs.getByRole('link', { name: 'Álgebra' })).not.toHaveAttribute('aria-current');
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  for (const [label, url] of [['inicio', '/'], ['materia', '/#materia/algebra'], ['materia próximamente', '/#materia/geometria']] as const) {
+    test(`sin infracciones de axe en la página de ${label} (tema ${theme === 'light' ? 'claro' : 'oscuro'})`, async ({ page }) => {
+      await page.addInitScript(t => localStorage.setItem('math-lab:prefs:v1', JSON.stringify({ theme: t })), theme);
+      await page.goto(url);
+      await expect(page.locator('.home h2')).toBeVisible({ timeout: 20_000 });
+      await page.evaluate(() => scrollTo(0, 0));
+      expect(await axe(page)).toEqual([]);
+    });
+  }
+}

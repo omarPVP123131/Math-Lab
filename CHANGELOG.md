@@ -6,6 +6,26 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.15.0] — 2026-12-02
+
+Organización por materias, una página de inicio y un arranque más rápido.
+
+### Añadido
+
+- **Materias:** el contenido se organiza en **Álgebra superior** (los ocho temas actuales), **Cálculo** y **Geometría**. Cálculo y Geometría ya tienen su espacio y aparecen como «Próximamente» hasta que se publiquen sus temas.
+- **Página de inicio:** la dirección principal abre una página con las tres materias, las tarjetas de los temas de Álgebra superior (con su progreso, «Empezar» y «Mezclar») y el acceso «Continuar donde te quedaste» al último tipo practicado. Se vuelve a ella con el logotipo o con «Inicio» en el panel lateral.
+- **Página de cada materia** (`#materia/algebra`, `#materia/calculo`, `#materia/geometria`): sus temas con todos sus tipos de ejercicio, o el aviso de «Próximamente».
+- **Pestañas de materia** en la barra superior (en pantallas anchas) que marcan la materia actual, y la **ruta del ejercicio** («Álgebra superior › Polinomios»), con enlace a la página de la materia.
+- **«Empezar»** en un tema abre el primer tipo que aún no tiene ningún ejercicio resuelto.
+
+### Cambiado
+
+- **Arranque más rápido:** KaTeX, MathLive y sus fuentes se sirven desde el propio sitio en lugar de jsDelivr. El navegador ya no abre una conexión con otro dominio antes de pintar el primer ejercicio, y los archivos reciben la caché inmutable del resto de la aplicación. La integridad (SRI) se sigue comprobando, y la compilación verifica que los archivos copiados coinciden con su hash.
+- **Seguridad:** la política de contenido (CSP) ya no permite ningún dominio externo.
+- La dirección principal sin ejercicio abre la página de inicio en lugar de un ejercicio de Conjuntos. Los enlaces a ejercicios (`#tipo/dificultad/semilla`) no cambian.
+- El panel lateral muestra un encabezado por materia (enlace a su página) y la práctica mixta agrupa los temas por materia.
+- El contenido que se ve mientras carga la aplicación y la descripción para buscadores se organizan también por materias.
+
 ## [0.14.1] — 2026-12-02
 
 Pulido de la interfaz de los ejercicios por partes y del panel lateral.
@@ -619,7 +639,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.14.1...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.12.0...v0.13.0

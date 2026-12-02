@@ -1,4 +1,4 @@
-// Tipos mínimos de las librerías cargadas por CDN (evita instalar paquetes sólo por sus tipos).
+// Tipos mínimos de las bibliotecas KaTeX y MathLive (servidas en /assets/vendor) (evita instalar paquetes sólo por sus tipos).
 export {};
 
 declare global {

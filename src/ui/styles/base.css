@@ -44,7 +44,9 @@ button { font: inherit; color: inherit; }
 .boot-status { display: flex; align-items: center; gap: .6rem; margin: .4rem 0; }
 .boot .boot-status .spinner { width: 22px; height: 22px; border-width: 2.5px; }
 .boot-topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.25rem; width: min(100%, 40rem); margin-top: .5rem; text-align: left; }
-.boot-topics h2 { margin: 0 0 .4rem; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.boot-area { grid-column: 1 / -1; margin: .4rem 0 -.6rem; font-size: 1rem; font-weight: 700; color: var(--ink); }
+.boot-area span { font-size: .75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.boot-topics h3 { margin: 0 0 .4rem; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .boot-topics ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .15rem; }
 .boot-topics li { font-size: .92rem; color: var(--muted); }
 .boot-foot { margin: .6rem 0 0; font-size: .85rem; }

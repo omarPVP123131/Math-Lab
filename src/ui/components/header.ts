@@ -1,10 +1,21 @@
-// Barra superior: marca, acceso al progreso y controles globales (tema y ayuda).
+// Barra superior: marca (enlace al inicio), materias, acceso al progreso y controles globales
+// (tema y ayuda).
 import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
 import type { Theme } from '../../services/storage';
 import { h } from '../dom';
 import { icon, LOGO, type IconName } from '../icons';
 import { accuracy } from '../../domain/practice';
+import { infoById } from '../../domain/catalog';
+import { AREA_ORDER, AREA_SHORT, areaAvailable, areaOf, type Area } from '../../domain/types';
+import { viewHash } from '../../services/router';
+
+/** Materia de la página o del ejercicio actual (ninguna en el inicio). */
+export function currentArea(s: ReturnType<Store['get']>): Area | null {
+  if (s.view) return s.view.kind === 'area' ? s.view.area : null;
+  const t = s.exercise && infoById(s.exercise.type)?.topic;
+  return t ? areaOf(t) : null;
+}
 
 /** Marca: dos conjuntos que se intersecan. */
 
@@ -23,10 +34,31 @@ export function Header(store: Store, ctl: Controller, openHelp: () => void, open
   store.on(['drawerOpen'], syncMenu);
   syncMenu();
 
+  // Materias: pestañas de navegación (enlaces), marcadas según la página o el ejercicio actual.
+  const subjects = h('nav', { class: 'subjects', 'aria-label': 'Materias' });
+  const subjectLinks = new Map<Area, HTMLAnchorElement>();
+  for (const a of AREA_ORDER) {
+    const link = h('a', { href: viewHash({ kind: 'area', area: a }), class: areaAvailable(a) ? '' : 'soon' }, AREA_SHORT[a]) as HTMLAnchorElement;
+    if (!areaAvailable(a)) link.appendChild(h('span', { class: 'soon-dot', title: 'Próximamente' }, 'pronto'));
+    subjectLinks.set(a, link);
+    subjects.appendChild(link);
+  }
+  const syncSubjects = () => {
+    const cur = currentArea(store.get());
+    for (const [a, link] of subjectLinks) {
+      link.classList.toggle('active', a === cur);
+      if (a === cur) link.setAttribute('aria-current', store.get().view ? 'page' : 'true'); else link.removeAttribute('aria-current');
+    }
+  };
+  store.on(['view', 'exercise'], syncSubjects);
+  syncSubjects();
+
   const el = h('header', { class: 'top' },
     h('div', { class: 'brand' }, menuBtn,
-      h('span', { class: 'logo', 'aria-hidden': 'true', html: LOGO }),
-      h('h1', { class: 'brand-name' }, 'Math Lab')),
+      h('a', { class: 'brand-link', href: '#inicio', title: 'Inicio' },
+        h('span', { class: 'logo', 'aria-hidden': 'true', html: LOGO }),
+        h('h1', { class: 'brand-name' }, 'Math Lab'))),
+    subjects,
     h('div', { class: 'top-actions' }, chip, themeBtn, helpBtn,
       signOut && h('button', { class: 'icon-btn', type: 'button', title: 'Cerrar sesión', 'aria-label': 'Cerrar sesión', onclick: signOut, html: icon('logout') })),
   );

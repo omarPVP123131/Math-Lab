@@ -8,7 +8,7 @@ Math Lab es una aplicación estática escrita en TypeScript estricto, sin framew
 2. **Determinismo.** Un ejercicio queda definido por `tipo/dificultad/semilla`. La misma terna produce el mismo resultado en cualquier entorno.
 3. **Separación por capas.** La lógica matemática no conoce la interfaz, y la interfaz no contiene lógica matemática. Las reglas de dependencia se verifican automáticamente.
 4. **Una sola implementación.** La web, la CLI, el protocolo JSON-RPC y el servidor MCP comparten generadores, verificador y reglas de práctica.
-5. **Coste de operación nulo.** Sitio estático sin servidor; las bibliotecas externas se cargan desde una CDN pública con versión fija e integridad verificada.
+5. **Coste de operación nulo.** Sitio estático sin servidor; KaTeX y MathLive se sirven desde el propio sitio con versión fija e integridad verificada.
 
 ## 2. Capas
 
@@ -20,7 +20,7 @@ Math Lab es una aplicación estática escrita en TypeScript estricto, sin framew
                        │               │               └────────┬─────────┘
                 ┌──────▼──────┐  ┌─────▼──────┐                 │
                 │     ui      │  │  services  │                 │
-                │ componentes │  │ CDN, local │                 │
+                │ componentes │  │ vendor,    │                 │
                 │ adaptadores │  │ Storage,   │                 │
                 └──────┬──────┘  │ router, SW │                 │
                        │         └─────┬──────┘                 │
@@ -97,16 +97,17 @@ El test `tests/layers.test.ts` analiza todas las importaciones y falla ante cual
 
 | Módulo | Responsabilidad |
 |---|---|
-| `cdn-manifest.ts` | Versiones, URL, hashes SRI y fuentes de KaTeX y MathLive (módulo puro, compartido con la compilación y las pruebas). |
-| `cdn.ts` | Carga de las bibliotecas con verificación de integridad y tiempo límite. |
+| `vendor-manifest.ts` | Versiones, rutas en `/assets/vendor/`, hashes SRI y fuentes de KaTeX y MathLive, y la lista de archivos que la compilación copia de `node_modules` (módulo puro, compartido con la compilación y las pruebas). |
+| `vendor.ts` | Carga de las bibliotecas con verificación de integridad y tiempo límite. |
 | `storage.ts` | Preferencias y estadísticas en `localStorage`, con migración de claves de versiones anteriores y aviso si el almacenamiento está bloqueado o lleno. |
 | `router.ts` | Enrutado por hash y enlaces compartibles; informa de las partes no válidas de un enlace. |
+| `routes.ts` | Direcciones de las páginas de inicio (`#inicio` o sin hash) y de materia (`#materia/calculo`, …); módulo puro. |
 | `schedule.ts` | Reparto del trabajo de arranque en tareas cortas (`nextTask`) y trabajo diferido a los ratos libres del navegador (`whenIdle`). |
 | `offline.ts` | Registro del service worker en producción y notificación de disponibilidad sin conexión y de versiones nuevas. |
 
 ### ui
 
-Componentes funcionales que crean DOM con un pequeño ayudante (`dom.ts`) y se suscriben a claves concretas del store: cabecera, barra lateral, panel de ejercicio, campos de respuesta, solución, teclado matemático, diálogos de ayuda, de progreso y de notación, notificaciones, diagramas de Venn en SVG (`venn.ts`, con una descripción textual de regiones y contenido), diagramas sagitales (`sagittal.ts`, con la lista de flechas como nombre accesible), grafos dirigidos de relaciones (`digraph.ts`, con lazos, arcos de ida y vuelta y la lista de pares como nombre accesible) y el diagrama interactivo de las respuestas de tipo regiones (`venn-input.ts`: clic sobre el dibujo y lista de casillas sincronizada, que es el control accesible). Los adaptadores (`adapters/katex.ts`, `adapters/mathfield.ts`) aíslan las bibliotecas externas. Los iconos son SVG en línea (`icons.ts`).
+Componentes funcionales que crean DOM con un pequeño ayudante (`dom.ts`) y se suscriben a claves concretas del store: cabecera (con las pestañas de materia), barra lateral, páginas de inicio y de materia (`home.ts`: tarjetas de materias y de temas, «Continuar donde te quedaste» y materias sin temas como «Próximamente»), panel de ejercicio, campos de respuesta, solución, teclado matemático, diálogos de ayuda, de progreso y de notación, notificaciones, diagramas de Venn en SVG (`venn.ts`, con una descripción textual de regiones y contenido), diagramas sagitales (`sagittal.ts`, con la lista de flechas como nombre accesible), grafos dirigidos de relaciones (`digraph.ts`, con lazos, arcos de ida y vuelta y la lista de pares como nombre accesible) y el diagrama interactivo de las respuestas de tipo regiones (`venn-input.ts`: clic sobre el dibujo y lista de casillas sincronizada, que es el control accesible). Los adaptadores (`adapters/katex.ts`, `adapters/mathfield.ts`) aíslan las bibliotecas externas. Los iconos son SVG en línea (`icons.ts`).
 
 ### app
 
@@ -118,7 +119,7 @@ Componentes funcionales que crean DOM con un pequeño ayudante (`dom.ts`) y se s
 
 ## 4. Flujo de datos en la web
 
-1. El router lee `#tipo/dificultad/semilla` y llama a `controller.open()`.
+1. El router lee la dirección. `#tipo/dificultad/semilla` llama a `controller.open()`; la página de inicio (sin hash o `#inicio`) y las de materia (`#materia/<materia>`) llaman a `controller.show()`, que guarda la página en `view` (el panel del ejercicio y el teclado se ocultan) sin descargar ningún tema.
 2. El controlador genera el ejercicio con `createExercise()` (que descarga el tema si aún no está) y actualiza el store.
 3. Los componentes suscritos a `exercise` se vuelven a dibujar.
 4. Al verificar, el panel lee los campos y llama a `controller.submit()`, que califica con `check()` y aplica `applySubmit()` (reglas de práctica).
@@ -132,10 +133,10 @@ Los generadores trabajan en sentido inverso: eligen primero una solución con va
 
 | Biblioteca | Uso | Carga |
 |---|---|---|
-| KaTeX 0.19.1 | Composición tipográfica de fórmulas | jsDelivr con SRI |
-| MathLive 0.111.4 | Editor matemático | jsDelivr con SRI, después del primer pintado |
+| KaTeX 0.19.1 | Composición tipográfica de fórmulas | Propio sitio (`/assets/vendor/`) con SRI |
+| MathLive 0.111.4 | Editor matemático | Propio sitio (`/assets/vendor/`) con SRI, después del primer pintado |
 
-Las dependencias de desarrollo son Vite, TypeScript, tsx, `@types/node` y KaTeX (para comprobar en los tests que todo el LaTeX generado compila). El modo sin interfaz no utiliza ninguna biblioteca externa.
+Ambas se instalan como dependencias de desarrollo con versión exacta; la compilación copia sus archivos (comprobando el hash) y el sitio no pide nada a otros dominios. Las demás dependencias de desarrollo son Vite, TypeScript, tsx, `@types/node`, Playwright y axe (KaTeX sirve además para comprobar en los tests que todo el LaTeX generado compila). El modo sin interfaz no utiliza ninguna biblioteca externa.
 
 ## 7. Pruebas
 
@@ -145,23 +146,24 @@ Las dependencias de desarrollo son Vite, TypeScript, tsx, `@types/node` y KaTeX 
 | `tests/parser.test.ts` | Casos de entrada representativos de MathLive y su calificación esperada. |
 | `tests/generators.test.ts` | Genera N ejercicios por tipo y dificultad (150 por defecto; 1 000 en la integración continua), compila todo su LaTeX con KaTeX y comprueba que la respuesta oficial se califica como correcta. |
 | `tests/comprehension.test.ts` | Descripciones de conjuntos por comprensión: cada una define exactamente el conjunto esperado. |
-| `tests/headers.test.ts` | La CSP de `vercel.json` permite exactamente los orígenes de la CDN e incluye el hash del script en línea. |
+| `tests/headers.test.ts` | La CSP de `vercel.json` no permite orígenes externos e incluye el hash del script en línea; la precarga de `index.html` coincide con `vendor-manifest.ts`. |
+| `tests/subjects.test.ts` | Materias (cada tema en una sola; Cálculo y Geometría sin temas todavía) y direcciones de las páginas de inicio y de materia. |
 | `tests/glossary.test.ts` | Toda la notación de los ejercicios generados tiene entrada en el glosario de su tema; cada entrada aparece en algún ejercicio; el LaTeX compila; las formas en texto plano se aceptan y `docs/glosario.md` está actualizado. |
 | `tests/headless.test.ts` | Normalización, ejemplos documentados, reglas de práctica, sesión, JSON-RPC, MCP y la CLI como proceso real. |
 | `tests/e2e/*.spec.ts` | Pruebas de extremo a extremo con Playwright sobre la compilación de producción servida por `vite preview` (con las mismas cabeceras que Vercel), en escritorio y en móvil emulado: flujo de práctica, uso sin conexión, accesibilidad con axe, uso con teclado y adaptación a pantallas. |
 
 `npm run check` ejecuta las pruebas y la compilación, igual que la integración continua. Las pruebas de extremo a extremo se ejecutan aparte con `npm run test:e2e`, después de `npm run build`; la integración continua las ejecuta en un trabajo propio. Los detalles de accesibilidad están en [accesibilidad.md](accesibilidad.md).
 
-## 8. Añadir un área
+## 8. Añadir temas a una materia
 
-El código de los ejercicios está separado por áreas para poder añadir otras (cálculo, geometría) sin tocar las existentes. Un área nueva necesita:
+El código de los ejercicios está separado por materias (áreas). Álgebra superior, Cálculo y Geometría ya están declaradas en `src/domain/types.ts` (`Area`, `AREA_LABEL`, `AREA_SHORT`, `AREA_SLUG`, `AREA_BLURB`, `AREA_ORDER`); Cálculo y Geometría aún no tienen temas (`CalculusTopic` y `GeometryTopic` son `never`) y la interfaz las muestra como «Próximamente» en el inicio, en su página, en la barra superior y en el panel lateral. En cuanto una materia tiene un tema, aparece como disponible sin más cambios en la interfaz. Para dar temas a Cálculo o Geometría:
 
-1. **Tipos** (`src/domain/types.ts`): su nombre en `Area`, `AREA_LABEL` y `AREA_ORDER`; un tipo con sus temas (como `AlgebraTopic`), añadido a la unión `Topic`; las etiquetas en `TOPIC_LABEL`; y la lista de temas, en orden, en `AREA_TOPICS`. `TOPIC_ORDER` y `areaOf` se derivan solos.
+1. **Tipos** (`src/domain/types.ts`): los temas en `CalculusTopic` o `GeometryTopic`, sus etiquetas en `TOPIC_LABEL`, la lista en orden en `AREA_TOPICS` y el resumen de la materia en `AREA_BLURB`. `TOPIC_ORDER` y `areaOf` se derivan solos. (Para una materia nueva, añádala también a `Area` y a las tablas de etiquetas.)
 2. **Carpeta** `src/domain/<área>/`: una subcarpeta por tema con un generador por archivo, más
    - `index.ts`, que exporta todos sus generadores (como `algebraGenerators`);
    - `loaders.ts`, con un `import()` por tema (como `algebraLoaders`).
 3. **Registro y carga**: añadir los generadores del área al array de `registry.ts` y sus cargadores al objeto `LOADERS` de `loader.ts`.
-4. **Interfaz**: el símbolo de cada tema en `TOPIC_ICON` (`src/ui/components/sidebar.ts`). La barra lateral muestra un encabezado por área y la práctica mixta ofrece los temas nuevos sin más cambios.
+4. **Interfaz**: el símbolo de cada tema en `TOPIC_ICON` (`src/ui/topic-icons.ts`). El inicio, la página de la materia, la barra lateral y la práctica mixta muestran los temas nuevos sin más cambios. Actualice `tests/subjects.test.ts`, que hoy comprueba que Cálculo y Geometría no tienen temas.
 5. **Notación**: las entradas del glosario de cada tema (`src/domain/glossary.ts`); la prueba del glosario exige que toda la notación de los ejercicios tenga entrada.
 6. **Generar y comprobar**: `npm run docs:catalog` regenera el catálogo de la web y la documentación; después, `npm run check`. Las pruebas de generadores recorren todos los tipos del registro y comprueban que el catálogo y la carga por tema coinciden con él.
 

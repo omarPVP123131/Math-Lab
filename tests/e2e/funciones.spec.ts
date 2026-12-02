@@ -72,6 +72,9 @@ for (const theme of ['light', 'dark'] as const) {
       await openExercise(page, id);
       await page.getByRole('button', { name: /Solución/ }).click();
       await page.getByRole('button', { name: 'Mostrar todo' }).click();
+      // Arriba del todo: a media página, axe cuenta como tapado por la barra superior fija (y sus
+      // enlaces y botones) cualquier control que quede debajo de ella.
+      await page.evaluate(() => scrollTo(0, 0));
       const v = await axe(page);
       expect(v, `${id}: ${JSON.stringify(v, null, 1)}`).toEqual([]);
     }

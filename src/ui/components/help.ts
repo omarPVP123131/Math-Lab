@@ -3,7 +3,7 @@ import { focusableWhenScrollable } from '../a11y';
 import { h } from '../dom';
 import { tex } from '../adapters/katex';
 import { icon, iconLabel } from '../icons';
-import { CDN } from '../../services/cdn';
+import { VENDOR } from '../../services/vendor-manifest';
 import { toast } from './toast';
 import { GLOSSARY } from '../../domain/glossary';
 
@@ -42,7 +42,7 @@ export function HelpDialog(): { el: HTMLDialogElement; open(): void } {
       h('div', { class: 'help-cli-actions' },
         h('a', { class: 'btn sm', href: './math-lab.mjs', download: 'math-lab.mjs', html: iconLabel('download', 'Descargar math-lab.mjs') }),
         copy)),
-    h('p', { class: 'help-foot muted' }, `Las respuestas se verifican con aritmética exacta en el navegador. Bibliotecas cargadas por CDN: KaTeX ${CDN.katex.version} y MathLive ${CDN.mathlive.version}.`));
+    h('p', { class: 'help-foot muted' }, `Las respuestas se verifican con aritmética exacta en el navegador. Bibliotecas: KaTeX ${VENDOR.katex.version} y MathLive ${VENDOR.mathlive.version}, servidas desde este mismo sitio.`));
   el.addEventListener('click', ev => { if (ev.target === el) el.close(); });
   return { el, open: () => el.showModal() };
 }

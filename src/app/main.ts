@@ -12,7 +12,7 @@ import { whenIdle } from '../services/schedule';
 import { currentSession } from '../services/auth';
 import { LoginScreen } from '../ui/components/login';
 import { h } from '../ui/dom';
-import { loadKatex } from '../services/cdn';
+import { loadKatex } from '../services/vendor';
 import { parseHash } from '../services/router';
 import { infoById } from '../domain/catalog';
 import { loadTopic } from '../domain/loader';
@@ -27,7 +27,7 @@ function showError(err: unknown) {
     h('h1', {}, offline ? 'Sin conexión' : 'No se pudieron cargar las bibliotecas'),
     h('p', {}, offline
       ? 'Este navegador todavía no tiene guardada una copia de Math Lab. Ábralo una vez con conexión; a partir de entonces funcionará también sin ella.'
-      : 'Math Lab utiliza KaTeX y MathLive desde la CDN de jsDelivr. Compruebe la conexión o permita el dominio cdn.jsdelivr.net en los bloqueadores de contenido.'),
+      : 'No se pudieron descargar KaTeX o MathLive, las bibliotecas que muestran y editan las fórmulas. Compruebe la conexión e inténtelo de nuevo.'),
     h('p', { class: 'muted' }, String((err as Error)?.message ?? err)),
     h('button', { class: 'btn primary', type: 'button', onclick: () => location.reload() }, 'Reintentar')));
 }

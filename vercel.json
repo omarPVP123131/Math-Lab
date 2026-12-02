@@ -39,7 +39,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-eN2Ad1hqByi6UiKDqiZVQ8sNV5h5EoNMJhcYClI+Fzo='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net data:; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors *; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'sha256-UYl+io9EDfO9VPUvNAZcSZH7rN7N6OfsbvSxrHFHRZ8='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors *; upgrade-insecure-requests"
         },
         {
           "key": "X-Content-Type-Options",

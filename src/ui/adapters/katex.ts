@@ -1,4 +1,4 @@
-// Adaptador de KaTeX (cargado por CDN). Toda la interfaz renderiza LaTeX a través de aquí.
+// Adaptador de KaTeX (servido desde el propio sitio). Toda la interfaz renderiza LaTeX a través de aquí.
 import { splitTexList } from '../../core/tex-list';
 
 export function tex(s: string, display = false): string {

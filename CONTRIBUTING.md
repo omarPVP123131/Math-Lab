@@ -79,26 +79,23 @@ Cada operación se declara una única vez en `src/headless/protocol.ts` (método
 3. Si procede, añada un comando en `src/headless/cli.ts` y su formato en `src/headless/markdown.ts`.
 4. Documéntela en `docs/headless.md` y añada pruebas en `tests/headless.test.ts`.
 
-## Actualizar las bibliotecas de la CDN
+## Actualizar KaTeX o MathLive
 
-Las versiones, los hashes de integridad y la lista de fuentes se definen únicamente en `src/services/cdn-manifest.ts`. De ese módulo se derivan la carga en la aplicación, la precaché del service worker y la prueba de la CSP.
+KaTeX y MathLive se instalan como dependencias de desarrollo (`katex` y `mathlive`, con versión exacta) y la compilación copia sus archivos a `dist/assets/vendor/<biblioteca>@<versión>/`: el sitio no pide nada a otros dominios. Las versiones, las rutas, los hashes de integridad y la lista de fuentes se definen únicamente en `src/services/vendor-manifest.ts`. De ese módulo se derivan la carga en la aplicación, la copia en la compilación, la precaché del service worker y la prueba de cabeceras.
 
-1. Actualice la versión en las URL.
-2. Calcule los nuevos hashes:
+1. Instale la versión nueva con versión exacta: `npm install -D --save-exact katex@X.Y.Z` (o `mathlive@X.Y.Z`).
+2. Actualice la versión en `src/services/vendor-manifest.ts` y calcule los hashes nuevos:
 
    ```bash
-   for u in \
-     https://cdn.jsdelivr.net/npm/katex@X.Y.Z/dist/katex.min.js \
-     https://cdn.jsdelivr.net/npm/katex@X.Y.Z/dist/katex.min.css \
-     https://cdn.jsdelivr.net/npm/mathlive@X.Y.Z/mathlive.min.js; do
-     echo "$u"; echo "sha384-$(curl -sL "$u" | openssl dgst -sha384 -binary | openssl base64 -A)"
+   for f in node_modules/katex/dist/katex.min.js node_modules/katex/dist/katex.min.css node_modules/mathlive/mathlive.min.js; do
+     echo "$f"; echo "sha384-$(openssl dgst -sha384 -binary "$f" | openssl base64 -A)"
    done
    ```
 
-3. Actualice la versión de `katex` en `devDependencies` para que las pruebas usen la misma.
-4. Compruebe que las fuentes de MathLive siguen siendo idénticas a las de KaTeX (la aplicación usa un único juego, el de KaTeX). Si dejaran de serlo, apunte `CDN.mathlive.fonts` al directorio `fonts` de MathLive y añada sus archivos a la precaché.
-5. Ejecute `npm run test:headers`: falla si la CSP de `vercel.json` no permite exactamente los orígenes que usa la aplicación.
-6. Compruebe en el navegador, con `npm run build && npx vite preview`, el editor, el teclado virtual, las fuentes, las fórmulas y el uso sin conexión. `vite preview` aplica las mismas cabeceras que Vercel. Si un hash no coincide, el navegador bloquea el archivo y la aplicación muestra la pantalla de error.
+3. Actualice las rutas y los hashes de la precarga de `index.html` (script en línea) y, con ello, su hash en la CSP de `vercel.json` (véase la sección siguiente).
+4. Compruebe que las fuentes de MathLive siguen siendo idénticas a las de KaTeX (la aplicación usa un único juego, el de KaTeX). Si dejaran de serlo, apunte `VENDOR.mathlive.fonts` a un directorio propio y añada sus archivos a `VENDOR_FILES`.
+5. `npm run build` falla si un archivo instalado no coincide con su hash de `vendor-manifest.ts` (otra versión instalada, por ejemplo), y `npm run test:headers` falla si la precarga de `index.html` o la CSP no corresponden al manifiesto.
+6. Compruebe en el navegador, con `npm run build && npx vite preview`, el editor, el teclado virtual, las fuentes, las fórmulas y el uso sin conexión. `vite preview` aplica las mismas cabeceras que Vercel.
 
 ## Modificar el script en línea de `index.html`
 
@@ -107,7 +104,7 @@ La CSP autoriza el único script en línea (la aplicación del tema antes del pr
 ## Convenciones
 
 - TypeScript estricto, sin variables ni parámetros sin usar.
-- Sin dependencias de ejecución nuevas. Si una biblioteca es imprescindible en la web, cárguela desde la CDN con versión fija y SRI.
+- Sin dependencias de ejecución nuevas. Si una biblioteca es imprescindible en la web, instálela con versión exacta y sírvala desde `/assets/vendor/` con SRI, como KaTeX y MathLive.
 - Textos de la interfaz, mensajes y documentación en español, con registro formal. Identificadores de código en inglés.
 - Sin emojis en la interfaz ni en la documentación; los iconos de la interfaz son SVG (`src/ui/icons.ts`).
 - Mensajes de commit según [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/): `feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`.

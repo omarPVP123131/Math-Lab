@@ -143,7 +143,8 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
   }));
   let wasOn = false;
   const renderVisibility = () => {
-    const on = store.get().prefs.keyboard;
+    // En las páginas de inicio y de materia no hay campos de respuesta: el teclado se oculta.
+    const on = store.get().prefs.keyboard && !store.get().view;
     el.hidden = !on;
     if (on && !wasOn) {
       const mf = activeField() ?? document.querySelector<HTMLElement>('math-field');
@@ -161,7 +162,7 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
   }).observe(el);
   onActiveFieldChange(mf => { if (mf) keepFieldVisible(mf); });
   store.on(['exercise'], () => { syncLayerWithExercise(); renderVisibility(); });
-  store.on(['prefs'], renderVisibility);
+  store.on(['prefs', 'view'], renderVisibility);
   syncLayerWithExercise();
   renderVisibility();
   return el;

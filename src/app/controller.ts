@@ -1,11 +1,11 @@
 // Casos de uso de la interfaz. Orquesta dominio, verificación y servicios; no toca el DOM.
 import { CATALOG, infoById, infoByTopic } from '../domain/catalog';
 import { createExercise } from '../domain/loader';
-import type { Difficulty, Exercise, GeneratorInfo } from '../domain/types';
+import type { Difficulty, Exercise, GeneratorInfo, Topic } from '../domain/types';
 import { applyHint, applyReveal, applySubmit, type Stats } from '../domain/practice';
 import { reviewCandidates } from '../domain/progress';
 import { check, type CheckResult } from '../checking';
-import { navigate, randomSeed, replaceRoute, type ParsedRoute } from '../services/router';
+import { navigate, randomSeed, replaceRoute, viewHash, type ParsedRoute, type View } from '../services/router';
 import { storage, type MixMode, type Theme } from '../services/storage';
 import { freshAttempt, type Store } from './store';
 
@@ -83,9 +83,27 @@ export function createController(store: Store, notify: Notify = () => {}) {
       }
       if (token !== opening) return;
       failures = 0;
-      store.set({ exercise, attempt: freshAttempt(), drawerOpen: false });
+      store.set({ exercise, attempt: freshAttempt(), drawerOpen: false, view: null });
       if (s().prefs.difficulty !== difficulty) setPrefs({ difficulty });
     },
+    /** Muestra una página (inicio o materia); descarta la apertura de un ejercicio que siga en curso. */
+    show(v: View) {
+      ++opening;
+      store.set({ view: v, drawerOpen: false });
+    },
+    /** Va a una página cambiando la dirección (queda en el historial). */
+    goTo(v: View) {
+      if (location.hash === viewHash(v)) this.show(v);
+      else location.hash = viewHash(v);
+    },
+    /** Abre un tema: el primer tipo que aún no tiene ningún ejercicio resuelto (o el primero). */
+    practiceTopic(topic: Topic) {
+      const gens = infoByTopic(topic);
+      const g = gens.find(x => !(s().stats.perType[x.id]?.s)) ?? gens[0];
+      if (g) this.selectType(g.id);
+    },
+    /** Práctica mixta de un tema, abierta desde su tarjeta. */
+    mixTopic(topic: Topic) { this.setMix(topic); },
     next() { navigate({ type: nextType(), difficulty: s().exercise?.difficulty ?? s().prefs.difficulty, seed: randomSeed() }); },
     selectType(type: string) {
       if (s().prefs.mix !== 'off') setPrefs({ mix: 'off' });
@@ -104,8 +122,8 @@ export function createController(store: Store, notify: Notify = () => {}) {
     },
 
     submit(inputs: Record<string, string>): CheckResult {
-      const { exercise } = s();
-      if (!exercise) return { status: 'error', message: 'No hay ejercicio.' };
+      const { exercise, view } = s();
+      if (!exercise || view) return { status: 'error', message: 'No hay ejercicio.' };
       if (Object.values(inputs).every(v => !v || !v.trim())) {
         const r: CheckResult = { status: 'error', message: 'Escribe tu respuesta primero.' };
         store.set({ attempt: { ...s().attempt, result: r } });
@@ -119,8 +137,8 @@ export function createController(store: Store, notify: Notify = () => {}) {
     },
 
     hint() {
-      const { exercise, attempt, stats } = s();
-      if (!exercise) return;
+      const { exercise, attempt, stats, view } = s();
+      if (!exercise || view) return;
       const next = applyHint({ stats, attempt }, exercise);
       if (next.attempt === attempt) return;
       store.set({ attempt: { ...attempt, ...next.attempt }, stats: next.stats });
@@ -128,8 +146,8 @@ export function createController(store: Store, notify: Notify = () => {}) {
     },
 
     reveal() {
-      const { exercise, attempt, stats } = s();
-      if (!exercise || attempt.revealed) return;
+      const { exercise, attempt, stats, view } = s();
+      if (!exercise || view || attempt.revealed) return;
       const next = applyReveal({ stats, attempt }, exercise);
       store.set({ attempt: { ...attempt, ...next.attempt }, stats: next.stats });
       saveStats();

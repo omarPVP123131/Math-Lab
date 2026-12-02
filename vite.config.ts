@@ -2,9 +2,9 @@ import { defineConfig, type Plugin } from 'vite';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { CDN_PRECACHE } from './src/services/cdn-manifest.ts';
+import { VENDOR_FILES } from './src/services/vendor-manifest.ts';
 import { GENERATORS } from './src/domain/registry.ts';
-import { TOPIC_LABEL, TOPIC_ORDER } from './src/domain/types.ts';
+import { AREA_LABEL, AREA_ORDER, AREA_TOPICS, TOPIC_LABEL, TOPIC_ORDER } from './src/domain/types.ts';
 import pkg from './package.json' with { type: 'json' };
 
 /**
@@ -24,16 +24,20 @@ const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
  */
 function staticContent(): Plugin {
   let outDir = 'dist';
-  const topics = TOPIC_ORDER.map(t => {
-    const items = GENERATORS.filter(g => g.topic === t).map(g => `              <li>${esc(g.title)}</li>`).join('\n');
-    return `          <div>\n            <h2>${esc(TOPIC_LABEL[t])}</h2>\n            <ul>\n${items}\n            </ul>\n          </div>`;
+  // Lista por materias: cada una con sus temas y tipos; las que aún no tienen temas, como «próximamente».
+  const topics = AREA_ORDER.map(a => {
+    if (!AREA_TOPICS[a].length) return `          <h2 class="boot-area">${esc(AREA_LABEL[a])} <span>próximamente</span></h2>`;
+    return [`          <h2 class="boot-area">${esc(AREA_LABEL[a])}</h2>`, ...AREA_TOPICS[a].map(t => {
+      const items = GENERATORS.filter(g => g.topic === t).map(g => `              <li>${esc(g.title)}</li>`).join('\n');
+      return `          <div>\n            <h3>${esc(TOPIC_LABEL[t])}</h3>\n            <ul>\n${items}\n            </ul>\n          </div>`;
+    })].join('\n');
   }).join('\n');
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: 'Math Lab',
     url: `${SITE_URL}/`,
-    description: 'Ejercicios procedurales de álgebra superior con verificación exacta, pistas graduales y soluciones paso a paso.',
+    description: 'Ejercicios procedurales de matemáticas (álgebra superior; cálculo y geometría, próximamente) con verificación exacta, pistas graduales y soluciones paso a paso.',
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Cualquiera (navegador web)',
     inLanguage: 'es',
@@ -61,8 +65,37 @@ function staticContent(): Plugin {
 }
 
 /**
+ * Bibliotecas de terceros (KaTeX, MathLive y sus fuentes) servidas desde el propio sitio: la
+ * compilación las copia de node_modules a /assets/vendor/<biblioteca>@<versión>/ (y comprueba que
+ * coinciden con su hash SRI), y el servidor de desarrollo las sirve desde node_modules.
+ */
+function vendor(): Plugin {
+  const read = (src: string) => readFileSync(resolve('node_modules', src));
+  return {
+    name: 'math-lab-vendor',
+    generateBundle() {
+      for (const f of VENDOR_FILES) {
+        const data = read(f.src);
+        if (f.sri && `sha384-${createHash('sha384').update(data).digest('base64')}` !== f.sri)
+          throw new Error(`vendor: ${f.src} no coincide con su hash SRI de vendor-manifest.ts (¿otra versión instalada?)`);
+        this.emitFile({ type: 'asset', fileName: f.url.slice(1), source: data });
+      }
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const f = VENDOR_FILES.find(v => v.url === req.url?.split('?')[0]);
+        if (!f) return next();
+        const type = f.url.endsWith('.js') ? 'text/javascript' : f.url.endsWith('.css') ? 'text/css' : 'font/woff2';
+        res.setHeader('Content-Type', type);
+        res.end(read(f.src));
+      });
+    },
+  };
+}
+
+/**
  * Completa dist/sw.js con la lista de recursos que deben quedar guardados en la instalación:
- * los archivos de la compilación (con hash) y las bibliotecas de la CDN. El identificador de
+ * los archivos de la compilación (con hash) y las bibliotecas de /assets/vendor. El identificador de
  * compilación deriva de esa lista, por lo que cada despliegue con cambios crea una caché nueva
  * y activa el aviso de actualización.
  */
@@ -78,13 +111,13 @@ function precache(): Plugin {
     },
     writeBundle() {
       local.sort();
-      const lists = { local, cdn: [...CDN_PRECACHE] };
+      const lists = { local };
       const build = createHash('sha256').update(JSON.stringify(lists)).update(readFileSync('public/sw.js')).digest('hex').slice(0, 10);
       const file = resolve(outDir, 'sw.js');
       const src = readFileSync('public/sw.js', 'utf8');
       const out = src
         .replace("const BUILD = 'dev';", `const BUILD = '${build}';`)
-        .replace('const PRECACHE = { local: [], cdn: [] };', `const PRECACHE = ${JSON.stringify(lists)};`);
+        .replace('const PRECACHE = { local: [] };', `const PRECACHE = ${JSON.stringify(lists)};`);
       if (out === src || out.includes("BUILD = 'dev'")) throw new Error('precache: no se encontraron los marcadores de public/sw.js');
       writeFileSync(file, out);
     },
@@ -103,5 +136,5 @@ export default defineConfig({
   preview: { host: '0.0.0.0', allowedHosts: true, headers: vercelHeaders() },
   build: { target: 'es2022', chunkSizeWarningLimit: 1500 },
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
-  plugins: [staticContent(), precache()],
+  plugins: [staticContent(), vendor(), precache()],
 });

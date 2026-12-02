@@ -3,7 +3,7 @@ import { announce, focusableWhenScrollable, speechFromHtml } from '../a11y';
 import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
 import { infoById } from '../../domain/catalog';
-import { DIFFICULTY_LABEL, TOPIC_LABEL, type Difficulty } from '../../domain/types';
+import { AREA_LABEL, DIFFICULTY_LABEL, TOPIC_LABEL, areaOf, type Difficulty } from '../../domain/types';
 import type { CheckResult } from '../../checking';
 import { clear, h } from '../dom';
 import { rich, tex } from '../adapters/katex';
@@ -14,7 +14,7 @@ import { digraphSvg } from './digraph';
 import { Solution } from './solution';
 import { toast } from './toast';
 import { icon, iconLabel, type IconName } from '../icons';
-import { shareUrl } from '../../services/router';
+import { shareUrl, viewHash } from '../../services/router';
 
 const ICON: Record<CheckResult['status'], IconName> = { correct: 'check', partial: 'half', wrong: 'x', error: 'alert' };
 const STATUS_TITLE: Record<CheckResult['status'], string> = { correct: 'Correcto', partial: 'Casi', wrong: 'Incorrecto', error: 'Revise la escritura' };
@@ -26,7 +26,8 @@ export interface ExerciseView { el: HTMLElement; submit(): void; clearAnswer(): 
 
 export function ExercisePanel(store: Store, ctl: Controller, openNotation: () => void): ExerciseView {
   // ---- encabezado ----
-  const topicLbl = h('p', { class: 'ex-topic' });
+  // Ruta: materia (enlace a su página) › tema.
+  const topicLbl = h('nav', { class: 'ex-topic', 'aria-label': 'Ruta del ejercicio' });
   const title = h('h2', { class: 'ex-title', id: 'ex-title' });
   const desc = h('p', { class: 'ex-desc' });
   // Botones conmutables (no radio): elegir una dificultad genera un ejercicio nuevo, por lo que no
@@ -81,7 +82,9 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
   const renderHead = () => {
     const { exercise: ex, prefs } = store.get(); if (!ex) return;
     const g = infoById(ex.type)!;
-    topicLbl.innerHTML = prefs.mix !== 'off' ? `${icon('shuffle', 13)}<span>Práctica mixta · ${TOPIC_LABEL[g.topic]}</span>` : `<span>${TOPIC_LABEL[g.topic]}</span>`;
+    const area = areaOf(g.topic);
+    topicLbl.innerHTML = `<a href="${viewHash({ kind: 'area', area })}">${AREA_LABEL[area]}</a><span class="sep" aria-hidden="true">›</span>`
+      + (prefs.mix !== 'off' ? `${icon('shuffle', 13)}<span>Práctica mixta · ${TOPIC_LABEL[g.topic]}</span>` : `<span>${TOPIC_LABEL[g.topic]}</span>`);
     title.textContent = g.title;
     desc.textContent = g.description;
     share.title = `Compartir este ejercicio (semilla ${ex.seed})`;

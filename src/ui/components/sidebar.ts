@@ -1,16 +1,16 @@
-// Navegación por temas: búsqueda, práctica mixta y tipos de ejercicio agrupados por área
-// (encabezado) y tema (sección plegable). En pantallas estrechas funciona como cajón lateral.
+// Navegación por temas: inicio, búsqueda, práctica mixta y tipos de ejercicio agrupados por materia
+// (encabezado, enlace a su página) y tema (sección plegable). Las materias sin temas aparecen como
+// «Próximamente». En pantallas estrechas funciona como cajón lateral.
 import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
 import { infoById, infoByTopic } from '../../domain/catalog';
-import { AREA_LABEL, AREA_ORDER, AREA_TOPICS, TOPIC_LABEL, TOPIC_ORDER, type Area, type Topic } from '../../domain/types';
+import { AREA_LABEL, AREA_ORDER, AREA_TOPICS, TOPIC_LABEL, areaAvailable, type Area, type Topic } from '../../domain/types';
+import { viewHash } from '../../services/router';
+import { TOPIC_ICON } from '../topic-icons';
 import { h } from '../dom';
 import { tex } from '../adapters/katex';
 import { icon } from '../icons';
 import type { MixMode } from '../../services/storage';
-
-/** Símbolo de cada tema (LaTeX). */
-const TOPIC_ICON: Record<Topic, string> = { complex: '\\mathbb{C}', sets: '\\cup', relations: '\\sim', functions: 'f(x)', sequences: 'a_n', binomial: '\\tbinom{n}{k}', induction: 'P(n)', polynomials: 'p(x)' };
 
 /** Minúsculas sin tildes, para buscar sin distinguir acentos. */
 const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -23,6 +23,10 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
     h('span', {}, 'Temas'),
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Cerrar', onclick: () => ctl.toggleDrawer(false), html: icon('close') })));
 
+  // ---- inicio ----
+  const homeLink = h('a', { class: 'side-home', href: '#inicio', html: `${icon('home', 16)}<span>Inicio: todas las materias</span>` });
+  nav.appendChild(homeLink);
+
   // ---- búsqueda ----
   const search = h('input', { type: 'search', class: 'side-search', placeholder: 'Buscar ejercicio', 'aria-label': 'Buscar tipo de ejercicio', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
   nav.appendChild(h('label', { class: 'search-box', html: icon('search', 16) }, search));
@@ -30,8 +34,14 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
   // ---- práctica mixta ----
   const mix = h('select', { class: 'mix-select', id: 'mix-select', 'aria-describedby': 'mix-help' }) as HTMLSelectElement;
   const mixHelp = h('p', { id: 'mix-help', class: 'mix-help' });
-  const MIX: [MixMode, string][] = [['off', 'Desactivada'], ['all', 'Todos los temas'], ...TOPIC_ORDER.map(t => [t, TOPIC_LABEL[t]] as [MixMode, string]), ['review', 'Repaso: tipos con más fallos']];
-  for (const [m, label] of MIX) mix.appendChild(h('option', { value: m }, label));
+  mix.append(h('option', { value: 'off' }, 'Desactivada'), h('option', { value: 'all' }, 'Todos los temas'));
+  for (const area of AREA_ORDER) {
+    if (!areaAvailable(area)) continue;
+    const grp = h('optgroup', { label: AREA_LABEL[area] });
+    for (const t of AREA_TOPICS[area]) grp.appendChild(h('option', { value: t }, TOPIC_LABEL[t]));
+    mix.appendChild(grp);
+  }
+  mix.appendChild(h('option', { value: 'review' }, 'Repaso: tipos con más fallos'));
   mix.addEventListener('change', () => ctl.setMix(mix.value as MixMode));
   nav.appendChild(h('div', { class: 'mix' },
     h('label', { for: 'mix-select', html: `${icon('shuffle', 15)}<span>Práctica mixta</span>` }),
@@ -42,11 +52,18 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
   const groups = new Map<Topic, HTMLDetailsElement>();
   const counts = new Map<Topic, HTMLElement>();
   const areaHeads = new Map<Area, HTMLElement>();
+  const soonNotes: HTMLElement[] = [];
   for (const area of AREA_ORDER) {
-    if (!AREA_TOPICS[area].some(t => infoByTopic(t).length)) continue;
-    const head = h('h2', { class: 'side-area' }, AREA_LABEL[area]);
+    const head = h('h2', { class: 'side-area' }, h('a', { href: viewHash({ kind: 'area', area }) }, AREA_LABEL[area]));
     areaHeads.set(area, head);
     nav.appendChild(head);
+    if (!areaAvailable(area)) {
+      head.classList.add('soon');
+      const note = h('p', { class: 'side-soon' }, h('span', { class: 'soon-pill' }, 'Próximamente'), ' Sus temas se añadirán pronto.');
+      soonNotes.push(note);
+      nav.appendChild(note);
+      continue;
+    }
     for (const topic of AREA_TOPICS[area]) {
       const gens = infoByTopic(topic);
       if (!gens.length) continue;
@@ -82,7 +99,8 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
       if (q && n) det.open = true;
       any ||= n > 0;
     }
-    for (const [area, head] of areaHeads) head.hidden = AREA_TOPICS[area].every(t => groups.get(t)?.hidden ?? true);
+    for (const [area, head] of areaHeads) head.hidden = areaAvailable(area) ? AREA_TOPICS[area].every(t => groups.get(t)?.hidden ?? true) : !!q;
+    for (const n of soonNotes) n.hidden = !!q;
     empty.hidden = any;
   });
   search.addEventListener('keydown', ev => {
@@ -94,7 +112,10 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
 
   let lastType = '';
   const render = () => {
-    const { exercise, stats, drawerOpen, prefs } = store.get();
+    const { exercise: shown, stats, drawerOpen, prefs, view } = store.get();
+    // En las páginas de inicio y de materia no hay ejercicio activo en la lista.
+    const exercise = view ? null : shown;
+    if (view?.kind === 'home') homeLink.setAttribute('aria-current', 'page'); else homeLink.removeAttribute('aria-current');
     mix.value = prefs.mix;
     mix.classList.toggle('on', prefs.mix !== 'off');
     mixHelp.textContent = prefs.mix === 'review'
@@ -172,7 +193,7 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
     wasOpen = open;
   }
   drawerMode.addEventListener('change', () => syncDrawerFocus(store.get().drawerOpen));
-  store.on(['exercise', 'stats', 'drawerOpen', 'prefs'], render);
+  store.on(['exercise', 'stats', 'drawerOpen', 'prefs', 'view'], render);
   render();
   return [nav, backdrop];
 }

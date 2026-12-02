@@ -1,7 +1,7 @@
-// Adaptador de MathLive (cargado por CDN): crea campos configurados y rastrea el campo activo.
+// Adaptador de MathLive (servido desde el propio sitio): crea campos configurados y rastrea el campo activo.
 // El teclado virtual nativo de MathLive se desactiva: dentro de un iframe intenta mostrarse en la
 // ventana padre y no aparece. Usamos un teclado propio (ui/components/keyboard.ts).
-import { CDN, loadMathLive } from '../../services/cdn';
+import { VENDOR, loadMathLive } from '../../services/vendor';
 import { EDITOR_SHORTCUTS_DATA as EDITOR_SHORTCUTS } from '../../domain/shortcuts.gen';
 
 let configured = false;
@@ -48,7 +48,7 @@ const listeners = new Set<(mf: MathfieldElement | null) => void>();
 function configure() {
   if (configured) return;
   const MF = window.MathLive!.MathfieldElement;
-  MF.fontsDirectory = CDN.mathlive.fonts;
+  MF.fontsDirectory = VENDOR.mathlive.fonts;
   MF.soundsDirectory = null;
   // Lectura del contenido para lectores de pantalla en texto plano: con marcado SSML, MathLive
   // incluye etiquetas como <mark/> en el nombre accesible del campo.

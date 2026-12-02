@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Math Lab — Ejercicios de álgebra superior con verificación exacta</title>
-    <meta name="description" content="Ejercicios procedurales de conjuntos, relaciones, funciones, progresiones y números complejos, con verificación exacta, pistas graduales y soluciones paso a paso. Gratuito y sin conexión." />
+    <meta name="description" content="Ejercicios procedurales de álgebra superior (conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios), con verificación exacta, pistas graduales y soluciones paso a paso. Gratuito y sin conexión." />
     <meta name="theme-color" content="#4f46e5" />
     <link rel="canonical" href="%SITE_URL%/" />
     <meta property="og:type" content="website" />
@@ -12,7 +12,7 @@
     <meta property="og:locale" content="es_MX" />
     <meta property="og:url" content="%SITE_URL%/" />
     <meta property="og:title" content="Math Lab — Álgebra superior con verificación exacta" />
-    <meta property="og:description" content="Ejercicios de conjuntos, relaciones, funciones, progresiones y números complejos generados al momento, con verificación exacta, pistas y soluciones paso a paso." />
+    <meta property="og:description" content="Ejercicios de álgebra superior generados al momento (Cálculo y Geometría, próximamente), con verificación exacta, pistas y soluciones paso a paso." />
     <meta property="og:image" content="%SITE_URL%/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
@@ -20,10 +20,9 @@
     <meta property="og:image:alt" content="Math Lab: ejercicios de álgebra superior con verificación exacta, con ejemplos de fórmulas calificadas como correctas." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Math Lab — Álgebra superior con verificación exacta" />
-    <meta name="twitter:description" content="Ejercicios de conjuntos, relaciones, funciones, progresiones y números complejos con verificación exacta y soluciones paso a paso." />
+    <meta name="twitter:description" content="Ejercicios de álgebra superior con verificación exacta y soluciones paso a paso. Cálculo y Geometría, próximamente." />
     <meta name="twitter:image" content="%SITE_URL%/og-image.jpg" />
     <script type="application/ld+json">%JSON_LD%</script>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -31,15 +30,15 @@
     <script>
       // Aplica el tema guardado antes del primer pintado (evita el parpadeo). Lee también la clave de versiones anteriores.
       // Con la sesión abierta, empieza a descargar KaTeX y sus dos fuentes más usadas (mismas URL e integridad que
-      // src/services/cdn-manifest.ts) en cuanto se pinta la portada: antes competirían con la hoja de estilos.
+      // src/services/vendor-manifest.ts) en cuanto se pinta la portada: antes competirían con la hoja de estilos.
       try {
         var raw = localStorage.getItem('math-lab:prefs:v1') || localStorage.getItem('algebra-lab:prefs:v1') || '{}';
         var p = JSON.parse(raw); if (p.theme) document.documentElement.dataset.theme = p.theme;
         if (localStorage.getItem('math-lab:session:v1')) requestAnimationFrame(function () { [
-          ['style', 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css', 'sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG'],
-          ['script', 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js', 'sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE'],
-          ['font', 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/fonts/KaTeX_Main-Regular.woff2', ''],
-          ['font', 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/fonts/KaTeX_Math-Italic.woff2', '']
+          ['style', '/assets/vendor/katex@0.19.1/katex.min.css', 'sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG'],
+          ['script', '/assets/vendor/katex@0.19.1/katex.min.js', 'sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE'],
+          ['font', '/assets/vendor/katex@0.19.1/fonts/KaTeX_Main-Regular.woff2', ''],
+          ['font', '/assets/vendor/katex@0.19.1/fonts/KaTeX_Math-Italic.woff2', '']
         ].forEach(function (r) {
           var l = document.createElement('link');
           l.rel = 'preload'; l.as = r[0]; l.href = r[1]; if (r[2]) l.integrity = r[2]; l.crossOrigin = 'anonymous';
@@ -57,7 +56,7 @@
           <img src="/icon.svg" width="56" height="56" alt="" />
           <h1>Math Lab</h1>
         </header>
-        <p class="boot-lead">Ejercicios de álgebra superior generados al momento, con verificación exacta, pistas graduales y soluciones paso a paso.</p>
+        <p class="boot-lead">Ejercicios de matemáticas generados al momento, con verificación exacta, pistas graduales y soluciones paso a paso.</p>
         <div class="boot-status" role="status" aria-live="polite"><div class="spinner"></div><span class="muted">Cargando…</span></div>
         <noscript>
           <div class="noscript">
@@ -66,7 +65,7 @@
             <p>Como alternativa, el modo sin interfaz funciona en la terminal con Node.js 20 o posterior: descargue <a href="/math-lab.mjs">math-lab.mjs</a> y ejecute <code>node math-lab.mjs play</code>. Más información en el <a href="https://github.com/omarPVP123131/Math-Lab">repositorio</a>.</p>
           </div>
         </noscript>
-        <section class="boot-topics" aria-label="Temas disponibles">
+        <section class="boot-topics" aria-label="Materias y temas">
 %STATIC_TOPICS%
         </section>
         <p class="boot-foot muted">Gratuito, sin registro y sin conexión tras la primera visita. <a href="https://github.com/omarPVP123131/Math-Lab">Código fuente</a></p>
