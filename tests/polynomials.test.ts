@@ -214,6 +214,18 @@ for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++)
     } else ok(false, `${w}: tipo de respuesta inesperado`);
   }
 }
+// Mensaje para un residuo incorrecto («compruébalo con R = P(a)»): P(a) es de verdad el residuo oficial.
+for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+  const ex = makeExercise('po-div', d, seed), w = `po-div/${d}/${seed}`;
+  const r = ex.answer.kind === 'proof' ? ex.answer.parts.find(p => p.key === 'r') : undefined;
+  if (r?.spec.kind !== 'number' || !r.spec.wrong) continue;
+  const at = r.spec.wrong.match(/P\\left\((.+?)\\right\)|P\((.+?)\)/);
+  const div = (ex.display ?? '').match(/^\\left\((.*)\\right\) \\div|^\((.*)\) \\div/);
+  ok(!!at && !!div, `${w}: no se pudo leer el mensaje del residuo`, r.spec.wrong);
+  if (!at || !div) continue;
+  const x = exprVal(at[1] ?? at[2]);
+  ok(evalC(readP(div[1] ?? div[2]), x).eq(CS.of(r.spec.value, Q.ZERO)), `${w}: el mensaje del residuo no da el residuo`, r.spec.wrong);
+}
 // Variedad: enunciados distintos (display y datos) en cada tipo y nivel.
 for (const id of ['po-div', 'po-rem', 'po-roots', 'po-vieta', 'po-fta']) for (const d of [1, 2, 3] as Difficulty[]) {
   const seen = new Set<string>();

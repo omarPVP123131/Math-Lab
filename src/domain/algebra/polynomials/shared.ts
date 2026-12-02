@@ -210,8 +210,9 @@ export function distinctP(answer: Poly, traps: Trap<Poly>[]): Trap<Poly>[] {
 export function polyPart(key: string, title: string, prompt: string, target: Poly, traps: Trap<Poly>[] = [], label?: string): ProofPart {
   return { key, title, prompt, spec: polyAnswer(target, traps, label) as ProofPart['spec'], answerTex: T(target) };
 }
-export function numPart(key: string, title: string, prompt: string, value: Q, traps: Trap<Q>[] = [], label?: string): ProofPart {
-  return { key, title, prompt, spec: numAnswer(value, traps, label) as ProofPart['spec'], answerTex: value.tex() };
+export function numPart(key: string, title: string, prompt: string, value: Q, traps: Trap<Q>[] = [], label?: string, wrong?: string): ProofPart {
+  const spec = numAnswer(value, traps, label) as Extract<ProofPart['spec'], { kind: 'number' }>;
+  return { key, title, prompt, spec: wrong ? { ...spec, wrong } : spec, answerTex: value.tex() };
 }
 export function rootsPart(key: string, title: string, prompt: string, roots: CS[], label = 'Raíces'): ProofPart {
   return { key, title, prompt, spec: rootsAnswer(roots, label) as ProofPart['spec'], answerTex: rootsTex(roots) };

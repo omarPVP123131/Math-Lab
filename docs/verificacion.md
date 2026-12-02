@@ -100,7 +100,7 @@ Cada valor se evalúa de forma exacta (fracciones, radicales y complejos) y se e
 
 `tests/polynomials.test.ts` comprueba los cinco tipos sin usar las funciones de los generadores:
 
-- **División:** lee dividendo y divisor del enunciado y comprueba que dividendo = divisor · cociente + residuo, con el residuo de grado menor.
+- **División:** lee dividendo y divisor del enunciado y comprueba que dividendo = divisor · cociente + residuo, con el residuo de grado menor. Comprueba también que el mensaje para un residuo incorrecto («compruébalo con R = P(a)») da de verdad el residuo oficial.
 - **Residuos y parámetros:** sustituye los parámetros de la respuesta en el polinomio escrito y hace su propia división larga, con un lector de polinomios dispersos para exponentes de hasta 60.
 - **Raíces:** evalúa el polinomio en cada raíz de forma exacta (radicales y complejos). Calcula todas las raíces numéricas con el método de Durand-Kerner para comprobar que no falta ninguna.
 - **Cardano-Vieta:** calcula cada expresión con las raíces numéricas.

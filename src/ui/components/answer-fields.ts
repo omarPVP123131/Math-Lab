@@ -141,9 +141,13 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
   const proofChoices = new Map<string, string>();
   if (spec.kind === 'proof') spec.parts.forEach((part, n) => {
     const qid = `pp-${part.key}-q`;
+    // Si el enunciado de la parte solo repite la etiqueta de su campo («El valor de $k$.» y «$k$»,
+    // o la misma fórmula), basta con la etiqueta. Si añade algo («de grado menor que el divisor»),
+    // se muestra. Las partes de opciones lo usan siempre como pregunta.
+    const showPrompt = part.spec.kind === 'choice' || !answerFields(part.spec).some(d => samePhrase(d.label, part.prompt));
     const sec = h('fieldset', { class: 'proof-part' },
       h('legend', {}, h('span', { class: 'pp-n', 'aria-hidden': 'true' }, String(n + 1)), h('span', { class: 'pp-t' }, part.title)),
-      h('p', { class: 'pp-q', id: qid, html: rich(part.prompt) }));
+      showPrompt ? h('p', { class: 'pp-q', id: qid, html: rich(part.prompt) }) : null);
     if (part.spec.kind === 'choice') {
       const group = h('div', { class: 'choices', role: 'group', 'aria-labelledby': qid });
       for (const o of part.spec.options) {
@@ -180,4 +184,10 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
     },
     setChoiceLocked(locked) { el.querySelectorAll<HTMLButtonElement>('.choice').forEach(b => (b.disabled = locked)); },
   };
+}
+
+/** Compara dos frases cortas ignorando artículos iniciales, «valor de», los $ y el punto final. */
+function samePhrase(a: string, b: string): boolean {
+  const norm = (t: string) => t.replace(/\$/g, '').trim().replace(/\.$/, '').replace(/^(el|la|los|las)\s+/i, '').replace(/^valor\s+de\s+/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  return norm(a) === norm(b);
 }

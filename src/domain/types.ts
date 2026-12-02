@@ -107,7 +107,8 @@ export type AnswerSpec =
   | { kind: 'interval'; target: RealSet }
   | { kind: 'integer'; value: bigint; label?: string }
   /** número racional exacto; `traps` asocia errores habituales a un mensaje propio */
-  | { kind: 'number'; value: Q; label?: string; traps?: Trap<Q>[] }
+  /** `wrong`: mensaje para un valor incorrecto que no es ninguna trampa (p. ej. cómo comprobarlo) */
+  | { kind: 'number'; value: Q; label?: string; traps?: Trap<Q>[]; wrong?: string }
   /** polinomio en `variable` (p. ej. el término general a_n); `seq` nombra la sucesión en los mensajes («a» → a_1) */
   | { kind: 'poly'; variable: string; target: Poly; label?: string; seq?: string; traps?: Trap<Poly>[]; expanded?: boolean }
   /** expresión en n (potencias con exponente en n, fracciones con n en el denominador); se compara por sus valores exactos */

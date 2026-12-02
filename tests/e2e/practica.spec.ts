@@ -78,7 +78,8 @@ test('el mismo enlace reproduce el mismo ejercicio y «Siguiente» genera otro',
 
 test('un enlace no válido abre otro ejercicio y lo indica', async ({ page }) => {
   await page.goto('/#tipo-inexistente/9/abc');
-  await expect(page.locator('.toast')).toContainText('no corresponde a ningún tipo');
+  // Puede coincidir con el aviso de «disponible sin conexión»: se busca el aviso por su texto.
+  await expect(page.locator('.toast').filter({ hasText: 'no corresponde a ningún tipo' })).toBeVisible();
   await expect(page).toHaveURL(/#[a-z]+-[a-z]+\/[123]\/\d+$/);
 });
 

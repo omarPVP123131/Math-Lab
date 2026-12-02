@@ -143,7 +143,7 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
         const v = spec.value.toNumber(), x = q.toNumber();
         if (!terminates(spec.value) && Math.abs(x - v) <= 0.01 * Math.max(1, Math.abs(v)))
           return { status: 'wrong', message: 'Te acercas, pero se pide el valor exacto: escríbelo como fracción.', exact: true };
-        return { status: 'wrong', message: 'No es correcto. Revisa tus operaciones.', exact: true };
+        return { status: 'wrong', message: `No es correcto. ${spec.wrong ?? 'Revisa tus operaciones.'}`, exact: true };
       }
       case 'poly': {
         const v = spec.variable;

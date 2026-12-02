@@ -4,7 +4,7 @@ import type { Exercise, Generator } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { Poly } from '../../../core/numbers/poly';
-import { type Base, P, T, q, ri, divTex, lin, longDivision, multiExercise, numPart, plus, polyPart, randPoly, ruffini, substTex, termsTex } from './shared';
+import { type Base, P, T, arg, q, ri, divTex, lin, longDivision, multiExercise, numPart, plus, polyPart, randPoly, ruffini, substTex, termsTex } from './shared';
 
 const divDisplay = (p: Poly, d: Poly) => `\\left(${T(p)}\\right) \\div \\left(${T(d)}\\right)`;
 /** «P(x) = (D)(Q) + R» para comprobar. */
@@ -35,7 +35,7 @@ function ruffiniEx(r: Rng, base: Base): Exercise {
       numPart('r', 'Residuo', 'El residuo $R$.', rem, [
         { value: flip.r, message: `Ese es $P(${a.neg().tex()})$; el divisor $${divTex(a)}$ se anula en $x = ${a.tex()}$.` },
         ...(skip ? [{ value: skip.r, message: skipMsg }] : []),
-      ], 'Residuo $R$'),
+      ], 'Residuo $R$', `Compruébalo con el teorema del residuo: $R = P${arg(a)}$.`),
     ],
     hints: [
       'Ordena los coeficientes de mayor a menor grado y escribe un $0$ por cada potencia de $x$ que falte.',
@@ -98,7 +98,7 @@ function nonMonicLin(r: Rng, base: Base): Exercise {
       ], 'Cociente $Q(x)$'),
       numPart('r', 'Residuo', 'El residuo $R$.', rem, [
         { value: rem.div(q(a)), message: `El residuo no se divide entre $${a}$: es el mismo para $${T(d)}$ y para $${divTex(x0)}$.` },
-      ], 'Residuo $R$'),
+      ], 'Residuo $R$', `Compruébalo con el teorema del residuo: $R = P${arg(x0)}$, porque $${T(d)}$ se anula en $x = ${x0.tex()}$.`),
     ],
     hints: [
       `Saca factor común: $${T(d)} = ${a}\\left(${divTex(x0)}\\right)$.`,

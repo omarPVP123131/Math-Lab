@@ -6,6 +6,20 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.14.1] — 2026-12-02
+
+Pulido de la interfaz de los ejercicios por partes y del panel lateral.
+
+### Cambiado
+
+- **Respuestas por partes más limpias:** si el enunciado de una parte solo repite la etiqueta de su campo (por ejemplo, «El valor de k.» encima de «k», o la misma fórmula dos veces), se muestra solo la etiqueta. Si añade algo, como «de grado menor que el divisor», se sigue mostrando.
+- **Residuo incorrecto en la división:** en lugar de «Revisa tus operaciones», el mensaje sugiere comprobarlo con el teorema del residuo, R = P(a), con el valor de a del ejercicio.
+
+### Corregido
+
+- **Panel lateral en escritorio:** al cambiar a un tipo de ejercicio de un tema del final de la lista, el tipo actual podía quedar fuera de la vista del panel. Ahora el panel se desplaza hasta él, sin mover la página.
+- **Registro de cambios de la 0.13.0:** se quitó de *Corregido* una corrección de código nuevo en esa misma versión, que no había llegado a publicarse.
+
 ## [0.14.0] — 2026-12-02
 
 Nuevo tema **Polinomios**, con cinco tipos de ejercicio de nivel de examen. Con él se completa la hoja de ruta de Álgebra superior. Ejemplos en el [catálogo](docs/catalogo.md).
@@ -112,7 +126,6 @@ Nuevo tema **Inducción matemática**, con demostraciones que se responden y cal
 
 ### Corregido
 
-- **Fórmulas con potencias:** una expresión cuyo término polinómico empezaba con signo negativo se escribía mal. Por ejemplo, −(9k − 1) aparecía como −9k − 1. No afectaba a ningún ejercicio publicado: se detectó con los nuevos.
 - **Accesibilidad de las fórmulas anchas:** una fórmula que había dejado de desbordar al cambiar de ejercicio conservaba su etiqueta accesible sin rol, lo que axe señala como atributo no permitido.
 - **Medida de las fórmulas desplazables:** comprobar si una fórmula desbordaba obligaba al navegador a recalcular la maquetación durante el arranque. Ahora solo se mide cuando cambia de tamaño.
 
@@ -606,7 +619,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.14.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.14.1...HEAD
+[0.14.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.11.1...v0.12.0

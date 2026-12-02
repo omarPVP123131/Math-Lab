@@ -123,12 +123,27 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
       lastType = exercise.type;
       const t = infoById(exercise.type)?.topic;
       if (t) { const det = groups.get(t); if (det) det.open = true; }
+      revealActive();
     }
     nav.classList.toggle('open', drawerOpen);
     backdrop.classList.toggle('open', drawerOpen);
     document.body.classList.toggle('drawer-open', drawerOpen);
     syncDrawerFocus(drawerOpen);
   };
+
+  // En escritorio el panel se desplaza por su cuenta: si el tipo actual queda fuera de la vista (p. ej.
+  // un tema del final de la lista), se desplaza solo el panel, sin mover la página. La medida se hace
+  // en un momento libre para no forzar la maquetación durante el arranque.
+  function revealActive() {
+    const run = () => {
+      if (drawerMode.matches) return;
+      const btn = nav.querySelector<HTMLElement>('.type.active');
+      if (!btn) return;
+      const nr = nav.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      if (br.top < nr.top || br.bottom > nr.bottom) nav.scrollTop += br.top - nr.top - nr.height / 3;
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 300);
+  }
 
   // Panel lateral como diálogo modal en pantallas estrechas: el resto de la página queda inerte
   // mientras está abierto, el foco entra en el panel y vuelve al botón de menú al cerrarlo.

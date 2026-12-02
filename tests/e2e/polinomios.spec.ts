@@ -71,6 +71,33 @@ test('la tecla de variable escribe x en polinomios y en el desarrollo del binomi
   }
 });
 
+test('cada parte muestra su enunciado solo si añade algo a la etiqueta', async ({ page }) => {
+  // «El residuo $R$.» repite la etiqueta «Residuo $R$»; «El residuo $R(x)$, de grado menor que el divisor.» no.
+  await openExercise(page, 'po-div/1/3');
+  await expect(part(page, 'Residuo').locator('.pp-q')).toHaveCount(0);
+  await expect(part(page, 'Cociente').locator('.pp-q')).toContainText('desarrollado');
+  await openExercise(page, 'po-div/2/1');
+  await expect(part(page, 'Residuo').locator('.pp-q')).toContainText('grado menor');
+  // En las demostraciones el enunciado de cada parte se muestra siempre.
+  await openExercise(page, 'in-sum/2/3');
+  await expect(page.locator('fieldset.proof-part .pp-q')).toHaveCount(4);
+});
+
+test('un residuo incorrecto sugiere comprobarlo con el teorema del residuo', async ({ page }) => {
+  const id = 'po-div/1/3';
+  await openExercise(page, id);
+  await fill(page, id, { r: '12345' });
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('teorema del residuo');
+});
+
+test('en escritorio, el panel lateral muestra el tipo actual aunque esté al final', async ({ page }, info) => {
+  test.skip(info.project.name !== 'escritorio', 'En el móvil el panel es un cajón que ya se desplaza al tipo actual.');
+  await openExercise(page, 'po-fta/1/1');
+  await expect(page.locator('.side .type.active')).toBeInViewport();
+  expect(await page.evaluate(() => scrollY)).toBe(0); // solo se desplaza el panel, no la página
+});
+
 test('polinomios sin conexión', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'escritorio', 'El service worker se prueba una sola vez.');
   await openExercise(page, 'c-ops/1/1');
