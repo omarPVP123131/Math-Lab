@@ -470,10 +470,13 @@ Notación del tema: [glosario](glosario.md#progresiones).
 | `pa-term` | Término general | Número exacto; expresión en n |
 | `pa-sum` | Suma de términos | Número exacto; expresión en n |
 | `pa-means` | Medios e incógnitas | Lista ordenada de números; número exacto |
-| `pg-term` | Término general (geométrica) | Número exacto; expresión en n con potencias; lista ordenada de números |
-| `pg-sum` | Suma de términos (geométrica) | Número exacto; expresión en n con potencias; lista ordenada de números |
+| `pg-term` | Término general (geométrica) | Número exacto; expresión en n (potencias o fracciones); lista ordenada de números |
+| `pg-sum` | Suma de términos (geométrica) | Número exacto; expresión en n (potencias o fracciones); lista ordenada de números |
 | `pg-means` | Medios y problemas (geométrica) | Número exacto; lista ordenada de números |
 | `pg-infinite` | Suma infinita | Número exacto; lista ordenada de números |
+| `ph-term` | Término general (armónica) | Número exacto; expresión en n (potencias o fracciones); lista ordenada de números |
+| `ph-means` | Medios armónicos y problemas | Lista ordenada de números; número exacto |
+| `ph-sum` | Sumas telescópicas | Número exacto; expresión en n (potencias o fracciones) |
 
 ### Término general (`pa-term`)
 
@@ -634,6 +637,78 @@ Campos de respuesta (número exacto):
 Campos de respuesta (lista ordenada de números):
 
 - `main`: 3 números exactos en orden, separados por comas (o punto y coma). Fracciones como 3/2; decimales con punto. Ejemplos: `5, 9, 13`, `1/2, 1, 3/2`, `5; 9; 13`.
+
+### Término general (armónica) (`ph-term`)
+
+Progresiones armónicas a través de los recíprocos: términos, posiciones, la fórmula del término general, términos a partir de otros dos, incógnitas y cotas.
+
+**Ejemplo, nivel Básico** — `ph-term/1/7`
+
+> Halla el término $a_{25}$ de la progresión armónica $\frac{1}{9},\ \frac{1}{14},\ \frac{1}{19},\ \frac{1}{24},\ \dots$
+
+Respuesta: $\frac{1}{129}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `ph-term/3/7`
+
+> Halla todos los valores de $x$ para los que $x + 3$, $x + 5$ y $3x + 9$ son, en este orden, tres términos consecutivos de una progresión armónica. Escríbelos de menor a mayor.
+
+Respuesta: $1$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Medios armónicos y problemas (`ph-means`)
+
+Media armónica, interpolar medios armónicos, la relación entre las medias aritmética, geométrica y armónica, velocidad media y cadenas de progresiones.
+
+**Ejemplo, nivel Básico** — `ph-means/1/7`
+
+> Calcula la media armónica de $\frac{3}{2}$ y $\frac{5}{4}$, es decir, el número $H$ tal que $\frac{3}{2}$, $H$, $\frac{5}{4}$ están en progresión armónica.
+
+Respuesta: $\frac{15}{11}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `ph-means/3/7`
+
+> Un ciclista va de un pueblo a otro a $120$ km/h y regresa por el mismo camino a $35$ km/h. ¿Cuál es su velocidad media en el viaje de ida y vuelta, en km/h?
+
+Respuesta: $\frac{1680}{31}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (lista ordenada de números):
+
+- `main`: 2 números exactos en orden, separados por comas (o punto y coma). Fracciones como 3/2; decimales con punto. Ejemplos: `5, 9, 13`, `1/2, 1, 3/2`, `5; 9; 13`.
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Sumas telescópicas (`ph-sum`)
+
+Sumas de inversos de productos de términos consecutivos de una progresión aritmética (productos de términos de una progresión armónica): valor, fórmula en n, suma infinita y cotas.
+
+**Ejemplo, nivel Básico** — `ph-sum/1/7`
+
+> Calcula la suma exacta:
+>
+> $$\frac{1}{7\cdot 8} + \frac{1}{8\cdot 9} + \frac{1}{9\cdot 10} + \cdots + \frac{1}{29\cdot 30}$$
+
+Respuesta: $\frac{23}{210}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `ph-sum/3/7`
+
+> Calcula la suma de la serie:
+>
+> $$\sum_{k=1}^{\infty} \frac{3}{(k + 6)(k + 7)}$$
+
+Respuesta: $\frac{3}{7}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+Campos de respuesta (expresión en n (potencias o fracciones)):
+
+- `main`: Una expresión en la variable n con números exactos, operaciones y fracciones que pueden tener n en el denominador (p. ej. 6/(3n - 1)). Se acepta cualquier forma equivalente, opcionalmente precedida de «S_n =». Se compara por sus valores exactos para n = 1, …, 10, 15 y 20. Ejemplos: `6/(3n - 1)`, `n/(2n + 4)`, `S_n = 1/(n*(n + 1))`.
 
 ## Números complejos
 

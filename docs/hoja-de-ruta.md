@@ -24,7 +24,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Panel de temas desplazable y pulido de la interfaz en teléfonos | Disponible | 0.8.1 |
 | Progresión aritmética: término general, sumas y medios aritméticos | Disponible | 0.9.0 |
 | Progresión geométrica: término general, sumas finitas e infinitas, medios y problemas | Disponible | 0.10.0 |
-| Progresión armónica | Planificado | 0.11.0 |
+| Progresión armónica: término general, medias armónicas y sumas telescópicas | Disponible | 0.11.0 |
 | Teorema del binomio | Planificado | 0.12.0 |
 | Inducción matemática | Planificado | 0.13.0 |
 | Polinomios | Planificado | 0.14.0 |
@@ -77,9 +77,15 @@ Decisiones:
 - **Razones racionales** en todos los ejercicios. Las razones irracionales (√2) se dejan fuera: obligarían a comparar radicales anidados en potencias sin aportar nada al método.
 - **Exponente par:** cuando el dato es r² = c (o r⁴ = c), hay dos progresiones reales. El enunciado indica el signo de la razón y la solución menciona la otra; cuando las dos son válidas (como en las razones a partir de S∞ y a₂), se piden ambas.
 
-### Progresión armónica (0.11.0)
+### Progresión armónica (0.11.0, publicada)
 
-Se resuelve pasando a la progresión aritmética de los recíprocos. Con racionales exactos no hay pérdida de precisión.
+Implementada como `ph-term`, `ph-means` y `ph-sum` (véase el [catálogo](catalogo.md)), con problemas del nivel de un examen: término general como fracción en n, términos a partir de otros dos, la propiedad clásica aₚ = q, a_q = p ⇒ a_{p+q} = pq/(p + q), valores de x para que tres expresiones estén en progresión armónica (descartando los que anulan un término), el primer término por debajo de una cota, medios armónicos, los dos números a partir de sus medias aritmética y armónica, la relación A·H = G², la velocidad media, una cadena de progresiones aritmética, geométrica y armónica, sumas telescópicas escritas, con Σ y como expresión en n, la suma a₁a₂ + ⋯ + aₙ₋₁aₙ = (n − 1)a₁aₙ, series telescópicas y el menor n para el que el resto de la serie baja de una cota.
+
+Decisiones:
+
+- **Todo pasa por los recíprocos:** cada solución invierte, trabaja con la progresión aritmética de los recíprocos y vuelve a invertir. La progresión armónica no tiene fórmula de suma cerrada, así que las sumas del tema son las telescópicas, que es como aparece en los exámenes.
+- **El tipo de respuesta `nexpr` admite fracciones:** la respuesta oficial puede ser un cociente de polinomios en n, y en ese caso la comparación en doce valores es una demostración de la equivalencia (véase [verificación](verificacion.md)). Si la expresión del estudiante divide entre cero para algún n natural, el mensaje lo indica.
+- **Ningún término nulo:** los generadores descartan progresiones en las que algún recíproco se anula, y en los ejercicios con incógnita la solución explica por qué se descarta una raíz que anula un término.
 
 ### Inducción matemática (0.13.0)
 

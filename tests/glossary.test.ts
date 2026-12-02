@@ -1,6 +1,7 @@
 // Glosario de notación: cobertura de la notación de los ejercicios, LaTeX válido, escritura en texto
 // plano aceptada por el modo sin interfaz y coherencia del documento generado.
 import katex from 'katex';
+import { RatFn } from '../src/core/numbers/ratfn';
 import { readFileSync } from 'node:fs';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
 import type { AnswerSpec, Difficulty, Exercise } from '../src/domain/types';
@@ -104,6 +105,7 @@ const complexList = sample(a => a.kind === 'complexList');
 const polar = sample(a => a.kind === 'polar');
 const termPoly = sample(a => a.kind === 'poly');
 const termExp = sample(a => a.kind === 'nexpr');
+const termFrac = sample(a => a.kind === 'nexpr' && a.target instanceof RatFn);
 const sumPoly: AnswerSpec = { ...(termPoly as Extract<AnswerSpec, { kind: 'poly' }>), seq: 'S' };
 /** Cómo probar cada forma en texto plano: respuesta, campo y plantilla (§ se sustituye por la forma). */
 const realSet: AnswerSpec = { kind: 'interval', target: [] };
@@ -118,6 +120,7 @@ const PLAIN_CASES: Record<string, [AnswerSpec, string, string]> = {
   'interval-union': [realSet, 'main', '[0, 1) § (2, 3]'], 'interval-minus': [realSet, 'main', '§'], 'fn-empty': [realSet, 'main', '§'],
   'rel-pair': [setLit, 'main', '§'], quotient: [setLit, 'main', '§'],
   'seq-term': [termPoly, 'main', '§'], 'seq-ratio': [termExp, 'main', '§'], 'seq-sum': [sumPoly, 'main', '§'],
+  'seq-harmonic': [termFrac, 'main', '§'],
 };
 let plainChecked = 0;
 for (const e of GLOSSARY) for (const p of e.input?.plain ?? []) {

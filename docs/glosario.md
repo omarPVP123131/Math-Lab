@@ -177,6 +177,13 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
   - Ejemplo: $\dfrac{130}{3} \approx 43.3$, así que el primer entero mayor es $44$.
 - $\Delta$ — **Discriminante.** $\Delta = b^2 - 4ac$ en una ecuación de segundo grado $an^2 + bn + c = 0$. Al buscar cuántos términos dan una suma, si $\Delta$ es un cuadrado perfecto las soluciones son racionales, y solo vale la que es un entero positivo.
   - Ejemplo: $n^2 + n - 12 = 0$: $\Delta = 1 + 48 = 49 = 7^2$, de donde $n = 3$ o $n = -4$; el número de términos es $3$.
+- $\\frac{1}{a_1},\\ \\frac{1}{a_2},\\ \\frac{1}{a_3},\\ \\dots$ — **Progresión armónica.** Sucesión cuyos **recíprocos** forman una progresión aritmética. No tiene fórmula de suma propia: todo se resuelve invirtiendo, trabajando con la progresión aritmética de los recíprocos y volviendo a invertir. Si los recíprocos son $b_1 + (n - 1)\\,d$, el término general es $a_n = \\dfrac{1}{b_1 + (n - 1)\\,d}$, una fracción con $n$ en el denominador.
+  - Ejemplo: $\\tfrac{1}{2},\\ \\tfrac{1}{5},\\ \\tfrac{1}{8},\\ \\dots$: los recíprocos $2,\\ 5,\\ 8,\\ \\dots$ tienen $d = 3$, así que $a_n = \\dfrac{1}{3n - 1}$ y $a_{10} = \\tfrac{1}{29}$.
+  - Escritura: en el teclado matemático, Sucesiones › Fracción; en texto plano, `a_n = 1/(3n - 1)`, `6/(3n-1)`.
+- $H = \\frac{2ab}{a + b}$ — **Media armónica.** Número $H$ que forma con $a$ y $b$ una progresión armónica: $\\dfrac{2}{H} = \\dfrac{1}{a} + \\dfrac{1}{b}$. Para dos positivos se cumplen $A\\cdot H = G^2$ (media aritmética por armónica igual a geométrica al cuadrado) y $H \\le G \\le A$. La velocidad media de un trayecto con tramos **iguales en distancia** es la media armónica de las velocidades, no la aritmética. Los **medios armónicos** entre $a$ y $b$ se obtienen interpolando medios aritméticos entre $\\tfrac{1}{a}$ y $\\tfrac{1}{b}$.
+  - Ejemplo: Ida a $60$ km/h y vuelta a $40$ km/h: $H = \\dfrac{2\\cdot 60\\cdot 40}{60 + 40} = 48$ km/h, no $50$.
+- $\\frac{1}{b_k\\, b_{k+1}} = \\frac{1}{d}\\left(\\frac{1}{b_k} - \\frac{1}{b_{k+1}}\\right)$ — **Suma telescópica.** Si $b_1,\\ b_2,\\ \\dots$ es una progresión aritmética de diferencia $d$, cada sumando $\\dfrac{1}{b_k\\,b_{k+1}}$ es una diferencia de dos fracciones. Al sumar, cada fracción negativa se cancela con la positiva siguiente y solo quedan la primera y la última: $\\sum_{k=1}^{n} \\dfrac{1}{b_k\\,b_{k+1}} = \\dfrac{1}{d}\\left(\\dfrac{1}{b_1} - \\dfrac{1}{b_{n+1}}\\right)$. Si los $b_k$ crecen sin límite, la suma infinita es $\\dfrac{1}{d\\,b_1}$.
+  - Ejemplo: $\\dfrac{1}{1\\cdot 2} + \\dfrac{1}{2\\cdot 3} + \\cdots + \\dfrac{1}{99\\cdot 100} = 1 - \\dfrac{1}{100} = \\dfrac{99}{100}$.
 
 ## Números complejos
 

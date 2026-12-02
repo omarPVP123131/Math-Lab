@@ -4,7 +4,8 @@ import katex from 'katex';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
 import { check, normalizeInput } from '../src/checking';
 import { toPlain } from '../src/core/sets/intervals';
-import { Difficulty } from '../src/domain/types';
+import { Difficulty, type NTarget } from '../src/domain/types';
+import { RatFn } from '../src/core/numbers/ratfn';
 import { angleTex } from '../src/core/complex/complex';
 import { splitTexList } from '../src/core/tex-list';
 
@@ -19,7 +20,9 @@ function inline(text: string, where: string) {
 }
 const q = (x: { n: bigint; d: bigint }) => (x.d === 1n ? `${x.n}` : `${x.n}/${x.d}`);
 const polyPlain = (c: readonly { n: bigint; d: bigint }[], v: string) => c.map((x, k) => `(${q(x)})*${v}^${k}`).join(' + ') || '0';
-const expPlain = (e: { terms: readonly { c: { n: bigint; d: bigint }; r: { n: bigint; d: bigint } }[] }, v: string) => e.terms.map(t => `(${q(t.c)})*(${q(t.r)})^${v}`).join(' + ') || '0';
+const expPlain = (e: NTarget, v: string) => e instanceof RatFn
+  ? `(${polyPlain(e.num.c, v)})/(${polyPlain(e.den.c, v)})`
+  : e.terms.map(t => `(${q(t.c)})*(${q(t.r)})^${v}`).join(' + ') || '0';
 const N = Number(process.env.N ?? 150);
 for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   total++;

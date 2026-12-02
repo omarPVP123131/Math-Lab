@@ -1,6 +1,7 @@
 // Descripción de los campos de respuesta de cada tipo de AnswerSpec.
 // La comparten la interfaz web (etiquetas y ejemplos en LaTeX) y el modo sin interfaz
 // (formato esperado y ejemplos en texto plano).
+import { RatFn } from '../core/numbers/ratfn';
 import type { AnswerSpec } from './types';
 
 export interface FieldDef {
@@ -101,13 +102,23 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
       format: `Una expresión polinómica en la variable ${a.variable} con coeficientes exactos (enteros o fracciones). Se acepta cualquier forma equivalente, desarrollada o no, y opcionalmente precedida de «${a.seq ? `${a.seq}_${a.variable} =` : `f(${a.variable}) =`}».`,
       plainExamples: [`4${a.variable} - 1`, `(${a.variable} + 5)/2`, `3(${a.variable} - 1) + 7`, `${a.seq ?? 'a'}_${a.variable} = 4${a.variable} - 1`],
     }];
-    case 'nexpr': return [{
-      key: 'main', label: a.label ?? `Expresión en $${a.variable}$`, placeholder: a.variable,
-      examples: [`3\\cdot 2^{${a.variable}-1}`, `5\\left(\\frac{1}{2}\\right)^{${a.variable}}`, `\\frac{2^{${a.variable}}-1}{3}`],
-      help: `Una expresión en $${a.variable}$ con potencias como $2^{${a.variable}-1}$; cualquier forma equivalente es válida.`,
-      format: `Una expresión en la variable ${a.variable} con números exactos y potencias cuyo exponente puede depender de ${a.variable} (p. ej. 3*2^(${a.variable}-1)). Se acepta cualquier forma equivalente, opcionalmente precedida de «${a.seq ?? 'a'}_${a.variable} =». Se compara por sus valores exactos para ${a.variable} = 1, …, 10, 15 y 20.`,
-      plainExamples: [`3*2^(${a.variable}-1)`, `5*(1/2)^${a.variable}`, `(2^${a.variable} - 1)/3`, `${a.seq ?? 'a'}_${a.variable} = 3*2^(${a.variable}-1)`],
-    }];
+    case 'nexpr': {
+      const v = a.variable, name = `${a.seq ?? 'a'}_${v}`;
+      if (a.target instanceof RatFn) return [{
+        key: 'main', label: a.label ?? `Expresión en $${v}$`, placeholder: v,
+        examples: [`\\frac{6}{3${v}-1}`, `\\frac{${v}}{2${v}+4}`, `\\frac{1}{2}\\cdot\\frac{1}{${v}+1}`],
+        help: `Una expresión en $${v}$, normalmente una fracción con $${v}$ en el denominador; cualquier forma equivalente es válida.`,
+        format: `Una expresión en la variable ${v} con números exactos, operaciones y fracciones que pueden tener ${v} en el denominador (p. ej. 6/(3${v} - 1)). Se acepta cualquier forma equivalente, opcionalmente precedida de «${name} =». Se compara por sus valores exactos para ${v} = 1, …, 10, 15 y 20.`,
+        plainExamples: [`6/(3${v} - 1)`, `${v}/(2${v} + 4)`, `${name} = 1/(${v}*(${v} + 1))`],
+      }];
+      return [{
+        key: 'main', label: a.label ?? `Expresión en $${v}$`, placeholder: v,
+        examples: [`3\\cdot 2^{${v}-1}`, `5\\left(\\frac{1}{2}\\right)^{${v}}`, `\\frac{2^{${v}}-1}{3}`],
+        help: `Una expresión en $${v}$ con potencias como $2^{${v}-1}$; cualquier forma equivalente es válida.`,
+        format: `Una expresión en la variable ${v} con números exactos y potencias cuyo exponente puede depender de ${v} (p. ej. 3*2^(${v}-1)). Se acepta cualquier forma equivalente, opcionalmente precedida de «${name} =». Se compara por sus valores exactos para ${v} = 1, …, 10, 15 y 20.`,
+        plainExamples: [`3*2^(${v}-1)`, `5*(1/2)^${v}`, `(2^${v} - 1)/3`, `${name} = 3*2^(${v}-1)`],
+      }];
+    }
     case 'sequence': return [{
       key: 'main', label: a.label ?? 'Números', placeholder: '',
       examples: ['5,\\ 9,\\ 13', '\\frac{1}{2},\\ 1,\\ \\frac{3}{2}'],

@@ -24,7 +24,7 @@ export class ExpSum {
     return new ExpSum([{ c: A, r: Q.ONE }, { c: A.neg(), r }]);
   }
   eval(n: number): Q { return this.terms.reduce((s, t) => s.add(t.c.mul(t.r.pow(n))), Q.ZERO); }
-  equals(o: ExpSum): boolean {
-    return this.terms.length === o.terms.length && this.terms.every((t, i) => t.c.eq(o.terms[i].c) && t.r.eq(o.terms[i].r));
+  equals(o: unknown): boolean {
+    return o instanceof ExpSum && this.terms.length === o.terms.length && this.terms.every((t, i) => t.c.eq(o.terms[i].c) && t.r.eq(o.terms[i].r));
   }
 }

@@ -7,7 +7,7 @@ test('el tema aparece en el menú y la búsqueda lleva a sus ejercicios', async 
   await openExercise(page, 'pa-term/1/1');
   if (info.project.name === 'movil') await page.locator('.menu-btn').click();
   const group = page.locator('.grp').filter({ has: page.locator('summary', { hasText: 'Progresiones' }) });
-  await expect(group.locator('.type')).toHaveCount(7);
+  await expect(group.locator('.type')).toHaveCount(10);
   await page.getByRole('searchbox', { name: 'Buscar tipo de ejercicio' }).fill('medios aritméticos');
   await expect(page.locator('.side .type:visible')).toHaveCount(1);
   await page.getByRole('searchbox', { name: 'Buscar tipo de ejercicio' }).press('Enter');

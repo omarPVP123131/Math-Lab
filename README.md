@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.10.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.11.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -43,7 +43,7 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 | Números complejos | Operaciones en forma binómica, división, potencias de i, forma polar y exponencial, potencias (De Moivre), raíces n-ésimas, ecuaciones en ℂ |
 | Álgebra de conjuntos | Conjuntos por extensión y por comprensión (conversión en ambos sentidos, igualdad e inclusión), operaciones con conjuntos, simplificación con leyes, identidades, diagramas de Venn (leer, sombrear y contar por regiones), cardinalidad e inclusión-exclusión, producto cartesiano y conjunto potencia |
 | Relaciones de equivalencia | Propiedades reflexiva, simétrica y transitiva (con grafos, matrices, pares y reglas), clausuras (pares mínimos que faltan), clases de equivalencia y conjunto cociente |
-| Progresiones | Progresión aritmética: término general, posición de un término, sumas, número de términos, medios e incógnitas. Progresión geométrica: término general con potencias de n, términos a partir de otros dos, cotas con logaritmos, sumas finitas e infinitas, decimales periódicos, series con Σ, medios geométricos, interés compuesto, ahorro periódico, pelota que rebota y problemas mixtos con progresiones aritméticas |
+| Progresiones | Progresión aritmética: término general, posición de un término, sumas, número de términos, medios e incógnitas. Progresión geométrica: término general con potencias de n, términos a partir de otros dos, cotas con logaritmos, sumas finitas e infinitas, decimales periódicos, series con Σ, medios geométricos, interés compuesto, ahorro periódico, pelota que rebota y problemas mixtos con progresiones aritméticas. Progresión armónica: término general como fracción en n, términos a partir de otros dos, la propiedad aₚ = q, a_q = p, incógnitas, cotas, medios armónicos, medias aritmética, geométrica y armónica, velocidad media, sumas telescópicas y series |
 | Funciones | Dominio, codominio y rango; imagen y preimagen de elementos, subconjuntos e intervalos; inyectiva, sobreyectiva y biyectiva. Funciones finitas (diagramas sagitales, tablas y pares) y funciones reales afines, cuadráticas y racionales |
 
 Cada tipo dispone de tres niveles de dificultad. El [catálogo](docs/catalogo.md) incluye ejemplos de cada uno.

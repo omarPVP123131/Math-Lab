@@ -32,6 +32,14 @@ export async function axe(page: Page) {
   // a mitad de una transición de opacidad el contraste medido no es el real.
   await page.waitForTimeout(300);
   await page.waitForFunction(() => document.getAnimations().every(a => !(a instanceof CSSTransition) || a.playState !== 'running'));
-  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  const run = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  let r = await run();
+  // Un aviso (p. ej. «disponible sin conexión», que depende del service worker) puede aparecer entre la
+  // espera y el análisis y medirse a mitad de su transición. Si solo fallan avisos, se repite el análisis
+  // con la transición ya terminada: su contraste real se sigue comprobando.
+  if (r.violations.length && r.violations.every(v => v.nodes.every(n => n.target.join(' ').includes('.toast')))) {
+    await page.waitForTimeout(400);
+    r = await run();
+  }
   return r.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.slice(0, 4).map(n => n.target.join(' ') + ' :: ' + n.failureSummary?.split('\n').slice(1, 2).join('')) }));
 }

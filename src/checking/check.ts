@@ -3,7 +3,7 @@
 import type { AnswerSpec } from '../domain/types';
 import type { Outcome } from '../domain/practice';
 import { type Ast, ParseError, parseExpr, parseExprList, parseIntervals, parseNumberAnswer, parseNExpr, parseNumberList, parsePoly, parseSetExpr, parseSetLiteral, canon, UndefinedAt } from '../core/parsing';
-import type { ExpSum } from '../core/numbers/expsum';
+import type { NTarget } from '../domain/types';
 import { Q } from '../core/numbers/rational';
 import { equals as sameReals, sameEndpoints, subset, toTex as realsTex } from '../core/sets/intervals';
 import { evaluate, sameValue, type Val } from '../core/complex/evaluate';
@@ -164,7 +164,7 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
         // Se comparan los valores exactos en n = 1, …, 10, 15 y 20 (véase docs/verificacion.md).
         const v = spec.variable, got = parseNExpr(inputs.main ?? '', v);
         const vals = NEXPR_SAMPLE.map(k => { try { return got.at(k); } catch (e) { if (e instanceof UndefinedAt) return null; throw e; } });
-        const matches = (f: ExpSum) => NEXPR_SAMPLE.every((k, i) => vals[i]?.eq(f.eval(k)));
+        const matches = (f: NTarget) => NEXPR_SAMPLE.every((k, i) => vals[i]?.eq(f.eval(k)));
         if (matches(spec.target)) return { status: 'correct', message: '¡Correcto!', exact: true };
         const trap = spec.traps?.find(t => matches(t.value));
         if (trap) return { status: 'wrong', message: `No es correcto. ${trap.message}`, exact: true };

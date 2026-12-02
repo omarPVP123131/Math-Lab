@@ -3,6 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
 import type { Difficulty } from '../../src/domain/types';
+import { ExpSum } from '../../src/core/numbers/expsum';
 
 /** Escribe LaTeX directamente en el editor (las potencias con fracciones son incómodas de teclear). */
 async function setLatex(page: Page, latex: string) {
@@ -20,7 +21,7 @@ function seedWhere(id: string, d: Difficulty, pred: (e: ReturnType<typeof makeEx
 test('término general: trampa del exponente n, contraejemplo y forma equivalente', async ({ page }) => {
   const s = seedWhere('pg-term', 2, e => e.answer.kind === 'nexpr' && e.answer.seq === 'a');
   const ex = makeExercise('pg-term', 2, s);
-  if (ex.answer.kind !== 'nexpr') throw new Error('tipo');
+  if (ex.answer.kind !== 'nexpr' || !(ex.answer.target instanceof ExpSum)) throw new Error('tipo');
   const [{ c, r }] = ex.answer.target.terms; // aₙ = c·rⁿ
   const a1 = c.mul(r);
   await openExercise(page, `pg-term/2/${s}`);

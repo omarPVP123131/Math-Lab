@@ -6,6 +6,27 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.11.0] — 2026-12-01
+
+Progresión armónica dentro del tema **Progresiones**, con tres tipos de ejercicio de nivel de examen. Ejemplos en el [catálogo](docs/catalogo.md).
+
+### Añadido
+
+- **Término general (armónica)** (`ph-term`): un término concreto o la posición de un valor (básico); el término general aₙ como fracción en n, o un término a partir de otros dos no consecutivos (intermedio); todos los valores de x para que tres expresiones estén en progresión armónica, con una ecuación de segundo grado y el descarte de las raíces que anulan un término, la propiedad clásica aₚ = q y a_q = p, que da a_{p+q} = pq/(p + q), o el primer término menor que una cota (avanzado).
+- **Medias armónicas** (`ph-means`): la media armónica de dos números y medios armónicos entre dos números (básico); medios armónicos con más términos, los dos números a partir de sus medias aritmética y armónica, y la media armónica a partir de la aritmética y la geométrica con A·H = G² (intermedio); la velocidad media de un trayecto con dos o tres tramos iguales y una cadena de tres números en progresión aritmética, geométrica y armónica (avanzado).
+- **Sumas telescópicas** (`ph-sum`): sumas escritas como 1/(2·5) + 1/(5·8) + ⋯ y sumas con Σ (básico); Sₙ como expresión en n y la suma a₁a₂ + a₂a₃ + ⋯ + aₙ₋₁aₙ de una progresión armónica (intermedio); la suma de una serie telescópica y el menor n para el que S − Sₙ baja de una cota (avanzado).
+- **El tipo de respuesta `nexpr` admite fracciones con n en el denominador**, como `6/(3n - 1)` o `n/(4n + 16)`. Cualquier forma equivalente es correcta; si la expresión divide entre cero para algún n, el mensaje lo dice. Con respuestas oficiales racionales, la comparación en doce valores de n demuestra la equivalencia (véase [verificación](docs/verificacion.md)).
+- **Mensajes para los errores típicos:** sumar una diferencia fija a los términos en lugar de a los recíprocos, dar el recíproco sin invertir, contar n saltos en lugar de n − 1, tomar la media aritmética (también de las velocidades), olvidar el factor 2 de H = 2ab/(a + b), no elevar G al cuadrado, confundir la última fracción que queda en la suma telescópica, olvidar el factor 1/d de la descomposición, dar la suma infinita en lugar de la finita y quedarse con el último n que no cumple la cota.
+- **Glosario:** tres entradas nuevas en *Progresiones* (progresión armónica, media armónica y suma telescópica; 90 en total).
+- Pruebas: `tests/harmonic.test.ts` (unas 11 000 comprobaciones con 300 semillas: cocientes de polinomios exactos, expresiones con n en el denominador, calificación de `nexpr` con fracciones y, para cada ejercicio, el problema rehecho a partir de los datos del enunciado: recíprocos, ecuaciones resueltas de nuevo, sumas término a término y restos de series) y `tests/e2e/armonica.spec.ts` (trampa, expresión no definida y forma equivalente; suma infinita frente a Sₙ; lista de valores de x; velocidad media; axe en ambos temas).
+
+### Cambiado
+
+- El tema *Progresiones* tiene diez tipos de ejercicio (34 en total).
+- El paso «Progresiones» de la integración continua ejecuta también las pruebas de la progresión armónica.
+- Las comprobaciones de accesibilidad de las pruebas de extremo a extremo repiten el análisis cuando solo falla un aviso emergente medido a mitad de su transición de entrada, lo que hacía fallar de forma intermitente la prueba de la pantalla de acceso.
+- El JavaScript principal pasa de 112 kB a 121 kB comprimido con gzip, por los enunciados, pistas y soluciones de los nuevos ejercicios.
+
 ## [0.10.0] — 2026-12-01
 
 Progresión geométrica dentro del tema **Progresiones**, con cuatro tipos de ejercicio de nivel de examen, e inicio de sesión de demostración. Ejemplos en el [catálogo](docs/catalogo.md).
@@ -437,7 +458,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.10.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.8.0...v0.8.1

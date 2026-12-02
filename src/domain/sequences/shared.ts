@@ -2,6 +2,7 @@
 import { Q } from '../../core/numbers/rational';
 import { Poly } from '../../core/numbers/poly';
 import { ExpSum } from '../../core/numbers/expsum';
+import { RatFn } from '../../core/numbers/ratfn';
 import type { Rng } from '../rng';
 import type { Trap } from '../types';
 
@@ -47,8 +48,8 @@ export function generalTermMath(a1: Q, d: Q): string {
  * Trampas útiles: se descartan las que coinciden con la respuesta y las repetidas (con ciertos
  * datos dos errores distintos dan el mismo valor; se conserva el primer mensaje).
  */
-export function distinctTraps<T extends Q | Poly | ExpSum>(answer: T, list: Trap<T>[]): Trap<T>[] {
-  const same = (a: T, b: T) => (a instanceof Poly ? a.equals(b as Poly) : a instanceof ExpSum ? a.equals(b as ExpSum) : (a as Q).eq(b as Q));
+export function distinctTraps<T extends Q | Poly | ExpSum | RatFn>(answer: T, list: Trap<T>[]): Trap<T>[] {
+  const same = (a: T, b: T) => (a instanceof Poly ? a.equals(b as Poly) : a instanceof ExpSum || a instanceof RatFn ? a.equals(b) : (a as Q).eq(b as Q));
   const out: Trap<T>[] = [];
   for (const t of list) if (!same(t.value, answer) && !out.some(o => same(o.value, t.value))) out.push(t);
   return out;
