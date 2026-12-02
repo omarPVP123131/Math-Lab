@@ -90,6 +90,23 @@ Cada parte se califica con el criterio de su propio tipo (número, entero, polin
 
 `tests/induction.test.ts` comprueba, sin usar las fórmulas exactas de los generadores, que el enunciado mostrado es verdadero y que las respuestas oficiales son las que corresponden: suma término a término el término general escrito y lo compara con la fórmula escrita, comprueba la divisibilidad para n = 1…30 y la identidad g(k + 1) = b·g(k) + m·h(k) con la respuesta oficial, busca por fuerza bruta el primer n₀ de cada desigualdad y comprueba que la diferencia del paso no es negativa desde n₀, comprueba que la fórmula de cada recurrencia la cumple y evalúa cada paso intermedio de las soluciones.
 
+### Respuestas por partes con varios resultados (`proof` con `multi`)
+
+Igual que una demostración por partes, pero para varios resultados de un mismo ejercicio (cociente y residuo, parámetros, un número y una lista de raíces). Las partes pueden ser también listas de raíces.
+
+### Listas de raíces exactas (`complexList` con forma libre)
+
+Cada valor se evalúa de forma exacta (fracciones, radicales y complejos) y se empareja con una raíz de la respuesta oficial. Un valor correcto escrito dos veces se señala como repetido, sin contarlo como incorrecto.
+
+`tests/polynomials.test.ts` comprueba los cinco tipos sin usar las funciones de los generadores:
+
+- **División:** lee dividendo y divisor del enunciado y comprueba que dividendo = divisor · cociente + residuo, con el residuo de grado menor.
+- **Residuos y parámetros:** sustituye los parámetros de la respuesta en el polinomio escrito y hace su propia división larga, con un lector de polinomios dispersos para exponentes de hasta 60.
+- **Raíces:** evalúa el polinomio en cada raíz de forma exacta (radicales y complejos). Calcula todas las raíces numéricas con el método de Durand-Kerner para comprobar que no falta ninguna.
+- **Cardano-Vieta:** calcula cada expresión con las raíces numéricas.
+- **Raíces conjugadas:** comprueba el grado mínimo y la raíz doble con la derivada.
+- **Variedad:** más del 60 % de enunciados distintos por tipo y nivel.
+
 ### Conjuntos definidos por comprensión
 
 Los ejercicios de extensión y comprensión (`s-ext`, `s-comp`, `s-rel`) dependen de que la extensión calculada sea exactamente el conjunto descrito. Para ello:
@@ -101,7 +118,7 @@ Los ejercicios de extensión y comprensión (`s-ext`, `s-comp`, `s-rel`) depende
 
 ## 5. Garantías y límites
 
-- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (18 900 ejercicios; 1 000 semillas en la integración continua), además de compilar con KaTeX todo el LaTeX producido.
+- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (21 150 ejercicios; 1 000 semillas en la integración continua), además de compilar con KaTeX todo el LaTeX producido.
 - La comparación exacta no tiene error de redondeo. La comparación numérica puede, en teoría, aceptar valores distintos a menos de 10⁻⁹ de la respuesta; solo se usa cuando la expresión del usuario no admite evaluación exacta, y la interfaz lo señala.
 - La comprobación de forma binómica es estructural: no exige que las fracciones estén reducidas ni que los radicales estén simplificados, siempre que el valor sea exacto y la estructura sea a + bi.
 - La minimalidad de las expresiones de conjuntos se mide por número de apariciones de variables respecto a una forma de referencia; no se exige una forma concreta entre las equivalentes de igual tamaño.

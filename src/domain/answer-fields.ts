@@ -33,8 +33,15 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
         : 'Un número complejo en cualquier forma equivalente.',
       plainExamples: ['3 - 2i', '3/5 + 4/5 i', '\\frac{3}{5}+\\frac{4}{5}i', 'sqrt(3) + i', '-1 + √3 i'],
     }];
-    case 'complexList': return [{
-      key: 'main', label: 'Soluciones', placeholder: 'z_1,\\ z_2',
+    case 'complexList': return [a.form === 'any' ? {
+      // Raíces de un polinomio: enteras, fraccionarias, con radicales o complejas, en cualquier forma exacta.
+      key: 'main', label: a.label ?? 'Soluciones', placeholder: 'x_1,\\ x_2,\\ \\ldots',
+      examples: ['-2,\\ \\frac{1}{3},\\ 1\\pm\\sqrt{2}', '3,\\ 1\\pm 2i'],
+      help: 'Valores exactos separados por comas, sin repetir; $\\pm$ abrevia un par.',
+      format: 'Todos los valores distintos, exactos, separados por comas: enteros, fracciones (3/2), radicales (sqrt(2)) o complejos (a + bi). Se admite ± para abreviar pares. El orden no importa; no repita valores aunque la raíz sea múltiple.',
+      plainExamples: ['-2, 1/3, 1 ± sqrt(2)', '3, 1 + 2i, 1 - 2i', '-1/2, \\frac{5}{2}'],
+    } : {
+      key: 'main', label: a.label ?? 'Soluciones', placeholder: 'z_1,\\ z_2',
       examples: ['2+3i,\\ 2-3i', '2\\pm 3i'],
       help: 'Sepárelas con comas; $\\pm$ abrevia un par de soluciones.',
       format: 'Todas las soluciones separadas por comas, cada una en forma binómica a + bi. Se admite ± para abreviar pares de soluciones. El orden no importa; no repita soluciones.',

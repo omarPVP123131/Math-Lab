@@ -1136,3 +1136,157 @@ Campos de respuesta (lista de números complejos):
 Campos de respuesta (número complejo):
 
 - `main`: Un número complejo en forma binómica a + bi: una sola parte real y una sola parte imaginaria, con i como factor una única vez, sin i en denominadores y sin funciones por evaluar (cos, sen, e, módulo, conjugado). Ejemplos: `3 - 2i`, `3/5 + 4/5 i`, `\frac{3}{5}+\frac{4}{5}i`, `sqrt(3) + i`, `-1 + √3 i`.
+
+## Polinomios
+
+Notación del tema: [glosario](glosario.md#polinomios).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `po-div` | División de polinomios | Varios resultados, por partes |
+| `po-rem` | Teoremas del residuo y del factor | Número exacto; varios resultados, por partes; expresión polinómica |
+| `po-roots` | Raíces racionales y factorización | Lista de raíces exactas |
+| `po-vieta` | Relaciones de Cardano-Vieta | Varios resultados, por partes; expresión polinómica |
+| `po-fta` | Raíces complejas conjugadas | Lista de raíces exactas; expresión polinómica; varios resultados, por partes |
+
+### División de polinomios (`po-div`)
+
+Regla de Ruffini, división larga entre cuadráticos, divisores no mónicos y coeficientes para que la división sea exacta.
+
+**Ejemplo, nivel Básico** — `po-div/1/7`
+
+> Divide con la regla de Ruffini (división sintética) y escribe el cociente y el residuo:
+>
+> $$\left(-x^{3} + 3x^{2} - 6\right) \div \left(x - 2\right)$$
+
+Respuesta: $\begin{aligned}&\text{Cociente: } -x^{2} + x + 2 \\ &\text{Residuo: } -2\end{aligned}$ · 4 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `po-div/3/7`
+
+> Divide y escribe el cociente y el residuo (el divisor no es mónico):
+>
+> $$\left(-4x^{4} - 10x^{3} - 2x^{2} - 5x + 1\right) \div \left(2x + 5\right)$$
+
+Respuesta: $\begin{aligned}&\text{Cociente: } -2x^{3} - x \\ &\text{Residuo: } 1\end{aligned}$ · 4 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `q`: El polinomio desarrollado en la variable x: una suma de términos con coeficientes exactos (enteros o fracciones), en cualquier orden y sin paréntesis que contengan x (p. ej. 8x^3 - 12x^2 + 6x - 1). Ejemplos: `4x - 1`, `(x + 5)/2`, `3(x - 1) + 7`, `a_x = 4x - 1`.
+- `r`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Teoremas del residuo y del factor (`po-rem`)
+
+Residuos sin dividir (también con exponentes grandes), parámetros para que un binomio sea factor o deje un residuo dado y residuos entre divisores de grado 2.
+
+**Ejemplo, nivel Básico** — `po-rem/1/7`
+
+> Sin efectuar la división, halla el residuo:
+>
+> $$\left(x^{54} - 2x^{48} - 5x^{9} + 4\right) \div \left(x - 1\right)$$
+
+Respuesta: $-2$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `po-rem/3/7`
+
+> Sin efectuar la división, halla el residuo $R(x)$:
+>
+> $$\left(-3x^{54} + x^{35} - 2x^{24} - 9\right) \div \left(x^{2} - 1\right)$$
+
+Respuesta: $x - 14$ · 4 pasos de solución · 3 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+Campos de respuesta (varios resultados, por partes):
+
+- `m`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `n`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Raíces racionales y factorización (`po-roots`)
+
+Teorema de las raíces racionales, Ruffini y fórmula general: raíces enteras, fraccionarias, irracionales, complejas y múltiples.
+
+**Ejemplo, nivel Básico** — `po-roots/1/7`
+
+> Halla todas las raíces del polinomio (son enteras):
+>
+> $$P(x) = x^{3} - 3x^{2} - 36x + 108$$
+
+Respuesta: $3,\ -6,\ 6$ · 7 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `po-roots/3/7`
+
+> Halla todas las raíces del polinomio en $\mathbb{C}$:
+>
+> $$P(x) = 2x^{4} - 7x^{3} + 13x^{2} - 28x + 20$$
+
+Respuesta: $1,\ \frac{5}{2},\ 2i,\ -2i$ · 8 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Todos los valores distintos, exactos, separados por comas: enteros, fracciones (3/2), radicales (sqrt(2)) o complejos (a + bi). Se admite ± para abreviar pares. El orden no importa; no repita valores aunque la raíz sea múltiple. Ejemplos: `-2, 1/3, 1 ± sqrt(2)`, `3, 1 + 2i, 1 - 2i`, `-1/2, \frac{5}{2}`.
+
+### Relaciones de Cardano-Vieta (`po-vieta`)
+
+Suma, productos y producto de las raíces sin resolver, expresiones simétricas, raíces en progresión y polinomios con raíces transformadas.
+
+**Ejemplo, nivel Básico** — `po-vieta/1/7`
+
+> Sean $\alpha, \beta, \gamma$ las raíces de $P(x)$. Sin resolver la ecuación, calcula:
+>
+> $$P(x) = x^{3} - 8x^{2} + 9x - 2$$
+
+Respuesta: $\begin{aligned}&\text{Suma: } 8 \\ &\text{Productos dos a dos: } 9 \\ &\text{Producto: } 2\end{aligned}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `po-vieta/3/7`
+
+> Las tres raíces de $P(x)$ están en progresión aritmética. Halla $k$ y las raíces:
+>
+> $$P(x) = x^{3} - 12x^{2} + kx - 28$$
+
+Respuesta: $\begin{aligned}&\text{Valor de k: } 39 \\ &\text{Raíces: } 1,\ 4,\ 7\end{aligned}$ · 4 pasos de solución · 3 pistas
+
+Campos de respuesta (varios resultados, por partes):
+
+- `s1`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `s2`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `s3`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+Campos de respuesta (expresión polinómica):
+
+- `main`: El polinomio desarrollado en la variable x: una suma de términos con coeficientes exactos (enteros o fracciones), en cualquier orden y sin paréntesis que contengan x (p. ej. 8x^3 - 12x^2 + 6x - 1). Ejemplos: `4x - 1`, `(x + 5)/2`, `3(x - 1) + 7`, `a_x = 4x - 1`.
+
+### Raíces complejas conjugadas (`po-fta`)
+
+Teorema fundamental del álgebra: completar las raíces a partir de una raíz compleja, polinomio de menor grado con raíces dadas y coeficientes reales desconocidos.
+
+**Ejemplo, nivel Básico** — `po-fta/1/7`
+
+> Sabiendo que $-3 + i$ es raíz de $P(x)$, halla todas sus raíces:
+>
+> $$P(x) = x^{3} + 4x^{2} - 2x - 20$$
+
+Respuesta: $-3 + i,\ -3 - i,\ 2$ · 7 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `po-fta/3/7`
+
+> Sabiendo que $-3 + i$ es raíz de $P(x)$, halla todas sus raíces en $\mathbb{C}$:
+>
+> $$P(x) = x^{4} + 6x^{3} + 14x^{2} + 24x + 40$$
+
+Respuesta: $-3 + i,\ -3 - i,\ 2i,\ -2i$ · 8 pasos de solución · 3 pistas
+
+Campos de respuesta (lista de raíces exactas):
+
+- `main`: Todos los valores distintos, exactos, separados por comas: enteros, fracciones (3/2), radicales (sqrt(2)) o complejos (a + bi). Se admite ± para abreviar pares. El orden no importa; no repita valores aunque la raíz sea múltiple. Ejemplos: `-2, 1/3, 1 ± sqrt(2)`, `3, 1 + 2i, 1 - 2i`, `-1/2, \frac{5}{2}`.
+
+Campos de respuesta (expresión polinómica):
+
+- `main`: El polinomio desarrollado en la variable x: una suma de términos con coeficientes exactos (enteros o fracciones), en cualquier orden y sin paréntesis que contengan x (p. ej. 8x^3 - 12x^2 + 6x - 1). Ejemplos: `4x - 1`, `(x + 5)/2`, `3(x - 1) + 7`, `a_x = 4x - 1`.
+
+Campos de respuesta (varios resultados, por partes):
+
+- `m`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `n`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `x`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.

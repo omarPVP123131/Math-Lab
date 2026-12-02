@@ -6,6 +6,55 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.14.0] — 2026-12-02
+
+Nuevo tema **Polinomios**, con cinco tipos de ejercicio de nivel de examen. Con él se completa la hoja de ruta de Álgebra superior. Ejemplos en el [catálogo](docs/catalogo.md).
+
+### Añadido
+
+- **División de polinomios** (`po-div`):
+  - Básico: regla de Ruffini, con potencias que faltan en el dividendo.
+  - Intermedio: división larga entre un cuadrático mónico.
+  - Avanzado: divisor ax + b (el cociente de Ruffini se divide entre a), cuadráticos no mónicos con cociente fraccionario, o los coeficientes m y n que hacen exacta la división.
+  - Se responden el cociente y el residuo por separado.
+- **Teoremas del residuo y del factor** (`po-rem`):
+  - Básico: el residuo sin dividir, también con exponentes como x⁵⁷ y divisores 2x − c.
+  - Intermedio: el valor de k para que x − a sea factor o el residuo tenga un valor dado.
+  - Avanzado: el residuo αx + β entre (x − a)(x − b), o dos parámetros con una condición de factor y otra de residuo.
+- **Raíces racionales y factorización** (`po-roots`):
+  - Básico: cúbicas con raíces enteras.
+  - Intermedio: cúbicas no mónicas con raíces fraccionarias o con un par irracional p ± √m.
+  - Avanzado: grado 4 y 5 con raíces dobles y pares irracionales o complejos.
+  - La solución recorre los candidatos del teorema de las raíces racionales, las tablas de Ruffini, la fórmula general y la factorización final.
+- **Relaciones de Cardano-Vieta** (`po-vieta`):
+  - Básico: suma, suma de productos dos a dos y producto de las raíces.
+  - Intermedio: expresiones simétricas como α² + β² + γ², α³ + β³ + γ³, la suma de los inversos o (α + 1)(β + 1)(γ + 1).
+  - Avanzado: raíces en progresión aritmética o geométrica (el parámetro y las raíces), o el polinomio cuyas raíces son α + h, hα, 1/α o α².
+- **Raíces complejas conjugadas** (`po-fta`):
+  - Básico: completar las raíces de una cúbica real a partir de una compleja.
+  - Intermedio: el polinomio mónico de menor grado con coeficientes racionales y raíces dadas (con radicales, complejos o una raíz doble).
+  - Avanzado: los coeficientes reales m y n de una cúbica a partir de una raíz compleja, junto con la raíz real, o todas las raíces de una cuártica en ℂ.
+- **Respuestas por partes con varios resultados:** como las demostraciones, pero para pedir varios resultados (cociente y residuo, m y n, k y las raíces). Cada parte se califica por separado, y el mensaje habla de partes en lugar de demostración. En el modo sin interfaz se responde con un objeto que lleva una clave por parte.
+- **Listas de raíces exactas:** las raíces se escriben en cualquier forma exacta (fracciones, radicales, complejos y ± para un par). Una raíz escrita dos veces se avisa en lugar de contarse como error.
+- **Mensajes para los errores típicos:**
+  - Usar el signo contrario del divisor en Ruffini o al evaluar el residuo, o restar al revés en la división larga.
+  - Olvidar dividir el cociente entre a con un divisor ax + b, o dividir también el residuo.
+  - Confundir los signos de Cardano-Vieta, o tomar el cubo de la suma por la suma de los cubos y el inverso de la suma por la suma de los inversos.
+  - Sustituir al revés al transformar las raíces, o no dar el polinomio mónico.
+- **Glosario:** once entradas en la nueva sección *Polinomios*: división, esquema de Ruffini, teorema del residuo, implicación, letras griegas de las raíces, relaciones de Cardano-Vieta, ±, discriminante, ℂ, conjugado y ρ. Hay 118 entradas en total.
+- **Pruebas:**
+  - `tests/polynomials.test.ts`, con unas 19 000 comprobaciones. Lee el polinomio del enunciado y verifica las respuestas con su propia división larga, evaluación exacta en radicales y complejos y todas las raíces numéricas, sin las funciones de los generadores (véase [verificación](docs/verificacion.md)).
+  - `tests/e2e/polinomios.spec.ts`: crédito parcial por partes, raíces repetidas, partes con número y lista, tecla de variable x, uso sin conexión y axe en ambos temas.
+  - La prueba de generadores rechaza caracteres de control en cualquier texto, que delatan una orden de LaTeX con una sola barra (un `\right` escrito con una sola barra se convierte en un retorno de carro).
+
+### Cambiado
+
+- Las comprobaciones del modo sin interfaz y la integración continua incluyen el nuevo tema: 47 tipos en total, en ocho temas.
+
+### Corregido
+
+- **Tecla de variable en el desarrollo del binomio:** el teclado en pantalla escribía n en lugar de x en los desarrollos del binomio (`bn-expand`), cuya respuesta es un polinomio en x. Ahora la tecla escribe la variable de la respuesta.
+
 ## [0.13.0] — 2026-12-02
 
 Nuevo tema **Inducción matemática**, con demostraciones que se responden y califican por partes. La aplicación arranca más rápido y el código queda organizado por áreas, para añadir más adelante otras áreas además de Álgebra superior. Ejemplos en el [catálogo](docs/catalogo.md).
@@ -557,7 +606,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.13.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.11.0...v0.11.1

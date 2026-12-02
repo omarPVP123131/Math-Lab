@@ -17,6 +17,15 @@ const KIND: Record<AnswerSpec['kind'], string> = {
   sequence: 'Lista ordenada de números', proof: 'Demostración por inducción, por partes',
 };
 
+/** Nombre del tipo de respuesta en un generador: las respuestas por partes de polinomios no son demostraciones y sus listas son de raíces exactas. */
+function kindLabel(kind: AnswerSpec['kind'], id: string): string {
+  const sample: AnswerSpec[] = [];
+  for (const d of [1, 2, 3] as Difficulty[]) for (let s = 1; s <= 12; s++) sample.push(makeExercise(id, d, s).answer);
+  if (kind === 'proof' && sample.some(a => a.kind === 'proof' && a.multi)) return 'Varios resultados, por partes';
+  if (kind === 'complexList' && sample.some(a => a.kind === 'complexList' && a.form === 'any')) return 'Lista de raíces exactas';
+  return KIND[kind];
+}
+
 /** Ancla de GitHub para un título: minúsculas, sin signos, espacios como guiones. */
 const anchor = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
 
@@ -33,7 +42,7 @@ for (const area of AREA_ORDER) for (const topic of AREA_TOPICS[area]) {
   if (topic === AREA_TOPICS[area][0]) out.push(`<!-- Área: ${AREA_LABEL[area]} -->`, '');
   out.push(`## ${TOPIC_LABEL[topic]}`, '', `Notación del tema: [glosario](glosario.md#${anchor(TOPIC_LABEL[topic])}).`, '');
   out.push('| Id | Tipo | Respuesta |', '|---|---|---|');
-  for (const g of byTopic(topic)) out.push(`| \`${g.id}\` | ${g.title} | ${answerKindsOf(g.id).map((k, i) => i ? KIND[k].toLowerCase() : KIND[k]).join('; ')} |`);
+  for (const g of byTopic(topic)) out.push(`| \`${g.id}\` | ${g.title} | ${answerKindsOf(g.id).map((k, i) => i ? kindLabel(k, g.id).toLowerCase() : kindLabel(k, g.id)).join('; ')} |`);
   out.push('');
   for (const g of byTopic(topic)) {
     out.push(`### ${g.title} (\`${g.id}\`)`, '', g.description, '');
@@ -51,7 +60,7 @@ for (const area of AREA_ORDER) for (const topic of AREA_TOPICS[area]) {
       for (const d of [1, 2, 3] as Difficulty[]) for (let s = 1; s <= 6 && !spec; s++) { const a = makeExercise(g.id, d, s).answer; if (a.kind === kind) spec = a; }
       const fields = spec ? answerFields(spec) : [];
       if (!fields.length) continue;
-      out.push(kinds.length > 1 ? `Campos de respuesta (${KIND[kind].toLowerCase()}):` : 'Campos de respuesta:', '');
+      out.push(kinds.length > 1 ? `Campos de respuesta (${kindLabel(kind, g.id).toLowerCase()}):` : 'Campos de respuesta:', '');
       for (const f of fields) out.push(`- \`${f.key}\`: ${f.format} Ejemplos: ${f.plainExamples.map(e => `\`${e}\``).join(', ')}.`);
       out.push('');
     }

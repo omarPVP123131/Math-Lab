@@ -10,4 +10,5 @@ export const algebraLoaders: Record<AlgebraTopic, () => Promise<readonly Generat
   binomial: () => import('./binomial').then(m => m.binomialGenerators),
   induction: () => import('./induction').then(m => m.inductionGenerators),
   complex: () => import('./complex').then(m => m.complexGenerators),
+  polynomials: () => import('./polynomials').then(m => m.polynomialGenerators),
 };

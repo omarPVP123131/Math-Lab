@@ -56,6 +56,8 @@ jobs:
         run: npm run test:binomial
       - name: Inducción matemática (enunciados comprobados por fuerza bruta y calificación por partes)
         run: npm run test:induction
+      - name: Polinomios (residuos con división propia, raíces exactas y completas, Cardano-Vieta numérico)
+        run: npm run test:polynomials
       - name: Progreso (pistas, repaso, exportar e importar)
         run: npm run test:progress
       - name: Modo sin interfaz

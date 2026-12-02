@@ -27,12 +27,12 @@ export type Area = 'algebra';
 export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior' };
 export const AREA_ORDER: readonly Area[] = ['algebra'];
 
-export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial' | 'induction';
+export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial' | 'induction' | 'polynomials';
 export type Topic = AlgebraTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática' };
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
-  algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex'],
+  algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
 };
 /** Orden de presentación de todos los temas (barra lateral, práctica mixta, catálogo). */
 export const TOPIC_ORDER: readonly Topic[] = AREA_ORDER.flatMap(a => AREA_TOPICS[a]);
@@ -91,7 +91,7 @@ export interface VennSpec {
 
 export type AnswerSpec =
   | { kind: 'complex'; target: CS; form: 'binomial' | 'any' }
-  | { kind: 'complexList'; targets: CS[]; form: 'binomial' | 'any' }
+  | { kind: 'complexList'; targets: CS[]; form: 'binomial' | 'any'; label?: string }
   | { kind: 'polar'; r: Surd; t: Q }                 // t·π (cualquier representante mod 2π)
   | { kind: 'roots'; r: Surd; ts: Q[] }              // argumentos t·π
   /**
@@ -115,11 +115,12 @@ export type AnswerSpec =
   /** lista ordenada de números exactos (p. ej. medios aritméticos) */
   | { kind: 'sequence'; values: Q[]; label?: string }
   | { kind: 'choice'; options: { id: string; label: string }[]; correct: string }
-  // Demostración estructurada (inducción): varias partes, cada una con su propia respuesta y calificación.
-  | { kind: 'proof'; parts: ProofPart[] };
+  // Respuesta por partes: demostración estructurada (inducción) o, con `multi`, varios resultados
+  // (cociente y residuo, parámetros y raíces…), cada uno con su propia respuesta y calificación.
+  | { kind: 'proof'; parts: ProofPart[]; multi?: boolean };
 
 /** Tipos de respuesta que puede tener una parte de una demostración. */
-export type ProofPartSpec = Extract<AnswerSpec, { kind: 'number' | 'integer' | 'poly' | 'nexpr' | 'choice' }>;
+export type ProofPartSpec = Extract<AnswerSpec, { kind: 'number' | 'integer' | 'poly' | 'nexpr' | 'choice' | 'complexList' }>;
 /** Una parte calificable de una demostración: caso base, hipótesis, paso inductivo, conclusión… */
 export interface ProofPart {
   /** clave con la que se envía su respuesta ('base', 'hyp', 'step', 'concl'…) */

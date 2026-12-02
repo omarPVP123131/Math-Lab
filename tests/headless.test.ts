@@ -122,6 +122,23 @@ for (const [id, answers] of plain) {
   ok(v.valid === false, 'validación de sintaxis de una parte', v);
 }
 
+// 5c. Respuestas con varios resultados (polinomios): por partes, sin hablar de demostración
+{
+  const id = 'po-div/1/1', ex = makeExercise('po-div', 1, 1);
+  const good = officialInputs(ex);
+  const view = call(new Session(), 'exercise.new', { type: 'po-div', difficulty: 1, seed: 1 }) as { answer: { fields: { key: string }[]; instructions: string } };
+  ok(view.answer.fields.map(f => f.key).join() === 'q,r' && /^Respuesta por partes/.test(view.answer.instructions), 'cociente y residuo como partes', view.answer);
+  const all = call(new Session(), 'answer.submit', { id, answers: good }) as { status: string; feedback?: string; message?: string };
+  ok(all.status === 'correct' && !JSON.stringify(all).includes('demostración'), 'todas las partes bien: correcta, sin «demostración»', all);
+  const half = call(new Session(), 'answer.submit', { id, answers: { ...good, r: '12345' } }) as { status: string };
+  ok(half.status === 'partial', 'una parte mal: parcial', half);
+  // Raíces escritas con ± y una raíz repetida: se avisa de la repetición.
+  const rex = makeExercise('po-roots', 2, 2), rid = 'po-roots/2/2';
+  const roots = (rex.answer as { targets: { tex(): string }[] }).targets.map(z => z.tex());
+  const rep = call(new Session(), 'answer.submit', { id: rid, answers: [...roots, roots[0]].join(', ') }) as { status: string; feedback?: string; message?: string };
+  ok(rep.status === 'partial' && /Repetiste/.test(JSON.stringify(rep)), 'raíz repetida: parcial con aviso', rep);
+}
+
 // 6. Sesión: ejercicio actual, pistas y persistencia
 {
   let saved: unknown = null;
@@ -180,7 +197,7 @@ for (const [id, answers] of plain) {
   ok(bad.result.isError === true, 'errores de herramienta como isError');
   ok(mcp.handle({ jsonrpc: '2.0', method: 'notifications/initialized' }) === null, 'notificación initialized');
   const res = mcp.handle({ jsonrpc: '2.0', id: 6, method: 'resources/read', params: { uri: 'math-lab://catalog' } }) as { result: { contents: { text: string }[] } };
-  ok(JSON.parse(res.result.contents[0].text).topics.length === 7, 'recurso de catálogo');
+  ok(JSON.parse(res.result.contents[0].text).topics.length === 8, 'recurso de catálogo');
   const gl = mcp.handle({ jsonrpc: '2.0', id: 7, method: 'resources/read', params: { uri: 'math-lab://glossary' } }) as { result: { contents: { text: string; mimeType: string }[] } };
   ok(gl.result.contents[0].mimeType === 'text/markdown' && gl.result.contents[0].text.includes('## Símbolos con varios significados'), 'recurso de glosario');
   const gt = mcp.handle({ jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'get_notation_glossary', arguments: { id: 's-ops/2/5' } } }) as { result: { structuredContent: { exercise: string; sections: { entries: { name: string }[] }[] }; isError: boolean } };
@@ -191,7 +208,7 @@ for (const [id, answers] of plain) {
 {
   const s = new Session();
   const all = call(s, 'glossary') as { sections: { id: string }[]; abbreviations: unknown[] };
-  ok(all.sections.map(x => x.id).join() === 'general,sets,relations,functions,sequences,binomial,induction,complex' && all.abbreviations.length > 5, 'glossary completo');
+  ok(all.sections.map(x => x.id).join() === 'general,sets,relations,functions,sequences,binomial,induction,complex,polynomials' && all.abbreviations.length > 5, 'glossary completo');
   const cx = call(s, 'glossary', { topic: 'complex' }) as { sections: { id: string }[] };
   ok(cx.sections.map(x => x.id).join() === 'complex,general', 'glossary por tema');
   throwsCode(() => call(s, 'glossary', { topic: 'algebra' }), RPC_ERRORS.invalidParams, 'glossary: tema desconocido');

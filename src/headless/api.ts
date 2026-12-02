@@ -115,7 +115,7 @@ export interface ExerciseView {
 
 export function answerInstructions(a: AnswerSpec): string {
   if (a.kind === 'choice') return `Envíe answers = { "choice": "<id>" } con uno de: ${a.options.map(o => `"${o.id}" (${o.label})`).join(', ')}. También se acepta la etiqueta.`;
-  if (a.kind === 'proof') return `Demostración por partes: envíe answers = { ${a.parts.map(p => `"${p.key}": ${p.spec.kind === 'choice' ? '"<id>"' : '"..."'}`).join(', ')} } con una respuesta por parte (${a.parts.map(p => `${p.key} = ${p.title.toLowerCase()}`).join('; ')}). Cada parte se califica por separado; el formato de cada una está en fields.`;
+  if (a.kind === 'proof') return `${a.multi ? 'Respuesta por partes' : 'Demostración por partes'}: envíe answers = { ${a.parts.map(p => `"${p.key}": ${p.spec.kind === 'choice' ? '"<id>"' : '"..."'}`).join(', ')} } con una respuesta por parte (${a.parts.map(p => `${p.key} = ${p.title.toLowerCase()}`).join('; ')}). Cada parte se califica por separado; el formato de cada una está en fields.`;
   const keys = answerFields(a).map(f => `"${f.key}": "..."`).join(', ');
   return `Envíe answers = { ${keys} }. Se acepta LaTeX o texto plano (sqrt(3), pi, ±, ∪, ∩, A', {1,2}); se normaliza antes de calificar.`;
 }

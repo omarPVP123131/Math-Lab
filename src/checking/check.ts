@@ -42,12 +42,15 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
         const asts = parseExprList(inputs.main ?? '');
         const vals = asts.map(evalSafe);
         const left = [...spec.targets];
-        let allExact = true; let extra = 0;
+        let allExact = true; let extra = 0; let dup = 0;
         for (const v of vals) {
           const idx = left.findIndex(t => sameValue(v, t).equal);
           if (v.ex === null) allExact = false;
-          if (idx >= 0) left.splice(idx, 1); else extra++;
+          if (idx >= 0) left.splice(idx, 1);
+          else if (spec.targets.some(t => sameValue(v, t).equal)) dup++; // valor correcto escrito dos veces
+          else extra++;
         }
+        if (dup && !extra) return { status: 'partial', message: `Repetiste ${dup === 1 ? 'un valor' : 'valores'}: escribe cada uno una sola vez${spec.form === 'any' ? ', aunque la raíz sea múltiple' : ''}.${left.length ? ` Además, ${left.length === 1 ? 'falta' : 'faltan'} ${n(left.length, 'solución', 'soluciones')}.` : ''}`, exact: allExact };
         if (!left.length && !extra) {
           const issue = asts.map(binomialIssue).find(Boolean);
           if (spec.form === 'binomial' && issue) return { status: 'partial', message: `Las soluciones son correctas, pero exprésalas en forma $a+bi$. ${issue}`, exact: allExact };
@@ -193,7 +196,7 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
       }
       case 'choice':
         return inputs.choice === spec.correct ? { status: 'correct', message: '¡Correcto!' } : { status: 'wrong', message: 'No es correcto. Mira la solución para ver por qué.' };
-      case 'proof': return checkProof(spec.parts, inputs);
+      case 'proof': return checkProof(spec.parts, inputs, spec.multi);
     }
   } catch (err) {
     if (err instanceof ParseError) return { status: 'error', message: err.message };
@@ -244,7 +247,7 @@ export function hasGroupWith(latex: string, v: string): boolean {
  * Demostración por partes: cada parte se califica con su propio tipo de respuesta. Es correcta si lo
  * son todas; si solo lo son algunas, es parcial y el mensaje dice qué parte falla y por qué.
  */
-function checkProof(parts: ProofPart[], inputs: Record<string, string>): CheckResult {
+function checkProof(parts: ProofPart[], inputs: Record<string, string>, multi = false): CheckResult {
   // Una parte sin responder no se califica (ni cuenta como intento): se pide completarla.
   const missing = parts.filter(p => !(inputs[p.key] ?? '').trim());
   if (missing.length) return { status: 'error', message: `Falta completar: ${missing.map(p => p.title.toLowerCase()).join(', ')}.` };
@@ -254,7 +257,7 @@ function checkProof(parts: ProofPart[], inputs: Record<string, string>): CheckRe
   const unreadable = results.filter(x => x.r.status === 'error');
   if (unreadable.length) return { status: 'error', message: unreadable.map(x => `**${x.part.title}:** ${x.r.message}`).join('\n\n') };
   const ok = results.filter(x => x.r.status === 'correct');
-  if (ok.length === parts.length) return { status: 'correct', message: '¡Correcto! La demostración está completa.', exact };
+  if (ok.length === parts.length) return { status: 'correct', message: multi ? '¡Correcto! Todas las partes son correctas.' : '¡Correcto! La demostración está completa.', exact };
   const lines = results.filter(x => x.r.status !== 'correct').map(x => `**${x.part.title}:** ${x.r.message}`);
   const head = ok.length ? `${ok.length} de ${parts.length} partes son correctas.` : 'Ninguna parte es correcta todavía.';
   return { status: ok.length ? 'partial' : 'wrong', message: [head, ...lines].join('\n\n'), exact };

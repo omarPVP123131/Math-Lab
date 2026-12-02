@@ -130,7 +130,7 @@ const PLAIN_CASES: Record<string, [AnswerSpec, string, string]> = {
   difference: [setExpr, 'main', 'A § B'], symdiff: [setExpr, 'main', 'A § B'], complement: [setExpr, 'main', '(§) ∪ B'],
   cdot: [complexBin, 'main', '2§i'], imaginary: [complexBin, 'main', '1 + 2§'], pi: [polar, 't', '§/4'],
   degrees: [polar, 't', '§'], trig: [complexBin, 'main', '2(§ + i sin(pi/4))'], cis: [complexBin, 'main', '§'],
-  exponential: [complexBin, 'main', '§'], pm: [complexList, 'main', '1 § 2i'],
+  exponential: [complexBin, 'main', '§'], pm: [complexList, 'main', '1 § 2i'], 'po-pm': [complexList, 'main', '1 § sqrt(2)'],
   reals: [realSet, 'main', '§'], interval: [realSet, 'main', '§'], infty: [realSet, 'main', '[2, §)'],
   'interval-union': [realSet, 'main', '[0, 1) § (2, 3]'], 'interval-minus': [realSet, 'main', '§'], 'fn-empty': [realSet, 'main', '§'],
   'rel-pair': [setLit, 'main', '§'], quotient: [setLit, 'main', '§'],

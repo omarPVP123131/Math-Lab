@@ -44,4 +44,9 @@ export const CATALOG_DATA: readonly GeneratorInfo[] = [
   {"id":"c-moivre","topic":"complex","title":"Potencias (De Moivre)","description":"Potencias grandes vía forma polar."},
   {"id":"c-roots","topic":"complex","title":"Raíces n-ésimas","description":"Todas las raíces de un complejo (fórmula de De Moivre)."},
   {"id":"c-eq","topic":"complex","title":"Ecuaciones en ℂ","description":"Lineales y cuadráticas con soluciones complejas."},
+  {"id":"po-div","topic":"polynomials","title":"División de polinomios","description":"Regla de Ruffini, división larga entre cuadráticos, divisores no mónicos y coeficientes para que la división sea exacta."},
+  {"id":"po-rem","topic":"polynomials","title":"Teoremas del residuo y del factor","description":"Residuos sin dividir (también con exponentes grandes), parámetros para que un binomio sea factor o deje un residuo dado y residuos entre divisores de grado 2."},
+  {"id":"po-roots","topic":"polynomials","title":"Raíces racionales y factorización","description":"Teorema de las raíces racionales, Ruffini y fórmula general: raíces enteras, fraccionarias, irracionales, complejas y múltiples."},
+  {"id":"po-vieta","topic":"polynomials","title":"Relaciones de Cardano-Vieta","description":"Suma, productos y producto de las raíces sin resolver, expresiones simétricas, raíces en progresión y polinomios con raíces transformadas."},
+  {"id":"po-fta","topic":"polynomials","title":"Raíces complejas conjugadas","description":"Teorema fundamental del álgebra: completar las raíces a partir de una raíz compleja, polinomio de menor grado con raíces dadas y coeficientes reales desconocidos."},
 ];

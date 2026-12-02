@@ -1,6 +1,6 @@
 // Polinomios en una variable con coeficientes racionales exactos.
 // Base de las respuestas «expresión en n» (término general, sumas) y, más adelante, de la
-// inducción y los polinomios.
+// inducción y del tema de polinomios (división, raíces, Cardano-Vieta).
 import { Q } from './rational';
 
 export class Poly {
@@ -30,6 +30,24 @@ export class Poly {
   }
   pow(k: number): Poly { let r = Poly.const(Q.ONE); for (let i = 0; i < k; i++) r = r.mul(this); return r; }
   eval(x: Q): Q { let r = Q.ZERO; for (let k = this.c.length - 1; k >= 0; k--) r = r.mul(x).add(this.c[k]); return r; }
+  /** División euclídea exacta: this = q·d + r con grado(r) < grado(d). */
+  divmod(d: Poly): { q: Poly; r: Poly } {
+    if (!d.c.length) throw new Error('División entre el polinomio nulo');
+    const lead = d.c[d.c.length - 1];
+    const q = Array.from({ length: Math.max(this.c.length - d.c.length + 1, 0) }, () => Q.ZERO);
+    let r: Q[] = [...this.c];
+    for (let k = this.c.length - d.c.length; k >= 0; k--) {
+      const t = (r[k + d.c.length - 1] ?? Q.ZERO).div(lead);
+      q[k] = t;
+      if (!t.isZero()) d.c.forEach((c, j) => { r[k + j] = r[k + j].sub(t.mul(c)); });
+    }
+    r = r.slice(0, Math.max(d.c.length - 1, 0));
+    return { q: new Poly(q), r: new Poly(r) };
+  }
+  /** Coeficiente principal (0 para el polinomio nulo). */
+  get lead(): Q { return this.c[this.c.length - 1] ?? Q.ZERO; }
+  /** Composición this(o(x)). */
+  compose(o: Poly): Poly { let r = Poly.ZERO; for (let k = this.c.length - 1; k >= 0; k--) r = r.mul(o).add(Poly.const(this.c[k])); return r; }
   equals(o: Poly): boolean { return this.c.length === o.c.length && this.c.every((q, k) => q.eq(o.c[k])); }
   /** LaTeX en la variable `v`, de mayor a menor grado: «4n - 1», «\frac{3}{2}n^{2} + \frac{1}{2}n». */
   tex(v = 'n'): string {

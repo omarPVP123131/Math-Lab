@@ -33,13 +33,19 @@ const expPlain = (e: NTarget, v: string) => e instanceof RatFn
 const specPlain = (a: ProofPartSpec): string => a.kind === 'number' ? q(a.value)
   : a.kind === 'integer' ? String(a.value)
   : a.kind === 'nexpr' ? expPlain(a.target, a.variable)
-  : a.kind === 'poly' ? polyPlain(a.target.c, a.variable) : '';
+  : a.kind === 'poly' ? polyPlain(a.target.c, a.variable)
+  : a.kind === 'complexList' ? a.targets.map(z => z.tex()).join(', ') : '';
 const N = Number(process.env.N ?? 150);
 for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   total++;
   const w = `${g.id} d${d} s${seed}`;
   let ex;
   try { ex = makeExercise(g.id, d, seed); } catch (e) { fails++; console.log('GEN FAIL', w, (e as Error).stack); continue; }
+  // Ningún texto lleva caracteres de control: un «\r» o «\f» sale de escribir «\right» o «\frac» con una sola barra.
+  const ctrl: string[] = [];
+  const walk = (v: unknown): void => { if (typeof v === 'string') { if (/[\u0000-\u0009\u000b-\u001f]/.test(v)) ctrl.push(v); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
+  walk(ex);
+  if (ctrl.length) { fails++; console.log('CONTROL CHAR FAIL', w, JSON.stringify(ctrl[0]).slice(0, 160)); }
   if (ex.display) tex(ex.display, w + ' display');
   inline(ex.prompt, w + ' prompt');
   (ex.given ?? []).forEach((g, i) => inline(g, `${w} given[${i}]`));
@@ -87,7 +93,8 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
     }
   }
   if (a.kind === 'proof') {
-    if (a.parts.length < 3 || new Set(a.parts.map(p => p.key)).size !== a.parts.length) { fails++; console.log('PROOF FAIL (partes)', w); }
+    // Una demostración tiene al menos tres partes; una respuesta con varios resultados, al menos dos.
+    if (a.parts.length < (a.multi ? 2 : 3) || new Set(a.parts.map(p => p.key)).size !== a.parts.length) { fails++; console.log('PROOF FAIL (partes)', w); }
     for (const p of a.parts) {
       inline(p.prompt, `${w} ${p.key} prompt`);
       if (p.spec.kind === 'choice') {

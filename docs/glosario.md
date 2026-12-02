@@ -13,7 +13,7 @@ ejercicio actual destacados, y en el modo sin interfaz (`math-lab glossary`, mé
 Math Lab no usa abreviaturas de texto en los enunciados (como «ec.» o «c.q.d.»); las únicas abreviaturas son las de la
 notación matemática y las de los identificadores de ejercicio, que se recogen al final.
 
-Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
+Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
 
 ## Notación común
 
@@ -271,6 +271,32 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
   - Ejemplo: Si $\Delta < 0$, las soluciones son complejas conjugadas.
 - $a \pm b$ — **Más-menos.** Abrevia dos valores: $a + b$ y $a - b$. En una respuesta, $-1 \pm i$ equivale a escribir $-1 + i,\ -1 - i$.
   - Escritura: en el editor, `pm`; en el teclado matemático, Números y operaciones › ±; en texto plano, `±`, `+-`, `+/-`.
+
+## Polinomios
+
+- $P(x) \div D(x)$ — **División de polinomios.** Dividir $P(x)$ entre $D(x)$ es hallar el cociente $Q(x)$ y el residuo $R(x)$ con $P(x) = D(x)\,Q(x) + R(x)$ y $R(x)$ de grado **menor** que $D(x)$. La división es exacta si $R(x) = 0$; entonces $D(x)$ es un factor de $P(x)$.
+  - Ejemplo: $\left(x^{3} - 1\right) \div \left(x - 1\right)$: $Q(x) = x^{2} + x + 1$ y $R = 0$.
+- $\boxed{R}$ — **Regla de Ruffini (división sintética).** Tabla para dividir entre $x - a$: se escriben los coeficientes de mayor a menor grado (con $0$ en las potencias que faltan) y $a$ a la izquierda; se baja el primero, se multiplica por $a$ y se suma al siguiente. La última fila da el cociente y el número recuadrado es el residuo. Si el divisor es $bx - c$, se usa $a = \frac{c}{b}$ y después se divide el cociente entre $b$.
+  - Ejemplo: Para $\left(x^{3} - 2x + 4\right) \div (x + 2)$ se usan los coeficientes $1, 0, -2, 4$ y $a = -2$: el cociente es $x^{2} - 2x + 2$ y el residuo $0$.
+- $R = P(a)$ — **Teoremas del residuo y del factor.** El residuo de dividir $P(x)$ entre $x - a$ es $P(a)$ (teorema del residuo). En particular, $x - a$ es un factor de $P(x)$ si y solo si $P(a) = 0$ (teorema del factor). Si el divisor es de grado 2 con raíces $a$ y $b$, el residuo es $\alpha x + \beta$ y se halla con $P(a)$ y $P(b)$.
+  - Ejemplo: El residuo de $\left(x^{50} - 3x + 1\right) \div (x + 1)$ es $P(-1) = 1 + 3 + 1 = 5$.
+- $A \Longrightarrow B$ — **Implica (por lo tanto).** De lo que está a la izquierda se deduce lo de la derecha: une los pasos de un despeje o de un razonamiento.
+  - Ejemplo: $3r = 6 \Longrightarrow r = 2$.
+- $\alpha, \beta, \gamma, \delta$ — **Alfa, beta, gamma y delta.** Nombres de las raíces de un polinomio cuando no se calculan (por ejemplo, en las fórmulas de Cardano-Vieta). En el residuo $\alpha x + \beta$ de una división entre un polinomio de grado 2, son los coeficientes desconocidos.
+  - Ejemplo: Si $\alpha, \beta, \gamma$ son las raíces de $x^{3} - 6x^{2} + 11x - 6$, entonces $\alpha + \beta + \gamma = 6$.
+- $\sum \alpha\beta$ — **Sumas simétricas de las raíces.** $\sum\alpha\beta$ es la suma de los productos de las raíces tomadas de dos en dos (sin repetir pares). Para $ax^{3} + bx^{2} + cx + d$: $\alpha+\beta+\gamma = -\frac{b}{a}$, $\sum\alpha\beta = \frac{c}{a}$ y $\alpha\beta\gamma = -\frac{d}{a}$ (fórmulas de Cardano-Vieta; los signos alternan).
+  - Ejemplo: Con raíces $1, 2, 3$: $\sum\alpha\beta = 1\cdot 2 + 1\cdot 3 + 2\cdot 3 = 11$.
+- $p \pm q$ — **Más o menos.** Abrevia dos valores, $p + q$ y $p - q$. En una respuesta, $1 \pm \sqrt{2}$ cuenta como las dos raíces $1 + \sqrt{2}$ y $1 - \sqrt{2}$.
+  - Ejemplo: Las raíces de $x^{2} - 2x - 1$ son $1 \pm \sqrt{2}$.
+  - Escritura: en el teclado matemático, Números y operaciones › ±; en texto plano, `±`, `+-`.
+- $\Delta = b^{2} - 4ac$ — **Discriminante.** Decide el tipo de raíces de $ax^{2} + bx + c$ con coeficientes racionales: si $\Delta$ es un cuadrado perfecto, son racionales; si $\Delta > 0$ no lo es, irracionales y conjugadas ($p \pm \sqrt{m}$); si $\Delta = 0$, una raíz doble; si $\Delta < 0$, complejas conjugadas.
+  - Ejemplo: $x^{2} - 4x + 13$: $\Delta = 16 - 52 = -36$, así que $x = \frac{4 \pm 6i}{2} = 2 \pm 3i$.
+- $\mathbb{C}$ — **Números complejos.** Conjunto de los números $a + bi$. **Teorema fundamental del álgebra:** todo polinomio de grado $n \ge 1$ tiene exactamente $n$ raíces en $\mathbb{C}$, contando cada una tantas veces como su multiplicidad.
+  - Ejemplo: $x^{4} - 1 = (x - 1)(x + 1)(x - i)(x + i)$ tiene las cuatro raíces $1, -1, i, -i$.
+- $\overline{z}$ — **Raíces conjugadas.** Si un polinomio tiene coeficientes **reales** y $z = p + si$ es raíz, su conjugado $\overline{z} = p - si$ también lo es, y $(x - z)(x - \overline{z}) = x^{2} - 2px + p^{2} + s^{2}$ tiene coeficientes reales. Con coeficientes **racionales** ocurre lo mismo con $p + \sqrt{m}$ y $p - \sqrt{m}$.
+  - Ejemplo: Si $1 + 2i$ es raíz de un polinomio real, también lo es $1 - 2i$, y $x^{2} - 2x + 5$ es un factor.
+- $\frac{m}{\rho},\ m,\ m\rho$ — **Raíces en progresión geométrica.** Forma de escribir tres raíces en progresión geométrica de razón $\rho$ (rho) con término central $m$: su producto es $m^{3}$, lo que permite hallar $m$ con Cardano-Vieta.
+  - Ejemplo: Las raíces $1, 2, 4$ son $\frac{2}{2},\ 2,\ 2\cdot 2$: $m = 2$ y $\rho = 2$.
 
 ## Símbolos con varios significados
 

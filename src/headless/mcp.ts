@@ -32,7 +32,7 @@ const PROMPTS = [{
   title: 'Sesión de práctica',
   description: 'Guía una sesión de práctica: plantea ejercicios, espera la respuesta del usuario, la califica y explica.',
   arguments: [
-    { name: 'topic', description: 'sets, relations, functions, sequences, binomial, induction o complex (opcional)', required: false },
+    { name: 'topic', description: 'sets, relations, functions, sequences, binomial, induction, complex o polynomials (opcional)', required: false },
     { name: 'difficulty', description: '1, 2 o 3 (opcional)', required: false },
     { name: 'count', description: 'Número de ejercicios (opcional, por defecto 5)', required: false },
   ],

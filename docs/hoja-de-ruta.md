@@ -27,7 +27,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Progresión armónica: término general, medias armónicas y sumas telescópicas | Disponible | 0.11.0 |
 | Teorema del binomio: números combinatorios, término general, desarrollos y problemas | Disponible | 0.12.0 |
 | Inducción matemática: sumas, divisibilidad, desigualdades y recurrencias | Disponible | 0.13.0 |
-| Polinomios | Planificado | 0.14.0 |
+| Polinomios: división, residuo y factor, raíces racionales, Cardano-Vieta y raíces conjugadas | Disponible | 0.14.0 |
 
 ## Decisiones de orden y alcance
 
@@ -115,9 +115,27 @@ Decisiones:
 - **Fórmulas cerradas exactas:** `core/numbers/polyexp.ts` representa sumas de polinomios por potencias, Σ pᵣ(n)·rⁿ. Las fórmulas de las sumas se calculan resolviendo un sistema exacto y se comprueban en puntos adicionales.
 - **Verificación independiente:** la prueba del tema analiza el LaTeX que ve el estudiante y lo comprueba por fuerza bruta: suma término a término, divisibilidad en n = 1…30, n₀ y la diferencia del paso en las desigualdades, la recurrencia con la fórmula y cada paso intermedio de las soluciones (véase [verificación](verificacion.md)).
 
+### Polinomios (0.14.0, publicada)
+
+Tema propio, implementado como `po-div`, `po-rem`, `po-roots`, `po-vieta` y `po-fta` (véase el [catálogo](catalogo.md)):
+
+1. **División:** regla de Ruffini con potencias que faltan, división larga entre cuadráticos, divisores no mónicos (ax + b, con el cociente dividido entre a, y cuadráticos con cociente fraccionario) y los coeficientes m y n que hacen exacta una división.
+2. **Teoremas del residuo y del factor:** residuos sin dividir, también con exponentes grandes como x⁵⁷ y divisores 2x − c; el parámetro k para que un binomio sea factor o deje un residuo dado; el residuo αx + β de dividir entre (x − a)(x − b); y dos parámetros con una condición de factor y otra de residuo.
+3. **Raíces racionales y factorización:** teorema de las raíces racionales, Ruffini y fórmula general para el factor de grado 2: raíces enteras, fraccionarias, irracionales (p ± √m), complejas y múltiples, hasta grado 5.
+4. **Cardano-Vieta:** suma, productos dos a dos y producto en grado 3 y 4; expresiones simétricas (suma de cuadrados, de cubos, de inversos, mixtas y desplazadas); raíces en progresión aritmética o geométrica; y el polinomio cuyas raíces son α + h, hα, 1/α o α².
+5. **Raíces complejas conjugadas:** completar las raíces a partir de una compleja (grado 3 y 4), el polinomio mónico de menor grado con coeficientes reales o racionales y raíces dadas (también una doble), y los coeficientes reales m y n junto con la raíz real.
+
+Decisiones:
+
+- **Respuestas por partes sin demostración:** el tipo `proof` admite la opción `multi` para pedir varios resultados (cociente y residuo, m y n, k y las raíces). Cada parte se califica por separado y los mensajes no hablan de demostración.
+- **Listas de raíces exactas:** la lista de soluciones admite cualquier forma exacta (fracciones, radicales, complejos y ±). Si se repite un valor, se avisa en lugar de darlo por incorrecto; una raíz múltiple se escribe una vez.
+- **Grados grandes solo en el enunciado:** los residuos con exponentes como x⁶⁰ se muestran, pero las respuestas se mantienen por debajo del límite del analizador de polinomios (12).
+- **Verificación independiente:** la prueba del tema lee el polinomio del enunciado y comprueba cada respuesta con una división larga propia, evaluación exacta en radicales y complejos y todas las raíces numéricas (véase [verificación](verificacion.md)).
+
 ## Mejoras transversales sin versión asignada
 
 - **Idiomas:** la aplicación se mantiene solo en español por decisión actual.
+- **Nuevas áreas:** Cálculo y Geometría están previstas a futuro, sin versión asignada. El código ya está organizado por áreas (véase [arquitectura](arquitectura.md)).
 
 ## Criterios de cada versión de tema
 

@@ -63,7 +63,7 @@ const LAYERS: Layer[] = [
 
 export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTMLElement {
   let layer = 'num';
-  /** Variable de la tecla «n»: en las demostraciones por inducción el paso inductivo se escribe en k. */
+  /** Variable de la tecla «n»: la de la respuesta (n, x o, en el paso inductivo, k). */
   let seqVar = 'n';
   const tabs = h('div', { class: 'kb-tabs', role: 'tablist', 'aria-label': 'Grupos de teclas' });
   const body = h('div', { class: 'kb-body', id: 'kb-panel', role: 'tabpanel' });
@@ -121,7 +121,13 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
   const syncLayerWithExercise = () => {
     const ex = store.get().exercise; if (!ex) return;
     const k = ex.answer.kind;
-    seqVar = k === 'proof' ? 'k' : 'n';
+    // La tecla de variable escribe la de la respuesta: n en sucesiones, x en polinomios y binomios,
+    // k en el paso inductivo (y x en las respuestas por partes de polinomios).
+    const a = ex.answer;
+    const partVar = a.kind === 'proof' ? a.parts.map(p => p.spec).find(s => s.kind === 'poly' || s.kind === 'nexpr') : undefined;
+    seqVar = a.kind === 'poly' || a.kind === 'nexpr' ? a.variable
+      : a.kind === 'proof' ? (partVar && 'variable' in partVar ? partVar.variable : a.multi ? 'x' : 'k')
+      : 'n';
     const letters = ex.answer.kind === 'setLiteral' && /[a-z]/.test(ex.answer.canon);
     layer = k === 'number' || k === 'poly' || k === 'nexpr' || k === 'sequence' || k === 'proof' ? 'seq' : k === 'interval' ? 'iv' : k === 'integer' ? 'num' : k === 'setLiteral' ? (ex.type === 's-cart' || letters ? 'abc' : 'num') : ex.type.startsWith('s-') ? 'set' : (k === 'polar' || k === 'roots') ? 'cx' : 'num';
     renderLayer();
