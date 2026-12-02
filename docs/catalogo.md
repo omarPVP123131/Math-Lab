@@ -467,8 +467,8 @@ Notación del tema: [glosario](glosario.md#progresiones).
 
 | Id | Tipo | Respuesta |
 |---|---|---|
-| `pa-term` | Término general | Número exacto; expresión en n |
-| `pa-sum` | Suma de términos | Número exacto; expresión en n |
+| `pa-term` | Término general | Número exacto; expresión polinómica |
+| `pa-sum` | Suma de términos | Número exacto; expresión polinómica |
 | `pa-means` | Medios e incógnitas | Lista ordenada de números; número exacto |
 | `pg-term` | Término general (geométrica) | Número exacto; expresión en n (potencias o fracciones); lista ordenada de números |
 | `pg-sum` | Suma de términos (geométrica) | Número exacto; expresión en n (potencias o fracciones); lista ordenada de números |
@@ -518,7 +518,7 @@ Campos de respuesta (número exacto):
 
 - `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
 
-Campos de respuesta (expresión en n):
+Campos de respuesta (expresión polinómica):
 
 - `main`: Una expresión polinómica en la variable n con coeficientes exactos (enteros o fracciones). Se acepta cualquier forma equivalente, desarrollada o no, y opcionalmente precedida de «S_n =». Ejemplos: `4n - 1`, `(n + 5)/2`, `3(n - 1) + 7`, `S_n = 4n - 1`.
 
@@ -709,6 +709,113 @@ Campos de respuesta (número exacto):
 Campos de respuesta (expresión en n (potencias o fracciones)):
 
 - `main`: Una expresión en la variable n con números exactos, operaciones y fracciones que pueden tener n en el denominador (p. ej. 6/(3n - 1)). Se acepta cualquier forma equivalente, opcionalmente precedida de «S_n =». Se compara por sus valores exactos para n = 1, …, 10, 15 y 20. Ejemplos: `6/(3n - 1)`, `n/(2n + 4)`, `S_n = 1/(n*(n + 1))`.
+
+## Teorema del binomio
+
+Notación del tema: [glosario](glosario.md#teorema-del-binomio).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `bn-coef` | Números combinatorios | Número exacto; lista ordenada de números |
+| `bn-term` | Término general | Número exacto; lista ordenada de números |
+| `bn-expand` | Desarrollo del binomio | Expresión polinómica; lista ordenada de números; número exacto |
+| `bn-problems` | Problemas con el binomio | Número exacto; lista ordenada de números |
+
+### Números combinatorios (`bn-coef`)
+
+Valores de C(n, k) y regla de Pascal, ecuaciones con factoriales y con números combinatorios, sumas de una fila del triángulo de Pascal, identidades y coeficientes consecutivos en una razón.
+
+**Ejemplo, nivel Básico** — `bn-coef/1/7`
+
+> Calcula el número combinatorio $\binom{7}{5}$.
+
+Respuesta: $21$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `bn-coef/3/7`
+
+> Halla todos los enteros $k \ge 0$ que cumplen $\binom{19}{k + 4} = \binom{19}{2k}$. Escríbelos de menor a mayor.
+
+Respuesta: $4,\ 5$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+Campos de respuesta (lista ordenada de números):
+
+- `main`: 2 números exactos en orden, separados por comas (o punto y coma). Fracciones como 3/2; decimales con punto. Ejemplos: `5, 9, 13`, `1/2, 1, 3/2`, `5; 9; 13`.
+
+### Término general (`bn-term`)
+
+Coeficiente de un término o de una potencia de x en el desarrollo de un binomio, término independiente, términos centrales, potencias que no aparecen, productos de binomios y el mayor coeficiente.
+
+**Ejemplo, nivel Básico** — `bn-term/1/7`
+
+> Halla el coeficiente del tercer término ($T_{3}$) del desarrollo de $\left(-1 + 3x\right)^{7}$, ordenado como está escrito el binomio.
+
+Respuesta: $-189$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `bn-term/3/7`
+
+> Halla el coeficiente de $x^{-14}$ en el desarrollo de $\left(2x + \frac{2}{x^{3}}\right)^{10}$. Si ningún término tiene $x^{-14}$, responde $0$.
+
+Respuesta: $215040$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+Campos de respuesta (lista ordenada de números):
+
+- `main`: 2 números exactos en orden, separados por comas (o punto y coma). Fracciones como 3/2; decimales con punto. Ejemplos: `5, 9, 13`, `1/2, 1, 3/2`, `5; 9; 13`.
+
+### Desarrollo del binomio (`bn-expand`)
+
+Desarrollos completos de un binomio, filas del triángulo de Pascal, sumas y diferencias de binomios, potencias numéricas exactas y potencias con radicales.
+
+**Ejemplo, nivel Básico** — `bn-expand/1/7`
+
+> Desarrolla $\left(x - 1\right)^{6}$.
+
+Respuesta: $x^{6} - 6x^{5} + 15x^{4} - 20x^{3} + 15x^{2} - 6x + 1$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `bn-expand/3/7`
+
+> Escribe $\left(3 + 2\sqrt{2}\right)^{5}$ en la forma $A + B\sqrt{2}$ con $A$ y $B$ enteros. Responde $A$ y $B$, en este orden.
+
+Respuesta: $3363,\ 2378$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (expresión polinómica):
+
+- `main`: El polinomio desarrollado en la variable x: una suma de términos con coeficientes exactos (enteros o fracciones), en cualquier orden y sin paréntesis que contengan x (p. ej. 8x^3 - 12x^2 + 6x - 1). Ejemplos: `4x - 1`, `(x + 5)/2`, `3(x - 1) + 7`, `a_x = 4x - 1`.
+
+Campos de respuesta (lista ordenada de números):
+
+- `main`: 6 números exactos en orden, separados por comas (o punto y coma). Fracciones como 3/2; decimales con punto. Ejemplos: `5, 9, 13`, `1/2, 1, 3/2`, `5; 9; 13`.
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Problemas con el binomio (`bn-problems`)
+
+Suma de coeficientes, restos de potencias grandes y últimas cifras, n y a a partir de coeficientes, coeficientes en progresión aritmética y problemas en dos pasos.
+
+**Ejemplo, nivel Básico** — `bn-problems/1/7`
+
+> Halla la suma de todos los coeficientes del desarrollo de $\left(5x + 2\right)^{8}$.
+
+Respuesta: $5764801$ · 1 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `bn-problems/3/7`
+
+> En el desarrollo de $(x + 1)^{n}$, los coeficientes de los términos $T_{2}$, $T_{3}$ y $T_{4}$ están en progresión aritmética. Halla todos los valores posibles de $n$, de menor a mayor.
+
+Respuesta: $7$ · 6 pasos de solución · 2 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
 
 ## Números complejos
 

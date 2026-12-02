@@ -41,6 +41,15 @@ for (const g of GENERATORS) {
   }
 }
 for (const [k, where] of uncovered) fail('notación sin entrada en el glosario:', k, 'p. ej. en', where);
+// Patrones que buscan comandos de LaTeX: en un literal de RegExp, «\sum» es «\s» + «um» (espacio en blanco) y no un
+// comando; hace falta «\\sum». Error real en 0.11.1 al corregir las barras duplicadas del glosario.
+for (const e of GLOSSARY) for (const re of [e.pattern, e.textPattern]) {
+  if (re && /(?<!\\)\\(?:sum|frac|dfrac|cdot|binom|sqrt|left|right|pm|ldots|cdots)(?![a-z])/.test(re.source)) fail('patrón con un comando de LaTeX sin escapar:', e.id, re.source);
+}
+{
+  const tel = GLOSSARY.find(e => e.id === 'seq-telescopic')?.textPattern;
+  for (const t of [String.raw`\sum_{k=1}^{20} \frac{1}{k(k+1)}`, String.raw`\frac{1}{2\cdot 3} + \frac{1}{3\cdot 4}`]) if (!tel?.test(t)) fail('seq-telescopic no reconoce', t);
+}
 for (const e of GLOSSARY) if (!e.inputOnly && !seen.has(e.id)) fail('entrada que no aparece en ningún ejercicio (¿falta inputOnly?):', e.id);
 for (const e of GLOSSARY) if (!e.inputOnly && !e.commands?.length && !e.pattern && !e.textPattern) fail('entrada sin forma de detectarla:', e.id);
 // Las entradas se escriben con String.raw: una barra doble delante de un comando (\\frac) es un salto de
@@ -107,7 +116,7 @@ const setLit = sample(a => a.kind === 'setLiteral');
 const complexBin = sample(a => a.kind === 'complex');
 const complexList = sample(a => a.kind === 'complexList');
 const polar = sample(a => a.kind === 'polar');
-const termPoly = sample(a => a.kind === 'poly');
+const termPoly = sample(a => a.kind === 'poly' && a.variable === 'n');
 const termExp = sample(a => a.kind === 'nexpr');
 const termFrac = sample(a => a.kind === 'nexpr' && a.target instanceof RatFn);
 const sumPoly: AnswerSpec = { ...(termPoly as Extract<AnswerSpec, { kind: 'poly' }>), seq: 'S' };

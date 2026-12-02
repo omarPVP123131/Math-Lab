@@ -6,6 +6,34 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.12.0] — 2026-12-01
+
+Nuevo tema **Teorema del binomio**, con cuatro tipos de ejercicio de nivel de examen. Ejemplos en el [catálogo](docs/catalogo.md).
+
+### Añadido
+
+- **Números combinatorios** (`bn-coef`): valores de C(n, k), la regla de Pascal y ecuaciones con factoriales como (n + 2)!/n! = 182 (básico); ecuaciones de segundo grado con números combinatorios, en las que se descarta la raíz negativa, y sumas de una fila del triángulo, completas, parciales o de índices pares o impares (intermedio); las soluciones de C(n, a) = C(n, b), sumas ponderadas como Σ k·C(n, k) o Σ 2ᵏC(n, k), sumas de una columna y de cuadrados, y tres coeficientes consecutivos en una razón dada (avanzado).
+- **Término general** (`bn-term`): un término concreto T_{k+1} y el coeficiente de una potencia de x (básico); el término independiente, el coeficiente de una potencia negativa y los términos centrales (intermedio); potencias que no aparecen en el desarrollo, el coeficiente de una potencia en un producto de binomios y el mayor coeficiente (avanzado).
+- **Desarrollo del binomio** (`bn-expand`): desarrollos completos y filas del triángulo de Pascal (básico); binomios con coeficientes fraccionarios o decimales, (a + b)ⁿ ± (a − b)ⁿ y valores exactos como 996⁴ = (1000 − 4)⁴ o 1.2⁴ = (1 + 0.2)⁴ (intermedio); una potencia con raíces en la forma A + B√c, el valor exacto de (3 + 2√2)ⁿ + (3 − 2√2)ⁿ y trinomios cuadrados perfectos o productos (c + x)ⁿ(c − x)ⁿ desarrollados (avanzado).
+- **Problemas con el binomio** (`bn-problems`): la suma de los coeficientes de un desarrollo y el resto de una potencia grande escribiendo la base como un múltiplo más o menos 1 (básico); n a partir de un coeficiente, restos con una potencia de la base, últimas cifras y la suma de los coeficientes de las potencias pares (intermedio); n para que tres coeficientes consecutivos estén en progresión aritmética, el término independiente cuando n se deduce de un coeficiente binomial y la constante a de un binomio a partir de su término independiente (avanzado).
+- **El desarrollo se pide desarrollado:** las respuestas polinómicas pueden exigir la forma desarrollada. Copiar el binomio del enunciado o dejar un producto sin multiplicar se rechaza con un mensaje que lo explica, aunque el valor sea el mismo; el orden de los términos es libre.
+- **Mensajes para los errores típicos:** tomar el exponente k en lugar de k − 1 para el término T_k, olvidar el signo o la potencia del segundo término, sumar las potencias en lugar de desarrollar, confundir el número combinatorio con el coeficiente del término, contar mal la posición del término central, no duplicar los términos que se repiten en (a + b)ⁿ ± (a − b)ⁿ, usar solo x = 1 para las potencias pares, tomar el resto negativo y aproximar con los primeros términos en lugar del valor exacto.
+- **Glosario:** nueve entradas en la nueva sección *Teorema del binomio* (factorial, número combinatorio, triángulo de Pascal, teorema del binomio, término general, término independiente, coeficiente máximo, fórmula de la ecuación de segundo grado y restos con el binomio; 99 en total).
+- Pruebas: `tests/binomial.test.ts` (unas 31 000 comprobaciones: el triángulo de Pascal construido sumando hasta la fila 90, los coeficientes y desarrollos de los generadores frente a un motor de polinomios de Laurent independiente y, para 2 935 de los 3 600 ejercicios revisados, la respuesta recalculada a partir del enunciado: el binomio escrito se multiplica término a término, los restos se calculan con potencias modulares y las ecuaciones se comprueban sustituyendo la solución) y `tests/e2e/binomio.spec.ts` (desarrollo exigido, trampa de signos, valor exacto, el par n, k, restos y axe en ambos temas).
+
+### Cambiado
+
+- En texto plano, un exponente de varias cifras se toma completo: `x^10` es x¹⁰ y `2^10` es 1024. Antes se leía como en TeX, x¹ seguido de un 0. El editor visual ya escribía siempre las llaves.
+- El catálogo llama «Expresión polinómica» a las respuestas de tipo polinomio, que ahora pueden ser en n o en x.
+- Las comprobaciones del modo sin interfaz y la integración continua incluyen el nuevo tema (38 tipos en total, en seis temas).
+- Las comprobaciones de accesibilidad de las pruebas de extremo a extremo esperan también a las animaciones (no solo a las transiciones). El teclado en pantalla entra deslizándose y, medido a mitad del movimiento, daba contrastes falsos que hacían fallar de forma intermitente la prueba del teclado abierto.
+- El JavaScript principal pasa de 121 kB a 141 kB comprimido con gzip, por los enunciados, pistas y soluciones de los nuevos ejercicios.
+
+### Corregido
+
+- La entrada del glosario de la suma telescópica volvió a no destacarse en las sumas escritas con Σ o como lista de fracciones: la corrección de la 0.11.1 quitó también las barras dobles de su patrón de búsqueda, donde sí hacían falta. La prueba del glosario comprueba ahora esos patrones.
+- Las fórmulas del enunciado que no caben a lo ancho, frecuentes en los teléfonos, no siempre podían desplazarse con el teclado: el contenedor solo se volvía enfocable si cambiaba su tamaño, y no al cambiar de ejercicio ni al terminar de cargar las fuentes de las fórmulas.
+
 ## [0.11.1] — 2026-12-01
 
 ### Corregido
@@ -468,7 +496,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.11.1...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.9.0...v0.10.0

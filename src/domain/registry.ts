@@ -4,10 +4,11 @@ import { setGenerators } from './sets';
 import { functionGenerators } from './functions';
 import { relationGenerators } from './relations';
 import { sequenceGenerators } from './sequences';
+import { binomialGenerators } from './binomial';
 import { Rng } from './rng';
 import { TOPIC_ORDER, type AnswerSpec, type Difficulty, type Exercise, type Generator, type Topic } from './types';
 
-const ALL: readonly Generator[] = [...complexGenerators, ...setGenerators, ...relationGenerators, ...functionGenerators, ...sequenceGenerators];
+const ALL: readonly Generator[] = [...complexGenerators, ...setGenerators, ...relationGenerators, ...functionGenerators, ...sequenceGenerators, ...binomialGenerators];
 /** Todos los generadores, en el orden de presentación de los temas. */
 export const GENERATORS: readonly Generator[] = TOPIC_ORDER.flatMap(t => ALL.filter(g => g.topic === t));
 

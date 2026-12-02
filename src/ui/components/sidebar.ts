@@ -10,7 +10,7 @@ import { icon } from '../icons';
 import type { MixMode } from '../../services/storage';
 
 /** Símbolo de cada tema (LaTeX). */
-const TOPIC_ICON: Record<Topic, string> = { complex: '\\mathbb{C}', sets: '\\cup', relations: '\\sim', functions: 'f(x)', sequences: 'a_n' };
+const TOPIC_ICON: Record<Topic, string> = { complex: '\\mathbb{C}', sets: '\\cup', relations: '\\sim', functions: 'f(x)', sequences: 'a_n', binomial: '\\tbinom{n}{k}' };
 
 /** Minúsculas sin tildes, para buscar sin distinguir acentos. */
 const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

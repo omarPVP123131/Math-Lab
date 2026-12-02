@@ -25,7 +25,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Progresión aritmética: término general, sumas y medios aritméticos | Disponible | 0.9.0 |
 | Progresión geométrica: término general, sumas finitas e infinitas, medios y problemas | Disponible | 0.10.0 |
 | Progresión armónica: término general, medias armónicas y sumas telescópicas | Disponible | 0.11.0 |
-| Teorema del binomio | Planificado | 0.12.0 |
+| Teorema del binomio: números combinatorios, término general, desarrollos y problemas | Disponible | 0.12.0 |
 | Inducción matemática | Planificado | 0.13.0 |
 | Polinomios | Planificado | 0.14.0 |
 
@@ -86,6 +86,17 @@ Decisiones:
 - **Todo pasa por los recíprocos:** cada solución invierte, trabaja con la progresión aritmética de los recíprocos y vuelve a invertir. La progresión armónica no tiene fórmula de suma cerrada, así que las sumas del tema son las telescópicas, que es como aparece en los exámenes.
 - **El tipo de respuesta `nexpr` admite fracciones:** la respuesta oficial puede ser un cociente de polinomios en n, y en ese caso la comparación en doce valores es una demostración de la equivalencia (véase [verificación](verificacion.md)). Si la expresión del estudiante divide entre cero para algún n natural, el mensaje lo indica.
 - **Ningún término nulo:** los generadores descartan progresiones en las que algún recíproco se anula, y en los ejercicios con incógnita la solución explica por qué se descarta una raíz que anula un término.
+
+### Teorema del binomio (0.12.0, publicada)
+
+Tema propio, implementado como `bn-coef`, `bn-term`, `bn-expand` y `bn-problems` (véase el [catálogo](catalogo.md)), con problemas del nivel de un examen: números combinatorios y regla de Pascal, ecuaciones con factoriales y con números combinatorios (de segundo grado, descartando la raíz negativa), sumas de una fila (completas, de índices pares o impares, ponderadas por k o por 2ᵏ), de una columna y de cuadrados, la igualdad C(n, a) = C(n, b) con sus dos soluciones, tres coeficientes consecutivos en una razón dada; el término T_{k+1}, el coeficiente de una potencia de x (también negativa), el término independiente, los términos centrales, potencias que no aparecen, el coeficiente en un producto de binomios y el mayor coeficiente; desarrollos completos con coeficientes fraccionarios o decimales, (a + b)ⁿ ± (a − b)ⁿ, valores exactos como 996⁴ = (1000 − 4)⁴, potencias con raíces en la forma A + B√c, (3 + 2√2)ⁿ + (3 − 2√2)ⁿ y trinomios cuadrados perfectos elevados a una potencia; y problemas de suma de coeficientes (también de las potencias pares), restos de potencias grandes y últimas cifras, coeficientes en progresión aritmética, n a partir del coeficiente binomial de un término y la constante a de un binomio a partir de su término independiente.
+
+Decisiones:
+
+- **Tema propio, no dentro de Progresiones:** comparte el estilo de las respuestas (números exactos y listas), pero tiene notación y técnicas propias (\binom, factoriales, término general) y un glosario aparte.
+- **El desarrollo se pide desarrollado:** la respuesta de tipo polinomio admite la opción `expanded`, que rechaza con un mensaje propio cualquier expresión con paréntesis que contengan x (copiar el binomio del enunciado sería «correcto» en valor). El orden de los términos es libre.
+- **Exponentes de varias cifras en texto plano:** `x^10` se lee como x elevado a 10 (antes se leía como en TeX, x¹·0). Los grados de los desarrollos se mantienen por debajo del límite del analizador de polinomios (12).
+- **Verificación independiente:** la prueba del tema lee el binomio escrito en el enunciado y lo multiplica término a término como polinomio de Laurent, sin usar las funciones de los generadores (véase [verificación](verificacion.md)).
 
 ### Inducción matemática (0.13.0)
 

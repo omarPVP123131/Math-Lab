@@ -488,7 +488,65 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     id: 'seq-telescopic', section: 'sequences', tex: R`\frac{1}{b_k\, b_{k+1}} = \frac{1}{d}\left(\frac{1}{b_k} - \frac{1}{b_{k+1}}\right)`, name: 'Suma telescópica',
     meaning: R`Si $b_1,\ b_2,\ \dots$ es una progresión aritmética de diferencia $d$, cada sumando $\dfrac{1}{b_k\,b_{k+1}}$ es una diferencia de dos fracciones. Al sumar, cada fracción negativa se cancela con la positiva siguiente y solo quedan la primera y la última: $\sum_{k=1}^{n} \dfrac{1}{b_k\,b_{k+1}} = \dfrac{1}{d}\left(\dfrac{1}{b_1} - \dfrac{1}{b_{n+1}}\right)$. Si los $b_k$ crecen sin límite, la suma infinita es $\dfrac{1}{d\,b_1}$.`,
     example: R`$\dfrac{1}{1\cdot 2} + \dfrac{1}{2\cdot 3} + \cdots + \dfrac{1}{99\cdot 100} = 1 - \dfrac{1}{100} = \dfrac{99}{100}$.`,
-    textPattern: /telescópica|\sum_\{k=1\}\^\{[^}]*\} \frac\{\d+\}\{\(?\d*k|\frac\{\d+\}\{\d+\cdot \d+\} \+/i,
+    textPattern: /telescópica|\\sum_\{k=1\}\^\{[^}]*\} \\frac\{\d+\}\{\(?\d*k|\\frac\{\d+\}\{\d+\\cdot \d+\} \+/i,
+  },
+  // ── Teorema del binomio ─────────────────────────────────────────────────────
+  {
+    id: 'bin-fact', section: 'binomial', tex: R`n!`, name: 'Factorial',
+    meaning: R`Producto de los naturales de $1$ a $n$: $n! = 1\cdot 2\cdot 3\cdots n$, con $0! = 1$. Cuenta las formas de ordenar $n$ objetos. Cada factorial contiene a los anteriores: $(n+1)! = (n+1)\cdot n!$, lo que permite simplificar cocientes.`,
+    example: R`$5! = 120$ y $\dfrac{10!}{8!} = 10\cdot 9 = 90$.`,
+    pattern: /(\d|n|\))!/,
+  },
+  {
+    id: 'bin-binom', section: 'binomial', tex: R`\binom{n}{k}`, name: 'Número combinatorio',
+    meaning: R`Se lee «$n$ sobre $k$»: cuántos grupos de $k$ elementos, sin importar el orden, se pueden elegir entre $n$. Vale $\dfrac{n!}{k!\,(n-k)!} = \dfrac{n(n-1)\cdots(n-k+1)}{k!}$. Es simétrico, $\binom{n}{k} = \binom{n}{n-k}$, y cumple la **regla de Pascal**: $\binom{n}{k} + \binom{n}{k+1} = \binom{n+1}{k+1}$. Otras notaciones: $C(n, k)$, $C_n^k$, $_{n}C_{k}$.`,
+    example: R`$\binom{5}{2} = \dfrac{5\cdot 4}{2\cdot 1} = 10$: hay $10$ parejas posibles entre $5$ personas. Por simetría, $\binom{5}{3} = 10$ también.`,
+    commands: [R`\binom`],
+  },
+  {
+    id: 'bin-pascal', section: 'binomial', tex: R`\begin{array}{c} 1 \\ 1\quad 1 \\ 1\quad 2\quad 1 \\ 1\quad 3\quad 3\quad 1 \end{array}`, name: 'Triángulo de Pascal',
+    meaning: R`Triángulo de números combinatorios: la fila $n$ (empezando a contar en $0$) contiene $\binom{n}{0}, \binom{n}{1}, \dots, \binom{n}{n}$, que son los coeficientes de $(a + b)^{n}$. Cada número es la suma de los dos que tiene encima (regla de Pascal) y la fila $n$ suma $2^{n}$.`,
+    example: R`Fila $4$: $1,\ 4,\ 6,\ 4,\ 1$, que suman $16 = 2^{4}$; por eso $(a + b)^{4} = a^{4} + 4a^{3}b + 6a^{2}b^{2} + 4ab^{3} + b^{4}$.`,
+    textPattern: /Pascal/,
+  },
+  {
+    id: 'bin-theorem', section: 'binomial', tex: R`(a + b)^{n} = \sum_{k=0}^{n} \binom{n}{k}\, a^{n-k}\, b^{k}`, name: 'Teorema del binomio',
+    meaning: R`Desarrollo de la potencia de una suma: $n + 1$ términos en los que el exponente de $a$ baja de $n$ a $0$, el de $b$ sube de $0$ a $n$ y los coeficientes son la fila $n$ del triángulo de Pascal. El símbolo $\sum$ indica la suma de todos los términos para $k = 0, 1, \dots, n$. Si $b$ es negativo, los términos con potencia impar de $b$ son negativos. Con $a = b = 1$ da la suma de una fila, $2^{n}$, y sustituir $x = 1$ en un desarrollo da la suma de sus coeficientes.`,
+    example: R`$(x - 2)^{3} = x^{3} + 3x^{2}(-2) + 3x(-2)^{2} + (-2)^{3} = x^{3} - 6x^{2} + 12x - 8$.`,
+    commands: [R`\sum`],
+    textPattern: /desarroll/i,
+  },
+  {
+    id: 'bin-term', section: 'binomial', tex: R`T_{k+1} = \binom{n}{k}\, a^{n-k}\, b^{k}`, name: 'Término general',
+    meaning: R`Término que ocupa el lugar $k + 1$ en el desarrollo de $(a + b)^{n}$: el exponente de $b$ es **uno menos** que el lugar. Para buscar el término con una potencia concreta de $x$ (o el término independiente) se escribe el exponente de $x$ de $T_{k+1}$ en función de $k$ y se iguala al exponente pedido; $k$ debe ser un entero entre $0$ y $n$.`,
+    example: R`En $(x^{2} + \tfrac{1}{x})^{6}$: $T_{k+1} = \binom{6}{k} x^{2(6-k)} x^{-k} = \binom{6}{k} x^{12 - 3k}$. El independiente tiene $12 - 3k = 0$, $k = 4$: $T_5 = \binom{6}{4} = 15$.`,
+    pattern: /T_\{/,
+    textPattern: /término general|término central|términos centrales/i,
+  },
+  {
+    id: 'bin-independent', section: 'binomial', tex: R`x^{0}`, name: 'Término independiente',
+    meaning: R`Término del desarrollo que no contiene $x$ (su exponente es $0$). Aparece cuando el binomio tiene potencias positivas y negativas de $x$ que se compensan; si ningún entero $k$ entre $0$ y $n$ anula el exponente, no hay término independiente (vale $0$).`,
+    example: R`$(x + \tfrac{1}{x})^{4}$: $T_{k+1} = \binom{4}{k} x^{4 - 2k}$; con $k = 2$ queda $\binom{4}{2} = 6$, el término independiente.`,
+    textPattern: /término independiente|independiente de/i,
+  },
+  {
+    id: 'bin-quadratic', section: 'binomial', tex: R`n = \frac{-b \pm \sqrt{b^{2} - 4ac}}{2a}`, name: 'Fórmula de la ecuación de segundo grado',
+    meaning: R`Soluciones de $an^{2} + bn + c = 0$: el signo $\pm$ indica que hay dos, una con $+$ y otra con $-$. En los problemas con números combinatorios la incógnita es un natural, así que se descartan las raíces negativas o las que no permiten escribir los números combinatorios del enunciado.`,
+    example: R`$\binom{n}{2} = 15$: $n^{2} - n - 30 = 0$, $n = \frac{1 \pm 11}{2}$, es decir, $n = 6$ o $n = -5$; vale $n = 6$.`,
+    commands: [R`\pm`],
+  },
+  {
+    id: 'bin-greatest', section: 'binomial', tex: R`\frac{T_{k+2}}{T_{k+1}} = \frac{n-k}{k+1}\cdot\frac{b}{a}`, name: 'Coeficiente máximo',
+    meaning: R`Para encontrar el mayor coeficiente de $(a + b)^{n}$ se compara cada coeficiente con el anterior: el cociente $\frac{n-k}{k+1}\cdot\frac{b}{a}$ es mayor que $1$ mientras los coeficientes crecen. Se despeja $k$ de la desigualdad; si el límite no es entero se escribe aproximado con $\approx$ («aproximadamente igual a») y el máximo está en el primer entero que lo supera. Si es entero, hay dos coeficientes máximos iguales.`,
+    example: R`$(1 + 2x)^{10}$: $\frac{10-k}{k+1}\cdot 2 > 1 \Rightarrow k < \frac{19}{3} \approx 6.33$, así que crece hasta $k = 7$ y el mayor coeficiente es $\binom{10}{7}2^{7} = 15360$.`,
+    commands: [R`\approx`],
+    textPattern: /mayor coeficiente|coeficiente máximo/i,
+  },
+  {
+    id: 'bin-remainder', section: 'binomial', tex: R`(m + 1)^{N} = m\cdot M + 1`, name: 'Restos con el binomio',
+    meaning: R`Para hallar el resto de una potencia grande entre $m$ se escribe la base (o una potencia de ella) como un múltiplo de $m$ más o menos $1$. En el desarrollo, todos los términos menos el último son múltiplos de $m$, así que el resto es el de $(\pm 1)^{N}$. Entre $m^{2}$ cuentan los **dos** últimos términos: $(m + 1)^{N} = m^{2}M + Nm + 1$. El resto debe quedar entre $0$ y el divisor menos $1$.`,
+    example: R`$2^{100} = 2\cdot(2^{3})^{33} = 2\,(7 + 1)^{33}$, que deja resto $2\cdot 1 = 2$ al dividir entre $7$.`,
+    textPattern: /resto de dividir|últimas cifras/i,
   },
   // ── Números complejos ───────────────────────────────────────────────────────
   {

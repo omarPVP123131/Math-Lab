@@ -68,7 +68,7 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
     // Cada trampa es una respuesta distinta de la correcta y recibe su propio mensaje.
     for (const t of (a.kind === 'sequence' ? [] : a.traps ?? []) as { value: any; message: string }[]) {
       const same = a.kind === 'number' ? t.value.eq(a.value) : (a.kind === 'poly' || a.kind === 'nexpr') && t.value.equals(a.target);
-      const tin = a.kind === 'number' ? q(t.value) : a.kind === 'nexpr' ? expPlain(t.value, 'n') : polyPlain(t.value.c, 'n');
+      const tin = a.kind === 'number' ? q(t.value) : a.kind === 'nexpr' ? expPlain(t.value, 'variable' in a ? a.variable : 'n') : polyPlain(t.value.c, 'variable' in a ? a.variable : 'n');
       const rt = check(a, { main: tin });
       if (same || rt.status !== 'wrong' || !rt.message.includes(t.message)) { fails++; console.log('TRAP FAIL', w, tin, rt); }
       inline(t.message, w + ' trap');

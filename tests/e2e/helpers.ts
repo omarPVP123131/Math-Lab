@@ -28,10 +28,11 @@ export const feedback = (page: Page) => page.locator('.feedback');
 
 /** Análisis de accesibilidad con axe (WCAG 2.2 A y AA). */
 export async function axe(page: Page) {
-  // Se espera a que terminen las transiciones (avisos que aparecen, paneles que se deslizan):
-  // a mitad de una transición de opacidad el contraste medido no es el real.
+  // Se espera a que terminen las transiciones y animaciones finitas (avisos que aparecen, el teclado
+  // que entra deslizándose, pasos que se desvanecen): a mitad de una, el contraste medido no es el real
+  // (el texto se compara con lo que queda detrás). Las infinitas, como los indicadores de carga, no cuentan.
   await page.waitForTimeout(300);
-  await page.waitForFunction(() => document.getAnimations().every(a => !(a instanceof CSSTransition) || a.playState !== 'running'));
+  await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity));
   const run = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   let r = await run();
   // Un aviso (p. ej. «disponible sin conexión», que depende del service worker) puede aparecer entre la

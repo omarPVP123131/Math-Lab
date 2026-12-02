@@ -14,10 +14,10 @@ import type { Rng } from './rng';
 
 export type Difficulty = 1 | 2 | 3;
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: 'Básico', 2: 'Intermedio', 3: 'Avanzado' };
-export type Topic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences';
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones' };
+export type Topic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial';
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio' };
 /** Orden de presentación de los temas (barra lateral, práctica mixta, catálogo). */
-export const TOPIC_ORDER: readonly Topic[] = ['sets', 'relations', 'functions', 'sequences', 'complex'];
+export const TOPIC_ORDER: readonly Topic[] = ['sets', 'relations', 'functions', 'sequences', 'binomial', 'complex'];
 
 export interface Step {
   /** texto con LaTeX en línea entre $...$ */
@@ -90,7 +90,7 @@ export type AnswerSpec =
   /** número racional exacto; `traps` asocia errores habituales a un mensaje propio */
   | { kind: 'number'; value: Q; label?: string; traps?: Trap<Q>[] }
   /** polinomio en `variable` (p. ej. el término general a_n); `seq` nombra la sucesión en los mensajes («a» → a_1) */
-  | { kind: 'poly'; variable: string; target: Poly; label?: string; seq?: string; traps?: Trap<Poly>[] }
+  | { kind: 'poly'; variable: string; target: Poly; label?: string; seq?: string; traps?: Trap<Poly>[]; expanded?: boolean }
   /** expresión en n (potencias con exponente en n, fracciones con n en el denominador); se compara por sus valores exactos */
   | { kind: 'nexpr'; variable: string; target: NTarget; label?: string; seq?: string; traps?: Trap<NTarget>[] }
   /** lista ordenada de números exactos (p. ej. medios aritméticos) */

@@ -98,8 +98,8 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
     case 'poly': return [{
       key: 'main', label: a.label ?? `Expresión en $${a.variable}$`, placeholder: a.variable,
       examples: [`4${a.variable}-1`, `\\frac{${a.variable}+5}{2}`, `3(${a.variable}-1)+7`],
-      help: `Una expresión en $${a.variable}$; cualquier forma equivalente es válida.`,
-      format: `Una expresión polinómica en la variable ${a.variable} con coeficientes exactos (enteros o fracciones). Se acepta cualquier forma equivalente, desarrollada o no, y opcionalmente precedida de «${a.seq ? `${a.seq}_${a.variable} =` : `f(${a.variable}) =`}».`,
+      help: a.expanded ? `El desarrollo completo: una suma de términos en $${a.variable}$, sin paréntesis que contengan $${a.variable}$.` : `Una expresión en $${a.variable}$; cualquier forma equivalente es válida.`,
+      format: a.expanded ? `El polinomio desarrollado en la variable ${a.variable}: una suma de términos con coeficientes exactos (enteros o fracciones), en cualquier orden y sin paréntesis que contengan ${a.variable} (p. ej. 8${a.variable}^3 - 12${a.variable}^2 + 6${a.variable} - 1).` : `Una expresión polinómica en la variable ${a.variable} con coeficientes exactos (enteros o fracciones). Se acepta cualquier forma equivalente, desarrollada o no, y opcionalmente precedida de «${a.seq ? `${a.seq}_${a.variable} =` : `f(${a.variable}) =`}».`,
       plainExamples: [`4${a.variable} - 1`, `(${a.variable} + 5)/2`, `3(${a.variable} - 1) + 7`, `${a.seq ?? 'a'}_${a.variable} = 4${a.variable} - 1`],
     }];
     case 'nexpr': {

@@ -90,8 +90,21 @@ export function speechFromHtml(html: string): string {
 // ---------------------------------------------------------------- regiones desplazables
 
 const scrollObserver = typeof ResizeObserver !== 'undefined'
-  ? new ResizeObserver(entries => { for (const e of entries) syncScrollable(e.target as HTMLElement); })
+  ? new ResizeObserver(entries => { for (const e of entries) { const t = e.target as HTMLElement; syncScrollable(t.classList.contains('scroll-x') ? t : t.parentElement?.closest<HTMLElement>('.scroll-x') ?? t); } })
   : null;
+// El ResizeObserver solo ve cambios del tamaño de la caja: si cambia el contenido (otro ejercicio) y la
+// caja mide lo mismo, el desbordamiento nuevo pasaría inadvertido. Por eso también se vigila el contenido.
+const contentObserver = typeof MutationObserver !== 'undefined'
+  ? new MutationObserver(records => {
+    const els = new Set(records.map(r => (r.target instanceof HTMLElement ? r.target : r.target.parentElement)?.closest<HTMLElement>('.scroll-x')).filter((e): e is HTMLElement => !!e));
+    // Se vigila también el tamaño del contenido nuevo: la fórmula se ensancha al cargar sus fuentes.
+    els.forEach(e => { if (e.firstElementChild) scrollObserver?.observe(e.firstElementChild); });
+    if (els.size) requestAnimationFrame(() => els.forEach(syncScrollable));
+  })
+  : null;
+// Las fuentes de KaTeX cambian el ancho de las fórmulas al terminar de cargar (se piden al pintar la
+// primera fórmula, así que «fonts.ready» al arrancar no basta).
+if (typeof document !== 'undefined') document.fonts?.addEventListener?.('loadingdone', () => document.querySelectorAll<HTMLElement>('.scroll-x').forEach(syncScrollable));
 
 function syncScrollable(el: HTMLElement) {
   const scrollable = el.scrollWidth > el.clientWidth + 1;
@@ -114,6 +127,8 @@ export function focusableWhenScrollable<T extends HTMLElement>(el: T, label?: st
   if (label) el.dataset.scrollLabel = label;
   el.classList.add('scroll-x');
   scrollObserver?.observe(el);
+  contentObserver?.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+  if (el.firstElementChild) scrollObserver?.observe(el.firstElementChild);
   requestAnimationFrame(() => syncScrollable(el));
   return el;
 }

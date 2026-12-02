@@ -145,7 +145,11 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
       case 'poly': {
         const v = spec.variable;
         const got = parsePoly(inputs.main ?? '', v);
-        if (got.equals(spec.target)) return { status: 'correct', message: '¡Correcto!', exact: true };
+        if (got.equals(spec.target)) {
+          if (spec.expanded && hasGroupWith(inputs.main ?? '', v))
+            return { status: 'wrong', message: 'Es la misma expresión, pero se pide **desarrollada**: escribe la suma de términos, sin paréntesis que contengan la variable.', exact: true };
+          return { status: 'correct', message: '¡Correcto!', exact: true };
+        }
         const trap = spec.traps?.find(t => t.value.equals(got));
         if (trap) return { status: 'wrong', message: `No es correcto. ${trap.message}`, exact: true };
         if (got.isConst() && !spec.target.isConst()) return { status: 'wrong', message: `No es correcto: la expresión debe depender de $${v}$.`, exact: true };
@@ -218,4 +222,19 @@ function splitCanon(s: string): string[] {
 function collectNames(e: any, acc: string[] = []): string[] {
   if (e.k === 'set') acc.push(e.name); else if (e.a) { collectNames(e.a, acc); if (e.b) collectNames(e.b, acc); }
   return acc;
+}
+
+
+/** ¿Hay algún paréntesis cuyo contenido incluya la variable? (p. ej. «(2x - 3)^4» o «x(x + 1)»). */
+export function hasGroupWith(latex: string, v: string): boolean {
+  const src = latex.replace(/\\left|\\right/g, '');
+  const open: number[] = [];
+  for (let i = 0; i < src.length; i++) {
+    if (src[i] === '(' || src[i] === '[') open.push(i);
+    else if ((src[i] === ')' || src[i] === ']') && open.length) {
+      const j = open.pop()!;
+      if (new RegExp(`(^|[^a-zA-Z\\\\])${v}(?![a-zA-Z])`).test(src.slice(j + 1, i))) return true;
+    }
+  }
+  return false;
 }

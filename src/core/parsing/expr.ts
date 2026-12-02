@@ -68,17 +68,19 @@ class ExprParser {
         return { k: 'mul', a: base, b: { k: 'div', a: { k: 'pi' }, b: { k: 'num', v: Q.of(180) } } };
       }
       // conjugado/complemento no aplica aquí
-      const ex = this.group(true);
+      // En un exponente se toma el número entero completo: «x^10» es x elevado a 10 (en texto plano nadie
+      // quiere decir x¹·0, que es como lo lee TeX). MathLive escribe siempre x^{10}.
+      const ex = this.group(true, true);
       base = { k: 'pow', a: base, b: ex };
     }
     return base;
   }
   /** Argumento de \frac, ^, \sqrt: {expr} o un solo token */
-  group(allowSigned = false): Ast {
+  group(allowSigned = false, wholeNumber = false): Ast {
     if (this.s.sym('{')) { this.s.next(); const e = this.expr(); this.s.expectSym('}'); return e; }
     const k = this.s.peek();
     if (!k) throw new ParseError('Expresión incompleta');
-    if (k.t === 'num' && k.v.length > 1 && !k.v.includes('.')) {
+    if (k.t === 'num' && k.v.length > 1 && !k.v.includes('.') && !wholeNumber) {
       // \frac12 → primer dígito
       const d = k.v[0]; k.v = k.v.slice(1); return { k: 'num', v: numFromStr(d) };
     }

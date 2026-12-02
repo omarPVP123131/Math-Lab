@@ -68,9 +68,9 @@ Se exige un entero y se compara exactamente.
 
 Entero, fracción o decimal finito, convertidos a un racional exacto y comparados con el valor oficial. Un decimal que solo aproxima una fracción periódica no es correcto (se pide el valor exacto). Los errores habituales previstos por el generador (trampas) tienen un mensaje propio.
 
-### Expresión polinómica en n (`poly`)
+### Expresión polinómica (`poly`)
 
-La respuesta se convierte en un polinomio con coeficientes racionales y se compara coeficiente a coeficiente, de modo que cualquier forma equivalente es correcta. Si no coincide, el mensaje da el primer valor de n en el que difieren.
+Un polinomio en n (progresiones) o en x (desarrollos del binomio). La respuesta se convierte en un polinomio con coeficientes racionales y se compara coeficiente a coeficiente, de modo que cualquier forma equivalente es correcta. Si no coincide, el mensaje da el primer valor de la variable en el que difieren o la diferencia de grado. Cuando el ejercicio pide el desarrollo (opción `expanded`), además se rechaza cualquier respuesta con un paréntesis que contenga la variable, como `(x + 1)^3` o `(x + 1)(x^2 + 2x + 1)`: el valor sería correcto, pero no es lo que se pide. En texto plano, un exponente de varias cifras se toma completo: `x^10` es x¹⁰.
 
 ### Expresión en n con potencias o fracciones (`nexpr`)
 
