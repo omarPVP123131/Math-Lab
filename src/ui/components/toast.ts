@@ -16,6 +16,9 @@ export function toast(message: string, opts: number | ToastOptions = {}): () => 
   const o: ToastOptions = typeof opts === 'number' ? { ms: opts } : opts;
   const ms = o.ms ?? (o.action ? 0 : 1800);
   host ??= document.body.appendChild(h('div', { class: 'toasts', 'aria-live': 'polite' }));
+  // El mismo aviso no se apila dos veces (p. ej. al pulsar varias veces un botón que falla).
+  const same = [...host.children].find(c => c.firstElementChild?.textContent === message && c.classList.contains('in'));
+  if (same && !o.action) return () => {};
   const close = () => { t.classList.remove('in'); setTimeout(() => t.remove(), 250); };
   const t = h('div', { class: `toast${o.action || ms === 0 ? ' interactive' : ''}`, role: o.urgent ? 'alert' : undefined },
     h('span', {}, message),

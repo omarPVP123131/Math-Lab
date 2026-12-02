@@ -201,10 +201,10 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 @media (max-width: 700px) { .help-grid { grid-template-columns: 1fr; } }
 
 /* ---- Toast ---- */
-.toasts { position: fixed; left: 50%; bottom: calc(1.2rem + var(--kb-h)); transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: .4rem; align-items: center; pointer-events: none; }
-.toast { background: var(--ink); color: var(--panel); padding: .55rem 1rem; border-radius: 99px; font-size: .88rem; box-shadow: var(--shadow); opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; }
+.toasts { position: fixed; left: 0; right: 0; bottom: calc(1.2rem + var(--kb-h) + env(safe-area-inset-bottom)); z-index: 60; display: flex; flex-direction: column; gap: .5rem; align-items: center; padding: 0 1rem; pointer-events: none; }
+.toast { max-width: min(100%, 34rem); background: var(--ink); color: var(--panel); padding: .6rem 1rem; border-radius: 12px; font-size: .88rem; line-height: 1.4; box-shadow: 0 8px 28px rgba(16,24,40,.22); opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; }
 .toast.in { opacity: 1; transform: none; }
-.toast.interactive { pointer-events: auto; display: flex; align-items: center; gap: .75rem; max-width: min(92vw, 34rem); border-radius: var(--radius); padding: .5rem .5rem .5rem 1rem; }
+.toast.interactive { pointer-events: auto; display: flex; align-items: center; gap: .75rem; padding: .5rem .5rem .5rem 1rem; }
 .toast-action { background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 8px; padding: .35rem .8rem; min-height: 2.25rem; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .toast-close { background: transparent; color: inherit; border: 0; font-size: 1.3rem; line-height: 1; min-width: 2.25rem; min-height: 2.25rem; cursor: pointer; opacity: .8; }
 .toast-action:focus-visible, .toast-close:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
@@ -407,7 +407,13 @@ p.help-foot { display: block; margin-top: 1rem; font-size: .8rem; }
 @media (max-width: 480px) { .pg-hints { display: none; } }
 
 /* ── Inicio de sesión (simulado) ─────────────────────────────────────────── */
-.login { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); }
+.login {
+  min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px 16px;
+  background:
+    radial-gradient(60rem 30rem at 15% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    radial-gradient(50rem 28rem at 110% 110%, color-mix(in srgb, #7c3aed 12%, transparent), transparent 70%),
+    var(--bg);
+}
 .login-card {
   width: min(100%, 380px); display: grid; gap: 14px; padding: 28px 24px 22px;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
@@ -426,4 +432,11 @@ p.help-foot { display: block; margin-top: 1rem; font-size: .8rem; }
 .login-error { margin: 0; min-height: 1.4em; color: var(--bad-ink); font-weight: 600; }
 .login-error:empty { min-height: 0; margin-top: -14px; }
 .login-btn { min-height: 46px; width: 100%; justify-content: center; font-size: 1rem; }
+.login-pass { position: relative; display: grid; }
+.login-pass input { padding-right: 52px; }
+.login-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.login-eye:hover { color: var(--ink); background: var(--panel-2); }
+.login-eye:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.login-topics { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 420px; margin: 0; padding: 0; list-style: none; }
+.login-topics li { padding: 3px 10px; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb, var(--panel) 70%, transparent); color: var(--muted); font-size: .8rem; }
 .login-note { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); text-align: center; line-height: 1.45; }
