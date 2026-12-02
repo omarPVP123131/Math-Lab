@@ -423,6 +423,43 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     textPattern: /medios? aritméticos?|término central/i,
   },
   {
+    id: 'seq-ratio', section: 'sequences', tex: R`r`, name: 'Razón',
+    meaning: R`Número fijo por el que se **multiplica** cada término para obtener el siguiente en una progresión geométrica: $r = \dfrac{a_{n+1}}{a_n}$. Si $r < 0$, los términos alternan de signo; si $|r| < 1$, se acercan a $0$. El término general es $a_n = a_1\cdot r^{n-1}$.`,
+    example: R`En $3,\ 6,\ 12,\ 24,\ \dots$: $r = \dfrac{6}{3} = 2$ y $a_n = 3\cdot 2^{n-1}$; por ejemplo, $a_8 = 3\cdot 2^{7} = 384$.`,
+    input: { key: 'Sucesiones › x□ (potencia)', plain: ['a_n = 3*2^(n-1)', '5*(1/2)^n'], latex: R`^{` },
+    pattern: /(^|[^\\a-zA-Z])r\s*(=|<|>|\^)|\^\{n ?- ?1\}/,
+  },
+  {
+    id: 'seq-gsum', section: 'sequences', tex: R`S_n = \frac{a_1\,(r^{n} - 1)}{r - 1}`, name: 'Suma de una progresión geométrica',
+    meaning: R`Suma de los $n$ primeros términos cuando la razón es $r \ne 1$. Equivale a $\dfrac{a_1(1 - r^{n})}{1 - r}$, más cómoda si $r < 1$. Sale de restar $S_n$ y $r\,S_n$: casi todos los términos se cancelan.`,
+    example: R`$1 + 2 + 4 + \cdots + 2^{9} = \dfrac{1\cdot(2^{10} - 1)}{2 - 1} = 1023$.`,
+    textPattern: /progresión geométrica/i,
+  },
+  {
+    id: 'seq-infinite', section: 'sequences', tex: R`S_\infty = \frac{a_1}{1 - r}`, name: 'Suma infinita',
+    meaning: R`Si $|r| < 1$, las potencias $r^{n}$ se hacen tan pequeñas como se quiera y la suma de **todos** los términos es finita: $S_\infty = \dfrac{a_1}{1 - r}$. Si $|r| \ge 1$, la suma infinita no existe.`,
+    example: R`$1 + \tfrac{1}{2} + \tfrac{1}{4} + \cdots = \dfrac{1}{1 - \tfrac{1}{2}} = 2$.`,
+    commands: [R`\infty`],
+  },
+  {
+    id: 'seq-sigma', section: 'sequences', tex: R`\sum_{k=1}^{\infty} a_k`, name: 'Sumatorio (sigma)',
+    meaning: R`Suma de los términos $a_k$ para $k$ desde el valor de abajo hasta el de arriba (aquí, sin fin). El primer sumando es el del índice inicial, que puede ser $0$, $1$ o $2$.`,
+    example: R`$\sum_{k=1}^{\infty} \left(\tfrac{1}{3}\right)^{k} = \tfrac{1}{3} + \tfrac{1}{9} + \cdots = \dfrac{\tfrac{1}{3}}{1 - \tfrac{1}{3}} = \tfrac{1}{2}$.`,
+    commands: [R`\sum`],
+  },
+  {
+    id: 'seq-periodic', section: 'sequences', tex: R`0.1\overline{6}`, name: 'Decimal periódico',
+    meaning: R`La barra marca las cifras que se repiten indefinidamente. Los bloques repetidos forman una progresión geométrica de razón $\tfrac{1}{10}$, $\tfrac{1}{100}$, …, según cuántas cifras tenga el bloque; por eso todo decimal periódico es una fracción.`,
+    example: R`$0.\overline{36} = 0.36 + 0.0036 + \cdots = \dfrac{0.36}{1 - \tfrac{1}{100}} = \dfrac{36}{99} = \dfrac{4}{11}$.`,
+    commands: [R`\overline`],
+  },
+  {
+    id: 'seq-log', section: 'sequences', tex: R`\log x`, name: 'Logaritmo',
+    meaning: R`El exponente al que hay que elevar la base ($10$) para obtener $x$. Sirve para despejar un exponente: $r^{n} > c \iff n > \dfrac{\log c}{\log r}$ cuando $r > 1$ (si $0 < r < 1$, el sentido se invierte, porque $\log r < 0$).`,
+    example: R`$2^{n} > 1000 \iff n > \dfrac{\log 1000}{\log 2} \approx 9.97$, así que el primer entero es $n = 10$.`,
+    commands: [R`\log`],
+  },
+  {
     id: 'approx', section: 'sequences', tex: R`a \approx b`, name: 'Aproximadamente igual',
     meaning: R`$a$ vale más o menos $b$. Solo sirve para orientarse: los cálculos y la respuesta se hacen con valores exactos.`,
     example: R`$\dfrac{130}{3} \approx 43.3$, así que el primer entero mayor es $44$.`,
@@ -587,8 +624,9 @@ export const AMBIGUOUS: readonly AmbiguousSymbol[] = [
     uses: [
       { section: 'sets', tex: R`\overline{A}`, meaning: R`Complemento de un conjunto (igual que $A^{c}$).` },
       { section: 'complex', tex: R`\overline{z}`, meaning: 'Conjugado de un número complejo.' },
+      { section: 'sequences', tex: R`0.1\overline{6}`, meaning: 'Cifras de un decimal que se repiten indefinidamente.' },
     ],
-    tip: 'Sobre una letra mayúscula que nombra un conjunto es el complemento; sobre un número complejo, el conjugado.',
+    tip: 'Sobre una letra mayúscula que nombra un conjunto es el complemento; sobre un número complejo, el conjugado; sobre las cifras de un decimal, el periodo.',
   },
   {
     tex: R`\triangle,\ \Delta`,

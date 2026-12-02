@@ -119,7 +119,7 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
     const ex = store.get().exercise; if (!ex) return;
     const k = ex.answer.kind;
     const letters = ex.answer.kind === 'setLiteral' && /[a-z]/.test(ex.answer.canon);
-    layer = k === 'number' || k === 'poly' || k === 'sequence' ? 'seq' : k === 'interval' ? 'iv' : k === 'integer' ? 'num' : k === 'setLiteral' ? (ex.type === 's-cart' || letters ? 'abc' : 'num') : ex.type.startsWith('s-') ? 'set' : (k === 'polar' || k === 'roots') ? 'cx' : 'num';
+    layer = k === 'number' || k === 'poly' || k === 'nexpr' || k === 'sequence' ? 'seq' : k === 'interval' ? 'iv' : k === 'integer' ? 'num' : k === 'setLiteral' ? (ex.type === 's-cart' || letters ? 'abc' : 'num') : ex.type.startsWith('s-') ? 'set' : (k === 'polar' || k === 'roots') ? 'cx' : 'num';
     renderLayer();
   };
   /** Desplaza el campo activo (o el primero) por encima del teclado si queda tapado. */

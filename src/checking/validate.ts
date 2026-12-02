@@ -1,6 +1,6 @@
 // Validación sintáctica en vivo (sin calificar): ¿se puede interpretar lo que escribió el alumno?
 import type { AnswerSpec } from '../domain/types';
-import { ParseError, parseExpr, parseExprList, parseIntervals, parseNumberAnswer, parseNumberList, parsePoly, parseSetExpr, parseSetLiteral } from '../core/parsing';
+import { ParseError, parseExpr, parseExprList, parseIntervals, parseNumberAnswer, parseNExpr, parseNumberList, parsePoly, parseSetExpr, parseSetLiteral } from '../core/parsing';
 import { evaluate } from '../core/complex/evaluate';
 import { parseRegions } from './regions';
 
@@ -21,6 +21,7 @@ export function validateField(spec: AnswerSpec, field: string, latex: string): V
       case 'interval': parseIntervals(latex); break;
       case 'integer': case 'number': parseNumberAnswer(latex); break;
       case 'poly': parsePoly(latex, spec.variable); break;
+      case 'nexpr': parseNExpr(latex, spec.variable); break;
       case 'sequence': parseNumberList(latex); break;
       case 'choice': break;
     }

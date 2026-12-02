@@ -2,7 +2,8 @@
 // No conoce la interfaz: sólo core + contratos del dominio.
 import type { AnswerSpec } from '../domain/types';
 import type { Outcome } from '../domain/practice';
-import { type Ast, ParseError, parseExpr, parseExprList, parseIntervals, parseNumberAnswer, parseNumberList, parsePoly, parseSetExpr, parseSetLiteral, canon } from '../core/parsing';
+import { type Ast, ParseError, parseExpr, parseExprList, parseIntervals, parseNumberAnswer, parseNExpr, parseNumberList, parsePoly, parseSetExpr, parseSetLiteral, canon, UndefinedAt } from '../core/parsing';
+import type { ExpSum } from '../core/numbers/expsum';
 import { Q } from '../core/numbers/rational';
 import { equals as sameReals, sameEndpoints, subset, toTex as realsTex } from '../core/sets/intervals';
 import { evaluate, sameValue, type Val } from '../core/complex/evaluate';
@@ -10,6 +11,9 @@ import { CS } from '../core/complex/complex';
 import { equivalent, leaves, setTex } from '../core/sets/sets';
 import { parseRegions } from './regions';
 import { binomialIssue } from './binomial';
+
+/** Valores de n en los que se comparan las expresiones con potencias de n. */
+export const NEXPR_SAMPLE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20];
 
 export type Status = Outcome;
 export interface CheckResult { status: Status; message: string; exact?: boolean }
@@ -155,6 +159,21 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
           }
         }
         return { status: 'wrong', message: 'No es correcto. Revisa tus operaciones.', exact: true };
+      }
+      case 'nexpr': {
+        // Se comparan los valores exactos en n = 1, …, 10, 15 y 20 (véase docs/verificacion.md).
+        const v = spec.variable, got = parseNExpr(inputs.main ?? '', v);
+        const vals = NEXPR_SAMPLE.map(k => { try { return got.at(k); } catch (e) { if (e instanceof UndefinedAt) return null; throw e; } });
+        const matches = (f: ExpSum) => NEXPR_SAMPLE.every((k, i) => vals[i]?.eq(f.eval(k)));
+        if (matches(spec.target)) return { status: 'correct', message: '¡Correcto!', exact: true };
+        const trap = spec.traps?.find(t => matches(t.value));
+        if (trap) return { status: 'wrong', message: `No es correcto. ${trap.message}`, exact: true };
+        const undef = NEXPR_SAMPLE.find((_, i) => vals[i] === null);
+        if (undef !== undefined) return { status: 'wrong', message: `No es correcto: tu expresión no está definida para $${v} = ${undef}$ (divide entre cero).`, exact: true };
+        const i = NEXPR_SAMPLE.findIndex((k, j) => !vals[j]!.eq(spec.target.eval(k)));
+        const k = NEXPR_SAMPLE[i], b = spec.target.eval(k);
+        const name = spec.seq ? `$${spec.seq}_{${k}} = ${b.tex()}$` : `debe dar $${b.tex()}$`;
+        return { status: 'wrong', message: `No es correcto: para $${v} = ${k}$ tu expresión da $${vals[i]!.tex()}$, pero ${name}.`, exact: true };
       }
       case 'sequence': {
         const got = parseNumberList(inputs.main ?? '');

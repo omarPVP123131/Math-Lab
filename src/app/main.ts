@@ -22,6 +22,8 @@ import { NotationDialog } from '../ui/components/notation';
 import { registerServiceWorker } from '../services/offline';
 import { toast } from '../ui/components/toast';
 import { nextTask, whenIdle } from '../services/schedule';
+import { currentSession, signOut } from '../services/auth';
+import { LoginScreen } from '../ui/components/login';
 
 const root = document.getElementById('app')!;
 
@@ -66,7 +68,16 @@ function lazyDialog(make: () => Dialog): { open(): void; ensure(): void } {
 async function boot() {
   const prefs = storage.loadPrefs();
   document.documentElement.dataset.theme = prefs.theme;
-  await loadKatex();
+  const katex = loadKatex();
+  if (!currentSession()) {
+    // Inicio de sesión simulado (services/auth). KaTeX se sigue descargando mientras tanto, y la
+    // ruta pedida (#tipo/nivel/semilla) se conserva: tras entrar se abre ese mismo ejercicio.
+    const login = LoginScreen();
+    root.innerHTML = '';
+    root.append(login.el);
+    await login.done;
+  }
+  await katex;
   preloadMathLive();
   await nextTask(); // la evaluación de KaTeX ocupó la tarea actual
 
@@ -84,7 +95,7 @@ async function boot() {
   root.innerHTML = '';
   root.append(
     h('a', { class: 'skip-link', href: '#main', onclick: (ev: Event) => { ev.preventDefault(); const m = document.getElementById('main'); m?.focus(); m?.scrollIntoView(); } }, 'Saltar al ejercicio'),
-    Header(store, ctl, help.open, progress.open),
+    Header(store, ctl, help.open, progress.open, () => { signOut(); location.reload(); }),
     h('div', { class: 'layout' },
       ...Sidebar(store, ctl),
       h('main', { class: 'main', id: 'main', tabindex: -1 }, panel.el,

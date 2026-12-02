@@ -470,6 +470,10 @@ Notación del tema: [glosario](glosario.md#progresiones).
 | `pa-term` | Término general | Número exacto; expresión en n |
 | `pa-sum` | Suma de términos | Número exacto; expresión en n |
 | `pa-means` | Medios e incógnitas | Lista ordenada de números; número exacto |
+| `pg-term` | Término general (geométrica) | Número exacto; expresión en n con potencias; lista ordenada de números |
+| `pg-sum` | Suma de términos (geométrica) | Número exacto; expresión en n con potencias; lista ordenada de números |
+| `pg-means` | Medios y problemas (geométrica) | Número exacto; lista ordenada de números |
+| `pg-infinite` | Suma infinita | Número exacto; lista ordenada de números |
 
 ### Término general (`pa-term`)
 
@@ -538,6 +542,98 @@ Campos de respuesta (lista ordenada de números):
 Campos de respuesta (número exacto):
 
 - `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Término general (geométrica) (`pg-term`)
+
+Términos y la fórmula a_n = a_1·r^(n−1) de una progresión geométrica, términos a partir de otros dos, incógnitas y cotas con logaritmos.
+
+**Ejemplo, nivel Básico** — `pg-term/1/7`
+
+> Halla el término $a_{9}$ de la progresión geométrica $9,\ 18,\ 36,\ 72,\ \dots$
+
+Respuesta: $2304$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pg-term/3/7`
+
+> Halla todos los valores de $x$ para los que $x - 2$, $x$ y $-x - 3$ son, en este orden, tres términos consecutivos de una progresión geométrica. Escríbelos de menor a mayor.
+
+Respuesta: $-2,\ \frac{3}{2}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Suma de términos (geométrica) (`pg-sum`)
+
+La suma S_n de una progresión geométrica: con datos, su fórmula en n, el número de términos, a_1 y r a partir de dos sumas y cotas.
+
+**Ejemplo, nivel Básico** — `pg-sum/1/7`
+
+> Calcula la suma de los 9 primeros términos de la progresión geométrica $9,\ 18,\ 36,\ 72,\ \dots$
+
+Respuesta: $4599$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pg-sum/3/7`
+
+> En una progresión geométrica, $S_3 = 28$ y $S_6 = 252$. Halla los cuatro primeros términos, en orden.
+
+Respuesta: $4,\ 8,\ 16,\ 32$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+Campos de respuesta (lista ordenada de números):
+
+- `main`: 4 números exactos en orden, separados por comas (o punto y coma). Fracciones como 3/2; decimales con punto. Ejemplos: `5, 9, 13`, `1/2, 1, 3/2`, `5; 9; 13`.
+
+### Medios y problemas (geométrica) (`pg-means`)
+
+Interpolar medios geométricos, interés compuesto y depreciación, tres números con producto y suma dados y problemas mixtos con progresiones aritméticas.
+
+**Ejemplo, nivel Básico** — `pg-means/1/7`
+
+> Interpola 2 medios geométricos entre $9$ y $-1125$, es decir, 2 números que, colocados entre ambos, formen con ellos una progresión geométrica. Escríbelos en orden.
+
+Respuesta: $-45,\ 225$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pg-means/3/7`
+
+> Tres números están en progresión geométrica. Su producto es $512$ y su suma es $28$. Halla los tres números y escríbelos de menor a mayor.
+
+Respuesta: $4,\ 8,\ 16$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+Campos de respuesta (lista ordenada de números):
+
+- `main`: 2 números exactos en orden, separados por comas (o punto y coma). Fracciones como 3/2; decimales con punto. Ejemplos: `5, 9, 13`, `1/2, 1, 3/2`, `5; 9; 13`.
+
+### Suma infinita (`pg-infinite`)
+
+Suma de infinitos términos de una progresión geométrica con |r| < 1, decimales periódicos, series con Σ y problemas de aplicación.
+
+**Ejemplo, nivel Básico** — `pg-infinite/1/7`
+
+> Calcula la suma de todos los términos (infinitos) de la progresión geométrica $72,\ 36,\ 18,\ 9,\ \dots$
+
+Respuesta: $144$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pg-infinite/3/7`
+
+> Se deja caer una pelota desde $72$ m de altura. Tras cada bote sube hasta $\frac{1}{2}$ de la altura desde la que cayó. Suponiendo que rebota indefinidamente, ¿qué distancia total (en metros) recorre?
+
+Respuesta: $216$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+Campos de respuesta (lista ordenada de números):
+
+- `main`: 3 números exactos en orden, separados por comas (o punto y coma). Fracciones como 3/2; decimales con punto. Ejemplos: `5, 9, 13`, `1/2, 1, 3/2`, `5; 9; 13`.
 
 ## Números complejos
 

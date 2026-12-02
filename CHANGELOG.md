@@ -6,6 +6,32 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.10.0] — 2026-12-01
+
+Progresión geométrica dentro del tema **Progresiones**, con cuatro tipos de ejercicio de nivel de examen, e inicio de sesión de demostración. Ejemplos en el [catálogo](docs/catalogo.md).
+
+### Añadido
+
+- **Término general (geométrica)** (`pg-term`): un término concreto o la posición de un valor con razón entera, también negativa (básico); el término general aₙ con razón fraccionaria, o un término a partir de otros dos no consecutivos; con un salto par el enunciado indica el signo de la razón (intermedio); todos los valores de x para que tres expresiones estén en progresión, con una ecuación de segundo grado y la comprobación de que ningún término se anula, o el primer término que supera una cota, con logaritmos (avanzado).
+- **Suma de términos (geométrica)** (`pg-sum`): Sₙ a partir de los primeros términos y sumas escritas hasta un último término, que obligan a averiguar cuántos términos hay (básico); Sₙ como expresión en n, o cuántos términos dan una suma (intermedio); los cuatro primeros términos a partir de S₃ y S₆ o de a₁ + a₂ y a₃ + a₄, y el menor número de términos cuya suma supera una cota (avanzado).
+- **Medios y problemas (geométrica)** (`pg-means`): medios geométricos con razón entera e interés compuesto o depreciación (básico); medios con razón fraccionaria y salto par, y ahorro periódico con depósitos al principio de cada año (intermedio); tres números con producto y suma dados, y tres números en progresión aritmética que, al sumarles ciertas cantidades, quedan en progresión geométrica (avanzado).
+- **Suma infinita** (`pg-infinite`): S∞ a partir de los primeros términos, o a₁ o r a partir de S∞ (básico); decimales periódicos puros y mixtos como fracción, y series escritas con Σ que empiezan en k = 0, 1 o 2 (intermedio); la pelota que rebota, los tres primeros términos a partir de la suma de los términos y la de sus cuadrados, y todas las razones posibles a partir de S∞ y a₂ (avanzado).
+- **Tipo de respuesta `nexpr`:** expresiones con potencias cuyo exponente depende de n, como `3*2^(n-1)`, `5*(1/2)^n` o `(2^n - 1)/3`. Cualquier forma equivalente es correcta (3·2ⁿ⁻¹ y (3/2)·2ⁿ, por ejemplo); se compara con racionales exactos en n = 1, …, 10, 15 y 20 y, si no coincide, el mensaje da el primer valor de n en el que difiere. Véase [verificación](docs/verificacion.md).
+- **Mensajes para los errores típicos:** usar rⁿ en lugar de rⁿ⁻¹ (o al revés en la suma), sumar como en una progresión aritmética, elevar (a₁·r) en lugar de r, invertir la razón, olvidar el signo de una razón negativa, dividir entre el exponente en lugar de sacar la raíz, tomar la raíz con el signo contrario al pedido, quedarse con el último término que no supera la cota, empezar la serie en el índice equivocado, contar una sola vez los rebotes, usar interés simple o depositar al final del año.
+- **Inicio de sesión de demostración:** la aplicación web pide usuario (**OI**, sin distinguir mayúsculas) y contraseña (**cux**). El error se anuncia al lector de pantalla y deja el foco en la contraseña. La sesión se recuerda en el navegador, el botón *Cerrar sesión* de la barra superior la termina, y la dirección pedida (`#tipo/nivel/semilla`) se conserva tras entrar. Es una simulación sin valor de seguridad (las credenciales están en el código del cliente); el modo sin interfaz no la pide.
+- **Glosario:** seis entradas nuevas en *Progresiones* (razón r, suma de una progresión geométrica, suma infinita, sumatorio Σ, decimal periódico y logaritmo; 87 en total) y el uso de la barra como periodo de un decimal en la tabla de símbolos con varios significados.
+- Pruebas: `tests/geometric.test.ts` (unas 14 000 comprobaciones con 300 semillas: sumas de exponenciales exactas, parser de expresiones con potencias de n, fórmulas comparadas con productos y sumas término a término, calificación de `nexpr` y, para cada ejercicio, el problema rehecho a partir de los datos del enunciado: series sumadas numéricamente, decimales desarrollados, saldos año a año y rebotes simulados), `tests/e2e/geometrica.spec.ts` (trampa del exponente, contraejemplo y forma equivalente; decimal periódico; lista en otro orden; axe en ambos temas) y `tests/e2e/login.spec.ts` (credenciales incorrectas, entrada, ruta conservada, recarga, cierre de sesión y axe en la pantalla de acceso en ambos temas).
+
+### Cambiado
+
+- El tema *Progresiones* tiene siete tipos de ejercicio (31 en total).
+- Las pruebas de extremo a extremo empiezan con la sesión iniciada (`tests/e2e/sesion.json`), salvo las del inicio de sesión.
+- El paso «Progresiones» de la integración continua ejecuta también las pruebas de la progresión geométrica.
+- El README incluye la fila de *Progresiones* en la tabla de contenido, que faltaba desde la 0.9.0, y explica el inicio de sesión de demostración.
+- `docs/verificacion.md` describe los criterios de los tipos de respuesta `number`, `poly`, `nexpr` y `sequence`.
+- En pantallas de hasta 400 px el nombre «Math Lab» de la barra superior se oculta a la vista (antes, hasta 340 px) para dejar sitio al botón de cerrar sesión; sigue siendo el título de la página para los lectores de pantalla, que antes lo perdían.
+- El JavaScript principal pasa de 98 kB a 112 kB comprimido con gzip, sobre todo por los enunciados, pistas y soluciones de los nuevos ejercicios.
+
 ## [0.9.0] — 2026-12-01
 
 Nuevo tema: **Progresiones** (progresión aritmética), con tres tipos de ejercicio y tres niveles cada uno. Ejemplos en el [catálogo](docs/catalogo.md).
@@ -411,7 +437,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.9.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.7.0...v0.8.0

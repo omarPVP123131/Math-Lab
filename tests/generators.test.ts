@@ -19,6 +19,7 @@ function inline(text: string, where: string) {
 }
 const q = (x: { n: bigint; d: bigint }) => (x.d === 1n ? `${x.n}` : `${x.n}/${x.d}`);
 const polyPlain = (c: readonly { n: bigint; d: bigint }[], v: string) => c.map((x, k) => `(${q(x)})*${v}^${k}`).join(' + ') || '0';
+const expPlain = (e: { terms: readonly { c: { n: bigint; d: bigint }; r: { n: bigint; d: bigint } }[] }, v: string) => e.terms.map(t => `(${q(t.c)})*(${q(t.r)})^${v}`).join(' + ') || '0';
 const N = Number(process.env.N ?? 150);
 for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   total++;
@@ -38,7 +39,7 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
   else if (a.kind === 'complexList') inputs = { main: ex.answerTex.replace(/z_\d = /g, '').replace(/,\\quad/g, ',') };
   else if (a.kind === 'polar') inputs = { r: a.r.tex(), t: angleTex(a.t) };
   else if (a.kind === 'roots') inputs = { r: a.r.tex(), t: a.ts.map(angleTex).join(', ') };
-  else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer' || a.kind === 'regions' || a.kind === 'interval' || a.kind === 'number' || a.kind === 'poly' || a.kind === 'sequence') inputs = { main: ex.answerTex };
+  else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer' || a.kind === 'regions' || a.kind === 'interval' || a.kind === 'number' || a.kind === 'poly' || a.kind === 'nexpr' || a.kind === 'sequence') inputs = { main: ex.answerTex };
   else if (a.kind === 'choice') inputs = { choice: a.correct };
   const r = check(a, inputs);
   if (a.kind === 'regions') {
@@ -53,17 +54,18 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
     const rp = check(a, { main: normalizeInput(a, 'main', plain) });
     if (rp.status !== 'correct') { fails++; console.log('CHECK FAIL (texto plano)', w, plain, rp); }
   }
-  if (a.kind === 'number' || a.kind === 'poly' || a.kind === 'sequence') {
+  if (a.kind === 'number' || a.kind === 'poly' || a.kind === 'nexpr' || a.kind === 'sequence') {
     // Texto plano, como lo escribiría un cliente sin interfaz: «-7/2», «7/2*n^2 - 23/2*n», «22, 24, 26».
     const plain = a.kind === 'number' ? q(a.value)
       : a.kind === 'sequence' ? a.values.map(q).join(', ')
+      : a.kind === 'nexpr' ? expPlain(a.target, a.variable)
       : polyPlain(a.target.c, a.variable);
     const rp = check(a, { main: normalizeInput(a, 'main', plain) });
     if (rp.status !== 'correct') { fails++; console.log('CHECK FAIL (texto plano)', w, plain, rp); }
     // Cada trampa es una respuesta distinta de la correcta y recibe su propio mensaje.
     for (const t of (a.kind === 'sequence' ? [] : a.traps ?? []) as { value: any; message: string }[]) {
-      const same = a.kind === 'number' ? t.value.eq(a.value) : a.kind === 'poly' && t.value.equals(a.target);
-      const tin = a.kind === 'number' ? q(t.value) : polyPlain(t.value.c, 'n');
+      const same = a.kind === 'number' ? t.value.eq(a.value) : (a.kind === 'poly' || a.kind === 'nexpr') && t.value.equals(a.target);
+      const tin = a.kind === 'number' ? q(t.value) : a.kind === 'nexpr' ? expPlain(t.value, 'n') : polyPlain(t.value.c, 'n');
       const rt = check(a, { main: tin });
       if (same || rt.status !== 'wrong' || !rt.message.includes(t.message)) { fails++; console.log('TRAP FAIL', w, tin, rt); }
       inline(t.message, w + ' trap');

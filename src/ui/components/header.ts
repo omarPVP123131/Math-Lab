@@ -7,13 +7,13 @@ import { icon, type IconName } from '../icons';
 import { accuracy } from '../../domain/practice';
 
 /** Marca: dos conjuntos que se intersecan. */
-const LOGO = '<svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><defs><clipPath id="logo-c"><circle cx="25" cy="32" r="13"/></clipPath></defs><circle cx="39" cy="32" r="13" fill="#fff" fill-opacity=".45" clip-path="url(#logo-c)"/><circle cx="25" cy="32" r="13" fill="none" stroke="#fff" stroke-width="4"/><circle cx="39" cy="32" r="13" fill="none" stroke="#fff" stroke-width="4"/></svg>';
+export const LOGO = '<svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><defs><clipPath id="logo-c"><circle cx="25" cy="32" r="13"/></clipPath></defs><circle cx="39" cy="32" r="13" fill="#fff" fill-opacity=".45" clip-path="url(#logo-c)"/><circle cx="25" cy="32" r="13" fill="none" stroke="#fff" stroke-width="4"/><circle cx="39" cy="32" r="13" fill="none" stroke="#fff" stroke-width="4"/></svg>';
 
 const THEME_NEXT: Record<Theme, Theme> = { auto: 'light', light: 'dark', dark: 'auto' };
 const THEME_ICON: Record<Theme, IconName> = { auto: 'contrast', light: 'sun', dark: 'moon' };
 const THEME_LABEL: Record<Theme, string> = { auto: 'Tema: automático', light: 'Tema: claro', dark: 'Tema: oscuro' };
 
-export function Header(store: Store, ctl: Controller, openHelp: () => void, openProgress: () => void): HTMLElement {
+export function Header(store: Store, ctl: Controller, openHelp: () => void, openProgress: () => void, signOut?: () => void): HTMLElement {
   const themeBtn = h('button', { class: 'icon-btn', type: 'button', onclick: () => ctl.setTheme(THEME_NEXT[store.get().prefs.theme]) });
   const helpBtn = h('button', { class: 'icon-btn', type: 'button', title: 'Ayuda y atajos (?)', 'aria-label': 'Ayuda y atajos', onclick: openHelp, html: icon('help') });
   const menuBtn = h('button', { class: 'icon-btn menu-btn', type: 'button', 'aria-label': 'Temas y ejercicios', 'aria-controls': 'side', 'aria-expanded': 'false', title: 'Temas y ejercicios', onclick: () => ctl.toggleDrawer(), html: icon('menu') });
@@ -28,7 +28,8 @@ export function Header(store: Store, ctl: Controller, openHelp: () => void, open
     h('div', { class: 'brand' }, menuBtn,
       h('span', { class: 'logo', 'aria-hidden': 'true', html: LOGO }),
       h('h1', { class: 'brand-name' }, 'Math Lab')),
-    h('div', { class: 'top-actions' }, chip, themeBtn, helpBtn),
+    h('div', { class: 'top-actions' }, chip, themeBtn, helpBtn,
+      signOut && h('button', { class: 'icon-btn', type: 'button', title: 'Cerrar sesión', 'aria-label': 'Cerrar sesión', onclick: signOut, html: icon('logout') })),
   );
 
   const render = () => {

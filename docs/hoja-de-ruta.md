@@ -23,7 +23,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Relaciones de equivalencia: propiedades reflexiva, simétrica y transitiva | Disponible | 0.8.0 |
 | Panel de temas desplazable y pulido de la interfaz en teléfonos | Disponible | 0.8.1 |
 | Progresión aritmética: término general, sumas y medios aritméticos | Disponible | 0.9.0 |
-| Progresión geométrica | Planificado | 0.10.0 |
+| Progresión geométrica: término general, sumas finitas e infinitas, medios y problemas | Disponible | 0.10.0 |
 | Progresión armónica | Planificado | 0.11.0 |
 | Teorema del binomio | Planificado | 0.12.0 |
 | Inducción matemática | Planificado | 0.13.0 |
@@ -66,6 +66,16 @@ Conjuntos finitos en todos los niveles: matrices, grafos y conjuntos de pares. S
 Implementada como `pa-term`, `pa-sum` y `pa-means` (véase el [catálogo](catalogo.md)).
 
 Todo se calcula con racionales exactos, también con diferencias fraccionarias. Introduce tres tipos de respuesta que reutilizarán las versiones siguientes: número exacto con mensajes para errores típicos, expresión polinómica en n (comparada como polinomio, de modo que cualquier forma equivalente es correcta) y lista ordenada con calificación parcial. La comparación de polinomios es también la base prevista para el paso inductivo de la versión 0.13.0.
+
+### Progresión geométrica (0.10.0, publicada)
+
+Implementada como `pg-term`, `pg-sum`, `pg-means` y `pg-infinite` (véase el [catálogo](catalogo.md)), con problemas del nivel de un examen: términos a partir de otros dos no consecutivos, x para que tres expresiones estén en progresión (ecuación de segundo grado), cotas con logaritmos, a₁ y r a partir de dos sumas, suma infinita y suma de los cuadrados, decimales periódicos, series con Σ, interés compuesto, ahorro periódico, pelota que rebota, tres números con producto y suma dados y problemas mixtos con progresiones aritméticas.
+
+Decisiones:
+
+- **Nuevo tipo de respuesta `nexpr`** para expresiones con potencias de exponente dependiente de n (3·2ⁿ⁻¹, 5(1 − 3ⁿ)/(1 − 3)). Se evalúa con racionales exactos en n = 1, …, 10, 15 y 20; una respuesta razonable que coincide en esos doce valores es equivalente (véase [verificación](verificacion.md)).
+- **Razones racionales** en todos los ejercicios. Las razones irracionales (√2) se dejan fuera: obligarían a comparar radicales anidados en potencias sin aportar nada al método.
+- **Exponente par:** cuando el dato es r² = c (o r⁴ = c), hay dos progresiones reales. El enunciado indica el signo de la razón y la solución menciona la otra; cuando las dos son válidas (como en las razones a partir de S∞ y a₂), se piden ambas.
 
 ### Progresión armónica (0.11.0)
 

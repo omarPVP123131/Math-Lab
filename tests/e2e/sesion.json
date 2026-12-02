@@ -1,0 +1,9 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://localhost:4173",
+      "localStorage": [{ "name": "math-lab:session:v1", "value": "{\"user\":\"OI\",\"since\":\"2026-12-01T00:00:00.000Z\"}" }]
+    }
+  ]
+}

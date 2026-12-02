@@ -160,6 +160,19 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
   - Escritura: en el teclado matemático, Sucesiones › Sₙ =; en texto plano, `S_n = n(n + 1)/2`.
 - $a,\ m_1,\ \dots,\ m_k,\ b$ — **Medios aritméticos.** Números que, colocados entre $a$ y $b$, forman con ellos una progresión aritmética. Con $k$ medios hay $k + 1$ saltos, así que $d = \dfrac{b - a}{k + 1}$. Con un solo medio, es la media $\dfrac{a + b}{2}$.
   - Ejemplo: Tres medios entre $2$ y $14$: $d = \dfrac{14 - 2}{4} = 3$, y la progresión es $2,\ 5,\ 8,\ 11,\ 14$.
+- $r$ — **Razón.** Número fijo por el que se **multiplica** cada término para obtener el siguiente en una progresión geométrica: $r = \dfrac{a_{n+1}}{a_n}$. Si $r < 0$, los términos alternan de signo; si $|r| < 1$, se acercan a $0$. El término general es $a_n = a_1\cdot r^{n-1}$.
+  - Ejemplo: En $3,\ 6,\ 12,\ 24,\ \dots$: $r = \dfrac{6}{3} = 2$ y $a_n = 3\cdot 2^{n-1}$; por ejemplo, $a_8 = 3\cdot 2^{7} = 384$.
+  - Escritura: en el teclado matemático, Sucesiones › x□ (potencia); en texto plano, `a_n = 3*2^(n-1)`, `5*(1/2)^n`.
+- $S_n = \frac{a_1\,(r^{n} - 1)}{r - 1}$ — **Suma de una progresión geométrica.** Suma de los $n$ primeros términos cuando la razón es $r \ne 1$. Equivale a $\dfrac{a_1(1 - r^{n})}{1 - r}$, más cómoda si $r < 1$. Sale de restar $S_n$ y $r\,S_n$: casi todos los términos se cancelan.
+  - Ejemplo: $1 + 2 + 4 + \cdots + 2^{9} = \dfrac{1\cdot(2^{10} - 1)}{2 - 1} = 1023$.
+- $S_\infty = \frac{a_1}{1 - r}$ — **Suma infinita.** Si $|r| < 1$, las potencias $r^{n}$ se hacen tan pequeñas como se quiera y la suma de **todos** los términos es finita: $S_\infty = \dfrac{a_1}{1 - r}$. Si $|r| \ge 1$, la suma infinita no existe.
+  - Ejemplo: $1 + \tfrac{1}{2} + \tfrac{1}{4} + \cdots = \dfrac{1}{1 - \tfrac{1}{2}} = 2$.
+- $\sum_{k=1}^{\infty} a_k$ — **Sumatorio (sigma).** Suma de los términos $a_k$ para $k$ desde el valor de abajo hasta el de arriba (aquí, sin fin). El primer sumando es el del índice inicial, que puede ser $0$, $1$ o $2$.
+  - Ejemplo: $\sum_{k=1}^{\infty} \left(\tfrac{1}{3}\right)^{k} = \tfrac{1}{3} + \tfrac{1}{9} + \cdots = \dfrac{\tfrac{1}{3}}{1 - \tfrac{1}{3}} = \tfrac{1}{2}$.
+- $0.1\overline{6}$ — **Decimal periódico.** La barra marca las cifras que se repiten indefinidamente. Los bloques repetidos forman una progresión geométrica de razón $\tfrac{1}{10}$, $\tfrac{1}{100}$, …, según cuántas cifras tenga el bloque; por eso todo decimal periódico es una fracción.
+  - Ejemplo: $0.\overline{36} = 0.36 + 0.0036 + \cdots = \dfrac{0.36}{1 - \tfrac{1}{100}} = \dfrac{36}{99} = \dfrac{4}{11}$.
+- $\log x$ — **Logaritmo.** El exponente al que hay que elevar la base ($10$) para obtener $x$. Sirve para despejar un exponente: $r^{n} > c \iff n > \dfrac{\log c}{\log r}$ cuando $r > 1$ (si $0 < r < 1$, el sentido se invierte, porque $\log r < 0$).
+  - Ejemplo: $2^{n} > 1000 \iff n > \dfrac{\log 1000}{\log 2} \approx 9.97$, así que el primer entero es $n = 10$.
 - $a \approx b$ — **Aproximadamente igual.** $a$ vale más o menos $b$. Solo sirve para orientarse: los cálculos y la respuesta se hacen con valores exactos.
   - Ejemplo: $\dfrac{130}{3} \approx 43.3$, así que el primer entero mayor es $44$.
 - $\Delta$ — **Discriminante.** $\Delta = b^2 - 4ac$ en una ecuación de segundo grado $an^2 + bn + c = 0$. Al buscar cuántos términos dan una suma, si $\Delta$ es un cuadrado perfecto las soluciones son racionales, y solo vale la que es un entero positivo.
@@ -222,8 +235,9 @@ Lo decide lo que está entre las barras: un conjunto, un número real o un núme
 
 - $\overline{A}$ (álgebra de conjuntos): Complemento de un conjunto (igual que $A^{c}$).
 - $\overline{z}$ (números complejos): Conjugado de un número complejo.
+- $0.1\overline{6}$ (progresiones): Cifras de un decimal que se repiten indefinidamente.
 
-Sobre una letra mayúscula que nombra un conjunto es el complemento; sobre un número complejo, el conjugado.
+Sobre una letra mayúscula que nombra un conjunto es el complemento; sobre un número complejo, el conjugado; sobre las cifras de un decimal, el periodo.
 
 - $A \triangle B$ (álgebra de conjuntos): Diferencia simétrica: operación entre dos conjuntos.
 - $\Delta$ (números complejos): Discriminante de una ecuación de segundo grado: un número.

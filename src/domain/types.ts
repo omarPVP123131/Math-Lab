@@ -2,6 +2,7 @@
 import type { CS } from '../core/complex/complex';
 import type { Q } from '../core/numbers/rational';
 import type { Poly } from '../core/numbers/poly';
+import type { ExpSum } from '../core/numbers/expsum';
 import type { Surd } from '../core/numbers/surd';
 import type { SetAst } from '../core/parsing';
 import type { RealSet } from '../core/sets/intervals';
@@ -86,6 +87,8 @@ export type AnswerSpec =
   | { kind: 'number'; value: Q; label?: string; traps?: Trap<Q>[] }
   /** polinomio en `variable` (p. ej. el término general a_n); `seq` nombra la sucesión en los mensajes («a» → a_1) */
   | { kind: 'poly'; variable: string; target: Poly; label?: string; seq?: string; traps?: Trap<Poly>[] }
+  /** expresión en n con potencias de exponente dependiente de n; se compara por sus valores exactos */
+  | { kind: 'nexpr'; variable: string; target: ExpSum; label?: string; seq?: string; traps?: Trap<ExpSum>[] }
   /** lista ordenada de números exactos (p. ej. medios aritméticos) */
   | { kind: 'sequence'; values: Q[]; label?: string }
   | { kind: 'choice'; options: { id: string; label: string }[]; correct: string };

@@ -64,6 +64,22 @@ El conjunto se lleva a forma canónica (elementos ordenados, sin repetidos, recu
 
 Se exige un entero y se compara exactamente.
 
+### Número racional (`number`)
+
+Entero, fracción o decimal finito, convertidos a un racional exacto y comparados con el valor oficial. Un decimal que solo aproxima una fracción periódica no es correcto (se pide el valor exacto). Los errores habituales previstos por el generador (trampas) tienen un mensaje propio.
+
+### Expresión polinómica en n (`poly`)
+
+La respuesta se convierte en un polinomio con coeficientes racionales y se compara coeficiente a coeficiente, de modo que cualquier forma equivalente es correcta. Si no coincide, el mensaje da el primer valor de n en el que difieren.
+
+### Expresión con potencias de n (`nexpr`)
+
+Para el término general y la suma de una progresión geométrica (3·2ⁿ⁻¹, 5(1 − 3ⁿ)/(1 − 3)). La respuesta puede combinar números, n, operaciones y potencias cuyo exponente depende de n, y se evalúa con racionales exactos en n = 1, …, 10, 15 y 20; es correcta si coincide en los doce valores. No es un procedimiento de decisión completo: la respuesta oficial es una suma de a lo sumo dos exponenciales c·bⁿ, y una respuesta razonable (otra combinación de unas pocas exponenciales y polinomios en n) que coincide con ella en doce valores es la misma expresión. Solo una expresión construida a propósito para coincidir en esos doce valores podría pasar sin ser equivalente. Si en algún valor la expresión divide entre cero o no coincide, el mensaje indica el primero.
+
+### Lista ordenada (`sequence`)
+
+Números exactos separados por comas, punto y coma o espacios, comparados posición a posición. Con algunos números bien, o todos en otro orden, la respuesta es parcialmente correcta y el mensaje señala la primera posición que falla.
+
 ### Opción múltiple (`choice`)
 
 Se compara el identificador de la opción. El modo sin interfaz acepta también la etiqueta y equivalentes habituales (`true`, `false`, `verdadero`, `falso`).

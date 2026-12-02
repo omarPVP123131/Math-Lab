@@ -13,6 +13,8 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]] : 'list',
   use: {
     baseURL: 'http://localhost:4173/',
+    // Sesión ya iniciada (inicio de sesión simulado); login.spec.ts prueba la pantalla de acceso.
+    storageState: 'tests/e2e/sesion.json',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

@@ -403,3 +403,25 @@ p.help-foot { display: block; margin-top: 1rem; font-size: .8rem; }
 .pg-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
 /* En pantallas estrechas la columna de pistas no cabe; las pistas siguen en el repaso y el historial. */
 @media (max-width: 480px) { .pg-hints { display: none; } }
+
+/* ── Inicio de sesión (simulado) ─────────────────────────────────────────── */
+.login { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); }
+.login-card {
+  width: min(100%, 380px); display: grid; gap: 14px; padding: 28px 24px 22px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.login-logo { width: 48px; height: 48px; justify-self: center; display: grid; place-items: center; border-radius: 14px; }
+.login-logo svg { width: 34px; height: 34px; }
+.login-card h1 { margin: 0; text-align: center; font-size: 1.5rem; letter-spacing: -0.01em; }
+.login-sub { margin: -6px 0 4px; text-align: center; color: var(--muted); }
+.login-field { display: grid; gap: 6px; font-weight: 600; font-size: 0.95rem; }
+.login-field input {
+  font: inherit; font-weight: 400; min-height: 44px; padding: 8px 12px; color: var(--ink);
+  background: var(--field-bg); border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.login-field input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--accent); }
+.login-field input[aria-invalid="true"] { border-color: var(--bad); }
+.login-error { margin: 0; min-height: 1.4em; color: var(--bad-ink); font-weight: 600; }
+.login-error:empty { min-height: 0; margin-top: -14px; }
+.login-btn { min-height: 46px; width: 100%; justify-content: center; font-size: 1rem; }
+.login-note { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); text-align: center; line-height: 1.45; }

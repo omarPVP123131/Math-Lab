@@ -1,6 +1,6 @@
 {
   "name": "math-lab",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "description": "Ejercicios procedurales de álgebra superior (números complejos y álgebra de conjuntos) con verificación exacta, soluciones paso a paso y un modo sin interfaz para agentes de IA (CLI, JSON-RPC y MCP).",
   "keywords": [
@@ -39,7 +39,7 @@
     "test:progress": "tsx tests/progress.test.ts",
     "test:functions": "tsx tests/functions.test.ts",
     "test:relations": "tsx tests/relations.test.ts",
-    "test:sequences": "tsx tests/sequences.test.ts",
+    "test:sequences": "tsx tests/sequences.test.ts && tsx tests/geometric.test.ts",
     "check": "npm test && npm run build",
     "prepare": "npm run build:cli",
     "docs:catalog": "tsx scripts/generate-catalog.ts",

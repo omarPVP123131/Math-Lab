@@ -101,6 +101,13 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
       format: `Una expresión polinómica en la variable ${a.variable} con coeficientes exactos (enteros o fracciones). Se acepta cualquier forma equivalente, desarrollada o no, y opcionalmente precedida de «${a.seq ? `${a.seq}_${a.variable} =` : `f(${a.variable}) =`}».`,
       plainExamples: [`4${a.variable} - 1`, `(${a.variable} + 5)/2`, `3(${a.variable} - 1) + 7`, `${a.seq ?? 'a'}_${a.variable} = 4${a.variable} - 1`],
     }];
+    case 'nexpr': return [{
+      key: 'main', label: a.label ?? `Expresión en $${a.variable}$`, placeholder: a.variable,
+      examples: [`3\\cdot 2^{${a.variable}-1}`, `5\\left(\\frac{1}{2}\\right)^{${a.variable}}`, `\\frac{2^{${a.variable}}-1}{3}`],
+      help: `Una expresión en $${a.variable}$ con potencias como $2^{${a.variable}-1}$; cualquier forma equivalente es válida.`,
+      format: `Una expresión en la variable ${a.variable} con números exactos y potencias cuyo exponente puede depender de ${a.variable} (p. ej. 3*2^(${a.variable}-1)). Se acepta cualquier forma equivalente, opcionalmente precedida de «${a.seq ?? 'a'}_${a.variable} =». Se compara por sus valores exactos para ${a.variable} = 1, …, 10, 15 y 20.`,
+      plainExamples: [`3*2^(${a.variable}-1)`, `5*(1/2)^${a.variable}`, `(2^${a.variable} - 1)/3`, `${a.seq ?? 'a'}_${a.variable} = 3*2^(${a.variable}-1)`],
+    }];
     case 'sequence': return [{
       key: 'main', label: a.label ?? 'Números', placeholder: '',
       examples: ['5,\\ 9,\\ 13', '\\frac{1}{2},\\ 1,\\ \\frac{3}{2}'],
