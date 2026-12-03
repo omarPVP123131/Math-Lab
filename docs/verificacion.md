@@ -76,6 +76,10 @@ Un polinomio en n (progresiones) o en x (desarrollos del binomio). La respuesta 
 
 Para el término general y la suma de una progresión geométrica (3·2ⁿ⁻¹, 5(1 − 3ⁿ)/(1 − 3)) y para el término general de una progresión armónica o una suma telescópica, que tienen n en el denominador (6/(3n − 1), n/(4n + 16)). La respuesta puede combinar números, n, operaciones, fracciones y potencias cuyo exponente depende de n, y se evalúa con racionales exactos en n = 1, …, 10, 15 y 20; es correcta si coincide en los doce valores. Cuando la respuesta oficial es un cociente de polinomios de grado a lo sumo 1, como en la progresión armónica, la comprobación es una demostración: dos cocientes de polinomios de grado pequeño que coinciden en doce valores son la misma función, porque su diferencia, con denominador común, es un polinomio de grado a lo sumo 2 con doce raíces. En las potencias no es un procedimiento de decisión completo: la respuesta oficial es una suma de a lo sumo dos exponenciales c·bⁿ, y una respuesta razonable (otra combinación de unas pocas exponenciales y polinomios en n) que coincide con ella en doce valores es la misma expresión. Solo una expresión construida a propósito para coincidir en esos doce valores podría pasar sin ser equivalente. Si en algún valor la expresión divide entre cero o no coincide, el mensaje indica el primero.
 
+### Función de x (`fx`)
+
+Para derivadas (y, más adelante, primitivas). La respuesta es una función real de x con números, operaciones, potencias, raíces (`\sqrt[3]{…}` incluida, también de negativos), e, ln y funciones trigonométricas; `log` se rechaza con un aviso para que no se confunda con el logaritmo decimal. Se compara en coma flotante con la respuesta oficial en los puntos del ejercicio, todos dentro del dominio (entre 8 y 12: semienteros y enteros que no son extremos, o x > 0 cuando hay logaritmos), con tolerancia relativa 10⁻⁸. Si la respuesta oficial no está definida en un punto, ese punto no cuenta. Es correcta si coincide en todos; si no, el mensaje da un contraejemplo concreto («en x = 1 tu expresión vale 80.3421, pero f′(1) = 100.4277») o el primer punto del dominio donde la expresión del alumno no está definida. Antes se prueban las trampas del ejercicio (olvidar la regla de la cadena, (uv)′ = u′v′, el orden del numerador en la regla del cociente, el factor ln a…), cada una con su mensaje. No es un procedimiento de decisión: una expresión construida a propósito para coincidir en esos puntos podría pasar, pero dos funciones elementales razonables distintas no coinciden en ocho o más puntos a 10⁻⁸. Con `upToConstant` (primitivas) basta con que la diferencia sea la misma constante en todos los puntos, y se admite «+ C» al final.
+
 ### Lista ordenada (`sequence`)
 
 Números exactos separados por comas, punto y coma o espacios, comparados posición a posición. Con algunos números bien, o todos en otro orden, la respuesta es parcialmente correcta y el mensaje señala la primera posición que falla.
@@ -115,6 +119,15 @@ Cada valor se evalúa de forma exacta (fracciones, radicales y complejos) y se e
 - **Límites 0/0:** al sustituir x = a la expresión no está definida, y la media de f(a − h) y f(a + h) con h = 10⁻⁴ coincide con el valor oficial. Cada error habitual previsto (responder 0 o 1, sustituir −a, olvidar el 2 del conjugado) produce su propio mensaje.
 - **Derivada por definición:** la diferencia centrada (f(a + h) − f(a − h)) / 2h coincide con el valor oficial.
 
+### Reglas de derivación
+
+`tests/derivatives.test.ts` lee la función del enunciado y la deriva numéricamente con una diferencia centrada, sin usar los generadores:
+
+- **Derivada:** en los puntos del ejercicio, (f(x + h) − f(x − h)) / 2h coincide con la respuesta oficial (al menos cuatro puntos útiles por ejercicio).
+- **Pasos intermedios:** cada igualdad «f′(x) = A = B …» de la solución paso a paso se acepta como correcta, de modo que no solo el resultado final es correcto.
+- **Dominio** (logaritmo con raíces y cocientes): en 241 puntos entre −10 y 10, la función está definida si y solo si el punto pertenece al dominio de la respuesta.
+- **Trampas y mensajes:** cada ejercicio tiene al menos tres errores habituales con mensaje propio, distintos entre sí y de la respuesta; una respuesta incorrecta cualquiera recibe un contraejemplo.
+
 ### Conjuntos definidos por comprensión
 
 Los ejercicios de extensión y comprensión (`s-ext`, `s-comp`, `s-rel`) dependen de que la extensión calculada sea exactamente el conjunto descrito. Para ello:
@@ -126,7 +139,7 @@ Los ejercicios de extensión y comprensión (`s-ext`, `s-comp`, `s-rel`) depende
 
 ## 5. Garantías y límites
 
-- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (22 950 ejercicios; 1 000 semillas en la integración continua), además de compilar con KaTeX todo el LaTeX producido.
+- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (25 200 ejercicios; 1 000 semillas en la integración continua), además de compilar con KaTeX todo el LaTeX producido.
 - La comparación exacta no tiene error de redondeo. La comparación numérica puede, en teoría, aceptar valores distintos a menos de 10⁻⁹ de la respuesta; solo se usa cuando la expresión del usuario no admite evaluación exacta, y la interfaz lo señala.
 - La comprobación de forma binómica es estructural: no exige que las fracciones estén reducidas ni que los radicales estén simplificados, siempre que el valor sea exacto y la estructura sea a + bi.
 - La minimalidad de las expresiones de conjuntos se mide por número de apariciones de variables respecto a una forma de referencia; no se exige una forma concreta entre las equivalentes de igual tamaño.

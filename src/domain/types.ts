@@ -41,15 +41,15 @@ export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'geometry'];
 export const areaBySlug = (slug: string): Area | undefined => AREA_ORDER.find(a => AREA_SLUG[a] === slug);
 
 export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial' | 'induction' | 'polynomials';
-export type CalculusTopic = 'limits';
+export type CalculusTopic = 'limits' | 'derivatives';
 /** Temas de Geometría: ninguno todavía. */
 export type GeometryTopic = never;
 export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites' };
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
-  calculus: ['limits'],
+  calculus: ['limits', 'derivatives'],
   geometry: [],
 };
 /** Una materia está disponible si tiene al menos un tema. */
@@ -135,13 +135,19 @@ export type AnswerSpec =
   | { kind: 'nexpr'; variable: string; target: NTarget; label?: string; seq?: string; traps?: Trap<NTarget>[] }
   /** lista ordenada de números exactos (p. ej. medios aritméticos) */
   | { kind: 'sequence'; values: Q[]; label?: string }
+  /**
+   * función real de `variable` (derivadas, primitivas): `target` es el LaTeX de la respuesta oficial y
+   * se compara por sus valores en puntos del dominio (`at`, o una muestra fija); con `upToConstant`,
+   * salvo una constante aditiva. Las trampas también son LaTeX.
+   */
+  | { kind: 'fx'; variable: string; target: string; label?: string; name?: string; at?: number[]; upToConstant?: boolean; traps?: Trap<string>[] }
   | { kind: 'choice'; options: { id: string; label: string }[]; correct: string }
   // Respuesta por partes: demostración estructurada (inducción) o, con `multi`, varios resultados
   // (cociente y residuo, parámetros y raíces…), cada uno con su propia respuesta y calificación.
   | { kind: 'proof'; parts: ProofPart[]; multi?: boolean };
 
 /** Tipos de respuesta que puede tener una parte de una demostración. */
-export type ProofPartSpec = Extract<AnswerSpec, { kind: 'number' | 'integer' | 'poly' | 'nexpr' | 'choice' | 'complexList' }>;
+export type ProofPartSpec = Extract<AnswerSpec, { kind: 'number' | 'integer' | 'poly' | 'nexpr' | 'choice' | 'complexList' | 'fx' | 'interval' }>;
 /** Una parte calificable de una demostración: caso base, hipótesis, paso inductivo, conclusión… */
 export interface ProofPart {
   /** clave con la que se envía su respuesta ('base', 'hyp', 'step', 'concl'…) */

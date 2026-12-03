@@ -197,7 +197,7 @@ for (const [id, answers] of plain) {
   ok(bad.result.isError === true, 'errores de herramienta como isError');
   ok(mcp.handle({ jsonrpc: '2.0', method: 'notifications/initialized' }) === null, 'notificación initialized');
   const res = mcp.handle({ jsonrpc: '2.0', id: 6, method: 'resources/read', params: { uri: 'math-lab://catalog' } }) as { result: { contents: { text: string }[] } };
-  ok(JSON.parse(res.result.contents[0].text).topics.length === 9, 'recurso de catálogo');
+  ok(JSON.parse(res.result.contents[0].text).topics.length === 10, 'recurso de catálogo');
   const gl = mcp.handle({ jsonrpc: '2.0', id: 7, method: 'resources/read', params: { uri: 'math-lab://glossary' } }) as { result: { contents: { text: string; mimeType: string }[] } };
   ok(gl.result.contents[0].mimeType === 'text/markdown' && gl.result.contents[0].text.includes('## Símbolos con varios significados'), 'recurso de glosario');
   const gt = mcp.handle({ jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'get_notation_glossary', arguments: { id: 's-ops/2/5' } } }) as { result: { structuredContent: { exercise: string; sections: { entries: { name: string }[] }[] }; isError: boolean } };
@@ -208,7 +208,7 @@ for (const [id, answers] of plain) {
 {
   const s = new Session();
   const all = call(s, 'glossary') as { sections: { id: string }[]; abbreviations: unknown[] };
-  ok(all.sections.map(x => x.id).join() === 'general,sets,relations,functions,sequences,binomial,induction,complex,polynomials,limits' && all.abbreviations.length > 5, 'glossary completo');
+  ok(all.sections.map(x => x.id).join() === 'general,sets,relations,functions,sequences,binomial,induction,complex,polynomials,limits,derivatives' && all.abbreviations.length > 5, 'glossary completo');
   const cx = call(s, 'glossary', { topic: 'complex' }) as { sections: { id: string }[] };
   ok(cx.sections.map(x => x.id).join() === 'complex,general', 'glossary por tema');
   throwsCode(() => call(s, 'glossary', { topic: 'algebra' }), RPC_ERRORS.invalidParams, 'glossary: tema desconocido');

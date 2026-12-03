@@ -10,6 +10,7 @@ import { evaluate, sameValue, type Val } from '../core/complex/evaluate';
 import { CS } from '../core/complex/complex';
 import { equivalent, leaves, setTex } from '../core/sets/sets';
 import { parseRegions } from './regions';
+import { checkFx } from './fx';
 import { binomialIssue } from './binomial';
 
 /** Valores de n en los que se comparan las expresiones con potencias de n. */
@@ -194,6 +195,7 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
         const which = ord.length === 1 ? `el ${ord[0]} número no es correcto` : `${ord.length === want.length ? 'ninguno es correcto' : `los números ${ord.slice(0, -1).join(', ')} y ${ord[ord.length - 1]} no son correctos`}`;
         return { status: bad.length < want.length ? 'partial' : 'wrong', message: `${bad.length < want.length ? 'Vas bien, pero ' : 'No es correcto: '}${which}.`, exact: true };
       }
+      case 'fx': return checkFx(spec, inputs.main ?? '');
       case 'choice':
         return inputs.choice === spec.correct ? { status: 'correct', message: '¡Correcto!' } : { status: 'wrong', message: 'No es correcto. Mira la solución para ver por qué.' };
       case 'proof': return checkProof(spec.parts, inputs, spec.multi);

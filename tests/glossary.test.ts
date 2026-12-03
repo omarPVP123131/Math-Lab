@@ -127,6 +127,7 @@ const termFrac = sample(a => a.kind === 'nexpr' && a.target instanceof RatFn);
 const sumPoly: AnswerSpec = { ...(termPoly as Extract<AnswerSpec, { kind: 'poly' }>), seq: 'S' };
 /** Cómo probar cada forma en texto plano: respuesta, campo y plantilla (§ se sustituye por la forma). */
 const realSet: AnswerSpec = { kind: 'interval', target: [] };
+const fxSpec = sample(a => a.kind === 'fx');
 const PLAIN_CASES: Record<string, [AnswerSpec, string, string]> = {
   braces: [setLit, 'main', '§'], empty: [setLit, 'main', '§'], pair: [setLit, 'main', '{§, (3, 4)}'],
   universe: [setExpr, 'main', 'A ∩ §'], union: [setExpr, 'main', 'A § B'], intersection: [setExpr, 'main', 'A § B'],
@@ -141,6 +142,7 @@ const PLAIN_CASES: Record<string, [AnswerSpec, string, string]> = {
   'rel-pair': [setLit, 'main', '§'], quotient: [setLit, 'main', '§'],
   'seq-term': [termPoly, 'main', '§'], 'seq-ratio': [termExp, 'main', '§'], 'seq-sum': [sumPoly, 'main', '§'],
   'seq-harmonic': [termFrac, 'main', '§'],
+  'der-e': [fxSpec, 'main', 'x*§'], 'der-ln': [fxSpec, 'main', '§/x'], 'der-root': [fxSpec, 'main', '2*§ + 1'],
 };
 let plainChecked = 0;
 for (const e of GLOSSARY) for (const p of e.input?.plain ?? []) {

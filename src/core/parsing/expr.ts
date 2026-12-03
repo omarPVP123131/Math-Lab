@@ -91,7 +91,8 @@ class ExprParser {
     // \cos(x)  |  \cos{x}  |  \cos\frac{\pi}{3}  |  \cos 2\pi
     if (this.s.sym('(') || this.s.sym('[') || this.s.sym('{')) return this.power();
     let a = this.power();
-    while (this.startsPrimary() && !this.isFuncAhead() && !this.s.is('id', 'i')) a = { k: 'mul', a, b: this.power() };
+    // Un paréntesis después del argumento ya no forma parte de él: «\ln 2\,(2x - 1)» es ln 2 · (2x − 1).
+    while (this.startsPrimary() && !this.isFuncAhead() && !this.s.is('id', 'i') && !this.s.sym('(')) a = { k: 'mul', a, b: this.power() };
     return a;
   }
   isFuncAhead() { const k = this.s.peek(); return !!k && k.t === 'cmd' && FUNCS.has(k.v); }
@@ -129,8 +130,14 @@ class ExprParser {
       case 'infty': throw new ParseError('∞ no es un número complejo válido aquí');
     }
     if (FUNCS.has(k.v)) {
-      let name = k.v;
-      // \cos^2 x  no soportado; \sin^{-1} no soportado
+      const name = k.v;
+      // \sin^2 x = (\sin x)^2, como se escribe en Cálculo; \sin^{-1} (función inversa) no se admite.
+      if (this.s.sym('^')) {
+        this.s.next();
+        const ex = this.group(true, true);
+        if (ex.k === 'neg') throw new ParseError(`Un exponente negativo en $\\${name}$ se confunde con la función inversa: escribe la potencia entre paréntesis, p. ej. $(\\${name} x)^{-1}$.`);
+        return { k: 'pow', a: { k: 'fn', name, a: this.funcArg() }, b: ex };
+      }
       return { k: 'fn', name, a: this.funcArg() };
     }
     throw new ParseError(`Comando no reconocido: \\${k.v}`);

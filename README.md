@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.16.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.17.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -13,7 +13,7 @@
   <img src="docs/img/captura-movil.png" alt="Math Lab en un teléfono, con tema oscuro: ejercicio de raíces n-ésimas" width="24%" />
 </p>
 
-Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** empieza con dominio de funciones y límites (los temas salen de exámenes reales de Cálculo diferencial e integral); **Geometría** ya tiene su espacio y recibirá sus temas en próximas versiones.
+Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites y reglas de derivación (los temas salen de exámenes reales de Cálculo diferencial e integral); **Geometría** ya tiene su espacio y recibirá sus temas en próximas versiones.
 
 Funciona por completo en el cliente: la versión web es un sitio estático, sin servidor ni cuentas reales (el inicio de sesión es una demostración, véase más abajo), y el modo sin interfaz permite que personas, scripts y agentes de inteligencia artificial utilicen todas sus funciones desde la terminal, mediante JSON-RPC o a través del Model Context Protocol.
 
@@ -57,8 +57,9 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 | Tema | Tipos de ejercicio |
 |---|---|
 | Dominio y límites | Dominio natural (raíces cuadradas, denominadores y logaritmos; desigualdades lineales, tablas de signos y uniones de intervalos), límites 0/0 por factorización (Ruffini, diferencias de potencias, raíces dobles), límites 0/0 con radicales (conjugado en el numerador, en el denominador o en ambos) y derivada en un punto por definición (polinomios, funciones racionales y raíces) |
+| Reglas de derivación | Regla del producto con exponenciales p(x)·e^{g(x)}, regla del cociente con ln x (incluidos cocientes donde los logaritmos se cancelan), regla de la cadena en potencias con exponente entero, negativo o fraccionario (raíces), exponenciales de base a (2^{x² − x}, bases fraccionarias, a^{√(x² + k)}) y logaritmos de productos, cocientes y raíces con su dominio. Las respuestas son funciones de x, aceptadas en cualquier forma equivalente |
 
-Próximos temas de Cálculo: reglas de derivación, aplicaciones de la derivada, sumas de Riemann e integral definida, y técnicas de integración (véase la [hoja de ruta](docs/hoja-de-ruta.md#cálculo-y-geometría)).
+Próximos temas de Cálculo: aplicaciones de la derivada, sumas de Riemann e integral definida, y técnicas de integración (véase la [hoja de ruta](docs/hoja-de-ruta.md#cálculo-y-geometría)).
 
 ### Geometría
 

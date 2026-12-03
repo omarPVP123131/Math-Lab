@@ -52,6 +52,14 @@ const LAYERS: Layer[] = [
     ],
   },
   {
+    id: 'fx', label: 'f(x)', name: 'Funciones (Cálculo)', rows: [
+      [D('7'), D('8'), D('9'), ['\\frac{\\square}{\\square}', '\\frac{#@}{#?}', 'Fracción'], ['(\\,)', '\\left(#0\\right)', 'Paréntesis'], ['x^{\\square}', '#@^{#?}', 'Potencia'], ['x', 'x', 'Variable x']],
+      [D('4'), D('5'), D('6'), ['\\cdot', '\\cdot', 'Por'], ['e^{\\square}', 'e^{#0}', 'Exponencial'], ['\\ln', '\\ln\\left(#0\\right)', 'Logaritmo natural'], ['\\sqrt{\\square}', '\\sqrt{#0}', 'Raíz cuadrada']],
+      [D('1'), D('2'), D('3'), ['-', '-', 'Menos'], ['+', '+', 'Más'], ['\\sqrt[n]{\\square}', '\\sqrt[#?]{#0}', 'Raíz n-ésima'], ['\\pi', '\\pi', 'Pi']],
+      [D('0'), ['.', '.', 'Punto decimal'], ['\\sin', '\\sin\\left(#0\\right)', 'Seno'], ['\\cos', '\\cos\\left(#0\\right)', 'Coseno'], ['\\tan', '\\tan\\left(#0\\right)', 'Tangente'], ['\\sec', '\\sec\\left(#0\\right)', 'Secante'], ['C', 'C', 'Constante de integración']],
+    ],
+  },
+  {
     id: 'abc', label: 'abc', name: 'Letras', rows: [
       ['abcdefg'.split('').map(D)].flat() as Key[],
       ['hjkmnpq'.split('').map(D)].flat() as Key[],
@@ -115,8 +123,16 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
     }
     body.setAttribute('aria-labelledby', `kb-tab-${layer}`);
     if (hadFocus) tabs.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+    showSelectedTab();
     body.innerHTML = '';
     for (const row of LAYERS.find(l => l.id === layer)!.rows) body.appendChild(h('div', { class: 'kb-row' }, ...row.map(key)));
+  }
+  /** Desplaza la barra de pestañas para que se vea la seleccionada (en móvil no caben todas). */
+  function showSelectedTab() {
+    const t = tabs.querySelector<HTMLElement>('[aria-selected="true"]'); if (!t) return;
+    const tr = t.getBoundingClientRect(), br = tabs.getBoundingClientRect();
+    if (tr.right > br.right) tabs.scrollLeft += tr.right - br.right + 4;
+    else if (tr.left < br.left) tabs.scrollLeft -= br.left - tr.left + 4;
   }
   const syncLayerWithExercise = () => {
     const ex = store.get().exercise; if (!ex) return;
@@ -124,12 +140,13 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
     // La tecla de variable escribe la de la respuesta: n en sucesiones, x en polinomios y binomios,
     // k en el paso inductivo (y x en las respuestas por partes de polinomios).
     const a = ex.answer;
-    const partVar = a.kind === 'proof' ? a.parts.map(p => p.spec).find(s => s.kind === 'poly' || s.kind === 'nexpr') : undefined;
-    seqVar = a.kind === 'poly' || a.kind === 'nexpr' ? a.variable
+    const partVar = a.kind === 'proof' ? a.parts.map(p => p.spec).find(s => s.kind === 'poly' || s.kind === 'nexpr' || s.kind === 'fx') : undefined;
+    seqVar = a.kind === 'poly' || a.kind === 'nexpr' || a.kind === 'fx' ? a.variable
       : a.kind === 'proof' ? (partVar && 'variable' in partVar ? partVar.variable : a.multi ? 'x' : 'k')
       : 'n';
     const letters = ex.answer.kind === 'setLiteral' && /[a-z]/.test(ex.answer.canon);
-    layer = k === 'number' || k === 'poly' || k === 'nexpr' || k === 'sequence' || k === 'proof' ? 'seq' : k === 'interval' ? 'iv' : k === 'integer' ? 'num' : k === 'setLiteral' ? (ex.type === 's-cart' || letters ? 'abc' : 'num') : ex.type.startsWith('s-') ? 'set' : (k === 'polar' || k === 'roots') ? 'cx' : 'num';
+    const fxPart = a.kind === 'proof' && a.parts.some(p => p.spec.kind === 'fx');
+    layer = k === 'fx' || fxPart ? 'fx' : k === 'number' || k === 'poly' || k === 'nexpr' || k === 'sequence' || k === 'proof' ? 'seq' : k === 'interval' ? 'iv' : k === 'integer' ? 'num' : k === 'setLiteral' ? (ex.type === 's-cart' || letters ? 'abc' : 'num') : ex.type.startsWith('s-') ? 'set' : (k === 'polar' || k === 'roots') ? 'cx' : 'num';
     renderLayer();
   };
   /** Desplaza el campo activo (o el primero) por encima del teclado si queda tapado. */
@@ -147,6 +164,7 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
     const on = store.get().prefs.keyboard && !store.get().view;
     el.hidden = !on;
     if (on && !wasOn) {
+      requestAnimationFrame(showSelectedTab);
       const mf = activeField() ?? document.querySelector<HTMLElement>('math-field');
       if (mf && document.activeElement !== mf) mf.focus();
       keepFieldVisible(mf);

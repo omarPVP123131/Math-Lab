@@ -3,6 +3,7 @@ import type { AnswerSpec } from '../domain/types';
 import { ParseError, parseExpr, parseExprList, parseIntervals, parseNumberAnswer, parseNExpr, parseNumberList, parsePoly, parseSetExpr, parseSetLiteral } from '../core/parsing';
 import { evaluate } from '../core/complex/evaluate';
 import { parseRegions } from './regions';
+import { parseFx } from '../core/real/fx';
 
 export type Validation = { ok: true } | { ok: false; message: string } | { ok: null };
 
@@ -23,6 +24,7 @@ export function validateField(spec: AnswerSpec, field: string, latex: string): V
       case 'poly': parsePoly(latex, spec.variable); break;
       case 'nexpr': parseNExpr(latex, spec.variable); break;
       case 'sequence': parseNumberList(latex); break;
+      case 'fx': parseFx(latex, spec.variable, spec.upToConstant); break;
       case 'choice': break;
       case 'proof': {
         const part = spec.parts.find(p => p.key === field);

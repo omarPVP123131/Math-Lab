@@ -13,7 +13,7 @@ ejercicio actual destacados, y en el modo sin interfaz (`math-lab glossary`, mé
 Math Lab no usa abreviaturas de texto en los enunciados (como «ec.» o «c.q.d.»); las únicas abreviaturas son las de la
 notación matemática y las de los identificadores de ejercicio, que se recogen al final.
 
-Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
+Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
 
 ## Notación común
 
@@ -330,6 +330,36 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
   - Ejemplo: Para $f(x) = x^{2}$: $\dfrac{(2 + h)^{2} - 4}{h} = 4 + h \to 4$, así que $f'(2) = 4$.
 - $A \Longrightarrow B$ — **Implica.** De lo que está a la izquierda se deduce lo de la derecha: une los pasos de un despeje.
   - Ejemplo: $2x - 1 \ge 0 \Longrightarrow x \ge \frac{1}{2}$
+
+## Reglas de derivación
+
+- $f'(x)$ — **Función derivada.** Da la pendiente de la recta tangente a la gráfica de $f$ en cada punto. Se lee «$f$ prima de $x$». Se obtiene con las reglas de derivación sin calcular límites.
+  - Ejemplo: Si $f(x) = x^{3}$, entonces $f'(x) = 3x^{2}$ y $f'(2) = 12$.
+- $(uv)' = u'v + uv'$ — **Regla del producto.** La derivada de un producto **no** es el producto de las derivadas: se deriva un factor dejando el otro igual, y se suman los dos resultados.
+  - Ejemplo: $\left(x^{2}e^{3x}\right)' = 2x\,e^{3x} + x^{2}\cdot 3e^{3x} = xe^{3x}(3x + 2)$
+- $\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^{2}}$ — **Regla del cociente.** El orden del numerador importa: primero se deriva el de arriba. El denominador es el de abajo **al cuadrado**.
+  - Ejemplo: $\left(\frac{\ln x}{x}\right)' = \frac{\frac{1}{x}\cdot x - \ln x}{x^{2}} = \frac{1 - \ln x}{x^{2}}$
+- $\left[f(g(x))\right]' = f'(g(x))\cdot g'(x)$ — **Regla de la cadena.** Para derivar una composición se deriva la función de fuera (dejando dentro lo mismo) y se multiplica por la derivada de la de dentro. Para potencias: $\left[g^{n}\right]' = n\,g^{n-1}\cdot g'$.
+  - Ejemplo: $\left[(x^{2} + 1)^{3}\right]' = 3(x^{2} + 1)^{2}\cdot 2x = 6x(x^{2} + 1)^{2}$
+- $e^{u}$ — **Exponencial natural.** Exponencial de base $e \approx 2.718$. Es la única que coincide con su derivada: $\left(e^{x}\right)' = e^{x}$ y, con la regla de la cadena, $\left(e^{u}\right)' = e^{u}\cdot u'$. Nunca vale $0$.
+  - Ejemplo: $\left(e^{-2x}\right)' = -2e^{-2x}$
+  - Escritura: en el teclado matemático, Funciones (Cálculo) › e^□; en texto plano, `e^(3x)`, `exp(3x)`.
+- $\left(a^{u}\right)' = a^{u}\ln a\cdot u'$ — **Exponencial de base a.** Con la variable en el **exponente** no se usa la regla de las potencias. Aparece el factor $\ln a$ (que vale $1$ solo si $a = e$) y, por la regla de la cadena, la derivada del exponente.
+  - Ejemplo: $\left(2^{x^{2} - x}\right)' = 2^{x^{2} - x}\ln 2\cdot(2x - 1)$
+- $\ln u$ — **Logaritmo natural y su derivada.** $(\ln x)' = \frac{1}{x}$ y, con la regla de la cadena, $(\ln u)' = \frac{u'}{u}$. Solo está definido si el argumento es positivo. Ojo: $(\ln x)^{2}$ no es $\ln(x^{2})$.
+  - Ejemplo: $\left(\ln(x^{2} + 1)\right)' = \frac{2x}{x^{2} + 1}$
+  - Escritura: en el teclado matemático, Funciones (Cálculo) › ln; en texto plano, `ln(x)`, `ln x`.
+- $\ln\frac{A}{B} = \ln A - \ln B$ — **Propiedades del logaritmo.** $\ln(AB) = \ln A + \ln B$, $\ln\frac{A}{B} = \ln A - \ln B$ y $\ln A^{p} = p\ln A$. Antes de derivar el logaritmo de un producto, cociente o raíz, conviene desarrollarlo: cada sumando se deriva por separado.
+  - Ejemplo: $\ln\frac{\sqrt{x^{2} + 1}}{(x - 1)^{2}} = \frac{1}{2}\ln(x^{2} + 1) - 2\ln|x - 1|$
+- $\sqrt[n]{u^{m}} = u^{m/n}$ — **Raíces como potencias.** Una raíz se deriva escribiéndola como potencia de exponente fraccionario. La raíz cúbica existe para cualquier número real y conserva su signo.
+  - Ejemplo: $\left(\sqrt[3]{x}\right)' = \left(x^{1/3}\right)' = \frac{1}{3}x^{-2/3} = \frac{1}{3\sqrt[3]{x^{2}}}$
+  - Escritura: en el teclado matemático, Funciones (Cálculo) › ⁿ√□; en texto plano, `x^(1/3)`.
+- $\ln|u|$ — **Logaritmo del valor absoluto.** Al bajar un exponente par, $\ln\left(u^{2}\right) = 2\ln|u|$: el valor absoluto hace falta si $u$ puede ser negativo. Su derivada es la misma: $(\ln|u|)' = \frac{u'}{u}$.
+  - Ejemplo: $\ln\left((x - 1)^{2}\right) = 2\ln|x - 1|$, con derivada $\frac{2}{x - 1}$.
+- $\operatorname{Dom} f = \mathbb{R}\setminus\{a\}$ — **Dominio e intervalos.** Conjunto de números reales donde la fórmula tiene sentido, escrito con intervalos: $[\;]$ incluye el extremo, $(\;)$ lo excluye y junto a $\infty$ va siempre paréntesis. $\cup$ une intervalos y $\setminus$ quita puntos.
+  - Ejemplo: $\operatorname{Dom} \ln(x - 3) = (3, \infty)$; $\operatorname{Dom} \frac{1}{x - 1} = \mathbb{R}\setminus\{1\} = (-\infty, 1) \cup (1, \infty)$
+- $A \Longrightarrow B,\quad A \Longleftrightarrow B$ — **Implica y equivale.** $\Longrightarrow$: de lo de la izquierda se deduce lo de la derecha. $\Longleftrightarrow$: las dos condiciones son equivalentes (cada una implica la otra).
+  - Ejemplo: $(x - 2)^{3} > 0 \Longleftrightarrow x - 2 > 0 \Longleftrightarrow x > 2$
 
 ## Símbolos con varios significados
 

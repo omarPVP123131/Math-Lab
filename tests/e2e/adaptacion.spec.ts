@@ -49,7 +49,7 @@ test('el panel de temas cabe en la pantalla y se desplaza hasta el último tema'
   const last = page.locator('.side .type').last();
   await expect(last).toBeInViewport();
   await last.click();
-  await expect(page).toHaveURL(/#lim-/); // «Dominio y límites» (Cálculo) es el último tema
+  await expect(page).toHaveURL(/#der-/); // «Reglas de derivación» (Cálculo) es el último tema
 });
 
 test('las listas de la solución se reparten en líneas en móvil', async ({ page }, info) => {

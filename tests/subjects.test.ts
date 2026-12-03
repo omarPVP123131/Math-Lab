@@ -18,7 +18,8 @@ ok(AREA_LABEL.algebra === 'Álgebra superior' && AREA_LABEL.calculus === 'Cálcu
 ok(areaAvailable('algebra') && areaAvailable('calculus') && !areaAvailable('geometry'), 'Álgebra superior y Cálculo tienen temas; Geometría todavía no');
 ok(same(AREA_ORDER.flatMap(a => AREA_TOPICS[a]), [...TOPIC_ORDER]), 'el orden de los temas sigue al de las materias');
 ok(GENERATORS.every(g => AREA_TOPICS.algebra.includes(g.topic) || AREA_TOPICS.calculus.includes(g.topic)), 'todos los generadores pertenecen a Álgebra superior o a Cálculo');
-ok(same(AREA_TOPICS.calculus, ['limits']), 'temas de Cálculo');
+ok(same(AREA_TOPICS.calculus, ['limits', 'derivatives']), 'temas de Cálculo');
+ok(GENERATORS.filter(g => g.topic === 'derivatives').map(g => g.id).join() === 'der-prod,der-coc,der-cad,der-exp,der-log', 'tipos de «Reglas de derivación» en orden');
 ok(GENERATORS.filter(g => g.topic === 'limits').map(g => g.id).join() === 'lim-dom,lim-fact,lim-rad,lim-def', 'tipos de «Dominio y límites» en orden');
 ok(new Set(Object.values(AREA_SLUG)).size === AREA_ORDER.length, 'segmentos de dirección distintos');
 for (const a of AREA_ORDER) ok(areaBySlug(AREA_SLUG[a]) === a, `areaBySlug(${AREA_SLUG[a]})`);

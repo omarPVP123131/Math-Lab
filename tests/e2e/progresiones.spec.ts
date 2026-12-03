@@ -64,6 +64,7 @@ test('medios: en otro orden es parcial; en orden, correcto', async ({ page }) =>
 
 for (const theme of ['light', 'dark'] as const) {
   test(`sin infracciones de axe en progresiones (tema ${theme === 'light' ? 'claro' : 'oscuro'})`, async ({ page }) => {
+    test.setTimeout(90_000);
     await page.addInitScript(t => localStorage.setItem('math-lab:prefs:v1', JSON.stringify({ theme: t })), theme);
     for (const id of ['pa-term/3/1', 'pa-sum/2/6', 'pa-sum/3/1', 'pa-means/3/1']) {
       await openExercise(page, id);

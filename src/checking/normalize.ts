@@ -125,6 +125,11 @@ export function normalizeInput(spec: AnswerSpec, field: string, text: string): s
   s = convertRoots(s);
   for (const [re, to] of WORDS) s = s.replace(re, to);
   s = convertExponents(s);
+  if (spec.kind === 'fx') {
+    // Funciones de Cálculo escritas sin barra: «ln(x)», «exp(2x)», «sen x», «tan^2 x», «log(x)».
+    s = s.replace(/(?<![\\a-zA-Z])sen(?![a-zA-Z])/g, '\\sin ')
+      .replace(/(?<![\\a-zA-Z])(ln|exp|tan|sec|csc|cot|log)(?![a-zA-Z])/g, '\\$1 ');
+  }
   if (spec.kind === 'setLiteral') s = convertSetBraces(s);
   if (spec.kind === 'setExpr' || spec.kind === 'regions') {
     // Diferencia escrita a mano: «A \ B», «A\B» o «A menos B» (como el atajo del editor).

@@ -53,4 +53,9 @@ export const CATALOG_DATA: readonly GeneratorInfo[] = [
   {"id":"lim-fact","topic":"limits","title":"Límites 0/0 por factorización","description":"Cocientes de polinomios que dan 0/0: factor común con Ruffini, diferencias de potencias y raíces dobles."},
   {"id":"lim-rad","topic":"limits","title":"Límites 0/0 con radicales","description":"Racionalización con el conjugado: una o dos raíces, radicandos cuadráticos y raíces en el numerador y el denominador."},
   {"id":"lim-def","topic":"limits","title":"Derivada por definición","description":"f'(a) como límite del cociente incremental: polinomios, funciones racionales y raíces cuadradas."},
+  {"id":"der-prod","topic":"derivatives","title":"Regla del producto con exponencial","description":"f(x) = p(x)·eᵍ⁽ˣ⁾: regla del producto, regla de la cadena en la exponencial y factorización de la exponencial."},
+  {"id":"der-coc","topic":"derivatives","title":"Regla del cociente con logaritmo","description":"(u/v)' = (u'v − uv')/v² con ln x en el numerador o en el denominador; simplificación de fracciones compuestas."},
+  {"id":"der-cad","topic":"derivatives","title":"Regla de la cadena (potencias)","description":"Potencias de un polinomio con exponente entero, negativo o fraccionario (raíces): [g(x)ⁿ]' = n·g(x)ⁿ⁻¹·g'(x)."},
+  {"id":"der-exp","topic":"derivatives","title":"Exponencial de base a","description":"(aᵘ)' = aᵘ·ln a·u': bases enteras y fraccionarias, exponentes polinómicos o con raíz, y productos."},
+  {"id":"der-log","topic":"derivatives","title":"Logaritmo: dominio y derivada","description":"f(x) = ln(A(x)) con raíces, potencias y cocientes: dominio exacto (A > 0) y derivada usando las propiedades del logaritmo."},
 ];

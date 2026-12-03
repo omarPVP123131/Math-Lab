@@ -21,7 +21,7 @@ Todas las funciones están disponibles sin ratón ni pantalla táctil.
 | ? | Abre la ayuda. |
 | Escape | Cierra el diálogo o el panel lateral abierto. |
 
-- **Teclado virtual.** Las pestañas siguen el patrón de pestañas de WAI-ARIA: un único punto de tabulación y las flechas, Inicio y Fin para cambiar de pestaña. Cada tecla es un botón y se pulsa con Enter o con la barra espaciadora.
+- **Teclado virtual.** Las pestañas siguen el patrón de pestañas de WAI-ARIA: un único punto de tabulación y las flechas, Inicio y Fin para cambiar de pestaña. En pantallas estrechas la barra de pestañas se desplaza en horizontal y muestra siempre la seleccionada; el botón de cerrar queda fijo a la derecha. Las respuestas de Cálculo abren el grupo «Funciones (Cálculo)» (ln, eˣ, raíces, seno, coseno, tangente, secante y la constante C). Cada tecla es un botón y se pulsa con Enter o con la barra espaciadora.
 - **Dificultad.** Los tres niveles son botones de alternancia (`aria-pressed`). No se usa un grupo de opciones con flechas, porque cambiar de nivel genera un ejercicio nuevo y no debe ocurrir al desplazarse.
 - **Fórmulas anchas.** Las fórmulas que no caben en pantalla se desplazan horizontalmente. Cuando hay desbordamiento, la región recibe el foco para poder desplazarla con las flechas.
 - **Foco tras cada acción.** Al mostrar la solución, el foco pasa a ella. *Siguiente paso* lo mantiene en el botón y, en el último paso, lo lleva a la respuesta final. *Mostrar todo* lo lleva al primer paso nuevo. El foco nunca queda en un control que desaparece.

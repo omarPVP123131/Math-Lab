@@ -1399,3 +1399,136 @@ Respuesta: $f'(-3) = \frac{1}{2}$ · 5 pasos de solución · 3 pistas
 Campos de respuesta:
 
 - `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+## Reglas de derivación
+
+Notación del tema: [glosario](glosario.md#reglas-de-derivación).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `der-prod` | Regla del producto con exponencial | Función de x (comparada en puntos del dominio) |
+| `der-coc` | Regla del cociente con logaritmo | Función de x (comparada en puntos del dominio) |
+| `der-cad` | Regla de la cadena (potencias) | Función de x (comparada en puntos del dominio) |
+| `der-exp` | Exponencial de base a | Función de x (comparada en puntos del dominio) |
+| `der-log` | Logaritmo: dominio y derivada | Varios resultados, por partes |
+
+### Regla del producto con exponencial (`der-prod`)
+
+f(x) = p(x)·eᵍ⁽ˣ⁾: regla del producto, regla de la cadena en la exponencial y factorización de la exponencial.
+
+**Ejemplo, nivel Básico** — `der-prod/1/7`
+
+> Deriva la función con la regla del producto. Factoriza la exponencial y simplifica.
+>
+> $$f(x) = x^{2}e^{-3x}$$
+
+Respuesta: $f'(x) = -xe^{-3x}\left(3x - 2\right)$ · 6 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `der-prod/3/7`
+
+> Deriva la función con la regla del producto. Factoriza la exponencial y simplifica.
+>
+> $$f(x) = \left(x - 5\right)e^{-2x^{2} + 3x}$$
+
+Respuesta: $f'(x) = -1e^{-2x^{2} + 3x}\left(4x^{2} - 23x + 14\right)$ · 6 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =». Se compara por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `e^(3x)*(3x^2 + 2x)`, `(1 - ln(x))/x^2`, `2^(x^2-x)*ln(2)*(2x-1)`, `f'(x) = x/sqrt(x^2+1)`.
+
+### Regla del cociente con logaritmo (`der-coc`)
+
+(u/v)' = (u'v − uv')/v² con ln x en el numerador o en el denominador; simplificación de fracciones compuestas.
+
+**Ejemplo, nivel Básico** — `der-coc/1/7`
+
+> Deriva la función con la regla del cociente y simplifica el resultado.
+>
+> $$f(x) = \frac{3\ln x}{x}$$
+
+Respuesta: $f'(x) = \frac{3\left(1 - \ln x\right)}{x^{2}}$ · 6 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `der-coc/3/7`
+
+> Deriva la función con la regla del cociente y simplifica el resultado.
+>
+> $$f(x) = \frac{-4 + 2\ln x}{2 + \ln x}$$
+
+Respuesta: $f'(x) = \frac{8}{x\left(2 + \ln x\right)^{2}}$ · 6 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =». Se compara por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `e^(3x)*(3x^2 + 2x)`, `(1 - ln(x))/x^2`, `2^(x^2-x)*ln(2)*(2x-1)`, `f'(x) = x/sqrt(x^2+1)`.
+
+### Regla de la cadena (potencias) (`der-cad`)
+
+Potencias de un polinomio con exponente entero, negativo o fraccionario (raíces): [g(x)ⁿ]' = n·g(x)ⁿ⁻¹·g'(x).
+
+**Ejemplo, nivel Básico** — `der-cad/1/7`
+
+> Deriva la función con la regla de la cadena. Simplifica (sin exponentes negativos ni fraccionarios en el resultado).
+>
+> $$f(x) = \left(5x^{2} - 8\right)^{5}$$
+
+Respuesta: $f'(x) = 50x\left(5x^{2} - 8\right)^{4}$ · 3 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `der-cad/3/7`
+
+> Deriva la función con la regla de la cadena. Simplifica (sin exponentes negativos ni fraccionarios en el resultado).
+>
+> $$f(x) = \sqrt{\left(x^{2} + 1\right)^{3}}$$
+
+Respuesta: $f'(x) = 3x\sqrt{x^{2} + 1}$ · 4 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =». Se compara por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `e^(3x)*(3x^2 + 2x)`, `(1 - ln(x))/x^2`, `2^(x^2-x)*ln(2)*(2x-1)`, `f'(x) = x/sqrt(x^2+1)`.
+
+### Exponencial de base a (`der-exp`)
+
+(aᵘ)' = aᵘ·ln a·u': bases enteras y fraccionarias, exponentes polinómicos o con raíz, y productos.
+
+**Ejemplo, nivel Básico** — `der-exp/1/7`
+
+> Deriva la función y simplifica el resultado.
+>
+> $$f(x) = 5^{x^{2} - x}$$
+
+Respuesta: $f'(x) = \left(2x - 1\right)\cdot 5^{x^{2} - x}\ln 5$ · 4 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `der-exp/3/7`
+
+> Deriva la función y simplifica el resultado.
+>
+> $$f(x) = 2^{\sqrt{x^{2} + 9}}$$
+
+Respuesta: $f'(x) = \frac{x\cdot 2^{\sqrt{x^{2} + 9}}\ln 2}{\sqrt{x^{2} + 9}}$ · 3 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =». Se compara por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `e^(3x)*(3x^2 + 2x)`, `(1 - ln(x))/x^2`, `2^(x^2-x)*ln(2)*(2x-1)`, `f'(x) = x/sqrt(x^2+1)`.
+
+### Logaritmo: dominio y derivada (`der-log`)
+
+f(x) = ln(A(x)) con raíces, potencias y cocientes: dominio exacto (A > 0) y derivada usando las propiedades del logaritmo.
+
+**Ejemplo, nivel Básico** — `der-log/1/7`
+
+> Para la función dada: (a) determina su dominio; (b) calcula su derivada, usando las propiedades de los logaritmos antes de derivar.
+>
+> $$f(x) = \ln\left(\frac{\sqrt[3]{x^{2} + 1}}{\left(x + 5\right)^{4}}\right)$$
+
+Respuesta: $\begin{aligned}&\text{Dominio: } \mathbb{R}\setminus\{-5\} \\ &\text{Derivada: } f'(x) = \frac{2x}{3\left(x^{2} + 1\right)} - \frac{4}{x + 5}\end{aligned}$ · 9 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `der-log/3/7`
+
+> Para la función dada: (a) determina su dominio; (b) calcula su derivada, usando las propiedades de los logaritmos antes de derivar.
+>
+> $$f(x) = \ln\left(\left(x^{2} + 3\right)^{3}\sqrt{\frac{x - 1}{x + 1}}\right)$$
+
+Respuesta: $\begin{aligned}&\text{Dominio: } (-\infty,\ -1) \cup (1,\ \infty) \\ &\text{Derivada: } f'(x) = \frac{6x}{x^{2} + 3} + \frac{1}{2\left(x - 1\right)} - \frac{1}{2\left(x + 1\right)}\end{aligned}$ · 8 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `dom`: Un subconjunto de ℝ en notación de intervalos: [a, b], (a, b), [a, b) o (a, b]. -∞ y ∞ (escriba inf o ∞) van siempre con paréntesis. Una varios intervalos con ∪ (o U) y escriba los puntos aislados entre llaves, p. ej. {3}. También se aceptan ℝ (o R), ℝ \ {a, b} y ∅. Los extremos son exactos: enteros o fracciones como 3/2. Ejemplos: `[2, inf)`, `(-inf, 1) U (1, inf)`, `R \ {3}`, `[-1/2, 4]`, `(-∞, 0] ∪ [4, ∞)`, `∅`.
+- `der`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =». Se compara por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `e^(3x)*(3x^2 + 2x)`, `(1 - ln(x))/x^2`, `2^(x^2-x)*ln(2)*(2x-1)`, `f'(x) = x/sqrt(x^2+1)`.

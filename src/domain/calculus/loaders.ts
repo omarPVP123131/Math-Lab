@@ -3,4 +3,5 @@ import type { CalculusTopic, Generator } from '../types';
 
 export const calculusLoaders: Record<CalculusTopic, () => Promise<readonly Generator[]>> = {
   limits: () => import('./limits').then(m => m.limitGenerators),
+  derivatives: () => import('./derivatives').then(m => m.derivativeGenerators),
 };

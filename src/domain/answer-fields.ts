@@ -134,6 +134,18 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
         plainExamples: [`3*2^(${v}-1)`, `5*(1/2)^${v}`, `(2^${v} - 1)/3`, `${name} = 3*2^(${v}-1)`],
       }];
     }
+    case 'fx': {
+      const v = a.variable;
+      return [{
+        key: 'main', label: a.label ?? (a.upToConstant ? 'Primitiva' : `Expresión en $${v}$`), placeholder: v,
+        examples: a.upToConstant ? [`\\frac{${v}^{3}}{3}+C`, `-\\frac{1}{6(2+${v}^{3})^{2}}`] : [`e^{3${v}}\\left(3${v}^{2}+2${v}\\right)`, `\\frac{1-\\ln ${v}}{${v}^{2}}`, `2^{${v}^{2}-${v}}\\ln 2\\,(2${v}-1)`],
+        help: a.upToConstant
+          ? `Una primitiva en $${v}$; la constante de integración ($+C$) es opcional y cualquier forma equivalente vale.`
+          : `Una función de $${v}$ con $e$, $\\ln$, raíces, potencias y funciones trigonométricas; cualquier forma equivalente es válida.`,
+        format: `Una función real de la variable ${v}: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(${v}) =»${a.upToConstant ? ', y con «+ C» opcional al final. Se compara salvo una constante aditiva' : '. Se compara'} por sus valores en varios puntos del dominio (tolerancia relativa 1e-8).`,
+        plainExamples: a.upToConstant ? [`${v}^3/3 + C`, `-1/(6(2+${v}^3)^2)`, `ln(${v}^2+1)/2`] : [`e^(3${v})*(3${v}^2 + 2${v})`, `(1 - ln(${v}))/${v}^2`, `2^(${v}^2-${v})*ln(2)*(2${v}-1)`, `f'(${v}) = ${v}/sqrt(${v}^2+1)`],
+      }];
+    }
     case 'sequence': return [{
       key: 'main', label: a.label ?? 'Números', placeholder: '',
       examples: ['5,\\ 9,\\ 13', '\\frac{1}{2},\\ 1,\\ \\frac{3}{2}'],

@@ -6,6 +6,30 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.17.0] — 2026-12-02
+
+Segundo tema de Cálculo: las preguntas de derivación de los exámenes de Cálculo diferencial.
+
+### Añadido
+
+- **Cálculo · Reglas de derivación**, con cinco tipos de ejercicio y tres niveles cada uno:
+  - **Regla del producto con exponencial:** p(x)·e^(kx) y, en el nivel avanzado, (ax + b)·e^(cx² + dx), con la regla de la cadena dentro del producto. La solución factoriza la exponencial y saca el factor común.
+  - **Regla del cociente con logaritmo:** ln x / xⁿ, xⁿ / ln x, ln x / (ax + b), (ln x)² / x, ln x / √x, ln x / (x² + c) y (p + q ln x)/(r + s ln x), donde los logaritmos se cancelan en el numerador.
+  - **Regla de la cadena (potencias):** potencias de polinomios con exponente entero, negativo (k/gⁿ) o fraccionario escrito como raíz (√g, ∛g², 1/√g, √g³). El resultado se pide sin exponentes negativos ni fraccionarios.
+  - **Exponencial de base a:** 2^(x² − x) y similares, bases 3, 5, 7 y 10, bases fraccionarias (ln(1/2) = −ln 2), a^√(x² + k) y x·a^(bx²).
+  - **Logaritmo: dominio y derivada**, por partes: el dominio de ln(√(x² + 1)/(x − 1)²) y funciones parecidas (raíces de x − a, cubos, raíces cúbicas, raíces de cocientes con tabla de signos) y la derivada desarrollando antes con las propiedades del logaritmo, con el valor absoluto cuando hace falta y la derivada también como una sola fracción.
+- Nuevo tipo de respuesta **función de x** (`fx`): cualquier forma equivalente es correcta; se compara en puntos del dominio y, si no coincide, el mensaje da un contraejemplo concreto. Ya admite primitivas salvo una constante (con «+ C» opcional) para los temas de integración.
+- Mensajes para los errores habituales: (uv)′ = u′v′, olvidar un término o el signo de la regla del producto, invertir el numerador de la regla del cociente o no elevar v al cuadrado, olvidar la regla de la cadena o no bajar el exponente, olvidar ln a, aplicar la regla de las potencias con la variable en el exponente, y no bajar los exponentes o sumar en lugar de restar al desarrollar logaritmos.
+- Grupo «Funciones (Cálculo)» en el teclado virtual: ln, eˣ, raíz cuadrada y n-ésima, seno, coseno, tangente, secante, π y la constante C. En texto plano se aceptan `ln(x)`, `exp(2x)`, `e^(3x)`, `sen x` y `tan^2 x`.
+- Glosario del tema: derivada, reglas del producto, del cociente y de la cadena, exponenciales, logaritmo y sus propiedades, raíces como potencias y logaritmo del valor absoluto.
+- `tests/derivatives.test.ts`, que deriva numéricamente la función del enunciado y comprueba también cada igualdad de los pasos intermedios, y `tests/e2e/derivadas.spec.ts`.
+
+### Cambiado
+
+- El lector de expresiones entiende `\sin^2 x` como (sen x)² (antes era un error) y ya no mete en el argumento de una función un paréntesis que va después: `\ln 2(2x − 1)` es ln 2 · (2x − 1).
+- En pantallas estrechas, la barra de pestañas del teclado virtual se desplaza en horizontal y el botón de cerrar queda siempre visible.
+- Los títulos para compartir (Open Graph y Twitter) y la descripción de la página mencionan Cálculo.
+
 ## [0.16.0] — 2026-12-02
 
 Primer tema de Cálculo, a partir de exámenes reales de Cálculo diferencial.
@@ -659,7 +683,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.16.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.14.0...v0.14.1

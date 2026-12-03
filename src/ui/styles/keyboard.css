@@ -2,8 +2,11 @@
 .kb { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--panel); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(16,24,40,.08); padding: .6rem .8rem calc(.6rem + env(safe-area-inset-bottom)); animation: kb-in .2s ease; }
 @keyframes kb-in { from { transform: translateY(100%); } to { transform: none; } }
 .kb-inner { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: .45rem; }
-.kb-top { display: flex; justify-content: space-between; align-items: center; }
-.kb-tabs { display: flex; gap: .3rem; }
+.kb-top { display: flex; justify-content: space-between; align-items: center; gap: .4rem; }
+/* Con siete grupos, en pantallas estrechas las pestañas se desplazan en horizontal y el botón de cerrar queda siempre a la vista. */
+.kb-tabs { display: flex; gap: .3rem; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.kb-tabs::-webkit-scrollbar { display: none; }
+.kb-tab, .kb-close { flex: none; }
 .kb-tab { cursor: pointer; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); border-radius: 8px; padding: .3rem .8rem; font-weight: 600; min-width: 52px; }
 .kb-tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .kb-close { cursor: pointer; border: none; background: transparent; color: var(--muted); font-size: 1.1rem; padding: .3rem .5rem; border-radius: 8px; }

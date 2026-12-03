@@ -17,8 +17,9 @@ test('la página de Cálculo muestra «Dominio y límites» y abre sus ejercicio
   await page.goto('/#materia/calculo');
   await expect(page.locator('.home-title')).toHaveText('Cálculo', { timeout: 20_000 });
   await expect(page.locator('.home')).not.toContainText('Próximamente');
-  await expect(page.locator('.topic-card')).toHaveCount(1);
-  await expect(page.locator('.topic-card')).toContainText('Dominio y límites');
+  await expect(page.locator('.topic-card')).toHaveCount(2);
+  await expect(page.locator('.topic-card').first()).toContainText('Dominio y límites');
+  await expect(page.locator('.topic-card').nth(1)).toContainText('Reglas de derivación');
   await page.getByRole('list', { name: 'Tipos de ejercicio de Dominio y límites' }).getByRole('button', { name: /Derivada por definición/ }).click();
   await expect(page).toHaveURL(/#lim-def\/1\/\d+$/);
   await expect(page.locator('math-field').first()).toBeVisible({ timeout: 20_000 });

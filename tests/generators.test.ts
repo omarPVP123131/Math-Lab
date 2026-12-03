@@ -12,6 +12,7 @@ import { PolyExp } from '../src/core/numbers/polyexp';
 import { RatFn } from '../src/core/numbers/ratfn';
 import { angleTex } from '../src/core/complex/complex';
 import { splitTexList } from '../src/core/tex-list';
+import { parseExpr, type Ast } from '../src/core/parsing';
 
 let fails = 0, total = 0;
 function tex(s: string, where: string) {
@@ -29,12 +30,32 @@ const expPlain = (e: NTarget, v: string) => e instanceof RatFn
   : e instanceof PolyExp
     ? e.parts.map(t => `(${polyPlain(t.p.c, v)})*(${q(t.r)})^${v}`).join(' + ') || '0'
     : e.terms.map(t => `(${q(t.c)})*(${q(t.r)})^${v}`).join(' + ') || '0';
+/** Función de x en texto plano, como la escribiría un cliente sin interfaz: «(e)^((3)*(x))*((x)+(1))». */
+const fxPlain = (a: Ast): string => {
+  switch (a.k) {
+    case 'num': return `(${a.v.toString()})`;
+    case 'var': return a.name;
+    case 'e': return 'e';
+    case 'pi': return 'pi';
+    case 'neg': return `(-${fxPlain(a.a)})`;
+    case 'fn': return `${a.name}(${fxPlain(a.a)})`;
+    case 'sqrt': return a.n ? `\\sqrt[${fxPlain(a.n)}]{${fxPlain(a.a)}}` : `sqrt(${fxPlain(a.a)})`;
+    case 'add': return `(${fxPlain(a.a)} + ${fxPlain(a.b)})`;
+    case 'sub': return `(${fxPlain(a.a)} - ${fxPlain(a.b)})`;
+    case 'mul': return `(${fxPlain(a.a)}*${fxPlain(a.b)})`;
+    case 'div': return `(${fxPlain(a.a)})/(${fxPlain(a.b)})`;
+    case 'pow': return `(${fxPlain(a.a)})^(${fxPlain(a.b)})`;
+    default: throw new Error('nodo ' + a.k);
+  }
+};
 /** Respuesta en texto plano para un campo numérico, polinómico o en n. */
 const specPlain = (a: ProofPartSpec): string => a.kind === 'number' ? q(a.value)
   : a.kind === 'integer' ? String(a.value)
   : a.kind === 'nexpr' ? expPlain(a.target, a.variable)
   : a.kind === 'poly' ? polyPlain(a.target.c, a.variable)
-  : a.kind === 'complexList' ? a.targets.map(z => z.tex()).join(', ') : '';
+  : a.kind === 'complexList' ? a.targets.map(z => z.tex()).join(', ')
+  : a.kind === 'fx' ? fxPlain(parseExpr(a.target))
+  : a.kind === 'interval' ? toPlain(a.target) : '';
 const N = Number(process.env.N ?? 150);
 for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   total++;
@@ -59,7 +80,7 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
   else if (a.kind === 'complexList') inputs = { main: ex.answerTex.replace(/z_\d = /g, '').replace(/,\\quad/g, ',') };
   else if (a.kind === 'polar') inputs = { r: a.r.tex(), t: angleTex(a.t) };
   else if (a.kind === 'roots') inputs = { r: a.r.tex(), t: a.ts.map(angleTex).join(', ') };
-  else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer' || a.kind === 'regions' || a.kind === 'interval' || a.kind === 'number' || a.kind === 'poly' || a.kind === 'nexpr' || a.kind === 'sequence') inputs = { main: ex.answerTex };
+  else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer' || a.kind === 'regions' || a.kind === 'interval' || a.kind === 'number' || a.kind === 'poly' || a.kind === 'nexpr' || a.kind === 'sequence' || a.kind === 'fx') inputs = { main: ex.answerTex };
   else if (a.kind === 'choice') inputs = { choice: a.correct };
   else if (a.kind === 'proof') for (const p of a.parts) inputs[p.key] = p.spec.kind === 'choice' ? p.spec.correct : p.answerTex;
   const r = check(a, inputs);
@@ -89,6 +110,17 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
       const tin = a.kind === 'number' ? q(t.value) : a.kind === 'nexpr' ? expPlain(t.value, 'variable' in a ? a.variable : 'n') : polyPlain(t.value.c, 'variable' in a ? a.variable : 'n');
       const rt = check(a, { main: tin });
       if (same || rt.status !== 'wrong' || !rt.message.includes(t.message)) { fails++; console.log('TRAP FAIL', w, tin, rt); }
+      inline(t.message, w + ' trap');
+    }
+  }
+  if (a.kind === 'fx') {
+    const plain = fxPlain(parseExpr(a.target));
+    const rp = check(a, { main: normalizeInput(a, 'main', plain) });
+    if (rp.status !== 'correct') { fails++; console.log('CHECK FAIL (texto plano)', w, plain, rp); }
+    for (const t of a.traps ?? []) {
+      const rt = check(a, { main: t.value });
+      if (rt.status !== 'wrong' || !rt.message.includes(t.message)) { fails++; console.log('TRAP FAIL', w, t.value, rt); }
+      tex(t.value, w + ' trap value');
       inline(t.message, w + ' trap');
     }
   }
