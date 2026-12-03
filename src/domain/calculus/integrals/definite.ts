@@ -77,7 +77,7 @@ function combTex(m: Comb): string {
   const keys = [...m.keys()].filter(k => !m.get(k)!.c.isZero()).sort((a, b) => (a === '1' ? 1 : b === '1' ? -1 : m.get(b)!.v - m.get(a)!.v));
   const parts = keys.map((k, i) => {
     const c = m.get(k)!.c, a = c.abs();
-    const body = k === '1' ? a.tex() : a.isInt() ? cx(a, k) : `\\frac{${a.n}${k}}{${a.d}}`;
+    const body = k === '1' ? a.tex() : a.isInt() ? cx(a, k) : `\\frac{${a.n === 1n ? '' : a.n}${k}}{${a.d}}`;
     return (i === 0 ? (c.sign() < 0 ? '-' : '') : c.sign() < 0 ? ' - ' : ' + ') + body;
   });
   return parts.join('') || '0';
@@ -295,7 +295,7 @@ function expCase(r: Rng, base: ReturnType<typeof meta>) {
   const steps: Step[] = [
     { text: `Como $\\left(e^{kx}\\right)' = k\\,e^{kx}$, una primitiva de $e^{kx}$ es $\\frac{1}{k}e^{kx}$ (aquí $k = ${k}$):`, math: `F(x) = ${Ftex}` },
     { text: 'Teorema fundamental del cálculo:', math: `${display} = ${bracket(Ftex, '0', Btex)}` },
-    { text: `Evaluamos, con $e^{0} = 1$${ln2 ? ` y $e^{${k === 1 ? '' : k === -1 ? '-' : k}\\ln ${m}} = ${m}^{${k}}$` : ''}:`, math: `F(${Btex}) = ${combTex(Fb)}\\ \\left(${at}\\right),\\qquad F(0) = ${coefK.tex()}` },
+    { text: `Evaluamos, con $e^{0} = 1$${ln2 ? ` y $e^{${k === 1 ? '' : k === -1 ? '-' : k}\\ln ${m}} = ${m}^{${k}}$` : ''}:`, math: `F(${Btex}) = ${combTex(Fb)}${ln2 ? `\\ \\left(${at}\\right)` : ''},\\qquad F(0) = ${coefK.tex()}` },
     { text: 'Restamos:', math: `${display} = ${combTex(Fb)} - ${coefK.sign() < 0 ? `\\left(${coefK.tex()}\\right)` : coefK.tex()} = ${Ival.tex}` },
   ];
   return multiExercise(base, {

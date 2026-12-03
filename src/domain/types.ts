@@ -34,22 +34,22 @@ export const AREA_SLUG: Record<Area, string> = { algebra: 'algebra', calculus: '
 /** Resumen de cada materia, para su página. */
 export const AREA_BLURB: Record<Area, string> = {
   algebra: 'Conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios.',
-  calculus: 'Dominio de funciones y límites; derivadas, aplicaciones, sumas de Riemann e integración en las próximas versiones.',
+  calculus: 'Dominio y límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (sustitución, por partes y trigonométricas).',
   geometry: 'Los temas de Geometría se añadirán en próximas versiones.',
 };
 export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'geometry'];
 export const areaBySlug = (slug: string): Area | undefined => AREA_ORDER.find(a => AREA_SLUG[a] === slug);
 
 export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial' | 'induction' | 'polynomials';
-export type CalculusTopic = 'limits' | 'derivatives' | 'applications' | 'integrals';
+export type CalculusTopic = 'limits' | 'derivatives' | 'applications' | 'integrals' | 'techniques';
 /** Temas de Geometría: ninguno todavía. */
 export type GeometryTopic = never;
 export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida' };
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
-  calculus: ['limits', 'derivatives', 'applications', 'integrals'],
+  calculus: ['limits', 'derivatives', 'applications', 'integrals', 'techniques'],
   geometry: [],
 };
 /** Una materia está disponible si tiene al menos un tema. */

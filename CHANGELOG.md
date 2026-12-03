@@ -6,6 +6,30 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.20.0] — 2026-12-03
+
+Quinto tema de Cálculo y segundo de cálculo integral: las preguntas de técnicas de integración del segundo parcial. Con él, todas las preguntas de los tres exámenes de Cálculo tienen ejercicios.
+
+### Añadido
+
+- **Cálculo · Técnicas de integración**, con tres tipos de ejercicio y tres niveles cada uno. Cada ejercicio pide también el método (la u, la elección de u y dv o la estrategia), y las primitivas se aceptan en cualquier forma equivalente y con cualquier constante:
+  - **Sustitución:** en el nivel básico, u = axᵐ + b con potencias enteras de u, también negativas, como ∫x²/(2 + x³)³ dx = −1/(6(2 + x³)²) + C, y e^u. En el intermedio, raíces cuadradas y cúbicas de u, 1/u con ln|u|, cos u y sen u, con u = x² + 2hx + c, ln x, cos x, sen x o eˣ + b. En el avanzado, integrales definidas con cambio de límites, como ∫₀² x√(5 + x²) dx = 9 − 5√5/3: los nuevos límites u(a) y u(b) y el valor exacto.
+  - **Integración por partes:** polinomio por e^(kx), sen kx o cos kx y c·xⁿ·ln x; en el intermedio, polinomios de grado 2 (dos veces por partes), p(x)·ln x y ∫ln x dx; en el avanzado, grados 3 y 4 con el método tabular, como ∫x⁴e^(2x) dx = e^(2x)(x⁴/2 − x³ + 3x²/2 − 3x/2 + 3/4) + C, e^(ax)·sen bx y e^(ax)·cos bx, donde la integral reaparece y se despeja, e integrales definidas en [0, 1] y [1, e].
+  - **Potencias de tangente y secante:** tanⁿx·sec²x (u = tan x, como ∫tan⁴x sec²x dx = tan⁵x/5 + C) y secⁿx·tan x (u = sec x); tanⁿx reduciendo con tan²x = sec²x − 1, como ∫tan⁴x dx = tan³x/3 − tan x + x + C, y tanᵐx·secⁿx con potencia par de la secante; en el avanzado, potencias mayores, potencia impar de la tangente e integrales definidas en [0, π/4] y [0, π/3].
+- Los cinco ejercicios del examen que cubre el tema salen tal cual con estas direcciones: `#tec-sub/1/4746` (ejercicio 3), `#tec-parts/3/131` (5), `#tec-trig/2/56` (6), `#tec-sub/3/385` (7) y `#tec-trig/1/8` (9). Las pruebas comprueban el enunciado y que se aceptan las respuestas del examen.
+- 13 entradas nuevas en el glosario (189 en total): integral indefinida, cambio de variable, cambio de límites, regla de la potencia, ln|u|, seno y coseno, π, integración por partes, método tabular, integral que reaparece, tangente y secante, la identidad tan²x = sec²x − 1 e ∫tan x dx.
+- `tests/techniques.test.ts` rehace cada ejercicio desde el enunciado: la derivada numérica de la primitiva debe dar el integrando, los valores definidos coinciden con la regla de Simpson y los nuevos límites con u(a) y u(b).
+
+### Cambiado
+
+- En la respuesta final de los ejercicios por partes, una parte de elección muestra la opción correcta cuando es una fórmula (antes mostraba su letra) y se omite cuando es una frase.
+
+### Corregido
+
+- En «Integral definida», algunas integrales de exponenciales del nivel avanzado mostraban el valor como «1e²/2» en lugar de «e²/2».
+- Las opciones de una parte de elección que eran solo una fórmula no tenían nombre accesible para axe. Ahora su nombre es la lectura hablada de la fórmula.
+- Los lectores de pantalla leían «barra coseno de x barra» en ln|cos x|; ahora leen «valor absoluto de».
+
 ## [0.19.0] — 2026-12-03
 
 Cuarto tema de Cálculo y primero de cálculo integral: las preguntas de sumas de Riemann, integral definida, teorema fundamental y área del segundo parcial de Cálculo integral.

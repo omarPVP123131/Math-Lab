@@ -152,7 +152,9 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
       const group = h('div', { class: 'choices', role: 'group', 'aria-labelledby': qid });
       for (const o of part.spec.options) {
         // Las opciones son frases (con fórmulas en línea): estilo de botón de radio, en una columna.
-        const b = h('button', { class: 'choice', type: 'button', 'aria-pressed': 'false', 'data-choice': o.id, 'data-part': part.key },
+        // Con fórmulas, el nombre accesible es su lectura hablada: axe no cuenta el MathML de KaTeX como texto
+        // del botón cuando la opción es solo una fórmula («$u = x^{4},\quad dv = e^{2x}\,dx$»).
+        const b = h('button', { class: 'choice', type: 'button', 'aria-pressed': 'false', 'data-choice': o.id, 'data-part': part.key, ...(o.label.includes('$') ? { 'aria-label': richToSpeech(o.label) } : {}) },
           h('span', { class: 'choice-body', html: rich(o.label) }));
         b.addEventListener('click', () => {
           proofChoices.set(part.key, o.id);

@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.19.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.20.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -13,7 +13,7 @@
   <img src="docs/img/captura-movil.png" alt="Math Lab en un teléfono, con tema oscuro: ejercicio de raíces n-ésimas" width="24%" />
 </p>
 
-Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites y reglas de derivación (los temas salen de exámenes reales de Cálculo diferencial e integral); **Geometría** ya tiene su espacio y recibirá sus temas en próximas versiones.
+Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Geometría** ya tiene su espacio y recibirá sus temas en próximas versiones.
 
 Funciona por completo en el cliente: la versión web es un sitio estático, sin servidor ni cuentas reales (el inicio de sesión es una demostración, véase más abajo), y el modo sin interfaz permite que personas, scripts y agentes de inteligencia artificial utilicen todas sus funciones desde la terminal, mediante JSON-RPC o a través del Model Context Protocol.
 
@@ -60,8 +60,9 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 | Reglas de derivación | Regla del producto con exponenciales p(x)·e^{g(x)}, regla del cociente con ln x (incluidos cocientes donde los logaritmos se cancelan), regla de la cadena en potencias con exponente entero, negativo o fraccionario (raíces), exponenciales de base a (2^{x² − x}, bases fraccionarias, a^{√(x² + k)}) y logaritmos de productos, cocientes y raíces con su dominio. Las respuestas son funciones de x, aceptadas en cualquier forma equivalente |
 | Aplicaciones de la derivada | Recta tangente (y normal) a polinomios, productos con eˣ y ln x, raíces y cocientes; puntos críticos con su clasificación (máximos, mínimos y puntos críticos que no son extremos), intervalos de crecimiento y concavidad y puntos de inflexión en cúbicas, bicuadradas y polinomios con raíces dobles; optimización de tanques abiertos o cerrados de base cuadrada o rectangular, con volumen fijo y mínimo material o mínimo peso con chapas de distinto peso, y de tanques cilíndricos abiertos, con resultados exactos con raíces cúbicas simplificadas |
 | Integral definida | Sumas de Riemann de polinomios con extremos derechos, izquierdos o puntos medios (Δx, los puntos xᵢ en función de i, cada término, la suma con Σ y su valor exacto) y, con n cualquiera, Rₙ cerrada con las fórmulas de Σi, Σi², Σi³ y su límite; integrales definidas de polinomios, raíces y potencias negativas, 1/x (con ln), exponenciales y valores absolutos partidos en sus raíces; derivada de una integral con el teorema fundamental (límite superior x, una función de x o los dos límites variables, con la regla de la cadena); área entre dos curvas con sus puntos de corte (enteros o irracionales), la curva de arriba y, cuando se cruzan, el área total frente a la integral con signo |
+| Técnicas de integración | Sustitución en integrales indefinidas (potencias enteras, negativas y fraccionarias de u, 1/u con ln, e^u, cos u y sen u; u polinómica, ln x, cos x, sen x o eˣ + b) y definidas con cambio de límites; integración por partes (polinomio por exponencial, seno o coseno, repetida y con el método tabular; polinomio por ln x; e^{ax}·sen bx y e^{ax}·cos bx, donde la integral reaparece; definidas en [0, 1] y [1, e]); potencias de tangente y secante (tanⁿx·sec²x, secⁿx·tan x, tanⁿx con la identidad tan²x = sec²x − 1, tanᵐx·secⁿx con potencia par de la secante o impar de la tangente, y definidas en [0, π/4] y [0, π/3]). Cada ejercicio pide también el método: la u, la elección de u y dv o la estrategia |
 
-Próximo tema de Cálculo: técnicas de integración (sustitución, integración por partes y potencias de tangente y secante) (véase la [hoja de ruta](docs/hoja-de-ruta.md#cálculo-y-geometría)).
+Con este tema, todas las preguntas de los tres exámenes de Cálculo tienen ejercicios (véase la [hoja de ruta](docs/hoja-de-ruta.md#cálculo-y-geometría)).
 
 ### Geometría
 

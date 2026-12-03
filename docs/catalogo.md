@@ -1736,3 +1736,88 @@ Campos de respuesta:
 - `pts`: Números reales exactos separados por comas (o punto y coma), en cualquier orden: enteros, fracciones (3/2), raíces (sqrt(2), \sqrt[3]{4}), π o e; «±» escribe dos valores. Si no hay ninguno: «ninguno» o ∅. Se compara numéricamente (tolerancia relativa 1e-8). Ejemplos: `1, 3`, `-sqrt(2), 0, sqrt(2)`, `±sqrt(6)/3`, `ninguno`.
 - `top`: Una de las opciones: "a" ($y = x + 1$); "b" (Se cruzan entre los puntos de corte, así que ninguna queda siempre arriba.); "c" ($y = 2x^{2} - 17x + 29$). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`.
 - `area`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
+
+## Técnicas de integración
+
+Notación del tema: [glosario](glosario.md#técnicas-de-integración).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `tec-sub` | Sustitución | Varios resultados, por partes |
+| `tec-parts` | Integración por partes | Varios resultados, por partes |
+| `tec-trig` | Potencias de tangente y secante | Varios resultados, por partes |
+
+### Sustitución (`tec-sub`)
+
+Integrales por cambio de variable u = g(x): potencias (también negativas), raíces, 1/u, exponenciales y trigonométricas de polinomios, de ln x, de cos x, de sen x y de eˣ; definidas con cambio de límites.
+
+**Ejemplo, nivel Básico** — `tec-sub/1/7`
+
+> Calcula la integral indefinida por sustitución. Indica el cambio de variable $u$ y una primitiva.
+>
+> $$\int x^{2}\left(4 + 3x^{3}\right)^{5}\,dx$$
+
+Respuesta: $\begin{aligned}&\text{Sustitución: } u = 4 + 3x^{3} \\ &\text{Primitiva: } F(x) = \frac{1}{54}\left(4 + 3x^{3}\right)^{6} + C\end{aligned}$ · 4 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `tec-sub/3/7`
+
+> Calcula la integral definida con un cambio de variable. Da los nuevos límites de integración y el valor exacto.
+>
+> $$\int_{0}^{1} -x\sqrt{5 + 2x^{2}}\,dx$$
+
+Respuesta: $\begin{aligned}&\text{Nuevos límites: } u(0) = 5,\quad u(1) = 7 \\ &\text{Valor de la integral: } \frac{5\sqrt{5}}{6} - \frac{7\sqrt{7}}{6}\end{aligned}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `u`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =», y con «+ C» opcional al final. Se compara salvo una constante aditiva por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `x^3/3 + C`, `-1/(6(2+x^3)^2)`, `ln(x^2+1)/2`.
+- `F`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =», y con «+ C» opcional al final. Se compara salvo una constante aditiva por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `x^3/3 + C`, `-1/(6(2+x^3)^2)`, `ln(x^2+1)/2`.
+
+### Integración por partes (`tec-parts`)
+
+Integrales por partes: polinomio por exponencial, seno o coseno (repitiendo el método o con el método tabular), polinomio por ln x, ∫ln x dx, e^{ax}·sen(bx) y e^{ax}·cos(bx), donde la integral reaparece, e integrales definidas.
+
+**Ejemplo, nivel Básico** — `tec-parts/1/7`
+
+> Calcula la integral por partes. Elige $u$ y $dv$ y da una primitiva.
+>
+> $$\int \left(-2x - 4\right)e^{-x}\,dx$$
+
+Respuesta: $\begin{aligned}&\text{Elección de u: } u = -2x - 4,\quad dv = e^{-x}\,dx \\ &\text{Primitiva: } F(x) = 2e^{-x}\left(x + 3\right) + C\end{aligned}$ · 4 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `tec-parts/3/7`
+
+> Calcula la integral por partes. Elige $u$ y $dv$ y da una primitiva.
+>
+> $$\int \left(x^{3} - x^{2} + 2\right)e^{2x}\,dx$$
+
+Respuesta: $\begin{aligned}&\text{Elección de u: } u = x^{3} - x^{2} + 2,\quad dv = e^{2x}\,dx \\ &\text{Primitiva: } F(x) = \frac{1}{8}e^{2x}\left(4x^{3} - 10x^{2} + 10x + 3\right) + C\end{aligned}$ · 5 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `u`: Una de las opciones: "a" (No hace falta integrar por partes: basta con una sustitución.); "b" ($u = \cos x,\quad dv = 3x - 4\,dx$); "c" ($u = 3x - 4,\quad dv = \cos x\,dx$). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`.
+- `F`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =», y con «+ C» opcional al final. Se compara salvo una constante aditiva por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `x^3/3 + C`, `-1/(6(2+x^3)^2)`, `ln(x^2+1)/2`.
+
+### Potencias de tangente y secante (`tec-trig`)
+
+Integrales de potencias de tangente y secante: u = tan x con sec²x, u = sec x con sec x tan x, reducción de tanⁿx con tan²x = sec²x − 1, potencias pares de la secante e impares de la tangente, e integrales definidas con π y ln 2.
+
+**Ejemplo, nivel Básico** — `tec-trig/1/7`
+
+> Calcula la integral. Indica la estrategia y da una primitiva.
+>
+> $$\int \tan^{8}x\sec^{2}x\,dx$$
+
+Respuesta: $\begin{aligned}&\text{Sustitución: } u = \tan x \\ &\text{Primitiva: } F(x) = \frac{1}{9}\tan^{9}x + C\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `tec-trig/3/7`
+
+> Calcula la integral. Indica la estrategia y da una primitiva.
+>
+> $$\int \tan^{6}2x\,dx$$
+
+Respuesta: $\begin{aligned}&\text{Primitiva: } F(x) = \frac{1}{10}\tan^{5}2x - \frac{1}{6}\tan^{3}2x + \frac{1}{2}\tan 2x - x + C\end{aligned}$ · 3 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `met`: Una de las opciones: "a" ($u = \sec^{2}2x$); "b" ($u = \sec 2x$); "c" ($u = \tan 2x$); "d" (Ninguna: primero hay que usar $\tan^{2}x = \sec^{2}x - 1$). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `F`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =», y con «+ C» opcional al final. Se compara salvo una constante aditiva por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `x^3/3 + C`, `-1/(6(2+x^3)^2)`, `ln(x^2+1)/2`.

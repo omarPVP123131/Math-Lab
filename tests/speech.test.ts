@@ -11,6 +11,8 @@ const CASES: [string, string][] = [
   [String.raw`\left[2x^{3} - 4x\right]_{2}^{4} = 104`, '[2x al cubo menos 4x ] evaluado entre 2 y 4 igual a 104'],
   [String.raw`3\ln x`, '3 logaritmo natural de x'],
   [String.raw`\tan^{4}x\sec^{2}x`, 'tangente elevado a 4 x secante al cuadrado x'],
+  [String.raw`\ln\left|\cos 3x\right| + C`, 'logaritmo natural de valor absoluto de coseno 3x más C'],
+  [String.raw`\left|x\right|_{0}^{1}`, 'barra x barra evaluado entre 0 y 1'],
 ];
 
 let fails = 0;

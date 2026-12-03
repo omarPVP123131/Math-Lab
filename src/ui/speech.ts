@@ -27,6 +27,8 @@ export function texToSpeech(src: string): string {
   const lims = (p: string) => rx(p.replace(/A/g, arg));
   const pick = (g?: string, t?: string) => g ?? t ?? '';
   s = s.replace(/\\(?:[bB]igg?[lr]?|displaystyle)\b/g, ' ');
+  // Valor absoluto (no la barra de evaluación «\right|_{a}^{b}»): «\ln\left|\cos x\right|».
+  s = s.replace(/\\left\s*\|((?:(?!\\left|\\right).)*)\\right\s*\|(?!\s*_)/g, ' valor absoluto de $1 ');
   for (let i = 0; i < 3; i++) {
     s = s
       .replace(lims(String.raw`\\int\s*_\s*A\s*\^\s*A`), (_, a1?: string, a2?: string, b1?: string, b2?: string) => ` integral de ${pick(a1, a2)} a ${pick(b1, b2)} de `)

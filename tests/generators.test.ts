@@ -38,6 +38,7 @@ const fxPlain = (a: Ast): string => {
     case 'e': return 'e';
     case 'pi': return 'pi';
     case 'neg': return `(-${fxPlain(a.a)})`;
+    case 'abs': return `|${fxPlain(a.a)}|`;
     case 'fn': return `${a.name}(${fxPlain(a.a)})`;
     case 'sqrt': return a.n ? `\\sqrt[${fxPlain(a.n)}]{${fxPlain(a.a)}}` : `sqrt(${fxPlain(a.a)})`;
     case 'add': return `(${fxPlain(a.a)} + ${fxPlain(a.b)})`;

@@ -148,6 +148,17 @@ Cada valor se evalúa de forma exacta (fracciones, radicales y complejos) y se e
 - **Trampas:** cada error habitual previsto (extremos izquierdos en lugar de derechos, olvidar Δx o la regla de la cadena, el área bajo una sola curva, la integral con signo en lugar del área…) recibe su propio mensaje.
 - **Exámenes:** los cinco ejercicios del segundo parcial de Cálculo integral que cubre el tema se abren con su semilla. Se comprueba que el enunciado es el del examen y que el corrector acepta las respuestas del examen escritas a mano.
 
+### Técnicas de integración
+
+`tests/techniques.test.ts` rehace cada ejercicio a partir del enunciado (150 semillas por tipo y nivel):
+
+- **Primitivas:** se lee el integrando del enunciado y la primitiva de la respuesta; la derivada numérica de la primitiva (diferencias centradas de cuarto orden) debe coincidir con el integrando en todos los puntos de comprobación del ejercicio. La primitiva se acepta con otra constante, y el integrando escrito como respuesta se rechaza.
+- **Integrales definidas:** el valor exacto (con raíces, e, ln y π) coincide con la regla de Simpson sobre el integrando; una aproximación decimal no basta. Los valores no superan 500 en valor absoluto.
+- **Cambio de límites:** los nuevos límites son u(a) y u(b), evaluando la sustitución u del enunciado de la parte.
+- **Método:** cada ejercicio pide la u, la elección de u y dv o la estrategia; las opciones son distintas y la correcta existe.
+- **Trampas:** cada error habitual (olvidar el factor de du, derivar en lugar de integrar, dejar el factor que forma du, el signo al integrar sen u o con exponente negativo, solo uv sin restar ∫v du, signos no alternos en el método tabular, los límites en x tras cambiar de variable, tan⁵x/5 para ∫tan⁴x dx…) recibe su propio mensaje.
+- **Exámenes:** los ejercicios 3, 5, 6, 7 y 9 del segundo parcial de Cálculo integral se abren con su semilla; se comprueba el enunciado y que el corrector acepta las respuestas del examen escritas a mano, en varias formas equivalentes.
+
 ### Conjuntos definidos por comprensión
 
 Los ejercicios de extensión y comprensión (`s-ext`, `s-comp`, `s-rel`) dependen de que la extensión calculada sea exactamente el conjunto descrito. Para ello:

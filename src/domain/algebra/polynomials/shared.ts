@@ -220,7 +220,16 @@ export function rootsPart(key: string, title: string, prompt: string, roots: CS[
 
 /** Ejercicio con varios resultados (cociente y residuo, parámetros…): cada parte se califica por separado. */
 export function multiExercise(base: Base, o: { prompt: string; display?: string; given?: string[]; parts: ProofPart[]; hints: string[]; steps: Step[] }): Exercise {
-  const lines = o.parts.map(p => `&\\text{${p.title}: } ${p.answerTex}`);
+  // En las partes de elección, la respuesta es la opción correcta (no su letra): se muestra si es una
+  // fórmula («$u = x^{4},\quad dv = e^{2x}\,dx$»); una frase larga se omite (la explican los pasos).
+  const shown = (p: ProofPart): string | null => {
+    if (p.spec.kind !== 'choice') return p.answerTex;
+    const sp = p.spec;
+    const label = sp.options.find(op => op.id === sp.correct)?.label ?? '';
+    const m = label.match(/^\$([^$]+)\$$/);
+    return m ? m[1] : null;
+  };
+  const lines = o.parts.flatMap(p => { const a = shown(p); return a === null ? [] : [`&\\text{${p.title}: } ${a}`]; });
   return {
     ...base,
     prompt: o.prompt,

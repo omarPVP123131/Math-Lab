@@ -33,6 +33,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Cálculo · Reglas de derivación: producto, cociente, cadena, exponenciales de base a y logaritmos con dominio | Disponible | 0.17.0 |
 | Cálculo · Aplicaciones de la derivada: recta tangente, puntos críticos, concavidad e inflexión, y optimización | Disponible | 0.18.0 |
 | Cálculo · Integral definida: sumas de Riemann, integral definida, teorema fundamental con la regla de la cadena y área entre curvas | Disponible | 0.19.0 |
+| Cálculo · Técnicas de integración: sustitución (con cambio de límites), integración por partes y potencias de tangente y secante | Disponible | 0.20.0 |
 
 ## Cálculo y Geometría
 
@@ -48,9 +49,9 @@ Los temas salen de tres exámenes reales: dos de Cálculo diferencial (versiones
 | 0.17.0 (publicada) | Reglas de derivación | Producto con e^{kx}, cociente con ln x, cadena sobre una potencia de un polinomio, 2^{x² − x}, ln(√(x² + 1)/(x − 1)²) con propiedades de los logaritmos |
 | 0.18.0 (publicada) | Aplicaciones de la derivada | Recta tangente; puntos críticos, máximos y mínimos, concavidad e inflexión (x³ − 6x² + 9x + 1, x⁴ − 4x²); optimización (tanque abierto de base cuadrada con volumen fijo y mínimo material) |
 | 0.19.0 (publicada) | Integral definida | Suma de Riemann con extremos derechos (escribirla y calcularla); integral definida de polinomios; teorema fundamental con la regla de la cadena (derivar ∫₀^{x²+1} √(1 + t⁴) dt); área entre curvas con sus puntos de corte y área total con cambio de signo |
-| 0.20.0 | Técnicas de integración | Sustitución (indefinida y definida, p. ej. ∫x²/(2 + x³)³ dx y ∫₀² x√(5 + x²) dx), integración por partes repetida (∫x⁴e^{2x} dx), potencias de tangente y secante (∫tan⁴x dx, ∫tan⁴x sec²x dx) |
+| 0.20.0 (publicada) | Técnicas de integración | Sustitución (indefinida y definida, p. ej. ∫x²/(2 + x³)³ dx y ∫₀² x√(5 + x²) dx), integración por partes repetida (∫x⁴e^{2x} dx), potencias de tangente y secante (∫tan⁴x dx, ∫tan⁴x sec²x dx) |
 
-Desde 0.17.0 las respuestas pueden ser funciones: el tipo `fx` compara una expresión en x por sus valores en puntos del dominio y, para las primitivas de 0.20.0, salvo una constante (ya implementado con `upToConstant`). Desde 0.18.0 también pueden ser listas de números reales exactos (`reals`: puntos críticos, extremos, dimensiones óptimas), con raíces, π, «±» y «ninguno», sin importar el orden y con las unidades opcionales. En 0.19.0 las sumas de Riemann piden expresiones en el índice i (polinomios) y en n (funciones), y los cinco ejercicios del segundo parcial que cubre el tema salen tal cual con una semilla fija (véase el registro de cambios).
+Desde 0.17.0 las respuestas pueden ser funciones: el tipo `fx` compara una expresión en x por sus valores en puntos del dominio y, para las primitivas de 0.20.0, salvo una constante (ya implementado con `upToConstant`). Desde 0.18.0 también pueden ser listas de números reales exactos (`reals`: puntos críticos, extremos, dimensiones óptimas), con raíces, π, «±» y «ninguno», sin importar el orden y con las unidades opcionales. En 0.19.0 las sumas de Riemann piden expresiones en el índice i (polinomios) y en n (funciones), y los cinco ejercicios del segundo parcial que cubre el tema salen tal cual con una semilla fija (véase el registro de cambios). En 0.20.0 las primitivas se aceptan salvo una constante, con valores absolutos en los logaritmos, y los otros cinco ejercicios del parcial también salen tal cual: con este tema quedan cubiertas todas las preguntas de los tres exámenes de Cálculo.
 
 ### Geometría
 

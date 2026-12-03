@@ -18,7 +18,8 @@ ok(AREA_LABEL.algebra === 'Álgebra superior' && AREA_LABEL.calculus === 'Cálcu
 ok(areaAvailable('algebra') && areaAvailable('calculus') && !areaAvailable('geometry'), 'Álgebra superior y Cálculo tienen temas; Geometría todavía no');
 ok(same(AREA_ORDER.flatMap(a => AREA_TOPICS[a]), [...TOPIC_ORDER]), 'el orden de los temas sigue al de las materias');
 ok(GENERATORS.every(g => AREA_TOPICS.algebra.includes(g.topic) || AREA_TOPICS.calculus.includes(g.topic)), 'todos los generadores pertenecen a Álgebra superior o a Cálculo');
-ok(same(AREA_TOPICS.calculus, ['limits', 'derivatives', 'applications', 'integrals']), 'temas de Cálculo');
+ok(same(AREA_TOPICS.calculus, ['limits', 'derivatives', 'applications', 'integrals', 'techniques']), 'temas de Cálculo');
+ok(GENERATORS.filter(g => g.topic === 'techniques').map(g => g.id).join() === 'tec-sub,tec-parts,tec-trig', 'tipos de «Técnicas de integración» en orden');
 ok(GENERATORS.filter(g => g.topic === 'integrals').map(g => g.id).join() === 'int-riem,int-def,int-ftc,int-area', 'tipos de «Integral definida» en orden');
 ok(GENERATORS.filter(g => g.topic === 'applications').map(g => g.id).join() === 'app-tan,app-crit,app-opt', 'tipos de «Aplicaciones de la derivada» en orden');
 ok(GENERATORS.filter(g => g.topic === 'derivatives').map(g => g.id).join() === 'der-prod,der-coc,der-cad,der-exp,der-log', 'tipos de «Reglas de derivación» en orden');

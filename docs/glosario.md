@@ -13,7 +13,7 @@ ejercicio actual destacados, y en el modo sin interfaz (`math-lab glossary`, mé
 Math Lab no usa abreviaturas de texto en los enunciados (como «ec.» o «c.q.d.»); las únicas abreviaturas son las de la
 notación matemática y las de los identificadores de ejercicio, que se recogen al final.
 
-Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Aplicaciones de la derivada](#aplicaciones-de-la-derivada) · [Integral definida](#integral-definida) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
+Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Aplicaciones de la derivada](#aplicaciones-de-la-derivada) · [Integral definida](#integral-definida) · [Técnicas de integración](#técnicas-de-integración) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
 
 ## Notación común
 
@@ -435,6 +435,35 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
   - Ejemplo: $4 - x^{2} = x + 2 \iff x^{2} + x - 2 = 0$
 - $f(x)\big|_{x = a}$ — **Valor en un punto.** La expresión evaluada en $x = a$, es decir, $f(a)$. Se usa al comparar dos curvas en un punto de prueba para saber cuál queda arriba.
   - Ejemplo: $\left(x + 2\right)\big|_{x = 0} = 2$
+
+## Técnicas de integración
+
+- $\int f(x)\,dx = F(x) + C$ — **Integral indefinida.** Todas las primitivas de $f$: si $F' = f$, las demás son $F + C$ con $C$ constante. Para comprobar una primitiva basta con derivarla; dos respuestas correctas pueden diferir en una constante.
+  - Ejemplo: $\int \tan^{4}x\sec^{2}x\,dx = \frac{\tan^{5}x}{5} + C$
+- $\int f\left(g(x)\right)g'(x)\,dx = \int f(u)\,du$ — **Cambio de variable (sustitución).** Con $u = g(x)$, la diferencial es $du = g'(x)\,dx$. Si la derivada de la expresión interior aparece en el integrando (salvo una constante, que se despeja), toda la $x$ desaparece. Al final se deshace el cambio.
+  - Ejemplo: $\int \frac{x^{2}}{\left(2 + x^{3}\right)^{3}}\,dx$: con $u = 2 + x^{3}$, $x^{2}\,dx = \frac{1}{3}du$ y queda $\frac{1}{3}\int u^{-3}\,du = -\frac{1}{6\left(2 + x^{3}\right)^{2}} + C$.
+- $\int_{a}^{b} f\left(g(x)\right)g'(x)\,dx = \int_{g(a)}^{g(b)} f(u)\,du$ — **Cambio de límites.** En una integral definida, al cambiar de variable también cambian los límites: pasan a ser $u(a)$ y $u(b)$, y ya no hace falta volver a $x$. El límite superior en $u$ puede quedar por debajo del inferior.
+  - Ejemplo: $\int_{0}^{2} x\sqrt{5 + x^{2}}\,dx = \frac{1}{2}\int_{5}^{9}\sqrt{u}\,du = 9 - \frac{5\sqrt{5}}{3}$
+- $\int u^{n}\,du = \frac{u^{n + 1}}{n + 1} + C,\quad n \neq -1$ — **Regla de la potencia.** El exponente sube en $1$ y se divide entre el nuevo exponente, también con exponentes negativos o fraccionarios: $\sqrt{u} = u^{1/2}$, $\frac{1}{u^{3}} = u^{-3}$.
+  - Ejemplo: $\int u^{-3}\,du = \frac{u^{-2}}{-2} = -\frac{1}{2u^{2}}$
+- $\int \frac{du}{u} = \ln|u| + C$ — **Logaritmo natural.** La excepción de la regla de la potencia ($n = -1$). $\ln$ es el logaritmo de base $e$: $\ln 1 = 0$, $\ln e = 1$ y $\ln b - \ln a = \ln\frac{b}{a}$.
+  - Ejemplo: $\int_{0}^{2}\frac{4x}{5 + x^{2}}\,dx = 2\ln 9 - 2\ln 5 = 2\ln\frac{9}{5}$
+- $\int \cos u\,du = \sin u + C,\quad \int \sin u\,du = -\cos u + C$ — **Seno y coseno.** Funciones trigonométricas con el ángulo en radianes. El signo menos va en la primitiva del seno, porque $(\cos u)' = -\sin u$.
+  - Ejemplo: $\int 5x\cos\left(x^{2}\right)dx = \frac{5}{2}\sin\left(x^{2}\right) + C$
+- $\pi$ — **Número pi.** $\pi \approx 3.14159$. En radianes, $\frac{\pi}{6}$, $\frac{\pi}{4}$ y $\frac{\pi}{3}$ son 30°, 45° y 60°: $\tan\frac{\pi}{4} = 1$, $\sec\frac{\pi}{3} = 2$.
+  - Ejemplo: $\int_{0}^{\frac{\pi}{4}}\tan^{2}x\,dx = 1 - \frac{\pi}{4}$
+- $\int u\,dv = uv - \int v\,du$ — **Integración por partes.** Sale de la regla del producto. Se elige como $u$ lo que se simplifica al derivar (un polinomio, o $\ln x$, cuya primitiva no conocemos) y como $dv$ lo que se sabe integrar (una exponencial, un seno o un coseno).
+  - Ejemplo: $\int x e^{x}\,dx = x e^{x} - \int e^{x}\,dx = e^{x}\left(x - 1\right) + C$
+- $\begin{array}{c|c|c} \pm & u & dv \\ \hline + & u & dv \\ - & u' & v \end{array}$ — **Método tabular.** Abrevia varias integraciones por partes seguidas cuando $u$ es un polinomio: una columna con $u$ y sus derivadas hasta $0$, otra con las primitivas sucesivas de $dv$, y se suman los productos en diagonal con signos alternos ($+, -, +, \ldots$).
+  - Ejemplo: $\int x^{4}e^{2x}\,dx = e^{2x}\left(\frac{x^{4}}{2} - x^{3} + \frac{3x^{2}}{2} - \frac{3x}{2} + \frac{3}{4}\right) + C$
+- $I = \ldots - k\,I$ — **Integral que reaparece.** En $\int e^{ax}\sin bx\,dx$ y $\int e^{ax}\cos bx\,dx$, al integrar dos veces por partes vuelve a salir la integral original $I$. Se pasa al otro lado y se despeja, como en una ecuación.
+  - Ejemplo: $\int e^{x}\sin x\,dx = \frac{1}{2}e^{x}\left(\sin x - \cos x\right) + C$
+- $\tan x = \frac{\sin x}{\cos x},\quad \sec x = \frac{1}{\cos x}$ — **Tangente y secante.** Sus derivadas: $(\tan x)' = \sec^{2}x$ y $(\sec x)' = \sec x\tan x$. Por eso $u = \tan x$ cuando sobra un $\sec^{2}x$, y $u = \sec x$ cuando sobra un $\sec x\tan x$.
+  - Ejemplo: $\int \sec^{3}x\tan x\,dx = \int u^{2}\,du = \frac{\sec^{3}x}{3} + C$ con $u = \sec x$
+- $\tan^{2}x = \sec^{2}x - 1$ — **Identidad pitagórica.** Sale de $\sin^{2}x + \cos^{2}x = 1$ dividiendo entre $\cos^{2}x$. Sirve para bajar potencias de la tangente o pasar de tangentes a secantes (y al revés, $\sec^{2}x = 1 + \tan^{2}x$).
+  - Ejemplo: $\int \tan^{4}x\,dx = \int \tan^{2}x\sec^{2}x\,dx - \int \tan^{2}x\,dx = \frac{\tan^{3}x}{3} - \tan x + x + C$
+- $\int \tan x\,dx = -\ln|\cos x| + C$ — **Integral de la tangente.** Con $u = \cos x$: $\int \frac{\sin x}{\cos x}\,dx = -\int\frac{du}{u}$. Aparece al reducir potencias impares de la tangente. Equivale a $\ln|\sec x| + C$.
+  - Ejemplo: $\int \tan^{3}x\,dx = \frac{\tan^{2}x}{2} + \ln|\cos x| + C$
 
 ## Símbolos con varios significados
 
