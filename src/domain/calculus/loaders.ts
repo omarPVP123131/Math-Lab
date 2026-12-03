@@ -5,4 +5,5 @@ export const calculusLoaders: Record<CalculusTopic, () => Promise<readonly Gener
   limits: () => import('./limits').then(m => m.limitGenerators),
   derivatives: () => import('./derivatives').then(m => m.derivativeGenerators),
   applications: () => import('./applications').then(m => m.applicationGenerators),
+  integrals: () => import('./integrals').then(m => m.integralGenerators),
 };

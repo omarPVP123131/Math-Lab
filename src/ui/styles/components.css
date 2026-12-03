@@ -144,7 +144,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .sm { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
 .sm .katex-display { margin: .5rem 0; text-align: left; }
 .sm .katex-display > .katex { text-align: left; }
-.tex-list { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1.4em; row-gap: 0; margin: .5rem 0; }
+.tex-list { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1.4em; row-gap: .45em; margin: .5rem 0; }
 .tex-list .katex-display { margin: 0; }
 /* Sombra en el borde de las fórmulas desplazables: indica que hay más contenido a un lado. */
 .sm, .display, .given li { background:

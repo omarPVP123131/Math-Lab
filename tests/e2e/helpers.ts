@@ -45,7 +45,10 @@ export async function axe(page: Page) {
   // Un aviso (p. ej. «disponible sin conexión», que depende del service worker) puede aparecer entre la
   // espera y el análisis y medirse a mitad de su transición. Si solo fallan avisos, se repite el análisis
   // con la transición ya terminada: su contraste real se sigue comprobando.
-  if (r.violations.length && r.violations.every(v => v.nodes.every(n => n.target.join(' ').includes('.toast')))) {
+  // axe puede dar un selector corto («span») que no menciona .toast: se mira el contenedor en la página.
+  const inToast = (n: { sel: string; html: string }) => page.evaluate(({ sel, html }) => [...document.querySelectorAll(sel)].some(e => e.outerHTML.startsWith(html.slice(0, 200)) && !!e.closest('.toast')), n).catch(() => false);
+  const nodes = r.violations.flatMap(v => v.nodes.map(n => ({ sel: String(n.target[n.target.length - 1]), html: n.html })));
+  if (nodes.length && (await Promise.all(nodes.map(inToast))).every(Boolean)) {
     await page.waitForTimeout(400);
     r = await run();
   }

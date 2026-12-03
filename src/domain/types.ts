@@ -41,15 +41,15 @@ export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'geometry'];
 export const areaBySlug = (slug: string): Area | undefined => AREA_ORDER.find(a => AREA_SLUG[a] === slug);
 
 export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial' | 'induction' | 'polynomials';
-export type CalculusTopic = 'limits' | 'derivatives' | 'applications';
+export type CalculusTopic = 'limits' | 'derivatives' | 'applications' | 'integrals';
 /** Temas de Geometría: ninguno todavía. */
 export type GeometryTopic = never;
 export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada' };
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
-  calculus: ['limits', 'derivatives', 'applications'],
+  calculus: ['limits', 'derivatives', 'applications', 'integrals'],
   geometry: [],
 };
 /** Una materia está disponible si tiene al menos un tema. */

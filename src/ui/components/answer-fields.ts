@@ -5,7 +5,7 @@
 // campo es un marcador «Cargando el editor…» que se sustituye en cuanto está listo. Si la
 // descarga falla, el campo pasa a ser de texto plano: el verificador ya acepta respuestas como
 // «sqrt(3)», «pi/6» o «{1, 2}» (checking/normalize.ts), de modo que el ejercicio sigue resolviéndose.
-import { richToSpeech } from '../a11y';
+import { focusableWhenScrollable, richToSpeech } from '../a11y';
 import type { AnswerSpec } from '../../domain/types';
 import { answerFields, type FieldDef } from '../../domain/answer-fields';
 import { normalizeInput, validateField } from '../../checking';
@@ -147,7 +147,7 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
     const showPrompt = part.spec.kind === 'choice' || !answerFields(part.spec).some(d => samePhrase(d.label, part.prompt));
     const sec = h('fieldset', { class: 'proof-part' },
       h('legend', {}, h('span', { class: 'pp-n', 'aria-hidden': 'true' }, String(n + 1)), h('span', { class: 'pp-t' }, part.title)),
-      showPrompt ? h('p', { class: 'pp-q', id: qid, html: rich(part.prompt) }) : null);
+      showPrompt ? focusableWhenScrollable(h('p', { class: 'pp-q', id: qid, html: rich(part.prompt) }), 'Enunciado de la parte (desplazable con las flechas)') : null);
     if (part.spec.kind === 'choice') {
       const group = h('div', { class: 'choices', role: 'group', 'aria-labelledby': qid });
       for (const o of part.spec.options) {

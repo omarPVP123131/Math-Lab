@@ -6,6 +6,29 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.19.0] — 2026-12-03
+
+Cuarto tema de Cálculo y primero de cálculo integral: las preguntas de sumas de Riemann, integral definida, teorema fundamental y área del segundo parcial de Cálculo integral.
+
+### Añadido
+
+- **Cálculo · Integral definida**, con cuatro tipos de ejercicio y tres niveles cada uno:
+  - **Sumas de Riemann**, por partes: Δx, el punto xᵢ en función de i, el término f(xᵢ)Δx y el valor exacto de la suma, como la del examen (f(x) = 2x² + 1 en [0, 4] con n = 8: Δx = 1/2, xᵢ = i/2, R₈ = 55). En el nivel intermedio, extremos izquierdos o puntos medios y cúbicas; en el avanzado, n cualquiera: Rₙ simplificada con las fórmulas de Σi, Σi² y Σi³, y su límite, que es la integral.
+  - **Integral definida**, por partes (una primitiva y el valor): polinomios como ∫₋₁² (2x³ − 3x + 4) dx; raíces, potencias negativas y cocientes que se separan en potencias; en el nivel avanzado, 1/x con ln, exponenciales e^(kx) y valores absolutos que hay que partir en sus raíces. La primitiva se acepta con cualquier constante; el valor, con e y ln, debe ser exacto.
+  - **Derivada de una integral (teorema fundamental):** F(x) = ∫ₐˣ h(t) dt; con la regla de la cadena, como el ∫₀^(x²+1) √(1 + t⁴) dt del examen; en el nivel avanzado, los dos límites variables. Doce integrandos, la mayoría sin primitiva elemental (√(1 + t⁴), cos(t²), e^(−t²)…), para que se use el teorema en lugar de calcular la integral.
+  - **Área entre curvas**, por partes: puntos de corte, la curva de arriba y el área, como entre y = 4 − x² y y = x + 2. En el nivel intermedio, cortes irracionales y dos parábolas. En el avanzado, curvas que se cruzan, como y = x³ y y = x en [−1, 1]: la integral con signo y el área total, partiendo en los cortes.
+- Los cinco ejercicios del examen que cubre el tema salen tal cual con estas direcciones: `#int-def/1/74821`, `#int-ftc/2/1329`, `#int-area/1/2722`, `#int-area/3/42445` y `#int-riem/1/181`. Las pruebas comprueban que el enunciado es el del examen y que se aceptan sus respuestas.
+- Las respuestas polinómicas aceptan la letra i como índice de una suma (xᵢ = i/2), y la tecla de variable del teclado virtual escribe i en esos campos.
+- 17 entradas nuevas en el glosario (176 en total): sumatoria, Δx, suma de Riemann, fórmulas de Σi, Σi² y Σi³, límite de la suma, integral definida, primitiva, evaluación [F]ₐᵇ, teorema fundamental y su versión con la regla de la cadena, ∫1/x, ∫eᵏˣ, área entre curvas e integral con signo, entre otras.
+- `tests/integrals.test.ts` rehace cada ejercicio desde el enunciado: sumas término a término, integrales y áreas con la regla de Simpson, el teorema fundamental con diferencias centradas y extrapolación de Richardson, y cortes por bisección.
+
+### Corregido
+
+- Los lectores de pantalla leían mal integrales, sumas y límites: «int sub menos 1 al cuadrado» en lugar de «integral de menos 1 a 2 de», y «big» en los corchetes. Ahora se leen «integral de a a b de…», «suma desde i igual a 1 hasta n de…», «límite cuando n tiende a infinito de…» y «[F] evaluado entre a y b». También ln, sec, csc, cot y «si y solo si». La lectura está en `src/ui/speech.ts`, sin dependencias del DOM, con su propia prueba.
+- El enunciado de una parte que no cabía a lo ancho en el móvil se podía desplazar, pero no recibía el foco del teclado. Ahora lo recibe, como el resto de las fórmulas desplazables.
+- En las soluciones con varias fórmulas que pasan a otra línea en pantallas estrechas, las fórmulas altas (integrales con sus límites) ya no se tocan.
+- Las pruebas de accesibilidad repiten el análisis cuando solo falla el aviso «disponible sin conexión» a mitad de su transición, también cuando axe lo identifica con un selector corto (`span`). Antes, esto hacía fallar de vez en cuando la prueba de relaciones.
+
 ## [0.18.0] — 2026-12-02
 
 Tercer tema de Cálculo: las preguntas de aplicaciones de la derivada de los exámenes de Cálculo diferencial (recta tangente, puntos críticos y concavidad, y el tanque de mínimo peso).

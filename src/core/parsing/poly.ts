@@ -32,7 +32,8 @@ function toPoly(a: Ast, v: string): Poly {
       if (base.degree * k > MAX_DEGREE) throw new ParseError('El grado de la expresión es demasiado alto.');
       return base.pow(k);
     }
-    case 'i': throw new ParseError('La respuesta es real: no lleva i.');
+    // Con el índice i de una suma (sumas de Riemann), la letra i es la variable y no la unidad imaginaria.
+    case 'i': if (v === 'i') return Poly.X; throw new ParseError('La respuesta es real: no lleva i.');
     case 'pi': case 'e': case 'sqrt': case 'fn': case 'abs': case 'conj':
       throw new ParseError(`Escribe un polinomio en ${v} con coeficientes exactos (enteros o fracciones).`);
     case 'pm': throw new ParseError('Escribe una sola expresión, sin ±.');

@@ -3,6 +3,7 @@
 import { limitGenerators } from './limits';
 import { derivativeGenerators } from './derivatives';
 import { applicationGenerators } from './applications';
+import { integralGenerators } from './integrals';
 import type { Generator } from '../types';
 
-export const calculusGenerators: readonly Generator[] = [...limitGenerators, ...derivativeGenerators, ...applicationGenerators];
+export const calculusGenerators: readonly Generator[] = [...limitGenerators, ...derivativeGenerators, ...applicationGenerators, ...integralGenerators];

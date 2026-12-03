@@ -13,7 +13,7 @@ ejercicio actual destacados, y en el modo sin interfaz (`math-lab glossary`, mé
 Math Lab no usa abreviaturas de texto en los enunciados (como «ec.» o «c.q.d.»); las únicas abreviaturas son las de la
 notación matemática y las de los identificadores de ejercicio, que se recogen al final.
 
-Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Aplicaciones de la derivada](#aplicaciones-de-la-derivada) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
+Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Aplicaciones de la derivada](#aplicaciones-de-la-derivada) · [Integral definida](#integral-definida) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
 
 ## Notación común
 
@@ -398,6 +398,43 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
 - $\text{ninguno}$ — **Ninguno.** Respuesta cuando no hay ningún valor (por ejemplo, ningún mínimo local). También se acepta $\varnothing$.
   - Ejemplo: $f'(x) = -12(x - 1)^{2}(x + 3)$: un máximo en $x = -3$ y ningún mínimo.
   - Escritura: en el teclado matemático, Números reales › ∅; en texto plano, `ninguno`, `no hay`, `∅`.
+
+## Integral definida
+
+- $\sum_{i=1}^{n} a_i$ — **Notación sigma.** Suma de los términos $a_i$ para $i = 1, 2, \ldots, n$. Lo que no depende de $i$ sale fuera de la suma: $\sum c\,a_i = c\sum a_i$, y $\sum_{i=1}^{n} 1 = n$.
+  - Ejemplo: $\sum_{i=1}^{4} i^{2} = 1 + 4 + 9 + 16 = 30$
+- $\Delta x = \frac{b - a}{n},\quad x_i$ — **Ancho de los subintervalos y puntos de evaluación.** Al dividir $[a, b]$ en $n$ partes iguales, cada una mide $\Delta x$. Con extremos derechos $x_i = a + i\,\Delta x$; con izquierdos, $a + (i - 1)\Delta x$; con puntos medios, $a + \left(i - \frac{1}{2}\right)\Delta x$.
+  - Ejemplo: En $[0, 4]$ con $n = 8$: $\Delta x = \frac{1}{2}$ y, con extremos derechos, $x_i = \frac{i}{2}$.
+- $R_n = \sum_{i=1}^{n} f(x_i)\,\Delta x$ — **Suma de Riemann.** Suma de las áreas de $n$ rectángulos de ancho $\Delta x$ y altura $f(x_i)$: aproxima el área bajo la gráfica. $R_n$, $L_n$ y $M_n$ usan extremos derechos, izquierdos y puntos medios.
+  - Ejemplo: $f(x) = 2x^{2} + 1$ en $[0, 4]$, $n = 8$: $R_8 = \sum_{i=1}^{8}\left(\frac{i^{2}}{4} + \frac{1}{2}\right) = 55$.
+- $\sum_{i=1}^{n} i^{2} = \frac{n(n + 1)(2n + 1)}{6}$ — **Sumas de potencias.** Fórmulas para sumar las potencias de $1$ a $n$: $\sum i = \frac{n(n + 1)}{2}$, $\sum i^{2} = \frac{n(n + 1)(2n + 1)}{6}$, $\sum i^{3} = \left[\frac{n(n + 1)}{2}\right]^{2}$.
+  - Ejemplo: $\sum_{i=1}^{8} i^{2} = \frac{8\cdot 9\cdot 17}{6} = 204$
+- $\lim_{n \to \infty} R_n$ — **Límite cuando n tiende a infinito.** Valor al que se acerca $R_n$ cuando el número de rectángulos crece sin límite. Los términos $\frac{c}{n}$, $\frac{c}{n^{2}}$… tienden a $0$; el límite es el área exacta, $\int_{a}^{b} f(x)\,dx$.
+  - Ejemplo: $\lim_{n \to \infty}\left(\frac{100}{3} + \frac{24}{n} + \frac{8}{3n^{2}}\right) = \frac{100}{3}$
+- $\int_{a}^{b} f(x)\,dx$ — **Integral definida.** Límite de las sumas de Riemann de $f$ en $[a, b]$: el área con signo entre la gráfica y el eje $x$ (las partes bajo el eje restan). $a$ y $b$ son los límites de integración; $dx$ indica la variable.
+  - Ejemplo: $\int_{-1}^{2}\left(2x^{3} - 3x + 4\right)dx = 15$
+- $F'(x) = f(x)$ — **Primitiva (antiderivada).** $F$ es una primitiva de $f$ si al derivarla se obtiene $f$. Dos primitivas difieren en una constante. Regla de la potencia: $\int x^{n}\,dx = \frac{x^{n + 1}}{n + 1} + C$ para $n \neq -1$, y $\int \frac{dx}{x} = \ln|x| + C$.
+  - Ejemplo: Una primitiva de $6x^{2} - 4$ es $F(x) = 2x^{3} - 4x$.
+- $\left[F(x)\right]_{a}^{b} = F(b) - F(a)$ — **Evaluación entre límites.** Abrevia «la primitiva en el extremo superior menos en el inferior». La constante de integración se cancela, por eso se toma $C = 0$.
+  - Ejemplo: $\left[x^{3}\right]_{1}^{2} = 8 - 1 = 7$
+- $\int_{a}^{b} f(x)\,dx = F(b) - F(a)$ — **Teorema fundamental del cálculo.** Si $f$ es continua en $[a, b]$ y $F' = f$, la integral se calcula con cualquier primitiva. La otra parte del teorema dice que $\frac{d}{dx}\int_{a}^{x} f(t)\,dt = f(x)$.
+  - Ejemplo: $\int_{0}^{2} 3x^{2}\,dx = \left[x^{3}\right]_{0}^{2} = 8$
+- $\frac{d}{dx}\int_{a}^{u(x)} h(t)\,dt = h(u(x))\cdot u'(x)$ — **Derivada de una integral con límite variable.** Se sustituye $t$ por el límite superior y se multiplica por su derivada (regla de la cadena). Si el límite variable está abajo, cambia el signo; si lo están los dos, se resta la contribución del inferior. $t$ es una variable muda.
+  - Ejemplo: $F(x) = \int_{0}^{x^{2} + 1}\sqrt{1 + t^{4}}\,dt \Longrightarrow F'(x) = 2x\sqrt{1 + \left(x^{2} + 1\right)^{4}}$
+- $\int \frac{dx}{x} = \ln|x| + C$ — **Integral de 1/x.** El único caso en que no sirve la regla de la potencia ($n = -1$). En un intervalo con $x > 0$ se escribe $\ln x$. $\ln 1 = 0$ y $\ln e = 1$.
+  - Ejemplo: $\int_{1}^{3}\frac{2}{x}\,dx = 2\ln 3$
+- $\int e^{kx}\,dx = \frac{1}{k}e^{kx} + C$ — **Integral de la exponencial.** Al derivar $e^{kx}$ aparece el factor $k$; al integrar se divide entre $k$. $e^{\ln m} = m$, así que $e^{k\ln m} = m^{k}$.
+  - Ejemplo: $\int_{0}^{\ln 2} e^{2x}\,dx = \frac{1}{2}\left(e^{2\ln 2} - 1\right) = \frac{3}{2}$
+- $\sin u,\ \cos u$ — **Seno y coseno.** Funciones trigonométricas, con el ángulo en radianes. En las integrales con límite variable aparecen dentro del integrando; no hace falta integrarlas para derivar.
+  - Ejemplo: $\frac{d}{dx}\int_{0}^{x}\cos\left(t^{2}\right)dt = \cos\left(x^{2}\right)$
+- $A = \int_{a}^{b}\left[f(x) - g(x)\right]dx$ — **Área entre curvas.** Con $f \ge g$ en $[a, b]$, el área entre las dos curvas es la integral de «arriba menos abajo». Los límites suelen ser los puntos de corte, que se hallan igualando las dos expresiones.
+  - Ejemplo: Entre $y = 4 - x^{2}$ e $y = x + 2$ (cortes en $x = -2$ y $x = 1$): $A = \int_{-2}^{1}\left(2 - x - x^{2}\right)dx = \frac{9}{2}$.
+- $\int_{a}^{b} |f(x)|\,dx \neq \left|\int_{a}^{b} f(x)\,dx\right|$ — **Integral con signo y área total.** La integral resta las partes donde la función es negativa; el área total las suma. Para el área se parte la integral donde la función cambia de signo y se suman los valores absolutos de cada trozo.
+  - Ejemplo: $\int_{-1}^{1}\left(x^{3} - x\right)dx = 0$, pero el área entre $y = x^{3}$ e $y = x$ en $[-1, 1]$ es $\frac{1}{4} + \frac{1}{4} = \frac{1}{2}$.
+- $A \iff B$ — **Equivale (si y solo si).** Las dos igualdades tienen las mismas soluciones: se usa al despejar los puntos de corte paso a paso.
+  - Ejemplo: $4 - x^{2} = x + 2 \iff x^{2} + x - 2 = 0$
+- $f(x)\big|_{x = a}$ — **Valor en un punto.** La expresión evaluada en $x = a$, es decir, $f(a)$. Se usa al comparar dos curvas en un punto de prueba para saber cuál queda arriba.
+  - Ejemplo: $\left(x + 2\right)\big|_{x = 0} = 2$
 
 ## Símbolos con varios significados
 

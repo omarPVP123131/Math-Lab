@@ -63,6 +63,8 @@ La prueba `tests/e2e/accesibilidad.spec.ts` se ejecuta en la integración contin
 
 `tests/e2e/aplicaciones.spec.ts` comprueba las respuestas por partes de «Aplicaciones de la derivada» (listas de números reales con calificación parcial, «ninguno», decimales aproximados), que el teclado abre «Números reales» y cambia de grupo con el campo enfocado, y la ausencia de infracciones de axe con la solución abierta (tablas de signos, optimización y recta tangente).
 
+`tests/e2e/integrales.spec.ts` comprueba «Integral definida»: mensajes de las trampas de las sumas de Riemann, del teorema fundamental y del área; formas equivalentes aceptadas; que la tecla de variable del teclado escribe i en los puntos xᵢ; y la ausencia de infracciones de axe con la solución abierta en los cuatro tipos. Las fórmulas se leen en voz alta con su sentido: «integral de 0 a 2 de…», «suma desde i igual a 1 hasta n de…», «límite cuando n tiende a infinito de…» y «[F] evaluado entre a y b». Lo comprueba `tests/speech.test.ts`.
+
 `tests/e2e/calculo.spec.ts` comprueba la página de Cálculo, los dominios escritos como unión de intervalos, los mensajes de los errores habituales en los límites y la ausencia de infracciones de axe con la solución abierta (tabla de signos y derivada por definición).
 
 `tests/e2e/adaptacion.spec.ts` comprueba la ausencia de desplazamiento horizontal entre 320 y 1366 px y el tamaño de los objetivos táctiles.

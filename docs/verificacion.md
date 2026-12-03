@@ -70,7 +70,7 @@ Entero, fracción o decimal finito, convertidos a un racional exacto y comparado
 
 ### Expresión polinómica (`poly`)
 
-Un polinomio en n (progresiones) o en x (desarrollos del binomio). La respuesta se convierte en un polinomio con coeficientes racionales y se compara coeficiente a coeficiente, de modo que cualquier forma equivalente es correcta. Si no coincide, el mensaje da el primer valor de la variable en el que difieren o la diferencia de grado. Cuando el ejercicio pide el desarrollo (opción `expanded`), además se rechaza cualquier respuesta con un paréntesis que contenga la variable, como `(x + 1)^3` o `(x + 1)(x^2 + 2x + 1)`: el valor sería correcto, pero no es lo que se pide. En texto plano, un exponente de varias cifras se toma completo: `x^10` es x¹⁰.
+Un polinomio en n (progresiones), en x (desarrollos del binomio) o en el índice i (términos de una suma de Riemann; la i se lee como índice y no como unidad imaginaria). La respuesta se convierte en un polinomio con coeficientes racionales y se compara coeficiente a coeficiente, de modo que cualquier forma equivalente es correcta. Si no coincide, el mensaje da el primer valor de la variable en el que difieren o la diferencia de grado. Cuando el ejercicio pide el desarrollo (opción `expanded`), además se rechaza cualquier respuesta con un paréntesis que contenga la variable, como `(x + 1)^3` o `(x + 1)(x^2 + 2x + 1)`: el valor sería correcto, pero no es lo que se pide. En texto plano, un exponente de varias cifras se toma completo: `x^10` es x¹⁰.
 
 ### Expresión en n con potencias o fracciones (`nexpr`)
 
@@ -78,7 +78,7 @@ Para el término general y la suma de una progresión geométrica (3·2ⁿ⁻¹,
 
 ### Función de x (`fx`)
 
-Para derivadas (y, más adelante, primitivas). La respuesta es una función real de x con números, operaciones, potencias, raíces (`\sqrt[3]{…}` incluida, también de negativos), e, ln y funciones trigonométricas; `log` se rechaza con un aviso para que no se confunda con el logaritmo decimal. Se compara en coma flotante con la respuesta oficial en los puntos del ejercicio, todos dentro del dominio (entre 8 y 12 valores sencillos como ±0.25, ±0.5, 1, 1.5, 2…, que no son extremos del dominio; con logaritmos, solo puntos donde el argumento es positivo, con cuartos si el dominio es estrecho), con tolerancia relativa 10⁻⁸. Si la respuesta oficial no está definida en un punto, ese punto no cuenta. Es correcta si coincide en todos; si no, el mensaje da un contraejemplo concreto («en x = 1 tu expresión vale 80.3421, pero f′(1) = 100.4277») o el primer punto del dominio donde la expresión del alumno no está definida. Antes se prueban las trampas del ejercicio (olvidar la regla de la cadena, (uv)′ = u′v′, el orden del numerador en la regla del cociente, el factor ln a…), cada una con su mensaje. No es un procedimiento de decisión: una expresión construida a propósito para coincidir en esos puntos podría pasar, pero dos funciones elementales razonables distintas no coinciden en ocho o más puntos a 10⁻⁸. Con `upToConstant` (primitivas) basta con que la diferencia sea la misma constante en todos los puntos, y se admite «+ C» al final.
+Para derivadas y primitivas (también en la variable n, para la suma de Riemann Rₙ). La respuesta es una función real de x con números, operaciones, potencias, raíces (`\sqrt[3]{…}` incluida, también de negativos), e, ln y funciones trigonométricas; `log` se rechaza con un aviso para que no se confunda con el logaritmo decimal. Se compara en coma flotante con la respuesta oficial en los puntos del ejercicio, todos dentro del dominio (entre 8 y 12 valores sencillos como ±0.25, ±0.5, 1, 1.5, 2…, que no son extremos del dominio; con logaritmos, solo puntos donde el argumento es positivo, con cuartos si el dominio es estrecho), con tolerancia relativa 10⁻⁸. Si la respuesta oficial no está definida en un punto, ese punto no cuenta. Es correcta si coincide en todos; si no, el mensaje da un contraejemplo concreto («en x = 1 tu expresión vale 80.3421, pero f′(1) = 100.4277») o el primer punto del dominio donde la expresión del alumno no está definida. Antes se prueban las trampas del ejercicio (olvidar la regla de la cadena, (uv)′ = u′v′, el orden del numerador en la regla del cociente, el factor ln a…), cada una con su mensaje. No es un procedimiento de decisión: una expresión construida a propósito para coincidir en esos puntos podría pasar, pero dos funciones elementales razonables distintas no coinciden en ocho o más puntos a 10⁻⁸. Con `upToConstant` (primitivas) basta con que la diferencia sea la misma constante en todos los puntos, y se admite «+ C» al final.
 
 ### Lista ordenada (`sequence`)
 
@@ -137,6 +137,17 @@ Cada valor se evalúa de forma exacta (fracciones, radicales y complejos) y se e
 - **Optimización:** del enunciado se leen el volumen, las unidades, la forma de la base, si el tanque es abierto o cerrado, los pesos por unidad de área o si es un cilindro; la función objetivo se minimiza numéricamente (búsqueda de la sección áurea) y el mínimo coincide con las dimensiones y el valor de la respuesta.
 - **Listas de números reales:** casos sueltos del corrector: orden indiferente, «±», «ninguno», unidades, valores que faltan o sobran (calificación parcial) y decimales aproximados («Casi»).
 
+### Integral definida
+
+`tests/integrals.test.ts` rehace cada ejercicio a partir del enunciado, sin usar las fórmulas de los generadores (100 semillas por tipo y nivel):
+
+- **Sumas de Riemann:** Δx, cada punto xᵢ, cada término f(xᵢ)Δx y el valor de la suma se comparan con la suma calculada término a término. Con n cualquiera, la fórmula de Rₙ coincide con la suma directa para varios valores de n, y su límite con la integral calculada por la regla de Simpson.
+- **Integral definida:** el valor coincide con la regla de Simpson (también con valor absoluto, partiendo en los cambios de signo, que se buscan en una malla fina). La derivada numérica de la primitiva de la respuesta da el integrando.
+- **Teorema fundamental:** se calcula F(x) con la regla de Simpson y su derivada con una diferencia centrada con extrapolación de Richardson (error del orden de δ⁴, necesario para integrandos que oscilan rápido como cos(u²)). Debe coincidir con la respuesta en los puntos del ejercicio.
+- **Área entre curvas:** los cortes se buscan por bisección, la curva de arriba se comprueba en un punto intermedio y el área es ∫|f − g| con la regla de Simpson. Cuando las curvas se cruzan, la integral con signo y el área total se calculan aparte, y el área supera al valor absoluto de la integral.
+- **Trampas:** cada error habitual previsto (extremos izquierdos en lugar de derechos, olvidar Δx o la regla de la cadena, el área bajo una sola curva, la integral con signo en lugar del área…) recibe su propio mensaje.
+- **Exámenes:** los cinco ejercicios del segundo parcial de Cálculo integral que cubre el tema se abren con su semilla. Se comprueba que el enunciado es el del examen y que el corrector acepta las respuestas del examen escritas a mano.
+
 ### Conjuntos definidos por comprensión
 
 Los ejercicios de extensión y comprensión (`s-ext`, `s-comp`, `s-rel`) dependen de que la extensión calculada sea exactamente el conjunto descrito. Para ello:
@@ -148,7 +159,7 @@ Los ejercicios de extensión y comprensión (`s-ext`, `s-comp`, `s-rel`) depende
 
 ## 5. Garantías y límites
 
-- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (26 550 ejercicios; 1 000 semillas en la integración continua), además de compilar con KaTeX todo el LaTeX producido.
+- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (28 350 ejercicios; 1 000 semillas en la integración continua), además de compilar con KaTeX todo el LaTeX producido.
 - La comparación exacta no tiene error de redondeo. La comparación numérica puede, en teoría, aceptar valores distintos a menos de 10⁻⁹ de la respuesta; solo se usa cuando la expresión del usuario no admite evaluación exacta, y la interfaz lo señala.
 - La comprobación de forma binómica es estructural: no exige que las fracciones estén reducidas ni que los radicales estén simplificados, siempre que el valor sea exacto y la estructura sea a + bi.
 - La minimalidad de las expresiones de conjuntos se mide por número de apariciones de variables respecto a una forma de referencia; no se exige una forma concreta entre las equivalentes de igual tamaño.

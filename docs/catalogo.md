@@ -1623,3 +1623,116 @@ Campos de respuesta:
 - `h`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
 - `best`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
 - `why`: Una de las opciones: "a" (Se maximizó el área para que las paredes soporten el peso del agua.); "b" (Las placas tienen el mismo espesor, así que el peso es proporcional al área de acero: minimizar el peso equivale a minimizar el área.); "c" (Se minimizó el volumen del tanque, porque un tanque más pequeño pesa menos.); "d" (El peso es proporcional al volumen, que está fijo, así que no influye en el resultado.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+
+## Integral definida
+
+Notación del tema: [glosario](glosario.md#integral-definida).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `int-riem` | Sumas de Riemann | Varios resultados, por partes |
+| `int-def` | Integral definida | Varios resultados, por partes |
+| `int-ftc` | Derivada de una integral (teorema fundamental) | Función de x (comparada en puntos del dominio) |
+| `int-area` | Área entre curvas | Varios resultados, por partes |
+
+### Sumas de Riemann (`int-riem`)
+
+Suma de Riemann de un polinomio con extremos derechos, izquierdos o puntos medios: Δx, los puntos xᵢ, la suma escrita con Σ y su valor exacto; con n cualquiera, Rₙ y su límite.
+
+**Ejemplo, nivel Básico** — `int-riem/1/7`
+
+> Aproxima el área bajo la gráfica de $f$ en el intervalo $[0,\ 2]$ con una suma de Riemann de $n = 8$ subintervalos iguales y extremos derechos. Escribe la suma con notación sigma y calcula su valor exacto.
+>
+> $$f(x) = 2x^{2} - 4x - 2$$
+
+Respuesta: $\begin{aligned}&\text{Ancho de los subintervalos: } \Delta x = \frac{1}{4} \\ &\text{Puntos de evaluación: } x_i = \frac{1}{4}i \\ &\text{Término de la suma: } f(x_i)\,\Delta x = \frac{1}{32}i^{2} - \frac{1}{4}i - \frac{1}{2} \\ &\text{Valor de la suma: } R_{8} = -\frac{53}{8}\end{aligned}$ · 8 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `int-riem/3/7`
+
+> Para $f$ en el intervalo $[1,\ 4]$, halla la suma de Riemann $R_n$ con $n$ subintervalos iguales y extremos derechos, simplificada como función de $n$, y calcula el área exacta como $\lim_{n \to \infty} R_n$.
+>
+> $$f(x) = -x^{3} + x^{2} + 3x - 3$$
+
+Respuesta: $\begin{aligned}&\text{Ancho de los subintervalos: } \Delta x = \frac{3}{n} \\ &\text{Suma de Riemann: } R_n = -\frac{117}{4} - \frac{117}{2n} - \frac{117}{4n^{2}} \\ &\text{Límite de la suma: } \lim_{n \to \infty} R_n = -\frac{117}{4}\end{aligned}$ · 8 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `dx`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `xi`: Una expresión polinómica en la variable i con coeficientes exactos (enteros o fracciones). Se acepta cualquier forma equivalente, desarrollada o no, y opcionalmente precedida de «f(i) =». Ejemplos: `4i - 1`, `(i + 5)/2`, `3(i - 1) + 7`, `a_i = 4i - 1`.
+- `term`: Una expresión polinómica en la variable i con coeficientes exactos (enteros o fracciones). Se acepta cualquier forma equivalente, desarrollada o no, y opcionalmente precedida de «f(i) =». Ejemplos: `4i - 1`, `(i + 5)/2`, `3(i - 1) + 7`, `a_i = 4i - 1`.
+- `sum`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Integral definida (`int-def`)
+
+Integrales definidas con el teorema fundamental del cálculo: polinomios, potencias con exponente negativo o fraccionario (raíces), 1/x, exponenciales y valor absoluto partido en sus raíces.
+
+**Ejemplo, nivel Básico** — `int-def/1/7`
+
+> Calcula la integral definida. Escribe una primitiva del integrando y el valor exacto de la integral.
+>
+> $$\int_{-1}^{1} \left(3x^{3} + x^{2} + 4x - 5\right)dx$$
+
+Respuesta: $\begin{aligned}&\text{Primitiva: } F(x) = \frac{3}{4}x^{4} + \frac{1}{3}x^{3} + 2x^{2} - 5x \\ &\text{Valor de la integral: } -\frac{28}{3}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `int-def/3/7`
+
+> Calcula la integral definida. Escribe una primitiva del integrando y el valor exacto de la integral (con logaritmos o potencias de $e$ si hace falta).
+>
+> $$\int_{1}^{3} \left(4x - 2 + \frac{1}{x}\right)dx$$
+
+Respuesta: $\begin{aligned}&\text{Primitiva: } F(x) = 2x^{2} - 2x + \ln x \\ &\text{Valor de la integral: } \ln 3 + 12\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `F`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =», y con «+ C» opcional al final. Se compara salvo una constante aditiva por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `x^3/3 + C`, `-1/(6(2+x^3)^2)`, `ln(x^2+1)/2`.
+- `val`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
+
+### Derivada de una integral (teorema fundamental) (`int-ftc`)
+
+Derivar funciones definidas por una integral con el teorema fundamental del cálculo y la regla de la cadena: límite superior x, una función de x, o los dos límites variables.
+
+**Ejemplo, nivel Básico** — `int-ftc/1/7`
+
+> Halla $F'(x)$ usando el teorema fundamental del cálculo (no hace falta calcular la integral).
+>
+> $$F(x) = \int_{5}^{x} \sqrt{1 + t^{4}}\,dt$$
+
+Respuesta: $F'(x) = \sqrt{1 + x^{4}}$ · 1 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Avanzado** — `int-ftc/3/7`
+
+> Halla $F'(x)$ usando el teorema fundamental del cálculo (no hace falta calcular la integral).
+>
+> $$F(x) = \int_{2x - 1}^{x^{2}} \sqrt{1 + t^{4}}\,dt$$
+
+Respuesta: $F'(x) = 2x\sqrt{1 + \left(x^{2}\right)^{4}} - 2\sqrt{1 + \left(2x - 1\right)^{4}}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =». Se compara por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `e^(3x)*(3x^2 + 2x)`, `(1 - ln(x))/x^2`, `2^(x^2-x)*ln(2)*(2x-1)`, `f'(x) = x/sqrt(x^2+1)`.
+
+### Área entre curvas (`int-area`)
+
+Área de la región entre dos curvas: puntos de corte, qué curva queda arriba y la integral de la diferencia; también cortes irracionales y área total cuando las curvas se cruzan (frente a la integral con signo).
+
+**Ejemplo, nivel Básico** — `int-area/1/7`
+
+> Halla los puntos de corte de las dos curvas, indica cuál queda arriba entre ellos y calcula el área exacta de la región que limitan.
+>
+> $$y = -3x^{2} + 10x - 4 \qquad y = x - 4$$
+
+Respuesta: $\begin{aligned}&\text{Puntos de corte: } x = 0,\ x = 3 \\ &\text{Área: } \frac{27}{2}\end{aligned}$ · 5 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `int-area/3/7`
+
+> Halla los puntos de corte de las curvas, la integral con signo de la diferencia entre el primer y el último corte, y el área total de la región que encierran.
+>
+> $$y = x^{3} - 9x^{2} + 13x \qquad y = -x^{2} - 2x$$
+
+Respuesta: $\begin{aligned}&\text{Puntos de corte: } x = 0,\ x = 3,\ x = 5 \\ &\text{Integral con signo: } \frac{125}{12} \\ &\text{Área total: } \frac{253}{12}\end{aligned}$ · 6 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `pts`: Números reales exactos separados por comas (o punto y coma), en cualquier orden: enteros, fracciones (3/2), raíces (sqrt(2), \sqrt[3]{4}), π o e; «±» escribe dos valores. Si no hay ninguno: «ninguno» o ∅. Se compara numéricamente (tolerancia relativa 1e-8). Ejemplos: `1, 3`, `-sqrt(2), 0, sqrt(2)`, `±sqrt(6)/3`, `ninguno`.
+- `top`: Una de las opciones: "a" ($y = x + 1$); "b" (Se cruzan entre los puntos de corte, así que ninguna queda siempre arriba.); "c" ($y = 2x^{2} - 17x + 29$). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`.
+- `area`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
