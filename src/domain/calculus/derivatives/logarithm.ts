@@ -176,9 +176,15 @@ function ratio(r: Rng): Case {
 
 /** Puntos del dominio para comparar derivadas: semienteros y enteros que no sean extremos. */
 function domainPoints(dom: RealSet): number[] {
-  const out: number[] = [];
-  for (let t = -15; t <= 15; t++) { const x = q(t, 2); if (contains(dom, x)) out.push(x.toNumber()); }
-  // Repartidos por todo el dominio: como mucho 12.
+  // Semienteros en [−7.5, 7.5]; si el dominio deja menos de 8, cuartos en [−15, 15].
+  const grid = (den: number, lim: number) => {
+    const out: number[] = [];
+    for (let t = -lim * den; t <= lim * den; t++) { const x = q(t, den); if (contains(dom, x)) out.push(x.toNumber()); }
+    return out;
+  };
+  let out = grid(2, 7.5);
+  if (out.length < 8) out = grid(4, 15);
+  // Repartidos por todo el dominio: entre 8 y 12.
   const step = Math.max(1, Math.floor(out.length / 12));
   return out.filter((_, i) => i % step === 0).slice(0, 12);
 }

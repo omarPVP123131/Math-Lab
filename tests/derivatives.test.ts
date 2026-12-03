@@ -82,7 +82,8 @@ for (const id of ['der-prod', 'der-coc', 'der-cad', 'der-exp', 'der-log']) for (
   // Prefijos.
   for (const pre of ['y = ', "f'(x)=", '']) ok(sub(pre + spec.target).status === 'correct', `${w} prefijo ${pre}`);
   // Trampas.
-  if ((spec.traps?.length ?? 0) < 3) console.log('pocas trampas', w, ex.display, spec.traps?.length);
+  // Puntos de comparación: entre 8 y 12, todos distintos.
+  { const n = (spec.at ?? []).length; ok(n >= 8 && n <= 12 && new Set(spec.at).size === n, `${w} puntos de comparación`, spec.at); }
   minTraps = Math.min(minTraps, spec.traps?.length ?? 0);
   for (const t of spec.traps ?? []) {
     const r = sub(t.value);

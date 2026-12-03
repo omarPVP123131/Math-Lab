@@ -6,6 +6,13 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.17.1] — 2026-12-02
+
+### Corregido
+
+- En «Logaritmo: dominio y derivada», cuando el dominio era estrecho, como (5, ∞), la derivada se comparaba solo en 4 puntos. Ahora siempre son entre 8 y 12: si no hay suficientes semienteros, se usan cuartos. Esto es lo que ya decía `docs/verificacion.md`, que ahora además describe bien qué puntos se usan.
+- La prueba de derivadas comprueba que cada ejercicio tiene entre 8 y 12 puntos de comparación distintos.
+
 ## [0.17.0] — 2026-12-02
 
 Segundo tema de Cálculo: las preguntas de derivación de los exámenes de Cálculo diferencial.
@@ -683,7 +690,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.17.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.17.1...HEAD
+[0.17.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.14.1...v0.15.0
