@@ -55,7 +55,8 @@ const specPlain = (a: ProofPartSpec): string => a.kind === 'number' ? q(a.value)
   : a.kind === 'poly' ? polyPlain(a.target.c, a.variable)
   : a.kind === 'complexList' ? a.targets.map(z => z.tex()).join(', ')
   : a.kind === 'fx' ? fxPlain(parseExpr(a.target))
-  : a.kind === 'interval' ? toPlain(a.target) : '';
+  : a.kind === 'interval' ? toPlain(a.target)
+  : a.kind === 'reals' ? (a.targets.length ? a.targets.map(t => fxPlain(parseExpr(t))).join(', ') : 'ninguno') : '';
 const N = Number(process.env.N ?? 150);
 for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   total++;
@@ -80,7 +81,7 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
   else if (a.kind === 'complexList') inputs = { main: ex.answerTex.replace(/z_\d = /g, '').replace(/,\\quad/g, ',') };
   else if (a.kind === 'polar') inputs = { r: a.r.tex(), t: angleTex(a.t) };
   else if (a.kind === 'roots') inputs = { r: a.r.tex(), t: a.ts.map(angleTex).join(', ') };
-  else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer' || a.kind === 'regions' || a.kind === 'interval' || a.kind === 'number' || a.kind === 'poly' || a.kind === 'nexpr' || a.kind === 'sequence' || a.kind === 'fx') inputs = { main: ex.answerTex };
+  else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer' || a.kind === 'regions' || a.kind === 'interval' || a.kind === 'number' || a.kind === 'poly' || a.kind === 'nexpr' || a.kind === 'sequence' || a.kind === 'fx' || a.kind === 'reals') inputs = { main: ex.answerTex };
   else if (a.kind === 'choice') inputs = { choice: a.correct };
   else if (a.kind === 'proof') for (const p of a.parts) inputs[p.key] = p.spec.kind === 'choice' ? p.spec.correct : p.answerTex;
   const r = check(a, inputs);
@@ -147,7 +148,7 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
       // Trampas de la parte: la demostración queda parcial y se explica el error de esa parte.
       const spec = p.spec as { traps?: { value: any; message: string }[]; variable?: string };
       for (const t of spec.traps ?? []) {
-        const tin = p.spec.kind === 'number' ? q(t.value) : p.spec.kind === 'nexpr' ? expPlain(t.value, spec.variable!) : p.spec.kind === 'poly' ? polyPlain(t.value.c, spec.variable!) : String(t.value);
+        const tin = p.spec.kind === 'number' ? q(t.value) : p.spec.kind === 'nexpr' ? expPlain(t.value, spec.variable!) : p.spec.kind === 'poly' ? polyPlain(t.value.c, spec.variable!) : p.spec.kind === 'reals' ? (t.value.length ? t.value.join(', ') : 'ninguno') : String(t.value);
         const rt = check(a, { ...inputs, [p.key]: tin });
         if (rt.status !== 'partial' || !rt.message.includes(t.message)) { fails++; console.log('TRAP FAIL (parte)', w, p.key, tin, rt); }
         inline(t.message, `${w} ${p.key} trap`);

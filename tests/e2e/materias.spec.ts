@@ -11,7 +11,7 @@ test('el inicio presenta las tres materias y los temas de Álgebra superior y C�
   const picker = page.getByRole('list', { name: 'Materias' });
   await expect(picker.getByRole('link')).toHaveText([/Álgebra superior/, /Cálculo/, /Geometría.*Próximamente/]);
   await expect(picker.getByRole('link', { name: /Cálculo/ })).not.toContainText('Próximamente');
-  await expect(page.locator('.topic-card')).toHaveCount(10);
+  await expect(page.locator('.topic-card')).toHaveCount(11);
   await expect(page.locator('.subject.soon')).toHaveCount(1);
   // Sin ejercicio a la vista: ni panel, ni teclado, ni tipo activo en el panel lateral.
   await expect(page.locator('.exercise-panel')).toBeHidden();

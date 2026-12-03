@@ -4,6 +4,7 @@
 // suelen escribir "sqrt(3)", "√3", "±", "{1,2}", "A'", "∪", etc. Esta función traduce esas
 // notaciones al subconjunto de LaTeX que entienden los parsers. Es idempotente sobre LaTeX válido.
 import type { AnswerSpec } from '../domain/types';
+import { stripUnits } from '../core/real/reals';
 
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const fromSuperscript = (m: string) => [...m].map(c => (c === '⁻' ? '-' : String(SUP.indexOf(c)))).join('');
@@ -129,6 +130,11 @@ export function normalizeInput(spec: AnswerSpec, field: string, text: string): s
     // Funciones de Cálculo escritas sin barra: «ln(x)», «exp(2x)», «sen x», «tan^2 x», «log(x)».
     s = s.replace(/(?<![\\a-zA-Z])sen(?![a-zA-Z])/g, '\\sin ')
       .replace(/(?<![\\a-zA-Z])(ln|exp|tan|sec|csc|cot|log)(?![a-zA-Z])/g, '\\$1 ');
+  }
+  if (spec.kind === 'reals') {
+    // «\text{ninguno}» del editor, unidades al final («10 ft», «5 pies») y funciones sin barra.
+    s = stripUnits(s);
+    s = s.replace(/(?<![\\a-zA-Z])(ln|exp)(?![a-zA-Z])/g, '\\$1 ');
   }
   if (spec.kind === 'setLiteral') s = convertSetBraces(s);
   if (spec.kind === 'setExpr' || spec.kind === 'regions') {

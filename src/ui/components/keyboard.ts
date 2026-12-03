@@ -60,6 +60,14 @@ const LAYERS: Layer[] = [
     ],
   },
   {
+    id: 'real', label: 'ℝ', name: 'Números reales', rows: [
+      [D('7'), D('8'), D('9'), ['\\frac{\\square}{\\square}', '\\frac{#@}{#?}', 'Fracción'], ['(\\,)', '\\left(#0\\right)', 'Paréntesis'], ['x^{\\square}', '#@^{#?}', 'Potencia'], ['\\sqrt{\\square}', '\\sqrt{#0}', 'Raíz cuadrada']],
+      [D('4'), D('5'), D('6'), ['\\cdot', '\\cdot', 'Por'], ['\\sqrt[3]{\\square}', '\\sqrt[3]{#0}', 'Raíz cúbica'], ['\\sqrt[n]{\\square}', '\\sqrt[#?]{#0}', 'Raíz n-ésima'], ['\\pi', '\\pi', 'Pi']],
+      [D('1'), D('2'), D('3'), ['-', '-', 'Menos'], ['+', '+', 'Más'], [',', ',', 'Coma (separar valores)'], ['\\varnothing', '\\varnothing', 'Ninguno']],
+      [D('0'), ['.', '.', 'Punto decimal'], ['e', 'e', 'Número e'], ['\\ln', '\\ln\\left(#0\\right)', 'Logaritmo natural'], ['\\pm', '\\pm', 'Más-menos (dos valores)']],
+    ],
+  },
+  {
     id: 'abc', label: 'abc', name: 'Letras', rows: [
       ['abcdefg'.split('').map(D)].flat() as Key[],
       ['hjkmnpq'.split('').map(D)].flat() as Key[],
@@ -146,7 +154,8 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
       : 'n';
     const letters = ex.answer.kind === 'setLiteral' && /[a-z]/.test(ex.answer.canon);
     const fxPart = a.kind === 'proof' && a.parts.some(p => p.spec.kind === 'fx');
-    layer = k === 'fx' || fxPart ? 'fx' : k === 'number' || k === 'poly' || k === 'nexpr' || k === 'sequence' || k === 'proof' ? 'seq' : k === 'interval' ? 'iv' : k === 'integer' ? 'num' : k === 'setLiteral' ? (ex.type === 's-cart' || letters ? 'abc' : 'num') : ex.type.startsWith('s-') ? 'set' : (k === 'polar' || k === 'roots') ? 'cx' : 'num';
+    const realsPart = a.kind === 'proof' && a.parts.some(p => p.spec.kind === 'reals');
+    layer = k === 'fx' || fxPart ? 'fx' : k === 'reals' || realsPart ? 'real' : k === 'number' || k === 'poly' || k === 'nexpr' || k === 'sequence' || k === 'proof' ? 'seq' : k === 'interval' ? 'iv' : k === 'integer' ? 'num' : k === 'setLiteral' ? (ex.type === 's-cart' || letters ? 'abc' : 'num') : ex.type.startsWith('s-') ? 'set' : (k === 'polar' || k === 'roots') ? 'cx' : 'num';
     renderLayer();
   };
   /** Desplaza el campo activo (o el primero) por encima del teclado si queda tapado. */
@@ -178,7 +187,16 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
   new ResizeObserver(() => {
     document.documentElement.style.setProperty('--kb-h', el.hidden ? '0px' : `${el.offsetHeight}px`);
   }).observe(el);
-  onActiveFieldChange(mf => { if (mf) keepFieldVisible(mf); });
+  // En las respuestas por partes de Cálculo, cada campo abre su grupo: intervalos, números reales o funciones.
+  const PART_LAYER: Partial<Record<string, string>> = { interval: 'iv', reals: 'real', fx: 'fx' };
+  const syncLayerWithField = (mf: HTMLElement) => {
+    const a = store.get().exercise?.answer;
+    if (a?.kind !== 'proof' || !a.multi) return;
+    if (!a.parts.some(p => p.spec.kind === 'reals' || p.spec.kind === 'fx')) return;
+    const want = PART_LAYER[a.parts.find(p => p.key === mf.dataset.key)?.spec.kind ?? ''];
+    if (want && want !== layer) { layer = want; renderLayer(); }
+  };
+  onActiveFieldChange(mf => { if (mf) { syncLayerWithField(mf); keepFieldVisible(mf); } });
   store.on(['exercise'], () => { syncLayerWithExercise(); renderVisibility(); });
   store.on(['prefs', 'view'], renderVisibility);
   syncLayerWithExercise();

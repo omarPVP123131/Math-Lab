@@ -4,6 +4,7 @@ import { ParseError, parseExpr, parseExprList, parseIntervals, parseNumberAnswer
 import { evaluate } from '../core/complex/evaluate';
 import { parseRegions } from './regions';
 import { parseFx } from '../core/real/fx';
+import { parseReals } from '../core/real/reals';
 
 export type Validation = { ok: true } | { ok: false; message: string } | { ok: null };
 
@@ -25,6 +26,7 @@ export function validateField(spec: AnswerSpec, field: string, latex: string): V
       case 'nexpr': parseNExpr(latex, spec.variable); break;
       case 'sequence': parseNumberList(latex); break;
       case 'fx': parseFx(latex, spec.variable, spec.upToConstant); break;
+      case 'reals': parseReals(latex); break;
       case 'choice': break;
       case 'proof': {
         const part = spec.parts.find(p => p.key === field);

@@ -58,4 +58,7 @@ export const CATALOG_DATA: readonly GeneratorInfo[] = [
   {"id":"der-cad","topic":"derivatives","title":"Regla de la cadena (potencias)","description":"Potencias de un polinomio con exponente entero, negativo o fraccionario (raíces): [g(x)ⁿ]' = n·g(x)ⁿ⁻¹·g'(x)."},
   {"id":"der-exp","topic":"derivatives","title":"Exponencial de base a","description":"(aᵘ)' = aᵘ·ln a·u': bases enteras y fraccionarias, exponentes polinómicos o con raíz, y productos."},
   {"id":"der-log","topic":"derivatives","title":"Logaritmo: dominio y derivada","description":"f(x) = ln(A(x)) con raíces, potencias y cocientes: dominio exacto (A > 0) y derivada usando las propiedades del logaritmo."},
+  {"id":"app-tan","topic":"applications","title":"Recta tangente y normal","description":"Ecuación de la recta tangente (y, en el nivel 3, la normal) a la gráfica de f en x = a, con polinomios, exponenciales, logaritmos, raíces y cocientes."},
+  {"id":"app-crit","topic":"applications","title":"Puntos críticos y concavidad","description":"Puntos críticos, máximos y mínimos locales (criterios de la primera y segunda derivada), crecimiento, concavidad y puntos de inflexión de un polinomio."},
+  {"id":"app-opt","topic":"applications","title":"Optimización: tanque de peso mínimo","description":"Tanque de acero de volumen fijo (base cuadrada, abierto o cerrado; placas de distinto peso; cilíndrico) con el menor peso posible: dimensiones exactas, justificación del mínimo y del papel del peso."},
 ];

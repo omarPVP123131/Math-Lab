@@ -13,7 +13,7 @@ ejercicio actual destacados, y en el modo sin interfaz (`math-lab glossary`, mé
 Math Lab no usa abreviaturas de texto en los enunciados (como «ec.» o «c.q.d.»); las únicas abreviaturas son las de la
 notación matemática y las de los identificadores de ejercicio, que se recogen al final.
 
-Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
+Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Aplicaciones de la derivada](#aplicaciones-de-la-derivada) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
 
 ## Notación común
 
@@ -360,6 +360,44 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
   - Ejemplo: $\operatorname{Dom} \ln(x - 3) = (3, \infty)$; $\operatorname{Dom} \frac{1}{x - 1} = \mathbb{R}\setminus\{1\} = (-\infty, 1) \cup (1, \infty)$
 - $A \Longrightarrow B,\quad A \Longleftrightarrow B$ — **Implica y equivale.** $\Longrightarrow$: de lo de la izquierda se deduce lo de la derecha. $\Longleftrightarrow$: las dos condiciones son equivalentes (cada una implica la otra).
   - Ejemplo: $(x - 2)^{3} > 0 \Longleftrightarrow x - 2 > 0 \Longleftrightarrow x > 2$
+
+## Aplicaciones de la derivada
+
+- $f'(c) = 0$ — **Punto crítico.** Valor $c$ del dominio donde $f'(c) = 0$ (o donde $f'$ no existe). Es el único sitio donde una función derivable puede tener un máximo o un mínimo local, pero no todo punto crítico es un extremo.
+  - Ejemplo: $f(x) = x^{3} - 6x^{2} + 9x + 1$: $f'(x) = 3(x - 1)(x - 3) = 0$ en $x = 1$ y $x = 3$.
+- $+ \to -$ — **Criterio de la primera derivada.** Si $f'$ pasa de positiva a negativa en $c$ ($f$ sube y luego baja: $\nearrow\ \searrow$) hay un máximo local; de negativa a positiva, un mínimo; si no cambia de signo, no hay extremo.
+  - Ejemplo: $f'(x) = 4(x - 1)^{2}(x + 3)$ no cambia de signo en $x = 1$: ahí no hay máximo ni mínimo.
+- $f''(c) > 0 \Rightarrow \text{mínimo}$ — **Segunda derivada y su criterio.** $f''$ es la derivada de $f'$. En un punto crítico, $f''(c) > 0$ indica un mínimo local y $f''(c) < 0$ un máximo; si $f''(c) = 0$ el criterio no decide y hay que usar el de la primera derivada.
+  - Ejemplo: $f(x) = x^{4} - 4x^{2}$: $f''(x) = 12x^{2} - 8$ y $f''(0) = -8 < 0$, así que hay un máximo local en $x = 0$.
+- $\cup,\ \cap$ — **Concavidad.** Donde $f'' > 0$ la gráfica es cóncava hacia arriba ($\cup$: la tangente queda por debajo); donde $f'' < 0$, cóncava hacia abajo ($\cap$). En los intervalos, $\cup$ significa además «unión».
+  - Ejemplo: $f''(x) = 6(x - 2)$: cóncava hacia abajo en $(-\infty, 2)$ y hacia arriba en $(2, \infty)$.
+- $f''(c) = 0$ — **Punto de inflexión.** Punto donde la gráfica cambia de concavidad: $f''$ se anula **y cambia de signo**. Un cero de $f''$ en el que $f''$ no cambia de signo no es punto de inflexión.
+  - Ejemplo: $f(x) = x^{3} - 6x^{2} + 9x + 1$: $f''(x) = 6(x - 2)$ cambia de signo en $x = 2$.
+- $(-\infty, 1) \cup (3, \infty)$ — **Intervalos de crecimiento y concavidad.** Se escriben con intervalos abiertos que terminan en los puntos críticos (o de inflexión); $\cup$ une varios y junto a $\infty$ va siempre paréntesis. $f$ es creciente donde $f' > 0$.
+  - Ejemplo: $f'(x) = 3(x - 1)(x - 3)$: creciente en $(-\infty, 1) \cup (3, \infty)$, decreciente en $(1, 3)$.
+- $y - f(a) = f'(a)(x - a)$ — **Recta tangente.** Recta que pasa por el punto $(a, f(a))$ con pendiente $m = f'(a)$ (un número). Se escribe en la forma punto-pendiente y se despeja $y = mx + b$.
+  - Ejemplo: $f(x) = x^{3} - 2x$ en $x = 1$: $f(1) = -1$, $f'(1) = 1$, así que $y + 1 = x - 1$, es decir, $y = x - 2$.
+- $m_{\perp} = -\frac{1}{m}$ — **Recta normal.** Recta perpendicular a la tangente en el mismo punto. Su pendiente es $-\frac{1}{m}$ (el producto de las dos pendientes es $-1$); solo existe así si $m \neq 0$.
+  - Ejemplo: Si la tangente tiene pendiente $2$, la normal tiene pendiente $-\frac{1}{2}$.
+- $A'(x) = 0,\quad A''(x) > 0$ — **Optimización.** Se escribe la cantidad a minimizar (área, peso, costo) en función de una sola variable usando la condición fija (el volumen), se deriva e iguala a cero, y se comprueba que es un mínimo con la segunda derivada.
+  - Ejemplo: Tanque abierto de base cuadrada y $500\ \text{ft}^{3}$: $A(x) = x^{2} + \frac{2000}{x}$, $A'(x) = 0 \iff x = 10$, $h = 5$.
+- $\ln x$ — **Logaritmo natural.** Logaritmo de base $e$, definido solo para argumentos positivos. $\ln 1 = 0$ y $(\ln x)' = \frac{1}{x}$: por eso en $x = 1$ la recta tangente a $p(x)\ln x$ es fácil de calcular.
+  - Ejemplo: $f(x) = x^{2}\ln x$: $f(1) = 0$ y $f'(1) = 1$, así que la tangente es $y = x - 1$.
+- $\sqrt[3]{1600} = 2\sqrt[3]{200}$ — **Raíz cúbica simplificada.** Se sacan los factores que son cubos perfectos: $1600 = 8 \cdot 200$ y $\sqrt[3]{8} = 2$. Una respuesta exacta se deja con la raíz; $11.696$ es solo una aproximación.
+  - Ejemplo: $\sqrt[3]{500} = \sqrt[3]{125 \cdot 4} = 5\sqrt[3]{4}$
+  - Escritura: en el teclado matemático, Números reales › ∛□; en texto plano, `2\sqrt[3]{200}`, `1600^(1/3)`.
+- $\pm$ — **Más o menos.** Abrevia dos valores: $x = \pm\sqrt{2}$ significa $x = \sqrt{2}$ o $x = -\sqrt{2}$. En una respuesta cuenta como dos números.
+  - Ejemplo: $x^{2} = 2 \iff x = \pm\sqrt{2}$
+  - Escritura: en el teclado matemático, Números reales › ±; en texto plano, `±sqrt(2)`, `+-sqrt(2)`.
+- $A \iff B$ — **Equivale (si y solo si).** Las dos condiciones son equivalentes: se usa al despejar una ecuación paso a paso. $\Longrightarrow$ indica solo que de la izquierda se deduce la derecha.
+  - Ejemplo: $2x^{3} = 1000 \iff x^{3} = 500$
+- $x \times h$ — **Dimensiones de una placa.** Un rectángulo de lados $x$ y $h$; su área es $xh$.
+  - Ejemplo: Las paredes de un tanque de base $x \times x$ y altura $h$ son cuatro rectángulos $x \times h$: área $4xh$.
+- $\pi$ — **Número π.** $\pi \approx 3.1416$. Aparece en el área del círculo ($\pi r^{2}$) y en el área lateral de un cilindro ($2\pi rh$); en una respuesta exacta se deja indicado.
+  - Ejemplo: $r = \sqrt[3]{\frac{1000}{\pi}} = \frac{10}{\sqrt[3]{\pi}}$
+- $\text{ninguno}$ — **Ninguno.** Respuesta cuando no hay ningún valor (por ejemplo, ningún mínimo local). También se acepta $\varnothing$.
+  - Ejemplo: $f'(x) = -12(x - 1)^{2}(x + 3)$: un máximo en $x = -3$ y ningún mínimo.
+  - Escritura: en el teclado matemático, Números reales › ∅; en texto plano, `ninguno`, `no hay`, `∅`.
 
 ## Símbolos con varios significados
 

@@ -1532,3 +1532,94 @@ Campos de respuesta:
 
 - `dom`: Un subconjunto de ℝ en notación de intervalos: [a, b], (a, b), [a, b) o (a, b]. -∞ y ∞ (escriba inf o ∞) van siempre con paréntesis. Una varios intervalos con ∪ (o U) y escriba los puntos aislados entre llaves, p. ej. {3}. También se aceptan ℝ (o R), ℝ \ {a, b} y ∅. Los extremos son exactos: enteros o fracciones como 3/2. Ejemplos: `[2, inf)`, `(-inf, 1) U (1, inf)`, `R \ {3}`, `[-1/2, 4]`, `(-∞, 0] ∪ [4, ∞)`, `∅`.
 - `der`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =». Se compara por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `e^(3x)*(3x^2 + 2x)`, `(1 - ln(x))/x^2`, `2^(x^2-x)*ln(2)*(2x-1)`, `f'(x) = x/sqrt(x^2+1)`.
+
+## Aplicaciones de la derivada
+
+Notación del tema: [glosario](glosario.md#aplicaciones-de-la-derivada).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `app-tan` | Recta tangente y normal | Función de x (comparada en puntos del dominio); varios resultados, por partes |
+| `app-crit` | Puntos críticos y concavidad | Varios resultados, por partes |
+| `app-opt` | Optimización: tanque de peso mínimo | Varios resultados, por partes |
+
+### Recta tangente y normal (`app-tan`)
+
+Ecuación de la recta tangente (y, en el nivel 3, la normal) a la gráfica de f en x = a, con polinomios, exponenciales, logaritmos, raíces y cocientes.
+
+**Ejemplo, nivel Básico** — `app-tan/1/7`
+
+> Halla la ecuación de la recta tangente a la gráfica de $f$ en $x = 0$. Escríbela en la forma $y = mx + b$.
+>
+> $$f(x) = -x^{3} + x^{2} + 5x - 4$$
+
+Respuesta: $y = 5x - 4$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `app-tan/3/7`
+
+> Halla las ecuaciones de la recta tangente y de la recta normal a la gráfica de $f$ en $x = 1$, en la forma $y = mx + b$.
+>
+> $$f(x) = \left(-x + 3\right)e^{-x + 1}$$
+
+Respuesta: $\begin{aligned}&\text{Recta tangente: } y = -3x + 5 \\ &\text{Recta normal: } y = \frac{1}{3}x + \frac{5}{3}\end{aligned}$ · 6 pasos de solución · 2 pistas
+
+Campos de respuesta (función de x (comparada en puntos del dominio)):
+
+- `main`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =». Se compara por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `e^(3x)*(3x^2 + 2x)`, `(1 - ln(x))/x^2`, `2^(x^2-x)*ln(2)*(2x-1)`, `f'(x) = x/sqrt(x^2+1)`.
+
+Campos de respuesta (varios resultados, por partes):
+
+- `tan`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =». Se compara por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `e^(3x)*(3x^2 + 2x)`, `(1 - ln(x))/x^2`, `2^(x^2-x)*ln(2)*(2x-1)`, `f'(x) = x/sqrt(x^2+1)`.
+- `norm`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =». Se compara por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `e^(3x)*(3x^2 + 2x)`, `(1 - ln(x))/x^2`, `2^(x^2-x)*ln(2)*(2x-1)`, `f'(x) = x/sqrt(x^2+1)`.
+
+### Puntos críticos y concavidad (`app-crit`)
+
+Puntos críticos, máximos y mínimos locales (criterios de la primera y segunda derivada), crecimiento, concavidad y puntos de inflexión de un polinomio.
+
+**Ejemplo, nivel Básico** — `app-crit/1/7`
+
+> Encuentra los puntos críticos de $f$ y clasifícalos (criterio de la primera derivada). Después estudia la concavidad y los puntos de inflexión. Da valores exactos.
+>
+> $$f(x) = 2x^{3} + 15x^{2} + 36x + 5$$
+
+Respuesta: $\begin{aligned}&\text{Puntos críticos: } x = -3,\ x = -2 \\ &\text{Máximos locales: } x = -3 \\ &\text{Mínimos locales: } x = -2 \\ &\text{Crecimiento: } (-\infty,\ -3) \cup (-2,\ \infty) \\ &\text{Puntos de inflexión: } x = -\frac{5}{2} \\ &\text{Concavidad: } (-\frac{5}{2},\ \infty)\end{aligned}$ · 9 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `app-crit/3/7`
+
+> Encuentra los puntos críticos de $f$ y clasifícalos (criterio de la primera derivada). Después estudia la concavidad y los puntos de inflexión. Da valores exactos.
+>
+> $$f(x) = -3x^{4} + 28x^{3} - 90x^{2} + 108x + 1$$
+
+Respuesta: $\begin{aligned}&\text{Puntos críticos: } x = 1,\ x = 3 \\ &\text{Máximos locales: } x = 1 \\ &\text{Mínimos locales: } \text{ninguno} \\ &\text{Crecimiento: } (-\infty,\ 1) \\ &\text{Puntos de inflexión: } x = \frac{5}{3},\ x = 3 \\ &\text{Concavidad: } (\frac{5}{3},\ 3)\end{aligned}$ · 10 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `crit`: Números reales exactos separados por comas (o punto y coma), en cualquier orden: enteros, fracciones (3/2), raíces (sqrt(2), \sqrt[3]{4}), π o e; «±» escribe dos valores. Si no hay ninguno: «ninguno» o ∅. Se compara numéricamente (tolerancia relativa 1e-8). Ejemplos: `1, 3`, `-sqrt(2), 0, sqrt(2)`, `±sqrt(6)/3`, `ninguno`.
+- `max`: Números reales exactos separados por comas (o punto y coma), en cualquier orden: enteros, fracciones (3/2), raíces (sqrt(2), \sqrt[3]{4}), π o e; «±» escribe dos valores. Si no hay ninguno: «ninguno» o ∅. Se compara numéricamente (tolerancia relativa 1e-8). Ejemplos: `1, 3`, `-sqrt(2), 0, sqrt(2)`, `±sqrt(6)/3`, `ninguno`.
+- `min`: Números reales exactos separados por comas (o punto y coma), en cualquier orden: enteros, fracciones (3/2), raíces (sqrt(2), \sqrt[3]{4}), π o e; «±» escribe dos valores. Si no hay ninguno: «ninguno» o ∅. Se compara numéricamente (tolerancia relativa 1e-8). Ejemplos: `1, 3`, `-sqrt(2), 0, sqrt(2)`, `±sqrt(6)/3`, `ninguno`.
+- `inc`: Un subconjunto de ℝ en notación de intervalos: [a, b], (a, b), [a, b) o (a, b]. -∞ y ∞ (escriba inf o ∞) van siempre con paréntesis. Una varios intervalos con ∪ (o U) y escriba los puntos aislados entre llaves, p. ej. {3}. También se aceptan ℝ (o R), ℝ \ {a, b} y ∅. Los extremos son exactos: enteros o fracciones como 3/2. Ejemplos: `[2, inf)`, `(-inf, 1) U (1, inf)`, `R \ {3}`, `[-1/2, 4]`, `(-∞, 0] ∪ [4, ∞)`, `∅`.
+- `infl`: Números reales exactos separados por comas (o punto y coma), en cualquier orden: enteros, fracciones (3/2), raíces (sqrt(2), \sqrt[3]{4}), π o e; «±» escribe dos valores. Si no hay ninguno: «ninguno» o ∅. Se compara numéricamente (tolerancia relativa 1e-8). Ejemplos: `1, 3`, `-sqrt(2), 0, sqrt(2)`, `±sqrt(6)/3`, `ninguno`.
+- `up`: Un subconjunto de ℝ en notación de intervalos: [a, b], (a, b), [a, b) o (a, b]. -∞ y ∞ (escriba inf o ∞) van siempre con paréntesis. Una varios intervalos con ∪ (o U) y escriba los puntos aislados entre llaves, p. ej. {3}. También se aceptan ℝ (o R), ℝ \ {a, b} y ∅. Los extremos son exactos: enteros o fracciones como 3/2. Ejemplos: `[2, inf)`, `(-inf, 1) U (1, inf)`, `R \ {3}`, `[-1/2, 4]`, `(-∞, 0] ∪ [4, ∞)`, `∅`.
+
+### Optimización: tanque de peso mínimo (`app-opt`)
+
+Tanque de acero de volumen fijo (base cuadrada, abierto o cerrado; placas de distinto peso; cilíndrico) con el menor peso posible: dimensiones exactas, justificación del mínimo y del papel del peso.
+
+**Ejemplo, nivel Básico** — `app-opt/1/7`
+
+> Se va a construir un tanque de acero **abierto** (sin tapa) de base rectangular, con el largo igual al doble del ancho, con un volumen de $2304\ \text{m}^{3}$. Todas las placas tienen el mismo espesor. ¿Qué dimensiones hacen que el tanque pese lo menos posible? Da valores exactos (con raíces si hace falta) y justifica que es un mínimo.
+
+Respuesta: $\begin{aligned}&\text{Ancho de la base: } 12\ \text{m} \\ &\text{Altura: } 8\ \text{m} \\ &\text{Área mínima: } 864\ \text{m}^{2}\end{aligned}$ · 8 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `app-opt/3/7`
+
+> Un tanque de acero **abierto** de base cuadrada debe contener $750\ \text{ft}^{3}$. La placa de la base es más gruesa y pesa $2\ \text{lb/ft}^{2}$; las paredes pesan $3\ \text{lb/ft}^{2}$. ¿Qué dimensiones dan el tanque más ligero? Da valores exactos (con raíces si hace falta) y justifica que es un mínimo.
+
+Respuesta: $\begin{aligned}&\text{Lado de la base: } 5\sqrt[3]{18}\ \text{ft} \\ &\text{Altura: } \frac{5\sqrt[3]{18}}{3}\ \text{ft} \\ &\text{Peso mínimo: } 450\sqrt[3]{12}\ \text{lb}\end{aligned}$ · 8 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `x`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
+- `h`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
+- `best`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
+- `why`: Una de las opciones: "a" (Se maximizó el área para que las paredes soporten el peso del agua.); "b" (Las placas tienen el mismo espesor, así que el peso es proporcional al área de acero: minimizar el peso equivale a minimizar el área.); "c" (Se minimizó el volumen del tanque, porque un tanque más pequeño pesa menos.); "d" (El peso es proporcional al volumen, que está fijo, así que no influye en el resultado.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.

@@ -100,14 +100,15 @@ const scrollRoot = (n: Node | null) => (n instanceof Element ? n : n?.parentElem
 const scrollObserver = typeof ResizeObserver !== 'undefined'
   ? new ResizeObserver(entries => {
     const els = [...new Set(entries.map(e => scrollRoot(e.target)))].filter((e): e is HTMLElement => !!e?.isConnected);
-    const over = els.map(e => e.scrollWidth > e.clientWidth + 1); // primero todas las lecturas…
+    // Sin margen: un desbordamiento de 1 px (redondeo de KaTeX) también se puede desplazar, y axe lo cuenta.
+    const over = els.map(e => e.scrollWidth > e.clientWidth); // primero todas las lecturas…
     els.forEach((e, i) => applyScrollable(e, over[i])); // …después las escrituras (no cambian la maquetación)
   })
   : null;
 
 function recheck(el: HTMLElement | null | undefined) {
   if (!el) return;
-  if (!scrollObserver) { requestAnimationFrame(() => applyScrollable(el, el.scrollWidth > el.clientWidth + 1)); return; }
+  if (!scrollObserver) { requestAnimationFrame(() => applyScrollable(el, el.scrollWidth > el.clientWidth)); return; }
   scrollObserver.unobserve(el);
   scrollObserver.observe(el);
 }

@@ -31,6 +31,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Organización por materias (Álgebra superior, Cálculo, Geometría), página de inicio y arranque más rápido | Disponible | 0.15.0 |
 | Cálculo · Dominio y límites: dominio natural, límites 0/0 (factorización y radicales) y derivada por definición | Disponible | 0.16.0 |
 | Cálculo · Reglas de derivación: producto, cociente, cadena, exponenciales de base a y logaritmos con dominio | Disponible | 0.17.0 |
+| Cálculo · Aplicaciones de la derivada: recta tangente, puntos críticos, concavidad e inflexión, y optimización | Disponible | 0.18.0 |
 
 ## Cálculo y Geometría
 
@@ -44,11 +45,11 @@ Los temas salen de tres exámenes reales: dos de Cálculo diferencial (versiones
 |---|---|---|
 | 0.16.0 (publicada) | Dominio y límites | Dominio de √(2x − 1)/(x − 3) y de ln(√(x² + 1)/(x − 1)²); límites 0/0 por factorización y con radicales; f′(2) por definición |
 | 0.17.0 (publicada) | Reglas de derivación | Producto con e^{kx}, cociente con ln x, cadena sobre una potencia de un polinomio, 2^{x² − x}, ln(√(x² + 1)/(x − 1)²) con propiedades de los logaritmos |
-| 0.18.0 | Aplicaciones de la derivada | Recta tangente; puntos críticos, máximos y mínimos, concavidad e inflexión (x³ − 6x² + 9x + 1, x⁴ − 4x²); optimización (tanque abierto de base cuadrada con volumen fijo y mínimo material) |
+| 0.18.0 (publicada) | Aplicaciones de la derivada | Recta tangente; puntos críticos, máximos y mínimos, concavidad e inflexión (x³ − 6x² + 9x + 1, x⁴ − 4x²); optimización (tanque abierto de base cuadrada con volumen fijo y mínimo material) |
 | 0.19.0 | Sumas de Riemann e integral definida | Suma de Riemann con extremos derechos (escribirla y calcularla); integral definida de polinomios; teorema fundamental con la regla de la cadena (derivar ∫₀^{x²+1} √(1 + t⁴) dt); área entre curvas con sus puntos de corte y área total con cambio de signo |
 | 0.20.0 | Técnicas de integración | Sustitución (indefinida y definida, p. ej. ∫x²/(2 + x³)³ dx y ∫₀² x√(5 + x²) dx), integración por partes repetida (∫x⁴e^{2x} dx), potencias de tangente y secante (∫tan⁴x dx, ∫tan⁴x sec²x dx) |
 
-Desde 0.17.0 las respuestas pueden ser funciones: el tipo `fx` compara una expresión en x por sus valores en puntos del dominio y, para las primitivas de 0.20.0, salvo una constante (ya implementado con `upToConstant`).
+Desde 0.17.0 las respuestas pueden ser funciones: el tipo `fx` compara una expresión en x por sus valores en puntos del dominio y, para las primitivas de 0.20.0, salvo una constante (ya implementado con `upToConstant`). Desde 0.18.0 también pueden ser listas de números reales exactos (`reals`: puntos críticos, extremos, dimensiones óptimas), con raíces, π, «±» y «ninguno», sin importar el orden y con las unidades opcionales.
 
 ### Geometría
 

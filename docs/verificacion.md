@@ -128,6 +128,15 @@ Cada valor se evalúa de forma exacta (fracciones, radicales y complejos) y se e
 - **Dominio** (logaritmo con raíces y cocientes): en 241 puntos entre −10 y 10, la función está definida si y solo si el punto pertenece al dominio de la respuesta.
 - **Trampas y mensajes:** cada ejercicio tiene al menos tres errores habituales con mensaje propio, distintos entre sí y de la respuesta; una respuesta incorrecta cualquiera recibe un contraejemplo.
 
+### Aplicaciones de la derivada
+
+`tests/applications.test.ts` rehace cada ejercicio a partir del enunciado, sin usar las fórmulas de los generadores (150 semillas por tipo y nivel):
+
+- **Recta tangente y normal:** la recta de la respuesta pasa por (a, f(a)) y su pendiente coincide con la derivada numérica (f(a + h) − f(a − h)) / 2h de la función del enunciado; la de la normal es −1 entre esa pendiente.
+- **Puntos críticos:** f′ vale 0 en cada punto de la respuesta y en ningún otro (cambios de signo en una malla fina entre −12 y 12, desplazada para no caer en los propios puntos). Cada punto se clasifica según el signo de f′ a ambos lados: los máximos y mínimos de la respuesta son exactamente los cambios de signo, y los puntos críticos sin cambio de signo no aparecen como extremos. Los puntos de inflexión son exactamente los cambios de signo de f″, y los intervalos de crecimiento y de concavidad coinciden punto a punto con el signo de f′ y f″.
+- **Optimización:** del enunciado se leen el volumen, las unidades, la forma de la base, si el tanque es abierto o cerrado, los pesos por unidad de área o si es un cilindro; la función objetivo se minimiza numéricamente (búsqueda de la sección áurea) y el mínimo coincide con las dimensiones y el valor de la respuesta.
+- **Listas de números reales:** casos sueltos del corrector: orden indiferente, «±», «ninguno», unidades, valores que faltan o sobran (calificación parcial) y decimales aproximados («Casi»).
+
 ### Conjuntos definidos por comprensión
 
 Los ejercicios de extensión y comprensión (`s-ext`, `s-comp`, `s-rel`) dependen de que la extensión calculada sea exactamente el conjunto descrito. Para ello:
@@ -139,7 +148,7 @@ Los ejercicios de extensión y comprensión (`s-ext`, `s-comp`, `s-rel`) depende
 
 ## 5. Garantías y límites
 
-- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (25 200 ejercicios; 1 000 semillas en la integración continua), además de compilar con KaTeX todo el LaTeX producido.
+- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (26 550 ejercicios; 1 000 semillas en la integración continua), además de compilar con KaTeX todo el LaTeX producido.
 - La comparación exacta no tiene error de redondeo. La comparación numérica puede, en teoría, aceptar valores distintos a menos de 10⁻⁹ de la respuesta; solo se usa cuando la expresión del usuario no admite evaluación exacta, y la interfaz lo señala.
 - La comprobación de forma binómica es estructural: no exige que las fracciones estén reducidas ni que los radicales estén simplificados, siempre que el valor sea exacto y la estructura sea a + bi.
 - La minimalidad de las expresiones de conjuntos se mide por número de apariciones de variables respecto a una forma de referencia; no se exige una forma concreta entre las equivalentes de igual tamaño.

@@ -146,6 +146,17 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
         plainExamples: a.upToConstant ? [`${v}^3/3 + C`, `-1/(6(2+${v}^3)^2)`, `ln(${v}^2+1)/2`] : [`e^(3${v})*(3${v}^2 + 2${v})`, `(1 - ln(${v}))/${v}^2`, `2^(${v}^2-${v})*ln(2)*(2${v}-1)`, `f'(${v}) = ${v}/sqrt(${v}^2+1)`],
       }];
     }
+    case 'reals': return [{
+      key: 'main', label: a.label ?? (a.single ? 'Número' : 'Valores'), placeholder: '',
+      examples: a.single ? ['10', '2\\sqrt[3]{200}', '\\frac{5\\sqrt[3]{4}}{2}'] : ['1,\\ 3', '-\\sqrt{2},\\ 0,\\ \\sqrt{2}', '\\pm\\frac{\\sqrt{6}}{3}', '\\text{ninguno}'],
+      help: a.single
+        ? 'Un número exacto: entero, fracción o con raíces (p. ej. $2\\sqrt[3]{200}$). Sin aproximaciones decimales.'
+        : 'Valores exactos separados por comas, en cualquier orden; puedes usar $\\pm$. Si no hay ninguno, escribe «ninguno» o $\\varnothing$.',
+      format: a.single
+        ? 'Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \\sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m).'
+        : 'Números reales exactos separados por comas (o punto y coma), en cualquier orden: enteros, fracciones (3/2), raíces (sqrt(2), \\sqrt[3]{4}), π o e; «±» escribe dos valores. Si no hay ninguno: «ninguno» o ∅. Se compara numéricamente (tolerancia relativa 1e-8).',
+      plainExamples: a.single ? ['10', '2*\\sqrt[3]{200}', '5\\sqrt[3]{4}/2', '10 ft'] : ['1, 3', '-sqrt(2), 0, sqrt(2)', '±sqrt(6)/3', 'ninguno'],
+    }];
     case 'sequence': return [{
       key: 'main', label: a.label ?? 'Números', placeholder: '',
       examples: ['5,\\ 9,\\ 13', '\\frac{1}{2},\\ 1,\\ \\frac{3}{2}'],

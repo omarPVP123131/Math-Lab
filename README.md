@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.17.1-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.18.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -58,8 +58,9 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 |---|---|
 | Dominio y límites | Dominio natural (raíces cuadradas, denominadores y logaritmos; desigualdades lineales, tablas de signos y uniones de intervalos), límites 0/0 por factorización (Ruffini, diferencias de potencias, raíces dobles), límites 0/0 con radicales (conjugado en el numerador, en el denominador o en ambos) y derivada en un punto por definición (polinomios, funciones racionales y raíces) |
 | Reglas de derivación | Regla del producto con exponenciales p(x)·e^{g(x)}, regla del cociente con ln x (incluidos cocientes donde los logaritmos se cancelan), regla de la cadena en potencias con exponente entero, negativo o fraccionario (raíces), exponenciales de base a (2^{x² − x}, bases fraccionarias, a^{√(x² + k)}) y logaritmos de productos, cocientes y raíces con su dominio. Las respuestas son funciones de x, aceptadas en cualquier forma equivalente |
+| Aplicaciones de la derivada | Recta tangente (y normal) a polinomios, productos con eˣ y ln x, raíces y cocientes; puntos críticos con su clasificación (máximos, mínimos y puntos críticos que no son extremos), intervalos de crecimiento y concavidad y puntos de inflexión en cúbicas, bicuadradas y polinomios con raíces dobles; optimización de tanques abiertos o cerrados de base cuadrada o rectangular, con volumen fijo y mínimo material o mínimo peso con chapas de distinto peso, y de tanques cilíndricos abiertos, con resultados exactos con raíces cúbicas simplificadas |
 
-Próximos temas de Cálculo: aplicaciones de la derivada, sumas de Riemann e integral definida, y técnicas de integración (véase la [hoja de ruta](docs/hoja-de-ruta.md#cálculo-y-geometría)).
+Próximos temas de Cálculo: sumas de Riemann e integral definida, y técnicas de integración (véase la [hoja de ruta](docs/hoja-de-ruta.md#cálculo-y-geometría)).
 
 ### Geometría
 

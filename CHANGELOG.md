@@ -6,6 +6,28 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.18.0] — 2026-12-02
+
+Tercer tema de Cálculo: las preguntas de aplicaciones de la derivada de los exámenes de Cálculo diferencial (recta tangente, puntos críticos y concavidad, y el tanque de mínimo peso).
+
+### Añadido
+
+- **Cálculo · Aplicaciones de la derivada**, con tres tipos de ejercicio y tres niveles cada uno:
+  - **Recta tangente:** a un polinomio como x³ − 2x en x = 1; en el nivel intermedio, a p(x)·e^(kx + b), p(x)·ln x, √(x² + k), √(bx + c) y cocientes (ax + b)/(x + d); en el avanzado, la tangente y la normal. La solución calcula el punto y la pendiente, escribe la forma punto-pendiente y despeja y = mx + b.
+  - **Puntos críticos y concavidad**, por partes: puntos críticos, máximos y mínimos locales, puntos de inflexión, intervalos de crecimiento y de concavidad. Cúbicas con puntos críticos enteros (x³ − 6x² + 9x + 1), bicuadradas (x⁴ − 4x², con ±√k) y polinomios de grado 4 con una raíz doble de f′, donde hay un punto crítico que no es ni máximo ni mínimo. Con tablas de signos de f′ y f″ y el criterio de la segunda derivada.
+  - **Optimización:** tanque abierto o cerrado de base cuadrada o rectangular (x × 2x) con volumen fijo en ft³ o m³ y mínimo material, como el de 500 ft³ (base 10 × 10, altura 5) o el de 800 ft³ (x = 2∛200, h = ∛200); en el nivel avanzado, chapas de distinto peso para la base y las paredes (mínimo peso) o un tanque cilíndrico abierto (radio igual a la altura, con π en el resultado). Pide el lado, la altura y el valor mínimo exactos, y explicar cómo interviene el peso.
+- Nuevo tipo de respuesta **lista de números reales** (`reals`): valores exactos con fracciones, raíces cuadradas y cúbicas, π y e, separados por comas y en cualquier orden. «±√2» cuenta como dos valores; «ninguno», «no hay» o ∅ es la lista vacía. Si faltan o sobran valores la calificación es parcial y lo dice; un decimal aproximado recibe «Casi: da el valor exacto». Las unidades (ft, m, ft², lb…) son opcionales.
+- Grupo «Números reales» (ℝ) en el teclado virtual: fracción, potencia, raíces cuadrada, cúbica y n-ésima, π, e, ln, coma, ± y «Ninguno». En los ejercicios por partes, cada campo abre su grupo (intervalos, números reales o funciones).
+- 16 entradas nuevas en el glosario (159 en total): punto crítico, criterios de la primera y la segunda derivada, concavidad, punto de inflexión, recta tangente y normal, optimización, raíz cúbica simplificada, ± y «ninguno», entre otras.
+- `tests/applications.test.ts` rehace cada ejercicio a partir del enunciado: derivada numérica para la tangente, signos de f′ y f″ en una malla fina para los puntos críticos, la inflexión y los intervalos, y búsqueda numérica del mínimo para la optimización (unas 830 000 comprobaciones).
+
+### Cambiado
+
+- Las unidades al final de una respuesta numérica se reconocen en un solo lugar, que ahora también acepta `\text{ft}`, ft², m³ y lb.
+
+### Corregido
+
+- Una fórmula que desbordaba su recuadro por un solo píxel (pasaba con algunos polinomios largos en pantallas de móvil) se podía desplazar pero no recibía el foco del teclado. Ahora cualquier desbordamiento la hace accesible con las flechas.
 ## [0.17.1] — 2026-12-02
 
 ### Corregido

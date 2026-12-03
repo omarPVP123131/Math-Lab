@@ -21,7 +21,7 @@ Todas las funciones están disponibles sin ratón ni pantalla táctil.
 | ? | Abre la ayuda. |
 | Escape | Cierra el diálogo o el panel lateral abierto. |
 
-- **Teclado virtual.** Las pestañas siguen el patrón de pestañas de WAI-ARIA: un único punto de tabulación y las flechas, Inicio y Fin para cambiar de pestaña. En pantallas estrechas la barra de pestañas se desplaza en horizontal y muestra siempre la seleccionada; el botón de cerrar queda fijo a la derecha. Las respuestas de Cálculo abren el grupo «Funciones (Cálculo)» (ln, eˣ, raíces, seno, coseno, tangente, secante y la constante C). Cada tecla es un botón y se pulsa con Enter o con la barra espaciadora.
+- **Teclado virtual.** Las pestañas siguen el patrón de pestañas de WAI-ARIA: un único punto de tabulación y las flechas, Inicio y Fin para cambiar de pestaña. En pantallas estrechas la barra de pestañas se desplaza en horizontal y muestra siempre la seleccionada; el botón de cerrar queda fijo a la derecha. Las respuestas de Cálculo abren el grupo «Funciones (Cálculo)» (ln, eˣ, raíces, seno, coseno, tangente, secante y la constante C); las que piden números reales (puntos críticos, dimensiones óptimas) abren «Números reales» (fracción, raíces cuadrada, cúbica y n-ésima, π, e, ln, la coma para separar valores, ± y «Ninguno»). En un ejercicio por partes el grupo cambia al pasar el foco a cada campo. Cada tecla es un botón y se pulsa con Enter o con la barra espaciadora.
 - **Dificultad.** Los tres niveles son botones de alternancia (`aria-pressed`). No se usa un grupo de opciones con flechas, porque cambiar de nivel genera un ejercicio nuevo y no debe ocurrir al desplazarse.
 - **Fórmulas anchas.** Las fórmulas que no caben en pantalla se desplazan horizontalmente. Cuando hay desbordamiento, la región recibe el foco para poder desplazarla con las flechas.
 - **Foco tras cada acción.** Al mostrar la solución, el foco pasa a ella. *Siguiente paso* lo mantiene en el botón y, en el último paso, lo lleva a la respuesta final. *Mostrar todo* lo lleva al primer paso nuevo. El foco nunca queda en un control que desaparece.
@@ -60,6 +60,8 @@ La prueba `tests/e2e/accesibilidad.spec.ts` se ejecuta en la integración contin
 `tests/e2e/relaciones.spec.ts` comprueba la descripción accesible del grafo, las respuestas de pares y de clases con sus mensajes y la ausencia de infracciones de axe en ambos temas, también con la solución completa desplegada.
 
 `tests/e2e/materias.spec.ts` comprueba la página de inicio y las de materia: encabezados y regiones con nombre, la ruta (`nav` «Ruta», con la página actual marcada con `aria-current`), las pestañas de materia de la barra superior (`aria-current` en la materia actual), el foco que pasa al título al cambiar de página, la navegación con Atrás y la ausencia de infracciones de axe en el inicio, en Álgebra superior, en Cálculo y en una materia «Próximamente», en ambos temas.
+
+`tests/e2e/aplicaciones.spec.ts` comprueba las respuestas por partes de «Aplicaciones de la derivada» (listas de números reales con calificación parcial, «ninguno», decimales aproximados), que el teclado abre «Números reales» y cambia de grupo con el campo enfocado, y la ausencia de infracciones de axe con la solución abierta (tablas de signos, optimización y recta tangente).
 
 `tests/e2e/calculo.spec.ts` comprueba la página de Cálculo, los dominios escritos como unión de intervalos, los mensajes de los errores habituales en los límites y la ausencia de infracciones de axe con la solución abierta (tabla de signos y derivada por definición).
 

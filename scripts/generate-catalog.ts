@@ -13,7 +13,7 @@ const KIND: Record<AnswerSpec['kind'], string> = {
   complex: 'Número complejo', complexList: 'Lista de números complejos', polar: 'Módulo y argumento',
   roots: 'Módulo común y lista de argumentos', setLiteral: 'Conjunto por extensión', setExpr: 'Expresión de conjuntos',
   integer: 'Número entero', choice: 'Opción múltiple', regions: 'Regiones de un diagrama de Venn',
-  interval: 'Intervalo o unión de intervalos', number: 'Número exacto', poly: 'Expresión polinómica', nexpr: 'Expresión en n (potencias o fracciones)', fx: 'Función de x (comparada en puntos del dominio)',
+  interval: 'Intervalo o unión de intervalos', number: 'Número exacto', poly: 'Expresión polinómica', nexpr: 'Expresión en n (potencias o fracciones)', fx: 'Función de x (comparada en puntos del dominio)', reals: 'Lista de números reales exactos (raíces, fracciones, π)',
   sequence: 'Lista ordenada de números', proof: 'Demostración por inducción, por partes',
 };
 
