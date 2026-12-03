@@ -54,6 +54,8 @@ test('conjunto cociente: falta una clase, después correcto', async ({ page }) =
 
 for (const theme of ['light', 'dark'] as const) {
   test(`sin infracciones de axe en relaciones (tema ${theme === 'light' ? 'claro' : 'oscuro'})`, async ({ page }) => {
+    // Varios ejercicios con la solución completa, cada uno con su análisis de axe: rozaba los 30 s por defecto.
+    test.setTimeout(90_000);
     await page.addInitScript(t => localStorage.setItem('math-lab:prefs:v1', JSON.stringify({ theme: t })), theme);
     for (const id of ['r-props/1/2', 'r-close/2/2', 'r-classes/1/1', 'r-props/3/4']) {
       await openExercise(page, id);

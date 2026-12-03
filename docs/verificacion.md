@@ -107,6 +107,14 @@ Cada valor se evalúa de forma exacta (fracciones, radicales y complejos) y se e
 - **Raíces conjugadas:** comprueba el grado mínimo y la raíz doble con la derivada.
 - **Variedad:** más del 60 % de enunciados distintos por tipo y nivel.
 
+### Dominio y límites
+
+`tests/limits.test.ts` lee la función del enunciado y la evalúa con aritmética de coma flotante propia, sin usar los generadores:
+
+- **Dominio:** en 241 puntos entre −10 y 10 (con denominadores 2, 3, 4 y 6, de modo que caen en los extremos fraccionarios), la función está definida (raíces de números no negativos, logaritmos de positivos, sin dividir entre 0) si y solo si el punto pertenece al conjunto de la respuesta. También comprueba que la respuesta escrita en texto plano (`ℝ \ {3}`, `[1/2, ∞) - {3}`) se acepta.
+- **Límites 0/0:** al sustituir x = a la expresión no está definida, y la media de f(a − h) y f(a + h) con h = 10⁻⁴ coincide con el valor oficial. Cada error habitual previsto (responder 0 o 1, sustituir −a, olvidar el 2 del conjugado) produce su propio mensaje.
+- **Derivada por definición:** la diferencia centrada (f(a + h) − f(a − h)) / 2h coincide con el valor oficial.
+
 ### Conjuntos definidos por comprensión
 
 Los ejercicios de extensión y comprensión (`s-ext`, `s-comp`, `s-rel`) dependen de que la extensión calculada sea exactamente el conjunto descrito. Para ello:
@@ -118,7 +126,7 @@ Los ejercicios de extensión y comprensión (`s-ext`, `s-comp`, `s-rel`) depende
 
 ## 5. Garantías y límites
 
-- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (21 150 ejercicios; 1 000 semillas en la integración continua), además de compilar con KaTeX todo el LaTeX producido.
+- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (22 950 ejercicios; 1 000 semillas en la integración continua), además de compilar con KaTeX todo el LaTeX producido.
 - La comparación exacta no tiene error de redondeo. La comparación numérica puede, en teoría, aceptar valores distintos a menos de 10⁻⁹ de la respuesta; solo se usa cuando la expresión del usuario no admite evaluación exacta, y la interfaz lo señala.
 - La comprobación de forma binómica es estructural: no exige que las fracciones estén reducidas ni que los radicales estén simplificados, siempre que el valor sea exacto y la estructura sea a + bi.
 - La minimalidad de las expresiones de conjuntos se mide por número de apariciones de variables respecto a una forma de referencia; no se exige una forma concreta entre las equivalentes de igual tamaño.

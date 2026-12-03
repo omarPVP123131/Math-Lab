@@ -20,8 +20,8 @@ export type Difficulty = 1 | 2 | 3;
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: 'Básico', 2: 'Intermedio', 3: 'Avanzado' };
 /**
  * Materias (áreas de las matemáticas). Cada una agrupa temas y vive en su propia carpeta
- * (src/domain/<área>/), con sus generadores y su cargador por tema. Cálculo y Geometría están
- * declaradas, sin temas todavía: la interfaz las muestra como «Próximamente». Para añadir un tema a
+ * (src/domain/<área>/), con sus generadores y su cargador por tema. Geometría está declarada, sin
+ * temas todavía: la interfaz la muestra como «Próximamente». Para añadir un tema a
  * una materia: su tipo de temas, sus etiquetas, su entrada en AREA_TOPICS y su carpeta
  * (véase docs/arquitectura.md).
  */
@@ -34,22 +34,22 @@ export const AREA_SLUG: Record<Area, string> = { algebra: 'algebra', calculus: '
 /** Resumen de cada materia, para su página. */
 export const AREA_BLURB: Record<Area, string> = {
   algebra: 'Conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios.',
-  calculus: 'Los temas de Cálculo se añadirán en próximas versiones.',
+  calculus: 'Dominio de funciones y límites; derivadas, aplicaciones, sumas de Riemann e integración en las próximas versiones.',
   geometry: 'Los temas de Geometría se añadirán en próximas versiones.',
 };
 export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'geometry'];
 export const areaBySlug = (slug: string): Area | undefined => AREA_ORDER.find(a => AREA_SLUG[a] === slug);
 
 export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial' | 'induction' | 'polynomials';
-/** Temas de Cálculo y Geometría: ninguno todavía. */
-export type CalculusTopic = never;
+export type CalculusTopic = 'limits';
+/** Temas de Geometría: ninguno todavía. */
 export type GeometryTopic = never;
 export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios' };
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
-  calculus: [],
+  calculus: ['limits'],
   geometry: [],
 };
 /** Una materia está disponible si tiene al menos un tema. */

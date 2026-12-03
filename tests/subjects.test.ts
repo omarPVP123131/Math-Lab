@@ -1,4 +1,4 @@
-// Materias: estructura (cada tema en una sola materia; Cálculo y Geometría declaradas, aún sin temas)
+// Materias: estructura (cada tema en una sola materia; Geometría declarada, aún sin temas)
 // e interpretación de las direcciones de las páginas de inicio y de materia.
 import { AREA_LABEL, AREA_ORDER, AREA_SLUG, AREA_TOPICS, TOPIC_ORDER, areaAvailable, areaBySlug } from '../src/domain/types';
 import { parseView, viewHash } from '../src/services/routes';
@@ -15,9 +15,11 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 // ── Estructura ──
 ok(same(AREA_ORDER, ['algebra', 'calculus', 'geometry']), 'tres materias en orden');
 ok(AREA_LABEL.algebra === 'Álgebra superior' && AREA_LABEL.calculus === 'Cálculo' && AREA_LABEL.geometry === 'Geometría', 'nombres de las materias');
-ok(areaAvailable('algebra') && !areaAvailable('calculus') && !areaAvailable('geometry'), 'solo Álgebra superior tiene temas por ahora');
+ok(areaAvailable('algebra') && areaAvailable('calculus') && !areaAvailable('geometry'), 'Álgebra superior y Cálculo tienen temas; Geometría todavía no');
 ok(same(AREA_ORDER.flatMap(a => AREA_TOPICS[a]), [...TOPIC_ORDER]), 'el orden de los temas sigue al de las materias');
-ok(GENERATORS.every(g => AREA_TOPICS.algebra.includes(g.topic)), 'todos los generadores pertenecen a Álgebra superior');
+ok(GENERATORS.every(g => AREA_TOPICS.algebra.includes(g.topic) || AREA_TOPICS.calculus.includes(g.topic)), 'todos los generadores pertenecen a Álgebra superior o a Cálculo');
+ok(same(AREA_TOPICS.calculus, ['limits']), 'temas de Cálculo');
+ok(GENERATORS.filter(g => g.topic === 'limits').map(g => g.id).join() === 'lim-dom,lim-fact,lim-rad,lim-def', 'tipos de «Dominio y límites» en orden');
 ok(new Set(Object.values(AREA_SLUG)).size === AREA_ORDER.length, 'segmentos de dirección distintos');
 for (const a of AREA_ORDER) ok(areaBySlug(AREA_SLUG[a]) === a, `areaBySlug(${AREA_SLUG[a]})`);
 ok(areaBySlug('') === undefined && areaBySlug('quimica') === undefined, 'segmento desconocido');

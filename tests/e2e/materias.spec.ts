@@ -1,17 +1,18 @@
-// Organización por materias: página de inicio, páginas de materia (Cálculo y Geometría, aún sin
-// temas, como «Próximamente»), ruta del ejercicio y navegación con el historial del navegador.
+// Organización por materias: página de inicio, páginas de materia (Geometría, aún sin temas, como
+// «Próximamente»), ruta del ejercicio y navegación con el historial del navegador.
 import { test, expect } from '@playwright/test';
 import { axe, openExercise } from './helpers';
 
 const home = (page: import('@playwright/test').Page) => page.getByRole('heading', { name: 'Elige una materia' });
 
-test('el inicio presenta las tres materias y los temas de Álgebra superior', async ({ page }) => {
+test('el inicio presenta las tres materias y los temas de Álgebra superior y Cálculo', async ({ page }) => {
   await page.goto('/');
   await expect(home(page)).toBeVisible({ timeout: 20_000 });
   const picker = page.getByRole('list', { name: 'Materias' });
-  await expect(picker.getByRole('link')).toHaveText([/Álgebra superior/, /Cálculo.*Próximamente/, /Geometría.*Próximamente/]);
-  await expect(page.locator('.topic-card')).toHaveCount(8);
-  await expect(page.locator('.subject.soon')).toHaveCount(2);
+  await expect(picker.getByRole('link')).toHaveText([/Álgebra superior/, /Cálculo/, /Geometría.*Próximamente/]);
+  await expect(picker.getByRole('link', { name: /Cálculo/ })).not.toContainText('Próximamente');
+  await expect(page.locator('.topic-card')).toHaveCount(9);
+  await expect(page.locator('.subject.soon')).toHaveCount(1);
   // Sin ejercicio a la vista: ni panel, ni teclado, ni tipo activo en el panel lateral.
   await expect(page.locator('.exercise-panel')).toBeHidden();
   await expect(page.locator('.type.active')).toHaveCount(0);
@@ -19,18 +20,18 @@ test('el inicio presenta las tres materias y los temas de Álgebra superior', as
 });
 
 test('las materias sin temas se muestran como «Próximamente»', async ({ page }) => {
-  await page.goto('/#materia/calculo');
-  await expect(page.locator('.home-title')).toHaveText('Cálculo', { timeout: 20_000 });
+  await page.goto('/#materia/geometria');
+  await expect(page.locator('.home-title')).toHaveText('Geometría', { timeout: 20_000 });
   await expect(page.locator('.subj-badge')).toHaveText('Próximamente');
-  await expect(page).toHaveTitle('Cálculo · Math Lab');
-  // La ruta lleva de vuelta al inicio; desde ahí, a Geometría.
+  await expect(page).toHaveTitle('Geometría · Math Lab');
+  // La ruta lleva de vuelta al inicio; desde ahí, otra vez a Geometría.
   await page.getByRole('navigation', { name: 'Ruta' }).getByRole('link', { name: 'Inicio' }).click();
   await expect(home(page)).toBeVisible();
   await page.getByRole('list', { name: 'Materias' }).getByRole('link', { name: /Geometría/ }).click();
   await expect(page).toHaveURL(/#materia\/geometria$/);
   await expect(page.locator('.home-title')).toHaveText('Geometría');
-  // El panel lateral también las incluye.
-  await expect(page.locator('.side-soon')).toHaveCount(2);
+  // El panel lateral también la incluye.
+  await expect(page.locator('.side-soon')).toHaveCount(1);
 });
 
 test('una materia desconocida lleva al inicio', async ({ page }) => {
@@ -88,7 +89,7 @@ test('las pestañas de materia de la barra superior marcan la materia actual', a
 });
 
 for (const theme of ['light', 'dark'] as const) {
-  for (const [label, url] of [['inicio', '/'], ['materia', '/#materia/algebra'], ['materia próximamente', '/#materia/geometria']] as const) {
+  for (const [label, url] of [['inicio', '/'], ['materia', '/#materia/algebra'], ['Cálculo', '/#materia/calculo'], ['materia próximamente', '/#materia/geometria']] as const) {
     test(`sin infracciones de axe en la página de ${label} (tema ${theme === 'light' ? 'claro' : 'oscuro'})`, async ({ page }) => {
       await page.addInitScript(t => localStorage.setItem('math-lab:prefs:v1', JSON.stringify({ theme: t })), theme);
       await page.goto(url);

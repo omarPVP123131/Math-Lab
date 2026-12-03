@@ -92,6 +92,8 @@ test('inducción sin conexión', async ({ page, context }, info) => {
 
 for (const theme of ['light', 'dark'] as const) {
   test(`sin infracciones de axe en inducción (tema ${theme === 'light' ? 'claro' : 'oscuro'})`, async ({ page }) => {
+    // Varios ejercicios con la solución completa, cada uno con su análisis de axe: rozaba los 30 s por defecto.
+    test.setTimeout(90_000);
     await page.addInitScript(t => localStorage.setItem('math-lab:prefs:v1', JSON.stringify({ theme: t })), theme);
     for (const id of ['in-sum/3/1', 'in-div/3/1', 'in-ineq/3/1', 'in-rec/3/2']) {
       await openExercise(page, id);

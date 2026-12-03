@@ -74,6 +74,9 @@ expectIds('c-roots/2/11', ['root', 'thetak', 'argument', 'exponential']);
 expectIds('f-img/3/2', ['preimage', 'interval', 'interval-union', 'fn-abs', 'fn-value'], ['pair', 'imaginary']);
 expectIds('f-range/1/1', ['fn-arrow', 'fn-range'], ['reals', 'infty']);
 expectIds('f-range/3/1', ['fn-domain', 'reals', 'interval-minus', 'iff', 'infty']);
+// Cálculo: un límite por factorización y un dominio con logaritmo.
+expectIds('lim-fact/1/1', ['lim-lim', 'lim-indet', 'lim-ruffini'], ['reals', 'lim-dom']);
+expectIds('lim-def/3/1', ['lim-def', 'lim-lim'], ['lim-ruffini']);
 expectIds('r-props/1/1', ['rel-pair', 'notin'], ['interval', 'eq-class']);
 expectIds('r-props/2/4', ['rel-matrix', 'rel-pair']);
 expectIds('r-classes/3/1', ['quotient', 'eq-class', 'rel-matrix'], ['interval']);
@@ -133,6 +136,8 @@ const PLAIN_CASES: Record<string, [AnswerSpec, string, string]> = {
   exponential: [complexBin, 'main', '§'], pm: [complexList, 'main', '1 § 2i'], 'po-pm': [complexList, 'main', '1 § sqrt(2)'],
   reals: [realSet, 'main', '§'], interval: [realSet, 'main', '§'], infty: [realSet, 'main', '[2, §)'],
   'interval-union': [realSet, 'main', '[0, 1) § (2, 3]'], 'interval-minus': [realSet, 'main', '§'], 'fn-empty': [realSet, 'main', '§'],
+  'lim-reals': [realSet, 'main', '§'], 'lim-interval': [realSet, 'main', '[2, §)'],
+  'lim-union': [realSet, 'main', '[0, 1) § (2, 3]'], 'lim-minus': [realSet, 'main', '§'],
   'rel-pair': [setLit, 'main', '§'], quotient: [setLit, 'main', '§'],
   'seq-term': [termPoly, 'main', '§'], 'seq-ratio': [termExp, 'main', '§'], 'seq-sum': [sumPoly, 'main', '§'],
   'seq-harmonic': [termFrac, 'main', '§'],

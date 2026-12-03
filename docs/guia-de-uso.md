@@ -6,7 +6,7 @@ Este documento describe el funcionamiento de la interfaz web de Math Lab. Para e
 
 ### Materias y página de inicio
 
-Los ejercicios se organizan por materias: **Álgebra superior**, **Cálculo** y **Geometría**. Cálculo y Geometría aún no tienen temas y se muestran como «Próximamente».
+Los ejercicios se organizan por materias: **Álgebra superior**, **Cálculo** y **Geometría**. Cálculo tiene por ahora el tema «Dominio y límites»; Geometría aún no tiene temas y se muestra como «Próximamente».
 
 - La **página de inicio** (la dirección principal, el logotipo o «Inicio» en la barra lateral) presenta las tres materias, las tarjetas de los temas con su progreso y, si ya se ha practicado, **Continuar donde te quedaste**, que abre un ejercicio nuevo del último tipo.
 - En cada tarjeta de tema, **Empezar** (o **Seguir practicando**) abre el primer tipo del tema que aún no tiene ningún ejercicio resuelto, y **Mezclar** activa la práctica mixta de ese tema.

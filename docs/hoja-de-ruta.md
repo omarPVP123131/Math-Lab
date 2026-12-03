@@ -29,10 +29,29 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Inducción matemática: sumas, divisibilidad, desigualdades y recurrencias | Disponible | 0.13.0 |
 | Polinomios: división, residuo y factor, raíces racionales, Cardano-Vieta y raíces conjugadas | Disponible | 0.14.0 |
 | Organización por materias (Álgebra superior, Cálculo, Geometría), página de inicio y arranque más rápido | Disponible | 0.15.0 |
+| Cálculo · Dominio y límites: dominio natural, límites 0/0 (factorización y radicales) y derivada por definición | Disponible | 0.16.0 |
 
 ## Cálculo y Geometría
 
-Las dos materias ya tienen su espacio en la aplicación (inicio, página propia, barra superior y panel lateral), marcadas como «Próximamente». Sus temas se definirán a partir del programa que se proporcione; cada tema se publicará, como los de Álgebra superior, en una versión propia. El procedimiento técnico está en [Arquitectura, §8](arquitectura.md#8-añadir-temas-a-una-materia).
+Las dos materias tienen su espacio en la aplicación (inicio, página propia, barra superior y panel lateral). Cada tema se publica, como los de Álgebra superior, en una versión propia. El procedimiento técnico está en [Arquitectura, §8](arquitectura.md#8-añadir-temas-a-una-materia).
+
+### Cálculo
+
+Los temas salen de tres exámenes reales: dos de Cálculo diferencial (versiones A y B) y un segundo parcial de Cálculo integral. Se sigue el orden del curso: primero el cálculo diferencial y después el integral.
+
+| Versión | Tema | Ejercicios de los exámenes que cubre |
+|---|---|---|
+| 0.16.0 (publicada) | Dominio y límites | Dominio de √(2x − 1)/(x − 3) y de ln(√(x² + 1)/(x − 1)²); límites 0/0 por factorización y con radicales; f′(2) por definición |
+| 0.17.0 | Reglas de derivación | Producto con e^{kx}, cociente con ln x, cadena sobre una potencia de un polinomio, 2^{x² − x}, ln(√(x² + 1)/(x − 1)²) con propiedades de los logaritmos |
+| 0.18.0 | Aplicaciones de la derivada | Recta tangente; puntos críticos, máximos y mínimos, concavidad e inflexión (x³ − 6x² + 9x + 1, x⁴ − 4x²); optimización (tanque abierto de base cuadrada con volumen fijo y mínimo material) |
+| 0.19.0 | Sumas de Riemann e integral definida | Suma de Riemann con extremos derechos (escribirla y calcularla); integral definida de polinomios; teorema fundamental con la regla de la cadena (derivar ∫₀^{x²+1} √(1 + t⁴) dt); área entre curvas con sus puntos de corte y área total con cambio de signo |
+| 0.20.0 | Técnicas de integración | Sustitución (indefinida y definida, p. ej. ∫x²/(2 + x³)³ dx y ∫₀² x√(5 + x²) dx), integración por partes repetida (∫x⁴e^{2x} dx), potencias de tangente y secante (∫tan⁴x dx, ∫tan⁴x sec²x dx) |
+
+Desde 0.17.0 las respuestas son funciones (derivadas y primitivas). Hará falta un tipo de respuesta nuevo: una expresión en x que se compara por sus valores en puntos del dominio y, para las primitivas, salvo una constante.
+
+### Geometría
+
+Sus temas se definirán a partir del programa que se proporcione.
 
 ## Decisiones de orden y alcance
 
@@ -140,7 +159,7 @@ Decisiones:
 ## Mejoras transversales sin versión asignada
 
 - **Idiomas:** la aplicación se mantiene solo en español por decisión actual.
-- **Nuevas áreas:** Cálculo y Geometría están previstas a futuro, sin versión asignada. El código ya está organizado por áreas (véase [arquitectura](arquitectura.md)).
+- **Geometría:** prevista a futuro, sin versión asignada. El código ya está organizado por materias (véase [arquitectura](arquitectura.md)).
 
 ## Criterios de cada versión de tema
 

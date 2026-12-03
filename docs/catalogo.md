@@ -1290,3 +1290,112 @@ Campos de respuesta (varios resultados, por partes):
 - `m`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
 - `n`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
 - `x`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+<!-- Área: Cálculo -->
+
+## Dominio y límites
+
+Notación del tema: [glosario](glosario.md#dominio-y-límites).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `lim-dom` | Dominio de funciones | Intervalo o unión de intervalos |
+| `lim-fact` | Límites 0/0 por factorización | Número exacto |
+| `lim-rad` | Límites 0/0 con radicales | Número exacto |
+| `lim-def` | Derivada por definición | Número exacto |
+
+### Dominio de funciones (`lim-dom`)
+
+Raíces cuadradas, denominadores y logaritmos: desigualdades lineales, tablas de signos y uniones de intervalos.
+
+**Ejemplo, nivel Básico** — `lim-dom/1/7`
+
+> Determina el dominio natural de la función. Escríbelo como intervalo o unión de intervalos.
+>
+> $$f(x) = \dfrac{x + 1}{\sqrt{x - 8}}$$
+
+Respuesta: $\operatorname{Dom} f = (8,\ \infty)$ · 3 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `lim-dom/3/7`
+
+> Determina el dominio natural de la función. Escríbelo como intervalo o unión de intervalos.
+>
+> $$f(x) = \ln\left(\dfrac{\sqrt{x^{2} + 9}}{(x + 5)^{2}}\right)$$
+
+Respuesta: $\operatorname{Dom} f = \mathbb{R}\setminus\{-5\}$ · 4 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Un subconjunto de ℝ en notación de intervalos: [a, b], (a, b), [a, b) o (a, b]. -∞ y ∞ (escriba inf o ∞) van siempre con paréntesis. Una varios intervalos con ∪ (o U) y escriba los puntos aislados entre llaves, p. ej. {3}. También se aceptan ℝ (o R), ℝ \ {a, b} y ∅. Los extremos son exactos: enteros o fracciones como 3/2. Ejemplos: `[2, inf)`, `(-inf, 1) U (1, inf)`, `R \ {3}`, `[-1/2, 4]`, `(-∞, 0] ∪ [4, ∞)`, `∅`.
+
+### Límites 0/0 por factorización (`lim-fact`)
+
+Cocientes de polinomios que dan 0/0: factor común con Ruffini, diferencias de potencias y raíces dobles.
+
+**Ejemplo, nivel Básico** — `lim-fact/1/7`
+
+> Calcula el límite. Si al sustituir aparece $\frac{0}{0}$, factoriza y simplifica.
+>
+> $$\lim_{x \to -5} \dfrac{3x^{2} + 10x - 25}{x^{2} + 5x}$$
+
+Respuesta: $\lim_{x \to -5} \dfrac{3x^{2} + 10x - 25}{x^{2} + 5x} = 4$ · 5 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `lim-fact/3/7`
+
+> Calcula el límite. Si al sustituir aparece $\frac{0}{0}$, factoriza y simplifica.
+>
+> $$\lim_{x \to -3} \dfrac{x^{4} - 81}{x^{3} + 27}$$
+
+Respuesta: $\lim_{x \to -3} \dfrac{x^{4} - 81}{x^{3} + 27} = -4$ · 5 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Límites 0/0 con radicales (`lim-rad`)
+
+Racionalización con el conjugado: una o dos raíces, radicandos cuadráticos y raíces en el numerador y el denominador.
+
+**Ejemplo, nivel Básico** — `lim-rad/1/7`
+
+> Calcula el límite racionalizando: multiplica por el conjugado de la expresión con raíces.
+>
+> $$\lim_{x \to -4} \dfrac{\sqrt{-x - 3} - 1}{x + 4}$$
+
+Respuesta: $\lim_{x \to -4} \dfrac{\sqrt{-x - 3} - 1}{x + 4} = -\frac{1}{2}$ · 6 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `lim-rad/3/7`
+
+> Calcula el límite racionalizando: multiplica por el conjugado de la expresión con raíces.
+>
+> $$\lim_{x \to -3} \dfrac{\sqrt{4x + 37} - 5}{\sqrt{2x + 15} - 3}$$
+
+Respuesta: $\lim_{x \to -3} \dfrac{\sqrt{4x + 37} - 5}{\sqrt{2x + 15} - 3} = \frac{6}{5}$ · 7 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Derivada por definición (`lim-def`)
+
+f'(a) como límite del cociente incremental: polinomios, funciones racionales y raíces cuadradas.
+
+**Ejemplo, nivel Básico** — `lim-def/1/7`
+
+> Calcula $f'(-3)$ usando la **definición** de derivada (límite del cociente incremental).
+>
+> $$f(x) = -x^{2} + 6x - 6$$
+
+Respuesta: $f'(-3) = 12$ · 6 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Avanzado** — `lim-def/3/7`
+
+> Calcula $f'(-3)$ usando la **definición** de derivada (límite del cociente incremental).
+>
+> $$f(x) = \sqrt{5x + 40}$$
+
+Respuesta: $f'(-3) = \frac{1}{2}$ · 5 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.

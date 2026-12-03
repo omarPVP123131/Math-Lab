@@ -49,4 +49,8 @@ export const CATALOG_DATA: readonly GeneratorInfo[] = [
   {"id":"po-roots","topic":"polynomials","title":"Raíces racionales y factorización","description":"Teorema de las raíces racionales, Ruffini y fórmula general: raíces enteras, fraccionarias, irracionales, complejas y múltiples."},
   {"id":"po-vieta","topic":"polynomials","title":"Relaciones de Cardano-Vieta","description":"Suma, productos y producto de las raíces sin resolver, expresiones simétricas, raíces en progresión y polinomios con raíces transformadas."},
   {"id":"po-fta","topic":"polynomials","title":"Raíces complejas conjugadas","description":"Teorema fundamental del álgebra: completar las raíces a partir de una raíz compleja, polinomio de menor grado con raíces dadas y coeficientes reales desconocidos."},
+  {"id":"lim-dom","topic":"limits","title":"Dominio de funciones","description":"Raíces cuadradas, denominadores y logaritmos: desigualdades lineales, tablas de signos y uniones de intervalos."},
+  {"id":"lim-fact","topic":"limits","title":"Límites 0/0 por factorización","description":"Cocientes de polinomios que dan 0/0: factor común con Ruffini, diferencias de potencias y raíces dobles."},
+  {"id":"lim-rad","topic":"limits","title":"Límites 0/0 con radicales","description":"Racionalización con el conjugado: una o dos raíces, radicandos cuadráticos y raíces en el numerador y el denominador."},
+  {"id":"lim-def","topic":"limits","title":"Derivada por definición","description":"f'(a) como límite del cociente incremental: polinomios, funciones racionales y raíces cuadradas."},
 ];

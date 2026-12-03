@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.15.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.16.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -13,7 +13,7 @@
   <img src="docs/img/captura-movil.png" alt="Math Lab en un teléfono, con tema oscuro: ejercicio de raíces n-ésimas" width="24%" />
 </p>
 
-Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** y **Geometría** ya tienen su espacio y recibirán sus temas en próximas versiones.
+Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** empieza con dominio de funciones y límites (los temas salen de exámenes reales de Cálculo diferencial e integral); **Geometría** ya tiene su espacio y recibirá sus temas en próximas versiones.
 
 Funciona por completo en el cliente: la versión web es un sitio estático, sin servidor ni cuentas reales (el inicio de sesión es una demostración, véase más abajo), y el modo sin interfaz permite que personas, scripts y agentes de inteligencia artificial utilicen todas sus funciones desde la terminal, mediante JSON-RPC o a través del Model Context Protocol.
 
@@ -52,9 +52,17 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 | Polinomios | División (Ruffini, división larga, divisores no mónicos, coeficientes para que sea exacta), teoremas del residuo y del factor (exponentes grandes, parámetros, residuos entre divisores de grado 2), raíces racionales y factorización (raíces fraccionarias, irracionales, complejas y múltiples), relaciones de Cardano-Vieta (expresiones simétricas, raíces en progresión, raíces transformadas) y raíces complejas conjugadas (completar raíces, polinomio de menor grado, coeficientes desconocidos) |
 | Funciones | Dominio, codominio y rango; imagen y preimagen de elementos, subconjuntos e intervalos; inyectiva, sobreyectiva y biyectiva. Funciones finitas (diagramas sagitales, tablas y pares) y funciones reales afines, cuadráticas y racionales |
 
-### Cálculo y Geometría
+### Cálculo
 
-Próximamente: las dos materias ya aparecen en la aplicación y recibirán sus temas en próximas versiones (véase la [hoja de ruta](docs/hoja-de-ruta.md#cálculo-y-geometría)).
+| Tema | Tipos de ejercicio |
+|---|---|
+| Dominio y límites | Dominio natural (raíces cuadradas, denominadores y logaritmos; desigualdades lineales, tablas de signos y uniones de intervalos), límites 0/0 por factorización (Ruffini, diferencias de potencias, raíces dobles), límites 0/0 con radicales (conjugado en el numerador, en el denominador o en ambos) y derivada en un punto por definición (polinomios, funciones racionales y raíces) |
+
+Próximos temas de Cálculo: reglas de derivación, aplicaciones de la derivada, sumas de Riemann e integral definida, y técnicas de integración (véase la [hoja de ruta](docs/hoja-de-ruta.md#cálculo-y-geometría)).
+
+### Geometría
+
+Próximamente: la materia ya aparece en la aplicación y recibirá sus temas en próximas versiones.
 
 Cada tipo dispone de tres niveles de dificultad. El [catálogo](docs/catalogo.md) incluye ejemplos de cada uno.
 

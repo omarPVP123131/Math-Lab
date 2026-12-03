@@ -37,7 +37,7 @@ function staticContent(): Plugin {
     '@type': 'WebApplication',
     name: 'Math Lab',
     url: `${SITE_URL}/`,
-    description: 'Ejercicios procedurales de matemáticas (álgebra superior; cálculo y geometría, próximamente) con verificación exacta, pistas graduales y soluciones paso a paso.',
+    description: 'Ejercicios procedurales de matemáticas (álgebra superior y cálculo; geometría, próximamente) con verificación exacta, pistas graduales y soluciones paso a paso.',
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Cualquiera (navegador web)',
     inLanguage: 'es',

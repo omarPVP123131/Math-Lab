@@ -6,6 +6,26 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.16.0] — 2026-12-02
+
+Primer tema de Cálculo, a partir de exámenes reales de Cálculo diferencial.
+
+### Añadido
+
+- **Cálculo · Dominio y límites**, con cuatro tipos de ejercicio y tres niveles cada uno:
+  - **Dominio de funciones:** raíces cuadradas, denominadores y logaritmos, como √(2x − 1)/(x − 3) o ln(√(x² + 1)/(x − 1)²). Desigualdades lineales (con el cambio de sentido al dividir entre un negativo), radicandos cuadráticos, cocientes de factores lineales y tablas de signos en la solución. La respuesta es un intervalo o una unión de intervalos y se compara como conjunto.
+  - **Límites 0/0 por factorización:** factor común con Ruffini, diferencias de cubos y de cuartas potencias, y raíces dobles que obligan a dividir dos veces.
+  - **Límites 0/0 con radicales:** conjugado en el numerador, en el denominador o en ambos, radicandos cuadráticos y diferencias de dos raíces.
+  - **Derivada por definición:** f′(a) como límite del cociente incremental para polinomios, funciones racionales y raíces cuadradas, con la comprobación por las reglas de derivación.
+- Mensajes para los errores habituales: responder 0 o 1 ante 0/0, sustituir −a, contar el conjugado como s en lugar de 2s, confundir f(a) con f′(a) o dejar h sin hacer h → 0.
+- Glosario de la notación del tema (límite, indeterminación, conjugado, tabla de signos, logaritmo natural, derivada por definición).
+- `tests/limits.test.ts`, que verifica cada respuesta evaluando la función del enunciado, y `tests/e2e/calculo.spec.ts`.
+
+### Cambiado
+
+- Cálculo deja de aparecer como «Próximamente»: el inicio, la barra superior y el panel lateral muestran su tema.
+- La hoja de ruta detalla los temas de Cálculo y su versión prevista: reglas de derivación (0.17.0), aplicaciones de la derivada (0.18.0), sumas de Riemann e integral definida (0.19.0) y técnicas de integración (0.20.0).
+
 ## [0.15.0] — 2026-12-02
 
 Organización por materias, una página de inicio y un arranque más rápido.
@@ -639,7 +659,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.15.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.13.0...v0.14.0

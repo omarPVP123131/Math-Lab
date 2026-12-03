@@ -147,7 +147,8 @@ Ambas se instalan como dependencias de desarrollo con versión exacta; la compil
 | `tests/generators.test.ts` | Genera N ejercicios por tipo y dificultad (150 por defecto; 1 000 en la integración continua), compila todo su LaTeX con KaTeX y comprueba que la respuesta oficial se califica como correcta. |
 | `tests/comprehension.test.ts` | Descripciones de conjuntos por comprensión: cada una define exactamente el conjunto esperado. |
 | `tests/headers.test.ts` | La CSP de `vercel.json` no permite orígenes externos e incluye el hash del script en línea; la precarga de `index.html` coincide con `vendor-manifest.ts`. |
-| `tests/subjects.test.ts` | Materias (cada tema en una sola; Cálculo y Geometría sin temas todavía) y direcciones de las páginas de inicio y de materia. |
+| `tests/subjects.test.ts` | Materias (cada tema en una sola; Geometría sin temas todavía) y direcciones de las páginas de inicio y de materia. |
+| `tests/limits.test.ts` | Dominio y límites: cada respuesta se verifica evaluando la función del enunciado (dominios punto a punto, límites y derivadas numéricamente). |
 | `tests/glossary.test.ts` | Toda la notación de los ejercicios generados tiene entrada en el glosario de su tema; cada entrada aparece en algún ejercicio; el LaTeX compila; las formas en texto plano se aceptan y `docs/glosario.md` está actualizado. |
 | `tests/headless.test.ts` | Normalización, ejemplos documentados, reglas de práctica, sesión, JSON-RPC, MCP y la CLI como proceso real. |
 | `tests/e2e/*.spec.ts` | Pruebas de extremo a extremo con Playwright sobre la compilación de producción servida por `vite preview` (con las mismas cabeceras que Vercel), en escritorio y en móvil emulado: flujo de práctica, uso sin conexión, accesibilidad con axe, uso con teclado y adaptación a pantallas. |
@@ -156,14 +157,14 @@ Ambas se instalan como dependencias de desarrollo con versión exacta; la compil
 
 ## 8. Añadir temas a una materia
 
-El código de los ejercicios está separado por materias (áreas). Álgebra superior, Cálculo y Geometría ya están declaradas en `src/domain/types.ts` (`Area`, `AREA_LABEL`, `AREA_SHORT`, `AREA_SLUG`, `AREA_BLURB`, `AREA_ORDER`); Cálculo y Geometría aún no tienen temas (`CalculusTopic` y `GeometryTopic` son `never`) y la interfaz las muestra como «Próximamente» en el inicio, en su página, en la barra superior y en el panel lateral. En cuanto una materia tiene un tema, aparece como disponible sin más cambios en la interfaz. Para dar temas a Cálculo o Geometría:
+El código de los ejercicios está separado por materias (áreas). Álgebra superior, Cálculo y Geometría están declaradas en `src/domain/types.ts` (`Area`, `AREA_LABEL`, `AREA_SHORT`, `AREA_SLUG`, `AREA_BLURB`, `AREA_ORDER`). Cálculo tiene sus temas en `src/domain/calculus/` (desde 0.16.0); Geometría aún no tiene temas (`GeometryTopic` es `never`) y la interfaz la muestra como «Próximamente» en el inicio, en su página, en la barra superior y en el panel lateral. En cuanto una materia tiene un tema, aparece como disponible sin más cambios en la interfaz. Para añadir temas (el primero de Cálculo, «Dominio y límites», sirve de ejemplo):
 
 1. **Tipos** (`src/domain/types.ts`): los temas en `CalculusTopic` o `GeometryTopic`, sus etiquetas en `TOPIC_LABEL`, la lista en orden en `AREA_TOPICS` y el resumen de la materia en `AREA_BLURB`. `TOPIC_ORDER` y `areaOf` se derivan solos. (Para una materia nueva, añádala también a `Area` y a las tablas de etiquetas.)
 2. **Carpeta** `src/domain/<área>/`: una subcarpeta por tema con un generador por archivo, más
    - `index.ts`, que exporta todos sus generadores (como `algebraGenerators`);
    - `loaders.ts`, con un `import()` por tema (como `algebraLoaders`).
 3. **Registro y carga**: añadir los generadores del área al array de `registry.ts` y sus cargadores al objeto `LOADERS` de `loader.ts`.
-4. **Interfaz**: el símbolo de cada tema en `TOPIC_ICON` (`src/ui/topic-icons.ts`). El inicio, la página de la materia, la barra lateral y la práctica mixta muestran los temas nuevos sin más cambios. Actualice `tests/subjects.test.ts`, que hoy comprueba que Cálculo y Geometría no tienen temas.
+4. **Interfaz**: el símbolo de cada tema en `TOPIC_ICON` (`src/ui/topic-icons.ts`). El inicio, la página de la materia, la barra lateral y la práctica mixta muestran los temas nuevos sin más cambios. Actualice `tests/subjects.test.ts`, que comprueba los temas de cada materia.
 5. **Notación**: las entradas del glosario de cada tema (`src/domain/glossary.ts`); la prueba del glosario exige que toda la notación de los ejercicios tenga entrada.
 6. **Generar y comprobar**: `npm run docs:catalog` regenera el catálogo de la web y la documentación; después, `npm run check`. Las pruebas de generadores recorren todos los tipos del registro y comprueban que el catálogo y la carga por tema coinciden con él.
 

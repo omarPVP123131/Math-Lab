@@ -13,7 +13,7 @@ ejercicio actual destacados, y en el modo sin interfaz (`math-lab glossary`, mé
 Math Lab no usa abreviaturas de texto en los enunciados (como «ec.» o «c.q.d.»); las únicas abreviaturas son las de la
 notación matemática y las de los identificadores de ejercicio, que se recogen al final.
 
-Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
+Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
 
 ## Notación común
 
@@ -297,6 +297,39 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
   - Ejemplo: Si $1 + 2i$ es raíz de un polinomio real, también lo es $1 - 2i$, y $x^{2} - 2x + 5$ es un factor.
 - $\frac{m}{\rho},\ m,\ m\rho$ — **Raíces en progresión geométrica.** Forma de escribir tres raíces en progresión geométrica de razón $\rho$ (rho) con término central $m$: su producto es $m^{3}$, lo que permite hallar $m$ con Cardano-Vieta.
   - Ejemplo: Las raíces $1, 2, 4$ son $\frac{2}{2},\ 2,\ 2\cdot 2$: $m = 2$ y $\rho = 2$.
+
+## Dominio y límites
+
+- $\operatorname{Dom} f$ — **Dominio natural.** Si solo se da la fórmula, el dominio es el mayor conjunto de números reales donde la fórmula tiene sentido. Las restricciones habituales son tres: radicando de una raíz cuadrada $\ge 0$, denominador $\ne 0$ y argumento de un logaritmo $> 0$.
+  - Ejemplo: $\operatorname{Dom} \dfrac{\sqrt{2x - 1}}{x - 3} = \left[\frac{1}{2}, 3\right) \cup (3, \infty)$
+- $\mathbb{R}$ — **Números reales.** Todos los números de la recta. Un dominio sin restricciones es $\mathbb{R} = (-\infty, \infty)$.
+  - Ejemplo: $\operatorname{Dom}\, (x^{2} + 1) = \mathbb{R}$
+  - Escritura: en el editor, `reales`; en el teclado matemático, Intervalos › ℝ; en texto plano, `R`, `ℝ`.
+- $[a, b),\ (a, \infty)$ — **Intervalos e infinito.** El corchete incluye el extremo y el paréntesis lo excluye. $\infty$ no es un número: indica que no hay cota por ese lado, y junto a él siempre va paréntesis.
+  - Ejemplo: $2x - 1 \ge 0 \Longleftrightarrow x \in \left[\frac{1}{2}, \infty\right)$
+  - Escritura: en el editor, `infinito`; en el teclado matemático, Intervalos › ∞; en texto plano, `∞`, `inf`, `oo`, `infinito`.
+- $I \cup J$ — **Unión de intervalos.** Números que están en alguno de los intervalos. Un dominio con «huecos» se escribe como unión.
+  - Ejemplo: $(-\infty, 3) \cup (3, \infty)$
+  - Escritura: en el teclado matemático, Intervalos › ∪; en texto plano, `∪`, `U`, `u`.
+- $A \setminus \{a\}$ — **Quitar puntos.** Los elementos de $A$ salvo los indicados: así se quitan los ceros del denominador.
+  - Ejemplo: $\left[\frac{1}{2}, \infty\right) \setminus \{3\} = \left[\frac{1}{2}, 3\right) \cup (3, \infty)$
+  - Escritura: en el teclado matemático, Intervalos › ∖; en texto plano, `R \ {1}`, `R - {1}`, `R menos {1}`.
+- $\ln x$ — **Logaritmo natural.** Logaritmo en base $e$. Solo está definido para argumentos **positivos**: $\ln 0$ y el logaritmo de un negativo no existen.
+  - Ejemplo: $\operatorname{Dom} \ln(x - 2) = (2, \infty)$
+- $\begin{array}{c|cc} & (-\infty, a) & (a, \infty) \end{array}$ — **Tabla de signos.** Para resolver $\frac{P(x)}{Q(x)} \ge 0$ se marcan en la recta los ceros de cada factor, se elige un número de prueba en cada intervalo y se multiplica el signo de los factores. Los ceros del denominador nunca se incluyen.
+  - Ejemplo: $\frac{x + 1}{x - 2} > 0$ en $(-\infty, -1) \cup (2, \infty)$
+- $\lim_{x \to a} f(x)$ — **Límite.** Valor al que se acerca $f(x)$ cuando $x$ se acerca a $a$ (sin llegar a valer $a$). Se lee «límite de $f(x)$ cuando $x$ tiende a $a$». Si $f$ es continua en $a$, basta sustituir.
+  - Ejemplo: $\lim_{x \to 2} (x^{2} + 1) = 5$
+- $\frac{0}{0}$ — **Indeterminación 0/0.** Al sustituir, numerador y denominador valen $0$. **No** es un valor (ni $0$ ni $1$): indica que hay un factor común que se anula. Se elimina factorizando (teorema del factor y Ruffini) o multiplicando por el conjugado, y después se sustituye.
+  - Ejemplo: $\lim_{x \to 3} \dfrac{x^{2} - 9}{x - 3} = \lim_{x \to 3} (x + 3) = 6$
+- $\boxed{0}$ — **Ruffini (residuo recuadrado).** En la tabla de Ruffini para dividir entre $x - a$, el número recuadrado es el residuo. Si vale $0$, $x - a$ es un factor y la última fila da el cociente.
+  - Ejemplo: $x^{2} - 9 = (x - 3)(x + 3)$
+- $\sqrt{u} + b$ — **Conjugado (racionalizar).** El conjugado de $\sqrt{u} - b$ es $\sqrt{u} + b$. Su producto no tiene raíces: $(\sqrt{u} - b)(\sqrt{u} + b) = u - b^{2}$. Se multiplica arriba y abajo por el conjugado para deshacer una indeterminación.
+  - Ejemplo: $\dfrac{\sqrt{x} - 2}{x - 4} = \dfrac{x - 4}{(x - 4)(\sqrt{x} + 2)} = \dfrac{1}{\sqrt{x} + 2}$
+- $f'(a) = \lim_{h \to 0} \frac{f(a + h) - f(a)}{h}$ — **Derivada por definición.** Pendiente de la recta tangente en $x = a$: límite del cociente incremental. Al sustituir $h = 0$ siempre sale $\frac{0}{0}$; hay que simplificar hasta cancelar $h$.
+  - Ejemplo: Para $f(x) = x^{2}$: $\dfrac{(2 + h)^{2} - 4}{h} = 4 + h \to 4$, así que $f'(2) = 4$.
+- $A \Longrightarrow B$ — **Implica.** De lo que está a la izquierda se deduce lo de la derecha: une los pasos de un despeje.
+  - Ejemplo: $2x - 1 \ge 0 \Longrightarrow x \ge \frac{1}{2}$
 
 ## Símbolos con varios significados
 
