@@ -10,7 +10,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]] : 'list',
+  // En CI, «github» deja cada fallo como anotación del job, visible sin iniciar sesión (los registros no lo son).
+  reporter: process.env.CI ? [['list'], ['github'], ['html', { open: 'never', outputFolder: 'playwright-report' }]] : 'list',
   use: {
     baseURL: 'http://localhost:4173/',
     // Sesión ya iniciada (inicio de sesión simulado); login.spec.ts prueba la pantalla de acceso.
