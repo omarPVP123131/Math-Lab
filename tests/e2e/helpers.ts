@@ -52,5 +52,13 @@ export async function axe(page: Page) {
     await page.waitForTimeout(400);
     r = await run();
   }
+  // Si solo queda contraste de color, puede ser algo que empezó a aparecer durante el análisis (el aviso se
+  // monta de forma asíncrona y a veces ya no está al buscarlo): se espera otra vez a que no haya
+  // animaciones y se repite. Un contraste insuficiente de verdad sigue fallando en el segundo análisis.
+  if (r.violations.length && r.violations.every(v => v.id === 'color-contrast')) {
+    await page.waitForTimeout(600);
+    await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity));
+    r = await run();
+  }
   return r.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.slice(0, 4).map(n => n.target.join(' ') + ' :: ' + n.failureSummary?.split('\n').slice(1, 2).join('')) }));
 }

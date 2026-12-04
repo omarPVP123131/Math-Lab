@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { openExercise } from './helpers';
 
-const EXERCISES = ['s-comp/3/2', 'c-roots/2/11', 's-rel/3/1', 'c-polar/3/7', 's-cart/3/4', 's-vshade/3/4', 's-vcount/3/5', 'pl-trace/2/5', 'pc-switch/3/4', 'pl-complete/3/9'];
+const EXERCISES = ['s-comp/3/2', 'c-roots/2/11', 's-rel/3/1', 'c-polar/3/7', 's-cart/3/4', 's-vshade/3/4', 's-vcount/3/5', 'pl-trace/2/5', 'pc-switch/3/4', 'pl-complete/3/9', 'pf-rec/3/2', 'pf-complete/2/3'];
 
 test('sin desplazamiento horizontal de 320 a 1366 px', async ({ page }, info) => {
   test.skip(info.project.name !== 'escritorio', 'Los anchos se recorren en un solo proyecto.');
@@ -50,7 +50,7 @@ test('el panel de temas cabe en la pantalla y se desplaza hasta el último tema'
   const last = page.locator('.side .type').last();
   await expect(last).toBeInViewport();
   await last.click();
-  await expect(page).toHaveURL(/#pl-/); // «Ciclos» (Programación 1) es el último tema
+  await expect(page).toHaveURL(/#pf-/); // «Funciones y recursión» (Programación 1) es el último tema
 });
 
 test('las listas de la solución se reparten en líneas en móvil', async ({ page }, info) => {

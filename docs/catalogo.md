@@ -2063,3 +2063,98 @@ Respuesta: $\texttt{int~i~=~0;~i~<~7;~i++}$ · 2 pasos de solución · 2 pistas
 > $$\begin{array}{l}\texttt{+} \\ \texttt{++} \\ \texttt{+++} \\ \texttt{++++}\end{array}$$
 
 Respuesta: $\texttt{int~j~=~1;~j~<=~i;~j++}$ · 2 pasos de solución · 2 pistas
+
+## Funciones y recursión
+
+Notación del tema: [glosario](glosario.md#funciones-y-recursión).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `pf-calls` | Llamadas y valor de retorno | Salida de un programa (texto, línea por línea) |
+| `pf-value` | Paso por valor y alcance | Salida de un programa (texto, línea por línea) |
+| `pf-rec` | Recursión | Número exacto; salida de un programa (texto, línea por línea) |
+| `pf-complete` | Completar la función | Opción múltiple |
+
+### Llamadas y valor de retorno (`pf-calls`)
+
+Salida de programas que llaman a funciones: argumentos que son expresiones, llamadas anidadas, funciones con ciclos (suma, factorial, potencia, cifras, divisores, primos, mcd) dentro de un for, funciones que llaman a otras (mcm, contar primos, raíz digital, combinaciones) y funciones void que imprimen.
+
+**Ejemplo, nivel Básico** — `pf-calls/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{9} \\ \texttt{36~81} \\ \texttt{r~=~228} \\ \texttt{1}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pf-calls/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{16~14:~mcd~=~2,~mcm~=~112} \\ \texttt{10~10:~mcd~=~10,~mcm~=~10} \\ \texttt{10~6:~mcd~=~2,~mcm~=~30}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Paso por valor y alcance (`pf-value`)
+
+Funciones que modifican sus parámetros sin cambiar las variables de quien llama: resultados descartados frente a asignados, el intercambio que no intercambia, variables locales con el mismo nombre que las de main, una función que llama a otra y un contador de for pasado a una función.
+
+**Ejemplo, nivel Básico** — `pf-value/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{valor~=~2} \\ \texttt{valor~=~4} \\ \texttt{valor~=~4,~y~=~7}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pf-value/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{en~suma:~n~=~0} \\ \texttt{n~=~3,~s~=~9,~t~=~6} \\ \texttt{en~suma:~n~=~0} \\ \texttt{n~=~10}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Recursión (`pf-rec`)
+
+Valor que devuelve una función recursiva (factorial, suma, potencia, cifras, mcd, Fibonacci, mitades) con la tabla de llamadas; orden de la salida cuando se imprime antes o después de la llamada recursiva (cuentas, cifras al revés, binario); dos llamadas recursivas (árbol de Fibonacci, Hanoi).
+
+**Ejemplo, nivel Básico** — `pf-rec/1/7`
+
+> ¿Qué valor devuelve `factorial(4)`?
+
+Respuesta: $24$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pf-rec/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{3~2~1~0~1~}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+Campos de respuesta (salida de un programa (texto, línea por línea)):
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Completar la función (`pf-complete`)
+
+Elegir lo que va en el espacio en blanco de una función para que el programa imprima una salida dada: la expresión que devuelve (nivel básico), la condición del caso base de una función recursiva (intermedio) o el paso recursivo (avanzado), entre opciones con los errores típicos.
+
+**Ejemplo, nivel Básico** — `pf-complete/1/7`
+
+> ¿Qué debe ir en el espacio en blanco para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{1~2~5~10~17~}\end{array}$$
+
+Respuesta: $\texttt{x~*~x~+~1}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pf-complete/3/7`
+
+> ¿Qué debe ir en el espacio en blanco para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{1~3~6~10~15~21~}\end{array}$$
+
+Respuesta: $\texttt{n~+~suma(n~-~1)}$ · 2 pasos de solución · 2 pistas

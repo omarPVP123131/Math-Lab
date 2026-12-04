@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.21.1-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.22.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -13,7 +13,7 @@
   <img src="docs/img/captura-movil.png" alt="Math Lab en un teléfono, con tema oscuro: ejercicio de raíces n-ésimas" width="24%" />
 </p>
 
-Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Programación 1** cubre la lectura y el rastreo de programas en C, C++ y Java (expresiones, estructuras de decisión y ciclos); **Geometría** ya tiene su espacio y recibirá sus temas en próximas versiones.
+Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Programación 1** cubre la lectura y el rastreo de programas en C, C++ y Java (expresiones, estructuras de decisión, ciclos, y funciones y recursión); **Geometría** ya tiene su espacio y recibirá sus temas en próximas versiones.
 
 Funciona por completo en el cliente: la versión web es un sitio estático, sin servidor ni cuentas reales (el inicio de sesión es una demostración, véase más abajo), y el modo sin interfaz permite que personas, scripts y agentes de inteligencia artificial utilicen todas sus funciones desde la terminal, mediante JSON-RPC o a través del Model Context Protocol.
 
@@ -74,8 +74,9 @@ Cada ejercicio muestra el mismo programa en C, C++ y Java (con pestañas; la ele
 | Tipos, operadores y expresiones | Evaluar expresiones enteras (precedencia, división entera y residuo con negativos, paréntesis), tipos y conversiones (`int` y `double`, `(int)`, división entera antes de guardar en un `double`) y asignaciones e incrementos (`+=`, `x++` frente a `++x`, intercambios) |
 | Estructuras de decisión | if, else if y else (cadenas con ramas inalcanzables, ifs separados que modifican variables, anidados con `&&`, `\|\|` y `!`), operadores lógicos (verdadera o falsa por condición, precedencia de `&&` sobre `\|\|`, De Morgan, cortocircuito con `++` dentro de la condición) y switch (con y sin break, etiquetas agrupadas, `default` en medio, dentro de un `for`) |
 | Ciclos | Conteo de iteraciones (paso constante, ciclos que bajan, multiplican o dividen, anidados con límites que dependen del externo), rastreo de algoritmos (sumas parciales, factoriales, dígitos, Euclides, Collatz, potencias, do-while, break y continue), ciclos anidados que dibujan patrones y completar el encabezado de un for entre errores típicos |
+| Funciones y recursión | Llamadas y valor de retorno (funciones con y sin ciclos, llamadas anidadas, funciones que llaman a otras, void), paso por valor y alcance (el intercambio que no intercambia, variables locales con el mismo nombre), recursión (valor devuelto con tabla de llamadas, imprimir antes o después de la llamada, dos llamadas recursivas) y completar una función (caso base o paso recursivo) |
 
-Las respuestas son la salida exacta del programa (los espacios al final de una línea no cuentan; si solo fallan espacios o saltos de línea, la respuesta es parcial), los valores finales de las variables o una opción, con tablas de rastreo en la solución.
+Las respuestas son la salida exacta del programa (los espacios al final de una línea no cuentan; si solo fallan espacios o saltos de línea, la respuesta es parcial), los valores finales de las variables o una opción, con tablas de rastreo y de llamadas en la solución.
 
 ### Geometría
 

@@ -16,6 +16,9 @@ export function checkOutput(spec: Extract<AnswerSpec, { kind: 'output' }>, text:
   const got = normalizeOutput(text), want = normalizeOutput(spec.expected);
   if (!got.trim()) return { status: 'error', message: 'Escribe la salida del programa: cada línea en un renglón.' };
   if (got === want) return { status: 'correct', message: '¡Correcto!' };
+  // Salidas de errores típicos (calculadas al generar el ejercicio), con su explicación.
+  const trap = spec.traps?.find(t => normalizeOutput(t.expected) === got);
+  if (trap) return { status: 'wrong', message: `No es correcto. ${trap.message}` };
   const g = got.split('\n'), w = want.split('\n');
   // Mismos caracteres visibles, en el mismo orden: solo fallan espacios o saltos de línea.
   if (got.replace(/\s+/g, '') === want.replace(/\s+/g, '')) {

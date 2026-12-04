@@ -6,6 +6,27 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.22.0] — 2026-12-03
+
+Programación 1 suma su cuarto tema: **Funciones y recursión**, en C, C++ y Java como los demás.
+
+### Añadido
+
+- **Programación 1 · Funciones y recursión**, con cuatro tipos de ejercicio y tres niveles cada uno:
+  - **Llamadas y valor de retorno:** salida de programas con funciones sin ciclos (cuadrado, mayor, valor absoluto, lineal, signo) llamadas con expresiones y llamadas anidadas; funciones con ciclos (suma, factorial, potencia, cifras, divisores, primos, mcd) llamadas dentro de un for; funciones que llaman a otras (mcm con mcd, contar primos, raíz digital, combinaciones) y funciones void que imprimen.
+  - **Paso por valor y alcance:** resultados descartados frente a asignados, el intercambio que no intercambia (también con los argumentos cruzados), variables locales con el mismo nombre que las de main, una función que llama a otra y un contador de for pasado a una función. Si la respuesta es la salida que daría el paso por referencia, el mensaje lo explica.
+  - **Recursión:** el valor que devuelve una función recursiva (factorial, suma, potencia, cifras, mcd, Fibonacci, mitades), con las trampas del caso base corrido; el orden de la salida cuando se imprime antes o después de la llamada recursiva (cuentas, cifras al revés, binario), con la trampa del orden invertido; dos llamadas recursivas (árbol de Fibonacci, Hanoi) y una función que imprime y devuelve.
+  - **Completar la función:** la expresión que devuelve una función, la condición del caso base o el paso recursivo, entre opciones con errores típicos (incluidas recursiones que no terminan).
+- Las soluciones de funciones incluyen una **tabla de llamadas**: cada llamada en el orden en que empieza, con sangría según la profundidad, lo que devuelve y lo que imprime.
+- La respuesta de tipo salida admite **trampas**: salidas de errores típicos con su propia explicación.
+- 4 entradas nuevas en el glosario (209 en total): definición de una función, valor de retorno, función void y recursión.
+
+### Cambiado
+
+- El intérprete de Programación 1 admite funciones con parámetros por valor, variables locales, `return` y recursión. Rechaza, además, lo que no daría la misma salida en los tres lenguajes: dos llamadas en la misma expresión cuando alguna imprime (el orden no está definido en C), una función que imprime llamada dentro de una impresión (C++ imprime lo anterior antes de llamarla), una función que termina sin `return` y la recursión que no termina.
+- El verificador con compiladores reales también comprueba los programas con funciones (javac exige que toda función devuelva un valor en todos los caminos).
+- Pruebas de accesibilidad: si las únicas infracciones de axe son de contraste de color, se espera a que terminen las animaciones y se repite el análisis (un aviso que aparece durante el análisis daba fallos intermitentes; un contraste insuficiente de verdad sigue fallando).
+
 ## [0.21.1] — 2026-12-03
 
 ### Corregido
@@ -795,7 +816,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.21.1...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.21.1...v0.22.0
 [0.21.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.21.0...v0.21.1
 [0.21.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.19.0...v0.20.0

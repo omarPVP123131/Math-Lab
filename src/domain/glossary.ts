@@ -1312,6 +1312,26 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'Dentro de un ciclo, `break` lo termina de inmediato y `continue` salta al final de la vuelta actual (en un `for`, al paso). En ciclos anidados solo afectan al más interno.',
     textPattern: /\b(?:break|continue);/,
   },
+  {
+    id: 'pf-def', section: 'routines', tex: R`\texttt{int f(int x) \{ … \}}`, name: 'Definición de una función',
+    meaning: 'Tipo de lo que devuelve, nombre y parámetros. Al llamarla, cada parámetro recibe una copia del valor de su argumento (paso por valor): si la función modifica un parámetro `int`, la variable de quien llama no cambia. Sus variables son locales: aunque se llamen igual que las de `main`, son otras. En Java se escribe `static int f(int x)`.',
+    textPattern: /\b(?:int|void) (?!main\b)\w+\((?:int \w+(?:, int \w+)*)?\) \{/,
+  },
+  {
+    id: 'pf-return', section: 'routines', tex: R`\texttt{return e;}`, name: 'Valor de retorno',
+    meaning: 'Termina la función de inmediato y entrega el valor de `e` a quien la llamó; la llamada se sustituye por ese valor. Lo que haya después del `return` que se ejecuta ya no se ejecuta, aunque esté dentro de un ciclo.',
+    textPattern: /\breturn (?!0;)[^;]+;/,
+  },
+  {
+    id: 'pf-void', section: 'routines', tex: R`\texttt{void f(int n)}`, name: 'Función void',
+    meaning: 'No devuelve ningún valor: se llama como instrucción suelta, por lo que hace (por ejemplo, imprimir). Un `return;` sin valor la termina antes.',
+    textPattern: /\bvoid (?!main\b)\w+\(int/,
+  },
+  {
+    id: 'pf-rec', section: 'routines', tex: R`\texttt{f(n - 1)}`, name: 'Recursión',
+    meaning: 'Una función que se llama a sí misma con un problema más pequeño. Necesita un caso base que se resuelva sin llamarse; cada llamada espera a que termine la siguiente, y lo que está después de la llamada recursiva se ejecuta al regresar, en orden inverso.',
+    textPattern: /\b(?:int|void) (\w+)\([^)]*\) \{(?:(?!\n\}|\n {4}\})[\s\S])*?\b\1\(/,
+  },
 ];
 
 /** Símbolos que cambian de significado según el tema. */

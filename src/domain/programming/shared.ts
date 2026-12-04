@@ -2,7 +2,7 @@
 // partes con el valor final de una variable y tablas de rastreo.
 import type { AnswerSpec, Exercise, ProofPart, Step, TableSpec, Trap } from '../types';
 import { Q } from '../../core/numbers/rational';
-import { emit, listing, reduceSteps, run, substitute, valStr, type Expr, type RunResult, type Stmt, type Val, type TraceRow } from './lang';
+import { emit, listing, listingOf, reduceSteps, run, substitute, valStr, type Expr, type Program, type RunResult, type Stmt, type Val, type TraceRow } from './lang';
 
 export type Base = Pick<Exercise, 'type' | 'seed' | 'difficulty'>;
 
@@ -18,16 +18,19 @@ export function outputTex(out: string): string {
 }
 
 /** Ejercicio cuya respuesta es la salida del programa. */
-export function outputExercise(base: Base, o: { prompt: string; body: Stmt[]; full?: boolean; given?: string[]; hints: string[]; steps: (r: RunResult) => Step[] }): Exercise {
+export function outputExercise(base: Base, o: { prompt: string; body: Stmt[] | Program; full?: boolean; given?: string[]; hints: string[]; steps: (r: RunResult) => Step[]; traps?: { expected: string; message: string }[] }): Exercise {
   const r = run(o.body);
   if (!r.out.trim()) throw new Error('programa sin salida');
   const expected = r.out.replace(/\n+$/, '');
+  const norm = (x: string) => x.replace(/[ \t]+$/gm, '').replace(/\n+$/, '');
+  const seen = new Set([norm(expected)]);
+  const traps = (o.traps ?? []).filter(t => { const k = norm(t.expected); if (!k.trim() || seen.has(k)) return false; seen.add(k); return true; });
   return {
     ...base,
     prompt: o.prompt,
     ...(o.given ? { given: o.given } : {}),
-    code: listing(o.body, o.full ?? true),
-    answer: { kind: 'output', expected, label: 'Salida del programa' },
+    code: Array.isArray(o.body) ? listing(o.body, o.full ?? true) : listingOf(o.body),
+    answer: { kind: 'output', expected, label: 'Salida del programa', ...(traps.length ? { traps } : {}) },
     answerTex: outputTex(expected),
     hints: o.hints,
     steps: o.steps(r),

@@ -100,8 +100,9 @@ function verify(j: Job, lang: CodeLang, out: string) {
   const got = strip(out);
   if (j.check.kind === 'exact') { if (got !== strip(j.check.expected)) fail(j.id, lang, 'salida distinta', JSON.stringify(got), 'esperada', JSON.stringify(j.check.expected)); return; }
   if (j.check.kind === 'display') { if (outputTex(got) !== j.check.display) fail(j.id, lang, 'el encabezado correcto no da la salida del enunciado', JSON.stringify(got)); return; }
-  const nums = got.split('\n').map(Number);
+  // Las impresiones del verificador van al final de main: si el programa ya imprime algo, cuentan las últimas líneas.
   const want = j.check.values;
+  const nums = got.split('\n').slice(-want.length).map(Number);
   if (nums.length !== want.length || nums.some((x, i) => !(Math.abs(x - want[i]) <= 1e-9 * Math.max(1, Math.abs(want[i]))))) fail(j.id, lang, 'valores distintos', got.replace(/\n/g, ' '), 'esperados', want.join(' '));
 }
 

@@ -2,7 +2,7 @@
 // residuo con el signo del dividendo, conversiones, incrementos, cortocircuito, switch con fall-through y
 // ciclos), listados en los tres lenguajes y verificación de la salida escrita por el alumno.
 // La comparación con compiladores reales está en scripts/verify-programs.ts (npm run verify:programs).
-import { bin, cast, dbl, decl, inc, int, listing, print, run, set, step, v, type Stmt } from '../src/domain/programming/lang';
+import { bin, call, cast, dbl, decl, exec, fn, inc, int, listing, listingOf, print, ret, run, set, step, v, type Program, type Stmt } from '../src/domain/programming/lang';
 import { checkOutput } from '../src/checking/output';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
 import { AREA_TOPICS } from '../src/domain/types';
@@ -69,6 +69,41 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
   ok(checkOutput(spec, '1 2 3').message.includes('Faltan líneas'), 'faltan líneas');
   ok(checkOutput(spec, '   ').status === 'error', 'respuesta vacía');
 }
+// Funciones: paso por valor, variables locales, recursión y reglas de rechazo.
+{
+  const dup = fn('duplica', 'void', [['int', 'x']], [set('x', int(2), '*='), print(true, 'dentro ', v('x'))]);
+  const fact = fn('fact', 'int', [['int', 'n']], [{ k: 'if', c: bin('<=', v('n'), int(1)), then: [ret(int(1))] }, ret(bin('*', v('n'), call('fact', bin('-', v('n'), int(1)))))]);
+  const p: Program = { funcs: [dup, fact], main: [decl('int', ['x', int(5)]), exec('duplica', v('x')), print(true, 'fuera ', v('x')), print(true, call('fact', int(6)))] };
+  const r = run(p);
+  ok(r.out === 'dentro 10\nfuera 5\n720\n', 'paso por valor y recursión', r.out);
+  ok(run(p, { byRef: true }).out.includes('fuera 10'), 'trampa por referencia');
+  ok(r.calls.length === 7 && r.calls[6].depth === 6 && r.calls[1].ret?.t === 'int', 'tabla de llamadas', r.calls.length);
+  const L = listingOf(p);
+  ok(L.c.includes('void duplica(int x) {') && L.c.indexOf('int fact(int n)') < L.c.indexOf('int main(void)'), 'C: funciones antes de main');
+  ok(L.java.includes('    static int fact(int n) {') && L.java.includes('System.out.println(fact(6));'), 'Java: métodos static');
+  ok(L.cpp.includes('cout << fact(6) << endl;'), 'C++: llamada en cout');
+  const noArgs = fn('cinco', 'int', [], [ret(int(5))]);
+  const q = listingOf({ funcs: [noArgs], main: [print(true, call('cinco'))] });
+  ok(q.c.includes('int cinco(void)') && q.cpp.includes('int cinco()') && q.java.includes('static int cinco()'), 'función sin parámetros');
+  const loud = fn('f', 'int', [['int', 'n']], [print(false, v('n'), ' '), ret(v('n'))]);
+  const rejects = (prog: Program, msg: string, name: string) => { try { run(prog); ok(false, name, 'no se rechazó'); } catch (e) { ok((e as Error).message.includes(msg), name, (e as Error).message); } };
+  rejects({ funcs: [loud], main: [print(true, call('f', int(1)))] }, 'dentro de una impresión', 'una función que imprime dentro de cout/printf');
+  rejects({ funcs: [loud], main: [decl('int', ['a', bin('+', call('f', int(1)), call('f', int(2)))])] }, 'dos llamadas', 'dos llamadas hermanas que imprimen');
+  rejects({ funcs: [fn('g', 'int', [['int', 'n']], [{ k: 'if', c: bin('>', v('n'), int(0)), then: [ret(v('n'))] }])], main: [decl('int', ['a', call('g', int(-1))])] }, 'sin return', 'función int que termina sin return');
+  rejects({ funcs: [fn('g', 'int', [['int', 'n']], [ret(call('g', v('n')))])], main: [decl('int', ['a', call('g', int(1))])] }, 'recursión demasiado profunda', 'recursión infinita');
+  rejects({ funcs: [dup], main: [decl('int', ['a', call('duplica', int(1))])] }, 'void', 'usar el valor de una función void');
+  rejects({ funcs: [fn('h', 'int', [['int', 'n']], [ret(dbl(5, 2))])], main: [decl('int', ['a', call('h', int(1))])] }, 'double', 'devolver un double en una función int');
+  // g(f(x)): los argumentos se evalúan antes de la llamada en los tres lenguajes, así que se acepta.
+  const g = fn('g', 'int', [['int', 'n']], [print(false, 'g '), ret(bin('+', v('n'), int(1)))]);
+  ok(run({ funcs: [loud, g], main: [decl('int', ['a', call('g', call('f', int(3)))]), print(true, v('a'))] }).out === '3 g 4\n', 'llamada anidada que imprime');
+  // Un return dentro de un ciclo termina la función.
+  const first = fn('primero', 'int', [['int', 'n']], [{ k: 'for', init: decl('int', ['i', int(2)]), c: bin('<=', v('i'), v('n')), upd: step('i'), body: [{ k: 'if', c: bin('==', bin('%', v('n'), v('i')), int(0)), then: [ret(v('i'))] }] }, ret(v('n'))]);
+  ok(run({ funcs: [first], main: [print(true, call('primero', int(91)))] }).out === '7\n', 'return dentro de un for');
+  // Trampas de la salida.
+  const spec = { kind: 'output' as const, expected: 'a\nb', traps: [{ expected: 'b\na', message: 'Orden inverso.' }] };
+  ok(checkOutput(spec, 'b\na  \n').message.includes('Orden inverso.') && checkOutput(spec, 'b\na').status === 'wrong', 'trampa de salida');
+}
+
 // Cada ejercicio muestra un programa completo, distinto en cada lenguaje (si fuera el mismo texto en C, C++ y Java,
 // cambiar de pestaña no cambiaría nada).
 for (const g of GENERATORS.filter(g => AREA_TOPICS.programming.includes(g.topic))) for (const d of [1, 2, 3] as const) for (let seed = 1; seed <= 8; seed++) {

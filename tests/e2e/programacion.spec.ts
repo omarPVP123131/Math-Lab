@@ -1,4 +1,4 @@
-// Programación 1 (0.21.0): listados en C, C++ y Java con pestañas (la elección se recuerda), salida del
+// Programación 1 (0.21.0; funciones y recursión desde 0.22.0): listados en C, C++ y Java con pestañas (la elección se recuerda), salida del
 // programa escrita en un área de texto (los espacios del final no cuentan; los saltos de línea sí),
 // partes de opción y numéricas, tablas de rastreo en la solución y accesibilidad.
 import { test, expect } from '@playwright/test';
@@ -8,10 +8,10 @@ import { makeExercise } from '../../src/domain/registry';
 const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3, Number(s)); };
 const expected = (id: string) => { const a = exOf(id).answer; if (a.kind !== 'output') throw new Error('se esperaba salida'); return a.expected; };
 
-test('la página de Programación 1 muestra sus tres temas y abre un ejercicio', async ({ page }) => {
+test('la página de Programación 1 muestra sus cuatro temas y abre un ejercicio', async ({ page }) => {
   await page.goto('/#materia/programacion');
   await expect(page.locator('.home-title')).toHaveText('Programación 1', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(3);
+  await expect(page.locator('.topic-card')).toHaveCount(4);
   await page.getByRole('list', { name: 'Tipos de ejercicio de Ciclos' }).getByRole('button', { name: /Rastreo de ciclos/ }).click();
   await expect(page).toHaveURL(/#pl-trace\/1\/\d+$/);
   await expect(page.locator('textarea.output-field')).toBeVisible({ timeout: 20_000 });
@@ -107,6 +107,55 @@ test('completar el ciclo: el encabezado correcto entre errores típicos', async 
   if (a.kind !== 'choice') throw new Error('se esperaba opción múltiple');
   await openExercise(page, id);
   await expect(page.getByRole('tabpanel')).toContainText('for (__________)');
+  await page.locator(`button.choice[data-choice="${a.options.find(o => o.id !== a.correct)!.id}"]`).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await page.locator(`button.choice[data-choice="${a.correct}"]`).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('los ejercicios de expresiones también cambian de lenguaje: programa completo en cada pestaña', async ({ page }) => {
+  await openExercise(page, 'pe-eval/1/1');
+  const panel = page.getByRole('tabpanel');
+  await expect(panel).toContainText('int main(void)');
+  await page.getByRole('tab', { name: 'Java' }).click();
+  await expect(panel).toContainText('public static void main');
+  await page.getByRole('tab', { name: 'C++' }).click();
+  await expect(panel).toContainText('#include <iostream>');
+});
+
+test('paso por valor: la salida «por referencia» es una trampa explicada', async ({ page }) => {
+  const id = 'pf-value/2/4';
+  const a = exOf(id).answer;
+  if (a.kind !== 'output' || !a.traps?.length) throw new Error('se esperaba salida con trampa');
+  await openExercise(page, id);
+  await expect(page.getByRole('tabpanel')).toContainText('void intercambia(int a, int b)');
+  const ta = page.locator('textarea.output-field');
+  await ta.fill(a.traps[0].expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('se pasan por valor');
+  await ta.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+});
+
+test('recursión: tabla de llamadas accesible en la solución y completar la función', async ({ page }) => {
+  test.setTimeout(90_000);
+  await openExercise(page, 'pf-rec/3/2');
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  const table = page.locator('.st-table table').first();
+  await expect(table).toBeVisible();
+  await expect(table.locator('th').nth(1)).toHaveText('Llamada');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+  const id = 'pf-complete/2/3';
+  const a = exOf(id).answer;
+  if (a.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, id);
+  await expect(page.getByRole('tabpanel')).toContainText('__________');
   await page.locator(`button.choice[data-choice="${a.options.find(o => o.id !== a.correct)!.id}"]`).click();
   await expect(feedback(page)).toHaveClass(/wrong/);
   await page.locator(`button.choice[data-choice="${a.correct}"]`).click();

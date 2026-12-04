@@ -19,7 +19,9 @@ export type Expr =
   | { k: 'neg'; a: Expr }
   | { k: 'not'; a: Expr }
   | { k: 'cast'; t: Ty; a: Expr }
-  | { k: 'inc'; name: string; op: '++' | '--'; post: boolean };
+  | { k: 'inc'; name: string; op: '++' | '--'; post: boolean }
+  /** llamada a una función que devuelve un valor de tipo `t` */
+  | { k: 'call'; f: string; args: Expr[]; t: Ty };
 
 export type AsgOp = '=' | '+=' | '-=' | '*=' | '/=' | '%=';
 export type Stmt =
@@ -33,7 +35,15 @@ export type Stmt =
   | { k: 'for'; init?: Stmt; c: Expr; upd?: Stmt; body: Stmt[]; trace?: Trace }
   | { k: 'break' }
   | { k: 'continue' }
-  | { k: 'switch'; e: Expr; cases: { labels: number[]; dflt?: boolean; body: Stmt[] }[] };
+  | { k: 'switch'; e: Expr; cases: { labels: number[]; dflt?: boolean; body: Stmt[] }[] }
+  | { k: 'ret'; e?: Expr }
+  /** llamada como instrucción (función void, o se descarta el valor) */
+  | { k: 'exec'; f: string; args: Expr[] };
+
+/** Función: los parámetros se pasan por valor (los tres lenguajes copian los int y double). */
+export interface Func { name: string; ret: Ty | 'void'; params: { t: Ty; name: string }[]; body: Stmt[] }
+/** Programa con funciones, que se escriben antes de main (en C, cada una después de las que llama). */
+export interface Program { funcs: Func[]; main: Stmt[] }
 
 /** Variables que se registran cada vez que se evalúa la condición de un ciclo (tabla de rastreo). */
 export interface Trace { id: string; vars: string[] }
@@ -52,6 +62,10 @@ export const decl = (t: Ty, ...vars: [string, Expr?][]): Stmt => ({ k: 'decl', t
 export const set = (name: string, e: Expr, op: AsgOp = '='): Stmt => ({ k: 'set', name, op, e });
 export const step = (name: string, op: '++' | '--' = '++', pre = false): Stmt => ({ k: 'step', name, op, ...(pre ? { pre } : {}) });
 export const print = (nl: boolean, ...parts: (string | Expr)[]): Stmt => ({ k: 'print', parts, nl });
+export const call = (f: string, ...args: Expr[]): Expr => ({ k: 'call', f, args, t: 'int' });
+export const ret = (e?: Expr): Stmt => (e ? { k: 'ret', e } : { k: 'ret' });
+export const exec = (f: string, ...args: Expr[]): Stmt => ({ k: 'exec', f, args });
+export const fn = (name: string, rt: Ty | 'void', params: [Ty, string][], body: Stmt[]): Func => ({ name, ret: rt, params: params.map(([t, n]) => ({ t, name: n })), body });
 
 // ── Escritura del código ───────────────────────────────────────────────────────────────────────
 const PREC: Record<BinOp, number> = { '*': 12, '/': 12, '%': 12, '+': 11, '-': 11, '<': 9, '<=': 9, '>': 9, '>=': 9, '==': 8, '!=': 8, '&&': 4, '||': 3 };
@@ -76,6 +90,7 @@ export function code(e: Expr): string {
     case 'not': return `!${wrap(e.a, 13, true)}`;
     case 'cast': { const a = wrap(e.a, 13, true); return a.startsWith('(') ? `(${e.t})${a}` : `(${e.t}) ${a}`; }
     case 'inc': return e.post ? `${e.name}${e.op}` : `${e.op}${e.name}`;
+    case 'call': return `${e.f}(${e.args.map(code).join(', ')})`;
     case 'bin': {
       const p = PREC[e.op];
       return `${wrap(e.a, p, false)} ${e.op} ${wrap(e.b, p, true)}`;
@@ -108,7 +123,7 @@ function typeOf(e: Expr, env: Map<string, Ty>): Ty | 'bool' {
     case 'var': case 'inc': return env.get(e.name) ?? 'int';
     case 'neg': return typeOf(e.a, env);
     case 'not': return 'bool';
-    case 'cast': return e.t;
+    case 'cast': case 'call': return e.t;
     case 'bin': return PREC[e.op] <= 9 ? 'bool' : typeOf(e.a, env) === 'double' || typeOf(e.b, env) === 'double' ? 'double' : 'int';
   }
 }
@@ -151,6 +166,8 @@ const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
     case 'print': return printStmt(s, lang, env);
     case 'break': return 'break;';
     case 'continue': return 'continue;';
+    case 'ret': return s.e ? `return ${code(s.e)};` : 'return;';
+    case 'exec': return `${s.f}(${s.args.map(code).join(', ')});`;
     default: throw new Error('no es una instrucción simple');
   }
 };
@@ -205,14 +222,29 @@ function block(body: Stmt[], lang: Lang, env: Map<string, Ty>, ind: string): str
 
 /** Código del programa en un lenguaje: completo (con main) o como fragmento. */
 export function emit(body: Stmt[], lang: Lang, full: boolean): string {
-  const env = declTypes(body);
-  if (!full) return block(body, lang, env, '').join('\n');
-  if (lang === 'java') return ['public class Main {', '    public static void main(String[] args) {', ...block(body, lang, env, '        '), '    }', '}'].join('\n');
-  const head = lang === 'c' ? ['#include <stdio.h>', '', 'int main(void) {'] : ['#include <iostream>', 'using namespace std;', '', 'int main() {'];
-  return [...head, ...block(body, lang, env, '    '), '    return 0;', '}'].join('\n');
+  if (!full) return block(body, lang, declTypes(body), '').join('\n');
+  return emitProgram({ funcs: [], main: body }, lang);
+}
+
+/** Tipos de los parámetros y las variables locales de una función. */
+const funcTypes = (f: Func) => declTypes(f.body, new Map(f.params.map(p => [p.name, p.t] as [string, Ty])));
+
+/** Programa completo: las funciones (en el orden dado) y después main. */
+export function emitProgram(p: Program, lang: Lang): string {
+  const fin = lang === 'java' ? '        ' : '    ';
+  const funcs = p.funcs.flatMap(f => {
+    const params = f.params.length ? f.params.map(x => `${x.t} ${x.name}`).join(', ') : lang === 'c' ? 'void' : '';
+    const head = `${lang === 'java' ? '    static ' : ''}${f.ret} ${f.name}(${params}) {`;
+    return [head, ...block(f.body, lang, funcTypes(f), fin), lang === 'java' ? '    }' : '}', ''];
+  });
+  const env = declTypes(p.main);
+  if (lang === 'java') return ['public class Main {', ...funcs, '    public static void main(String[] args) {', ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
+  const head = lang === 'c' ? ['#include <stdio.h>', ''] : ['#include <iostream>', 'using namespace std;', ''];
+  return [...head, ...funcs, lang === 'c' ? 'int main(void) {' : 'int main() {', ...block(p.main, lang, env, '    '), '    return 0;', '}'].join('\n');
 }
 
 export const listing = (body: Stmt[], full: boolean): CodeListing => ({ c: emit(body, 'c', full), cpp: emit(body, 'cpp', full), java: emit(body, 'java', full) });
+export const listingOf = (p: Program): CodeListing => ({ c: emitProgram(p, 'c'), cpp: emitProgram(p, 'cpp'), java: emitProgram(p, 'java') });
 
 // ── Intérprete ─────────────────────────────────────────────────────────────────────────────────
 export type Val = { t: 'int' | 'double'; v: Q } | { t: 'bool'; b: boolean };
@@ -226,12 +258,15 @@ export interface RunResult {
   snaps: Map<string, Val>[];
   /** instrucciones ejecutadas */
   count: number;
+  /** llamadas a funciones, en el orden en que empiezan (profundidad 1: desde main) */
+  calls: CallRow[];
 }
+export interface CallRow { depth: number; f: string; args: Val[]; ret: Val | null; outBefore: string; outAfter: string }
 export class InvalidProgram extends Error {}
 
 const LIMIT = 2 ** 31;
 const BREAK = Symbol('break'), CONTINUE = Symbol('continue');
-type Flow = typeof BREAK | typeof CONTINUE | null;
+type Flow = typeof BREAK | typeof CONTINUE | { ret: Val | null } | null;
 
 export interface RunOptions {
   maxSteps?: number;
@@ -241,14 +276,34 @@ export interface RunOptions {
   onIf?: (s: Extract<Stmt, { k: 'if' }>, taken: boolean, before: Map<string, Val>) => void;
   /** se llama al entrar en cada switch: valor de la expresión y caso elegido (-1: ninguno) */
   onSwitch?: (s: Extract<Stmt, { k: 'switch' }>, value: Q, caseIndex: number) => void;
+  /** profundidad máxima de llamadas (recursión) */
+  maxDepth?: number;
+  /** pasa los argumentos que son variables por referencia (para calcular la trampa de quien olvida el paso por valor) */
+  byRef?: boolean;
 }
 
-export function run(body: Stmt[], opts: RunOptions = {}): RunResult {
+export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
+  const { funcs: fs, main: body } = Array.isArray(prog) ? { funcs: [], main: prog } : prog;
   const maxSteps = opts.maxSteps ?? 20000;
-  const env = new Map<string, Val>();
-  const types = declTypes(body);
+  const maxDepth = opts.maxDepth ?? 200;
+  const funcs = new Map(fs.map(f => [f.name, f]));
+  const fTypes = new Map(fs.map(f => [f.name, funcTypes(f)]));
+  let env = new Map<string, Val>();
+  let types = declTypes(body);
+  const mainTypes = types;
   const traces: Record<string, TraceRow[]> = {};
-  let out = '', count = 0;
+  const calls: CallRow[] = [];
+  let out = '', count = 0, depth = 0;
+  // Llamadas evaluadas en la expresión actual y si alguna imprimió: si hay dos o más y alguna imprime, el
+  // orden de la salida no está especificado en C y C++ (operandos y argumentos sin orden definido).
+  let root = { calls: 0, printed: false };
+  const evRoot = <T>(f: () => T): T => {
+    const saved = root; root = { calls: 0, printed: false };
+    const x = f();
+    if (root.calls > 1 && root.printed) bad('dos llamadas en la misma instrucción y alguna imprime (el orden no está definido en C)');
+    root = saved;
+    return x;
+  };
   const bad = (m: string): never => { throw new InvalidProgram(m); };
   const num = (x: Val): Q => (x.t === 'bool' ? bad('se esperaba un número') : x.v);
   const intOk = (q: Q): Val => { if (q.abs().cmp(Q.of(LIMIT - 1)) > 0) bad('desbordamiento de int'); return { t: 'int', v: q }; };
@@ -268,6 +323,7 @@ export function run(body: Stmt[], opts: RunOptions = {}): RunResult {
         env.set(e.name, y);
         return e.post ? x : y;
       }
+      case 'call': return callFn(e.f, e.args) ?? bad(`se usa el valor de ${e.f}, que es void`);
       case 'bin': {
         if (e.op === '&&' || e.op === '||') {
           const a = ev(e.a); if (a.t !== 'bool') bad('&& o || entre números');
@@ -313,6 +369,7 @@ export function run(body: Stmt[], opts: RunOptions = {}): RunResult {
       if (e.k === 'var') refs.push(e.name);
       else if (e.k === 'inc') incs.push(e.name);
       else if (e.k === 'bin') { walk(e.a); walk(e.b); } else if (e.k === 'neg' || e.k === 'not' || e.k === 'cast') walk(e.a);
+      else if (e.k === 'call') e.args.forEach(walk);
     };
     es.forEach(walk);
     for (const n of incs) if (n === target || refs.includes(n) || incs.filter(x => x === n).length > 1) bad(`${n} se modifica y se usa en la misma instrucción`);
@@ -323,7 +380,39 @@ export function run(body: Stmt[], opts: RunOptions = {}): RunResult {
     if (t === 'int' && x.t === 'double') bad('se asigna un double a un int sin conversión (no compila en Java)');
     env.set(name, t === 'double' ? { t: 'double', v: (x as { v: Q }).v } : x);
   };
-  const cond = (e: Expr): boolean => { seq(null, e); const x = ev(e); return x.t === 'bool' ? x.b : bad('la condición no es booleana (no compila en Java)'); };
+  const cond = (e: Expr): boolean => evRoot(() => { seq(null, e); const x = ev(e); return x.t === 'bool' ? x.b : bad('la condición no es booleana (no compila en Java)'); });
+  function callFn(name: string, args: Expr[]): Val | null {
+    const f = funcs.get(name) ?? bad(`función sin definir: ${name}`);
+    if (args.length !== f.params.length) bad(`${name} recibe ${f.params.length} argumentos`);
+    // Los argumentos se evalúan antes de la llamada en los tres lenguajes: g(f(x)) tiene un orden definido;
+    // solo se revisan entre sí (f(1) + g(2) o h(f(1), g(2)) no lo tienen si alguna imprime).
+    const start = out.length;
+    const vals = evRoot(() => args.map(a => ev(a)));
+    if (++depth > maxDepth) bad('recursión demasiado profunda');
+    const saved = { env, types };
+    env = new Map(); types = fTypes.get(name)!;
+    f.params.forEach((p, i) => store(p.name, vals[i]));
+    const row: CallRow = { depth, f: name, args: vals, ret: null, outBefore: out, outAfter: '' };
+    calls.push(row);
+    const fl = exec(f.body);
+    const local = env;
+    env = saved.env; types = saved.types; depth--;
+    let r: Val | null = null;
+    if (fl && typeof fl === 'object') r = fl.ret; else if (fl) bad('break o continue fuera de un ciclo');
+    if (f.ret === 'void') { if (r) bad(`return con valor en ${name}, que es void`); }
+    else {
+      if (!r) bad(`${name} termina sin return`);
+      if (r!.t === 'bool') bad('se devuelve un booleano');
+      if (f.ret === 'int' && r!.t === 'double') bad(`${name} devuelve un double siendo int (no compila en Java)`);
+      r = { t: f.ret, v: (r as { v: Q }).v };
+    }
+    // Trampa: como si los argumentos que son variables se pasaran por referencia.
+    if (opts.byRef) args.forEach((a, i) => { if (a.k === 'var') { const x = local.get(f.params[i].name); if (x) store(a.name, x); } });
+    row.ret = r; row.outAfter = out;
+    root.calls++;
+    if (out.length > start) root.printed = true;
+    return r;
+  }
   const record = (t: Trace | undefined, c: boolean) => {
     if (!t) return;
     (traces[t.id] ??= []).push({ vals: t.vars.map(n => env.get(n) ?? null), cond: c, out });
@@ -333,60 +422,77 @@ export function run(body: Stmt[], opts: RunOptions = {}): RunResult {
     for (const s of ss) {
       if (++count > maxSteps) bad('demasiados pasos');
       switch (s.k) {
-        case 'decl': for (const x of s.vars) { if (x.init) { seq(x.name, x.init); store(x.name, ev(x.init)); } else env.delete(x.name); } break;
-        case 'set': {
+        case 'decl': for (const x of s.vars) { if (x.init) { const e = x.init; evRoot(() => { seq(x.name, e); store(x.name, ev(e)); }); } else env.delete(x.name); } break;
+        case 'set': evRoot(() => {
           seq(s.name, s.e);
-          if (s.op === '=') { store(s.name, ev(s.e)); break; }
+          if (s.op === '=') { store(s.name, ev(s.e)); return; }
           const op = s.op[0] as BinOp;
           store(s.name, ev(bin(op, v(s.name), s.e)));
-          break;
-        }
+        }); break;
         case 'step': ev(inc(s.name, s.op, true)); break;
-        case 'print':
+        case 'print': evRoot(() => {
           seq(null, ...s.parts.filter((p): p is Expr => typeof p !== 'string'));
+          let line = '';
           for (const p of s.parts) {
-            if (typeof p === 'string') { out += p; continue; }
+            if (typeof p === 'string') { line += p; continue; }
             const x = ev(p);
             if (x.t !== 'int') bad('solo se imprimen enteros');
-            out += (x as { v: Q }).v.n.toString();
+            line += (x as { v: Q }).v.n.toString();
           }
-          if (s.nl) out += '\n';
-          break;
+          // En C++, cout << "a" << f(x) imprime «a» antes de llamar a f; en C y en Java, f se llama antes:
+          // una función que imprime no puede llamarse dentro de una instrucción de impresión.
+          if (root.printed) bad('una función que imprime se llama dentro de una impresión (el orden cambia entre C++ y los demás)');
+          out += line + (s.nl ? '\n' : '');
+        }); break;
+        case 'ret': {
+          if (types === mainTypes && depth === 0) bad('return en main');
+          const e = s.e;
+          return { ret: e ? evRoot(() => { seq(null, e); return ev(e); }) : null };
+        }
+        case 'exec': evRoot(() => { seq(null, ...s.args); callFn(s.f, s.args); }); break;
         case 'if': {
           const before = new Map(env);
           const taken = cond(s.c);
           opts.onIf?.(s, taken, before);
           const f = exec(taken ? s.then : s.els ?? []); if (f) return f; break;
         }
-        case 'while':
+        case 'while': {
+          let r: Flow = null;
           for (;;) {
             const c = cond(s.c); record(s.trace, c);
             if (!c) break;
-            if (exec(s.body) === BREAK) break;
+            const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
           }
+          if (r) return r;
           break;
-        case 'do':
+        }
+        case 'do': {
+          let r: Flow = null;
           for (;;) {
-            if (exec(s.body) === BREAK) break;
+            const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
             const c = cond(s.c); record(s.trace, c);
             if (!c) break;
           }
+          if (r) return r;
           break;
-        case 'for':
+        }
+        case 'for': {
+          let r: Flow = null;
           if (s.init) exec([s.init]);
           for (;;) {
             const c = cond(s.c); record(s.trace, c);
             if (!c) break;
-            if (exec(s.body) === BREAK) break;
+            const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
             if (s.upd) exec([s.upd]);
             if (++count > maxSteps) bad('demasiados pasos');
           }
+          if (r) return r;
           break;
+        }
         case 'break': return BREAK;
         case 'continue': return CONTINUE;
         case 'switch': {
-          seq(null, s.e);
-          const x = num(ev(s.e));
+          const x = evRoot(() => { seq(null, s.e); return num(ev(s.e)); });
           let i = s.cases.findIndex(c => c.labels.some(l => x.eq(Q.of(l))));
           if (i < 0) i = s.cases.findIndex(c => c.dflt);
           opts.onSwitch?.(s, x, i);
@@ -395,7 +501,7 @@ export function run(body: Stmt[], opts: RunOptions = {}): RunResult {
           for (; i < s.cases.length && !stop; i++) {
             const f = exec(s.cases[i].body);
             if (f === BREAK) stop = true;
-            else if (f === CONTINUE) return CONTINUE;
+            else if (f) return f;
           }
           break;
         }
@@ -405,7 +511,7 @@ export function run(body: Stmt[], opts: RunOptions = {}): RunResult {
   };
   const snaps: Map<string, Val>[] = [];
   for (const s of body) { const f = exec([s]); if (f) bad('break o continue fuera de un ciclo'); snaps.push(new Map(env)); }
-  return { out, env, types, traces, snaps, count };
+  return { out, env, types, traces, snaps, count, calls };
 }
 
 /** Valor como literal de código: «7», «3.5», «6.0», «verdadero». */
@@ -477,6 +583,7 @@ export function varsIn(e: Expr, out: string[] = []): string[] {
   if ((e.k === 'var' || e.k === 'inc') && !out.includes(e.name)) out.push(e.name);
   if (e.k === 'bin') { varsIn(e.a, out); varsIn(e.b, out); }
   if (e.k === 'neg' || e.k === 'not' || e.k === 'cast') varsIn(e.a, out);
+  if (e.k === 'call') e.args.forEach(a => varsIn(a, out));
   return out;
 }
 
@@ -491,6 +598,7 @@ export function substitute(e: Expr, env: Map<string, Val>): Expr {
       return e.a.k === 'var' && a.k === 'lit' && a.v.sign() > 0 ? { ...a, v: a.v.neg() } : { ...e, a };
     }
     case 'not': case 'cast': return { ...e, a: substitute(e.a, env) };
+    case 'call': return { ...e, args: e.args.map(a => substitute(a, env)) };
     default: return e;
   }
 }
@@ -539,6 +647,8 @@ export function usesVar(body: Stmt[], name: string): boolean {
       case 'while': case 'do': return inE(s.c) || usesVar(s.body, name);
       case 'for': return (s.init ? usesVar([s.init], name) : false) || inE(s.c) || (s.upd ? usesVar([s.upd], name) : false) || usesVar(s.body, name);
       case 'switch': return inE(s.e) || s.cases.some(cs => usesVar(cs.body, name));
+      case 'ret': return s.e ? inE(s.e) : false;
+      case 'exec': return s.args.some(inE);
       default: return false;
     }
   });

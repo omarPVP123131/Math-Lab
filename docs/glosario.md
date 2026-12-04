@@ -13,7 +13,7 @@ ejercicio actual destacados, y en el modo sin interfaz (`math-lab glossary`, mé
 Math Lab no usa abreviaturas de texto en los enunciados (como «ec.» o «c.q.d.»); las únicas abreviaturas son las de la
 notación matemática y las de los identificadores de ejercicio, que se recogen al final.
 
-Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Aplicaciones de la derivada](#aplicaciones-de-la-derivada) · [Integral definida](#integral-definida) · [Técnicas de integración](#técnicas-de-integración) · [Tipos, operadores y expresiones](#tipos-operadores-y-expresiones) · [Estructuras de decisión](#estructuras-de-decisión) · [Ciclos](#ciclos) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
+Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Aplicaciones de la derivada](#aplicaciones-de-la-derivada) · [Integral definida](#integral-definida) · [Técnicas de integración](#técnicas-de-integración) · [Tipos, operadores y expresiones](#tipos-operadores-y-expresiones) · [Estructuras de decisión](#estructuras-de-decisión) · [Ciclos](#ciclos) · [Funciones y recursión](#funciones-y-recursión) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
 
 ## Notación común
 
@@ -489,6 +489,13 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
 - $\texttt{while (condición)}$ — **Ciclo while.** Repite el cuerpo mientras la condición sea verdadera; la evalúa antes de cada vuelta, así que el cuerpo puede no ejecutarse nunca.
 - $\texttt{do \{ … \} while (condición);}$ — **Ciclo do-while.** Como while, pero la condición se evalúa al final de cada vuelta: el cuerpo se ejecuta al menos una vez.
 - $\texttt{break},\ \texttt{continue}$ — **Saltos break y continue.** Dentro de un ciclo, `break` lo termina de inmediato y `continue` salta al final de la vuelta actual (en un `for`, al paso). En ciclos anidados solo afectan al más interno.
+
+## Funciones y recursión
+
+- $\texttt{int f(int x) \{ … \}}$ — **Definición de una función.** Tipo de lo que devuelve, nombre y parámetros. Al llamarla, cada parámetro recibe una copia del valor de su argumento (paso por valor): si la función modifica un parámetro `int`, la variable de quien llama no cambia. Sus variables son locales: aunque se llamen igual que las de `main`, son otras. En Java se escribe `static int f(int x)`.
+- $\texttt{return e;}$ — **Valor de retorno.** Termina la función de inmediato y entrega el valor de `e` a quien la llamó; la llamada se sustituye por ese valor. Lo que haya después del `return` que se ejecuta ya no se ejecuta, aunque esté dentro de un ciclo.
+- $\texttt{void f(int n)}$ — **Función void.** No devuelve ningún valor: se llama como instrucción suelta, por lo que hace (por ejemplo, imprimir). Un `return;` sin valor la termina antes.
+- $\texttt{f(n - 1)}$ — **Recursión.** Una función que se llama a sí misma con un problema más pequeño. Necesita un caso base que se resuelva sin llamarse; cada llamada espera a que termine la siguiente, y lo que está después de la llamada recursiva se ejecuta al regresar, en orden inverso.
 
 ## Símbolos con varios significados
 
