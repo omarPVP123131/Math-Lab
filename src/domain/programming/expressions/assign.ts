@@ -120,7 +120,7 @@ function make(base: ReturnType<typeof meta>, body: Stmt[], vs: string[], res: Re
     answerTex: valStr(res.env.get(x)),
   }));
   return valuesExercise(base, {
-    prompt: 'Al terminar el fragmento, ¿qué valor tiene cada variable?',
+    prompt: 'Al terminar el programa, ¿qué valor tiene cada variable?',
     body, parts,
     hints: [
       `${c('a op= e')} equivale a ${c('a = a op (e)')}: primero se calcula todo el lado derecho.`,

@@ -33,14 +33,20 @@ const ind = (s: string, n: number) => s.split('\n').map(l => (l ? ' '.repeat(n) 
 const ticks = (s: string) => s.match(/`([^`]+)`/)?.[1];
 
 /** Programa completo a partir de un fragmento: imprime cada número y cada condición (1 o 0). */
-function wrap(frag: Record<CodeLang, string>, nums: string[], conds: string[], n: number): Record<CodeLang, string> {
+function wrap(prog: Record<CodeLang, string>, nums: string[], conds: string[], n: number): Record<CodeLang, string> {
   const c = [...nums.map(x => `printf("%.15g\\n", (double)(${x}));`), ...conds.map(x => `printf("%d\\n", (${x}) ? 1 : 0);`)].join('\n');
   const cpp = [...nums.map(x => `cout << setprecision(15) << (double)(${x}) << endl;`), ...conds.map(x => `cout << ((${x}) ? 1 : 0) << endl;`)].join('\n');
   const java = [...nums.map(x => `System.out.println((double)(${x}));`), ...conds.map(x => `System.out.println((${x}) ? 1 : 0);`)].join('\n');
+  // El listado ya es un programa completo: las impresiones van justo antes del final de main.
+  const before = (src: string, end: string, add: string) => {
+    const k = src.lastIndexOf(end);
+    if (k < 0) throw new Error(`no se encontró el final de main: ${JSON.stringify(end)}`);
+    return src.slice(0, k) + add + '\n' + src.slice(k);
+  };
   return {
-    c: `#include <stdio.h>\n\nint main(void) {\n${ind(frag.c, 4)}\n${ind(c, 4)}\n    return 0;\n}\n`,
-    cpp: `#include <iostream>\n#include <iomanip>\nusing namespace std;\n\nint main() {\n${ind(frag.cpp, 4)}\n${ind(cpp, 4)}\n    return 0;\n}\n`,
-    java: `public class P${n} {\n    public static void main(String[] args) {\n${ind(frag.java, 8)}\n${ind(java, 8)}\n    }\n}\n`,
+    c: before(prog.c, '    return 0;\n}', ind(c, 4)) + '\n',
+    cpp: before(prog.cpp, '    return 0;\n}', ind(cpp, 4)).replace('#include <iostream>', '#include <iostream>\n#include <iomanip>') + '\n',
+    java: before(prog.java, '    }\n}', ind(java, 8)).replace('public class Main', `public class P${n}`) + '\n',
   };
 }
 

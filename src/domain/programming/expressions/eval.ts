@@ -171,8 +171,8 @@ function make(base: Base, e: Expr, vars: [string, number][], value: Q, ltr: Q, e
   steps.push({ text: `Por lo tanto, ${c('r')} vale ${c(value.toString())}.` });
   return {
     ...base,
-    prompt: `¿Qué valor queda guardado en ${c('r')} al ejecutar el fragmento?`,
-    code: listing(body, false),
+    prompt: `¿Qué valor queda guardado en ${c('r')} al ejecutar el programa?`,
+    code: listing(body, true),
     answer: numberSpec(value, `Valor de ${c('r')}`, traps, `Evalúa una operación a la vez, respetando la precedencia.`),
     answerTex: `\\texttt{r} = ${value.toString()}`,
     hints: [

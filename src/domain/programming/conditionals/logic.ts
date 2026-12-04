@@ -65,8 +65,8 @@ function truthExercise(r: Rng, base: Base, d: number): Exercise | null {
   });
   return {
     ...base,
-    prompt: 'Con los valores del fragmento, indica si cada condición es verdadera o falsa.',
-    code: listing(body, false),
+    prompt: 'Con los valores del programa, indica si cada condición es verdadera o falsa.',
+    code: listing(body, true),
     answer: { kind: 'proof', parts, multi: true },
     answerTex: `\\begin{aligned}${ts.map((t, i) => `&\\text{Condición ${i + 1}: ${t ? 'verdadera' : 'falsa'}}`).join(' \\\\ ')}\\end{aligned}`,
     hints: [
@@ -102,7 +102,7 @@ function shortCircuit(r: Rng, base: Base): Exercise | null {
     return { key: n, title: `Valor de ${n}`, prompt: `El valor final de ${c(n)}.`, spec: numberSpec(qOf(val), c(n), alt.eq(qOf(val)) ? [] : [{ value: alt, message: msg }]), answerTex: valStr(val) };
   });
   return valuesExercise(base, {
-    prompt: 'Al terminar el fragmento, ¿qué valor tiene cada variable? Ten en cuenta qué partes de cada condición llegan a evaluarse.',
+    prompt: 'Al terminar el programa, ¿qué valor tiene cada variable? Ten en cuenta qué partes de cada condición llegan a evaluarse.',
     body, parts,
     hints: [
       `En ${c('p && q')}, si ${c('p')} es falsa el resultado ya es falso y ${c('q')} no se evalúa. En ${c('p || q')}, si ${c('p')} es verdadera, ${c('q')} no se evalúa.`,

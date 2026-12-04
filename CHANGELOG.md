@@ -6,6 +6,12 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.21.1] — 2026-12-03
+
+### Corregido
+
+- Programación 1: en Evaluar expresiones, Tipos y conversiones, Asignaciones e incrementos, Operadores lógicos y Conteo de iteraciones, el listado era un fragmento sin `main` y su texto era idéntico en C, C++ y Java, así que cambiar de pestaña no cambiaba nada. Ahora todos los ejercicios muestran el programa completo en cada lenguaje (`#include <stdio.h>` e `int main(void)`, `#include <iostream>` e `int main()`, `public class Main`), y una prueba comprueba que los tres listados son distintos y tienen `main`.
+
 ## [0.21.0] — 2026-12-03
 
 Nueva materia: **Programación 1**, con C, C++ y Java. Cada ejercicio muestra el mismo programa en los tres lenguajes y su salida es la misma en los tres. Esta versión trae ejercicios de lectura y rastreo de programas; la escritura de programas completos, calificados con casos de prueba, vendrá después.
@@ -789,7 +795,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.21.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.21.1...HEAD
+[0.21.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.21.0...v0.21.1
 [0.21.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.18.0...v0.19.0

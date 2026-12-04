@@ -1840,13 +1840,13 @@ Valor de una expresión con +, -, *, / y % entre enteros: precedencia, asociativ
 
 **Ejemplo, nivel Básico** — `pe-eval/1/7`
 
-> ¿Qué valor queda guardado en `r` al ejecutar el fragmento?
+> ¿Qué valor queda guardado en `r` al ejecutar el programa?
 
 Respuesta: $\texttt{r} = 38$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Avanzado** — `pe-eval/3/7`
 
-> ¿Qué valor queda guardado en `r` al ejecutar el fragmento?
+> ¿Qué valor queda guardado en `r` al ejecutar el programa?
 
 Respuesta: $\texttt{r} = 1$ · 4 pasos de solución · 2 pistas
 
@@ -1860,13 +1860,13 @@ División entera guardada en un double, alcance de un cast ((double) a / b frent
 
 **Ejemplo, nivel Básico** — `pe-cast/1/7`
 
-> Al ejecutar el fragmento, ¿qué valor queda en `q`?
+> Al ejecutar el programa, ¿qué valor queda en `q`?
 
 Respuesta: $\texttt{q} = -4$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Avanzado** — `pe-cast/3/7`
 
-> Al ejecutar el fragmento, ¿qué valor queda en cada variable?
+> Al ejecutar el programa, ¿qué valor queda en cada variable?
 
 Respuesta: $\begin{aligned}&\texttt{x} = 5.5 \\ &\texttt{n} = -4 \\ &\texttt{m} = 1\end{aligned}$ · 7 pasos de solución · 2 pistas
 
@@ -1885,13 +1885,13 @@ Valores finales tras una secuencia de asignaciones: asignación compuesta (+=, *
 
 **Ejemplo, nivel Básico** — `pe-assign/1/7`
 
-> Al terminar el fragmento, ¿qué valor tiene cada variable?
+> Al terminar el programa, ¿qué valor tiene cada variable?
 
 Respuesta: $\begin{aligned}&\texttt{a} = 0 \\ &\texttt{b} = 6\end{aligned}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Avanzado** — `pe-assign/3/7`
 
-> Al terminar el fragmento, ¿qué valor tiene cada variable?
+> Al terminar el programa, ¿qué valor tiene cada variable?
 
 Respuesta: $\begin{aligned}&\texttt{a} = 0 \\ &\texttt{b} = 11 \\ &\texttt{c} = 17\end{aligned}$ · 3 pasos de solución · 2 pistas
 
@@ -1936,13 +1936,13 @@ Valor de verdad de condiciones con &&, || y !, precedencia (&& antes que ||) y l
 
 **Ejemplo, nivel Básico** — `pc-logic/1/7`
 
-> Con los valores del fragmento, indica si cada condición es verdadera o falsa.
+> Con los valores del programa, indica si cada condición es verdadera o falsa.
 
 Respuesta: $\begin{aligned}&\text{Condición 1: falsa} \\ &\text{Condición 2: verdadera} \\ &\text{Condición 3: verdadera}\end{aligned}$ · 4 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Avanzado** — `pc-logic/3/7`
 
-> Al terminar el fragmento, ¿qué valor tiene cada variable? Ten en cuenta qué partes de cada condición llegan a evaluarse.
+> Al terminar el programa, ¿qué valor tiene cada variable? Ten en cuenta qué partes de cada condición llegan a evaluarse.
 
 Respuesta: $\begin{aligned}&\texttt{i} = 6 \\ &\texttt{j} = 1 \\ &\texttt{k} = 12\end{aligned}$ · 2 pasos de solución · 2 pistas
 
@@ -1989,13 +1989,13 @@ Cuántas veces se ejecuta el cuerpo de un ciclo y con qué valor queda el contad
 
 **Ejemplo, nivel Básico** — `pl-count/1/7`
 
-> Al terminar el fragmento, ¿qué valor tiene cada variable?
+> Al terminar el programa, ¿qué valor tiene cada variable?
 
 Respuesta: $\begin{aligned}&\texttt{cont} = 21 \\ &\texttt{i} = 21\end{aligned}$ · 2 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Avanzado** — `pl-count/3/7`
 
-> Al terminar el fragmento, ¿qué valor tiene cada variable?
+> Al terminar el programa, ¿qué valor tiene cada variable?
 
 Respuesta: $\begin{aligned}&\texttt{cont} = 12 \\ &\texttt{i} = 4 \\ &\texttt{j} = 6\end{aligned}$ · 2 pasos de solución · 2 pistas
 

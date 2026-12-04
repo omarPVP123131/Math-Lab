@@ -64,7 +64,7 @@ export function valuesExercise(base: Base, o: { prompt: string; body: Stmt[]; fu
     ...base,
     prompt: o.prompt,
     ...(o.given ? { given: o.given } : {}),
-    code: listing(o.body, o.full ?? false),
+    code: listing(o.body, o.full ?? true),
     answer: { kind: 'proof', parts: o.parts, multi: true },
     answerTex: `\\begin{aligned}${lines.map(l => `&${l}`).join(' \\\\ ')}\\end{aligned}`,
     hints: o.hints,

@@ -127,8 +127,8 @@ function make(base: Base, body: Stmt[], tpls: Tpl[]) {
     const val = res.env.get(name);
     return {
       ...base,
-      prompt: `Al ejecutar el fragmento, ¿qué valor queda en ${c(name)}?`,
-      code: listing(body, false),
+      prompt: `Al ejecutar el programa, ¿qué valor queda en ${c(name)}?`,
+      code: listing(body, true),
       answer: numberSpec(qOf(val), `Valor de ${c(name)}`, trapsFor(name), `Revisa en qué momento la operación es entre enteros y en cuál entre ${c('double')}.`),
       answerTex: `\\texttt{${name}} = ${valStr(val)}`,
       hints: hints(),
@@ -140,7 +140,7 @@ function make(base: Base, body: Stmt[], tpls: Tpl[]) {
     spec: numberSpec(qOf(res.env.get(n)), c(n), trapsFor(n)),
     answerTex: valStr(res.env.get(n)),
   }));
-  return valuesExercise(base, { prompt: 'Al ejecutar el fragmento, ¿qué valor queda en cada variable?', body, parts, hints: hints(), steps });
+  return valuesExercise(base, { prompt: 'Al ejecutar el programa, ¿qué valor queda en cada variable?', body, parts, hints: hints(), steps });
 }
 
 const hints = () => [

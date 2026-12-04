@@ -103,7 +103,7 @@ function make(base: Base, b: Built, res: ReturnType<typeof run>) {
     answerTex: valStr(res.env.get(n)),
   }));
   return valuesExercise(base, {
-    prompt: 'Al terminar el fragmento, ¿qué valor tiene cada variable?',
+    prompt: 'Al terminar el programa, ¿qué valor tiene cada variable?',
     body: b.body, parts,
     hints: [
       `El cuerpo se ejecuta mientras la condición sea verdadera; la última evaluación (la que es falsa) no ejecuta el cuerpo, pero el contador del ${c('for')} ya se actualizó antes de ella.`,

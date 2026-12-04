@@ -4,6 +4,8 @@
 // La comparación con compiladores reales está en scripts/verify-programs.ts (npm run verify:programs).
 import { bin, cast, dbl, decl, inc, int, listing, print, run, set, step, v, type Stmt } from '../src/domain/programming/lang';
 import { checkOutput } from '../src/checking/output';
+import { GENERATORS, makeExercise } from '../src/domain/registry';
+import { AREA_TOPICS } from '../src/domain/types';
 
 let fails = 0, checks = 0;
 const ok = (c: unknown, name: string, detail?: unknown) => { checks++; if (!c) { fails++; console.log('FALLO', name, detail ?? ''); } };
@@ -66,6 +68,16 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
   ok(w.status === 'wrong' && w.message.includes('línea 2') && w.message.includes('primera línea es correcta'), 'mensaje de la primera línea distinta', w);
   ok(checkOutput(spec, '1 2 3').message.includes('Faltan líneas'), 'faltan líneas');
   ok(checkOutput(spec, '   ').status === 'error', 'respuesta vacía');
+}
+// Cada ejercicio muestra un programa completo, distinto en cada lenguaje (si fuera el mismo texto en C, C++ y Java,
+// cambiar de pestaña no cambiaría nada).
+for (const g of GENERATORS.filter(g => AREA_TOPICS.programming.includes(g.topic))) for (const d of [1, 2, 3] as const) for (let seed = 1; seed <= 8; seed++) {
+  const code = makeExercise(g.id, d, seed).code;
+  const id = `${g.id}/${d}/${seed}`;
+  ok(code, `${id}: tiene listado`);
+  if (!code) continue;
+  ok(code.c !== code.cpp && code.c !== code.java && code.cpp !== code.java, `${id}: el listado es distinto en cada lenguaje`);
+  ok(code.c.includes('int main(void)') && code.cpp.includes('int main()') && code.java.includes('public static void main'), `${id}: programa completo con main`);
 }
 console.log(`programación: ${checks} comprobaciones, ${fails} fallos`);
 if (fails) process.exit(1);
