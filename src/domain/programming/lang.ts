@@ -10,7 +10,7 @@ export type Lang = CodeLang;
 export const LANGS: readonly Lang[] = ['c', 'cpp', 'java'];
 export const LANG_LABEL: Record<Lang, string> = { c: 'C', cpp: 'C++', java: 'Java' };
 
-export type Ty = 'int' | 'double';
+export type Ty = 'int' | 'double' | 'char';
 export type BinOp = '+' | '-' | '*' | '/' | '%' | '<' | '<=' | '>' | '>=' | '==' | '!=' | '&&' | '||';
 export type Expr =
   | { k: 'lit'; t: Ty; v: Q }
@@ -21,7 +21,13 @@ export type Expr =
   | { k: 'cast'; t: Ty; a: Expr }
   | { k: 'inc'; name: string; op: '++' | '--'; post: boolean }
   /** llamada a una función que devuelve un valor de tipo `t` */
-  | { k: 'call'; f: string; args: Expr[]; t: Ty };
+  | { k: 'call'; f: string; args: Expr[]; t: Ty }
+  /** elemento de un arreglo de int: a[i] */
+  | { k: 'idx'; name: string; i: Expr }
+  /** carácter de una cadena: s[i] en C y C++, s.charAt(i) en Java */
+  | { k: 'chr'; name: string; i: Expr }
+  /** longitud de una cadena: strlen(s) en C, s.length() en C++ y Java */
+  | { k: 'len'; name: string };
 
 export type AsgOp = '=' | '+=' | '-=' | '*=' | '/=' | '%=';
 export type Stmt =
@@ -38,15 +44,24 @@ export type Stmt =
   | { k: 'switch'; e: Expr; cases: { labels: number[]; dflt?: boolean; body: Stmt[] }[] }
   | { k: 'ret'; e?: Expr }
   /** llamada como instrucción (función void, o se descarta el valor) */
-  | { k: 'exec'; f: string; args: Expr[] };
+  | { k: 'exec'; f: string; args: Expr[] }
+  /** arreglo de int con valores iniciales, o de `size` ceros */
+  | { k: 'arr'; name: string; init?: number[]; size?: number }
+  /** cadena (char[] en C, string en C++, String en Java); solo se lee */
+  | { k: 'str'; name: string; value: string }
+  | { k: 'aset'; name: string; i: Expr; op: AsgOp; e: Expr }
+  | { k: 'astep'; name: string; i: Expr; op: '++' | '--' };
+
+/** Tipo de un parámetro: escalar, arreglo de int (se pasa su dirección o referencia) o cadena. */
+export type ParamTy = Ty | 'int[]' | 'string';
 
 /** Función: los parámetros se pasan por valor (los tres lenguajes copian los int y double). */
-export interface Func { name: string; ret: Ty | 'void'; params: { t: Ty; name: string }[]; body: Stmt[] }
+export interface Func { name: string; ret: Ty | 'void'; params: { t: ParamTy; name: string }[]; body: Stmt[] }
 /** Programa con funciones, que se escriben antes de main (en C, cada una después de las que llama). */
 export interface Program { funcs: Func[]; main: Stmt[] }
 
 /** Variables que se registran cada vez que se evalúa la condición de un ciclo (tabla de rastreo). */
-export interface Trace { id: string; vars: string[] }
+export interface Trace { id: string; vars: string[]; arrs?: string[] }
 
 // ── Constructores breves ────────────────────────────────────────────────────────────────────────
 export const int = (v: number): Expr => ({ k: 'lit', t: 'int', v: Q.of(v) });
@@ -65,11 +80,22 @@ export const print = (nl: boolean, ...parts: (string | Expr)[]): Stmt => ({ k: '
 export const call = (f: string, ...args: Expr[]): Expr => ({ k: 'call', f, args, t: 'int' });
 export const ret = (e?: Expr): Stmt => (e ? { k: 'ret', e } : { k: 'ret' });
 export const exec = (f: string, ...args: Expr[]): Stmt => ({ k: 'exec', f, args });
-export const fn = (name: string, rt: Ty | 'void', params: [Ty, string][], body: Stmt[]): Func => ({ name, ret: rt, params: params.map(([t, n]) => ({ t, name: n })), body });
+export const ch = (c: string): Expr => ({ k: 'lit', t: 'char', v: Q.of(c.charCodeAt(0)) });
+export const at = (name: string, i: Expr): Expr => ({ k: 'idx', name, i });
+export const chr = (name: string, i: Expr): Expr => ({ k: 'chr', name, i });
+export const len = (name: string): Expr => ({ k: 'len', name });
+export const arr = (name: string, init: number[]): Stmt => ({ k: 'arr', name, init });
+export const zeros = (name: string, size: number): Stmt => ({ k: 'arr', name, size });
+export const str = (name: string, value: string): Stmt => ({ k: 'str', name, value });
+export const aset = (name: string, i: Expr, e: Expr, op: AsgOp = '='): Stmt => ({ k: 'aset', name, i, op, e });
+export const astep = (name: string, i: Expr, op: '++' | '--' = '++'): Stmt => ({ k: 'astep', name, i, op });
+export const fn = (name: string, rt: Ty | 'void', params: [ParamTy, string][], body: Stmt[]): Func => ({ name, ret: rt, params: params.map(([t, n]) => ({ t, name: n })), body });
 
 // ── Escritura del código ───────────────────────────────────────────────────────────────────────
 const PREC: Record<BinOp, number> = { '*': 12, '/': 12, '%': 12, '+': 11, '-': 11, '<': 9, '<=': 9, '>': 9, '>=': 9, '==': 8, '!=': 8, '&&': 4, '||': 3 };
 const prec = (e: Expr): number => e.k === 'bin' ? PREC[e.op] : e.k === 'lit' && e.v.sign() < 0 ? 13 : e.k === 'neg' || e.k === 'not' || e.k === 'cast' ? 13 : e.k === 'inc' ? (e.post ? 14 : 13) : 15;
+/** Literal de carácter: 'a' (solo ASCII imprimible, sin comillas ni barras). */
+const charLit = (q: Q) => `'${String.fromCharCode(Number(q.n))}'`;
 
 /** Decimal exacto de un racional con denominador 2ᵃ5ᵇ; los enteros de tipo double llevan «.0». */
 export function decStr(q: Q, isDouble = true): string {
@@ -81,25 +107,31 @@ export function decStr(q: Q, isDouble = true): string {
   return `${s < 0n ? '-' : ''}${a.slice(0, a.length - k)}.${a.slice(a.length - k)}`;
 }
 
-/** Expresión en código (igual en C, C++ y Java), con los paréntesis mínimos. */
-export function code(e: Expr): string {
+/**
+ * Expresión en código, con los paréntesis mínimos. Es igual en los tres lenguajes salvo las cadenas
+ * (`s[i]` frente a `s.charAt(i)`, `strlen(s)` frente a `s.length()`); sin `lang`, se escribe como en C.
+ */
+export function code(e: Expr, lang: Lang = 'c'): string {
   switch (e.k) {
-    case 'lit': return e.t === 'double' ? decStr(e.v) : `${e.v.n}`;
+    case 'lit': return e.t === 'double' ? decStr(e.v) : e.t === 'char' ? charLit(e.v) : `${e.v.n}`;
     case 'var': return e.name;
-    case 'neg': return `-${wrap(e.a, 13, true)}`;
-    case 'not': return `!${wrap(e.a, 13, true)}`;
-    case 'cast': { const a = wrap(e.a, 13, true); return a.startsWith('(') ? `(${e.t})${a}` : `(${e.t}) ${a}`; }
+    case 'neg': return `-${wrap(e.a, 13, true, lang)}`;
+    case 'not': return `!${wrap(e.a, 13, true, lang)}`;
+    case 'cast': { const a = wrap(e.a, 13, true, lang); return a.startsWith('(') ? `(${e.t})${a}` : `(${e.t}) ${a}`; }
     case 'inc': return e.post ? `${e.name}${e.op}` : `${e.op}${e.name}`;
-    case 'call': return `${e.f}(${e.args.map(code).join(', ')})`;
+    case 'call': return `${e.f}(${e.args.map(a => code(a, lang)).join(', ')})`;
+    case 'idx': return `${e.name}[${code(e.i, lang)}]`;
+    case 'chr': return lang === 'java' ? `${e.name}.charAt(${code(e.i, lang)})` : `${e.name}[${code(e.i, lang)}]`;
+    case 'len': return lang === 'c' ? `strlen(${e.name})` : `${e.name}.length()`;
     case 'bin': {
       const p = PREC[e.op];
-      return `${wrap(e.a, p, false)} ${e.op} ${wrap(e.b, p, true)}`;
+      return `${wrap(e.a, p, false, lang)} ${e.op} ${wrap(e.b, p, true, lang)}`;
     }
   }
 }
 /** El operando `e` de un operador de precedencia `p`: entre paréntesis si hace falta (o si es un negativo a la derecha). */
-function wrap(e: Expr, p: number, right: boolean): string {
-  const s = code(e);
+function wrap(e: Expr, p: number, right: boolean, lang: Lang): string {
+  const s = code(e, lang);
   // «a - -b» o «a * -b»: un operando derecho que empieza con signo menos va entre paréntesis.
   if (right && p >= 11 && s.startsWith('-')) return `(${s})`;
   const q = prec(e);
@@ -121,7 +153,9 @@ function typeOf(e: Expr, env: Map<string, Ty>): Ty | 'bool' {
   switch (e.k) {
     case 'lit': return e.t;
     case 'var': case 'inc': return env.get(e.name) ?? 'int';
-    case 'neg': return typeOf(e.a, env);
+    case 'idx': case 'len': return 'int';
+    case 'chr': return 'char';
+    case 'neg': { const t = typeOf(e.a, env); return t === 'char' ? 'int' : t; }
     case 'not': return 'bool';
     case 'cast': case 'call': return e.t;
     case 'bin': return PREC[e.op] <= 9 ? 'bool' : typeOf(e.a, env) === 'double' || typeOf(e.b, env) === 'double' ? 'double' : 'int';
@@ -137,37 +171,46 @@ function printStmt(s: Extract<Stmt, { k: 'print' }>, lang: Lang, env: Map<string
     const args: string[] = [];
     for (const p of parts) {
       if (typeof p === 'string') { fmt += cStr(p).replace(/%/g, '%%'); continue; }
-      if (typeOf(p, env) !== 'int') throw new Error('solo se imprimen enteros');
-      fmt += '%d'; args.push(code(p));
+      const t = typeOf(p, env);
+      if (t !== 'int' && t !== 'char') throw new Error('solo se imprimen enteros y caracteres');
+      fmt += t === 'char' ? '%c' : '%d'; args.push(code(p, lang));
     }
     if (s.nl) fmt += '\\n';
     return `printf("${fmt}"${args.map(a => ', ' + a).join('')});`;
   }
   if (lang === 'cpp') {
-    const items = parts.map(p => typeof p === 'string' ? `"${cStr(p)}"` : wrapShift(p));
+    const items = parts.map(p => typeof p === 'string' ? `"${cStr(p)}"` : wrapShift(p, lang));
     if (s.nl) items.push('endl');
     return `cout << ${items.join(' << ')};`;
   }
-  const items = parts.map(p => typeof p === 'string' ? `"${cStr(p)}"` : wrapConcat(p));
+  const items = parts.map(p => typeof p === 'string' ? `"${cStr(p)}"` : wrapConcat(p, lang));
   // Dos números seguidos al inicio se sumarían: la cadena vacía fuerza la concatenación.
   if (parts.length >= 2 && typeof parts[0] !== 'string' && typeof parts[1] !== 'string') items.unshift('""');
   return `System.out.${s.nl ? 'println' : 'print'}(${items.join(' + ')});`;
 }
 /** En `cout << e`, un operador de precedencia menor que << (relacionales, lógicos) necesita paréntesis. */
-const wrapShift = (e: Expr) => (e.k === 'bin' && PREC[e.op] < 10 ? `(${code(e)})` : code(e));
+const wrapShift = (e: Expr, lang: Lang) => (e.k === 'bin' && PREC[e.op] < 10 ? `(${code(e, lang)})` : code(e, lang));
 /** En una concatenación de Java, una suma o resta (o algo de menor precedencia) necesita paréntesis. */
-const wrapConcat = (e: Expr) => (e.k === 'bin' && PREC[e.op] <= 11 ? `(${code(e)})` : code(e));
+const wrapConcat = (e: Expr, lang: Lang) => (e.k === 'bin' && PREC[e.op] <= 11 ? `(${code(e, lang)})` : code(e, lang));
 
 const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
   switch (s.k) {
-    case 'decl': return `${s.t} ${s.vars.map(x => (x.init ? `${x.name} = ${code(x.init)}` : x.name)).join(', ')};`;
-    case 'set': return `${s.name} ${s.op} ${code(s.e)};`;
+    case 'decl': return `${s.t} ${s.vars.map(x => (x.init ? `${x.name} = ${code(x.init, lang)}` : x.name)).join(', ')};`;
+    case 'set': return `${s.name} ${s.op} ${code(s.e, lang)};`;
+    case 'arr': {
+      const vals = s.init ? `{${s.init.join(', ')}}` : '';
+      if (lang === 'java') return `int[] ${s.name} = ${s.init ? vals : `new int[${s.size}]`};`;
+      return s.init ? `int ${s.name}[] = ${vals};` : `int ${s.name}[${s.size}] = {0};`;
+    }
+    case 'str': return `${lang === 'c' ? 'char' : lang === 'cpp' ? 'string' : 'String'} ${s.name}${lang === 'c' ? '[]' : ''} = "${cStr(s.value)}";`;
+    case 'aset': return `${s.name}[${code(s.i, lang)}] ${s.op} ${code(s.e, lang)};`;
+    case 'astep': return `${s.name}[${code(s.i, lang)}]${s.op};`;
     case 'step': return s.pre ? `${s.op}${s.name};` : `${s.name}${s.op};`;
     case 'print': return printStmt(s, lang, env);
     case 'break': return 'break;';
     case 'continue': return 'continue;';
-    case 'ret': return s.e ? `return ${code(s.e)};` : 'return;';
-    case 'exec': return `${s.f}(${s.args.map(code).join(', ')});`;
+    case 'ret': return s.e ? `return ${code(s.e, lang)};` : 'return;';
+    case 'exec': return `${s.f}(${s.args.map(a => code(a, lang)).join(', ')});`;
     default: throw new Error('no es una instrucción simple');
   }
 };
@@ -181,7 +224,7 @@ function block(body: Stmt[], lang: Lang, env: Map<string, Ty>, ind: string): str
         let cur: Stmt | undefined = s;
         let first = true;
         while (cur && cur.k === 'if') {
-          out.push(`${first ? ind : ind + '} else '}if (${code(cur.c)}) {`);
+          out.push(`${first ? ind : ind + '} else '}if (${code(cur.c, lang)}) {`);
           out.push(...block(cur.then, lang, env, ind + I));
           first = false;
           const els: Stmt[] | undefined = cur.els;
@@ -193,19 +236,19 @@ function block(body: Stmt[], lang: Lang, env: Map<string, Ty>, ind: string): str
         break;
       }
       case 'while':
-        out.push(`${ind}while (${code(s.c)}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
+        out.push(`${ind}while (${code(s.c, lang)}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
         break;
       case 'do':
-        out.push(`${ind}do {`, ...block(s.body, lang, env, ind + I), `${ind}} while (${code(s.c)});`);
+        out.push(`${ind}do {`, ...block(s.body, lang, env, ind + I), `${ind}} while (${code(s.c, lang)});`);
         break;
       case 'for': {
         const init = s.init ? simple(s.init, lang, env).slice(0, -1) : '';
         const upd = s.upd ? simple(s.upd, lang, env).slice(0, -1) : '';
-        out.push(`${ind}for (${init}; ${code(s.c)}; ${upd}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
+        out.push(`${ind}for (${init}; ${code(s.c, lang)}; ${upd}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
         break;
       }
       case 'switch':
-        out.push(`${ind}switch (${code(s.e)}) {`);
+        out.push(`${ind}switch (${code(s.e, lang)}) {`);
         for (const c of s.cases) {
           for (const l of c.labels) out.push(`${ind}${I}case ${l}:`);
           if (c.dflt) out.push(`${ind}${I}default:`);
@@ -227,19 +270,23 @@ export function emit(body: Stmt[], lang: Lang, full: boolean): string {
 }
 
 /** Tipos de los parámetros y las variables locales de una función. */
-const funcTypes = (f: Func) => declTypes(f.body, new Map(f.params.map(p => [p.name, p.t] as [string, Ty])));
+const funcTypes = (f: Func) => declTypes(f.body, new Map(f.params.filter(p => p.t !== 'int[]' && p.t !== 'string').map(p => [p.name, p.t] as [string, Ty])));
 
 /** Programa completo: las funciones (en el orden dado) y después main. */
 export function emitProgram(p: Program, lang: Lang): string {
   const fin = lang === 'java' ? '        ' : '    ';
   const funcs = p.funcs.flatMap(f => {
-    const params = f.params.length ? f.params.map(x => `${x.t} ${x.name}`).join(', ') : lang === 'c' ? 'void' : '';
+    const pt = (x: { t: ParamTy; name: string }) => x.t === 'int[]' ? (lang === 'java' ? `int[] ${x.name}` : `int ${x.name}[]`)
+      : x.t === 'string' ? (lang === 'c' ? `char ${x.name}[]` : lang === 'cpp' ? `string ${x.name}` : `String ${x.name}`) : `${x.t} ${x.name}`;
+    const params = f.params.length ? f.params.map(pt).join(', ') : lang === 'c' ? 'void' : '';
     const head = `${lang === 'java' ? '    static ' : ''}${f.ret} ${f.name}(${params}) {`;
     return [head, ...block(f.body, lang, funcTypes(f), fin), lang === 'java' ? '    }' : '}', ''];
   });
   const env = declTypes(p.main);
   if (lang === 'java') return ['public class Main {', ...funcs, '    public static void main(String[] args) {', ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
-  const head = lang === 'c' ? ['#include <stdio.h>', ''] : ['#include <iostream>', 'using namespace std;', ''];
+  const usesStr = [...p.funcs.map(f => f.body), p.main].some(b => hasStmt(b, 'str')) || p.funcs.some(f => f.params.some(x => x.t === 'string'));
+  const usesLen = lenUse(p).any;
+  const head = lang === 'c' ? ['#include <stdio.h>', ...(usesLen ? ['#include <string.h>'] : []), ''] : ['#include <iostream>', ...(usesStr ? ['#include <string>'] : []), 'using namespace std;', ''];
   return [...head, ...funcs, lang === 'c' ? 'int main(void) {' : 'int main() {', ...block(p.main, lang, env, '    '), '    return 0;', '}'].join('\n');
 }
 
@@ -247,8 +294,9 @@ export const listing = (body: Stmt[], full: boolean): CodeListing => ({ c: emit(
 export const listingOf = (p: Program): CodeListing => ({ c: emitProgram(p, 'c'), cpp: emitProgram(p, 'cpp'), java: emitProgram(p, 'java') });
 
 // ── Intérprete ─────────────────────────────────────────────────────────────────────────────────
-export type Val = { t: 'int' | 'double'; v: Q } | { t: 'bool'; b: boolean };
-export interface TraceRow { vals: (Val | null)[]; cond: boolean; out: string }
+export type Val = { t: 'int' | 'double' | 'char'; v: Q } | { t: 'bool'; b: boolean };
+/** `arrs`: contenido de los arreglos registrados, como «{3, 1, 4}». */
+export interface TraceRow { vals: (Val | null)[]; cond: boolean; out: string; arrs?: string[] }
 export interface RunResult {
   out: string;
   env: Map<string, Val>;
@@ -260,8 +308,11 @@ export interface RunResult {
   count: number;
   /** llamadas a funciones, en el orden en que empiezan (profundidad 1: desde main) */
   calls: CallRow[];
+  /** arreglos de main al terminar */
+  arrays: Map<string, Q[]>;
 }
-export interface CallRow { depth: number; f: string; args: Val[]; ret: Val | null; outBefore: string; outAfter: string }
+/** `args`: valores de los argumentos; los arreglos y las cadenas se muestran como texto («{3, 1, 4}», «"hola"»). */
+export interface CallRow { depth: number; f: string; args: (Val | string)[]; ret: Val | null; outBefore: string; outAfter: string }
 export class InvalidProgram extends Error {}
 
 const LIMIT = 2 ** 31;
@@ -280,6 +331,8 @@ export interface RunOptions {
   maxDepth?: number;
   /** pasa los argumentos que son variables por referencia (para calcular la trampa de quien olvida el paso por valor) */
   byRef?: boolean;
+  /** copia los arreglos al pasarlos a una función (para calcular la trampa de quien cree que no se modifican) */
+  copyArrays?: boolean;
 }
 
 export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
@@ -288,7 +341,22 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   const maxDepth = opts.maxDepth ?? 200;
   const funcs = new Map(fs.map(f => [f.name, f]));
   const fTypes = new Map(fs.map(f => [f.name, funcTypes(f)]));
+  if (lenUse([fs, body]).misplaced) throw new InvalidProgram('la longitud de una cadena se guarda primero en un int');
   let env = new Map<string, Val>();
+  // Arreglos y cadenas de la función actual. Un arreglo pasado a una función es el mismo objeto (C y C++
+  // pasan su dirección y Java su referencia): lo que la función le haga se ve al regresar.
+  let arrs = new Map<string, Q[]>();
+  let strs = new Map<string, string>();
+  const arrText = (a: Q[]) => `{${a.map(q => q.n.toString()).join(', ')}}`;
+  const arrOf = (name: string) => arrs.get(name) ?? bad(`arreglo sin declarar: ${name}`);
+  const index = (e: Expr, size: number, what: string): number => {
+    const i = num(ev(e));
+    if (!i.isInt()) bad('índice no entero');
+    const k = Number(i.n);
+    if (k < 0 || k >= size) bad(`índice fuera de ${what}: ${k} (tamaño ${size})`);
+    return k;
+  };
+  const charOk = (q: Q): Val => { if (!q.isInt() || q.n < 32n || q.n > 126n) bad('carácter fuera de ASCII imprimible'); return { t: 'char', v: q }; };
   let types = declTypes(body);
   const mainTypes = types;
   const traces: Record<string, TraceRow[]> = {};
@@ -313,13 +381,16 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     switch (e.k) {
       case 'lit': return { t: e.t, v: e.v };
       case 'var': { const x = env.get(e.name); return x ?? bad(`variable sin valor: ${e.name}`); }
-      case 'neg': { const x = ev(e.a); return x.t === 'int' ? intOk(x.v.neg()) : x.t === 'double' ? { t: 'double', v: x.v.neg() } : bad('- de un booleano'); }
+      case 'idx': { const a = arrOf(e.name); return { t: 'int', v: a[index(e.i, a.length, 'rango')] }; }
+      case 'chr': { const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`); return { t: 'char', v: Q.of(t.charCodeAt(index(e.i, t.length, 'la cadena'))) }; }
+      case 'len': { const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`); return { t: 'int', v: Q.of(t.length) }; }
+      case 'neg': { const x = ev(e.a); return x.t === 'int' || x.t === 'char' ? intOk(x.v.neg()) : x.t === 'double' ? { t: 'double', v: x.v.neg() } : bad('- de un booleano'); }
       case 'not': { const x = ev(e.a); return x.t === 'bool' ? { t: 'bool', b: !x.b } : bad('! de un número (no compila en Java)'); }
-      case 'cast': { const x = num(ev(e.a)); return e.t === 'int' ? intOk(trunc(x)) : { t: 'double', v: x }; }
+      case 'cast': { const x = num(ev(e.a)); return e.t === 'int' ? intOk(trunc(x)) : e.t === 'char' ? charOk(trunc(x)) : { t: 'double', v: x }; }
       case 'inc': {
         const x = env.get(e.name) ?? bad(`variable sin valor: ${e.name}`);
         const nv = num(x).add(Q.of(e.op === '++' ? 1 : -1));
-        const y: Val = x.t === 'int' ? intOk(nv) : { t: 'double', v: nv };
+        const y: Val = x.t === 'int' ? intOk(nv) : x.t === 'char' ? charOk(nv) : { t: 'double', v: nv };
         env.set(e.name, y);
         return e.post ? x : y;
       }
@@ -337,7 +408,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           if ((e.op === '==' || e.op === '!=') && a.t === 'bool' && b.t === 'bool') return { t: 'bool', b: (a.b === b.b) === (e.op === '==') };
           return bad('operación entre booleano y número');
         }
-        const isInt = a.t === 'int' && b.t === 'int';
+        const isInt = a.t !== 'double' && b.t !== 'double';
         const c = a.v.cmp(b.v);
         switch (e.op) {
           case '<': return { t: 'bool', b: c < 0 };
@@ -370,6 +441,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       else if (e.k === 'inc') incs.push(e.name);
       else if (e.k === 'bin') { walk(e.a); walk(e.b); } else if (e.k === 'neg' || e.k === 'not' || e.k === 'cast') walk(e.a);
       else if (e.k === 'call') e.args.forEach(walk);
+      else if (e.k === 'idx' || e.k === 'chr') walk(e.i);
     };
     es.forEach(walk);
     for (const n of incs) if (n === target || refs.includes(n) || incs.filter(x => x === n).length > 1) bad(`${n} se modifica y se usa en la misma instrucción`);
@@ -378,7 +450,8 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     const t = types.get(name) ?? bad(`variable sin declarar: ${name}`);
     if (x.t === 'bool') bad('se asigna un booleano');
     if (t === 'int' && x.t === 'double') bad('se asigna un double a un int sin conversión (no compila en Java)');
-    env.set(name, t === 'double' ? { t: 'double', v: (x as { v: Q }).v } : x);
+    if (t === 'char' && x.t !== 'char') bad('se asigna un número a un char sin conversión (no compila en Java)');
+    env.set(name, t === 'double' ? { t: 'double', v: (x as { v: Q }).v } : t === 'int' ? { t: 'int', v: (x as { v: Q }).v } : x);
   };
   const cond = (e: Expr): boolean => evRoot(() => { seq(null, e); const x = ev(e); return x.t === 'bool' ? x.b : bad('la condición no es booleana (no compila en Java)'); });
   function callFn(name: string, args: Expr[]): Val | null {
@@ -387,16 +460,29 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     // Los argumentos se evalúan antes de la llamada en los tres lenguajes: g(f(x)) tiene un orden definido;
     // solo se revisan entre sí (f(1) + g(2) o h(f(1), g(2)) no lo tienen si alguna imprime).
     const start = out.length;
-    const vals = evRoot(() => args.map(a => ev(a)));
+    const ref = (i: number) => { const a = args[i]; return a.k === 'var' ? a.name : bad(`${name}: el argumento ${i + 1} debe ser una variable`); };
+    const vals = evRoot(() => args.map((a, i) => {
+      const t = f.params[i].t;
+      if (t === 'int[]') { const x = arrOf(ref(i)); return opts.copyArrays ? x.slice() : x; }
+      if (t === 'string') return strs.get(ref(i)) ?? bad(`cadena sin declarar: ${ref(i)}`);
+      return ev(a);
+    }));
     if (++depth > maxDepth) bad('recursión demasiado profunda');
-    const saved = { env, types };
-    env = new Map(); types = fTypes.get(name)!;
-    f.params.forEach((p, i) => store(p.name, vals[i]));
-    const row: CallRow = { depth, f: name, args: vals, ret: null, outBefore: out, outAfter: '' };
+    const saved = { env, types, arrs, strs };
+    env = new Map(); types = fTypes.get(name)!; arrs = new Map(); strs = new Map();
+    f.params.forEach((p, i) => {
+      const x = vals[i];
+      if (p.t === 'int[]') arrs.set(p.name, x as Q[]);
+      else if (p.t === 'string') strs.set(p.name, x as string);
+      else store(p.name, x as Val);
+    });
+    const shown = vals.map(x => (Array.isArray(x) ? arrText(x) : typeof x === 'string' ? `"${x}"` : x));
+    const row: CallRow = { depth, f: name, args: shown, ret: null, outBefore: out, outAfter: '' };
     calls.push(row);
     const fl = exec(f.body);
     const local = env;
-    env = saved.env; types = saved.types; depth--;
+    env = saved.env; types = saved.types; arrs = saved.arrs; strs = saved.strs; depth--;
+    // Los arreglos mostrados en la tabla son los valores con que se llamó, no los finales.
     let r: Val | null = null;
     if (fl && typeof fl === 'object') r = fl.ret; else if (fl) bad('break o continue fuera de un ciclo');
     if (f.ret === 'void') { if (r) bad(`return con valor en ${name}, que es void`); }
@@ -404,10 +490,11 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       if (!r) bad(`${name} termina sin return`);
       if (r!.t === 'bool') bad('se devuelve un booleano');
       if (f.ret === 'int' && r!.t === 'double') bad(`${name} devuelve un double siendo int (no compila en Java)`);
+      if (f.ret === 'char' && r!.t !== 'char') bad(`${name} devuelve un número siendo char (no compila en Java)`);
       r = { t: f.ret, v: (r as { v: Q }).v };
     }
     // Trampa: como si los argumentos que son variables se pasaran por referencia.
-    if (opts.byRef) args.forEach((a, i) => { if (a.k === 'var') { const x = local.get(f.params[i].name); if (x) store(a.name, x); } });
+    if (opts.byRef) args.forEach((a, i) => { if (a.k === 'var' && f.params[i].t !== 'int[]' && f.params[i].t !== 'string') { const x = local.get(f.params[i].name); if (x) store(a.name, x); } });
     row.ret = r; row.outAfter = out;
     root.calls++;
     if (out.length > start) root.printed = true;
@@ -415,7 +502,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   }
   const record = (t: Trace | undefined, c: boolean) => {
     if (!t) return;
-    (traces[t.id] ??= []).push({ vals: t.vars.map(n => env.get(n) ?? null), cond: c, out });
+    (traces[t.id] ??= []).push({ vals: t.vars.map(n => env.get(n) ?? null), cond: c, out, ...(t.arrs ? { arrs: t.arrs.map(n => arrText(arrOf(n))) } : {}) });
   };
 
   const exec = (ss: Stmt[]): Flow => {
@@ -436,13 +523,34 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           for (const p of s.parts) {
             if (typeof p === 'string') { line += p; continue; }
             const x = ev(p);
-            if (x.t !== 'int') bad('solo se imprimen enteros');
+            if (x.t === 'char') { line += String.fromCharCode(Number(x.v.n)); continue; }
+            if (x.t !== 'int') bad('solo se imprimen enteros y caracteres');
             line += (x as { v: Q }).v.n.toString();
           }
           // En C++, cout << "a" << f(x) imprime «a» antes de llamar a f; en C y en Java, f se llama antes:
           // una función que imprime no puede llamarse dentro de una instrucción de impresión.
           if (root.printed) bad('una función que imprime se llama dentro de una impresión (el orden cambia entre C++ y los demás)');
           out += line + (s.nl ? '\n' : '');
+        }); break;
+        case 'arr':
+          if (s.init) { if (!s.init.length) bad('arreglo vacío'); arrs.set(s.name, s.init.map(x => Q.of(x))); }
+          else { const n = s.size ?? 0; if (n < 1) bad('tamaño inválido'); arrs.set(s.name, Array.from({ length: n }, () => Q.of(0))); }
+          break;
+        case 'str':
+          if (/[^\x20-\x7e]/.test(s.value) || /["\\]/.test(s.value)) bad('la cadena debe ser ASCII imprimible, sin comillas ni barras');
+          strs.set(s.name, s.value);
+          break;
+        case 'aset': evRoot(() => {
+          seq(null, s.i, s.e);
+          const a = arrOf(s.name), k = index(s.i, a.length, 'rango');
+          const x = s.op === '=' ? ev(s.e) : ev(bin(s.op[0] as BinOp, { k: 'lit', t: 'int', v: a[k] }, s.e));
+          if (x.t === 'bool' || x.t === 'double') bad('un arreglo de int solo guarda enteros');
+          a[k] = intOk((x as { v: Q }).v).t === 'int' ? (x as { v: Q }).v : a[k];
+        }); break;
+        case 'astep': evRoot(() => {
+          seq(null, s.i);
+          const a = arrOf(s.name), k = index(s.i, a.length, 'rango');
+          a[k] = (intOk(a[k].add(Q.of(s.op === '++' ? 1 : -1))) as { v: Q }).v;
         }); break;
         case 'ret': {
           if (types === mainTypes && depth === 0) bad('return en main');
@@ -511,13 +619,14 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   };
   const snaps: Map<string, Val>[] = [];
   for (const s of body) { const f = exec([s]); if (f) bad('break o continue fuera de un ciclo'); snaps.push(new Map(env)); }
-  return { out, env, types, traces, snaps, count, calls };
+  return { out, env, types, traces, snaps, count, calls, arrays: arrs };
 }
 
 /** Valor como literal de código: «7», «3.5», «6.0», «verdadero». */
 export function valStr(x: Val | null | undefined): string {
   if (!x) return '—';
   if (x.t === 'bool') return x.b ? 'verdadero' : 'falso';
+  if (x.t === 'char') return charLit(x.v);
   return x.t === 'double' ? decStr(x.v) : `${x.v.n}`;
 }
 
@@ -628,6 +737,23 @@ export function evaluate(e: Expr, env: Map<string, Val>): Val {
 }
 
 /** ¿Aparece alguna instrucción de tipo `k` (en cualquier nivel)? */
+/**
+ * ¿Aparece una expresión `len` mal colocada? strlen devuelve size_t y length() de string también es sin signo:
+ * compararlos o imprimirlos con int produce advertencias en gcc/g++, así que la longitud solo se guarda
+ * primero en un int (`int n = strlen(s);`). Devuelve también si aparece alguna.
+ */
+export function lenUse(x: unknown, ok = false): { any: boolean; misplaced: boolean } {
+  const r = { any: false, misplaced: false };
+  const walk = (y: unknown, okHere: boolean) => {
+    if (!y || typeof y !== 'object') return;
+    if (Array.isArray(y)) { y.forEach(z => walk(z, false)); return; }
+    const o = y as Record<string, unknown>;
+    if (o.k === 'len') { r.any = true; if (!okHere) r.misplaced = true; return; }
+    for (const [key, val] of Object.entries(o)) walk(val, (o.k === 'set' && key === 'e') || (key === 'init' && !('k' in o) && 'name' in o));
+  };
+  walk(x, ok);
+  return r;
+}
 export function hasStmt(body: Stmt[], k: Stmt['k']): boolean {
   return body.some(s => s.k === k
     || (s.k === 'if' && (hasStmt(s.then, k) || hasStmt(s.els ?? [], k)))

@@ -2158,3 +2158,94 @@ Respuesta: $\texttt{x~*~x~+~1}$ · 2 pasos de solución · 2 pistas
 > $$\begin{array}{l}\texttt{1~3~6~10~15~21~}\end{array}$$
 
 Respuesta: $\texttt{n~+~suma(n~-~1)}$ · 2 pasos de solución · 2 pistas
+
+## Arreglos y cadenas
+
+Notación del tema: [glosario](glosario.md#arreglos-y-cadenas).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `pa-trace` | Recorridos de arreglos | Salida de un programa (texto, línea por línea) |
+| `pa-bounds` | Índices válidos | Opción múltiple |
+| `pa-param` | Arreglos como parámetros | Salida de un programa (texto, línea por línea) |
+| `pa-str` | Cadenas y caracteres | Salida de un programa (texto, línea por línea) |
+
+### Recorridos de arreglos (`pa-trace`)
+
+Salida de programas que recorren un arreglo con un for sobre los índices: suma, máximo y su posición, posiciones pares y a[a[1]] (básico); sumas acumuladas, la copia hacia adelante que repite el primer elemento y conteos en un arreglo de ceros (intermedio); invertir en el lugar, una pasada de burbuja y los récords (avanzado).
+
+**Ejemplo, nivel Básico** — `pa-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{suma~=~62} \\ \texttt{mayor~=~28~en~la~posicion~1}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pa-trace/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{1~22~33~38~18~}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Índices válidos (`pa-bounds`)
+
+Elegir el encabezado del for que recorre un arreglo para producir una salida dada, entre opciones con los errores típicos (empezar en 1, i <= n, bajar desde n) y sus consecuencias en cada lenguaje: recorrido completo o de índices pares (básico), al revés (intermedio), vecinos y simétricos (avanzado).
+
+**Ejemplo, nivel Básico** — `pa-bounds/1/7`
+
+> ¿Qué encabezado debe ir en el espacio en blanco para que el programa imprima la salida de abajo sin salirse del arreglo?
+>
+> $$\begin{array}{l}\texttt{19~39~4~15~7~1~}\end{array}$$
+
+Respuesta: $\texttt{int~i~=~0;~i~<~n;~i++}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pa-bounds/3/7`
+
+> ¿Qué encabezado debe ir en el espacio en blanco para que el programa imprima la salida de abajo sin salirse del arreglo?
+>
+> $$\begin{array}{l}\texttt{20~-5~-11~-21~}\end{array}$$
+
+Respuesta: $\texttt{int~i~=~0;~i~<~n~-~1;~i++}$ · 2 pasos de solución · 2 pistas
+
+### Arreglos como parámetros (`pa-param`)
+
+Salida de programas que pasan arreglos a funciones, que sí los modifican (a diferencia de los int, que se copian): una función void que cambia los elementos y su parámetro n (básico), intercambiar dos elementos frente a intercambiar dos int (intermedio), llamadas repetidas sobre el arreglo ya modificado (avanzado).
+
+**Ejemplo, nivel Básico** — `pa-param/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{1~9~7~5~} \\ \texttt{4~12~10~8~} \\ \texttt{n~=~4}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pa-param/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{5~9~12~15~} \\ \texttt{5~14~26~41~} \\ \texttt{x~=~15,~y~=~41}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Cadenas y caracteres (`pa-str`)
+
+Salida de programas con cadenas (char[] en C, string en C++, String en Java): longitud, primer y último carácter y posiciones de una letra (básico); al revés con conteo de vocales, palíndromos con dos índices y clasificación por rangos de caracteres (intermedio); cifrado César, convertir dígitos en número, frecuencias con f[s[i] - 'a'] y contar palabras con cortocircuito (avanzado).
+
+**Ejemplo, nivel Básico** — `pa-str/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{longitud:~8} \\ \texttt{primero:~p,~ultimo:~a} \\ \texttt{s[6]~=~m}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pa-str/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{mddqsxa}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.

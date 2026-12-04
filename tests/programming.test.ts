@@ -2,7 +2,7 @@
 // residuo con el signo del dividendo, conversiones, incrementos, cortocircuito, switch con fall-through y
 // ciclos), listados en los tres lenguajes y verificación de la salida escrita por el alumno.
 // La comparación con compiladores reales está en scripts/verify-programs.ts (npm run verify:programs).
-import { bin, call, cast, dbl, decl, exec, fn, inc, int, listing, listingOf, print, ret, run, set, step, v, type Program, type Stmt } from '../src/domain/programming/lang';
+import { arr, aset, at, bin, call, cast, ch, chr, dbl, decl, exec, fn, inc, int, len, listing, listingOf, print, ret, run, set, step, str, v, zeros, type Expr, type Program, type Stmt } from '../src/domain/programming/lang';
 import { checkOutput } from '../src/checking/output';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
 import { AREA_TOPICS } from '../src/domain/types';
@@ -102,6 +102,29 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
   // Trampas de la salida.
   const spec = { kind: 'output' as const, expected: 'a\nb', traps: [{ expected: 'b\na', message: 'Orden inverso.' }] };
   ok(checkOutput(spec, 'b\na  \n').message.includes('Orden inverso.') && checkOutput(spec, 'b\na').status === 'wrong', 'trampa de salida');
+}
+
+// Arreglos y cadenas: se comparten al pasarlos a funciones, se rechazan los índices fuera de rango y la
+// longitud de una cadena solo se guarda en un int (compararla o imprimirla directamente da avisos en gcc/g++).
+{
+  const rejects = (prog: Program, msg: string, name: string) => { try { run(prog); ok(false, name, 'no se rechazó'); } catch (e) { ok((e as Error).message.includes(msg), name, (e as Error).message); } };
+  const forI = (n: Expr, body: Stmt[]): Stmt => ({ k: 'for', init: decl('int', ['i', int(0)]), c: bin('<', v('i'), n), upd: step('i'), body });
+  const dobla = fn('dobla', 'void', [['int[]', 'a'], ['int', 'n']], [forI(v('n'), [aset('a', v('i'), int(2), '*=')]), set('n', int(0))]);
+  const p: Program = { funcs: [dobla], main: [arr('a', [3, 1, 4]), decl('int', ['n', int(3)]), exec('dobla', v('a'), v('n')), forI(v('n'), [print(false, at('a', v('i')), ' ')]), print(true, v('n'))] };
+  ok(run(p).out === '6 2 8 3\n', 'un arreglo pasado a una función se modifica; un int no');
+  ok(run(p, { copyArrays: true }).out === '3 1 4 3\n', 'trampa: el arreglo copiado');
+  rejects({ funcs: [], main: [arr('a', [1, 2, 3]), print(true, at('a', int(3)))] }, 'fuera de rango', 'a[n] está fuera del arreglo');
+  rejects({ funcs: [], main: [arr('a', [1, 2, 3]), aset('a', int(-1), int(0))] }, 'fuera de rango', 'a[-1] está fuera del arreglo');
+  rejects({ funcs: [], main: [str('s', 'hola'), print(true, len('s'))] }, 'se guarda primero en un int', 'strlen dentro de una impresión');
+  rejects({ funcs: [], main: [str('s', 'hola'), print(true, chr('s', int(4)))] }, 'fuera de la cadena', 's[4] de una cadena de 4 caracteres');
+  const q: Program = { funcs: [], main: [str('s', 'hola'), decl('int', ['n', len('s')]), print(true, chr('s', bin('-', v('n'), int(1))), ' ', bin('-', chr('s', int(0)), ch('a')))] };
+  ok(run(q).out === 'a 7\n', 'caracteres y aritmética de caracteres');
+  const L = listingOf(q);
+  ok(L.c.includes('#include <string.h>') && L.c.includes('char s[] = "hola";') && L.c.includes('int n = strlen(s);') && L.c.includes('printf("%c %d\\n", s[n - 1], s[0] - \'a\');'), 'cadena en C', L.c);
+  ok(L.cpp.includes('#include <string>') && L.cpp.includes('string s = "hola";') && L.cpp.includes('int n = s.length();'), 'cadena en C++', L.cpp);
+  ok(L.java.includes('String s = "hola";') && L.java.includes('s.charAt(n - 1)') && L.java.includes("(s.charAt(0) - 'a')"), 'cadena en Java', L.java);
+  const z = listingOf({ funcs: [], main: [zeros('f', 26), print(true, at('f', int(0)))] });
+  ok(z.c.includes('int f[26] = {0};') && z.java.includes('int[] f = new int[26];'), 'arreglo de ceros en cada lenguaje');
 }
 
 // Cada ejercicio muestra un programa completo, distinto en cada lenguaje (si fuera el mismo texto en C, C++ y Java,

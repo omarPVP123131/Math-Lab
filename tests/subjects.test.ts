@@ -18,7 +18,8 @@ ok(AREA_LABEL.algebra === 'Álgebra superior' && AREA_LABEL.calculus === 'Cálcu
 ok(areaAvailable('algebra') && areaAvailable('calculus') && areaAvailable('programming') && !areaAvailable('geometry'), 'Álgebra superior, Cálculo y Programación 1 tienen temas; Geometría todavía no');
 ok(same(AREA_ORDER.flatMap(a => AREA_TOPICS[a]), [...TOPIC_ORDER]), 'el orden de los temas sigue al de las materias');
 ok(GENERATORS.every(g => AREA_TOPICS.algebra.includes(g.topic) || AREA_TOPICS.calculus.includes(g.topic) || AREA_TOPICS.programming.includes(g.topic)), 'todos los generadores pertenecen a una materia con temas');
-ok(same(AREA_TOPICS.programming, ['expressions', 'conditionals', 'loops', 'routines']), 'temas de Programación 1');
+ok(same(AREA_TOPICS.programming, ['expressions', 'conditionals', 'loops', 'routines', 'arrays']), 'temas de Programación 1');
+ok(GENERATORS.filter(g => g.topic === 'arrays').map(g => g.id).join() === 'pa-trace,pa-bounds,pa-param,pa-str', 'tipos de «Arreglos y cadenas» en orden');
 ok(GENERATORS.filter(g => g.topic === 'routines').map(g => g.id).join() === 'pf-calls,pf-value,pf-rec,pf-complete', 'tipos de «Funciones y recursión» en orden');
 ok(GENERATORS.filter(g => g.topic === 'expressions').map(g => g.id).join() === 'pe-eval,pe-cast,pe-assign', 'tipos de «Tipos, operadores y expresiones» en orden');
 ok(GENERATORS.filter(g => g.topic === 'conditionals').map(g => g.id).join() === 'pc-if,pc-logic,pc-switch', 'tipos de «Estructuras de decisión» en orden');

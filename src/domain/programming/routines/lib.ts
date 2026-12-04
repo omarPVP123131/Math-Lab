@@ -34,7 +34,7 @@ export const looped = {
 };
 
 /** Argumentos de una fila de llamadas: «5», «12, 18». */
-const argsText = (row: CallRow) => row.args.map(a => valStr(a)).join(', ');
+const argsText = (row: CallRow) => row.args.map(a => (typeof a === 'string' ? a : valStr(a))).join(', ');
 
 /**
  * Tabla de llamadas en el orden en que empiezan; la sangría (·) indica la profundidad. Si `out`, la

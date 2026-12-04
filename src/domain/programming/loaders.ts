@@ -6,4 +6,5 @@ export const programmingLoaders: Record<ProgrammingTopic, () => Promise<readonly
   conditionals: () => import('./conditionals').then(m => m.conditionalGenerators),
   loops: () => import('./loops').then(m => m.loopGenerators),
   routines: () => import('./routines').then(m => m.routineGenerators),
+  arrays: () => import('./arrays').then(m => m.arrayGenerators),
 };

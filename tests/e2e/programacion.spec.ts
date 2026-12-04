@@ -8,10 +8,10 @@ import { makeExercise } from '../../src/domain/registry';
 const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3, Number(s)); };
 const expected = (id: string) => { const a = exOf(id).answer; if (a.kind !== 'output') throw new Error('se esperaba salida'); return a.expected; };
 
-test('la página de Programación 1 muestra sus cuatro temas y abre un ejercicio', async ({ page }) => {
+test('la página de Programación 1 muestra sus cinco temas y abre un ejercicio', async ({ page }) => {
   await page.goto('/#materia/programacion');
   await expect(page.locator('.home-title')).toHaveText('Programación 1', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(4);
+  await expect(page.locator('.topic-card')).toHaveCount(5);
   await page.getByRole('list', { name: 'Tipos de ejercicio de Ciclos' }).getByRole('button', { name: /Rastreo de ciclos/ }).click();
   await expect(page).toHaveURL(/#pl-trace\/1\/\d+$/);
   await expect(page.locator('textarea.output-field')).toBeVisible({ timeout: 20_000 });
@@ -160,6 +160,38 @@ test('recursión: tabla de llamadas accesible en la solución y completar la fun
   await expect(feedback(page)).toHaveClass(/wrong/);
   await page.locator(`button.choice[data-choice="${a.correct}"]`).click();
   await expect(feedback(page)).toHaveClass(/correct/);
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('arreglos: el arreglo copiado es una trampa y el índice fuera de rango se explica', async ({ page }) => {
+  test.setTimeout(90_000);
+  const id = 'pa-param/2/1';
+  const a = exOf(id).answer;
+  if (a.kind !== 'output' || !a.traps?.length) throw new Error('se esperaba salida con trampa');
+  await openExercise(page, id);
+  const panel = page.getByRole('tabpanel');
+  await page.getByRole('tab', { name: 'C', exact: true }).click();
+  await expect(panel).toContainText('void intercambia(int a[], int i, int j)');
+  await page.getByRole('tab', { name: 'Java' }).click();
+  await expect(panel).toContainText('static void intercambia(int[] a, int i, int j)');
+  const ta = page.locator('textarea.output-field');
+  await ta.fill(a.traps[0].expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('si el arreglo se copiara');
+  await ta.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  const bid = 'pa-bounds/2/1';
+  const b = exOf(bid).answer;
+  if (b.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, bid);
+  await page.locator(`button.choice[data-choice="${b.correct}"]`).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.st-table table').first()).toContainText('fuera del arreglo');
   await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
 });

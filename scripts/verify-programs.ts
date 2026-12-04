@@ -8,6 +8,7 @@
 //   - Completar el ciclo: con el encabezado correcto en el espacio en blanco, la salida es la del enunciado.
 //
 // Uso: npx tsx scripts/verify-programs.ts [semillas por tipo y nivel, 25 por defecto]
+//      (con SOLO=pa- en el entorno, solo los tipos cuyo id empieza con ese prefijo)
 // Necesita gcc, g++ y un JDK en el PATH (los tienen las máquinas de la integración continua).
 // Avisos que se desactivan: variables sin usar (los fragmentos declaran todas) y paréntesis alrededor de && dentro
 // de || (la precedencia es justamente lo que se pregunta).
@@ -83,7 +84,9 @@ const jobs: Job[] = [];
 let skipped = 0;
 let fails = 0;
 const fail = (...m: unknown[]) => { fails++; console.log('FALLO', ...m); };
-for (const g of GENERATORS.filter(g => AREA_TOPICS.programming.includes(g.topic))) {
+// SOLO=pa- verifica solo los tipos cuyo id empieza así (para revisar un tema nuevo rápido).
+const SOLO = process.env.SOLO ?? '';
+for (const g of GENERATORS.filter(g => AREA_TOPICS.programming.includes(g.topic) && g.id.startsWith(SOLO))) {
   for (const d of [1, 2, 3] as Difficulty[]) for (let s = 1; s <= N; s++) {
     const id = `${g.id}/${d}/${s}`;
     const ex = makeExercise(g.id, d, s);

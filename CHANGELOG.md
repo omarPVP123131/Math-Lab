@@ -6,6 +6,26 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.23.0] — 2026-12-04
+
+Programación 1 suma su quinto tema: **Arreglos y cadenas**, en C, C++ y Java. Es el primer tema donde los tres lenguajes se escriben de forma visiblemente distinta (`int a[]` frente a `int[] a`, `char s[]` frente a `string` y `String`, `s[i]` frente a `s.charAt(i)`), y los ejercicios lo muestran en cada pestaña.
+
+### Añadido
+
+- **Programación 1 · Arreglos y cadenas**, con cuatro tipos de ejercicio y tres niveles cada uno:
+  - **Recorridos de arreglos:** suma, máximo y su posición (con la trampa de contar desde 1), índices pares y `a[a[1]]`; sumas acumuladas en el mismo arreglo (trampa: usar los valores originales), la «copia hacia adelante» que repite el primer elemento (trampa: creer que recorre a la derecha) y conteos en un arreglo de ceros; invertir en el lugar hasta `n / 2` o, con el error clásico, hasta `n`, una pasada de burbuja (trampa: creer que ordena todo) y los récords. La solución rastrea el ciclo con el contenido del arreglo en cada vuelta.
+  - **Índices válidos:** elegir el encabezado del for que produce una salida dada sin salirse del arreglo (recorrido completo, índices pares, al revés, vecinos `a[i + 1] − a[i]` y simétricos `a[i] + a[n − 1 − i]`), entre opciones con `i <= n`, empezar en 1 o bajar desde `n`. La solución explica qué pasa con un índice fuera de rango en cada lenguaje: `ArrayIndexOutOfBoundsException` en Java, comportamiento no definido en C y C++.
+  - **Arreglos como parámetros:** una función que modifica los elementos y su parámetro `n`; intercambiar dos elementos del arreglo (funciona) frente a intercambiar dos `int` (no funciona); llamadas repetidas sobre el arreglo ya modificado. Trampas: la salida si el arreglo se copiara como un `int` y, en el nivel intermedio, si los `int` también cambiaran.
+  - **Cadenas y caracteres:** longitud, primer y último carácter y posiciones de una letra (trampas: contar desde 1 y contar el carácter nulo); imprimir al revés contando vocales, palíndromos con dos índices y clasificar caracteres por rangos; cifrado César (trampa: olvidar el `% 26`), convertir `"4096"` en número con `s[i] - '0'`, frecuencias con `f[s[i] - 'a']++` y contar palabras con `s[i - 1]` protegido por el cortocircuito. La solución muestra la tabla de índices de la cadena y, cuando hace falta, los códigos ASCII.
+- 5 entradas nuevas en el glosario (214 en total): arreglo, índice de un arreglo, arreglo como parámetro, cadena de caracteres y carácter.
+- `SOLO=pa- npm run verify:programs` verifica solo los tipos cuyo id empieza con ese prefijo.
+
+### Cambiado
+
+- El intérprete de Programación 1 admite el tipo `char`, arreglos de `int` (con valores iniciales o de ceros) y cadenas de solo lectura. Un arreglo pasado a una función es el mismo arreglo (la opción `copyArrays` simula la copia para calcular la trampa) y rechaza los índices fuera de rango, así que ningún ejercicio depende de un comportamiento no definido. La longitud de una cadena solo se guarda en un `int` (`int n = strlen(s);`): compararla o imprimirla directamente produce avisos de signo en gcc y g++.
+- El emisor escribe cada lenguaje con su forma: `#include <string.h>` en C solo si se usa `strlen`, `#include <string>` en C++ solo si hay cadenas, `printf` con `%c` para los caracteres.
+- Las tablas de rastreo pueden incluir columnas con el contenido de arreglos.
+
 ## [0.22.0] — 2026-12-03
 
 Programación 1 suma su cuarto tema: **Funciones y recursión**, en C, C++ y Java como los demás.

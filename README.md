@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.22.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.23.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -75,6 +75,7 @@ Cada ejercicio muestra el mismo programa en C, C++ y Java (con pestañas; la ele
 | Estructuras de decisión | if, else if y else (cadenas con ramas inalcanzables, ifs separados que modifican variables, anidados con `&&`, `\|\|` y `!`), operadores lógicos (verdadera o falsa por condición, precedencia de `&&` sobre `\|\|`, De Morgan, cortocircuito con `++` dentro de la condición) y switch (con y sin break, etiquetas agrupadas, `default` en medio, dentro de un `for`) |
 | Ciclos | Conteo de iteraciones (paso constante, ciclos que bajan, multiplican o dividen, anidados con límites que dependen del externo), rastreo de algoritmos (sumas parciales, factoriales, dígitos, Euclides, Collatz, potencias, do-while, break y continue), ciclos anidados que dibujan patrones y completar el encabezado de un for entre errores típicos |
 | Funciones y recursión | Llamadas y valor de retorno (funciones con y sin ciclos, llamadas anidadas, funciones que llaman a otras, void), paso por valor y alcance (el intercambio que no intercambia, variables locales con el mismo nombre), recursión (valor devuelto con tabla de llamadas, imprimir antes o después de la llamada, dos llamadas recursivas) y completar una función (caso base o paso recursivo) |
+| Arreglos y cadenas | Recorridos de arreglos (suma, máximo, sumas acumuladas, invertir en el lugar, una pasada de burbuja) con el arreglo rastreado vuelta a vuelta, índices válidos (elegir el encabezado del for; índices fuera de rango en cada lenguaje), arreglos como parámetros (se modifican, a diferencia de los int) y cadenas y caracteres (longitud, palíndromos, cifrado César, dígitos a número, frecuencias) |
 
 Las respuestas son la salida exacta del programa (los espacios al final de una línea no cuentan; si solo fallan espacios o saltos de línea, la respuesta es parcial), los valores finales de las variables o una opción, con tablas de rastreo y de llamadas en la solución.
 

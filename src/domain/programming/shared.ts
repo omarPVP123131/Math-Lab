@@ -79,7 +79,7 @@ export function valuesExercise(base: Base, o: { prompt: string; body: Stmt[]; fu
  * Tabla de rastreo de un ciclo while o for: una fila por evaluación de la condición, con los valores
  * en ese momento y, si `out`, lo que se imprime en la vuelta que empieza (↵ es un salto de línea).
  */
-export function traceTable(rows: TraceRow[], vars: string[], o: { cond: string; out?: boolean; max?: number }): TableSpec {
+export function traceTable(rows: TraceRow[], vars: string[], o: { cond: string; out?: boolean; max?: number; arrs?: string[] }): TableSpec {
   const max = o.max ?? 16;
   const printed = (k: number) => {
     const next = rows[k + 1];
@@ -89,11 +89,12 @@ export function traceTable(rows: TraceRow[], vars: string[], o: { cond: string; 
   };
   const idx = rows.map((_, k) => k);
   const shown: (number | null)[] = rows.length > max ? [...idx.slice(0, max - 2), null, rows.length - 1] : idx;
-  const head = ['#', ...vars.map(c), c(o.cond), ...(o.out ? ['Imprime'] : [])];
+  const arrs = o.arrs ?? [];
+  const head = ['#', ...vars.map(c), ...arrs.map(c), c(o.cond), ...(o.out ? ['Imprime'] : [])];
   return {
     head,
     rows: shown.map(k => k === null ? head.map(() => '…')
-      : [`${k + 1}`, ...rows[k].vals.map(x => valStr(x)), rows[k].cond ? 'verdadera' : 'falsa', ...(o.out ? [rows[k].cond ? printed(k) : '—'] : [])]),
+      : [`${k + 1}`, ...rows[k].vals.map(x => valStr(x)), ...arrs.map((_, j) => c(rows[k].arrs?.[j] ?? '—')), rows[k].cond ? 'verdadera' : 'falsa', ...(o.out ? [rows[k].cond ? printed(k) : '—'] : [])]),
   };
 }
 

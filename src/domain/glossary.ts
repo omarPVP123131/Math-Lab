@@ -1331,6 +1331,30 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     id: 'pf-rec', section: 'routines', tex: R`\texttt{f(n - 1)}`, name: 'Recursión',
     meaning: 'Una función que se llama a sí misma con un problema más pequeño. Necesita un caso base que se resuelva sin llamarse; cada llamada espera a que termine la siguiente, y lo que está después de la llamada recursiva se ejecuta al regresar, en orden inverso.',
     textPattern: /\b(?:int|void) (\w+)\([^)]*\) \{(?:(?!\n\}|\n {4}\})[\s\S])*?\b\1\(/,
+  },  {
+    id: 'pa-array', section: 'arrays', tex: R`\texttt{int a[] = \{3, 1, 4\};}`, name: 'Arreglo',
+    meaning: 'Una secuencia de valores del mismo tipo guardados uno tras otro, con un solo nombre. En Java se escribe `int[] a = {3, 1, 4};`. Un arreglo de n ceros es `int a[n] = {0};` en C y C++, y `new int[n]` en Java. Su tamaño no cambia: se guarda aparte, en una variable como `n`.',
+    textPattern: /\bint(?:\[\])? \w+(?:\[\d*\])? = (?:\{|new int\[)/,
+  },
+  {
+    id: 'pa-index', section: 'arrays', tex: R`\texttt{a[i]}`, name: 'Índice de un arreglo',
+    meaning: 'El elemento número i + 1: los índices de un arreglo de n elementos van de 0 a n − 1. Usar otro índice es un error que cada lenguaje trata distinto: Java detiene el programa con `ArrayIndexOutOfBoundsException`; C y C++ no lo revisan y el comportamiento no está definido.',
+    textPattern: /\b[a-z]\w*\[(?:i|\d+|n - 1)\]/,
+  },
+  {
+    id: 'pa-param', section: 'arrays', tex: R`\texttt{void f(int a[], int n)}`, name: 'Arreglo como parámetro',
+    meaning: 'La función no recibe una copia del arreglo: en C y C++ recibe la dirección de su primer elemento y en Java una copia de la referencia. Lo que la función cambie en los elementos se ve en quien la llamó, a diferencia de un parámetro `int`. El tamaño se pasa como otro parámetro.',
+    textPattern: /\w+\(int(?:\[\])? \w+(?:\[\])?, int /,
+  },
+  {
+    id: 'pa-string', section: 'arrays', tex: R`\texttt{char s[] = "hola";}`, name: 'Cadena de caracteres',
+    meaning: 'En C es un arreglo de `char` terminado en el carácter nulo; su longitud es `strlen(s)`, que no cuenta el nulo. En C++ se usa `string s` y en Java `String s`, con longitud `s.length()`. El carácter i es `s[i]` en C y C++, y `s.charAt(i)` en Java; los índices van de 0 a la longitud menos 1.',
+    textPattern: /\b(?:char \w+\[\]|string \w+|String \w+) = "/,
+  },
+  {
+    id: 'pa-char', section: 'arrays', tex: R`\texttt{'a'}`, name: 'Carácter (char)',
+    meaning: 'Un solo carácter, entre comillas simples; por dentro es un número, su código ASCII (`\'a\'` es 97, `\'0\'` es 48). Por eso se puede restar: `c - \'a\'` es la posición de una letra en el alfabeto y `c - \'0\'` el valor de un dígito. Un cast `(char)` convierte un número otra vez en carácter.',
+    textPattern: /'[a-zA-Z0-9 ]'/,
   },
 ];
 

@@ -13,7 +13,7 @@ ejercicio actual destacados, y en el modo sin interfaz (`math-lab glossary`, mé
 Math Lab no usa abreviaturas de texto en los enunciados (como «ec.» o «c.q.d.»); las únicas abreviaturas son las de la
 notación matemática y las de los identificadores de ejercicio, que se recogen al final.
 
-Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Aplicaciones de la derivada](#aplicaciones-de-la-derivada) · [Integral definida](#integral-definida) · [Técnicas de integración](#técnicas-de-integración) · [Tipos, operadores y expresiones](#tipos-operadores-y-expresiones) · [Estructuras de decisión](#estructuras-de-decisión) · [Ciclos](#ciclos) · [Funciones y recursión](#funciones-y-recursión) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
+Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Aplicaciones de la derivada](#aplicaciones-de-la-derivada) · [Integral definida](#integral-definida) · [Técnicas de integración](#técnicas-de-integración) · [Tipos, operadores y expresiones](#tipos-operadores-y-expresiones) · [Estructuras de decisión](#estructuras-de-decisión) · [Ciclos](#ciclos) · [Funciones y recursión](#funciones-y-recursión) · [Arreglos y cadenas](#arreglos-y-cadenas) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
 
 ## Notación común
 
@@ -496,6 +496,14 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
 - $\texttt{return e;}$ — **Valor de retorno.** Termina la función de inmediato y entrega el valor de `e` a quien la llamó; la llamada se sustituye por ese valor. Lo que haya después del `return` que se ejecuta ya no se ejecuta, aunque esté dentro de un ciclo.
 - $\texttt{void f(int n)}$ — **Función void.** No devuelve ningún valor: se llama como instrucción suelta, por lo que hace (por ejemplo, imprimir). Un `return;` sin valor la termina antes.
 - $\texttt{f(n - 1)}$ — **Recursión.** Una función que se llama a sí misma con un problema más pequeño. Necesita un caso base que se resuelva sin llamarse; cada llamada espera a que termine la siguiente, y lo que está después de la llamada recursiva se ejecuta al regresar, en orden inverso.
+
+## Arreglos y cadenas
+
+- $\texttt{int a[] = \{3, 1, 4\};}$ — **Arreglo.** Una secuencia de valores del mismo tipo guardados uno tras otro, con un solo nombre. En Java se escribe `int[] a = {3, 1, 4};`. Un arreglo de n ceros es `int a[n] = {0};` en C y C++, y `new int[n]` en Java. Su tamaño no cambia: se guarda aparte, en una variable como `n`.
+- $\texttt{a[i]}$ — **Índice de un arreglo.** El elemento número i + 1: los índices de un arreglo de n elementos van de 0 a n − 1. Usar otro índice es un error que cada lenguaje trata distinto: Java detiene el programa con `ArrayIndexOutOfBoundsException`; C y C++ no lo revisan y el comportamiento no está definido.
+- $\texttt{void f(int a[], int n)}$ — **Arreglo como parámetro.** La función no recibe una copia del arreglo: en C y C++ recibe la dirección de su primer elemento y en Java una copia de la referencia. Lo que la función cambie en los elementos se ve en quien la llamó, a diferencia de un parámetro `int`. El tamaño se pasa como otro parámetro.
+- $\texttt{char s[] = "hola";}$ — **Cadena de caracteres.** En C es un arreglo de `char` terminado en el carácter nulo; su longitud es `strlen(s)`, que no cuenta el nulo. En C++ se usa `string s` y en Java `String s`, con longitud `s.length()`. El carácter i es `s[i]` en C y C++, y `s.charAt(i)` en Java; los índices van de 0 a la longitud menos 1.
+- $\texttt{'a'}$ — **Carácter (char).** Un solo carácter, entre comillas simples; por dentro es un número, su código ASCII (`'a'` es 97, `'0'` es 48). Por eso se puede restar: `c - 'a'` es la posición de una letra en el alfabeto y `c - '0'` el valor de un dígito. Un cast `(char)` convierte un número otra vez en carácter.
 
 ## Símbolos con varios significados
 
