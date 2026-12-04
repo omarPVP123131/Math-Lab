@@ -1821,3 +1821,245 @@ Campos de respuesta:
 
 - `met`: Una de las opciones: "a" ($u = \sec^{2}2x$); "b" ($u = \sec 2x$); "c" ($u = \tan 2x$); "d" (Ninguna: primero hay que usar $\tan^{2}x = \sec^{2}x - 1$). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
 - `F`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =», y con «+ C» opcional al final. Se compara salvo una constante aditiva por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `x^3/3 + C`, `-1/(6(2+x^3)^2)`, `ln(x^2+1)/2`.
+
+<!-- Área: Programación 1 -->
+
+## Tipos, operadores y expresiones
+
+Notación del tema: [glosario](glosario.md#tipos-operadores-y-expresiones).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `pe-eval` | Evaluar expresiones enteras | Número exacto |
+| `pe-cast` | Tipos y conversiones | Número exacto; varios resultados, por partes |
+| `pe-assign` | Asignaciones e incrementos | Varios resultados, por partes |
+
+### Evaluar expresiones enteras (`pe-eval`)
+
+Valor de una expresión con +, -, *, / y % entre enteros: precedencia, asociatividad de izquierda a derecha, división entera y residuo con negativos; con variables y paréntesis en el nivel avanzado.
+
+**Ejemplo, nivel Básico** — `pe-eval/1/7`
+
+> ¿Qué valor queda guardado en `r` al ejecutar el fragmento?
+
+Respuesta: $\texttt{r} = 38$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pe-eval/3/7`
+
+> ¿Qué valor queda guardado en `r` al ejecutar el fragmento?
+
+Respuesta: $\texttt{r} = 1$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Tipos y conversiones (`pe-cast`)
+
+División entera guardada en un double, alcance de un cast ((double) a / b frente a (double) (a / b)), orden de evaluación con decimales y conversión a int, que trunca hacia cero.
+
+**Ejemplo, nivel Básico** — `pe-cast/1/7`
+
+> Al ejecutar el fragmento, ¿qué valor queda en `q`?
+
+Respuesta: $\texttt{q} = -4$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pe-cast/3/7`
+
+> Al ejecutar el fragmento, ¿qué valor queda en cada variable?
+
+Respuesta: $\begin{aligned}&\texttt{x} = 5.5 \\ &\texttt{n} = -4 \\ &\texttt{m} = 1\end{aligned}$ · 7 pasos de solución · 2 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+Campos de respuesta (varios resultados, por partes):
+
+- `x`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `y`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Asignaciones e incrementos (`pe-assign`)
+
+Valores finales tras una secuencia de asignaciones: asignación compuesta (+=, *=, %=…), intercambio con una variable auxiliar, ++ y -- prefijos y posfijos dentro de una expresión y a *= b - 3, que multiplica por todo el lado derecho.
+
+**Ejemplo, nivel Básico** — `pe-assign/1/7`
+
+> Al terminar el fragmento, ¿qué valor tiene cada variable?
+
+Respuesta: $\begin{aligned}&\texttt{a} = 0 \\ &\texttt{b} = 6\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pe-assign/3/7`
+
+> Al terminar el fragmento, ¿qué valor tiene cada variable?
+
+Respuesta: $\begin{aligned}&\texttt{a} = 0 \\ &\texttt{b} = 11 \\ &\texttt{c} = 17\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `a`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `b`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+## Estructuras de decisión
+
+Notación del tema: [glosario](glosario.md#estructuras-de-decisión).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `pc-if` | if, else if y else | Salida de un programa (texto, línea por línea) |
+| `pc-logic` | Operadores lógicos y cortocircuito | Varios resultados, por partes |
+| `pc-switch` | switch y break | Salida de un programa (texto, línea por línea) |
+
+### if, else if y else (`pc-if`)
+
+Salida de un programa con decisiones: cadenas if / else if / else (rangos y divisibilidad, con ramas inalcanzables), varios if seguidos que cambian las variables e if anidados con condiciones compuestas.
+
+**Ejemplo, nivel Básico** — `pc-if/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{C} \\ \texttt{fin}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pc-if/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{este} \\ \texttt{gris} \\ \texttt{x~=~5,~y~=~4,~z~=~7}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Operadores lógicos y cortocircuito (`pc-logic`)
+
+Valor de verdad de condiciones con &&, || y !, precedencia (&& antes que ||) y leyes de De Morgan; en el nivel avanzado, cortocircuito con ++ y -- dentro de la condición.
+
+**Ejemplo, nivel Básico** — `pc-logic/1/7`
+
+> Con los valores del fragmento, indica si cada condición es verdadera o falsa.
+
+Respuesta: $\begin{aligned}&\text{Condición 1: falsa} \\ &\text{Condición 2: verdadera} \\ &\text{Condición 3: verdadera}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pc-logic/3/7`
+
+> Al terminar el fragmento, ¿qué valor tiene cada variable? Ten en cuenta qué partes de cada condición llegan a evaluarse.
+
+Respuesta: $\begin{aligned}&\texttt{i} = 6 \\ &\texttt{j} = 1 \\ &\texttt{k} = 12\end{aligned}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `c1`: Una de las opciones: "v" (Verdadera); "f" (Falsa). También se acepta el texto de la opción. Ejemplos: `v`, `f`.
+- `c2`: Una de las opciones: "v" (Verdadera); "f" (Falsa). También se acepta el texto de la opción. Ejemplos: `v`, `f`.
+- `c3`: Una de las opciones: "v" (Verdadera); "f" (Falsa). También se acepta el texto de la opción. Ejemplos: `v`, `f`.
+
+### switch y break (`pc-switch`)
+
+Salida de un switch: a qué case salta la ejecución, default, etiquetas agrupadas y case sin break que continúan en los siguientes (fall-through); en el nivel avanzado, dentro de un ciclo for.
+
+**Ejemplo, nivel Básico** — `pc-switch/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{viernes}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pc-switch/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{1~2~5~6~} \\ \texttt{s~=~20}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+## Ciclos
+
+Notación del tema: [glosario](glosario.md#ciclos).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `pl-count` | Conteo de iteraciones | Varios resultados, por partes |
+| `pl-trace` | Rastreo de ciclos | Salida de un programa (texto, línea por línea) |
+| `pl-nested` | Ciclos anidados y patrones | Salida de un programa (texto, línea por línea) |
+| `pl-complete` | Completar el ciclo | Opción múltiple |
+
+### Conteo de iteraciones (`pl-count`)
+
+Cuántas veces se ejecuta el cuerpo de un ciclo y con qué valor queda el contador: for con paso constante, ciclos que bajan, multiplican o dividen, ciclos anidados con límites que dependen del externo y while con dos variables.
+
+**Ejemplo, nivel Básico** — `pl-count/1/7`
+
+> Al terminar el fragmento, ¿qué valor tiene cada variable?
+
+Respuesta: $\begin{aligned}&\texttt{cont} = 21 \\ &\texttt{i} = 21\end{aligned}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pl-count/3/7`
+
+> Al terminar el fragmento, ¿qué valor tiene cada variable?
+
+Respuesta: $\begin{aligned}&\texttt{cont} = 12 \\ &\texttt{i} = 4 \\ &\texttt{j} = 6\end{aligned}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `cont`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `i`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Rastreo de ciclos (`pl-trace`)
+
+Salida de algoritmos con ciclos: sumas parciales y factoriales con for, dígitos de un número, algoritmo de Euclides, Collatz y potencias con while, do-while que se ejecuta al menos una vez y ciclos con break y continue.
+
+**Ejemplo, nivel Básico** — `pl-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{1~3~6~10~} \\ \texttt{total:~10}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pl-trace/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{1~2~4~5~7~8~} \\ \texttt{i~=~10,~s~=~27}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Ciclos anidados y patrones (`pl-nested`)
+
+Patrones que imprimen dos ciclos anidados: rectángulos, triángulos y pirámides de símbolos o de números, tablas de productos y patrones con condiciones, break y continue en el ciclo interno.
+
+**Ejemplo, nivel Básico** — `pl-nested/1/7`
+
+> ¿Qué imprime el programa? Respeta los espacios al inicio de cada línea (los del final no importan).
+
+Respuesta: $\begin{array}{l}\texttt{1} \\ \texttt{22} \\ \texttt{333}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pl-nested/3/7`
+
+> ¿Qué imprime el programa? Respeta los espacios al inicio de cada línea (los del final no importan).
+
+Respuesta: $\begin{array}{l}\texttt{1~2~3~} \\ \texttt{2~4~6~} \\ \texttt{3~6~}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Completar el ciclo (`pl-complete`)
+
+Elegir el encabezado de un for que produce una salida dada, entre opciones con los errores típicos: < en lugar de <=, otro valor inicial, otro paso o la comparación al revés; en el nivel avanzado, el ciclo interno de un patrón.
+
+**Ejemplo, nivel Básico** — `pl-complete/1/7`
+
+> ¿Qué encabezado debe ir en el espacio en blanco para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{0~1~2~3~4~5~6~}\end{array}$$
+
+Respuesta: $\texttt{int~i~=~0;~i~<~7;~i++}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pl-complete/3/7`
+
+> ¿Qué encabezado debe ir en el espacio en blanco para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{+} \\ \texttt{++} \\ \texttt{+++} \\ \texttt{++++}\end{array}$$
+
+Respuesta: $\texttt{int~j~=~1;~j~<=~i;~j++}$ · 2 pasos de solución · 2 pistas

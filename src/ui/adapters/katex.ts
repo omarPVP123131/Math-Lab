@@ -25,8 +25,12 @@ export function esc(s: string): string {
 /** Número aislado (p. ej. `$57$`, `$-3$`, `$2.5$`): se compone con la fuente del texto. */
 const PLAIN_NUMBER = /^\s*-?\d+(?:[.,]\d+)?\s*$/;
 
-/** Fragmento de texto con $LaTeX$ en línea y **negritas**. */
+/** Fragmento de texto con `código`, $LaTeX$ en línea y **negritas**. El código se muestra tal cual. */
 function inline(text: string): string {
+  if (text.includes('`')) return text.split('`').map((part, i) => (i % 2 ? `<code class="icode">${esc(part)}</code>` : inlineMath(part))).join('');
+  return inlineMath(text);
+}
+function inlineMath(text: string): string {
   return text.split('$').map((part, i) => {
     if (i % 2 === 0) return esc(part).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     if (PLAIN_NUMBER.test(part)) return `<span class="num">${esc(part.trim().replace(/^-/, '−'))}</span>`;

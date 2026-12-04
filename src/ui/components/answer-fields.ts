@@ -100,9 +100,20 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
       return { key, el: input, value, clear: () => { input.value = ''; onInput(''); } };
     };
 
+    // Salida de un programa: texto de varias líneas en letra monoespaciada, sin editor matemático.
+    // Enter agrega una línea; Ctrl+Enter (o ⌘+Enter) verifica.
+    const outputField = (): Field => {
+      const ta = h('textarea', { class: 'output-field', id, rows: 4, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': describedBy, 'aria-label': label }) as HTMLTextAreaElement;
+      const grow = () => { ta.rows = Math.min(14, Math.max(4, ta.value.split('\n').length + 1)); };
+      ta.addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); onSubmit(); } });
+      ta.addEventListener('input', grow);
+      return { key, el: ta, value: () => normalizeInput(s, d.key, ta.value), clear: () => { ta.value = ''; grow(); } };
+    };
+
     let field: Field;
     const state = editorState();
-    if (state === 'ready') field = mathField();
+    if (s.kind === 'output') field = outputField();
+    else if (state === 'ready') field = mathField();
     else if (state === 'failed') field = plainField();
     else {
       const slot = h('div', { class: 'field-loading', id, role: 'status' }, 'Cargando el editor…');
@@ -128,11 +139,11 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
         h('label', { for: id, html: rich(d.label) }),
         i === 0 && extra ? extra : null),
       field.el,
-      state === 'failed' ? plainNote(id) : null,
+      state === 'failed' && s.kind !== 'output' ? plainNote(id) : null,
       status,
       h('div', { class: 'field-help', id: `${id}-help` },
-        h('span', { class: 'fh-text', html: rich(d.help) }),
-        h('span', { class: 'fh-ex', html: `<span class="fh-lbl">Ejemplo${d.examples.length > 1 ? 's' : ''}:</span>${examples}` }))));
+        h('span', { class: 'fh-text', html: rich(d.help) + (s.kind === 'output' ? ' Enter agrega una línea; <kbd>Ctrl</kbd> + <kbd>Enter</kbd> verifica.' : '') }),
+        d.examples.length ? h('span', { class: 'fh-ex', html: `<span class="fh-lbl">Ejemplo${d.examples.length > 1 ? 's' : ''}:</span>${examples}` }) : null)));
   };
   if (spec.kind !== 'regions' && spec.kind !== 'proof') answerFields(spec).forEach(d => addField(spec, d, el));
 

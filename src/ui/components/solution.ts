@@ -1,11 +1,18 @@
 // Solución paso a paso con revelado progresivo.
 import { announce, focusableWhenScrollable, speechFromHtml } from '../a11y';
-import type { Exercise } from '../../domain/types';
+import type { Exercise, TableSpec } from '../../domain/types';
 import { h } from '../dom';
 import { rich, tex, texWrapped } from '../adapters/katex';
 import { vennSvg } from './venn';
 import { sagittalSvg } from './sagittal';
 import { digraphSvg } from './digraph';
+
+/** Tabla de un paso (rastreo de un programa, decisiones de un if): celdas con `código` y $LaTeX$. */
+function tableHtml(t: TableSpec): string {
+  const cell = (tag: 'th' | 'td', x: string, i: number) => `<${tag}${tag === 'th' ? ' scope="col"' : ''}${i === 0 ? ' class="c0"' : ''}>${rich(x)}</${tag}>`;
+  return `<table>${t.caption ? `<caption>${rich(t.caption)}</caption>` : ''}<thead><tr>${t.head.map((x, i) => cell('th', x, i)).join('')}</tr></thead>`
+    + `<tbody>${t.rows.map(r => `<tr>${r.map((x, i) => cell('td', x, i)).join('')}</tr>`).join('')}</tbody></table>`;
+}
 
 export function Solution(ex: Exercise): HTMLElement {
   let shown = 1;
@@ -17,7 +24,8 @@ export function Solution(ex: Exercise): HTMLElement {
       s.math ? focusableWhenScrollable(h('div', { class: 'sm', html: texWrapped(s.math) })) : null,
       s.venn?.length ? h('div', { class: 'sv', html: s.venn.map(v => vennSvg(v)).join('') }) : null,
       s.arrows ? h('div', { class: 'sv', html: sagittalSvg(s.arrows) }) : null,
-      s.graph ? h('div', { class: 'sv', html: digraphSvg(s.graph) }) : null);
+      s.graph ? h('div', { class: 'sv', html: digraphSvg(s.graph) }) : null,
+      s.table ? focusableWhenScrollable(h('div', { class: 'st-table', html: tableHtml(s.table) }), 'Tabla (desplazable con las flechas)') : null);
     list.appendChild(li);
   });
   const counter = h('span', { class: 'counter' });

@@ -6,6 +6,36 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.21.0] — 2026-12-03
+
+Nueva materia: **Programación 1**, con C, C++ y Java. Cada ejercicio muestra el mismo programa en los tres lenguajes y su salida es la misma en los tres. Esta versión trae ejercicios de lectura y rastreo de programas; la escritura de programas completos, calificados con casos de prueba, vendrá después.
+
+### Añadido
+
+- **Programación 1 · Tipos, operadores y expresiones**, con tres tipos de ejercicio y tres niveles cada uno:
+  - **Evaluar expresiones enteras:** precedencia, división entera y residuo, también con negativos (`-7 / 2` vale `-3` y `-7 % 2` vale `-1`), y paréntesis que cambian el orden. La solución reduce la expresión paso a paso.
+  - **Tipos y conversiones:** `int` y `double`, `(int)` que trunca hacia cero, la división entera que se hace antes de guardar el resultado en un `double` y declaraciones que dependen de las anteriores.
+  - **Asignaciones e incrementos:** `+=` y las demás asignaciones compuestas, `x++` frente a `++x` dentro de una expresión e intercambios de variables, con tabla de rastreo.
+- **Programación 1 · Estructuras de decisión**:
+  - **if, else if y else:** cadenas por rangos (también con ramas que nunca se alcanzan), divisibilidad, ifs separados que modifican las variables, ifs anidados con `&&`, `||` y `!`.
+  - **Operadores lógicos y cortocircuito:** verdadera o falsa por condición, precedencia de `&&` sobre `||` y leyes de De Morgan; en el nivel avanzado, `++` y `--` en el lado derecho de `&&` o `||`, que solo se ejecutan si hace falta.
+  - **switch y break:** el `case` al que salta la ejecución, `default` (también en medio), etiquetas agrupadas, `case` sin `break` que continúan en los siguientes y un `switch` dentro de un `for`.
+- **Programación 1 · Ciclos**:
+  - **Conteo de iteraciones:** cuántas veces se ejecuta el cuerpo y con qué valor queda el contador, con pasos constantes, ciclos que bajan, multiplican o dividen el contador, ciclos anidados con límites que dependen del externo y un while con dos variables que se acercan.
+  - **Rastreo de ciclos:** salida de sumas parciales, factoriales, múltiplos, dígitos de un número (suma, inversión), algoritmo de Euclides, Collatz, potencias, do-while (que se ejecuta al menos una vez) y ciclos con `break` y `continue`.
+  - **Ciclos anidados y patrones:** rectángulos, triángulos y pirámides de símbolos o de números, tablas de productos, tableros y diagonales, y patrones con `break` o `continue` en el ciclo interno.
+  - **Completar el ciclo:** el encabezado de un for que produce una salida dada, entre opciones con los errores típicos (`<` en lugar de `<=`, otro valor inicial, otro paso); en el nivel avanzado, el ciclo interno de un patrón.
+- Nuevo tipo de respuesta: **la salida de un programa**, escrita en un área de texto (Enter agrega una línea y Ctrl + Enter verifica). Se compara línea por línea; los espacios al final de una línea y los saltos de línea finales no cuentan. Si solo fallan los espacios o los saltos de línea, la respuesta es parcial; si no, el mensaje indica la primera línea distinta o si faltan o sobran líneas.
+- Listados con pestañas **C, C++ y Java**, resaltado de sintaxis y números de línea. El lenguaje elegido se recuerda para los siguientes ejercicios. El código entre comillas invertidas se muestra en letra monoespaciada en enunciados, pistas y soluciones, y los lectores de pantalla lo leen tal cual.
+- Las soluciones pueden incluir **tablas**: tablas de rastreo de ciclos (valores de las variables en cada evaluación de la condición y lo que se imprime), de decisiones de los if y de vueltas de los ciclos anidados. También en el modo sin interfaz, como tablas Markdown, y el listado del enunciado en los tres lenguajes como bloques de código.
+- 16 entradas nuevas en el glosario (205 en total): código y salida de un programa, división entera, residuo, conversión explícita, incrementos, asignación compuesta, igualdad, `&&`, `||`, negación, cadenas else if, switch, for, while, do-while, break y continue.
+- `npm run verify:programs` compila con gcc, g++ y javac los programas de todos los ejercicios en los tres lenguajes, los ejecuta y compara la salida con la respuesta oficial; la integración continua lo ejecuta en un trabajo propio. `tests/programming.test.ts` comprueba la semántica del intérprete con casos fijos.
+
+### Cambiado
+
+- La página de inicio, la barra superior y el panel lateral muestran cuatro materias: Álgebra superior, Cálculo, Programación 1 y Geometría (próximamente).
+- El título, la descripción y el manifiesto del sitio mencionan la programación.
+
 ## [0.20.0] — 2026-12-03
 
 Quinto tema de Cálculo y segundo de cálculo integral: las preguntas de técnicas de integración del segundo parcial. Con él, todas las preguntas de los tres exámenes de Cálculo tienen ejercicios.
@@ -759,7 +789,11 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.17.1...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.20.0...v0.21.0
+[0.20.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.19.0...v0.20.0
+[0.19.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.18.0...v0.19.0
+[0.18.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.17.1...v0.18.0
 [0.17.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.15.0...v0.16.0

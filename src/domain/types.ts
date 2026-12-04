@@ -25,32 +25,35 @@ export const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: 'Básico', 2: '
  * una materia: su tipo de temas, sus etiquetas, su entrada en AREA_TOPICS y su carpeta
  * (véase docs/arquitectura.md).
  */
-export type Area = 'algebra' | 'calculus' | 'geometry';
-export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior', calculus: 'Cálculo', geometry: 'Geometría' };
+export type Area = 'algebra' | 'calculus' | 'geometry' | 'programming';
+export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior', calculus: 'Cálculo', geometry: 'Geometría', programming: 'Programación 1' };
 /** Nombre corto, para el selector de materia. */
-export const AREA_SHORT: Record<Area, string> = { algebra: 'Álgebra', calculus: 'Cálculo', geometry: 'Geometría' };
+export const AREA_SHORT: Record<Area, string> = { algebra: 'Álgebra', calculus: 'Cálculo', geometry: 'Geometría', programming: 'Programación' };
 /** Segmento de la dirección de la página de cada materia (#materia/<segmento>). */
-export const AREA_SLUG: Record<Area, string> = { algebra: 'algebra', calculus: 'calculo', geometry: 'geometria' };
+export const AREA_SLUG: Record<Area, string> = { algebra: 'algebra', calculus: 'calculo', geometry: 'geometria', programming: 'programacion' };
 /** Resumen de cada materia, para su página. */
 export const AREA_BLURB: Record<Area, string> = {
   algebra: 'Conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios.',
   calculus: 'Dominio y límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (sustitución, por partes y trigonométricas).',
   geometry: 'Los temas de Geometría se añadirán en próximas versiones.',
+  programming: 'Lectura y rastreo de programas en C, C++ y Java: tipos, operadores y expresiones, estructuras de decisión y ciclos.',
 };
-export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'geometry'];
+export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'programming', 'geometry'];
 export const areaBySlug = (slug: string): Area | undefined => AREA_ORDER.find(a => AREA_SLUG[a] === slug);
 
 export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial' | 'induction' | 'polynomials';
 export type CalculusTopic = 'limits' | 'derivatives' | 'applications' | 'integrals' | 'techniques';
 /** Temas de Geometría: ninguno todavía. */
 export type GeometryTopic = never;
-export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración' };
+export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops';
+export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | ProgrammingTopic;
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
   calculus: ['limits', 'derivatives', 'applications', 'integrals', 'techniques'],
   geometry: [],
+  programming: ['expressions', 'conditionals', 'loops'],
 };
 /** Una materia está disponible si tiene al menos un tema. */
 export const areaAvailable = (a: Area): boolean => AREA_TOPICS[a].length > 0;
@@ -69,7 +72,16 @@ export interface Step {
   arrows?: ArrowSpec;
   /** Grafo dirigido de una relación (datos; la interfaz decide cómo dibujarlo) */
   graph?: GraphSpec;
+  /** Tabla (p. ej. el rastreo de un ciclo): celdas con texto, `código` y $LaTeX$ en línea */
+  table?: TableSpec;
 }
+
+export interface TableSpec { head: string[]; rows: string[][]; caption?: string }
+
+/** Lenguajes de los listados de Programación. */
+export type CodeLang = 'c' | 'cpp' | 'java';
+/** El mismo programa escrito en C, C++ y Java (mismo significado y misma salida en los tres). */
+export type CodeListing = Record<CodeLang, string>;
 
 /** Grafo dirigido de una relación en un conjunto finito: un vértice por elemento y una flecha por par. */
 export interface GraphSpec {
@@ -148,6 +160,11 @@ export type AnswerSpec =
    */
   | { kind: 'reals'; targets: string[]; label?: string; single?: boolean; noun?: [string, string]; traps?: Trap<string[]>[] }
   | { kind: 'choice'; options: { id: string; label: string }[]; correct: string }
+  /**
+   * salida de un programa, como texto: se compara línea por línea sin tener en cuenta los espacios al
+   * final de cada línea ni las líneas vacías del final
+   */
+  | { kind: 'output'; expected: string; label?: string }
   // Respuesta por partes: demostración estructurada (inducción) o, con `multi`, varios resultados
   // (cociente y residuo, parámetros y raíces…), cada uno con su propia respuesta y calificación.
   | { kind: 'proof'; parts: ProofPart[]; multi?: boolean };
@@ -186,6 +203,8 @@ export interface Exercise {
   arrows?: ArrowSpec;
   /** grafo dirigido de una relación que forma parte del enunciado */
   graph?: GraphSpec;
+  /** listado de código que forma parte del enunciado (Programación), en cada lenguaje */
+  code?: CodeListing;
   answer: AnswerSpec;
   /** LaTeX de la respuesta final */
   answerTex: string;

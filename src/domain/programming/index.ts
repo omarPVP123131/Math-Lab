@@ -1,0 +1,8 @@
+// Área de Programación 1: todos sus generadores, cargados a la vez (modo sin interfaz, pruebas, catálogo).
+// La web usa en su lugar ./loaders, que descarga cada tema cuando hace falta.
+import { expressionGenerators } from './expressions';
+import { conditionalGenerators } from './conditionals';
+import { loopGenerators } from './loops';
+import type { Generator } from '../types';
+
+export const programmingGenerators: readonly Generator[] = [...expressionGenerators, ...conditionalGenerators, ...loopGenerators];

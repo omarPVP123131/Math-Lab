@@ -170,7 +170,8 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
   let wasOn = false;
   const renderVisibility = () => {
     // En las páginas de inicio y de materia no hay campos de respuesta: el teclado se oculta.
-    const on = store.get().prefs.keyboard && !store.get().view;
+    // Tampoco cuando la respuesta es la salida de un programa (texto libre, sin fórmulas).
+    const on = store.get().prefs.keyboard && !store.get().view && store.get().exercise?.answer.kind !== 'output';
     el.hidden = !on;
     if (on && !wasOn) {
       requestAnimationFrame(showSelectedTab);

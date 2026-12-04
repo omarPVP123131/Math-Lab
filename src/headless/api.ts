@@ -1,7 +1,7 @@
 // API sin interfaz: vistas serializables (JSON) de catálogo, ejercicios, pistas, soluciones y calificaciones.
 // Funciones puras sobre las capas core, domain y checking. No usa el DOM ni APIs de Node.
 import { answerKindsOf, byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
-import { DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER, type AnswerSpec, type Difficulty, type Exercise, type Topic, type VennSpec, type ArrowSpec, type GraphSpec } from '../domain/types';
+import { DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER, type AnswerSpec, type Difficulty, type Exercise, type Topic, type VennSpec, type ArrowSpec, type GraphSpec, type CodeListing, type TableSpec } from '../domain/types';
 import { answerFields, answerKeys, proofPart } from '../domain/answer-fields';
 import { exerciseId, parseExerciseId, type Attempt } from '../domain/practice';
 import { check, normalizeInputs, validateField, type CheckResult } from '../checking';
@@ -97,6 +97,8 @@ export interface ExerciseView {
   arrows?: ArrowsView;
   /** grafo dirigido de una relación que forma parte del enunciado (relaciones en conjuntos finitos) */
   graph?: GraphView;
+  /** programa del enunciado (Programación 1): el mismo en C, C++ y Java */
+  code?: CodeListing;
   answer: {
     kind: AnswerSpec['kind'];
     fields: FieldView[];
@@ -115,6 +117,7 @@ export interface ExerciseView {
 
 export function answerInstructions(a: AnswerSpec): string {
   if (a.kind === 'choice') return `Envíe answers = { "choice": "<id>" } con uno de: ${a.options.map(o => `"${o.id}" (${o.label})`).join(', ')}. También se acepta la etiqueta.`;
+  if (a.kind === 'output') return 'Envíe answers = { "main": "..." } con la salida exacta del programa: un salto de línea (o \\n) entre líneas. No cuentan los espacios al final de cada línea ni los saltos de línea del final; los espacios entre valores sí.';
   if (a.kind === 'proof') return `${a.multi ? 'Respuesta por partes' : 'Demostración por partes'}: envíe answers = { ${a.parts.map(p => `"${p.key}": ${p.spec.kind === 'choice' ? '"<id>"' : '"..."'}`).join(', ')} } con una respuesta por parte (${a.parts.map(p => `${p.key} = ${p.title.toLowerCase()}`).join('; ')}). Cada parte se califica por separado; el formato de cada una está en fields.`;
   const keys = answerFields(a).map(f => `"${f.key}": "..."`).join(', ');
   return `Envíe answers = { ${keys} }. Se acepta LaTeX o texto plano (sqrt(3), pi, ±, ∪, ∩, A', {1,2}); se normaliza antes de calificar.`;
@@ -140,6 +143,7 @@ export function exerciseView(ex: Exercise, attempt?: Attempt, webBase?: string):
   if (ex.figure) view.figure = vennView(ex.figure);
   if (ex.arrows) view.arrows = arrowsView(ex.arrows);
   if (ex.graph) view.graph = graphView(ex.graph);
+  if (ex.code) view.code = ex.code;
   if (webBase) view.webUrl = `${webBase.replace(/#.*$/, '').replace(/\/?$/, '/')}#${id}`;
   return view;
 }
@@ -234,7 +238,8 @@ export interface GraphView {
   highlightedElements?: string[];
   caption?: string;
 }
-export interface StepView { n: number; text: string; math?: string; venn?: VennView[]; arrows?: ArrowsView; graph?: GraphView }
+/** `table`: tabla del paso (rastreo de un programa); las celdas son texto con `código` y $LaTeX$. */
+export interface StepView { n: number; text: string; math?: string; venn?: VennView[]; arrows?: ArrowsView; graph?: GraphView; table?: TableSpec }
 export interface SolutionView { id: string; answer: string; steps: StepView[] }
 
 function regionName(vars: string[], row: Record<string, boolean>): string {
@@ -280,6 +285,7 @@ export function solutionView(ex: Exercise): SolutionView {
       ...(s.venn?.length ? { venn: s.venn.map(vennView) } : {}),
       ...(s.arrows ? { arrows: arrowsView(s.arrows) } : {}),
       ...(s.graph ? { graph: graphView(s.graph) } : {}),
+      ...(s.table ? { table: s.table } : {}),
     })),
   };
 }

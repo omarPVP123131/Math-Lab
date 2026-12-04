@@ -13,7 +13,7 @@ ejercicio actual destacados, y en el modo sin interfaz (`math-lab glossary`, mé
 Math Lab no usa abreviaturas de texto en los enunciados (como «ec.» o «c.q.d.»); las únicas abreviaturas son las de la
 notación matemática y las de los identificadores de ejercicio, que se recogen al final.
 
-Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Aplicaciones de la derivada](#aplicaciones-de-la-derivada) · [Integral definida](#integral-definida) · [Técnicas de integración](#técnicas-de-integración) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
+Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Aplicaciones de la derivada](#aplicaciones-de-la-derivada) · [Integral definida](#integral-definida) · [Técnicas de integración](#técnicas-de-integración) · [Tipos, operadores y expresiones](#tipos-operadores-y-expresiones) · [Estructuras de decisión](#estructuras-de-decisión) · [Ciclos](#ciclos) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
 
 ## Notación común
 
@@ -31,6 +31,7 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
 - $a \neq b$ — **Distinto.** $a$ y $b$ no son iguales.
 - $a \cdot b$ — **Producto.** Multiplicación. Entre un número y una letra suele omitirse: $3x = 3 \cdot x$.
   - Escritura: en el teclado matemático, Números y operaciones › ×; en texto plano, `*`.
+- $\texttt{x = 5}$ — **Código y salida de un programa.** El texto en letra monoespaciada es código o la salida literal de un programa, carácter por carácter: cuentan los espacios y los saltos de línea.
 
 ## Álgebra de conjuntos
 
@@ -464,6 +465,30 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
   - Ejemplo: $\int \tan^{4}x\,dx = \int \tan^{2}x\sec^{2}x\,dx - \int \tan^{2}x\,dx = \frac{\tan^{3}x}{3} - \tan x + x + C$
 - $\int \tan x\,dx = -\ln|\cos x| + C$ — **Integral de la tangente.** Con $u = \cos x$: $\int \frac{\sin x}{\cos x}\,dx = -\int\frac{du}{u}$. Aparece al reducir potencias impares de la tangente. Equivale a $\ln|\sec x| + C$.
   - Ejemplo: $\int \tan^{3}x\,dx = \frac{\tan^{2}x}{2} + \ln|\cos x| + C$
+
+## Tipos, operadores y expresiones
+
+- $\texttt{a / b}$ — **División entera.** Si los dos operandos son enteros, el cociente se trunca hacia cero: `7 / 2` vale `3` y `-7 / 2` vale `-3`. Si alguno es `double`, la división es real: `7 / 2.0` vale `3.5`.
+- $\texttt{a \% b}$ — **Residuo (módulo).** El residuo de la división entera, con el signo del dividendo: `17 % 5` vale `2`, `-17 % 5` vale `-2` y `17 % -5` vale `2`. Solo se aplica a enteros.
+- $\texttt{(int) x}$ — **Conversión explícita (cast).** Convierte el valor al tipo indicado. De `double` a `int` se descarta la parte decimal (trunca hacia cero): `(int) -2.7` vale `-2`. Se aplica solo a lo que tiene inmediatamente a la derecha: `(int) a / b` convierte `a` antes de dividir.
+- $\texttt{x++},\ \texttt{++x}$ — **Incremento y decremento.** Ambos suman 1 a `x`. Como expresión, `x++` vale el valor anterior (posincremento) y `++x` el nuevo (preincremento). Lo mismo con `x--` y `--x`.
+- $\texttt{x += e}$ — **Asignación compuesta.** Abrevia `x = x + (e)`: primero se evalúa toda la expresión de la derecha. Igual con `-=`, `*=`, `/=` y `%=`; entre enteros, `/=` es división entera.
+
+## Estructuras de decisión
+
+- $\texttt{a == b},\ \texttt{a != b}$ — **Igualdad y desigualdad.** Comparan y dan verdadero o falso; `=` (uno solo) es asignación. Los demás comparadores son `<`, `<=`, `>` y `>=`.
+- $\texttt{p \&\& q}$ — **Y lógico (cortocircuito).** Es verdadero solo si las dos condiciones lo son. Si `p` es falsa, `q` ya no se evalúa (cortocircuito): un `x++` dentro de `q` no se ejecuta.
+- $\texttt{p || q}$ — **O lógico (cortocircuito).** Es verdadero si al menos una de las condiciones lo es. Si $\texttt{p}$ es verdadera, $\texttt{q}$ ya no se evalúa (cortocircuito).
+- $\texttt{!p}$ — **Negación.** Invierte una condición; se aplica antes que los comparadores, por lo que `!(a > b)` necesita los paréntesis. Por De Morgan, `!(p && q)` equivale a `!p || !q`.
+- $\texttt{else if}$ — **Cadena if, else if, else.** Las condiciones se revisan en orden y solo se ejecuta el bloque de la primera verdadera; el `else` final, si ninguna lo es. Las siguientes ya no se evalúan.
+- $\texttt{switch},\ \texttt{case},\ \texttt{break}$ — **Selección con switch y break.** Salta al `case` cuyo valor coincide (o a `default`) y desde ahí ejecuta todo lo que sigue, aunque pertenezca a otros `case`, hasta un `break` o el final del switch.
+
+## Ciclos
+
+- $\texttt{for (inicio; condición; paso)}$ — **Ciclo for.** El inicio se ejecuta una vez; la condición se evalúa antes de cada vuelta y el paso al final de cada una. Al terminar, el contador queda en el primer valor que no cumple la condición.
+- $\texttt{while (condición)}$ — **Ciclo while.** Repite el cuerpo mientras la condición sea verdadera; la evalúa antes de cada vuelta, así que el cuerpo puede no ejecutarse nunca.
+- $\texttt{do \{ … \} while (condición);}$ — **Ciclo do-while.** Como while, pero la condición se evalúa al final de cada vuelta: el cuerpo se ejecuta al menos una vez.
+- $\texttt{break},\ \texttt{continue}$ — **Saltos break y continue.** Dentro de un ciclo, `break` lo termina de inmediato y `continue` salta al final de la vuelta actual (en un `for`, al paso). En ciclos anidados solo afectan al más interno.
 
 ## Símbolos con varios significados
 

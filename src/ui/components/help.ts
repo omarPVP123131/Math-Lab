@@ -8,7 +8,7 @@ import { toast } from './toast';
 import { GLOSSARY } from '../../domain/glossary';
 
 const SHORTCUTS: [string, string][] = [
-  ['Enter', 'Verificar la respuesta'], ['Alt + N', 'Nuevo ejercicio'], ['Alt + H', 'Mostrar una pista'], ['Alt + S', 'Ver la solución'],
+  ['Enter', 'Verificar la respuesta'], ['Ctrl + Enter', 'Verificar la salida de un programa (Enter agrega una línea)'], ['Alt + N', 'Nuevo ejercicio'], ['Alt + H', 'Mostrar una pista'], ['Alt + S', 'Ver la solución'],
   ['Alt + K', 'Mostrar u ocultar el teclado matemático'], ['Alt + M', 'Activar o desactivar la práctica mixta'], ['Alt + P', 'Progreso e historial'],
   ['Alt + G', 'Notación y abreviaturas del tema'], ['Alt + 1 / 2 / 3', 'Cambiar la dificultad'], ['?', 'Abrir esta ayuda'], ['Esc', 'Cerrar diálogos y menús'],
 ];

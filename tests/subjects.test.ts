@@ -13,11 +13,15 @@ function ok(cond: unknown, name: string, detail?: unknown) {
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 // ── Estructura ──
-ok(same(AREA_ORDER, ['algebra', 'calculus', 'geometry']), 'tres materias en orden');
-ok(AREA_LABEL.algebra === 'Álgebra superior' && AREA_LABEL.calculus === 'Cálculo' && AREA_LABEL.geometry === 'Geometría', 'nombres de las materias');
-ok(areaAvailable('algebra') && areaAvailable('calculus') && !areaAvailable('geometry'), 'Álgebra superior y Cálculo tienen temas; Geometría todavía no');
+ok(same(AREA_ORDER, ['algebra', 'calculus', 'programming', 'geometry']), 'cuatro materias en orden');
+ok(AREA_LABEL.algebra === 'Álgebra superior' && AREA_LABEL.calculus === 'Cálculo' && AREA_LABEL.programming === 'Programación 1' && AREA_LABEL.geometry === 'Geometría', 'nombres de las materias');
+ok(areaAvailable('algebra') && areaAvailable('calculus') && areaAvailable('programming') && !areaAvailable('geometry'), 'Álgebra superior, Cálculo y Programación 1 tienen temas; Geometría todavía no');
 ok(same(AREA_ORDER.flatMap(a => AREA_TOPICS[a]), [...TOPIC_ORDER]), 'el orden de los temas sigue al de las materias');
-ok(GENERATORS.every(g => AREA_TOPICS.algebra.includes(g.topic) || AREA_TOPICS.calculus.includes(g.topic)), 'todos los generadores pertenecen a Álgebra superior o a Cálculo');
+ok(GENERATORS.every(g => AREA_TOPICS.algebra.includes(g.topic) || AREA_TOPICS.calculus.includes(g.topic) || AREA_TOPICS.programming.includes(g.topic)), 'todos los generadores pertenecen a una materia con temas');
+ok(same(AREA_TOPICS.programming, ['expressions', 'conditionals', 'loops']), 'temas de Programación 1');
+ok(GENERATORS.filter(g => g.topic === 'expressions').map(g => g.id).join() === 'pe-eval,pe-cast,pe-assign', 'tipos de «Tipos, operadores y expresiones» en orden');
+ok(GENERATORS.filter(g => g.topic === 'conditionals').map(g => g.id).join() === 'pc-if,pc-logic,pc-switch', 'tipos de «Estructuras de decisión» en orden');
+ok(GENERATORS.filter(g => g.topic === 'loops').map(g => g.id).join() === 'pl-count,pl-trace,pl-nested,pl-complete', 'tipos de «Ciclos» en orden');
 ok(same(AREA_TOPICS.calculus, ['limits', 'derivatives', 'applications', 'integrals', 'techniques']), 'temas de Cálculo');
 ok(GENERATORS.filter(g => g.topic === 'techniques').map(g => g.id).join() === 'tec-sub,tec-parts,tec-trig', 'tipos de «Técnicas de integración» en orden');
 ok(GENERATORS.filter(g => g.topic === 'integrals').map(g => g.id).join() === 'int-riem,int-def,int-ftc,int-area', 'tipos de «Integral definida» en orden');
@@ -32,7 +36,7 @@ ok(areaBySlug('') === undefined && areaBySlug('quimica') === undefined, 'segment
 const cases: [string, unknown][] = [
   ['', { kind: 'home' }], ['#', { kind: 'home' }], ['#inicio', { kind: 'home' }], ['#/inicio/', { kind: 'home' }],
   ['#materia/algebra', { kind: 'area', area: 'algebra' }], ['#materia/calculo', { kind: 'area', area: 'calculus' }],
-  ['#materia/geometria/', { kind: 'area', area: 'geometry' }],
+  ['#materia/geometria/', { kind: 'area', area: 'geometry' }], ['#materia/programacion', { kind: 'area', area: 'programming' }],
   ['#materia/quimica', { kind: 'home' }], ['#materia', { kind: 'home' }],
   ['#po-div/1/1', null], ['#po-div', null], ['#materias', null],
 ];

@@ -59,5 +59,5 @@ export function texToSpeech(src: string): string {
   return s.replace(/\s+/g, ' ').replace(/\s+([,.;:])/g, '$1').trim();
 }
 
-/** Texto con fórmulas en `$…$` (como los de los ejercicios) convertido a lectura hablada. */
-export const richToSpeech = (t: string) => t.replace(/\$([^$]+)\$/g, (_, m: string) => texToSpeech(m)).replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\s+/g, ' ').trim();
+/** Texto con fórmulas en `$…$` (como los de los ejercicios) convertido a lectura hablada. El código entre comillas invertidas se lee tal cual. */
+export const richToSpeech = (t: string): string => t.includes('`') ? t.split('`').map((p, i) => (i % 2 ? ` ${p} ` : richToSpeech(p))).join('').replace(/\s+/g, ' ').trim() : t.replace(/\$([^$]+)\$/g, (_, m: string) => texToSpeech(m)).replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\s+/g, ' ').trim();

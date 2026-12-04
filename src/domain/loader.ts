@@ -2,11 +2,12 @@
 // registro síncrono (registry.ts): misma semilla, mismo generador.
 import { algebraLoaders } from './algebra/loaders';
 import { calculusLoaders } from './calculus/loaders';
+import { programmingLoaders } from './programming/loaders';
 import { infoById } from './catalog';
 import { Rng } from './rng';
 import { type Difficulty, type Exercise, type Generator, type Topic } from './types';
 
-const LOADERS: Record<Topic, () => Promise<readonly Generator[]>> = { ...algebraLoaders, ...calculusLoaders };
+const LOADERS: Record<Topic, () => Promise<readonly Generator[]>> = { ...algebraLoaders, ...calculusLoaders, ...programmingLoaders };
 const loaded = new Map<Topic, Promise<readonly Generator[]>>();
 
 /** Descarga (una sola vez) los generadores de un tema. Si falla, se puede reintentar. */

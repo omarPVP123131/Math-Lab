@@ -5,13 +5,13 @@ import { axe, openExercise } from './helpers';
 
 const home = (page: import('@playwright/test').Page) => page.getByRole('heading', { name: 'Elige una materia' });
 
-test('el inicio presenta las tres materias y los temas de Álgebra superior y Cálculo', async ({ page }) => {
+test('el inicio presenta las cuatro materias y los temas de Álgebra superior, Cálculo y Programación 1', async ({ page }) => {
   await page.goto('/');
   await expect(home(page)).toBeVisible({ timeout: 20_000 });
   const picker = page.getByRole('list', { name: 'Materias' });
-  await expect(picker.getByRole('link')).toHaveText([/Álgebra superior/, /Cálculo/, /Geometría.*Próximamente/]);
+  await expect(picker.getByRole('link')).toHaveText([/Álgebra superior/, /Cálculo/, /Programación 1/, /Geometría.*Próximamente/]);
   await expect(picker.getByRole('link', { name: /Cálculo/ })).not.toContainText('Próximamente');
-  await expect(page.locator('.topic-card')).toHaveCount(13);
+  await expect(page.locator('.topic-card')).toHaveCount(16);
   await expect(page.locator('.subject.soon')).toHaveCount(1);
   // Sin ejercicio a la vista: ni panel, ni teclado, ni tipo activo en el panel lateral.
   await expect(page.locator('.exercise-panel')).toBeHidden();

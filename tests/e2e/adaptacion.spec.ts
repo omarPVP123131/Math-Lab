@@ -2,10 +2,11 @@
 import { test, expect } from '@playwright/test';
 import { openExercise } from './helpers';
 
-const EXERCISES = ['s-comp/3/2', 'c-roots/2/11', 's-rel/3/1', 'c-polar/3/7', 's-cart/3/4', 's-vshade/3/4', 's-vcount/3/5'];
+const EXERCISES = ['s-comp/3/2', 'c-roots/2/11', 's-rel/3/1', 'c-polar/3/7', 's-cart/3/4', 's-vshade/3/4', 's-vcount/3/5', 'pl-trace/2/5', 'pc-switch/3/4', 'pl-complete/3/9'];
 
 test('sin desplazamiento horizontal de 320 a 1366 px', async ({ page }, info) => {
   test.skip(info.project.name !== 'escritorio', 'Los anchos se recorren en un solo proyecto.');
+  test.setTimeout(180_000);
   for (const width of [320, 360, 390, 768, 1024, 1366]) {
     await page.setViewportSize({ width, height: 800 });
     for (const id of EXERCISES) {
@@ -45,11 +46,11 @@ test('el panel de temas cabe en la pantalla y se desplaza hasta el último tema'
   expect(m.h).toBeLessThanOrEqual(m.vh);
   expect(m.sh).toBeGreaterThan(m.ch);
   await side.hover();
-  await page.mouse.wheel(0, 5000);
+  await page.mouse.wheel(0, 9000);
   const last = page.locator('.side .type').last();
   await expect(last).toBeInViewport();
   await last.click();
-  await expect(page).toHaveURL(/#tec-/); // «Técnicas de integración» (Cálculo) es el último tema
+  await expect(page).toHaveURL(/#pl-/); // «Ciclos» (Programación 1) es el último tema
 });
 
 test('las listas de la solución se reparten en líneas en móvil', async ({ page }, info) => {

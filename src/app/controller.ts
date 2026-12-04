@@ -1,7 +1,7 @@
 // Casos de uso de la interfaz. Orquesta dominio, verificación y servicios; no toca el DOM.
 import { CATALOG, infoById, infoByTopic } from '../domain/catalog';
 import { createExercise } from '../domain/loader';
-import type { Difficulty, Exercise, GeneratorInfo, Topic } from '../domain/types';
+import type { CodeLang, Difficulty, Exercise, GeneratorInfo, Topic } from '../domain/types';
 import { applyHint, applyReveal, applySubmit, type Stats } from '../domain/practice';
 import { reviewCandidates } from '../domain/progress';
 import { check, type CheckResult } from '../checking';
@@ -160,6 +160,8 @@ export function createController(store: Store, notify: Notify = () => {}) {
       if (s().prefs.mix === 'review' && !pool('review', stats).length) setPrefs({ mix: 'off' });
     },
     setTheme(theme: Theme) { setPrefs({ theme }); },
+    /** Lenguaje de los listados de Programación 1 (C, C++ o Java). */
+    setLang(lang: CodeLang) { if (s().prefs.lang !== lang) setPrefs({ lang }); },
     toggleKeyboard(force?: boolean) { setPrefs({ keyboard: force ?? !s().prefs.keyboard }); },
     toggleDrawer(force?: boolean) { store.set({ drawerOpen: force ?? !s().drawerOpen }); },
   };

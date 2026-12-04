@@ -1,0 +1,116 @@
+// Programación 1 (0.21.0): listados en C, C++ y Java con pestañas (la elección se recuerda), salida del
+// programa escrita en un área de texto (los espacios del final no cuentan; los saltos de línea sí),
+// partes de opción y numéricas, tablas de rastreo en la solución y accesibilidad.
+import { test, expect } from '@playwright/test';
+import { axe, checkButton, feedback, openExercise } from './helpers';
+import { makeExercise } from '../../src/domain/registry';
+
+const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3, Number(s)); };
+const expected = (id: string) => { const a = exOf(id).answer; if (a.kind !== 'output') throw new Error('se esperaba salida'); return a.expected; };
+
+test('la página de Programación 1 muestra sus tres temas y abre un ejercicio', async ({ page }) => {
+  await page.goto('/#materia/programacion');
+  await expect(page.locator('.home-title')).toHaveText('Programación 1', { timeout: 20_000 });
+  await expect(page.locator('.topic-card')).toHaveCount(3);
+  await page.getByRole('list', { name: 'Tipos de ejercicio de Ciclos' }).getByRole('button', { name: /Rastreo de ciclos/ }).click();
+  await expect(page).toHaveURL(/#pl-trace\/1\/\d+$/);
+  await expect(page.locator('textarea.output-field')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('tablist', { name: 'Lenguaje del programa' })).toBeVisible();
+});
+
+test('las pestañas cambian de lenguaje y la elección se recuerda en el siguiente ejercicio', async ({ page }) => {
+  await openExercise(page, 'pl-trace/2/5');
+  const panel = page.getByRole('tabpanel');
+  await expect(page.getByRole('tab', { name: 'C', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(panel).toContainText('printf(');
+  await page.getByRole('tab', { name: 'Java' }).click();
+  await expect(panel).toContainText('System.out.print(');
+  await expect(panel).toContainText('public class Main');
+  // Flechas del teclado entre pestañas.
+  await page.getByRole('tab', { name: 'Java' }).press('ArrowLeft');
+  await expect(page.getByRole('tab', { name: 'C++' })).toBeFocused();
+  await expect(panel).toContainText('cout <<');
+  await page.getByRole('tab', { name: 'C++' }).press('ArrowRight');
+  await expect(panel).toContainText('System.out');
+  await page.getByRole('button', { name: /Siguiente/ }).click();
+  await expect(page.getByRole('tab', { name: 'Java' })).toHaveAttribute('aria-selected', 'true');
+  await page.reload();
+  await expect(page.getByRole('tabpanel')).toContainText('System.out', { timeout: 20_000 });
+});
+
+test('salida: saltos de línea de menos es parcial; la salida exacta, con espacios finales, es correcta', async ({ page }) => {
+  const id = 'pl-trace/2/5';
+  const want = expected(id);
+  expect(want.split('\n').length).toBe(2);
+  await openExercise(page, id);
+  await expect(page.locator('.kb-toggle')).toHaveCount(0);
+  const ta = page.locator('textarea.output-field');
+  await ta.fill(want.replace('\n', ' '));
+  await ta.press('Control+Enter');
+  await expect(feedback(page)).toHaveClass(/partial/);
+  await expect(feedback(page)).toContainText('salto de línea');
+  await ta.fill('1 2 3');
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('La línea 1 es la primera que no coincide');
+  // Enter agrega una línea (no verifica).
+  await ta.fill('');
+  await ta.pressSequentially(want.split('\n')[0] + '   ');
+  await ta.press('Enter');
+  await ta.pressSequentially(want.split('\n')[1]);
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+});
+
+test('valores finales: partes numéricas y la trampa de contar una vuelta de más', async ({ page }) => {
+  const id = 'pl-count/1/6';
+  const ex = exOf(id);
+  if (ex.answer.kind !== 'proof') throw new Error('se esperaba respuesta por partes');
+  const [cont, i] = ex.answer.parts;
+  await openExercise(page, id);
+  const set = (key: string, v: string) => page.locator(`math-field[data-key="${key}"]`).evaluate((mf: HTMLElement & { value: string }, x) => {
+    mf.focus(); mf.value = x; mf.dispatchEvent(new Event('input', { bubbles: true }));
+  }, v);
+  await set(cont.key, String(Number(cont.answerTex) + 1));
+  await set(i.key, i.answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/partial/);
+  await expect(feedback(page)).toContainText('vuelta de más');
+  await set(cont.key, cont.answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+});
+
+test('verdadera o falsa por condición y solución con tabla de rastreo accesible', async ({ page }) => {
+  const id = 'pc-logic/2/4';
+  const a = exOf(id).answer;
+  if (a.kind !== 'proof') throw new Error('se esperaba respuesta por partes');
+  await openExercise(page, id);
+  for (const p of a.parts) if (p.spec.kind === 'choice') await page.locator(`button.choice[data-part="${p.key}"][data-choice="${p.spec.correct}"]`).click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await openExercise(page, 'pl-trace/1/8');
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  const table = page.locator('.st-table table').first();
+  await expect(table).toBeVisible();
+  await expect(table.locator('th').first()).toHaveText('#');
+  await expect(table.locator('tbody tr').last()).toContainText('falsa');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('completar el ciclo: el encabezado correcto entre errores típicos', async ({ page }) => {
+  const id = 'pl-complete/1/9';
+  const a = exOf(id).answer;
+  if (a.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, id);
+  await expect(page.getByRole('tabpanel')).toContainText('for (__________)');
+  await page.locator(`button.choice[data-choice="${a.options.find(o => o.id !== a.correct)!.id}"]`).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await page.locator(`button.choice[data-choice="${a.correct}"]`).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});

@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 /** Abre un ejercicio concreto y espera a que la aplicación esté lista. */
 export async function openExercise(page: Page, id: string) {
   await page.goto('/#' + id);
-  await expect(page.locator('math-field, .choice, .venn-input').first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('math-field, .choice, .venn-input, textarea.output-field').first()).toBeVisible({ timeout: 20_000 });
 }
 
 /**

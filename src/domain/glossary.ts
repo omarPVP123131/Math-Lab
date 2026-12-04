@@ -1231,6 +1231,87 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     input: { editor: ['pm'], key: 'Números y operaciones › ±', plain: ['±', '+-', '+/-'], latex: R`\pm` },
     commands: [R`\pm`, R`\mp`],
   },
+  // ── Programación 1: la notación es el propio código (en el listado y entre comillas invertidas). ──
+  {
+    id: 'code-text', section: 'general', tex: R`\texttt{x = 5}`, name: 'Código y salida de un programa',
+    meaning: R`El texto en letra monoespaciada es código o la salida literal de un programa, carácter por carácter: cuentan los espacios y los saltos de línea.`,
+    commands: [R`\texttt`],
+  },
+  {
+    id: 'pe-intdiv', section: 'expressions', tex: R`\texttt{a / b}`, name: 'División entera',
+    meaning: R`Si los dos operandos son enteros, el cociente se trunca hacia cero: ` + '`7 / 2` vale `3` y `-7 / 2` vale `-3`. Si alguno es `double`, la división es real: `7 / 2.0` vale `3.5`.',
+    textPattern: /\w\)? \/ \(?[\w-]/,
+  },
+  {
+    id: 'pe-mod', section: 'expressions', tex: R`\texttt{a \% b}`, name: 'Residuo (módulo)',
+    meaning: 'El residuo de la división entera, con el signo del dividendo: `17 % 5` vale `2`, `-17 % 5` vale `-2` y `17 % -5` vale `2`. Solo se aplica a enteros.',
+    textPattern: /\w\)? % \(?[\w-]/,
+  },
+  {
+    id: 'pe-cast', section: 'expressions', tex: R`\texttt{(int) x}`, name: 'Conversión explícita (cast)',
+    meaning: 'Convierte el valor al tipo indicado. De `double` a `int` se descarta la parte decimal (trunca hacia cero): `(int) -2.7` vale `-2`. Se aplica solo a lo que tiene inmediatamente a la derecha: `(int) a / b` convierte `a` antes de dividir.',
+    textPattern: /\((?:int|double)\) ?[\w(]/,
+  },
+  {
+    id: 'pe-inc', section: 'expressions', tex: R`\texttt{x++},\ \texttt{++x}`, name: 'Incremento y decremento',
+    meaning: 'Ambos suman 1 a `x`. Como expresión, `x++` vale el valor anterior (posincremento) y `++x` el nuevo (preincremento). Lo mismo con `x--` y `--x`.',
+    textPattern: /\w(?:\+\+|--)|(?:\+\+|--)\w/,
+  },
+  {
+    id: 'pe-compound', section: 'expressions', tex: R`\texttt{x += e}`, name: 'Asignación compuesta',
+    meaning: 'Abrevia `x = x + (e)`: primero se evalúa toda la expresión de la derecha. Igual con `-=`, `*=`, `/=` y `%=`; entre enteros, `/=` es división entera.',
+    textPattern: /\w [-+*/%]= /,
+  },
+  {
+    id: 'pc-eq', section: 'conditionals', tex: R`\texttt{a == b},\ \texttt{a != b}`, name: 'Igualdad y desigualdad',
+    meaning: 'Comparan y dan verdadero o falso; `=` (uno solo) es asignación. Los demás comparadores son `<`, `<=`, `>` y `>=`.',
+    textPattern: /[\w)] (?:==|!=) /,
+  },
+  {
+    id: 'pc-and', section: 'conditionals', tex: R`\texttt{p \&\& q}`, name: 'Y lógico (cortocircuito)',
+    meaning: 'Es verdadero solo si las dos condiciones lo son. Si `p` es falsa, `q` ya no se evalúa (cortocircuito): un `x++` dentro de `q` no se ejecuta.',
+    textPattern: /&&/,
+  },
+  {
+    id: 'pc-or', section: 'conditionals', tex: R`\texttt{p || q}`, name: 'O lógico (cortocircuito)',
+    meaning: R`Es verdadero si al menos una de las condiciones lo es. Si $\texttt{p}$ es verdadera, $\texttt{q}$ ya no se evalúa (cortocircuito).`,
+    textPattern: /\|\|/,
+  },
+  {
+    id: 'pc-not', section: 'conditionals', tex: R`\texttt{!p}`, name: 'Negación',
+    meaning: 'Invierte una condición; se aplica antes que los comparadores, por lo que `!(a > b)` necesita los paréntesis. Por De Morgan, `!(p && q)` equivale a `!p || !q`.',
+    textPattern: /![(\w]/,
+  },
+  {
+    id: 'pc-else-if', section: 'conditionals', tex: R`\texttt{else if}`, name: 'Cadena if, else if, else',
+    meaning: 'Las condiciones se revisan en orden y solo se ejecuta el bloque de la primera verdadera; el `else` final, si ninguna lo es. Las siguientes ya no se evalúan.',
+    textPattern: /\belse if\b/,
+  },
+  {
+    id: 'pc-switch', section: 'conditionals', tex: R`\texttt{switch},\ \texttt{case},\ \texttt{break}`, name: 'Selección con switch y break',
+    meaning: 'Salta al `case` cuyo valor coincide (o a `default`) y desde ahí ejecuta todo lo que sigue, aunque pertenezca a otros `case`, hasta un `break` o el final del switch.',
+    textPattern: /\bswitch \(/,
+  },
+  {
+    id: 'pl-for', section: 'loops', tex: R`\texttt{for (inicio; condición; paso)}`, name: 'Ciclo for',
+    meaning: 'El inicio se ejecuta una vez; la condición se evalúa antes de cada vuelta y el paso al final de cada una. Al terminar, el contador queda en el primer valor que no cumple la condición.',
+    textPattern: /\bfor \(/,
+  },
+  {
+    id: 'pl-while', section: 'loops', tex: R`\texttt{while (condición)}`, name: 'Ciclo while',
+    meaning: 'Repite el cuerpo mientras la condición sea verdadera; la evalúa antes de cada vuelta, así que el cuerpo puede no ejecutarse nunca.',
+    textPattern: /^\s*while \(/m,
+  },
+  {
+    id: 'pl-do', section: 'loops', tex: R`\texttt{do \{ … \} while (condición);}`, name: 'Ciclo do-while',
+    meaning: 'Como while, pero la condición se evalúa al final de cada vuelta: el cuerpo se ejecuta al menos una vez.',
+    textPattern: /\bdo \{/,
+  },
+  {
+    id: 'pl-jump', section: 'loops', tex: R`\texttt{break},\ \texttt{continue}`, name: 'Saltos break y continue',
+    meaning: 'Dentro de un ciclo, `break` lo termina de inmediato y `continue` salta al final de la vuelta actual (en un `for`, al paso). En ciclos anidados solo afectan al más interno.',
+    textPattern: /\b(?:break|continue);/,
+  },
 ];
 
 /** Símbolos que cambian de significado según el tema. */
@@ -1341,7 +1422,8 @@ export const EDITOR_SHORTCUTS: Readonly<Record<string, string>> = Object.fromEnt
 
 /** Texto y LaTeX de un ejercicio, separados: el LaTeX incluye las fórmulas en línea del texto. */
 export function exerciseSources(ex: Exercise): { text: string; math: string } {
-  const texts = [ex.prompt, ...(ex.given ?? []), ...ex.hints, ...ex.steps.map(s => s.text)];
+  // El programa (en C) también cuenta como texto: en Programación la notación es el propio código.
+  const texts = [ex.prompt, ...(ex.given ?? []), ...(ex.code ? [ex.code.c] : []), ...ex.hints, ...ex.steps.map(s => s.text)];
   if (ex.answer.kind === 'choice') texts.push(...ex.answer.options.map(o => o.label));
   const partTex: string[] = [];
   if (ex.answer.kind === 'proof') for (const p of ex.answer.parts) {

@@ -1,0 +1,545 @@
+// Mini lenguaje imperativo común a C, C++ y Java: los generadores de Programación construyen un
+// programa con este árbol, lo escriben en los tres lenguajes y lo ejecutan con el intérprete de abajo
+// para obtener la salida y los valores finales. Solo admite construcciones con el mismo significado en
+// los tres lenguajes: el intérprete rechaza lo que en alguno no compila (asignar un double a un int,
+// una condición que no es booleana, % con decimales) o no está definido (desbordamiento, i = i++).
+import { Q } from '../../core/numbers/rational';
+import type { CodeLang, CodeListing } from '../types';
+
+export type Lang = CodeLang;
+export const LANGS: readonly Lang[] = ['c', 'cpp', 'java'];
+export const LANG_LABEL: Record<Lang, string> = { c: 'C', cpp: 'C++', java: 'Java' };
+
+export type Ty = 'int' | 'double';
+export type BinOp = '+' | '-' | '*' | '/' | '%' | '<' | '<=' | '>' | '>=' | '==' | '!=' | '&&' | '||';
+export type Expr =
+  | { k: 'lit'; t: Ty; v: Q }
+  | { k: 'var'; name: string }
+  | { k: 'bin'; op: BinOp; a: Expr; b: Expr }
+  | { k: 'neg'; a: Expr }
+  | { k: 'not'; a: Expr }
+  | { k: 'cast'; t: Ty; a: Expr }
+  | { k: 'inc'; name: string; op: '++' | '--'; post: boolean };
+
+export type AsgOp = '=' | '+=' | '-=' | '*=' | '/=' | '%=';
+export type Stmt =
+  | { k: 'decl'; t: Ty; vars: { name: string; init?: Expr }[] }
+  | { k: 'set'; name: string; op: AsgOp; e: Expr }
+  | { k: 'step'; name: string; op: '++' | '--'; pre?: boolean }
+  | { k: 'print'; parts: (string | Expr)[]; nl: boolean }
+  | { k: 'if'; c: Expr; then: Stmt[]; els?: Stmt[] }
+  | { k: 'while'; c: Expr; body: Stmt[]; trace?: Trace }
+  | { k: 'do'; body: Stmt[]; c: Expr; trace?: Trace }
+  | { k: 'for'; init?: Stmt; c: Expr; upd?: Stmt; body: Stmt[]; trace?: Trace }
+  | { k: 'break' }
+  | { k: 'continue' }
+  | { k: 'switch'; e: Expr; cases: { labels: number[]; dflt?: boolean; body: Stmt[] }[] };
+
+/** Variables que se registran cada vez que se evalúa la condición de un ciclo (tabla de rastreo). */
+export interface Trace { id: string; vars: string[] }
+
+// ── Constructores breves ────────────────────────────────────────────────────────────────────────
+export const int = (v: number): Expr => ({ k: 'lit', t: 'int', v: Q.of(v) });
+/** Literal double: `dbl(5, 2)` es 2.5. */
+export const dbl = (n: number, d = 1): Expr => ({ k: 'lit', t: 'double', v: Q.of(n, d) });
+export const v = (name: string): Expr => ({ k: 'var', name });
+export const bin = (op: BinOp, a: Expr, b: Expr): Expr => ({ k: 'bin', op, a, b });
+export const neg = (a: Expr): Expr => ({ k: 'neg', a });
+export const not = (a: Expr): Expr => ({ k: 'not', a });
+export const cast = (t: Ty, a: Expr): Expr => ({ k: 'cast', t, a });
+export const inc = (name: string, op: '++' | '--', post: boolean): Expr => ({ k: 'inc', name, op, post });
+export const decl = (t: Ty, ...vars: [string, Expr?][]): Stmt => ({ k: 'decl', t, vars: vars.map(([name, init]) => (init ? { name, init } : { name })) });
+export const set = (name: string, e: Expr, op: AsgOp = '='): Stmt => ({ k: 'set', name, op, e });
+export const step = (name: string, op: '++' | '--' = '++', pre = false): Stmt => ({ k: 'step', name, op, ...(pre ? { pre } : {}) });
+export const print = (nl: boolean, ...parts: (string | Expr)[]): Stmt => ({ k: 'print', parts, nl });
+
+// ── Escritura del código ───────────────────────────────────────────────────────────────────────
+const PREC: Record<BinOp, number> = { '*': 12, '/': 12, '%': 12, '+': 11, '-': 11, '<': 9, '<=': 9, '>': 9, '>=': 9, '==': 8, '!=': 8, '&&': 4, '||': 3 };
+const prec = (e: Expr): number => e.k === 'bin' ? PREC[e.op] : e.k === 'lit' && e.v.sign() < 0 ? 13 : e.k === 'neg' || e.k === 'not' || e.k === 'cast' ? 13 : e.k === 'inc' ? (e.post ? 14 : 13) : 15;
+
+/** Decimal exacto de un racional con denominador 2ᵃ5ᵇ; los enteros de tipo double llevan «.0». */
+export function decStr(q: Q, isDouble = true): string {
+  if (q.isInt()) return isDouble ? `${q.n}.0` : `${q.n}`;
+  let k = 0, p = 1n;
+  while ((p * q.n) % q.d !== 0n) { k++; p *= 10n; if (k > 12) throw new Error(`decimal no exacto: ${q}`); }
+  const s = (p * q.n) / q.d;
+  const a = (s < 0n ? -s : s).toString().padStart(k + 1, '0');
+  return `${s < 0n ? '-' : ''}${a.slice(0, a.length - k)}.${a.slice(a.length - k)}`;
+}
+
+/** Expresión en código (igual en C, C++ y Java), con los paréntesis mínimos. */
+export function code(e: Expr): string {
+  switch (e.k) {
+    case 'lit': return e.t === 'double' ? decStr(e.v) : `${e.v.n}`;
+    case 'var': return e.name;
+    case 'neg': return `-${wrap(e.a, 13, true)}`;
+    case 'not': return `!${wrap(e.a, 13, true)}`;
+    case 'cast': { const a = wrap(e.a, 13, true); return a.startsWith('(') ? `(${e.t})${a}` : `(${e.t}) ${a}`; }
+    case 'inc': return e.post ? `${e.name}${e.op}` : `${e.op}${e.name}`;
+    case 'bin': {
+      const p = PREC[e.op];
+      return `${wrap(e.a, p, false)} ${e.op} ${wrap(e.b, p, true)}`;
+    }
+  }
+}
+/** El operando `e` de un operador de precedencia `p`: entre paréntesis si hace falta (o si es un negativo a la derecha). */
+function wrap(e: Expr, p: number, right: boolean): string {
+  const s = code(e);
+  // «a - -b» o «a * -b»: un operando derecho que empieza con signo menos va entre paréntesis.
+  if (right && p >= 11 && s.startsWith('-')) return `(${s})`;
+  const q = prec(e);
+  return q < p || (right && q === p && e.k === 'bin') ? `(${s})` : s;
+}
+
+/** Tipos de las variables declaradas (los nombres son únicos en cada programa). */
+function declTypes(body: Stmt[], m = new Map<string, Ty>()): Map<string, Ty> {
+  for (const s of body) {
+    if (s.k === 'decl') for (const x of s.vars) m.set(x.name, s.t);
+    if (s.k === 'if') { declTypes(s.then, m); if (s.els) declTypes(s.els, m); }
+    if (s.k === 'while' || s.k === 'do') declTypes(s.body, m);
+    if (s.k === 'for') { if (s.init) declTypes([s.init], m); declTypes(s.body, m); }
+    if (s.k === 'switch') for (const c of s.cases) declTypes(c.body, m);
+  }
+  return m;
+}
+function typeOf(e: Expr, env: Map<string, Ty>): Ty | 'bool' {
+  switch (e.k) {
+    case 'lit': return e.t;
+    case 'var': case 'inc': return env.get(e.name) ?? 'int';
+    case 'neg': return typeOf(e.a, env);
+    case 'not': return 'bool';
+    case 'cast': return e.t;
+    case 'bin': return PREC[e.op] <= 9 ? 'bool' : typeOf(e.a, env) === 'double' || typeOf(e.b, env) === 'double' ? 'double' : 'int';
+  }
+}
+
+const cStr = (s: string) => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+
+function printStmt(s: Extract<Stmt, { k: 'print' }>, lang: Lang, env: Map<string, Ty>): string {
+  const parts = s.parts.filter(p => p !== '');
+  if (lang === 'c') {
+    let fmt = '';
+    const args: string[] = [];
+    for (const p of parts) {
+      if (typeof p === 'string') { fmt += cStr(p).replace(/%/g, '%%'); continue; }
+      if (typeOf(p, env) !== 'int') throw new Error('solo se imprimen enteros');
+      fmt += '%d'; args.push(code(p));
+    }
+    if (s.nl) fmt += '\\n';
+    return `printf("${fmt}"${args.map(a => ', ' + a).join('')});`;
+  }
+  if (lang === 'cpp') {
+    const items = parts.map(p => typeof p === 'string' ? `"${cStr(p)}"` : wrapShift(p));
+    if (s.nl) items.push('endl');
+    return `cout << ${items.join(' << ')};`;
+  }
+  const items = parts.map(p => typeof p === 'string' ? `"${cStr(p)}"` : wrapConcat(p));
+  // Dos números seguidos al inicio se sumarían: la cadena vacía fuerza la concatenación.
+  if (parts.length >= 2 && typeof parts[0] !== 'string' && typeof parts[1] !== 'string') items.unshift('""');
+  return `System.out.${s.nl ? 'println' : 'print'}(${items.join(' + ')});`;
+}
+/** En `cout << e`, un operador de precedencia menor que << (relacionales, lógicos) necesita paréntesis. */
+const wrapShift = (e: Expr) => (e.k === 'bin' && PREC[e.op] < 10 ? `(${code(e)})` : code(e));
+/** En una concatenación de Java, una suma o resta (o algo de menor precedencia) necesita paréntesis. */
+const wrapConcat = (e: Expr) => (e.k === 'bin' && PREC[e.op] <= 11 ? `(${code(e)})` : code(e));
+
+const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
+  switch (s.k) {
+    case 'decl': return `${s.t} ${s.vars.map(x => (x.init ? `${x.name} = ${code(x.init)}` : x.name)).join(', ')};`;
+    case 'set': return `${s.name} ${s.op} ${code(s.e)};`;
+    case 'step': return s.pre ? `${s.op}${s.name};` : `${s.name}${s.op};`;
+    case 'print': return printStmt(s, lang, env);
+    case 'break': return 'break;';
+    case 'continue': return 'continue;';
+    default: throw new Error('no es una instrucción simple');
+  }
+};
+
+function block(body: Stmt[], lang: Lang, env: Map<string, Ty>, ind: string): string[] {
+  const out: string[] = [];
+  const I = '    ';
+  for (const s of body) {
+    switch (s.k) {
+      case 'if': {
+        let cur: Stmt | undefined = s;
+        let first = true;
+        while (cur && cur.k === 'if') {
+          out.push(`${first ? ind : ind + '} else '}if (${code(cur.c)}) {`);
+          out.push(...block(cur.then, lang, env, ind + I));
+          first = false;
+          const els: Stmt[] | undefined = cur.els;
+          if (els && els.length === 1 && els[0].k === 'if') { cur = els[0]; continue; }
+          if (els) { out.push(`${ind}} else {`); out.push(...block(els, lang, env, ind + I)); }
+          cur = undefined;
+        }
+        out.push(`${ind}}`);
+        break;
+      }
+      case 'while':
+        out.push(`${ind}while (${code(s.c)}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
+        break;
+      case 'do':
+        out.push(`${ind}do {`, ...block(s.body, lang, env, ind + I), `${ind}} while (${code(s.c)});`);
+        break;
+      case 'for': {
+        const init = s.init ? simple(s.init, lang, env).slice(0, -1) : '';
+        const upd = s.upd ? simple(s.upd, lang, env).slice(0, -1) : '';
+        out.push(`${ind}for (${init}; ${code(s.c)}; ${upd}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
+        break;
+      }
+      case 'switch':
+        out.push(`${ind}switch (${code(s.e)}) {`);
+        for (const c of s.cases) {
+          for (const l of c.labels) out.push(`${ind}${I}case ${l}:`);
+          if (c.dflt) out.push(`${ind}${I}default:`);
+          out.push(...block(c.body, lang, env, ind + I + I));
+        }
+        out.push(`${ind}}`);
+        break;
+      default:
+        out.push(ind + simple(s, lang, env));
+    }
+  }
+  return out;
+}
+
+/** Código del programa en un lenguaje: completo (con main) o como fragmento. */
+export function emit(body: Stmt[], lang: Lang, full: boolean): string {
+  const env = declTypes(body);
+  if (!full) return block(body, lang, env, '').join('\n');
+  if (lang === 'java') return ['public class Main {', '    public static void main(String[] args) {', ...block(body, lang, env, '        '), '    }', '}'].join('\n');
+  const head = lang === 'c' ? ['#include <stdio.h>', '', 'int main(void) {'] : ['#include <iostream>', 'using namespace std;', '', 'int main() {'];
+  return [...head, ...block(body, lang, env, '    '), '    return 0;', '}'].join('\n');
+}
+
+export const listing = (body: Stmt[], full: boolean): CodeListing => ({ c: emit(body, 'c', full), cpp: emit(body, 'cpp', full), java: emit(body, 'java', full) });
+
+// ── Intérprete ─────────────────────────────────────────────────────────────────────────────────
+export type Val = { t: 'int' | 'double'; v: Q } | { t: 'bool'; b: boolean };
+export interface TraceRow { vals: (Val | null)[]; cond: boolean; out: string }
+export interface RunResult {
+  out: string;
+  env: Map<string, Val>;
+  types: Map<string, Ty>;
+  traces: Record<string, TraceRow[]>;
+  /** valores de las variables tras cada instrucción del nivel superior */
+  snaps: Map<string, Val>[];
+  /** instrucciones ejecutadas */
+  count: number;
+}
+export class InvalidProgram extends Error {}
+
+const LIMIT = 2 ** 31;
+const BREAK = Symbol('break'), CONTINUE = Symbol('continue');
+type Flow = typeof BREAK | typeof CONTINUE | null;
+
+export interface RunOptions {
+  maxSteps?: number;
+  /** evalúa siempre ambos lados de && y || (para calcular la trampa de quien olvida el cortocircuito) */
+  noShort?: boolean;
+  /** se llama al decidir cada if, con las variables antes de evaluar la condición */
+  onIf?: (s: Extract<Stmt, { k: 'if' }>, taken: boolean, before: Map<string, Val>) => void;
+  /** se llama al entrar en cada switch: valor de la expresión y caso elegido (-1: ninguno) */
+  onSwitch?: (s: Extract<Stmt, { k: 'switch' }>, value: Q, caseIndex: number) => void;
+}
+
+export function run(body: Stmt[], opts: RunOptions = {}): RunResult {
+  const maxSteps = opts.maxSteps ?? 20000;
+  const env = new Map<string, Val>();
+  const types = declTypes(body);
+  const traces: Record<string, TraceRow[]> = {};
+  let out = '', count = 0;
+  const bad = (m: string): never => { throw new InvalidProgram(m); };
+  const num = (x: Val): Q => (x.t === 'bool' ? bad('se esperaba un número') : x.v);
+  const intOk = (q: Q): Val => { if (q.abs().cmp(Q.of(LIMIT - 1)) > 0) bad('desbordamiento de int'); return { t: 'int', v: q }; };
+  const trunc = (q: Q): Q => { const f = q.floor(); return Q.of(q.sign() < 0 && !q.isInt() ? f + 1n : f); };
+
+  const ev = (e: Expr): Val => {
+    switch (e.k) {
+      case 'lit': return { t: e.t, v: e.v };
+      case 'var': { const x = env.get(e.name); return x ?? bad(`variable sin valor: ${e.name}`); }
+      case 'neg': { const x = ev(e.a); return x.t === 'int' ? intOk(x.v.neg()) : x.t === 'double' ? { t: 'double', v: x.v.neg() } : bad('- de un booleano'); }
+      case 'not': { const x = ev(e.a); return x.t === 'bool' ? { t: 'bool', b: !x.b } : bad('! de un número (no compila en Java)'); }
+      case 'cast': { const x = num(ev(e.a)); return e.t === 'int' ? intOk(trunc(x)) : { t: 'double', v: x }; }
+      case 'inc': {
+        const x = env.get(e.name) ?? bad(`variable sin valor: ${e.name}`);
+        const nv = num(x).add(Q.of(e.op === '++' ? 1 : -1));
+        const y: Val = x.t === 'int' ? intOk(nv) : { t: 'double', v: nv };
+        env.set(e.name, y);
+        return e.post ? x : y;
+      }
+      case 'bin': {
+        if (e.op === '&&' || e.op === '||') {
+          const a = ev(e.a); if (a.t !== 'bool') bad('&& o || entre números');
+          if (!opts.noShort && (a as { b: boolean }).b === (e.op === '||')) return a;
+          const b = ev(e.b); if (b.t !== 'bool') bad('&& o || entre números');
+          const x = (a as { b: boolean }).b, y = (b as { b: boolean }).b;
+          return { t: 'bool', b: e.op === '&&' ? x && y : x || y };
+        }
+        const a = ev(e.a), b = ev(e.b);
+        if (a.t === 'bool' || b.t === 'bool') {
+          if ((e.op === '==' || e.op === '!=') && a.t === 'bool' && b.t === 'bool') return { t: 'bool', b: (a.b === b.b) === (e.op === '==') };
+          return bad('operación entre booleano y número');
+        }
+        const isInt = a.t === 'int' && b.t === 'int';
+        const c = a.v.cmp(b.v);
+        switch (e.op) {
+          case '<': return { t: 'bool', b: c < 0 };
+          case '<=': return { t: 'bool', b: c <= 0 };
+          case '>': return { t: 'bool', b: c > 0 };
+          case '>=': return { t: 'bool', b: c >= 0 };
+          case '==': return { t: 'bool', b: c === 0 };
+          case '!=': return { t: 'bool', b: c !== 0 };
+        }
+        let r: Q;
+        switch (e.op) {
+          case '+': r = a.v.add(b.v); break;
+          case '-': r = a.v.sub(b.v); break;
+          case '*': r = a.v.mul(b.v); break;
+          case '/': if (b.v.isZero()) bad('división entre cero'); r = isInt ? trunc(a.v.div(b.v)) : a.v.div(b.v); break;
+          default:
+            if (!isInt) bad('% con decimales (no compila en C ni en C++)');
+            if (b.v.isZero()) bad('módulo entre cero');
+            r = a.v.sub(trunc(a.v.div(b.v)).mul(b.v));
+        }
+        return isInt ? intOk(r) : { t: 'double', v: r };
+      }
+    }
+  };
+  /** Una variable modificada con ++/-- no puede aparecer otra vez en la misma instrucción (comportamiento no definido en C). */
+  const seq = (target: string | null, ...es: Expr[]) => {
+    const refs: string[] = [], incs: string[] = [];
+    const walk = (e: Expr): void => {
+      if (e.k === 'var') refs.push(e.name);
+      else if (e.k === 'inc') incs.push(e.name);
+      else if (e.k === 'bin') { walk(e.a); walk(e.b); } else if (e.k === 'neg' || e.k === 'not' || e.k === 'cast') walk(e.a);
+    };
+    es.forEach(walk);
+    for (const n of incs) if (n === target || refs.includes(n) || incs.filter(x => x === n).length > 1) bad(`${n} se modifica y se usa en la misma instrucción`);
+  };
+  const store = (name: string, x: Val) => {
+    const t = types.get(name) ?? bad(`variable sin declarar: ${name}`);
+    if (x.t === 'bool') bad('se asigna un booleano');
+    if (t === 'int' && x.t === 'double') bad('se asigna un double a un int sin conversión (no compila en Java)');
+    env.set(name, t === 'double' ? { t: 'double', v: (x as { v: Q }).v } : x);
+  };
+  const cond = (e: Expr): boolean => { seq(null, e); const x = ev(e); return x.t === 'bool' ? x.b : bad('la condición no es booleana (no compila en Java)'); };
+  const record = (t: Trace | undefined, c: boolean) => {
+    if (!t) return;
+    (traces[t.id] ??= []).push({ vals: t.vars.map(n => env.get(n) ?? null), cond: c, out });
+  };
+
+  const exec = (ss: Stmt[]): Flow => {
+    for (const s of ss) {
+      if (++count > maxSteps) bad('demasiados pasos');
+      switch (s.k) {
+        case 'decl': for (const x of s.vars) { if (x.init) { seq(x.name, x.init); store(x.name, ev(x.init)); } else env.delete(x.name); } break;
+        case 'set': {
+          seq(s.name, s.e);
+          if (s.op === '=') { store(s.name, ev(s.e)); break; }
+          const op = s.op[0] as BinOp;
+          store(s.name, ev(bin(op, v(s.name), s.e)));
+          break;
+        }
+        case 'step': ev(inc(s.name, s.op, true)); break;
+        case 'print':
+          seq(null, ...s.parts.filter((p): p is Expr => typeof p !== 'string'));
+          for (const p of s.parts) {
+            if (typeof p === 'string') { out += p; continue; }
+            const x = ev(p);
+            if (x.t !== 'int') bad('solo se imprimen enteros');
+            out += (x as { v: Q }).v.n.toString();
+          }
+          if (s.nl) out += '\n';
+          break;
+        case 'if': {
+          const before = new Map(env);
+          const taken = cond(s.c);
+          opts.onIf?.(s, taken, before);
+          const f = exec(taken ? s.then : s.els ?? []); if (f) return f; break;
+        }
+        case 'while':
+          for (;;) {
+            const c = cond(s.c); record(s.trace, c);
+            if (!c) break;
+            if (exec(s.body) === BREAK) break;
+          }
+          break;
+        case 'do':
+          for (;;) {
+            if (exec(s.body) === BREAK) break;
+            const c = cond(s.c); record(s.trace, c);
+            if (!c) break;
+          }
+          break;
+        case 'for':
+          if (s.init) exec([s.init]);
+          for (;;) {
+            const c = cond(s.c); record(s.trace, c);
+            if (!c) break;
+            if (exec(s.body) === BREAK) break;
+            if (s.upd) exec([s.upd]);
+            if (++count > maxSteps) bad('demasiados pasos');
+          }
+          break;
+        case 'break': return BREAK;
+        case 'continue': return CONTINUE;
+        case 'switch': {
+          seq(null, s.e);
+          const x = num(ev(s.e));
+          let i = s.cases.findIndex(c => c.labels.some(l => x.eq(Q.of(l))));
+          if (i < 0) i = s.cases.findIndex(c => c.dflt);
+          opts.onSwitch?.(s, x, i);
+          if (i < 0) break;
+          let stop = false;
+          for (; i < s.cases.length && !stop; i++) {
+            const f = exec(s.cases[i].body);
+            if (f === BREAK) stop = true;
+            else if (f === CONTINUE) return CONTINUE;
+          }
+          break;
+        }
+      }
+    }
+    return null;
+  };
+  const snaps: Map<string, Val>[] = [];
+  for (const s of body) { const f = exec([s]); if (f) bad('break o continue fuera de un ciclo'); snaps.push(new Map(env)); }
+  return { out, env, types, traces, snaps, count };
+}
+
+/** Valor como literal de código: «7», «3.5», «6.0», «verdadero». */
+export function valStr(x: Val | null | undefined): string {
+  if (!x) return '—';
+  if (x.t === 'bool') return x.b ? 'verdadero' : 'falso';
+  return x.t === 'double' ? decStr(x.v) : `${x.v.n}`;
+}
+
+// ── Reducción paso a paso de una expresión (para las soluciones) ───────────────────────────────
+const isLit = (e: Expr) => e.k === 'lit';
+const litOf = (x: Val): Expr => (x.t === 'bool' ? bad2() : { k: 'lit', t: x.t, v: x.v });
+function bad2(): never { throw new InvalidProgram('reducción de un booleano'); }
+
+/** Operación evaluada en un paso de la reducción: «12 / 5» → «2», con una nota si hay algo que notar. */
+export interface ReduceOp { from: string; to: string; note?: string }
+let lastOp: ReduceOp | null = null;
+
+function note(e: Expr, r: Expr): string | undefined {
+  if (e.k === 'cast') {
+    const a = e.a as { t: Ty; v: Q };
+    if (e.t === 'int' && a.t === 'double') return a.v.isInt() ? 'conversión a int' : 'conversión a int: se descarta la parte decimal, hacia cero';
+    if (e.t === 'double' && a.t === 'int') return 'conversión a double';
+    return undefined;
+  }
+  if (e.k !== 'bin') return undefined;
+  const a = e.a as { t: Ty; v: Q }, b = e.b as { t: Ty; v: Q };
+  const ints = a.t === 'int' && b.t === 'int';
+  if (!ints && a.t !== b.t) return `${a.t === 'int' ? 'el int' : 'el segundo operando'} se convierte a double`;
+  if (ints && e.op === '/' && !a.v.div(b.v).isInt()) return a.v.div(b.v).sign() < 0 ? 'división entera: se trunca hacia cero' : 'división entera: se descarta la parte decimal';
+  if (ints && e.op === '%' && a.v.sign() < 0 && !(r as { v: Q }).v.isZero()) return 'el residuo lleva el signo del dividendo';
+  return undefined;
+}
+
+/** Valor de una operación cuyos operandos ya son literales. */
+function evalReady(e: Expr): Expr {
+  const t: Ty = e.k === 'cast' ? e.t : e.k === 'neg' ? (e.a as { t: Ty }).t
+    : (e as { a: { t: Ty }; b: { t: Ty } }).a.t === 'double' || (e as { b: { t: Ty } }).b.t === 'double' ? 'double' : 'int';
+  const r = litOf(run([decl(t, ['r', e])]).env.get('r')!);
+  const n = note(e, r);
+  lastOp = { from: code(e), to: code(r), ...(n ? { note: n } : {}) };
+  return r;
+}
+/** ¿Se puede evaluar ya (operandos literales, sin comparaciones ni lógicos)? */
+const ready = (e: Expr) => ((e.k === 'neg' || e.k === 'cast') && isLit(e.a)) || (e.k === 'bin' && PREC[e.op] > 9 && isLit(e.a) && isLit(e.b));
+/**
+ * Evalúa la siguiente operación, como se enseña: primero la de mayor precedencia y, entre las de la
+ * misma, la de más a la izquierda (el resultado es el mismo que el orden real de evaluación).
+ */
+function reduceOnce(e: Expr): Expr | null {
+  const cands: Expr[] = [];
+  const walk = (x: Expr): void => {
+    if (x.k === 'bin') { walk(x.a); if (ready(x)) cands.push(x); walk(x.b); }
+    else if (x.k === 'neg' || x.k === 'cast' || x.k === 'not') { if (ready(x)) cands.push(x); walk(x.a); }
+  };
+  walk(e);
+  if (!cands.length) return null;
+  const target = cands.reduce((best, x) => (prec(x) > prec(best) ? x : best));
+  const repl = (x: Expr): Expr => {
+    if (x === target) return evalReady(x);
+    if (x.k === 'bin') return { ...x, a: repl(x.a), b: repl(x.b) };
+    if (x.k === 'neg' || x.k === 'cast' || x.k === 'not') return { ...x, a: repl(x.a) };
+    return x;
+  };
+  return repl(e);
+}
+/** Variables que aparecen en una expresión, en orden y sin repetir. */
+export function varsIn(e: Expr, out: string[] = []): string[] {
+  if ((e.k === 'var' || e.k === 'inc') && !out.includes(e.name)) out.push(e.name);
+  if (e.k === 'bin') { varsIn(e.a, out); varsIn(e.b, out); }
+  if (e.k === 'neg' || e.k === 'not' || e.k === 'cast') varsIn(e.a, out);
+  return out;
+}
+
+/** Sustituye las variables por sus valores. */
+export function substitute(e: Expr, env: Map<string, Val>): Expr {
+  switch (e.k) {
+    case 'var': { const x = env.get(e.name); return x && x.t !== 'bool' ? { k: 'lit', t: x.t, v: x.v } : e; }
+    case 'bin': return { ...e, a: substitute(e.a, env), b: substitute(e.b, env) };
+    case 'neg': {
+      // «-a» con a = 19 se escribe directamente «-19» (un literal), no como un paso más.
+      const a = substitute(e.a, env);
+      return e.a.k === 'var' && a.k === 'lit' && a.v.sign() > 0 ? { ...a, v: a.v.neg() } : { ...e, a };
+    }
+    case 'not': case 'cast': return { ...e, a: substitute(e.a, env) };
+    default: return e;
+  }
+}
+/** Expresiones intermedias, en código, hasta llegar al valor: «7 + 12 / 5», «7 + 2», «9»; cada una con la operación que la produjo. */
+export function reduceSteps(e: Expr): { expr: string; op?: ReduceOp }[] {
+  const out: { expr: string; op?: ReduceOp }[] = [{ expr: code(e) }];
+  let cur: Expr | null = e;
+  for (;;) {
+    lastOp = null;
+    cur = reduceOnce(cur);
+    if (!cur) break;
+    out.push({ expr: code(cur), ...(lastOp ? { op: lastOp } : {}) });
+  }
+  return out;
+}
+
+/** Valor de una expresión con las variables de `env` (sin modificar `env`). */
+export function evaluate(e: Expr, env: Map<string, Val>): Val {
+  const body: Stmt[] = [];
+  for (const [n, x] of env) if (x.t !== 'bool') body.push({ k: 'decl', t: x.t, vars: [{ name: n, init: { k: 'lit', t: x.t, v: x.v } }] });
+  if (PREC[(e as { op: BinOp }).op] <= 9 || e.k === 'not') {
+    body.push({ k: 'if', c: e, then: [print(false, '1')], els: [print(false, '0')] });
+    return { t: 'bool', b: run(body).out === '1' };
+  }
+  body.push({ k: 'decl', t: typeOf(e, new Map([...env].map(([n, x]) => [n, x.t === 'double' ? 'double' : 'int']))) as Ty, vars: [{ name: '__r', init: e }] });
+  return run(body).env.get('__r')!;
+}
+
+/** ¿Aparece alguna instrucción de tipo `k` (en cualquier nivel)? */
+export function hasStmt(body: Stmt[], k: Stmt['k']): boolean {
+  return body.some(s => s.k === k
+    || (s.k === 'if' && (hasStmt(s.then, k) || hasStmt(s.els ?? [], k)))
+    || ((s.k === 'while' || s.k === 'do' || s.k === 'for') && hasStmt(s.body, k))
+    || (s.k === 'switch' && s.cases.some(cs => hasStmt(cs.body, k))));
+}
+/** ¿Se usa la variable `name` en alguna parte del programa? */
+export function usesVar(body: Stmt[], name: string): boolean {
+  const inE = (e: Expr): boolean => varsIn(e).includes(name);
+  return body.some(s => {
+    switch (s.k) {
+      case 'decl': return s.vars.some(x => x.name === name || (x.init && inE(x.init)));
+      case 'set': return s.name === name || inE(s.e);
+      case 'step': return s.name === name;
+      case 'print': return s.parts.some(p => typeof p !== 'string' && inE(p));
+      case 'if': return inE(s.c) || usesVar(s.then, name) || usesVar(s.els ?? [], name);
+      case 'while': case 'do': return inE(s.c) || usesVar(s.body, name);
+      case 'for': return (s.init ? usesVar([s.init], name) : false) || inE(s.c) || (s.upd ? usesVar([s.upd], name) : false) || usesVar(s.body, name);
+      case 'switch': return inE(s.e) || s.cases.some(cs => usesVar(cs.body, name));
+      default: return false;
+    }
+  });
+}

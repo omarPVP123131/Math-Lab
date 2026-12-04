@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.20.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.21.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -13,7 +13,7 @@
   <img src="docs/img/captura-movil.png" alt="Math Lab en un teléfono, con tema oscuro: ejercicio de raíces n-ésimas" width="24%" />
 </p>
 
-Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Geometría** ya tiene su espacio y recibirá sus temas en próximas versiones.
+Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Programación 1** cubre la lectura y el rastreo de programas en C, C++ y Java (expresiones, estructuras de decisión y ciclos); **Geometría** ya tiene su espacio y recibirá sus temas en próximas versiones.
 
 Funciona por completo en el cliente: la versión web es un sitio estático, sin servidor ni cuentas reales (el inicio de sesión es una demostración, véase más abajo), y el modo sin interfaz permite que personas, scripts y agentes de inteligencia artificial utilicen todas sus funciones desde la terminal, mediante JSON-RPC o a través del Model Context Protocol.
 
@@ -24,6 +24,7 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 - **Verificación exacta.** Racionales de precisión arbitraria, radicales y ángulos notables. La comparación numérica solo se utiliza cuando no existe forma exacta, y la interfaz lo indica.
 - **Retroalimentación precisa.** Distingue entre respuestas correctas, correctas en una forma no pedida, incompletas e incorrectas, y explica el motivo.
 - **Glosario de notación** por tema, con los símbolos del ejercicio actual destacados, los símbolos que cambian de significado según el tema y las abreviaturas; también en el modo sin interfaz y en [docs/glosario.md](docs/glosario.md).
+- **Programación en C, C++ y Java:** el mismo programa en los tres lenguajes, con pestañas y resaltado de sintaxis; la salida se escribe tal cual y se califica línea por línea, y la solución incluye tablas de rastreo. Las respuestas se comprueban compilando y ejecutando los programas con gcc, g++ y Java.
 - **Diagramas de Venn interactivos:** leer la región sombreada, sombrear una expresión con clic o con casillas accesibles y contar elementos por regiones.
 - **Relaciones de equivalencia** con grafos dirigidos: propiedades con contraejemplos, clausuras explicadas paso a paso, clases y conjunto cociente.
 - **Funciones** con diagramas sagitales y respuestas en forma de intervalo, comparadas de forma exacta: (−∞, 1) ∪ (1, ∞) y ℝ ∖ {1} valen lo mismo.
@@ -63,6 +64,18 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 | Técnicas de integración | Sustitución en integrales indefinidas (potencias enteras, negativas y fraccionarias de u, 1/u con ln, e^u, cos u y sen u; u polinómica, ln x, cos x, sen x o eˣ + b) y definidas con cambio de límites; integración por partes (polinomio por exponencial, seno o coseno, repetida y con el método tabular; polinomio por ln x; e^{ax}·sen bx y e^{ax}·cos bx, donde la integral reaparece; definidas en [0, 1] y [1, e]); potencias de tangente y secante (tanⁿx·sec²x, secⁿx·tan x, tanⁿx con la identidad tan²x = sec²x − 1, tanᵐx·secⁿx con potencia par de la secante o impar de la tangente, y definidas en [0, π/4] y [0, π/3]). Cada ejercicio pide también el método: la u, la elección de u y dv o la estrategia |
 
 Con este tema, todas las preguntas de los tres exámenes de Cálculo tienen ejercicios (véase la [hoja de ruta](docs/hoja-de-ruta.md#cálculo-y-geometría)).
+
+### Programación 1
+
+Cada ejercicio muestra el mismo programa en C, C++ y Java (con pestañas; la elección se recuerda) y su salida es la misma en los tres. Los programas se compilan y ejecutan con gcc, g++ y Java en la integración continua para comprobar las respuestas.
+
+| Tema | Tipos de ejercicio |
+|---|---|
+| Tipos, operadores y expresiones | Evaluar expresiones enteras (precedencia, división entera y residuo con negativos, paréntesis), tipos y conversiones (`int` y `double`, `(int)`, división entera antes de guardar en un `double`) y asignaciones e incrementos (`+=`, `x++` frente a `++x`, intercambios) |
+| Estructuras de decisión | if, else if y else (cadenas con ramas inalcanzables, ifs separados que modifican variables, anidados con `&&`, `\|\|` y `!`), operadores lógicos (verdadera o falsa por condición, precedencia de `&&` sobre `\|\|`, De Morgan, cortocircuito con `++` dentro de la condición) y switch (con y sin break, etiquetas agrupadas, `default` en medio, dentro de un `for`) |
+| Ciclos | Conteo de iteraciones (paso constante, ciclos que bajan, multiplican o dividen, anidados con límites que dependen del externo), rastreo de algoritmos (sumas parciales, factoriales, dígitos, Euclides, Collatz, potencias, do-while, break y continue), ciclos anidados que dibujan patrones y completar el encabezado de un for entre errores típicos |
+
+Las respuestas son la salida exacta del programa (los espacios al final de una línea no cuentan; si solo fallan espacios o saltos de línea, la respuesta es parcial), los valores finales de las variables o una opción, con tablas de rastreo en la solución.
 
 ### Geometría
 
@@ -135,6 +148,7 @@ La referencia completa de comandos, del protocolo JSON-RPC y de las herramientas
 | `npm run test:e2e` | Pruebas de extremo a extremo y de accesibilidad con Playwright sobre `dist/` (requiere `npm run build` y `npx playwright install chromium`) |
 | `npm run check` | Pruebas y compilación (equivalente a la integración continua) |
 | `npm run docs:catalog` | Regenera `docs/catalogo.md` y `docs/glosario.md` |
+| `npm run verify:programs` | Compila y ejecuta con gcc, g++ y Java los programas de Programación 1 y los compara con las respuestas (requiere los tres compiladores) |
 
 ## Estructura del proyecto
 

@@ -165,6 +165,12 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
       plainExamples: ['5, 9, 13', '1/2, 1, 3/2', '5; 9; 13'],
     }];
     case 'choice': return [];
+    case 'output': return [{
+      key: 'main', label: a.label ?? 'Salida del programa', placeholder: '', examples: [],
+      help: 'Escribe exactamente lo que imprime el programa, cada línea en un renglón. Los espacios al final de una línea no importan.',
+      format: 'El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \\n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final.',
+      plainExamples: ['1 3 6 10', 'A\\nfin'],
+    }];
     // Una demostración: un campo por parte. Las partes de opción múltiple se describen con sus opciones.
     case 'proof': return a.parts.flatMap(part => part.spec.kind === 'choice'
       ? [{

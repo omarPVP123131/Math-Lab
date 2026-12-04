@@ -2,11 +2,12 @@
 // documentación. La web usa catalog.ts (metadatos) y loader.ts (código de cada tema bajo demanda).
 import { algebraGenerators } from './algebra';
 import { calculusGenerators } from './calculus';
+import { programmingGenerators } from './programming';
 import { Rng } from './rng';
 import { TOPIC_ORDER, type AnswerSpec, type Difficulty, type Exercise, type Generator, type Topic } from './types';
 
 /** Generadores de todas las áreas. */
-const ALL: readonly Generator[] = [...algebraGenerators, ...calculusGenerators];
+const ALL: readonly Generator[] = [...algebraGenerators, ...calculusGenerators, ...programmingGenerators];
 /** Todos los generadores, en el orden de presentación de los temas. */
 export const GENERATORS: readonly Generator[] = TOPIC_ORDER.flatMap(t => ALL.filter(g => g.topic === t));
 

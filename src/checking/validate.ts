@@ -27,7 +27,9 @@ export function validateField(spec: AnswerSpec, field: string, latex: string): V
       case 'sequence': parseNumberList(latex); break;
       case 'fx': parseFx(latex, spec.variable, spec.upToConstant); break;
       case 'reals': parseReals(latex); break;
-      case 'choice': break;
+      case 'choice': return { ok: null };
+      // Cualquier texto es una salida posible: solo se califica al enviarla.
+      case 'output': return { ok: true };
       case 'proof': {
         const part = spec.parts.find(p => p.key === field);
         return part && part.spec.kind !== 'choice' ? validateField(part.spec, 'main', latex) : { ok: null };

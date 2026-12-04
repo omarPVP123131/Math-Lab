@@ -1,7 +1,7 @@
 // Persistencia local (localStorage) con valores por defecto, migración de versiones
 // anteriores y tolerancia a datos corruptos o a la falta de almacenamiento.
 import { emptyStats, type Stats } from '../domain/practice';
-import type { Difficulty, Topic } from '../domain/types';
+import type { CodeLang, Difficulty, Topic } from '../domain/types';
 
 export type { Stats } from '../domain/practice';
 export type Theme = 'auto' | 'light' | 'dark';
@@ -10,7 +10,8 @@ export type Theme = 'auto' | 'light' | 'dark';
  * repaso ('review'), de los tipos con menor precisión.
  */
 export type MixMode = 'off' | 'all' | 'review' | Topic;
-export interface Prefs { theme: Theme; keyboard: boolean; difficulty: Difficulty; mix: MixMode }
+/** `lang`: lenguaje en que se muestran los programas de Programación 1. */
+export interface Prefs { theme: Theme; keyboard: boolean; difficulty: Difficulty; mix: MixMode; lang: CodeLang }
 
 export const STORAGE_KEYS = { stats: 'math-lab:stats:v1', prefs: 'math-lab:prefs:v1' } as const;
 
@@ -20,7 +21,7 @@ const LEGACY = {
   prefs: ['algebra-lab:prefs:v1'],
 } as const;
 
-const defaultPrefs = (): Prefs => ({ theme: 'auto', keyboard: false, difficulty: 1, mix: 'off' });
+const defaultPrefs = (): Prefs => ({ theme: 'auto', keyboard: false, difficulty: 1, mix: 'off', lang: 'c' });
 
 /** Copia los datos de claves antiguas a las actuales (una sola vez) y elimina las antiguas. */
 function migrate() {

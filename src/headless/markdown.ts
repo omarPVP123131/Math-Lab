@@ -3,6 +3,7 @@
 import type { Catalog, ExerciseView, GlossaryView, HintView, SolutionView, ValidationView, VennView, ArrowsView, GraphView } from './api';
 import type { ImportView, StatsView, SubmitView } from './session';
 import { SECTION_LABEL } from '../domain/glossary';
+import type { CodeListing, TableSpec } from '../domain/types';
 
 export interface MdContext {
   /** añade sugerencias de comandos de la CLI */
@@ -41,6 +42,7 @@ export function mdExercise(v: ExerciseView, ctx: MdContext = {}): string {
   if (v.webUrl) out.push(`- Versión web: ${v.webUrl}`);
   out.push('', '## Enunciado', '');
   if (v.given.length) out.push(...v.given.map(g => `- ${g}`), '');
+  if (v.code) out.push(...codeLines(v.code), '');
   out.push(v.prompt);
   if (v.display) out.push('', `$$${v.display}$$`);
   if (v.figure) out.push('', ...vennLines(v.figure, ''));
@@ -51,7 +53,7 @@ export function mdExercise(v: ExerciseView, ctx: MdContext = {}): string {
     out.push('Opciones:', ...v.answer.options.map(o => `- \`${o.id}\`: ${o.label}`));
   }
   for (const f of v.answer.fields) {
-    out.push(`- Campo \`${f.key}\` (${f.label}): ${f.format}`, `  Ejemplos: ${f.examples.map(e => `\`${e}\``).join(', ')}`);
+    out.push(`- Campo \`${f.key}\` (${f.label}): ${f.format}`, ...(f.examples.length ? [`  Ejemplos: ${f.examples.map(e => `\`${e}\``).join(', ')}`] : []));
   }
   out.push('', v.answer.instructions);
   if (v.notation.length) {
@@ -116,6 +118,16 @@ function graphLines(g: GraphView, indent: string): string[] {
   return out;
 }
 
+/** Programa en los tres lenguajes, como bloques de código. */
+function codeLines(code: CodeListing): string[] {
+  return (['c', 'cpp', 'java'] as const).flatMap(l => [`**${{ c: 'C', cpp: 'C++', java: 'Java' }[l]}**`, '', '```' + l, code[l], '```', '']).slice(0, -1);
+}
+/** Tabla Markdown (las barras dentro de una celda se escapan). */
+function tableLines(t: TableSpec, indent: string): string[] {
+  const row = (r: string[]) => `${indent}| ${r.map(x => x.replace(/\|/g, '\\|')).join(' | ')} |`;
+  return [...(t.caption ? [`${indent}${t.caption}`, ''] : []), row(t.head), `${indent}|${t.head.map(() => ' --- ').join('|')}|`, ...t.rows.map(row)];
+}
+
 export function mdSolution(s: SolutionView): string {
   const out = [`# Solución de \`${s.id}\``, ''];
   for (const st of s.steps) {
@@ -124,6 +136,7 @@ export function mdSolution(s: SolutionView): string {
     for (const v of st.venn ?? []) out.push('', ...vennLines(v, '   '));
     if (st.arrows) out.push('', ...arrowLines(st.arrows, '   '));
     if (st.graph) out.push('', ...graphLines(st.graph, '   '));
+    if (st.table) out.push('', ...tableLines(st.table, '   '));
     out.push('');
   }
   out.push('## Respuesta', '', `$$${s.answer}$$`);

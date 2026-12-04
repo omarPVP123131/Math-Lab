@@ -119,6 +119,9 @@ export function normalizeInput(spec: AnswerSpec, field: string, text: string): s
     if (!part) return text.trim();
     return part.spec.kind === 'choice' ? normalizeChoice(part.spec, text) : normalizeInput(part.spec, 'main', text);
   }
+  // La salida de un programa es texto literal: solo se unifican los saltos de línea. Desde la línea de
+  // comandos se puede escribir «\n» para separar líneas.
+  if (spec.kind === 'output') return (/\n/.test(text) ? text : text.replace(/\\n/g, '\n')).replace(/\r\n?/g, '\n');
   let s = text.trim();
   // Quitar delimitadores matemáticos que suelen añadir los modelos de lenguaje.
   s = s.replace(/^\$\$?([\s\S]*?)\$?\$$/, '$1').replace(/^\\\(([\s\S]*)\\\)$/, '$1').replace(/^\\\[([\s\S]*)\\\]$/, '$1').trim();

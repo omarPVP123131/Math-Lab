@@ -1,0 +1,8 @@
+// Carga diferida de los temas de Programación 1: cada import() es un archivo aparte en la compilación.
+import type { Generator, ProgrammingTopic } from '../types';
+
+export const programmingLoaders: Record<ProgrammingTopic, () => Promise<readonly Generator[]>> = {
+  expressions: () => import('./expressions').then(m => m.expressionGenerators),
+  conditionals: () => import('./conditionals').then(m => m.conditionalGenerators),
+  loops: () => import('./loops').then(m => m.loopGenerators),
+};

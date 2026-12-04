@@ -1,0 +1,155 @@
+// Verificación independiente de Programación 1: compila y ejecuta con gcc, g++ y javac/java los programas
+// de los ejercicios (los tres lenguajes) y compara lo que imprimen con la respuesta oficial, que calcula el
+// intérprete propio (src/domain/programming/lang.ts).
+//
+//   - Salida del programa: la salida real debe ser exactamente la esperada (salvo el salto de línea final).
+//   - Valores finales (fragmentos): se envuelve el fragmento en un programa que imprime cada variable
+//     preguntada, y cada condición de las partes «verdadera o falsa»; los números se comparan con 10⁻⁹.
+//   - Completar el ciclo: con el encabezado correcto en el espacio en blanco, la salida es la del enunciado.
+//
+// Uso: npx tsx scripts/verify-programs.ts [semillas por tipo y nivel, 25 por defecto]
+// Necesita gcc, g++ y un JDK en el PATH (los tienen las máquinas de la integración continua).
+// Avisos que se desactivan: variables sin usar (los fragmentos declaran todas) y paréntesis alrededor de && dentro
+// de || (la precedencia es justamente lo que se pregunta).
+import { execFile, execFileSync } from 'node:child_process';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+import { cpus } from 'node:os';
+import { GENERATORS, makeExercise } from '../src/domain/registry';
+import { AREA_TOPICS, type CodeLang, type Difficulty, type Exercise } from '../src/domain/types';
+import { outputTex } from '../src/domain/programming/shared';
+
+const run = promisify(execFile);
+const N = Number(process.argv[2] ?? 25);
+const DIR = '/tmp/math-lab-programs';
+rmSync(DIR, { recursive: true, force: true });
+mkdirSync(join(DIR, 'java'), { recursive: true });
+
+type Check = { kind: 'exact'; expected: string } | { kind: 'display'; display: string } | { kind: 'values'; values: number[] };
+interface Job { id: string; code: Record<CodeLang, string>; check: Check }
+
+const ind = (s: string, n: number) => s.split('\n').map(l => (l ? ' '.repeat(n) + l : l)).join('\n');
+const ticks = (s: string) => s.match(/`([^`]+)`/)?.[1];
+
+/** Programa completo a partir de un fragmento: imprime cada número y cada condición (1 o 0). */
+function wrap(frag: Record<CodeLang, string>, nums: string[], conds: string[], n: number): Record<CodeLang, string> {
+  const c = [...nums.map(x => `printf("%.15g\\n", (double)(${x}));`), ...conds.map(x => `printf("%d\\n", (${x}) ? 1 : 0);`)].join('\n');
+  const cpp = [...nums.map(x => `cout << setprecision(15) << (double)(${x}) << endl;`), ...conds.map(x => `cout << ((${x}) ? 1 : 0) << endl;`)].join('\n');
+  const java = [...nums.map(x => `System.out.println((double)(${x}));`), ...conds.map(x => `System.out.println((${x}) ? 1 : 0);`)].join('\n');
+  return {
+    c: `#include <stdio.h>\n\nint main(void) {\n${ind(frag.c, 4)}\n${ind(c, 4)}\n    return 0;\n}\n`,
+    cpp: `#include <iostream>\n#include <iomanip>\nusing namespace std;\n\nint main() {\n${ind(frag.cpp, 4)}\n${ind(cpp, 4)}\n    return 0;\n}\n`,
+    java: `public class P${n} {\n    public static void main(String[] args) {\n${ind(frag.java, 8)}\n${ind(java, 8)}\n    }\n}\n`,
+  };
+}
+
+function jobOf(ex: Exercise, id: string, n: number): Job | null {
+  const code = ex.code!;
+  const a = ex.answer;
+  if (a.kind === 'output') return { id, code: { ...code, java: code.java.replace('public class Main', `public class P${n}`) }, check: { kind: 'exact', expected: a.expected } };
+  if (a.kind === 'choice') {
+    // Completar el ciclo: el encabezado correcto en el espacio en blanco.
+    const head = ticks(a.options.find(o => o.id === a.correct)!.label)!;
+    const fill = (s: string) => s.replace('__________', head);
+    const javaHead = head; // int i = …; el mismo encabezado sirve en los tres lenguajes
+    return { id, code: { c: fill(code.c), cpp: fill(code.cpp), java: code.java.replace('__________', javaHead).replace('public class Main', `public class P${n}`) }, check: { kind: 'display', display: ex.display! } };
+  }
+  const nums: string[] = [], values: number[] = [], conds: string[] = [], condVals: number[] = [];
+  if (a.kind === 'number') {
+    const name = ticks(a.label ?? '');
+    if (!name) return null;
+    nums.push(name); values.push(a.value.toNumber());
+  } else if (a.kind === 'proof') {
+    for (const p of a.parts) {
+      if (p.spec.kind === 'number' && /^[a-z]\w*$/.test(p.key)) { nums.push(p.key); values.push(p.spec.value.toNumber()); }
+      else if (p.spec.kind === 'choice' && (p.spec.correct === 'v' || p.spec.correct === 'f')) {
+        const cond = ticks(p.prompt);
+        if (!cond) return null;
+        conds.push(cond); condVals.push(p.spec.correct === 'v' ? 1 : 0);
+      } else return null;
+    }
+  } else return null;
+  return { id, code: wrap(code, nums, conds, n), check: { kind: 'values', values: [...values, ...condVals] } };
+}
+
+const jobs: Job[] = [];
+let skipped = 0;
+let fails = 0;
+const fail = (...m: unknown[]) => { fails++; console.log('FALLO', ...m); };
+for (const g of GENERATORS.filter(g => AREA_TOPICS.programming.includes(g.topic))) {
+  for (const d of [1, 2, 3] as Difficulty[]) for (let s = 1; s <= N; s++) {
+    const id = `${g.id}/${d}/${s}`;
+    const ex = makeExercise(g.id, d, s);
+    // Solo ASCII en los programas: los acentos en las cadenas se ven mal en muchas consolas (Windows).
+    for (const l of ['c', 'cpp', 'java'] as const) if (/[^\x00-\x7f]/.test(ex.code![l])) fail(id, l, 'el programa tiene caracteres no ASCII');
+    const j = jobOf(ex, id, jobs.length);
+    if (j) jobs.push(j); else skipped++;
+  }
+}
+
+const strip = (s: string) => s.replace(/\r\n/g, '\n').replace(/\n+$/, '');
+
+function verify(j: Job, lang: CodeLang, out: string) {
+  const got = strip(out);
+  if (j.check.kind === 'exact') { if (got !== strip(j.check.expected)) fail(j.id, lang, 'salida distinta', JSON.stringify(got), 'esperada', JSON.stringify(j.check.expected)); return; }
+  if (j.check.kind === 'display') { if (outputTex(got) !== j.check.display) fail(j.id, lang, 'el encabezado correcto no da la salida del enunciado', JSON.stringify(got)); return; }
+  const nums = got.split('\n').map(Number);
+  const want = j.check.values;
+  if (nums.length !== want.length || nums.some((x, i) => !(Math.abs(x - want[i]) <= 1e-9 * Math.max(1, Math.abs(want[i]))))) fail(j.id, lang, 'valores distintos', got.replace(/\n/g, ' '), 'esperados', want.join(' '));
+}
+
+/** Ejecuta tareas con un número limitado a la vez. */
+async function pool<T>(items: T[], f: (x: T) => Promise<void>, k = Math.max(2, cpus().length)) {
+  let i = 0;
+  await Promise.all(Array.from({ length: k }, async () => { while (i < items.length) await f(items[i++]); }));
+}
+
+const t0 = Date.now();
+for (const [lang, cc, ext, flags] of [['c', 'gcc', 'c', ['-std=c99', '-Wall', '-Werror=uninitialized', '-Wno-unused-variable', '-Wno-unused-but-set-variable', '-Wno-parentheses']], ['cpp', 'g++', 'cpp', ['-std=c++17', '-Wall', '-Wno-unused-variable', '-Wno-unused-but-set-variable', '-Wno-parentheses']]] as const) {
+  await pool(jobs.map((j, n) => ({ j, n })), async ({ j, n }) => {
+    const src = join(DIR, `p${n}.${ext}`), bin = join(DIR, `p${n}-${lang}`);
+    writeFileSync(src, j.code[lang]);
+    try {
+      const { stderr } = await run(cc, [...flags, '-o', bin, src]);
+      if (stderr.trim()) fail(j.id, lang, 'avisos del compilador:', stderr.trim().split('\n').slice(0, 4).join(' | '));
+    } catch (e) { fail(j.id, lang, 'no compila:', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(0, 6).join(' | ')); return; }
+    try { verify(j, lang, (await run(bin, [], { timeout: 3000 })).stdout); } catch (e) { fail(j.id, lang, 'error al ejecutar', String(e).slice(0, 200)); }
+  });
+}
+
+// Java: una sola compilación y una sola máquina virtual, que ejecuta cada clase con su salida capturada.
+jobs.forEach((j, n) => writeFileSync(join(DIR, 'java', `P${n}.java`), j.code.java));
+writeFileSync(join(DIR, 'java', 'Runner.java'), `import java.io.*;
+public class Runner {
+  public static void main(String[] args) throws Exception {
+    PrintStream real = new PrintStream(new FileOutputStream(FileDescriptor.out), true, "UTF-8");
+    for (String name : args) {
+      ByteArrayOutputStream buf = new ByteArrayOutputStream();
+      System.setOut(new PrintStream(buf, true, "UTF-8"));
+      try { Class.forName(name).getMethod("main", String[].class).invoke(null, (Object) new String[0]); }
+      catch (Throwable t) { System.out.print("EXCEPCION " + t.getCause()); }
+      System.out.flush();
+      System.setOut(real);
+      real.print(buf.toString("UTF-8") + "\\u0000");
+    }
+  }
+}
+`);
+let javaOk = true;
+try {
+  execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', join(DIR, 'java'), ...jobs.map((_, n) => join(DIR, 'java', `P${n}.java`)), join(DIR, 'java', 'Runner.java')], { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 });
+} catch (e) {
+  javaOk = false;
+  const msg = String((e as { stderr?: Buffer }).stderr ?? e);
+  for (const m of msg.matchAll(/P(\d+)\.java:(\d+): error: ([^\n]*)/g)) fail(jobs[Number(m[1])].id, 'java', 'no compila:', `línea ${m[2]}: ${m[3]}`);
+  if (!/P\d+\.java/.test(msg)) fail('javac:', msg.slice(0, 500));
+}
+if (javaOk) {
+  const out = execFileSync('java', ['-cp', join(DIR, 'java'), 'Runner', ...jobs.map((_, n) => `P${n}`)], { maxBuffer: 256 << 20 }).toString('utf8').split('\u0000');
+  jobs.forEach((j, n) => verify(j, 'java', out[n] ?? ''));
+}
+
+const kinds = jobs.reduce<Record<string, number>>((m, j) => ({ ...m, [j.check.kind]: (m[j.check.kind] ?? 0) + 1 }), {});
+console.log(`programas: ${jobs.length} ejercicios × 3 lenguajes (${Object.entries(kinds).map(([k, v]) => `${k} ${v}`).join(', ')}; ${skipped} sin comprobar), ${fails} fallos, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+if (fails) process.exit(1);

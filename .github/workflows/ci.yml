@@ -58,6 +58,8 @@ jobs:
         run: npm run test:induction
       - name: Polinomios (residuos con división propia, raíces exactas y completas, Cardano-Vieta numérico)
         run: npm run test:polynomials
+      - name: Programación 1 (semántica del intérprete y verificación de la salida)
+        run: npm run test:programming
       - name: Progreso (pistas, repaso, exportar e importar)
         run: npm run test:progress
       - name: Modo sin interfaz
@@ -72,6 +74,24 @@ jobs:
           name: dist
           path: dist
           retention-days: 7
+
+  programs:
+    name: Programación 1 (gcc, g++ y Java)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Instalación
+        run: npm ci
+      - name: Programas de los ejercicios compilados y ejecutados en C, C++ y Java
+        run: npm run verify:programs -- 30
 
   e2e:
     name: Extremo a extremo y accesibilidad

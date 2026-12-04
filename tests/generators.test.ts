@@ -20,7 +20,10 @@ function tex(s: string, where: string) {
   catch (e) { fails++; console.log('KATEX FAIL', where, '\n  ', s, '\n  ', (e as Error).message); }
 }
 function inline(text: string, where: string) {
-  const parts = text.split('$');
+  // El `código` en línea no lleva LaTeX; las comillas invertidas deben ir en pares.
+  const ticks = text.split('`');
+  if (ticks.length % 2 === 0) { fails++; console.log('BACKTICK FAIL', where, text.slice(0, 120)); }
+  const parts = ticks.filter((_, i) => i % 2 === 0).join(' ').split('$');
   parts.forEach((p, i) => { if (i % 2 === 1) tex(p, where + ' inline'); });
 }
 const q = (x: { n: bigint; d: bigint }) => (x.d === 1n ? `${x.n}` : `${x.n}/${x.d}`);
@@ -84,6 +87,7 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
   else if (a.kind === 'roots') inputs = { r: a.r.tex(), t: a.ts.map(angleTex).join(', ') };
   else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer' || a.kind === 'regions' || a.kind === 'interval' || a.kind === 'number' || a.kind === 'poly' || a.kind === 'nexpr' || a.kind === 'sequence' || a.kind === 'fx' || a.kind === 'reals') inputs = { main: ex.answerTex };
   else if (a.kind === 'choice') inputs = { choice: a.correct };
+  else if (a.kind === 'output') inputs = { main: a.expected };
   else if (a.kind === 'proof') for (const p of a.parts) inputs[p.key] = p.spec.kind === 'choice' ? p.spec.correct : p.answerTex;
   const r = check(a, inputs);
   if (a.kind === 'regions') {
@@ -115,6 +119,19 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
       inline(t.message, w + ' trap');
     }
   }
+  if (a.kind === 'output') {
+    // Salida de un programa: los espacios del final y \r\n no cuentan; los saltos de línea de más, sí (parcial).
+    const loose = a.expected.split('\n').map(l => l + '  ').join('\r\n') + '\n\n';
+    const rl = check(a, { main: normalizeInput(a, 'main', loose) });
+    if (rl.status !== 'correct') { fails++; console.log('OUTPUT FAIL (espacios finales)', w, rl); }
+    const glued = a.expected.replace(/\n/g, ' ');
+    if (glued !== a.expected && check(a, { main: glued }).status !== 'partial') { fails++; console.log('OUTPUT FAIL (saltos de línea)', w); }
+    if (a.expected.startsWith('\n') || !a.expected.trim()) { fails++; console.log('OUTPUT FAIL (salida vacía o que empieza con salto)', w); }
+  }
+  // Programación: listado en los tres lenguajes y celdas de tablas válidas.
+  if (ex.code && (['c', 'cpp', 'java'] as const).some(l => !ex.code![l]?.trim())) { fails++; console.log('CODE FAIL (falta un lenguaje)', w); }
+  ex.steps.forEach((s, i) => s.table && [...s.table.head, ...s.table.rows.flat()].forEach(cell => inline(cell, `${w} step${i} tabla`)));
+  if (ex.steps.some(s => s.table && s.table.rows.some(r => r.length !== s.table!.head.length))) { fails++; console.log('TABLE FAIL (columnas)', w); }
   if (a.kind === 'fx') {
     const plain = fxPlain(parseExpr(a.target));
     const rp = check(a, { main: normalizeInput(a, 'main', plain) });

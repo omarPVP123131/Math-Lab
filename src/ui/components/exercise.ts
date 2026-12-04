@@ -12,6 +12,7 @@ import { vennSvg } from './venn';
 import { sagittalSvg } from './sagittal';
 import { digraphSvg } from './digraph';
 import { Solution } from './solution';
+import { CodeView } from './code-view';
 import { toast } from './toast';
 import { icon, iconLabel, type IconName } from '../icons';
 import { shareUrl, viewHash } from '../../services/router';
@@ -54,7 +55,9 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
   const prompt = h('div', { class: 'prompt' });
   const display = focusableWhenScrollable(h('div', { class: 'display' }), 'Expresión del enunciado (desplazable con las flechas)');
   const figure = h('div', { class: 'ex-figure' });
-  const statement = h('div', { class: 'statement' }, given, prompt, figure, display);
+  const codeSlot = h('div', { class: 'code-slot' });
+  let codeView: ReturnType<typeof CodeView> | null = null;
+  const statement = h('div', { class: 'statement' }, given, codeSlot, prompt, figure, display);
   const answerBox = h('div', { class: 'answer' });
   // El resultado se anuncia con announce(): esta caja es solo visual y aparece a la vez que su contenido.
   const feedback = h('div', { class: 'feedback', hidden: true });
@@ -110,9 +113,16 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
     figure.hidden = !ex.figure && !ex.arrows && !ex.graph;
     figure.innerHTML = ex.figure ? vennSvg(ex.figure) : ex.arrows ? sagittalSvg(ex.arrows) : ex.graph ? digraphSvg(ex.graph) : '';
     display.hidden = !ex.display;
+    display.classList.toggle('out', !!ex.code);
     display.innerHTML = ex.display ? tex(ex.display, true) : '';
+    // Programa del enunciado (Programación 1), en el lenguaje elegido.
+    clear(codeSlot);
+    codeView = ex.code ? CodeView(ex.code, store.get().prefs.lang, l => ctl.setLang(l)) : null;
+    if (codeView) codeSlot.appendChild(codeView.el);
+    codeSlot.hidden = !codeView;
     clear(answerBox);
-    fields = AnswerFields(ex.answer, submit, kbBtn);
+    // El teclado matemático no sirve para escribir la salida de un programa.
+    fields = AnswerFields(ex.answer, submit, ex.answer.kind === 'output' ? undefined : kbBtn);
     answerBox.appendChild(fields.el);
     clear(solutionSlot);
     document.title = `${g.title} · Math Lab`;
@@ -176,7 +186,7 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
 
   store.on(['exercise'], () => { lastHints = 0; renderExercise(); renderAttempt(); });
   store.on(['attempt'], renderAttempt);
-  store.on(['prefs'], () => { renderHead(); renderKb(); });
+  store.on(['prefs'], () => { renderHead(); renderKb(); codeView?.setLang(store.get().prefs.lang); });
   renderExercise(); renderAttempt(); renderKb();
 
   return { el, submit, clearAnswer: () => fields?.clear() };

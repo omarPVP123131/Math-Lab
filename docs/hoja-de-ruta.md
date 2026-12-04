@@ -34,6 +34,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Cálculo · Aplicaciones de la derivada: recta tangente, puntos críticos, concavidad e inflexión, y optimización | Disponible | 0.18.0 |
 | Cálculo · Integral definida: sumas de Riemann, integral definida, teorema fundamental con la regla de la cadena y área entre curvas | Disponible | 0.19.0 |
 | Cálculo · Técnicas de integración: sustitución (con cambio de límites), integración por partes y potencias de tangente y secante | Disponible | 0.20.0 |
+| Programación 1 (C, C++ y Java): tipos, operadores y expresiones; estructuras de decisión; ciclos | Disponible | 0.21.0 |
 
 ## Cálculo y Geometría
 
@@ -52,6 +53,18 @@ Los temas salen de tres exámenes reales: dos de Cálculo diferencial (versiones
 | 0.20.0 (publicada) | Técnicas de integración | Sustitución (indefinida y definida, p. ej. ∫x²/(2 + x³)³ dx y ∫₀² x√(5 + x²) dx), integración por partes repetida (∫x⁴e^{2x} dx), potencias de tangente y secante (∫tan⁴x dx, ∫tan⁴x sec²x dx) |
 
 Desde 0.17.0 las respuestas pueden ser funciones: el tipo `fx` compara una expresión en x por sus valores en puntos del dominio y, para las primitivas de 0.20.0, salvo una constante (ya implementado con `upToConstant`). Desde 0.18.0 también pueden ser listas de números reales exactos (`reals`: puntos críticos, extremos, dimensiones óptimas), con raíces, π, «±» y «ninguno», sin importar el orden y con las unidades opcionales. En 0.19.0 las sumas de Riemann piden expresiones en el índice i (polinomios) y en n (funciones), y los cinco ejercicios del segundo parcial que cubre el tema salen tal cual con una semilla fija (véase el registro de cambios). En 0.20.0 las primitivas se aceptan salvo una constante, con valores absolutos en los logaritmos, y los otros cinco ejercicios del parcial también salen tal cual: con este tema quedan cubiertas todas las preguntas de los tres exámenes de Cálculo.
+
+### Programación 1
+
+Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muestra el mismo programa en los tres lenguajes (con pestañas) y su salida es idéntica en los tres. Primero se publican ejercicios de comprensión (predecir la salida, valores finales, completar una línea); la escritura de programas completos, calificados con casos de prueba, vendrá después. El temario propuesto sigue el orden habitual de un primer curso:
+
+| Versión | Tema | Contenido |
+|---|---|---|
+| 0.21.0 (publicada) | Tipos, operadores y expresiones | Precedencia y división entera, conversiones entre `int` y `double`, asignaciones compuestas e incrementos |
+| 0.21.0 (publicada) | Estructuras de decisión | if, else if y else; operadores lógicos, De Morgan y cortocircuito; switch con y sin break |
+| 0.21.0 (publicada) | Ciclos | Conteo de iteraciones, rastreo (for, while, do-while, break y continue), ciclos anidados y patrones, completar el encabezado de un for |
+| Próximas | Funciones; arreglos y cadenas; matrices; apuntadores y referencias; estructuras y clases; búsqueda y ordenamiento | Rastreo con paso por valor y por referencia, recursión, recorridos de arreglos y matrices, algoritmos clásicos |
+| Después | Escritura de programas | Programas completos calificados con casos de prueba |
 
 ### Geometría
 
