@@ -24,6 +24,8 @@ export type Expr =
   | { k: 'call'; f: string; args: Expr[]; t: Ty }
   /** elemento de un arreglo de int: a[i] */
   | { k: 'idx'; name: string; i: Expr }
+  /** elemento de una matriz de int: m[i][j] */
+  | { k: 'idx2'; name: string; i: Expr; j: Expr }
   /** carácter de una cadena: s[i] en C y C++, s.charAt(i) en Java */
   | { k: 'chr'; name: string; i: Expr }
   /** longitud de una cadena: strlen(s) en C, s.length() en C++ y Java */
@@ -50,13 +52,19 @@ export type Stmt =
   /** cadena (char[] en C, string en C++, String en Java); solo se lee */
   | { k: 'str'; name: string; value: string }
   | { k: 'aset'; name: string; i: Expr; op: AsgOp; e: Expr }
-  | { k: 'astep'; name: string; i: Expr; op: '++' | '--' };
+  | { k: 'astep'; name: string; i: Expr; op: '++' | '--' }
+  /** matriz de int de rows × cols, con valores iniciales o de ceros */
+  | { k: 'mat'; name: string; rows: number; cols: number; init?: number[][] }
+  | { k: 'mset'; name: string; i: Expr; j: Expr; op: AsgOp; e: Expr }
+  | { k: 'mstep'; name: string; i: Expr; j: Expr; op: '++' | '--' };
 
 /** Tipo de un parámetro: escalar, arreglo de int (se pasa su dirección o referencia) o cadena. */
-export type ParamTy = Ty | 'int[]' | 'string';
+export type ParamTy = Ty | 'int[]' | 'int[][]' | 'string';
 
 /** Función: los parámetros se pasan por valor (los tres lenguajes copian los int y double). */
-export interface Func { name: string; ret: Ty | 'void'; params: { t: ParamTy; name: string }[]; body: Stmt[] }
+/** `cols`: número de columnas de un parámetro matriz (C y C++ lo exigen en la declaración: `int m[][3]`). */
+export interface Param { t: ParamTy; name: string; cols?: number }
+export interface Func { name: string; ret: Ty | 'void'; params: Param[]; body: Stmt[] }
 /** Programa con funciones, que se escriben antes de main (en C, cada una después de las que llama). */
 export interface Program { funcs: Func[]; main: Stmt[] }
 
@@ -89,7 +97,12 @@ export const zeros = (name: string, size: number): Stmt => ({ k: 'arr', name, si
 export const str = (name: string, value: string): Stmt => ({ k: 'str', name, value });
 export const aset = (name: string, i: Expr, e: Expr, op: AsgOp = '='): Stmt => ({ k: 'aset', name, i, op, e });
 export const astep = (name: string, i: Expr, op: '++' | '--' = '++'): Stmt => ({ k: 'astep', name, i, op });
-export const fn = (name: string, rt: Ty | 'void', params: [ParamTy, string][], body: Stmt[]): Func => ({ name, ret: rt, params: params.map(([t, n]) => ({ t, name: n })), body });
+export const at2 = (name: string, i: Expr, j: Expr): Expr => ({ k: 'idx2', name, i, j });
+export const mat = (name: string, init: number[][]): Stmt => ({ k: 'mat', name, rows: init.length, cols: init[0].length, init });
+export const mzeros = (name: string, rows: number, cols: number): Stmt => ({ k: 'mat', name, rows, cols });
+export const mset = (name: string, i: Expr, j: Expr, e: Expr, op: AsgOp = '='): Stmt => ({ k: 'mset', name, i, j, op, e });
+export const mstep = (name: string, i: Expr, j: Expr, op: '++' | '--' = '++'): Stmt => ({ k: 'mstep', name, i, j, op });
+export const fn = (name: string, rt: Ty | 'void', params: [ParamTy, string, number?][], body: Stmt[]): Func => ({ name, ret: rt, params: params.map(([t, n, cols]) => ({ t, name: n, ...(cols ? { cols } : {}) })), body });
 
 // ── Escritura del código ───────────────────────────────────────────────────────────────────────
 const PREC: Record<BinOp, number> = { '*': 12, '/': 12, '%': 12, '+': 11, '-': 11, '<': 9, '<=': 9, '>': 9, '>=': 9, '==': 8, '!=': 8, '&&': 4, '||': 3 };
@@ -121,6 +134,7 @@ export function code(e: Expr, lang: Lang = 'c'): string {
     case 'inc': return e.post ? `${e.name}${e.op}` : `${e.op}${e.name}`;
     case 'call': return `${e.f}(${e.args.map(a => code(a, lang)).join(', ')})`;
     case 'idx': return `${e.name}[${code(e.i, lang)}]`;
+    case 'idx2': return `${e.name}[${code(e.i, lang)}][${code(e.j, lang)}]`;
     case 'chr': return lang === 'java' ? `${e.name}.charAt(${code(e.i, lang)})` : `${e.name}[${code(e.i, lang)}]`;
     case 'len': return lang === 'c' ? `strlen(${e.name})` : `${e.name}.length()`;
     case 'bin': {
@@ -153,7 +167,7 @@ function typeOf(e: Expr, env: Map<string, Ty>): Ty | 'bool' {
   switch (e.k) {
     case 'lit': return e.t;
     case 'var': case 'inc': return env.get(e.name) ?? 'int';
-    case 'idx': case 'len': return 'int';
+    case 'idx': case 'idx2': case 'len': return 'int';
     case 'chr': return 'char';
     case 'neg': { const t = typeOf(e.a, env); return t === 'char' ? 'int' : t; }
     case 'not': return 'bool';
@@ -205,6 +219,16 @@ const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
     case 'str': return `${lang === 'c' ? 'char' : lang === 'cpp' ? 'string' : 'String'} ${s.name}${lang === 'c' ? '[]' : ''} = "${cStr(s.value)}";`;
     case 'aset': return `${s.name}[${code(s.i, lang)}] ${s.op} ${code(s.e, lang)};`;
     case 'astep': return `${s.name}[${code(s.i, lang)}]${s.op};`;
+    case 'mat': {
+      // Una matriz larga se escribe con una fila por línea.
+      const rowsText = (s.init ?? []).map(r => `{${r.join(', ')}}`);
+      const flat = `{${rowsText.join(', ')}}`;
+      const vals = flat.length > 40 ? `{\n${rowsText.map(r => `    ${r}`).join(',\n')}\n}` : flat;
+      if (lang === 'java') return `int[][] ${s.name} = ${s.init ? vals : `new int[${s.rows}][${s.cols}]`};`;
+      return `int ${s.name}[${s.rows}][${s.cols}] = ${s.init ? vals : '{{0}}'};`;
+    }
+    case 'mset': return `${s.name}[${code(s.i, lang)}][${code(s.j, lang)}] ${s.op} ${code(s.e, lang)};`;
+    case 'mstep': return `${s.name}[${code(s.i, lang)}][${code(s.j, lang)}]${s.op};`;
     case 'step': return s.pre ? `${s.op}${s.name};` : `${s.name}${s.op};`;
     case 'print': return printStmt(s, lang, env);
     case 'break': return 'break;';
@@ -257,7 +281,7 @@ function block(body: Stmt[], lang: Lang, env: Map<string, Ty>, ind: string): str
         out.push(`${ind}}`);
         break;
       default:
-        out.push(ind + simple(s, lang, env));
+        out.push(simple(s, lang, env).split('\n').map(l => ind + l).join('\n'));
     }
   }
   return out;
@@ -270,13 +294,15 @@ export function emit(body: Stmt[], lang: Lang, full: boolean): string {
 }
 
 /** Tipos de los parámetros y las variables locales de una función. */
-const funcTypes = (f: Func) => declTypes(f.body, new Map(f.params.filter(p => p.t !== 'int[]' && p.t !== 'string').map(p => [p.name, p.t] as [string, Ty])));
+const isScalar = (t: ParamTy): t is Ty => t !== 'int[]' && t !== 'int[][]' && t !== 'string';
+const funcTypes = (f: Func) => declTypes(f.body, new Map(f.params.filter(p => isScalar(p.t)).map(p => [p.name, p.t] as [string, Ty])));
 
 /** Programa completo: las funciones (en el orden dado) y después main. */
 export function emitProgram(p: Program, lang: Lang): string {
   const fin = lang === 'java' ? '        ' : '    ';
   const funcs = p.funcs.flatMap(f => {
-    const pt = (x: { t: ParamTy; name: string }) => x.t === 'int[]' ? (lang === 'java' ? `int[] ${x.name}` : `int ${x.name}[]`)
+    const pt = (x: Param) => x.t === 'int[]' ? (lang === 'java' ? `int[] ${x.name}` : `int ${x.name}[]`)
+      : x.t === 'int[][]' ? (lang === 'java' ? `int[][] ${x.name}` : `int ${x.name}[][${x.cols ?? noCols()}]`)
       : x.t === 'string' ? (lang === 'c' ? `char ${x.name}[]` : lang === 'cpp' ? `string ${x.name}` : `String ${x.name}`) : `${x.t} ${x.name}`;
     const params = f.params.length ? f.params.map(pt).join(', ') : lang === 'c' ? 'void' : '';
     const head = `${lang === 'java' ? '    static ' : ''}${f.ret} ${f.name}(${params}) {`;
@@ -310,6 +336,8 @@ export interface RunResult {
   calls: CallRow[];
   /** arreglos de main al terminar */
   arrays: Map<string, Q[]>;
+  /** matrices de main al terminar */
+  matrices: Map<string, Q[][]>;
 }
 /** `args`: valores de los argumentos; los arreglos y las cadenas se muestran como texto («{3, 1, 4}», «"hola"»). */
 export interface CallRow { depth: number; f: string; args: (Val | string)[]; ret: Val | null; outBefore: string; outAfter: string }
@@ -349,6 +377,15 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   let strs = new Map<string, string>();
   const arrText = (a: Q[]) => `{${a.map(q => q.n.toString()).join(', ')}}`;
   const arrOf = (name: string) => arrs.get(name) ?? bad(`arreglo sin declarar: ${name}`);
+  let mats = new Map<string, Q[][]>();
+  const matOf = (name: string) => mats.get(name) ?? bad(`matriz sin declarar: ${name}`);
+  const matText = (m: Q[][]) => `{${m.map(arrText).join(', ')}}`;
+  /** Fila y columna de m[i][j], revisadas por separado (m[0][cols] no es m[1][0]: está fuera de rango). */
+  const cell = (name: string, ei: Expr, ej: Expr): [Q[], number] => {
+    const m = matOf(name);
+    const i = index(ei, m.length, 'rango (fila)');
+    return [m[i], index(ej, m[i].length, 'rango (columna)')];
+  };
   const index = (e: Expr, size: number, what: string): number => {
     const i = num(ev(e));
     if (!i.isInt()) bad('índice no entero');
@@ -382,6 +419,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       case 'lit': return { t: e.t, v: e.v };
       case 'var': { const x = env.get(e.name); return x ?? bad(`variable sin valor: ${e.name}`); }
       case 'idx': { const a = arrOf(e.name); return { t: 'int', v: a[index(e.i, a.length, 'rango')] }; }
+      case 'idx2': { const [row, j] = cell(e.name, e.i, e.j); return { t: 'int', v: row[j] }; }
       case 'chr': { const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`); return { t: 'char', v: Q.of(t.charCodeAt(index(e.i, t.length, 'la cadena'))) }; }
       case 'len': { const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`); return { t: 'int', v: Q.of(t.length) }; }
       case 'neg': { const x = ev(e.a); return x.t === 'int' || x.t === 'char' ? intOk(x.v.neg()) : x.t === 'double' ? { t: 'double', v: x.v.neg() } : bad('- de un booleano'); }
@@ -442,6 +480,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       else if (e.k === 'bin') { walk(e.a); walk(e.b); } else if (e.k === 'neg' || e.k === 'not' || e.k === 'cast') walk(e.a);
       else if (e.k === 'call') e.args.forEach(walk);
       else if (e.k === 'idx' || e.k === 'chr') walk(e.i);
+      else if (e.k === 'idx2') { walk(e.i); walk(e.j); }
     };
     es.forEach(walk);
     for (const n of incs) if (n === target || refs.includes(n) || incs.filter(x => x === n).length > 1) bad(`${n} se modifica y se usa en la misma instrucción`);
@@ -464,24 +503,30 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     const vals = evRoot(() => args.map((a, i) => {
       const t = f.params[i].t;
       if (t === 'int[]') { const x = arrOf(ref(i)); return opts.copyArrays ? x.slice() : x; }
+      if (t === 'int[][]') {
+        const x = matOf(ref(i));
+        if (f.params[i].cols !== x[0].length) bad(`${name}: la matriz tiene ${x[0].length} columnas`);
+        return opts.copyArrays ? x.map(r => r.slice()) : x;
+      }
       if (t === 'string') return strs.get(ref(i)) ?? bad(`cadena sin declarar: ${ref(i)}`);
       return ev(a);
     }));
     if (++depth > maxDepth) bad('recursión demasiado profunda');
-    const saved = { env, types, arrs, strs };
-    env = new Map(); types = fTypes.get(name)!; arrs = new Map(); strs = new Map();
+    const saved = { env, types, arrs, strs, mats };
+    env = new Map(); types = fTypes.get(name)!; arrs = new Map(); strs = new Map(); mats = new Map();
     f.params.forEach((p, i) => {
       const x = vals[i];
       if (p.t === 'int[]') arrs.set(p.name, x as Q[]);
+      else if (p.t === 'int[][]') mats.set(p.name, x as Q[][]);
       else if (p.t === 'string') strs.set(p.name, x as string);
       else store(p.name, x as Val);
     });
-    const shown = vals.map(x => (Array.isArray(x) ? arrText(x) : typeof x === 'string' ? `"${x}"` : x));
+    const shown = vals.map(x => (Array.isArray(x) ? (Array.isArray(x[0]) ? matText(x as Q[][]) : arrText(x as Q[])) : typeof x === 'string' ? `"${x}"` : x));
     const row: CallRow = { depth, f: name, args: shown, ret: null, outBefore: out, outAfter: '' };
     calls.push(row);
     const fl = exec(f.body);
     const local = env;
-    env = saved.env; types = saved.types; arrs = saved.arrs; strs = saved.strs; depth--;
+    env = saved.env; types = saved.types; arrs = saved.arrs; strs = saved.strs; mats = saved.mats; depth--;
     // Los arreglos mostrados en la tabla son los valores con que se llamó, no los finales.
     let r: Val | null = null;
     if (fl && typeof fl === 'object') r = fl.ret; else if (fl) bad('break o continue fuera de un ciclo');
@@ -494,7 +539,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       r = { t: f.ret, v: (r as { v: Q }).v };
     }
     // Trampa: como si los argumentos que son variables se pasaran por referencia.
-    if (opts.byRef) args.forEach((a, i) => { if (a.k === 'var' && f.params[i].t !== 'int[]' && f.params[i].t !== 'string') { const x = local.get(f.params[i].name); if (x) store(a.name, x); } });
+    if (opts.byRef) args.forEach((a, i) => { if (a.k === 'var' && isScalar(f.params[i].t)) { const x = local.get(f.params[i].name); if (x) store(a.name, x); } });
     row.ret = r; row.outAfter = out;
     root.calls++;
     if (out.length > start) root.printed = true;
@@ -502,7 +547,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   }
   const record = (t: Trace | undefined, c: boolean) => {
     if (!t) return;
-    (traces[t.id] ??= []).push({ vals: t.vars.map(n => env.get(n) ?? null), cond: c, out, ...(t.arrs ? { arrs: t.arrs.map(n => arrText(arrOf(n))) } : {}) });
+    (traces[t.id] ??= []).push({ vals: t.vars.map(n => env.get(n) ?? null), cond: c, out, ...(t.arrs ? { arrs: t.arrs.map(n => (mats.has(n) ? matText(matOf(n)) : arrText(arrOf(n)))) } : {}) });
   };
 
   const exec = (ss: Stmt[]): Flow => {
@@ -546,6 +591,24 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           const x = s.op === '=' ? ev(s.e) : ev(bin(s.op[0] as BinOp, { k: 'lit', t: 'int', v: a[k] }, s.e));
           if (x.t === 'bool' || x.t === 'double') bad('un arreglo de int solo guarda enteros');
           a[k] = intOk((x as { v: Q }).v).t === 'int' ? (x as { v: Q }).v : a[k];
+        }); break;
+        case 'mat': {
+          if (s.rows < 1 || s.cols < 1) bad('tamaño inválido');
+          if (s.init && (s.init.length !== s.rows || s.init.some(r => r.length !== s.cols))) bad('valores iniciales de otro tamaño');
+          mats.set(s.name, Array.from({ length: s.rows }, (_, i) => Array.from({ length: s.cols }, (_, j) => Q.of(s.init ? s.init[i][j] : 0))));
+          break;
+        }
+        case 'mset': evRoot(() => {
+          seq(null, s.i, s.j, s.e);
+          const [row, j] = cell(s.name, s.i, s.j);
+          const x = s.op === '=' ? ev(s.e) : ev(bin(s.op[0] as BinOp, { k: 'lit', t: 'int', v: row[j] }, s.e));
+          if (x.t === 'bool' || x.t === 'double') bad('una matriz de int solo guarda enteros');
+          row[j] = (intOk((x as { v: Q }).v) as { v: Q }).v;
+        }); break;
+        case 'mstep': evRoot(() => {
+          seq(null, s.i, s.j);
+          const [row, j] = cell(s.name, s.i, s.j);
+          row[j] = (intOk(row[j].add(Q.of(s.op === '++' ? 1 : -1))) as { v: Q }).v;
         }); break;
         case 'astep': evRoot(() => {
           seq(null, s.i);
@@ -619,7 +682,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   };
   const snaps: Map<string, Val>[] = [];
   for (const s of body) { const f = exec([s]); if (f) bad('break o continue fuera de un ciclo'); snaps.push(new Map(env)); }
-  return { out, env, types, traces, snaps, count, calls, arrays: arrs };
+  return { out, env, types, traces, snaps, count, calls, arrays: arrs, matrices: mats };
 }
 
 /** Valor como literal de código: «7», «3.5», «6.0», «verdadero». */
@@ -779,3 +842,4 @@ export function usesVar(body: Stmt[], name: string): boolean {
     }
   });
 }
+function noCols(): never { throw new Error('parámetro matriz sin número de columnas'); }

@@ -45,15 +45,15 @@ export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'seq
 export type CalculusTopic = 'limits' | 'derivatives' | 'applications' | 'integrals' | 'techniques';
 /** Temas de Geometría: ninguno todavía. */
 export type GeometryTopic = never;
-export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops' | 'routines' | 'arrays';
+export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops' | 'routines' | 'arrays' | 'matrices';
 export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | ProgrammingTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas' };
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
   calculus: ['limits', 'derivatives', 'applications', 'integrals', 'techniques'],
   geometry: [],
-  programming: ['expressions', 'conditionals', 'loops', 'routines', 'arrays'],
+  programming: ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices'],
 };
 /** Una materia está disponible si tiene al menos un tema. */
 export const areaAvailable = (a: Area): boolean => AREA_TOPICS[a].length > 0;

@@ -1355,6 +1355,25 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     id: 'pa-char', section: 'arrays', tex: R`\texttt{'a'}`, name: 'Carácter (char)',
     meaning: 'Un solo carácter, entre comillas simples; por dentro es un número, su código ASCII (`\'a\'` es 97, `\'0\'` es 48). Por eso se puede restar: `c - \'a\'` es la posición de una letra en el alfabeto y `c - \'0\'` el valor de un dígito. Un cast `(char)` convierte un número otra vez en carácter.',
     textPattern: /'[a-zA-Z0-9 ]'/,
+  },  {
+    id: 'pm-matrix', section: 'matrices', tex: R`\texttt{int m[2][3] = \{\{1, 2, 3\}, \{4, 5, 6\}\};}`, name: 'Matriz (arreglo bidimensional)',
+    meaning: 'Un arreglo de filas: `m[2][3]` tiene 2 filas de 3 columnas, y cada par de llaves interiores es una fila. En Java se escribe `int[][] m = {{1, 2, 3}, {4, 5, 6}};`. Una matriz de ceros es `int m[f][c] = {{0}};` en C y C++, y `new int[f][c]` en Java.',
+    textPattern: /\bint(?:\[\]\[\])? \w+(?:\[\d+\]\[\d+\])? = (?:\{\s*\{|new int\[)/,
+  },
+  {
+    id: 'pm-index', section: 'matrices', tex: R`\texttt{m[i][j]}`, name: 'Elemento de una matriz',
+    meaning: 'La casilla de la fila i y la columna j; las dos empiezan en 0. Con dos for anidados, el externo marca la fila y el interno la columna si se recorre por filas; al revés, se recorre por columnas. Cada índice tiene su propio límite: la fila llega a filas − 1 y la columna a cols − 1.',
+    textPattern: /\b[a-z]\w*\[[^\]]+\]\[[^\]]+\]/,
+  },
+  {
+    id: 'pm-diag', section: 'matrices', tex: R`\texttt{i == j},\ \texttt{i + j == n - 1}`, name: 'Diagonales de una matriz cuadrada',
+    meaning: 'En la diagonal principal la fila y la columna coinciden (`m[i][i]`); en la secundaria suman n − 1 (`m[i][n - 1 - i]`). Arriba de la diagonal principal la columna es mayor que la fila (`i < j`); abajo, menor.',
+    textPattern: /\bi == j\b|\bi \+ j (?:==|<=?|>=?) n - 1|\bm\[i\]\[i\]/,
+  },
+  {
+    id: 'pm-param', section: 'matrices', tex: R`\texttt{void f(int m[][3], int filas, int cols)}`, name: 'Matriz como parámetro',
+    meaning: 'En C y C++ hay que escribir el número de columnas (`int m[][3]`): para llegar a `m[i][j]` el programa salta i filas completas. En Java basta `int[][] m`. Como con los arreglos, la función trabaja sobre la matriz de quien la llama, y el número de filas y columnas se pasa aparte.',
+    textPattern: /\(int(?:\[\]\[\])? \w+(?:\[\]\[\d+\])?, int /,
   },
 ];
 

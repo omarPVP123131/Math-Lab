@@ -2,7 +2,7 @@
 // residuo con el signo del dividendo, conversiones, incrementos, cortocircuito, switch con fall-through y
 // ciclos), listados en los tres lenguajes y verificación de la salida escrita por el alumno.
 // La comparación con compiladores reales está en scripts/verify-programs.ts (npm run verify:programs).
-import { arr, aset, at, bin, call, cast, ch, chr, dbl, decl, exec, fn, inc, int, len, listing, listingOf, print, ret, run, set, step, str, v, zeros, type Expr, type Program, type Stmt } from '../src/domain/programming/lang';
+import { arr, aset, at, at2, bin, call, cast, ch, chr, dbl, decl, exec, fn, inc, int, len, listing, listingOf, mat, mset, mstep, mzeros, print, ret, run, set, step, str, v, zeros, type Expr, type Program, type Stmt } from '../src/domain/programming/lang';
 import { checkOutput } from '../src/checking/output';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
 import { AREA_TOPICS } from '../src/domain/types';
@@ -125,6 +125,23 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
   ok(L.java.includes('String s = "hola";') && L.java.includes('s.charAt(n - 1)') && L.java.includes("(s.charAt(0) - 'a')"), 'cadena en Java', L.java);
   const z = listingOf({ funcs: [], main: [zeros('f', 26), print(true, at('f', int(0)))] });
   ok(z.c.includes('int f[26] = {0};') && z.java.includes('int[] f = new int[26];'), 'arreglo de ceros en cada lenguaje');
+}
+
+// Matrices: se comparten como los arreglos, cada índice se revisa con su propio límite (m[0][cols] está fuera
+// aunque la memoria de C lo pondría en la fila siguiente) y el parámetro lleva el número de columnas en C y C++.
+{
+  const rejects = (prog: Program, msg: string, name: string) => { try { run(prog); ok(false, name, 'no se rechazó'); } catch (e) { ok((e as Error).message.includes(msg), name, (e as Error).message); } };
+  const loopV = (name: string, n: Expr, body: Stmt[]): Stmt => ({ k: 'for', init: decl('int', [name, int(0)]), c: bin('<', v(name), n), upd: step(name), body });
+  const uno = fn('uno', 'void', [['int[][]', 'm', 3], ['int', 'filas']], [loopV('i', v('filas'), [mstep('m', v('i'), int(2))]), set('filas', int(0))]);
+  const p: Program = { funcs: [uno], main: [mat('m', [[1, 2, 3], [4, 5, 6]]), mzeros('z', 2, 2), decl('int', ['filas', int(2)]), exec('uno', v('m'), v('filas')), mset('z', int(1), int(0), at2('m', int(1), int(2))), print(true, at2('m', int(0), int(2)), ' ', at2('z', int(1), int(0)), ' ', v('filas'))] };
+  ok(run(p).out === '4 7 2\n', 'una matriz pasada a una función se modifica');
+  ok(run(p, { copyArrays: true }).out === '3 6 2\n', 'trampa: la matriz copiada');
+  rejects({ funcs: [], main: [mat('m', [[1, 2], [3, 4]]), print(true, at2('m', int(0), int(2)))] }, 'columna', 'm[0][2] en una matriz de 2 columnas');
+  rejects({ funcs: [], main: [mat('m', [[1, 2], [3, 4]]), print(true, at2('m', int(2), int(0)))] }, 'fila', 'm[2][0] en una matriz de 2 filas');
+  rejects({ funcs: [uno], main: [mat('m', [[1, 2], [3, 4]]), exec('uno', v('m'), int(2))] }, 'columnas', 'matriz de otro número de columnas');
+  const L = listingOf(p);
+  ok(L.c.includes('void uno(int m[][3], int filas)') && L.c.includes('int m[2][3] = {{1, 2, 3}, {4, 5, 6}};') && L.c.includes('int z[2][2] = {{0}};'), 'matriz en C', L.c);
+  ok(L.java.includes('static void uno(int[][] m, int filas)') && L.java.includes('int[][] m = {{1, 2, 3}, {4, 5, 6}};') && L.java.includes('int[][] z = new int[2][2];'), 'matriz en Java', L.java);
 }
 
 // Cada ejercicio muestra un programa completo, distinto en cada lenguaje (si fuera el mismo texto en C, C++ y Java,

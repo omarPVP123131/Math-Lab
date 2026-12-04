@@ -6,6 +6,26 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.24.0] — 2026-12-04
+
+Programación 1 suma su sexto tema: **Matrices**, en C, C++ y Java.
+
+### Añadido
+
+- **Programación 1 · Matrices**, con cuatro tipos de ejercicio y tres niveles cada uno:
+  - **Llenar matrices:** fórmulas en i y j (numerar casillas, tabla de multiplicar), con la trampa de intercambiar filas y columnas; identidad, tablero, triangulares (trampa: el otro triángulo), diagonal secundaria y borde; triángulo de Pascal, caminos en una cuadrícula y serpentina.
+  - **Recorridos de matrices:** suma de filas o de columnas (trampa: la otra), máximo con su fila y columna (trampas: contar desde 1, invertir fila y columna); diagonales, triángulo superior o inferior (trampas: el otro triángulo, incluir la diagonal) y recorrido por columnas; transponer en el lugar desde `j = i + 1` o, con el error clásico, desde `j = 0` (la matriz vuelve a ser la original), producto de matrices y rotar 90° (trampas: el giro al revés y la transpuesta).
+  - **Condiciones sobre índices:** elegir la condición sobre i y j que dibuja una figura en una matriz con los números 1 … n²: diagonales, triángulos, filas y columnas; la X, los triángulos de la diagonal secundaria, filas pares y tablero; borde, interior, banda y cuartos. La solución dice qué figura selecciona cada opción.
+  - **Matrices y funciones:** el parámetro se escribe `int m[][3]` en C y C++ (el compilador necesita las columnas) e `int[][] m` en Java; escalar la matriz, sumar una fila e intercambiar filas, sumas acumuladas por fila seguidas de sumas por columna. Trampa: la salida si la matriz se copiara.
+- Las soluciones muestran la matriz como tabla con los índices de fila y columna.
+- 4 entradas nuevas en el glosario (218 en total): matriz, elemento de una matriz, diagonales y matriz como parámetro.
+
+### Cambiado
+
+- El intérprete admite matrices de `int` (con valores iniciales o de ceros) y parámetros matriz con su número de columnas. Revisa cada índice con su propio límite: `m[0][cols]` se rechaza aunque en la memoria de C caería en la fila siguiente.
+- Una matriz larga se escribe con una fila por línea en los listados.
+- Las opciones de código largas (como las condiciones de Matrices) se parten en varias líneas dentro de su botón en vez de salirse de él.
+
 ## [0.23.0] — 2026-12-04
 
 Programación 1 suma su quinto tema: **Arreglos y cadenas**, en C, C++ y Java. Es el primer tema donde los tres lenguajes se escriben de forma visiblemente distinta (`int a[]` frente a `int[] a`, `char s[]` frente a `string` y `String`, `s[i]` frente a `s.charAt(i)`), y los ejercicios lo muestran en cada pestaña.

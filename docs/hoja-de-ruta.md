@@ -37,6 +37,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 1 (C, C++ y Java): tipos, operadores y expresiones; estructuras de decisión; ciclos | Disponible | 0.21.0 |
 | Programación 1: funciones y recursión | Disponible | 0.22.0 |
 | Programación 1: arreglos y cadenas | Disponible | 0.23.0 |
+| Programación 1: matrices | Disponible | 0.24.0 |
 
 ## Cálculo y Geometría
 
@@ -67,7 +68,8 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.21.0 (publicada) | Ciclos | Conteo de iteraciones, rastreo (for, while, do-while, break y continue), ciclos anidados y patrones, completar el encabezado de un for |
 | 0.22.0 (publicada) | Funciones y recursión | Llamadas y valor de retorno, paso por valor y alcance, recursión (valor, orden de la salida, dos llamadas), completar una función |
 | 0.23.0 (publicada) | Arreglos y cadenas | Recorridos de arreglos, índices válidos (fuera de rango en cada lenguaje), arreglos como parámetros, cadenas y caracteres |
-| Próximas | Matrices; apuntadores y referencias; estructuras y clases; búsqueda y ordenamiento | Recorridos de matrices, referencias, algoritmos clásicos |
+| 0.24.0 (publicada) | Matrices | Llenar matrices, recorridos (diagonales, transponer, producto, rotar), condiciones sobre índices, matrices como parámetros |
+| Próximas | Apuntadores y referencias; estructuras y clases; búsqueda y ordenamiento | Apuntadores en C, referencias en C++, referencias de objetos en Java, algoritmos clásicos |
 | Después | Escritura de programas | Programas completos calificados con casos de prueba |
 
 ### Geometría

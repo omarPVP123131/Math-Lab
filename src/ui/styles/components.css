@@ -561,7 +561,9 @@ textarea.output-field:focus { outline: 2px solid var(--focus); border-color: var
 }
 /* Opciones que son código: dos columnas anchas y el código sin cortar. */
 .choices:has(code.icode) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
-.choice code.icode { background: transparent; padding: 0; white-space: pre; overflow-wrap: normal; font-size: .95em; }
+/* El código de una opción se parte en los espacios si no cabe (condiciones largas de Matrices). */
+.choice:has(code.icode) { min-width: 0; }
+.choice code.icode { background: transparent; padding: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95em; }
 /* Salida de un programa en el enunciado: alineada a la izquierda, como en una terminal. */
 .display.out { text-align: left; padding-left: 1.25rem; }
 .display.out .katex-display { text-align: left; }

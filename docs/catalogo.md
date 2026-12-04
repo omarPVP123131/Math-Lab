@@ -2249,3 +2249,94 @@ Respuesta: $\begin{array}{l}\texttt{mddqsxa}\end{array}$ · 2 pasos de solución
 Campos de respuesta:
 
 - `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+## Matrices
+
+Notación del tema: [glosario](glosario.md#matrices).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `pm-fill` | Llenar matrices | Salida de un programa (texto, línea por línea) |
+| `pm-trace` | Recorridos de matrices | Salida de un programa (texto, línea por línea) |
+| `pm-cond` | Condiciones sobre índices | Opción múltiple |
+| `pm-param` | Matrices y funciones | Salida de un programa (texto, línea por línea) |
+
+### Llenar matrices (`pm-fill`)
+
+Salida de programas que llenan una matriz con dos for anidados y la imprimen: fórmulas en i y j (básico); identidad, tablero, triangulares, diagonal secundaria y borde (intermedio); triángulo de Pascal, caminos en una cuadrícula y serpentina (avanzado).
+
+**Ejemplo, nivel Básico** — `pm-fill/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{0~-1~-2~} \\ \texttt{4~3~2~}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pm-fill/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{1~} \\ \texttt{1~1~} \\ \texttt{1~2~1~} \\ \texttt{1~3~3~1~} \\ \texttt{1~4~6~4~1~}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Recorridos de matrices (`pm-trace`)
+
+Salida de programas que leen una matriz: suma de filas o de columnas y máximo con su posición (básico); diagonales, triángulos y recorrido por columnas (intermedio); transponer en el lugar, producto de matrices y rotar 90° (avanzado).
+
+**Ejemplo, nivel Básico** — `pm-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{mayor~=~6~en~m[0][0]}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pm-trace/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{9~4~5~} \\ \texttt{7~5~7~} \\ \texttt{5~3~3~}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Condiciones sobre índices (`pm-cond`)
+
+Elegir la condición sobre i y j que selecciona una figura dentro de una matriz: diagonales, triángulos, una fila o una columna (básico); respecto a la diagonal secundaria, la X, filas pares y tablero (intermedio); borde, interior, banda y cuartos (avanzado).
+
+**Ejemplo, nivel Básico** — `pm-cond/1/7`
+
+> ¿Qué condición debe ir en el espacio en blanco para que el programa imprima la figura de abajo?
+>
+> $$\begin{array}{l}\texttt{1~.~.~.~} \\ \texttt{5~.~.~.~} \\ \texttt{9~.~.~.~} \\ \texttt{13~.~.~.~}\end{array}$$
+
+Respuesta: $\texttt{j~==~0}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pm-cond/3/7`
+
+> ¿Qué condición debe ir en el espacio en blanco para que el programa imprima la figura de abajo?
+>
+> $$\begin{array}{l}\texttt{1~2~3~4~} \\ \texttt{.~6~7~.~} \\ \texttt{.~.~.~.~} \\ \texttt{.~.~.~.~}\end{array}$$
+
+Respuesta: $\texttt{i~<=~j~\&\&~i~+~j~<=~n~-~1}$ · 2 pasos de solución · 2 pistas
+
+### Matrices y funciones (`pm-param`)
+
+Salida de programas que pasan matrices a funciones (int m[][3] en C y C++, int[][] m en Java), que las modifican a diferencia de los int: escalar la matriz (básico), sumar una fila e intercambiar filas (intermedio), sumas acumuladas por fila seguidas de sumas por columna o de otra llamada (avanzado).
+
+**Ejemplo, nivel Básico** — `pm-param/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{6~4~2~} \\ \texttt{1~2~0~} \\ \texttt{q~=~3,~filas~=~2}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pm-param/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{6~11~15~} \\ \texttt{3~6~8~} \\ \texttt{6~17~32~} \\ \texttt{3~9~17~}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
