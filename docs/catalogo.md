@@ -2340,3 +2340,94 @@ Respuesta: $\begin{array}{l}\texttt{6~11~15~} \\ \texttt{3~6~8~} \\ \texttt{6~17
 Campos de respuesta:
 
 - `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+## Apuntadores y referencias
+
+Notación del tema: [glosario](glosario.md#apuntadores-y-referencias).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `pp-ptr` | Apuntadores | Salida de un programa (texto, línea por línea) |
+| `pp-ref` | Paso por referencia | Salida de un programa (texto, línea por línea) |
+| `pp-alias` | Arreglos y alias | Salida de un programa (texto, línea por línea) |
+| `pp-fn` | Arreglos y referencias en funciones | Salida de un programa (texto, línea por línea) |
+
+### Apuntadores (`pp-ptr`)
+
+Salida de programas con apuntadores (int *p = &a, *p) en C y C++; en Java, la variable compartida es un arreglo de un elemento y el apuntador otra referencia a él. Modificar a través de *p y cambiar a dónde apunta (básico); dos apuntadores al mismo lugar, compararlos e intercambiar apuntadores frente a valores (intermedio); apuntadores a arreglos con *(p + i) (avanzado).
+
+**Ejemplo, nivel Básico** — `pp-ptr/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{a~=~8,~x~=~6,~*p~=~8}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pp-ptr/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{s~=~22} \\ \texttt{2~9~17~5~}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Paso por referencia (`pp-ref`)
+
+Salida de programas con parámetros por referencia: int *x en C, int &x en C++ y un arreglo de un elemento en Java. Un parámetro por referencia junto a uno por valor (básico); el intercambio que sí intercambia y funciones con dos resultados (intermedio); la misma variable en dos parámetros y contadores por referencia en un ciclo (avanzado).
+
+**Ejemplo, nivel Básico** — `pp-ref/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{a~=~3,~y~=~9} \\ \texttt{a~=~4,~y~=~12}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pp-ref/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{x~=~5,~y~=~18} \\ \texttt{x~=~24}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Arreglos y alias (`pp-alias`)
+
+Salida de programas donde dos nombres se refieren al mismo arreglo (int *b = a en C y C++, int[] b = a en Java): alias frente a copia (básico); una función que reasigna su parámetro a un arreglo local (intermedio); intercambiar apuntadores a arreglos, en main o dentro de una función (avanzado).
+
+**Ejemplo, nivel Básico** — `pp-alias/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{a:~1~100~7~5~} \\ \texttt{c:~1~200~7~5~}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pp-alias/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{a:~2~9~7~} \\ \texttt{b:~0~18~19~} \\ \texttt{p:~0~18~19~}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Arreglos y referencias en funciones (`pp-fn`)
+
+Salida de programas cuyas funciones reciben un arreglo y además variables por referencia para sus resultados: modificar el arreglo con *(x + i) y devolver la suma (básico); posición y valor del máximo (intermedio); compactar un arreglo y actualizar su tamaño por referencia (avanzado).
+
+**Ejemplo, nivel Básico** — `pp-fn/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{s~=~42} \\ \texttt{18~14~10~}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pp-fn/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{quedan~3} \\ \texttt{8~8~5~}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.

@@ -6,6 +6,23 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.25.0] — 2026-12-04
+
+Programación 1 suma su séptimo tema: **Apuntadores y referencias**, en C, C++ y Java. Cada lenguaje lo escribe distinto y los ejercicios lo muestran en cada pestaña: en C se usan apuntadores (`int *p = &a`, `*p`, `void f(int *x)` y la llamada `f(&a)`); en C++, referencias (`void f(int &x)` y la llamada `f(a)`); en Java, que no tiene apuntadores ni paso por referencia de un `int`, la variable que se comparte es un arreglo de un elemento y el apuntador, otra referencia al mismo arreglo (el listado lo explica en un comentario).
+
+### Añadido
+
+- **Programación 1 · Apuntadores y referencias**, con cuatro tipos de ejercicio y tres niveles cada uno:
+  - **Apuntadores:** modificar una variable a través de `*p` y cambiar a dónde apunta `p`; copiar el valor (`int x = *p`) frente a guardar la dirección; dos apuntadores al mismo lugar y `p == q` (compara direcciones); intercambiar apuntadores frente a intercambiar valores; apuntadores a arreglos con `*(p + i)`. Trampas: la salida si el apuntador guardara una copia del valor, el intercambio confundido y el apuntador que «sigue» en el arreglo anterior. La solución trae una tabla de memoria: el valor de cada variable y a cuál apunta cada apuntador después de cada instrucción.
+  - **Paso por referencia:** un parámetro por referencia junto a uno por valor; el intercambio que sí intercambia; funciones con dos resultados (cociente y residuo, menor y mayor); la misma variable en dos parámetros (alias) y contadores por referencia dentro de un ciclo. Trampa: la salida si faltara el `&` (C++) o el `*` (C).
+  - **Arreglos y alias:** `int *b = a` (`int[] b = a` en Java) no copia el arreglo; una función que reasigna su parámetro a un arreglo local (desde ahí sus cambios ya no llegan a main, el error clásico de Java); intercambiar apuntadores a arreglos en main o dentro de una función. Trampas: el alias tomado por copia, la reasignación tomada por copia del contenido y el intercambio de contenidos.
+  - **Arreglos y referencias en funciones:** duplicar un arreglo con `*(x + i)` y devolver la suma por referencia; posición y valor del máximo; compactar un arreglo y actualizar su tamaño por referencia. Trampa: la salida si las variables `int` se pasaran por valor.
+- 4 entradas nuevas en el glosario (222 en total): apuntador, desreferenciar, paso por referencia y alias de un arreglo.
+
+### Cambiado
+
+- El intérprete admite variables compartidas, apuntadores a ellas y a arreglos, `*(p + i)`, comparación de apuntadores y parámetros por referencia (`int *x` en C, `int &x` en C++, arreglo de un elemento en Java). Rechaza `&` sobre una variable que no se comparte, `int *p = a` con `a` entero (falta el `&`) y reasignar un arreglo. Un parámetro arreglo se puede reasignar, como en los tres lenguajes. La opción `refAsValue` calcula la trampa del `&` olvidado y `RunResult.mem` guarda la memoria después de cada instrucción de main.
+
 ## [0.24.0] — 2026-12-04
 
 Programación 1 suma su sexto tema: **Matrices**, en C, C++ y Java.

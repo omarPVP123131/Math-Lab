@@ -24,6 +24,16 @@ export type Expr =
   | { k: 'call'; f: string; args: Expr[]; t: Ty }
   /** elemento de un arreglo de int: a[i] */
   | { k: 'idx'; name: string; i: Expr }
+  /** variable compartida (C y C++: int a; Java: int[] a = {…}, que se usa como a[0]) */
+  | { k: 'bvar'; name: string }
+  /** lo apuntado: *p o *(p + i) en C y C++; p[0] o p[i] en Java */
+  | { k: 'deref'; name: string; i?: Expr }
+  /** parámetro por referencia: *x en C (apuntador), x en C++ (referencia), x[0] en Java */
+  | { k: 'rvar'; name: string }
+  /** argumento por referencia: &a en C, a en C++ y Java */
+  | { k: 'rarg'; name: string }
+  /** ¿apuntan al mismo lugar? p == q */
+  | { k: 'peq'; a: string; b: string }
   /** elemento de una matriz de int: m[i][j] */
   | { k: 'idx2'; name: string; i: Expr; j: Expr }
   /** carácter de una cadena: s[i] en C y C++, s.charAt(i) en Java */
@@ -56,10 +66,24 @@ export type Stmt =
   /** matriz de int de rows × cols, con valores iniciales o de ceros */
   | { k: 'mat'; name: string; rows: number; cols: number; init?: number[][] }
   | { k: 'mset'; name: string; i: Expr; j: Expr; op: AsgOp; e: Expr }
-  | { k: 'mstep'; name: string; i: Expr; j: Expr; op: '++' | '--' };
+  | { k: 'mstep'; name: string; i: Expr; j: Expr; op: '++' | '--' }
+  /** declara una variable compartida (ver bvar) */
+  | { k: 'box'; name: string; init: Expr }
+  | { k: 'bset'; name: string; op: AsgOp; e: Expr }
+  /**
+   * apuntador: int *p = &a (how 'addr', a es una variable compartida), int *p = a (how 'name': a es un arreglo
+   * u otro apuntador); en Java, int[] p = a. Con decl: false es una reasignación (p = &b; p = q).
+   */
+  | { k: 'ptr'; name: string; to: string; how: 'addr' | 'name'; decl: boolean }
+  /** *p = e, *(p + i) = e (Java: p[0] = e, p[i] = e) */
+  | { k: 'dset'; name: string; i?: Expr; op: AsgOp; e: Expr }
+  /** asignación a un parámetro por referencia: *x = e (C), x = e (C++), x[0] = e (Java) */
+  | { k: 'rset'; name: string; op: AsgOp; e: Expr }
+  | { k: 'rstep'; name: string; op: '++' | '--' };
 
 /** Tipo de un parámetro: escalar, arreglo de int (se pasa su dirección o referencia) o cadena. */
-export type ParamTy = Ty | 'int[]' | 'int[][]' | 'string';
+/** `int&`: int por referencia (int *x en C, int &x en C++, int[] x en Java). */
+export type ParamTy = Ty | 'int[]' | 'int[][]' | 'string' | 'int&';
 
 /** Función: los parámetros se pasan por valor (los tres lenguajes copian los int y double). */
 /** `cols`: número de columnas de un parámetro matriz (C y C++ lo exigen en la declaración: `int m[][3]`). */
@@ -102,11 +126,22 @@ export const mat = (name: string, init: number[][]): Stmt => ({ k: 'mat', name, 
 export const mzeros = (name: string, rows: number, cols: number): Stmt => ({ k: 'mat', name, rows, cols });
 export const mset = (name: string, i: Expr, j: Expr, e: Expr, op: AsgOp = '='): Stmt => ({ k: 'mset', name, i, j, op, e });
 export const mstep = (name: string, i: Expr, j: Expr, op: '++' | '--' = '++'): Stmt => ({ k: 'mstep', name, i, j, op });
+export const bvar = (name: string): Expr => ({ k: 'bvar', name });
+export const deref = (name: string, i?: Expr): Expr => (i ? { k: 'deref', name, i } : { k: 'deref', name });
+export const rvar = (name: string): Expr => ({ k: 'rvar', name });
+export const rarg = (name: string): Expr => ({ k: 'rarg', name });
+export const peq = (a: string, b: string): Expr => ({ k: 'peq', a, b });
+export const box = (name: string, init: Expr): Stmt => ({ k: 'box', name, init });
+export const bset = (name: string, e: Expr, op: AsgOp = '='): Stmt => ({ k: 'bset', name, op, e });
+export const ptr = (name: string, to: string, how: 'addr' | 'name', decl = true): Stmt => ({ k: 'ptr', name, to, how, decl });
+export const dset = (name: string, e: Expr, op: AsgOp = '=', i?: Expr): Stmt => (i ? { k: 'dset', name, i, op, e } : { k: 'dset', name, op, e });
+export const rset = (name: string, e: Expr, op: AsgOp = '='): Stmt => ({ k: 'rset', name, op, e });
+export const rstep = (name: string, op: '++' | '--' = '++'): Stmt => ({ k: 'rstep', name, op });
 export const fn = (name: string, rt: Ty | 'void', params: [ParamTy, string, number?][], body: Stmt[]): Func => ({ name, ret: rt, params: params.map(([t, n, cols]) => ({ t, name: n, ...(cols ? { cols } : {}) })), body });
 
 // ── Escritura del código ───────────────────────────────────────────────────────────────────────
 const PREC: Record<BinOp, number> = { '*': 12, '/': 12, '%': 12, '+': 11, '-': 11, '<': 9, '<=': 9, '>': 9, '>=': 9, '==': 8, '!=': 8, '&&': 4, '||': 3 };
-const prec = (e: Expr): number => e.k === 'bin' ? PREC[e.op] : e.k === 'lit' && e.v.sign() < 0 ? 13 : e.k === 'neg' || e.k === 'not' || e.k === 'cast' ? 13 : e.k === 'inc' ? (e.post ? 14 : 13) : 15;
+const prec = (e: Expr): number => e.k === 'deref' || e.k === 'rvar' || e.k === 'rarg' ? 13 : e.k === 'peq' ? 9 : e.k === 'bin' ? PREC[e.op] : e.k === 'lit' && e.v.sign() < 0 ? 13 : e.k === 'neg' || e.k === 'not' || e.k === 'cast' ? 13 : e.k === 'inc' ? (e.post ? 14 : 13) : 15;
 /** Literal de carácter: 'a' (solo ASCII imprimible, sin comillas ni barras). */
 const charLit = (q: Q) => `'${String.fromCharCode(Number(q.n))}'`;
 
@@ -135,6 +170,14 @@ export function code(e: Expr, lang: Lang = 'c'): string {
     case 'call': return `${e.f}(${e.args.map(a => code(a, lang)).join(', ')})`;
     case 'idx': return `${e.name}[${code(e.i, lang)}]`;
     case 'idx2': return `${e.name}[${code(e.i, lang)}][${code(e.j, lang)}]`;
+    case 'bvar': return lang === 'java' ? `${e.name}[0]` : e.name;
+    case 'deref': {
+      if (lang === 'java') return `${e.name}[${e.i ? code(e.i, lang) : '0'}]`;
+      return e.i ? `*(${e.name} + ${code(e.i, lang)})` : `*${e.name}`;
+    }
+    case 'rvar': return lang === 'c' ? `*${e.name}` : lang === 'cpp' ? e.name : `${e.name}[0]`;
+    case 'rarg': return lang === 'c' ? `&${e.name}` : e.name;
+    case 'peq': return `${e.a} == ${e.b}`;
     case 'chr': return lang === 'java' ? `${e.name}.charAt(${code(e.i, lang)})` : `${e.name}[${code(e.i, lang)}]`;
     case 'len': return lang === 'c' ? `strlen(${e.name})` : `${e.name}.length()`;
     case 'bin': {
@@ -167,7 +210,9 @@ function typeOf(e: Expr, env: Map<string, Ty>): Ty | 'bool' {
   switch (e.k) {
     case 'lit': return e.t;
     case 'var': case 'inc': return env.get(e.name) ?? 'int';
-    case 'idx': case 'idx2': case 'len': return 'int';
+    case 'idx': case 'idx2': case 'len': case 'bvar': case 'deref': case 'rvar': return 'int';
+    case 'peq': return 'bool';
+    case 'rarg': return 'int';
     case 'chr': return 'char';
     case 'neg': { const t = typeOf(e.a, env); return t === 'char' ? 'int' : t; }
     case 'not': return 'bool';
@@ -229,6 +274,15 @@ const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
     }
     case 'mset': return `${s.name}[${code(s.i, lang)}][${code(s.j, lang)}] ${s.op} ${code(s.e, lang)};`;
     case 'mstep': return `${s.name}[${code(s.i, lang)}][${code(s.j, lang)}]${s.op};`;
+    case 'box': return lang === 'java' ? `int[] ${s.name} = {${code(s.init, lang)}};` : `int ${s.name} = ${code(s.init, lang)};`;
+    case 'bset': return `${code({ k: 'bvar', name: s.name }, lang)} ${s.op} ${code(s.e, lang)};`;
+    case 'ptr': {
+      const to = lang === 'java' || s.how === 'name' ? s.to : `&${s.to}`;
+      return `${s.decl ? (lang === 'java' ? 'int[] ' : 'int *') : ''}${s.name} = ${to};`;
+    }
+    case 'dset': return `${code(s.i ? { k: 'deref', name: s.name, i: s.i } : { k: 'deref', name: s.name }, lang)} ${s.op} ${code(s.e, lang)};`;
+    case 'rset': return `${code({ k: 'rvar', name: s.name }, lang)} ${s.op} ${code(s.e, lang)};`;
+    case 'rstep': return lang === 'c' ? `(*${s.name})${s.op};` : `${code({ k: 'rvar', name: s.name }, lang)}${s.op};`;
     case 'step': return s.pre ? `${s.op}${s.name};` : `${s.name}${s.op};`;
     case 'print': return printStmt(s, lang, env);
     case 'break': return 'break;';
@@ -294,7 +348,7 @@ export function emit(body: Stmt[], lang: Lang, full: boolean): string {
 }
 
 /** Tipos de los parámetros y las variables locales de una función. */
-const isScalar = (t: ParamTy): t is Ty => t !== 'int[]' && t !== 'int[][]' && t !== 'string';
+const isScalar = (t: ParamTy): t is Ty => t !== 'int[]' && t !== 'int[][]' && t !== 'string' && t !== 'int&';
 const funcTypes = (f: Func) => declTypes(f.body, new Map(f.params.filter(p => isScalar(p.t)).map(p => [p.name, p.t] as [string, Ty])));
 
 /** Programa completo: las funciones (en el orden dado) y después main. */
@@ -303,12 +357,17 @@ export function emitProgram(p: Program, lang: Lang): string {
   const funcs = p.funcs.flatMap(f => {
     const pt = (x: Param) => x.t === 'int[]' ? (lang === 'java' ? `int[] ${x.name}` : `int ${x.name}[]`)
       : x.t === 'int[][]' ? (lang === 'java' ? `int[][] ${x.name}` : `int ${x.name}[][${x.cols ?? noCols()}]`)
-      : x.t === 'string' ? (lang === 'c' ? `char ${x.name}[]` : lang === 'cpp' ? `string ${x.name}` : `String ${x.name}`) : `${x.t} ${x.name}`;
+      : x.t === 'string' ? (lang === 'c' ? `char ${x.name}[]` : lang === 'cpp' ? `string ${x.name}` : `String ${x.name}`)
+      : x.t === 'int&' ? (lang === 'c' ? `int *${x.name}` : lang === 'cpp' ? `int &${x.name}` : `int[] ${x.name}`) : `${x.t} ${x.name}`;
     const params = f.params.length ? f.params.map(pt).join(', ') : lang === 'c' ? 'void' : '';
     const head = `${lang === 'java' ? '    static ' : ''}${f.ret} ${f.name}(${params}) {`;
     return [head, ...block(f.body, lang, funcTypes(f), fin), lang === 'java' ? '    }' : '}', ''];
   });
   const env = declTypes(p.main);
+  if (lang === 'java' && usesKinds(p, ['box', 'int&'])) {
+    const note = ['// Java no tiene apuntadores ni paso por referencia de un int: la variable que se comparte', '// se guarda en un arreglo de 1 elemento y se usa como a[0].'];
+    return [...note, 'public class Main {', ...funcs, '    public static void main(String[] args) {', ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
+  }
   if (lang === 'java') return ['public class Main {', ...funcs, '    public static void main(String[] args) {', ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
   const usesStr = [...p.funcs.map(f => f.body), p.main].some(b => hasStmt(b, 'str')) || p.funcs.some(f => f.params.some(x => x.t === 'string'));
   const usesLen = lenUse(p).any;
@@ -338,10 +397,13 @@ export interface RunResult {
   arrays: Map<string, Q[]>;
   /** matrices de main al terminar */
   matrices: Map<string, Q[][]>;
+  /** después de cada instrucción de main: valor de cada variable compartida y a qué apunta cada apuntador */
+  mem: MemSnap[];
 }
 /** `args`: valores de los argumentos; los arreglos y las cadenas se muestran como texto («{3, 1, 4}», «"hola"»). */
 export interface CallRow { depth: number; f: string; args: (Val | string)[]; ret: Val | null; outBefore: string; outAfter: string }
 export class InvalidProgram extends Error {}
+export interface MemSnap { boxes: Record<string, number>; ptrs: Record<string, string> }
 
 const LIMIT = 2 ** 31;
 const BREAK = Symbol('break'), CONTINUE = Symbol('continue');
@@ -361,6 +423,8 @@ export interface RunOptions {
   byRef?: boolean;
   /** copia los arreglos al pasarlos a una función (para calcular la trampa de quien cree que no se modifican) */
   copyArrays?: boolean;
+  /** pasa por valor los parámetros por referencia (trampa de quien olvida el & o el *) */
+  refAsValue?: boolean;
 }
 
 export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
@@ -378,6 +442,9 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   const arrText = (a: Q[]) => `{${a.map(q => q.n.toString()).join(', ')}}`;
   const arrOf = (name: string) => arrs.get(name) ?? bad(`arreglo sin declarar: ${name}`);
   let mats = new Map<string, Q[][]>();
+  // Variables compartidas (arreglos de 1 elemento en el modelo) y apuntadores de la función actual.
+  let boxes = new Set<string>(), ptrs = new Set<string>();
+  const boxOf = (name: string) => (boxes.has(name) ? arrOf(name) : bad(`${name} no es una variable compartida`));
   const matOf = (name: string) => mats.get(name) ?? bad(`matriz sin declarar: ${name}`);
   const matText = (m: Q[][]) => `{${m.map(arrText).join(', ')}}`;
   /** Fila y columna de m[i][j], revisadas por separado (m[0][cols] no es m[1][0]: está fuera de rango). */
@@ -420,6 +487,11 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       case 'var': { const x = env.get(e.name); return x ?? bad(`variable sin valor: ${e.name}`); }
       case 'idx': { const a = arrOf(e.name); return { t: 'int', v: a[index(e.i, a.length, 'rango')] }; }
       case 'idx2': { const [row, j] = cell(e.name, e.i, e.j); return { t: 'int', v: row[j] }; }
+      case 'bvar': return { t: 'int', v: boxOf(e.name)[0] };
+      case 'rvar': return { t: 'int', v: arrOf(e.name)[0] };
+      case 'deref': { const a = arrOf(e.name); return { t: 'int', v: a[e.i ? index(e.i, a.length, 'rango') : 0] }; }
+      case 'peq': return { t: 'bool', b: arrOf(e.a) === arrOf(e.b) };
+      case 'rarg': return bad('&a solo puede ser argumento de un parámetro por referencia');
       case 'chr': { const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`); return { t: 'char', v: Q.of(t.charCodeAt(index(e.i, t.length, 'la cadena'))) }; }
       case 'len': { const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`); return { t: 'int', v: Q.of(t.length) }; }
       case 'neg': { const x = ev(e.a); return x.t === 'int' || x.t === 'char' ? intOk(x.v.neg()) : x.t === 'double' ? { t: 'double', v: x.v.neg() } : bad('- de un booleano'); }
@@ -481,6 +553,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       else if (e.k === 'call') e.args.forEach(walk);
       else if (e.k === 'idx' || e.k === 'chr') walk(e.i);
       else if (e.k === 'idx2') { walk(e.i); walk(e.j); }
+      else if (e.k === 'deref' && e.i) walk(e.i);
     };
     es.forEach(walk);
     for (const n of incs) if (n === target || refs.includes(n) || incs.filter(x => x === n).length > 1) bad(`${n} se modifica y se usa en la misma instrucción`);
@@ -509,24 +582,32 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         return opts.copyArrays ? x.map(r => r.slice()) : x;
       }
       if (t === 'string') return strs.get(ref(i)) ?? bad(`cadena sin declarar: ${ref(i)}`);
+      if (t === 'int&') {
+        if (a.k !== 'rarg') bad(`${name}: el argumento ${i + 1} se pasa por referencia`);
+        const b = boxOf((a as { name: string }).name);
+        return opts.refAsValue ? b.slice() : b;
+      }
+      if (a.k === 'rarg') bad(`${name}: el argumento ${i + 1} es por valor`);
       return ev(a);
     }));
     if (++depth > maxDepth) bad('recursión demasiado profunda');
-    const saved = { env, types, arrs, strs, mats };
-    env = new Map(); types = fTypes.get(name)!; arrs = new Map(); strs = new Map(); mats = new Map();
+    const saved = { env, types, arrs, strs, mats, boxes, ptrs };
+    env = new Map(); types = fTypes.get(name)!; arrs = new Map(); strs = new Map(); mats = new Map(); boxes = new Set(); ptrs = new Set();
     f.params.forEach((p, i) => {
       const x = vals[i];
-      if (p.t === 'int[]') arrs.set(p.name, x as Q[]);
+      // Un parámetro arreglo es un apuntador (C, C++) o una referencia (Java): se puede reasignar.
+      if (p.t === 'int[]') { arrs.set(p.name, x as Q[]); ptrs.add(p.name); }
       else if (p.t === 'int[][]') mats.set(p.name, x as Q[][]);
+      else if (p.t === 'int&') arrs.set(p.name, x as Q[]);
       else if (p.t === 'string') strs.set(p.name, x as string);
       else store(p.name, x as Val);
     });
-    const shown = vals.map(x => (Array.isArray(x) ? (Array.isArray(x[0]) ? matText(x as Q[][]) : arrText(x as Q[])) : typeof x === 'string' ? `"${x}"` : x));
+    const shown = vals.map((x, i) => f.params[i].t === 'int&' ? `${(args[i] as { name: string }).name} (vale ${(x as Q[])[0].n})` : (Array.isArray(x) ? (Array.isArray(x[0]) ? matText(x as Q[][]) : arrText(x as Q[])) : typeof x === 'string' ? `"${x}"` : x));
     const row: CallRow = { depth, f: name, args: shown, ret: null, outBefore: out, outAfter: '' };
     calls.push(row);
     const fl = exec(f.body);
     const local = env;
-    env = saved.env; types = saved.types; arrs = saved.arrs; strs = saved.strs; mats = saved.mats; depth--;
+    env = saved.env; types = saved.types; arrs = saved.arrs; strs = saved.strs; mats = saved.mats; boxes = saved.boxes; ptrs = saved.ptrs; depth--;
     // Los arreglos mostrados en la tabla son los valores con que se llamó, no los finales.
     let r: Val | null = null;
     if (fl && typeof fl === 'object') r = fl.ret; else if (fl) bad('break o continue fuera de un ciclo');
@@ -592,6 +673,29 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           if (x.t === 'bool' || x.t === 'double') bad('un arreglo de int solo guarda enteros');
           a[k] = intOk((x as { v: Q }).v).t === 'int' ? (x as { v: Q }).v : a[k];
         }); break;
+        case 'box': {
+          const x = evRoot(() => { seq(null, s.init); return ev(s.init); });
+          if (x.t !== 'int') bad('una variable compartida guarda un int');
+          arrs.set(s.name, [(x as { v: Q }).v]); boxes.add(s.name);
+          break;
+        }
+        case 'bset': case 'dset': case 'rset': evRoot(() => {
+          const target = s.k === 'bset' ? boxOf(s.name) : arrOf(s.name);
+          seq(null, ...(s.k === 'dset' && s.i ? [s.i] : []), s.e);
+          const at = s.k === 'dset' && s.i ? index(s.i, target.length, 'rango') : 0;
+          const x = s.op === '=' ? ev(s.e) : ev(bin(s.op[0] as BinOp, { k: 'lit', t: 'int', v: target[at] }, s.e));
+          if (x.t !== 'int') bad('se asigna algo que no es int');
+          target[at] = (intOk((x as { v: Q }).v) as { v: Q }).v;
+        }); break;
+        case 'rstep': { const t = arrOf(s.name); t[0] = (intOk(t[0].add(Q.of(s.op === '++' ? 1 : -1))) as { v: Q }).v; break; }
+        case 'ptr': {
+          if (s.decl) { if (ptrs.has(s.name) || arrs.has(s.name)) bad(`${s.name} ya está declarado`); ptrs.add(s.name); }
+          else if (!ptrs.has(s.name)) bad(`${s.name} no es un apuntador (un arreglo no se puede reasignar)`);
+          if (s.how === 'addr' && !boxes.has(s.to)) bad(`&${s.to}: no es una variable compartida`);
+          if (s.how === 'name' && boxes.has(s.to)) bad(`${s.to} es un int: falta el &`);
+          arrs.set(s.name, arrOf(s.to));
+          break;
+        }
         case 'mat': {
           if (s.rows < 1 || s.cols < 1) bad('tamaño inválido');
           if (s.init && (s.init.length !== s.rows || s.init.some(r => r.length !== s.cols))) bad('valores iniciales de otro tamaño');
@@ -681,8 +785,16 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     return null;
   };
   const snaps: Map<string, Val>[] = [];
-  for (const s of body) { const f = exec([s]); if (f) bad('break o continue fuera de un ciclo'); snaps.push(new Map(env)); }
-  return { out, env, types, traces, snaps, count, calls, arrays: arrs, matrices: mats };
+  const mem: MemSnap[] = [];
+  const memNow = (): MemSnap => {
+    const named = [...arrs].filter(([n]) => !ptrs.has(n));
+    return {
+      boxes: Object.fromEntries([...boxes].map(n => [n, Number(arrs.get(n)![0].n)])),
+      ptrs: Object.fromEntries([...ptrs].map(n => [n, named.find(([, a]) => a === arrs.get(n))?.[0] ?? '?'])),
+    };
+  };
+  for (const s of body) { const f = exec([s]); if (f) bad('break o continue fuera de un ciclo'); snaps.push(new Map(env)); mem.push(memNow()); }
+  return { out, env, types, traces, snaps, count, calls, arrays: arrs, matrices: mats, mem };
 }
 
 /** Valor como literal de código: «7», «3.5», «6.0», «verdadero». */
@@ -816,6 +928,14 @@ export function lenUse(x: unknown, ok = false): { any: boolean; misplaced: boole
   };
   walk(x, ok);
   return r;
+}
+/** ¿Aparece en el programa algún nodo con k (o tipo de parámetro t) entre `kinds`? */
+export function usesKinds(x: unknown, kinds: string[]): boolean {
+  if (!x || typeof x !== 'object') return false;
+  if (Array.isArray(x)) return x.some(y => usesKinds(y, kinds));
+  const o = x as Record<string, unknown>;
+  if (kinds.includes(o.k as string) || kinds.includes(o.t as string)) return true;
+  return Object.values(o).some(y => usesKinds(y, kinds));
 }
 export function hasStmt(body: Stmt[], k: Stmt['k']): boolean {
   return body.some(s => s.k === k

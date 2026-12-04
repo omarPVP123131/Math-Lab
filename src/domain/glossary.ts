@@ -1375,6 +1375,26 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'En C y C++ hay que escribir el número de columnas (`int m[][3]`): para llegar a `m[i][j]` el programa salta i filas completas. En Java basta `int[][] m`. Como con los arreglos, la función trabaja sobre la matriz de quien la llama, y el número de filas y columnas se pasa aparte.',
     textPattern: /\(int(?:\[\]\[\])? \w+(?:\[\]\[\d+\])?, int /,
   },
+  {
+    id: 'pp-pointer', section: 'pointers', tex: R`\texttt{int *p = \&a;}`, name: 'Apuntador',
+    meaning: 'Una variable que guarda la dirección de otra: `&a` es la dirección de `a`, y `p = &b;` cambia a dónde apunta `p` sin copiar ningún valor. Existe en C y C++; Java no tiene apuntadores, y lo más parecido es otra referencia al mismo arreglo (`int[] p = a;`).',
+    textPattern: /\bint \*\w+ = &?\w+;/,
+  },
+  {
+    id: 'pp-deref', section: 'pointers', tex: R`\texttt{*p},\ \texttt{*(p + i)}`, name: 'Desreferenciar (*p)',
+    meaning: 'La variable a la que apunta `p`, no una copia: `*p = 5;` cambia esa variable. Si `p` apunta al inicio de un arreglo, `*(p + i)` es el elemento `p[i]`. El nombre de un arreglo es la dirección de su primer elemento, por eso `int *p = a;` no lleva `&`.',
+    textPattern: /\*\(\w+ \+ |(?:^|[\s(=,])\*[a-z]\w*\b/m,
+  },
+  {
+    id: 'pp-ref', section: 'pointers', tex: R`\texttt{void f(int *x)},\ \texttt{void f(int \&x)}`, name: 'Paso por referencia',
+    meaning: 'La función recibe la variable de quien llama, no una copia, y lo que le hace se queda. En C se pasa un apuntador: `void f(int *x)`, dentro `*x`, y la llamada `f(&a)`. En C++ se usa una referencia: `void f(int &x)`, dentro `x`, y la llamada `f(a)`. En Java un int siempre se pasa por valor; los arreglos y objetos se pasan como referencia.',
+    textPattern: /\(\w[^()]*\bint \*\w+[,)]|&[a-z]\w*[,)]/,
+  },
+  {
+    id: 'pp-alias', section: 'pointers', tex: R`\texttt{int *b = a;}`, name: 'Alias de un arreglo',
+    meaning: 'Dos nombres para el mismo arreglo: asignar un arreglo a un apuntador (o a otra variable arreglo en Java) copia la dirección, no los elementos, y un cambio por un nombre se ve por el otro. Para copiar los elementos hace falta un ciclo.',
+    textPattern: /\bint \*\w+ = [a-z]\w*;/,
+  },
 ];
 
 /** Símbolos que cambian de significado según el tema. */

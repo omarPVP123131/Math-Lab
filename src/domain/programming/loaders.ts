@@ -8,4 +8,5 @@ export const programmingLoaders: Record<ProgrammingTopic, () => Promise<readonly
   routines: () => import('./routines').then(m => m.routineGenerators),
   arrays: () => import('./arrays').then(m => m.arrayGenerators),
   matrices: () => import('./matrices').then(m => m.matrixGenerators),
+  pointers: () => import('./pointers').then(m => m.pointerGenerators),
 };

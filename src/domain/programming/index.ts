@@ -6,6 +6,7 @@ import { loopGenerators } from './loops';
 import { routineGenerators } from './routines';
 import { arrayGenerators } from './arrays';
 import { matrixGenerators } from './matrices';
+import { pointerGenerators } from './pointers';
 import type { Generator } from '../types';
 
-export const programmingGenerators: readonly Generator[] = [...expressionGenerators, ...conditionalGenerators, ...loopGenerators, ...routineGenerators, ...arrayGenerators, ...matrixGenerators];
+export const programmingGenerators: readonly Generator[] = [...expressionGenerators, ...conditionalGenerators, ...loopGenerators, ...routineGenerators, ...arrayGenerators, ...matrixGenerators, ...pointerGenerators];

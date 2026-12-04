@@ -2,7 +2,7 @@
 // residuo con el signo del dividendo, conversiones, incrementos, cortocircuito, switch con fall-through y
 // ciclos), listados en los tres lenguajes y verificación de la salida escrita por el alumno.
 // La comparación con compiladores reales está en scripts/verify-programs.ts (npm run verify:programs).
-import { arr, aset, at, at2, bin, call, cast, ch, chr, dbl, decl, exec, fn, inc, int, len, listing, listingOf, mat, mset, mstep, mzeros, print, ret, run, set, step, str, v, zeros, type Expr, type Program, type Stmt } from '../src/domain/programming/lang';
+import { arr, aset, at, at2, bin, box, bvar, call, cast, ch, chr, dbl, decl, deref, dset, exec, fn, inc, int, len, listing, listingOf, mat, mset, mstep, mzeros, peq, print, ptr, rarg, ret, rset, rstep, run, rvar, set, step, str, v, zeros, type Expr, type Program, type Stmt } from '../src/domain/programming/lang';
 import { checkOutput } from '../src/checking/output';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
 import { AREA_TOPICS } from '../src/domain/types';
@@ -142,6 +142,31 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
   const L = listingOf(p);
   ok(L.c.includes('void uno(int m[][3], int filas)') && L.c.includes('int m[2][3] = {{1, 2, 3}, {4, 5, 6}};') && L.c.includes('int z[2][2] = {{0}};'), 'matriz en C', L.c);
   ok(L.java.includes('static void uno(int[][] m, int filas)') && L.java.includes('int[][] m = {{1, 2, 3}, {4, 5, 6}};') && L.java.includes('int[][] z = new int[2][2];'), 'matriz en Java', L.java);
+}
+
+// Apuntadores y referencias: *p es la variable misma, p = &b cambia el destino, p == q compara direcciones; un
+// parámetro por referencia es int *x en C, int &x en C++ y un arreglo de un elemento en Java.
+{
+  const rejects = (prog: Program, msg: string, name: string) => { try { run(prog); ok(false, name, 'no se rechazó'); } catch (e) { ok((e as Error).message.includes(msg), name, (e as Error).message); } };
+  const p: Program = { funcs: [], main: [box('a', int(5)), box('b', int(9)), ptr('p', 'a', 'addr'), ptr('q', 'p', 'name'), dset('p', int(3), '+='), ptr('p', 'b', 'addr', false), dset('q', deref('p'), '+='), print(true, bvar('a'), ' ', bvar('b'), ' ', deref('p')), { k: 'if', c: peq('p', 'q'), then: [print(true, 'iguales')], els: [print(true, 'distintos')] }] };
+  ok(run(p).out === '17 9 9\ndistintos\n', 'apuntadores: *p, p = &b y p == q', run(p).out);
+  ok(run(p).mem[2].ptrs.p === 'a' && run(p).mem[5].ptrs.p === 'b' && run(p).mem[7].boxes.a === 17, 'tabla de memoria', run(p).mem);
+  const L = listingOf(p);
+  ok(L.c.includes('int *p = &a;') && L.c.includes('int *q = p;') && L.c.includes('*p += 3;') && L.c.includes('p = &b;') && L.c.includes('if (p == q)'), 'apuntadores en C', L.c);
+  ok(L.java.includes('int[] a = {5};') && L.java.includes('int[] p = a;') && L.java.includes('p[0] += 3;') && L.java.includes('p = b;') && L.java.includes('arreglo de 1 elemento'), 'apuntadores en Java', L.java);
+  const sw = fn('cambia', 'void', [['int&', 'x'], ['int', 'y']], [decl('int', ['t', rvar('x')]), rset('x', v('y')), set('y', v('t')), rstep('x')]);
+  const q: Program = { funcs: [sw], main: [box('a', int(1)), decl('int', ['b', int(2)]), exec('cambia', rarg('a'), v('b')), print(true, bvar('a'), ' ', v('b'))] };
+  ok(run(q).out === '3 2\n', 'parámetro por referencia y por valor');
+  ok(run(q, { refAsValue: true }).out === '1 2\n', 'trampa: el & olvidado');
+  const R = listingOf(q);
+  ok(R.c.includes('void cambia(int *x, int y)') && R.c.includes('int t = *x;') && R.c.includes('(*x)++;') && R.c.includes('cambia(&a, b);'), 'referencia en C', R.c);
+  ok(R.cpp.includes('void cambia(int &x, int y)') && R.cpp.includes('int t = x;') && R.cpp.includes('x++;') && R.cpp.includes('cambia(a, b);'), 'referencia en C++', R.cpp);
+  ok(R.java.includes('static void cambia(int[] x, int y)') && R.java.includes('x[0]++;') && R.java.includes('cambia(a, b);'), 'referencia en Java', R.java);
+  rejects({ funcs: [], main: [decl('int', ['a', int(1)]), ptr('p', 'a', 'addr')] }, 'variable compartida', '&a de una variable no compartida');
+  rejects({ funcs: [], main: [box('a', int(1)), ptr('p', 'a', 'name')] }, 'falta el &', 'int *p = a con a entero');
+  rejects({ funcs: [], main: [arr('a', [1, 2]), arr('b', [3, 4]), ptr('a', 'b', 'name', false)] }, 'no es un apuntador', 'un arreglo no se reasigna');
+  const al: Program = { funcs: [], main: [arr('a', [1, 2, 3]), ptr('b', 'a', 'name'), aset('b', int(1), int(7)), dset('b', int(10), '+=', int(2)), print(true, at('a', int(1)), ' ', at('a', int(2)))] };
+  ok(run(al).out === '7 13\n', 'un apuntador a un arreglo es un alias');
 }
 
 // Cada ejercicio muestra un programa completo, distinto en cada lenguaje (si fuera el mismo texto en C, C++ y Java,

@@ -8,10 +8,10 @@ import { makeExercise } from '../../src/domain/registry';
 const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3, Number(s)); };
 const expected = (id: string) => { const a = exOf(id).answer; if (a.kind !== 'output') throw new Error('se esperaba salida'); return a.expected; };
 
-test('la página de Programación 1 muestra sus seis temas y abre un ejercicio', async ({ page }) => {
+test('la página de Programación 1 muestra sus siete temas y abre un ejercicio', async ({ page }) => {
   await page.goto('/#materia/programacion');
   await expect(page.locator('.home-title')).toHaveText('Programación 1', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(6);
+  await expect(page.locator('.topic-card')).toHaveCount(7);
   await page.getByRole('list', { name: 'Tipos de ejercicio de Ciclos' }).getByRole('button', { name: /Rastreo de ciclos/ }).click();
   await expect(page).toHaveURL(/#pl-trace\/1\/\d+$/);
   await expect(page.locator('textarea.output-field')).toBeVisible({ timeout: 20_000 });
@@ -224,6 +224,37 @@ test('matrices: el parámetro lleva las columnas en C y la figura se elige por s
   await page.getByRole('button', { name: /Solución/ }).click();
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   await expect(page.locator('.st-table table').first()).toContainText('Selecciona');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('apuntadores: el mismo paso por referencia en cada lenguaje, la trampa del & olvidado y la tabla de memoria', async ({ page }) => {
+  test.setTimeout(90_000);
+  const id = 'pp-ref/1/1';
+  const a = exOf(id).answer;
+  if (a.kind !== 'output' || !a.traps?.length) throw new Error('se esperaba salida con trampa');
+  await openExercise(page, id);
+  const panel = page.getByRole('tabpanel');
+  await page.getByRole('tab', { name: 'C', exact: true }).click();
+  await expect(panel).toContainText('int siguiente(int *x)');
+  await expect(panel).toContainText('siguiente(&a)');
+  await page.getByRole('tab', { name: 'C++' }).click();
+  await expect(panel).toContainText('int siguiente(int &x)');
+  await page.getByRole('tab', { name: 'Java' }).click();
+  await expect(panel).toContainText('static int siguiente(int[] x)');
+  await expect(panel).toContainText('int[] a = {7};');
+  const ta = page.locator('textarea.output-field');
+  await ta.fill(a.traps[0].expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('si los parámetros fueran por valor');
+  await ta.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await openExercise(page, 'pp-ptr/1/1');
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.st-table table').first()).toContainText('apunta a');
+  await expect(page.locator('.st-table table').first()).toContainText('→ a');
   await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
 });
