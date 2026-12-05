@@ -2,7 +2,7 @@
 // residuo con el signo del dividendo, conversiones, incrementos, cortocircuito, switch con fall-through y
 // ciclos), listados en los tres lenguajes y verificación de la salida escrita por el alumno.
 // La comparación con compiladores reales está en scripts/verify-programs.ts (npm run verify:programs).
-import { arr, aset, at, at2, bin, box, bvar, call, cast, ch, chr, dbl, decl, deref, dset, exec, fn, inc, int, len, listing, listingOf, mat, mset, mstep, mzeros, peq, print, ptr, rarg, ret, rset, rstep, run, rvar, set, step, str, v, zeros, type Expr, type Program, type Stmt } from '../src/domain/programming/lang';
+import { arr, aset, at, at2, bin, box, bvar, call, cast, ch, chr, dbl, decl, deref, dset, exec, fn, inc, int, len, listing, listingOf, mat, mset, mstep, mzeros, peq, print, ptr, rarg, ret, rset, rstep, run, rvar, set, step, str, v, zeros, sdecl, scopy, salias, fset, fld, optr, mexec, sval, sref, oself, type Expr, type Program, type Stmt } from '../src/domain/programming/lang';
 import { checkOutput } from '../src/checking/output';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
 import { AREA_TOPICS } from '../src/domain/types';
@@ -167,6 +167,35 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
   rejects({ funcs: [], main: [arr('a', [1, 2]), arr('b', [3, 4]), ptr('a', 'b', 'name', false)] }, 'no es un apuntador', 'un arreglo no se reasigna');
   const al: Program = { funcs: [], main: [arr('a', [1, 2, 3]), ptr('b', 'a', 'name'), aset('b', int(1), int(7)), dset('b', int(10), '+=', int(2)), print(true, at('a', int(1)), ' ', at('a', int(2)))] };
   ok(run(al).out === '7 13\n', 'un apuntador a un arreglo es un alias');
+}
+
+// Estructuras y clases: asignar una estructura la copia (en Java, con new), un apuntador o referencia es el mismo
+// objeto, y una función recibe la estructura por valor (copia) o por referencia.
+{
+  const rejects = (prog: Program, msg: string, name: string) => { try { run(prog); ok(false, name, 'no se rechazó'); } catch (e) { ok((e as Error).message.includes(msg), name, (e as Error).message); } };
+  const P = { name: 'Punto', fields: ['x', 'y'] };
+  const p: Program = { structs: [P], funcs: [], main: [sdecl('Punto', 'a', [int(3), int(7)]), scopy('Punto', 'b', 'a'), salias('Punto', 'r', 'a'), fset('b', 'x', int(10), '+='), fset(optr('r'), 'y', int(1)), print(true, fld('a', 'x'), ' ', fld('a', 'y'), ' ', fld('b', 'x'), ' ', fld('b', 'y'))] };
+  ok(run(p).out === '3 1 13 7\n', 'copia y alias de una estructura', run(p).out);
+  ok(run(p, { shareStructs: true }).out === '13 1 13 1\n', 'trampa: la copia compartida');
+  ok(run(p, { copyStructs: true }).out === '3 7 13 7\n', 'trampa: el alias como copia');
+  const L = listingOf(p);
+  ok(L.c.includes('struct Punto {') && L.c.includes('struct Punto a = {3, 7};') && L.c.includes('struct Punto b = a;') && L.c.includes('struct Punto *r = &a;') && L.c.includes('r->y = 1;'), 'estructura en C', L.c);
+  ok(L.cpp.includes('Punto b = a;') && L.cpp.includes('Punto &r = a;') && L.cpp.includes('r.y = 1;'), 'estructura en C++', L.cpp);
+  ok(L.java.includes('Punto a = new Punto(3, 7);') && L.java.includes('Punto b = new Punto(a.x, a.y);') && L.java.includes('Punto r = a;'), 'estructura en Java', L.java);
+  const crece = fn('crece', 'void', [['S&', 'q', 'Punto']], [fset(optr('q'), 'x', int(2), '*=')]);
+  const nada = fn('nada', 'void', [['S', 'q', 'Punto']], [fset('q', 'x', int(0))]);
+  const f: Program = { structs: [P], funcs: [crece, nada], main: [sdecl('Punto', 'a', [int(3), int(7)]), exec('crece', sref('a')), exec('nada', sval('a', 'Punto', true)), print(true, fld('a', 'x'))] };
+  ok(run(f).out === '6\n', 'estructura por referencia y por valor', run(f).out);
+  ok(run(f, { shareStructs: true }).out === '0\n', 'trampa: el paso por valor compartido');
+  const F = listingOf(f);
+  ok(F.c.includes('void crece(struct Punto *q)') && F.c.includes('crece(&a);') && F.c.includes('nada(a);'), 'parámetros de estructura en C', F.c);
+  ok(F.java.includes('nada(new Punto(a.x, a.y));'), 'copia explícita en Java', F.java);
+  const C = { name: 'Contador', fields: ['n'], cls: true, self: 'ct', methods: [fn('suma', 'void', [['int', 'k']], [fset(oself('ct'), 'n', v('k'), '+=')])] };
+  const m: Program = { structs: [C], funcs: [], main: [sdecl('Contador', 'ct', [int(1)]), mexec('ct', 'suma', int(4)), print(true, fld('ct', 'n'))] };
+  ok(run(m).out === '5\n', 'método de una clase', run(m).out);
+  const M = listingOf(m);
+  ok(M.c.includes('suma(&ct, 4);') && M.cpp.includes('class Contador') && M.cpp.includes('ct.suma(4);') && M.java.includes('ct.suma(4);'), 'método en C, C++ y Java', M);
+  rejects({ structs: [P], funcs: [], main: [sdecl('Punto', 'a', [int(3)])] }, '', 'faltan campos al declarar');
 }
 
 // Cada ejercicio muestra un programa completo, distinto en cada lenguaje (si fuera el mismo texto en C, C++ y Java,

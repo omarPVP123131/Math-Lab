@@ -2431,3 +2431,94 @@ Respuesta: $\begin{array}{l}\texttt{quedan~3} \\ \texttt{8~8~5~}\end{array}$ · 
 Campos de respuesta:
 
 - `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+## Estructuras y clases
+
+Notación del tema: [glosario](glosario.md#estructuras-y-clases).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `ps-copy` | Campos, copias y referencias | Salida de un programa (texto, línea por línea) |
+| `ps-array` | Arreglos de estructuras | Salida de un programa (texto, línea por línea) |
+| `ps-func` | Estructuras y funciones | Salida de un programa (texto, línea por línea) |
+| `ps-class` | Clases y métodos | Salida de un programa (texto, línea por línea) |
+
+### Campos, copias y referencias (`ps-copy`)
+
+Salida de programas con estructuras: en C y C++ asignar una estructura copia sus campos, mientras que un apuntador (struct Punto *r = &a) o una referencia (Punto &r = a) dan otro nombre al mismo objeto; en Java los objetos siempre se manejan por referencia y la copia se hace con new. Copiar y modificar la copia (básico); una copia y una referencia al mismo objeto (intermedio); copias y referencias a elementos de un arreglo de estructuras (avanzado).
+
+**Ejemplo, nivel Básico** — `ps-copy/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{a:~x~=~5,~y~=~9} \\ \texttt{b:~x~=~1,~y~=~18}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `ps-copy/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{103~97} \\ \texttt{102~55} \\ \texttt{103~90} \\ \texttt{t:~103~0}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Arreglos de estructuras (`ps-array`)
+
+Salida de programas que recorren un arreglo de registros con g[i].campo: filtrar, contar y promediar alumnos (básico); el producto de mayor o menor valor, con un empate (intermedio); ordenar por un campo con la burbuja, intercambiando registros completos (avanzado).
+
+**Ejemplo, nivel Básico** — `ps-array/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{101~102~} \\ \texttt{aprobados:~2} \\ \texttt{promedio:~55}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `ps-array/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{102~84} \\ \texttt{101~73} \\ \texttt{103~55} \\ \texttt{104~49}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Estructuras y funciones (`ps-func`)
+
+Salida de programas que pasan estructuras a funciones: por valor (una copia: struct Punto p, Punto p) o por referencia (struct Punto *p con p->x en C, Punto &p en C++); en Java la función recibe siempre una referencia y la copia se hace con new. La misma operación por valor y por referencia (básico); funciones que calculan y que modifican, con una copia (intermedio); un arreglo de estructuras compartido y un elemento por valor (avanzado).
+
+**Ejemplo, nivel Básico** — `ps-func/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{dentro:~x~=~4,~y~=~36} \\ \texttt{a:~x~=~1,~y~=~9} \\ \texttt{a:~x~=~4,~y~=~36} \\ \texttt{dentro:~x~=~14,~y~=~72} \\ \texttt{a:~x~=~7,~y~=~36}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `ps-func/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{mejor:~103~con~81} \\ \texttt{55~49~81~66~}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Clases y métodos (`ps-class`)
+
+Salida de programas con objetos y métodos: c.deposita(50) en C++ y Java; en C, una estructura y funciones que reciben su dirección, deposita(&c, 50). Una cuenta o un contador con una secuencia de llamadas (básico); dos cuentas, una referencia, una copia y transferencias (intermedio); un arreglo de cuentas con transferencias en cadena (avanzado).
+
+**Ejemplo, nivel Básico** — `ps-class/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{valor~=~0,~vueltas~=~3} \\ \texttt{valor~=~1,~vueltas~=~3}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `ps-class/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{cuenta~1:~20} \\ \texttt{cuenta~2:~10} \\ \texttt{cuenta~3:~120}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.

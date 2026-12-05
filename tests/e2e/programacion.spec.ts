@@ -1,4 +1,4 @@
-// Programación 1 (0.21.0; funciones y recursión desde 0.22.0): listados en C, C++ y Java con pestañas (la elección se recuerda), salida del
+// Programación 1 (0.21.0; funciones y recursión desde 0.22.0; estructuras y clases desde 0.26.0): listados en C, C++ y Java con pestañas (la elección se recuerda), salida del
 // programa escrita en un área de texto (los espacios del final no cuentan; los saltos de línea sí),
 // partes de opción y numéricas, tablas de rastreo en la solución y accesibilidad.
 import { test, expect } from '@playwright/test';
@@ -8,10 +8,10 @@ import { makeExercise } from '../../src/domain/registry';
 const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3, Number(s)); };
 const expected = (id: string) => { const a = exOf(id).answer; if (a.kind !== 'output') throw new Error('se esperaba salida'); return a.expected; };
 
-test('la página de Programación 1 muestra sus siete temas y abre un ejercicio', async ({ page }) => {
+test('la página de Programación 1 muestra sus ocho temas y abre un ejercicio', async ({ page }) => {
   await page.goto('/#materia/programacion');
   await expect(page.locator('.home-title')).toHaveText('Programación 1', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(7);
+  await expect(page.locator('.topic-card')).toHaveCount(8);
   await page.getByRole('list', { name: 'Tipos de ejercicio de Ciclos' }).getByRole('button', { name: /Rastreo de ciclos/ }).click();
   await expect(page).toHaveURL(/#pl-trace\/1\/\d+$/);
   await expect(page.locator('textarea.output-field')).toBeVisible({ timeout: 20_000 });
@@ -255,6 +255,35 @@ test('apuntadores: el mismo paso por referencia en cada lenguaje, la trampa del 
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   await expect(page.locator('.st-table table').first()).toContainText('apunta a');
   await expect(page.locator('.st-table table').first()).toContainText('→ a');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('estructuras: la copia en cada lenguaje, la trampa de la copia compartida y la tabla de objetos', async ({ page }) => {
+  test.setTimeout(90_000);
+  const id = 'ps-copy/1/1';
+  const a = exOf(id).answer;
+  if (a.kind !== 'output' || !a.traps?.length) throw new Error('se esperaba salida con trampa');
+  await openExercise(page, id);
+  const panel = page.getByRole('tabpanel');
+  await page.getByRole('tab', { name: 'C', exact: true }).click();
+  await expect(panel).toContainText('struct Rect b = a;');
+  await page.getByRole('tab', { name: 'C++' }).click();
+  await expect(panel).toContainText('Rect b = a;');
+  await page.getByRole('tab', { name: 'Java' }).click();
+  await expect(panel).toContainText('Rect b = new Rect(a.ancho, a.alto);');
+  const ta = page.locator('textarea.output-field');
+  await ta.fill(a.traps[0].expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('compartiera el objeto');
+  await ta.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await openExercise(page, 'ps-class/2/1');
+  await expect(page.getByRole('tabpanel')).toContainText('transfiere');
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.st-table table').last()).toContainText('→ b');
   await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
 });

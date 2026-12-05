@@ -1395,6 +1395,31 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'Dos nombres para el mismo arreglo: asignar un arreglo a un apuntador (o a otra variable arreglo en Java) copia la dirección, no los elementos, y un cambio por un nombre se ve por el otro. Para copiar los elementos hace falta un ciclo.',
     textPattern: /\bint \*\w+ = [a-z]\w*;/,
   },
+  {
+    id: 'ps-struct', section: 'structs', tex: R`\texttt{struct Punto \{ int x; int y; \};}`, name: 'Estructura (struct)',
+    meaning: 'Un tipo nuevo que agrupa varios campos bajo un nombre. En C la variable se declara `struct Punto p = {3, 7};` y los valores entre llaves van en el orden de los campos; en C++ basta `Punto p = {3, 7};`. Java no tiene struct: se usa una clase con constructor, `Punto p = new Punto(3, 7);`.',
+    textPattern: /\bstruct \w+ \{/,
+  },
+  {
+    id: 'ps-field', section: 'structs', tex: R`\texttt{p.x},\ \texttt{r->x}`, name: 'Campo de una estructura (. y ->)',
+    meaning: 'El punto elige un campo del objeto: `p.x`, o `g[i].nota` en un arreglo de estructuras. Con un apuntador a la estructura (en C) se usa la flecha: `r->x` es lo mismo que `(*r).x`. En C++ con referencias y en Java siempre se usa el punto.',
+    textPattern: /\b[a-z]\w*(?:\[[^\]]+\])?(?:\.|->)[a-z]\w*/,
+  },
+  {
+    id: 'ps-copy', section: 'structs', tex: R`\texttt{struct Punto q = p;}`, name: 'Copia de una estructura',
+    meaning: 'En C y C++, asignar una estructura (o pasarla por valor) copia todos sus campos: después, cambiar la copia no afecta al original. En Java, `Punto q = p;` no copia: los dos nombres son el mismo objeto, y una copia se hace con `new Punto(p.x, p.y)`.',
+    textPattern: /\bstruct \w+ \w+ = [a-z]\w*(?:\[[^\]]+\])?;/,
+  },
+  {
+    id: 'ps-array', section: 'structs', tex: R`\texttt{struct Alumno g[] = \{\{1, 8\}, \{2, 6\}\};}`, name: 'Arreglo de estructuras',
+    meaning: 'Cada casilla es un registro completo: `g[i]` es una estructura y `g[i].nota` uno de sus campos. Intercambiar `g[i]` con `g[j]` mueve el registro entero; intercambiar solo un campo separa los datos de su dueño.',
+    textPattern: /\bstruct \w+ \w+\[\d*\] = \{\s*\{/,
+  },
+  {
+    id: 'ps-method', section: 'structs', tex: R`\texttt{c.deposita(50)}`, name: 'Clase y método',
+    meaning: 'Una clase junta los campos con las funciones que trabajan sobre ellos (métodos). `c.deposita(50)` llama al método con el objeto `c`, y dentro del método un campo escrito solo (`saldo`) es el de ese objeto. En C se escribe una función que recibe la dirección del objeto: `deposita(&c, 50)`, con `c->saldo` dentro.',
+    textPattern: /\bmétodos?\b/,
+  },
 ];
 
 /** Símbolos que cambian de significado según el tema. */

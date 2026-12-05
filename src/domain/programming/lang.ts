@@ -39,7 +39,28 @@ export type Expr =
   /** carácter de una cadena: s[i] en C y C++, s.charAt(i) en Java */
   | { k: 'chr'; name: string; i: Expr }
   /** longitud de una cadena: strlen(s) en C, s.length() en C++ y Java */
-  | { k: 'len'; name: string };
+  | { k: 'len'; name: string }
+  /** campo de un objeto: p.x, g[i].x, r->x (apuntador en C), x (dentro de un método) */
+  | { k: 'fld'; o: ORef; f: string }
+  /** argumento estructura por valor: p en C y C++; en Java, new Punto(p.x, p.y) si `jcopy` (si no, la referencia) */
+  | { k: 'sval'; o: ORef; st: string; jcopy: boolean }
+  /** argumento estructura por referencia: &p en C, p en C++ y Java */
+  | { k: 'sref'; o: ORef }
+  /** llamada a un método que devuelve int: c.saldoCon(5) en C++ y Java, saldoCon(&c, 5) en C */
+  | { k: 'mcall'; o: ORef; m: string; args: Expr[] };
+
+/**
+ * Objeto (estructura) al que se refiere una expresión: una variable, un elemento de un arreglo de estructuras
+ * (`i`), un apuntador o referencia (`via: 'ptr'`: r->x en C, r.x en C++ y Java) o el objeto del método actual
+ * (`via: 'self'`: en C, el parámetro apuntador `obj`, como c->saldo; en C++ y Java, el campo solo).
+ */
+export interface ORef { obj: string; i?: Expr; via?: 'ptr' | 'self' }
+/**
+ * Estructura con campos int. En C es un struct y sus métodos son funciones que reciben un apuntador
+ * (`self`, como `struct Cuenta *c`); en C++, un struct (o una clase con todo público, si `cls`) con funciones
+ * miembro; en Java, una clase anidada con constructor.
+ */
+export interface StructDef { name: string; fields: string[]; methods?: Func[]; cls?: boolean; self?: string }
 
 export type AsgOp = '=' | '+=' | '-=' | '*=' | '/=' | '%=';
 export type Stmt =
@@ -79,18 +100,33 @@ export type Stmt =
   | { k: 'dset'; name: string; i?: Expr; op: AsgOp; e: Expr }
   /** asignación a un parámetro por referencia: *x = e (C), x = e (C++), x[0] = e (Java) */
   | { k: 'rset'; name: string; op: AsgOp; e: Expr }
-  | { k: 'rstep'; name: string; op: '++' | '--' };
+  | { k: 'rstep'; name: string; op: '++' | '--' }
+  /** struct Punto p = {1, 2}; (C), Punto p = {1, 2}; (C++), Punto p = new Punto(1, 2); (Java) */
+  | { k: 'sdecl'; st: string; name: string; init: Expr[] }
+  /** arreglo de estructuras con valores iniciales: struct Alumno g[] = {{1, 80}, …}; Alumno[] g = {new Alumno(1, 80), …}; */
+  | { k: 'sarr'; st: string; name: string; init: number[][] }
+  | { k: 'fset'; o: ORef; f: string; op: AsgOp; e: Expr }
+  | { k: 'fstep'; o: ORef; f: string; op: '++' | '--' }
+  /** copia: struct Punto q = p; (C y C++ copian los campos); en Java, Punto q = new Punto(p.x, p.y); */
+  | { k: 'scopy'; st: string; to: ORef; from: ORef; decl: boolean }
+  /** otro nombre para el mismo objeto: struct Punto *r = &p; (C), Punto &r = p; (C++), Punto r = p; (Java) */
+  | { k: 'salias'; st: string; name: string; to: ORef }
+  /** intercambio de dos elementos de un arreglo de estructuras con una variable temporal */
+  | { k: 'sswap'; st: string; name: string; i: Expr; j: Expr; tmp: string }
+  /** llamada a un método como instrucción */
+  | { k: 'mexec'; o: ORef; m: string; args: Expr[] };
 
 /** Tipo de un parámetro: escalar, arreglo de int (se pasa su dirección o referencia) o cadena. */
 /** `int&`: int por referencia (int *x en C, int &x en C++, int[] x en Java). */
-export type ParamTy = Ty | 'int[]' | 'int[][]' | 'string' | 'int&';
+/** `S`, `S&` y `S[]`: estructura `st` por valor, por referencia (struct X *p en C, X &p en C++, X p en Java) y arreglo de estructuras. */
+export type ParamTy = Ty | 'int[]' | 'int[][]' | 'string' | 'int&' | 'S' | 'S&' | 'S[]';
 
 /** Función: los parámetros se pasan por valor (los tres lenguajes copian los int y double). */
 /** `cols`: número de columnas de un parámetro matriz (C y C++ lo exigen en la declaración: `int m[][3]`). */
-export interface Param { t: ParamTy; name: string; cols?: number }
+export interface Param { t: ParamTy; name: string; cols?: number; st?: string }
 export interface Func { name: string; ret: Ty | 'void'; params: Param[]; body: Stmt[] }
 /** Programa con funciones, que se escriben antes de main (en C, cada una después de las que llama). */
-export interface Program { funcs: Func[]; main: Stmt[] }
+export interface Program { funcs: Func[]; main: Stmt[]; structs?: StructDef[] }
 
 /** Variables que se registran cada vez que se evalúa la condición de un ciclo (tabla de rastreo). */
 export interface Trace { id: string; vars: string[]; arrs?: string[] }
@@ -137,11 +173,27 @@ export const ptr = (name: string, to: string, how: 'addr' | 'name', decl = true)
 export const dset = (name: string, e: Expr, op: AsgOp = '=', i?: Expr): Stmt => (i ? { k: 'dset', name, i, op, e } : { k: 'dset', name, op, e });
 export const rset = (name: string, e: Expr, op: AsgOp = '='): Stmt => ({ k: 'rset', name, op, e });
 export const rstep = (name: string, op: '++' | '--' = '++'): Stmt => ({ k: 'rstep', name, op });
-export const fn = (name: string, rt: Ty | 'void', params: [ParamTy, string, number?][], body: Stmt[]): Func => ({ name, ret: rt, params: params.map(([t, n, cols]) => ({ t, name: n, ...(cols ? { cols } : {}) })), body });
+export const fn = (name: string, rt: Ty | 'void', params: [ParamTy, string, (number | string)?][], body: Stmt[]): Func => ({ name, ret: rt, params: params.map(([t, n, x]) => ({ t, name: n, ...(typeof x === 'number' ? { cols: x } : typeof x === 'string' ? { st: x } : {}) })), body });
+// Estructuras y objetos.
+export const obj = (name: string, i?: Expr): ORef => (i ? { obj: name, i } : { obj: name });
+export const optr = (name: string): ORef => ({ obj: name, via: 'ptr' });
+export const oself = (name: string): ORef => ({ obj: name, via: 'self' });
+export const fld = (o: ORef | string, f: string): Expr => ({ k: 'fld', o: typeof o === 'string' ? obj(o) : o, f });
+export const sval = (o: ORef | string, st: string, jcopy: boolean): Expr => ({ k: 'sval', o: typeof o === 'string' ? obj(o) : o, st, jcopy });
+export const sref = (o: ORef | string): Expr => ({ k: 'sref', o: typeof o === 'string' ? obj(o) : o });
+export const mcall = (o: ORef | string, m: string, ...args: Expr[]): Expr => ({ k: 'mcall', o: typeof o === 'string' ? obj(o) : o, m, args });
+export const mexec = (o: ORef | string, m: string, ...args: Expr[]): Stmt => ({ k: 'mexec', o: typeof o === 'string' ? obj(o) : o, m, args });
+export const sdecl = (st: string, name: string, init: Expr[]): Stmt => ({ k: 'sdecl', st, name, init });
+export const sarr = (st: string, name: string, init: number[][]): Stmt => ({ k: 'sarr', st, name, init });
+export const fset = (o: ORef | string, f: string, e: Expr, op: AsgOp = '='): Stmt => ({ k: 'fset', o: typeof o === 'string' ? obj(o) : o, f, op, e });
+export const fstep = (o: ORef | string, f: string, op: '++' | '--' = '++'): Stmt => ({ k: 'fstep', o: typeof o === 'string' ? obj(o) : o, f, op });
+export const scopy = (st: string, to: ORef | string, from: ORef | string, decl = true): Stmt => ({ k: 'scopy', st, to: typeof to === 'string' ? obj(to) : to, from: typeof from === 'string' ? obj(from) : from, decl });
+export const salias = (st: string, name: string, to: ORef | string): Stmt => ({ k: 'salias', st, name, to: typeof to === 'string' ? obj(to) : to });
+export const sswap = (st: string, name: string, i: Expr, j: Expr, tmp = 't'): Stmt => ({ k: 'sswap', st, name, i, j, tmp });
 
 // ── Escritura del código ───────────────────────────────────────────────────────────────────────
 const PREC: Record<BinOp, number> = { '*': 12, '/': 12, '%': 12, '+': 11, '-': 11, '<': 9, '<=': 9, '>': 9, '>=': 9, '==': 8, '!=': 8, '&&': 4, '||': 3 };
-const prec = (e: Expr): number => e.k === 'deref' || e.k === 'rvar' || e.k === 'rarg' ? 13 : e.k === 'peq' ? 9 : e.k === 'bin' ? PREC[e.op] : e.k === 'lit' && e.v.sign() < 0 ? 13 : e.k === 'neg' || e.k === 'not' || e.k === 'cast' ? 13 : e.k === 'inc' ? (e.post ? 14 : 13) : 15;
+const prec = (e: Expr): number => e.k === 'deref' || e.k === 'rvar' || e.k === 'rarg' || e.k === 'sref' ? 13 : e.k === 'peq' ? 9 : e.k === 'bin' ? PREC[e.op] : e.k === 'lit' && e.v.sign() < 0 ? 13 : e.k === 'neg' || e.k === 'not' || e.k === 'cast' ? 13 : e.k === 'inc' ? (e.post ? 14 : 13) : 15;
 /** Literal de carácter: 'a' (solo ASCII imprimible, sin comillas ni barras). */
 const charLit = (q: Q) => `'${String.fromCharCode(Number(q.n))}'`;
 
@@ -180,12 +232,47 @@ export function code(e: Expr, lang: Lang = 'c'): string {
     case 'peq': return `${e.a} == ${e.b}`;
     case 'chr': return lang === 'java' ? `${e.name}.charAt(${code(e.i, lang)})` : `${e.name}[${code(e.i, lang)}]`;
     case 'len': return lang === 'c' ? `strlen(${e.name})` : `${e.name}.length()`;
+    case 'fld': return fldCode(e.o, e.f, lang);
+    case 'sval': {
+      if (lang === 'java' && e.jcopy) return newObj(e.st, e.o, lang);
+      return e.o.via === 'ptr' && lang === 'c' ? `*${e.o.obj}` : e.o.via === 'self' ? selfObj(e.o, lang) : orefCode(e.o, lang);
+    }
+    case 'sref': return refArg(e.o, lang);
+    case 'mcall': return mcallCode(e.o, e.m, e.args, lang);
     case 'bin': {
       const p = PREC[e.op];
       return `${wrap(e.a, p, false, lang)} ${e.op} ${wrap(e.b, p, true, lang)}`;
     }
   }
 }
+// Estructuras: definiciones del programa que se escribe (para las copias de Java, new Punto(p.x, p.y)).
+let STRUCTS = new Map<string, StructDef>();
+const structOf = (st: string) => STRUCTS.get(st) ?? (() => { throw new Error(`estructura sin definir: ${st}`); })();
+const orefCode = (o: ORef, lang: Lang) => (o.i ? `${o.obj}[${code(o.i, lang)}]` : o.obj);
+/** El objeto del método como valor: *c en C, *this en C++, this en Java. */
+const selfObj = (o: ORef, lang: Lang) => (lang === 'c' ? `*${o.obj}` : lang === 'cpp' ? '*this' : 'this');
+function fldCode(o: ORef, f: string, lang: Lang): string {
+  if (o.via === 'self') return lang === 'c' ? `${o.obj}->${f}` : f;
+  if (o.via === 'ptr') return lang === 'c' ? `${o.obj}->${f}` : `${o.obj}.${f}`;
+  return `${orefCode(o, lang)}.${f}`;
+}
+const newObj = (st: string, o: ORef, lang: Lang) => `new ${st}(${structOf(st).fields.map(f => fldCode(o, f, lang)).join(', ')})`;
+/** Argumento por referencia: &p o &g[i] en C (un apuntador o el objeto del método ya son direcciones); p en C++ y Java. */
+function refArg(o: ORef, lang: Lang): string {
+  if (o.via === 'self') return lang === 'c' ? o.obj : lang === 'cpp' ? '*this' : 'this';
+  if (o.via === 'ptr') return o.obj;
+  return lang === 'c' ? `&${orefCode(o, lang)}` : orefCode(o, lang);
+}
+function mcallCode(o: ORef, m: string, args: Expr[], lang: Lang): string {
+  const as = args.map(a => code(a, lang));
+  if (lang === 'c') return `${m}(${[refArg(o, lang), ...as].join(', ')})`;
+  if (o.via === 'self') return `${m}(${as.join(', ')})`;
+  return `${orefCode(o, lang)}.${m}(${as.join(', ')})`;
+}
+const sType = (st: string, lang: Lang) => (lang === 'c' ? `struct ${st}` : st);
+/** Valor de una estructura en un listado: {1, 80} en C y C++, new Alumno(1, 80) en Java. */
+const sLit = (st: string, vals: string[], lang: Lang) => (lang === 'java' ? `new ${st}(${vals.join(', ')})` : `{${vals.join(', ')}}`);
+
 /** El operando `e` de un operador de precedencia `p`: entre paréntesis si hace falta (o si es un negativo a la derecha). */
 function wrap(e: Expr, p: number, right: boolean, lang: Lang): string {
   const s = code(e, lang);
@@ -212,7 +299,7 @@ function typeOf(e: Expr, env: Map<string, Ty>): Ty | 'bool' {
     case 'var': case 'inc': return env.get(e.name) ?? 'int';
     case 'idx': case 'idx2': case 'len': case 'bvar': case 'deref': case 'rvar': return 'int';
     case 'peq': return 'bool';
-    case 'rarg': return 'int';
+    case 'rarg': case 'fld': case 'mcall': case 'sval': case 'sref': return 'int';
     case 'chr': return 'char';
     case 'neg': { const t = typeOf(e.a, env); return t === 'char' ? 'int' : t; }
     case 'not': return 'bool';
@@ -284,6 +371,28 @@ const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
     case 'rset': return `${code({ k: 'rvar', name: s.name }, lang)} ${s.op} ${code(s.e, lang)};`;
     case 'rstep': return lang === 'c' ? `(*${s.name})${s.op};` : `${code({ k: 'rvar', name: s.name }, lang)}${s.op};`;
     case 'step': return s.pre ? `${s.op}${s.name};` : `${s.name}${s.op};`;
+    case 'sdecl': return `${sType(s.st, lang)} ${s.name} = ${sLit(s.st, s.init.map(e => code(e, lang)), lang)};`;
+    case 'sarr': {
+      const rowsText = s.init.map(r => sLit(s.st, r.map(String), lang));
+      const flat = `{${rowsText.join(', ')}}`;
+      const vals = flat.length > 40 ? `{\n${rowsText.map(r => `    ${r}`).join(',\n')}\n}` : flat;
+      return lang === 'java' ? `${s.st}[] ${s.name} = ${vals};` : `${sType(s.st, lang)} ${s.name}[] = ${vals};`;
+    }
+    case 'fset': return `${fldCode(s.o, s.f, lang)} ${s.op} ${code(s.e, lang)};`;
+    case 'fstep': return `${fldCode(s.o, s.f, lang)}${s.op};`;
+    case 'scopy': {
+      const src = lang === 'java' ? newObj(s.st, s.from, lang) : s.from.via === 'ptr' && lang === 'c' ? `*${s.from.obj}` : s.from.via === 'self' ? selfObj(s.from, lang) : orefCode(s.from, lang);
+      return s.decl ? `${sType(s.st, lang)} ${s.to.obj} = ${src};` : `${orefCode(s.to, lang)} = ${src};`;
+    }
+    case 'salias': {
+      const to = s.to.via === 'self' ? refArg(s.to, lang) : orefCode(s.to, lang);
+      return lang === 'c' ? `struct ${s.st} *${s.name} = ${s.to.via ? to : '&' + to};` : lang === 'cpp' ? `${s.st} &${s.name} = ${s.to.via === 'self' ? '*this' : to};` : `${s.st} ${s.name} = ${to};`;
+    }
+    case 'sswap': {
+      const a = `${s.name}[${code(s.i, lang)}]`, b = `${s.name}[${code(s.j, lang)}]`;
+      return [`${sType(s.st, lang)} ${s.tmp} = ${a};`, `${a} = ${b};`, `${b} = ${s.tmp};`].join('\n');
+    }
+    case 'mexec': return `${mcallCode(s.o, s.m, s.args, lang)};`;
     case 'print': return printStmt(s, lang, env);
     case 'break': return 'break;';
     case 'continue': return 'continue;';
@@ -348,31 +457,55 @@ export function emit(body: Stmt[], lang: Lang, full: boolean): string {
 }
 
 /** Tipos de los parámetros y las variables locales de una función. */
-const isScalar = (t: ParamTy): t is Ty => t !== 'int[]' && t !== 'int[][]' && t !== 'string' && t !== 'int&';
+const isScalar = (t: ParamTy): t is Ty => t === 'int' || t === 'double' || t === 'char';
 const funcTypes = (f: Func) => declTypes(f.body, new Map(f.params.filter(p => isScalar(p.t)).map(p => [p.name, p.t] as [string, Ty])));
 
 /** Programa completo: las funciones (en el orden dado) y después main. */
 export function emitProgram(p: Program, lang: Lang): string {
+  STRUCTS = new Map((p.structs ?? []).map(d => [d.name, d]));
   const fin = lang === 'java' ? '        ' : '    ';
-  const funcs = p.funcs.flatMap(f => {
-    const pt = (x: Param) => x.t === 'int[]' ? (lang === 'java' ? `int[] ${x.name}` : `int ${x.name}[]`)
+  const pt = (x: Param) => x.t === 'S' ? `${sType(x.st!, lang)} ${x.name}`
+      : x.t === 'S&' ? (lang === 'c' ? `struct ${x.st} *${x.name}` : lang === 'cpp' ? `${x.st} &${x.name}` : `${x.st} ${x.name}`)
+      : x.t === 'S[]' ? (lang === 'java' ? `${x.st}[] ${x.name}` : `${sType(x.st!, lang)} ${x.name}[]`)
+      : x.t === 'int[]' ? (lang === 'java' ? `int[] ${x.name}` : `int ${x.name}[]`)
       : x.t === 'int[][]' ? (lang === 'java' ? `int[][] ${x.name}` : `int ${x.name}[][${x.cols ?? noCols()}]`)
       : x.t === 'string' ? (lang === 'c' ? `char ${x.name}[]` : lang === 'cpp' ? `string ${x.name}` : `String ${x.name}`)
       : x.t === 'int&' ? (lang === 'c' ? `int *${x.name}` : lang === 'cpp' ? `int &${x.name}` : `int[] ${x.name}`) : `${x.t} ${x.name}`;
+  const funcs = p.funcs.flatMap(f => {
     const params = f.params.length ? f.params.map(pt).join(', ') : lang === 'c' ? 'void' : '';
     const head = `${lang === 'java' ? '    static ' : ''}${f.ret} ${f.name}(${params}) {`;
     return [head, ...block(f.body, lang, funcTypes(f), fin), lang === 'java' ? '    }' : '}', ''];
   });
+  const structs = (p.structs ?? []).flatMap(d => structLines(d, lang, pt));
   const env = declTypes(p.main);
-  if (lang === 'java' && usesKinds(p, ['box', 'int&'])) {
-    const note = ['// Java no tiene apuntadores ni paso por referencia de un int: la variable que se comparte', '// se guarda en un arreglo de 1 elemento y se usa como a[0].'];
-    return [...note, 'public class Main {', ...funcs, '    public static void main(String[] args) {', ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
+  if (lang === 'java') {
+    const note: string[] = [];
+    if (usesKinds(p, ['box', 'int&'])) note.push('// Java no tiene apuntadores ni paso por referencia de un int: la variable que se comparte', '// se guarda en un arreglo de 1 elemento y se usa como a[0].');
+    if (usesKinds(p, ['salias', 'scopy', 'sval', 'S&'])) { const st = p.structs![0].name; note.push(`// En Java un objeto se maneja por referencia: ${st} q = p; no lo copia (q y p son`, '// el mismo objeto). Una copia se crea con new.'); }
+    return [...note, 'public class Main {', ...structs, ...funcs, '    public static void main(String[] args) {', ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
   }
-  if (lang === 'java') return ['public class Main {', ...funcs, '    public static void main(String[] args) {', ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
   const usesStr = [...p.funcs.map(f => f.body), p.main].some(b => hasStmt(b, 'str')) || p.funcs.some(f => f.params.some(x => x.t === 'string'));
   const usesLen = lenUse(p).any;
   const head = lang === 'c' ? ['#include <stdio.h>', ...(usesLen ? ['#include <string.h>'] : []), ''] : ['#include <iostream>', ...(usesStr ? ['#include <string>'] : []), 'using namespace std;', ''];
-  return [...head, ...funcs, lang === 'c' ? 'int main(void) {' : 'int main() {', ...block(p.main, lang, env, '    '), '    return 0;', '}'].join('\n');
+  return [...head, ...structs, ...funcs, lang === 'c' ? 'int main(void) {' : 'int main() {', ...block(p.main, lang, env, '    '), '    return 0;', '}'].join('\n');
+}
+
+/** Definición de una estructura (y sus métodos) en un lenguaje. */
+function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string): string[] {
+  const ms = d.methods ?? [];
+  const params = (f: Func) => f.params.map(pt).join(', ');
+  if (lang === 'c') {
+    const self = d.self ?? 'self';
+    const fns = ms.flatMap(f => [`${f.ret} ${f.name}(struct ${d.name} *${self}${f.params.length ? ', ' + params(f) : ''}) {`, ...block(f.body, lang, funcTypes(f), '    '), '}', '']);
+    return [`struct ${d.name} {`, ...d.fields.map(f => `    int ${f};`), '};', '', ...fns];
+  }
+  if (lang === 'cpp') {
+    const fns = ms.flatMap(f => ['', `    ${f.ret} ${f.name}(${params(f)}) {`, ...block(f.body, lang, funcTypes(f), '        '), '    }']);
+    return [`${d.cls ? 'class' : 'struct'} ${d.name} {`, ...(d.cls ? ['public:'] : []), ...d.fields.map(f => `    int ${f};`), ...fns, '};', ''];
+  }
+  const ctor = [`        ${d.name}(${d.fields.map(f => `int ${f}`).join(', ')}) {`, ...d.fields.map(f => `            this.${f} = ${f};`), '        }'];
+  const fns = ms.flatMap(f => ['', `        ${f.ret} ${f.name}(${params(f)}) {`, ...block(f.body, lang, funcTypes(f), '            '), '        }']);
+  return [`    static class ${d.name} {`, ...d.fields.map(f => `        int ${f};`), '', ...ctor, ...fns, '    }', ''];
 }
 
 export const listing = (body: Stmt[], full: boolean): CodeListing => ({ c: emit(body, 'c', full), cpp: emit(body, 'cpp', full), java: emit(body, 'java', full) });
@@ -399,11 +532,15 @@ export interface RunResult {
   matrices: Map<string, Q[][]>;
   /** después de cada instrucción de main: valor de cada variable compartida y a qué apunta cada apuntador */
   mem: MemSnap[];
+  /** objetos y arreglos de estructuras de main al terminar */
+  objects: Map<string, Q[]>;
+  structArrays: Map<string, Q[][]>;
 }
 /** `args`: valores de los argumentos; los arreglos y las cadenas se muestran como texto («{3, 1, 4}», «"hola"»). */
 export interface CallRow { depth: number; f: string; args: (Val | string)[]; ret: Val | null; outBefore: string; outAfter: string }
 export class InvalidProgram extends Error {}
-export interface MemSnap { boxes: Record<string, number>; ptrs: Record<string, string> }
+/** `objs`: cada objeto de main (y cada elemento de sus arreglos de estructuras, «g[0]») como «{3, 4}», o «→ p» si es un apuntador o referencia a otro. */
+export interface MemSnap { boxes: Record<string, number>; ptrs: Record<string, string>; objs: Record<string, string> }
 
 const LIMIT = 2 ** 31;
 const BREAK = Symbol('break'), CONTINUE = Symbol('continue');
@@ -425,10 +562,15 @@ export interface RunOptions {
   copyArrays?: boolean;
   /** pasa por valor los parámetros por referencia (trampa de quien olvida el & o el *) */
   refAsValue?: boolean;
+  /** las referencias y apuntadores a estructuras se vuelven copias (trampa: creer que se copia el objeto) */
+  copyStructs?: boolean;
+  /** las copias de estructuras (q = p, paso por valor) se vuelven el mismo objeto (trampa: creer que se comparte) */
+  shareStructs?: boolean;
 }
 
 export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   const { funcs: fs, main: body } = Array.isArray(prog) ? { funcs: [], main: prog } : prog;
+  const structs = new Map((Array.isArray(prog) ? [] : prog.structs ?? []).map(d => [d.name, d]));
   const maxSteps = opts.maxSteps ?? 20000;
   const maxDepth = opts.maxDepth ?? 200;
   const funcs = new Map(fs.map(f => [f.name, f]));
@@ -446,6 +588,30 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   let boxes = new Set<string>(), ptrs = new Set<string>();
   const boxOf = (name: string) => (boxes.has(name) ? arrOf(name) : bad(`${name} no es una variable compartida`));
   const matOf = (name: string) => mats.get(name) ?? bad(`matriz sin declarar: ${name}`);
+  // Objetos (estructuras) de la función actual: cada uno es la lista de sus campos. Un apuntador o referencia
+  // (optr) es el mismo arreglo que su objeto; una copia es otro. `self`: el objeto del método actual.
+  let objs = new Map<string, Q[]>(), otype = new Map<string, string>(), optrs = new Set<string>(), sarrs = new Map<string, Q[][]>();
+  let self: { obj: Q[]; st: string } | null = null;
+  // Objetos con un apuntador o referencia vivo: reemplazarlos (g[i] = …, intercambiar elementos) cambiaría la
+  // salida entre C (el apuntador ve el lugar) y Java (la referencia ve el objeto anterior), así que se rechaza.
+  const aliased = new Map<Q[], number>();
+  let frameAliases: Q[][] = [];
+  const holdAlias = (o: Q[]) => { aliased.set(o, (aliased.get(o) ?? 0) + 1); frameAliases.push(o); };
+  const releaseAliases = (list: Q[][]) => { for (const o of list) { const n = aliased.get(o)! - 1; if (n) aliased.set(o, n); else aliased.delete(o); } };
+  const stOf = (st: string) => structs.get(st) ?? bad(`estructura sin definir: ${st}`);
+  const fieldIx = (st: string, f: string) => { const i = stOf(st).fields.indexOf(f); return i < 0 ? bad(`${st} no tiene el campo ${f}`) : i; };
+  const objText = (st: string, o: Q[]) => `{${stOf(st).fields.map((f, i) => `${f} = ${o[i].n}`).join(', ')}}`;
+  const resolve = (o: ORef): { obj: Q[]; st: string } => {
+    if (o.via === 'self') return self ?? bad('el objeto del método fuera de un método');
+    if (o.i) {
+      const g = sarrs.get(o.obj) ?? bad(`arreglo de estructuras sin declarar: ${o.obj}`);
+      return { obj: g[index(o.i, g.length, 'rango')], st: otype.get(o.obj)! };
+    }
+    const x = objs.get(o.obj) ?? bad(`objeto sin declarar: ${o.obj}`);
+    if (optrs.has(o.obj) !== (o.via === 'ptr')) bad(o.via === 'ptr' ? `${o.obj} no es un apuntador ni una referencia` : `${o.obj} es un apuntador: se usa ${o.obj}->campo`);
+    return { obj: x, st: otype.get(o.obj)! };
+  };
+  const newObjName = (name: string) => { if (objs.has(name) || sarrs.has(name) || env.has(name) || arrs.has(name)) bad(`${name} ya está declarado`); };
   const matText = (m: Q[][]) => `{${m.map(arrText).join(', ')}}`;
   /** Fila y columna de m[i][j], revisadas por separado (m[0][cols] no es m[1][0]: está fuera de rango). */
   const cell = (name: string, ei: Expr, ej: Expr): [Q[], number] => {
@@ -468,11 +634,20 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   let out = '', count = 0, depth = 0;
   // Llamadas evaluadas en la expresión actual y si alguna imprimió: si hay dos o más y alguna imprime, el
   // orden de la salida no está especificado en C y C++ (operandos y argumentos sin orden definido).
-  let root = { calls: 0, printed: false };
+  // También se registra lo que la instrucción lee (arreglos, objetos) y lo que modifican las funciones que llama:
+  // printf("%d %d", c.saldo, retira(&c, 30)) no tiene un orden definido en C (gcc evalúa primero la llamada).
+  type Root = { calls: number; printed: boolean; depth: number; reads: Set<object>; w: Set<object>; cw: Set<object> };
+  const newRoot = (): Root => ({ calls: 0, printed: false, depth, reads: new Set(), w: new Set(), cw: new Set() });
+  let root: Root = newRoot();
+  const R = (o: object) => { if (depth === root.depth) root.reads.add(o); };
+  const W = (o: object) => { if (depth > root.depth) root.cw.add(o); else root.w.add(o); };
   const evRoot = <T>(f: () => T): T => {
-    const saved = root; root = { calls: 0, printed: false };
+    const saved = root; root = newRoot();
     const x = f();
     if (root.calls > 1 && root.printed) bad('dos llamadas en la misma instrucción y alguna imprime (el orden no está definido en C)');
+    for (const o of root.cw) if (root.reads.has(o)) bad('una función modifica algo que se lee en la misma instrucción (el orden no está definido en C)');
+    for (const o of root.cw) saved.cw.add(o);
+    if (root.depth > saved.depth) for (const o of root.w) saved.cw.add(o);
     root = saved;
     return x;
   };
@@ -485,11 +660,11 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     switch (e.k) {
       case 'lit': return { t: e.t, v: e.v };
       case 'var': { const x = env.get(e.name); return x ?? bad(`variable sin valor: ${e.name}`); }
-      case 'idx': { const a = arrOf(e.name); return { t: 'int', v: a[index(e.i, a.length, 'rango')] }; }
-      case 'idx2': { const [row, j] = cell(e.name, e.i, e.j); return { t: 'int', v: row[j] }; }
-      case 'bvar': return { t: 'int', v: boxOf(e.name)[0] };
-      case 'rvar': return { t: 'int', v: arrOf(e.name)[0] };
-      case 'deref': { const a = arrOf(e.name); return { t: 'int', v: a[e.i ? index(e.i, a.length, 'rango') : 0] }; }
+      case 'idx': { const a = arrOf(e.name); R(a); return { t: 'int', v: a[index(e.i, a.length, 'rango')] }; }
+      case 'idx2': { const [row, j] = cell(e.name, e.i, e.j); R(row); return { t: 'int', v: row[j] }; }
+      case 'bvar': { const b = boxOf(e.name); R(b); return { t: 'int', v: b[0] }; }
+      case 'rvar': { const b = arrOf(e.name); R(b); return { t: 'int', v: b[0] }; }
+      case 'deref': { const a = arrOf(e.name); R(a); return { t: 'int', v: a[e.i ? index(e.i, a.length, 'rango') : 0] }; }
       case 'peq': return { t: 'bool', b: arrOf(e.a) === arrOf(e.b) };
       case 'rarg': return bad('&a solo puede ser argumento de un parámetro por referencia');
       case 'chr': { const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`); return { t: 'char', v: Q.of(t.charCodeAt(index(e.i, t.length, 'la cadena'))) }; }
@@ -505,6 +680,9 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         return e.post ? x : y;
       }
       case 'call': return callFn(e.f, e.args) ?? bad(`se usa el valor de ${e.f}, que es void`);
+      case 'fld': { const r = resolve(e.o); R(r.obj); if (e.o.i) R(sarrs.get(e.o.obj)!); return { t: 'int', v: r.obj[fieldIx(r.st, e.f)] }; }
+      case 'mcall': return callFn(e.m, e.args, e.o) ?? bad(`se usa el valor de ${e.m}, que es void`);
+      case 'sval': case 'sref': return bad('una estructura solo se pasa como argumento');
       case 'bin': {
         if (e.op === '&&' || e.op === '||') {
           const a = ev(e.a); if (a.t !== 'bool') bad('&& o || entre números');
@@ -554,6 +732,8 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       else if (e.k === 'idx' || e.k === 'chr') walk(e.i);
       else if (e.k === 'idx2') { walk(e.i); walk(e.j); }
       else if (e.k === 'deref' && e.i) walk(e.i);
+      else if (e.k === 'mcall') e.args.forEach(walk);
+      else if ((e.k === 'fld' || e.k === 'sval' || e.k === 'sref') && e.o.i) walk(e.o.i);
     };
     es.forEach(walk);
     for (const n of incs) if (n === target || refs.includes(n) || incs.filter(x => x === n).length > 1) bad(`${n} se modifica y se usa en la misma instrucción`);
@@ -566,8 +746,9 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     env.set(name, t === 'double' ? { t: 'double', v: (x as { v: Q }).v } : t === 'int' ? { t: 'int', v: (x as { v: Q }).v } : x);
   };
   const cond = (e: Expr): boolean => evRoot(() => { seq(null, e); const x = ev(e); return x.t === 'bool' ? x.b : bad('la condición no es booleana (no compila en Java)'); });
-  function callFn(name: string, args: Expr[]): Val | null {
-    const f = funcs.get(name) ?? bad(`función sin definir: ${name}`);
+  function callFn(name: string, args: Expr[], recv?: ORef): Val | null {
+    const me = recv ? resolve(recv) : null;
+    const f = me ? (stOf(me.st).methods ?? []).find(m => m.name === name) ?? bad(`${me.st} no tiene el método ${name}`) : funcs.get(name) ?? bad(`función sin definir: ${name}`);
     if (args.length !== f.params.length) bad(`${name} recibe ${f.params.length} argumentos`);
     // Los argumentos se evalúan antes de la llamada en los tres lenguajes: g(f(x)) tiene un orden definido;
     // solo se revisan entre sí (f(1) + g(2) o h(f(1), g(2)) no lo tienen si alguna imprime).
@@ -582,6 +763,20 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         return opts.copyArrays ? x.map(r => r.slice()) : x;
       }
       if (t === 'string') return strs.get(ref(i)) ?? bad(`cadena sin declarar: ${ref(i)}`);
+      if (t === 'S' || t === 'S&') {
+        const want = t === 'S' ? 'sval' : 'sref';
+        if (a.k !== want) bad(`${name}: el argumento ${i + 1} es una estructura ${t === 'S' ? 'por valor' : 'por referencia'}`);
+        const r = resolve((a as { o: ORef }).o);
+        if (r.st !== f.params[i].st) bad(`${name}: el argumento ${i + 1} es de otro tipo`);
+        if (t === 'S') return { sobj: opts.shareStructs ? r.obj : r.obj.slice(), src: r.obj, jcopy: (a as { jcopy: boolean }).jcopy, st: r.st };
+        return { sobj: opts.copyStructs ? r.obj.slice() : r.obj, src: r.obj, jcopy: true, st: r.st };
+      }
+      if (t === 'S[]') {
+        const g = sarrs.get(ref(i)) ?? bad(`arreglo de estructuras sin declarar: ${ref(i)}`);
+        if (otype.get(ref(i)) !== f.params[i].st) bad(`${name}: el argumento ${i + 1} es de otro tipo`);
+        return { sarr: opts.copyArrays ? g.map(o => o.slice()) : g, st: f.params[i].st! };
+      }
+      if (a.k === 'sval' || a.k === 'sref') bad(`${name}: el argumento ${i + 1} no es una estructura`);
       if (t === 'int&') {
         if (a.k !== 'rarg') bad(`${name}: el argumento ${i + 1} se pasa por referencia`);
         const b = boxOf((a as { name: string }).name);
@@ -591,8 +786,12 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       return ev(a);
     }));
     if (++depth > maxDepth) bad('recursión demasiado profunda');
-    const saved = { env, types, arrs, strs, mats, boxes, ptrs };
-    env = new Map(); types = fTypes.get(name)!; arrs = new Map(); strs = new Map(); mats = new Map(); boxes = new Set(); ptrs = new Set();
+    const saved = { env, types, arrs, strs, mats, boxes, ptrs, objs, otype, optrs, sarrs, self, frameAliases };
+    env = new Map(); types = me ? funcTypes(f) : fTypes.get(name)!; arrs = new Map(); strs = new Map(); mats = new Map(); boxes = new Set(); ptrs = new Set();
+    objs = new Map(); otype = new Map(); optrs = new Set(); sarrs = new Map(); frameAliases = [];
+    self = me;
+    if (me) holdAlias(me.obj);
+    type SArg = { sobj: Q[]; src: Q[]; jcopy: boolean; st: string };
     f.params.forEach((p, i) => {
       const x = vals[i];
       // Un parámetro arreglo es un apuntador (C, C++) o una referencia (Java): se puede reasignar.
@@ -600,14 +799,30 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       else if (p.t === 'int[][]') mats.set(p.name, x as Q[][]);
       else if (p.t === 'int&') arrs.set(p.name, x as Q[]);
       else if (p.t === 'string') strs.set(p.name, x as string);
+      else if (p.t === 'S' || p.t === 'S&') {
+        const y = x as unknown as SArg;
+        objs.set(p.name, y.sobj); otype.set(p.name, y.st);
+        if (p.t === 'S&') { optrs.add(p.name); holdAlias(y.sobj); }
+      } else if (p.t === 'S[]') { const y = x as unknown as { sarr: Q[][]; st: string }; sarrs.set(p.name, y.sarr); otype.set(p.name, y.st); }
       else store(p.name, x as Val);
     });
-    const shown = vals.map((x, i) => f.params[i].t === 'int&' ? `${(args[i] as { name: string }).name} (vale ${(x as Q[])[0].n})` : (Array.isArray(x) ? (Array.isArray(x[0]) ? matText(x as Q[][]) : arrText(x as Q[])) : typeof x === 'string' ? `"${x}"` : x));
-    const row: CallRow = { depth, f: name, args: shown, ret: null, outBefore: out, outAfter: '' };
+    const shown = vals.map((x, i) => f.params[i].t === 'S' || f.params[i].t === 'S&' ? objText(f.params[i].st!, (x as unknown as SArg).src)
+      : f.params[i].t === 'S[]' ? `{${(x as unknown as { sarr: Q[][] }).sarr.map(o => objText(f.params[i].st!, o)).join(', ')}}`
+      : f.params[i].t === 'int&' ? `${(args[i] as { name: string }).name} (vale ${(x as Q[])[0].n})` : (Array.isArray(x) ? (Array.isArray(x[0]) ? matText(x as Q[][]) : arrText(x as Q[])) : typeof x === 'string' ? `"${x}"` : x as Val));
+    const row: CallRow = { depth, f: recv && recv.via !== 'self' ? `${recv.obj}${recv.i ? '[…]' : ''}.${name}` : name, args: shown, ret: null, outBefore: out, outAfter: '' };
     calls.push(row);
     const fl = exec(f.body);
     const local = env;
+    releaseAliases(frameAliases);
     env = saved.env; types = saved.types; arrs = saved.arrs; strs = saved.strs; mats = saved.mats; boxes = saved.boxes; ptrs = saved.ptrs; depth--;
+    objs = saved.objs; otype = saved.otype; optrs = saved.optrs; sarrs = saved.sarrs; self = saved.self; frameAliases = saved.frameAliases;
+    // Una estructura por valor que la función modifica: en Java la función recibiría la referencia (el mismo objeto),
+    // así que el listado de Java debe pasar una copia (new Punto(p.x, p.y)).
+    vals.forEach((x, i) => {
+      if (f.params[i].t !== 'S' || opts.shareStructs) return;
+      const y = x as unknown as SArg;
+      if (!y.jcopy && y.sobj.some((q, k) => !q.eq(y.src[k]))) bad(`${name} modifica una estructura recibida por valor: en Java hace falta pasar una copia`);
+    });
     // Los arreglos mostrados en la tabla son los valores con que se llamó, no los finales.
     let r: Val | null = null;
     if (fl && typeof fl === 'object') r = fl.ret; else if (fl) bad('break o continue fuera de un ciclo');
@@ -671,6 +886,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           const a = arrOf(s.name), k = index(s.i, a.length, 'rango');
           const x = s.op === '=' ? ev(s.e) : ev(bin(s.op[0] as BinOp, { k: 'lit', t: 'int', v: a[k] }, s.e));
           if (x.t === 'bool' || x.t === 'double') bad('un arreglo de int solo guarda enteros');
+          W(a);
           a[k] = intOk((x as { v: Q }).v).t === 'int' ? (x as { v: Q }).v : a[k];
         }); break;
         case 'box': {
@@ -685,9 +901,74 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           const at = s.k === 'dset' && s.i ? index(s.i, target.length, 'rango') : 0;
           const x = s.op === '=' ? ev(s.e) : ev(bin(s.op[0] as BinOp, { k: 'lit', t: 'int', v: target[at] }, s.e));
           if (x.t !== 'int') bad('se asigna algo que no es int');
+          W(target);
           target[at] = (intOk((x as { v: Q }).v) as { v: Q }).v;
         }); break;
-        case 'rstep': { const t = arrOf(s.name); t[0] = (intOk(t[0].add(Q.of(s.op === '++' ? 1 : -1))) as { v: Q }).v; break; }
+        case 'rstep': { const t = arrOf(s.name); W(t); t[0] = (intOk(t[0].add(Q.of(s.op === '++' ? 1 : -1))) as { v: Q }).v; break; }
+        case 'sdecl': {
+          newObjName(s.name);
+          const d = stOf(s.st);
+          if (s.init.length !== d.fields.length) bad(`${s.st} tiene ${d.fields.length} campos`);
+          const vals = evRoot(() => { seq(null, ...s.init); return s.init.map(e => { const x = ev(e); return x.t === 'int' ? x.v : bad('los campos son int'); }); });
+          objs.set(s.name, vals); otype.set(s.name, s.st);
+          break;
+        }
+        case 'sarr': {
+          newObjName(s.name);
+          const d = stOf(s.st);
+          if (!s.init.length || s.init.some(r => r.length !== d.fields.length)) bad(`cada ${s.st} tiene ${d.fields.length} campos`);
+          sarrs.set(s.name, s.init.map(r => r.map(x => Q.of(x)))); otype.set(s.name, s.st);
+          break;
+        }
+        case 'fset': case 'fstep': evRoot(() => {
+          const r = resolve(s.o), k = fieldIx(r.st, s.f);
+          W(r.obj);
+          if (s.k === 'fstep') { r.obj[k] = (intOk(r.obj[k].add(Q.of(s.op === '++' ? 1 : -1))) as { v: Q }).v; return; }
+          seq(null, s.e);
+          const x = s.op === '=' ? ev(s.e) : ev(bin(s.op[0] as BinOp, { k: 'lit', t: 'int', v: r.obj[k] }, s.e));
+          if (x.t !== 'int') bad('los campos son int');
+          r.obj[k] = (intOk((x as { v: Q }).v) as { v: Q }).v;
+        }); break;
+        case 'scopy': {
+          const src = evRoot(() => resolve(s.from));
+          if (src.st !== s.st) bad('copia entre estructuras de distinto tipo');
+          if (s.to.via) bad('la copia se guarda en una variable o en un elemento');
+          if (s.decl) {
+            if (s.to.i) bad('no se declara un elemento');
+            newObjName(s.to.obj);
+            objs.set(s.to.obj, opts.shareStructs ? src.obj : src.obj.slice()); otype.set(s.to.obj, s.st);
+          } else if (s.to.i) {
+            const g = sarrs.get(s.to.obj) ?? bad(`arreglo de estructuras sin declarar: ${s.to.obj}`);
+            const k = evRoot(() => index(s.to.i!, g.length, 'rango'));
+            if (aliased.has(g[k])) bad('se reemplaza un objeto que tiene un apuntador o referencia');
+            W(g); W(g[k]);
+            if (opts.shareStructs) g[k] = src.obj; else g[k] = src.obj.slice();
+          } else {
+            const cur = objs.get(s.to.obj) ?? bad(`objeto sin declarar: ${s.to.obj}`);
+            if (optrs.has(s.to.obj)) bad('se asigna a un apuntador');
+            if (aliased.has(cur)) bad('se reemplaza un objeto que tiene un apuntador o referencia');
+            W(cur);
+            if (opts.shareStructs) objs.set(s.to.obj, src.obj); else cur.splice(0, cur.length, ...src.obj);
+          }
+          break;
+        }
+        case 'salias': {
+          newObjName(s.name);
+          const r = evRoot(() => resolve(s.to));
+          if (r.st !== s.st) bad('referencia a una estructura de otro tipo');
+          const o = opts.copyStructs ? r.obj.slice() : r.obj;
+          objs.set(s.name, o); otype.set(s.name, s.st); optrs.add(s.name); holdAlias(o);
+          break;
+        }
+        case 'sswap': {
+          const g = sarrs.get(s.name) ?? bad(`arreglo de estructuras sin declarar: ${s.name}`);
+          const [i, j] = evRoot(() => [index(s.i, g.length, 'rango'), index(s.j, g.length, 'rango')]);
+          if (aliased.has(g[i]) || aliased.has(g[j])) bad('se intercambia un objeto que tiene un apuntador o referencia');
+          W(g); W(g[i]); W(g[j]);
+          [g[i], g[j]] = [g[j], g[i]];
+          break;
+        }
+        case 'mexec': evRoot(() => callFn(s.m, s.args, s.o)); break;
         case 'ptr': {
           if (s.decl) { if (ptrs.has(s.name) || arrs.has(s.name)) bad(`${s.name} ya está declarado`); ptrs.add(s.name); }
           else if (!ptrs.has(s.name)) bad(`${s.name} no es un apuntador (un arreglo no se puede reasignar)`);
@@ -707,16 +988,19 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           const [row, j] = cell(s.name, s.i, s.j);
           const x = s.op === '=' ? ev(s.e) : ev(bin(s.op[0] as BinOp, { k: 'lit', t: 'int', v: row[j] }, s.e));
           if (x.t === 'bool' || x.t === 'double') bad('una matriz de int solo guarda enteros');
+          W(row);
           row[j] = (intOk((x as { v: Q }).v) as { v: Q }).v;
         }); break;
         case 'mstep': evRoot(() => {
           seq(null, s.i, s.j);
           const [row, j] = cell(s.name, s.i, s.j);
+          W(row);
           row[j] = (intOk(row[j].add(Q.of(s.op === '++' ? 1 : -1))) as { v: Q }).v;
         }); break;
         case 'astep': evRoot(() => {
           seq(null, s.i);
           const a = arrOf(s.name), k = index(s.i, a.length, 'rango');
+          W(a);
           a[k] = (intOk(a[k].add(Q.of(s.op === '++' ? 1 : -1))) as { v: Q }).v;
         }); break;
         case 'ret': {
@@ -788,13 +1072,22 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   const mem: MemSnap[] = [];
   const memNow = (): MemSnap => {
     const named = [...arrs].filter(([n]) => !ptrs.has(n));
+    const target = (o: Q[]) => {
+      for (const [n, x] of objs) if (x === o && !optrs.has(n)) return n;
+      for (const [n, g] of sarrs) { const i = g.indexOf(o); if (i >= 0) return `${n}[${i}]`; }
+      return '?';
+    };
     return {
       boxes: Object.fromEntries([...boxes].map(n => [n, Number(arrs.get(n)![0].n)])),
       ptrs: Object.fromEntries([...ptrs].map(n => [n, named.find(([, a]) => a === arrs.get(n))?.[0] ?? '?'])),
+      objs: Object.fromEntries([
+        ...[...sarrs].flatMap(([n, g]) => g.map((o, i) => [`${n}[${i}]`, `{${o.map(q => q.n).join(', ')}}`])),
+        ...[...objs].map(([n, o]) => [n, optrs.has(n) ? `→ ${target(o)}` : `{${o.map(q => q.n).join(', ')}}`]),
+      ]),
     };
   };
   for (const s of body) { const f = exec([s]); if (f) bad('break o continue fuera de un ciclo'); snaps.push(new Map(env)); mem.push(memNow()); }
-  return { out, env, types, traces, snaps, count, calls, arrays: arrs, matrices: mats, mem };
+  return { out, env, types, traces, snaps, count, calls, arrays: arrs, matrices: mats, mem, objects: objs, structArrays: sarrs };
 }
 
 /** Valor como literal de código: «7», «3.5», «6.0», «verdadero». */

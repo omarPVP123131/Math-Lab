@@ -39,6 +39,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 1: arreglos y cadenas | Disponible | 0.23.0 |
 | Programación 1: matrices | Disponible | 0.24.0 |
 | Programación 1: apuntadores y referencias | Disponible | 0.25.0 |
+| Programación 1: estructuras y clases | Disponible | 0.26.0 |
 
 ## Cálculo y Geometría
 
@@ -71,7 +72,8 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.23.0 (publicada) | Arreglos y cadenas | Recorridos de arreglos, índices válidos (fuera de rango en cada lenguaje), arreglos como parámetros, cadenas y caracteres |
 | 0.24.0 (publicada) | Matrices | Llenar matrices, recorridos (diagonales, transponer, producto, rotar), condiciones sobre índices, matrices como parámetros |
 | 0.25.0 (publicada) | Apuntadores y referencias | Apuntadores con tabla de memoria, paso por referencia (`int *x`, `int &x`, arreglo de un elemento en Java), arreglos y alias, funciones con resultados por referencia |
-| Próximas | Estructuras y clases; búsqueda y ordenamiento | Registros y objetos (referencias de objetos en Java), algoritmos clásicos |
+| 0.26.0 (publicada) | Estructuras y clases | Copia frente a alias (en Java, referencias de objetos), arreglos de estructuras (promedios, máximos, ordenar registros), estructuras como parámetros y clases con métodos |
+| Próxima | Búsqueda y ordenamiento | Búsqueda lineal y binaria, burbuja, selección e inserción |
 | Después | Escritura de programas | Programas completos calificados con casos de prueba |
 
 ### Geometría

@@ -6,6 +6,23 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.26.0] — 2026-12-04
+
+Programación 1 suma su octavo tema: **Estructuras y clases**, en C, C++ y Java. Los tres lenguajes difieren justo en lo que más se pregunta: en C y C++ asignar una estructura (o pasarla por valor) copia todos sus campos, mientras que en Java `Punto q = p;` da otro nombre al mismo objeto. Por eso el listado de Java hace las copias con `new` y lo explica en un comentario, y la salida es la misma en los tres.
+
+### Añadido
+
+- **Programación 1 · Estructuras y clases**, con cuatro tipos de ejercicio y tres niveles cada uno:
+  - **Copia y alias de estructuras:** copiar una estructura y modificar la copia; una copia y un alias (`struct Rect *r = &a` en C, `Rect &r = a` en C++, `Rect r = a` en Java) del mismo objeto; un arreglo de estructuras con una copia y un alias de un elemento. Trampas: la salida si la copia compartiera el objeto y si el alias fuera una copia. La solución trae una tabla de objetos: el valor de cada uno después de cada instrucción, o a cuál se refiere.
+  - **Arreglos de estructuras:** contar aprobados (con `>=`) y promediar; el producto con el mayor y el menor `precio * cantidad`, con empates; ordenar registros completos con burbuja. Trampas: `>` en lugar de `>=`, el empate resuelto al revés e intercambiar solo las notas (los datos se separan de su dueño).
+  - **Estructuras y funciones:** una función que recibe la estructura por valor (devuelve una copia escalada) frente a una que la recibe por referencia (`struct Rect *p` en C, `Rect &p` en C++; en Java el objeto mismo); área y perímetro por valor y crecer por referencia; arreglos de estructuras como parámetro y un elemento pasado por valor. Trampas: la salida si el paso por valor compartiera el objeto y si la referencia fuera una copia.
+  - **Clases y métodos:** `c.deposita(50)` en C++ y Java; en C, una estructura y funciones que reciben su dirección, `deposita(&c, 50)`. Una cuenta con retiros que revisan el saldo o un contador circular; dos cuentas con una copia de respaldo, una referencia y transferencias; un arreglo de cuentas con transferencias en cadena. Trampas: el retiro sin revisar el saldo, el contador sin reinicio, la copia compartida y la referencia tomada por copia. La solución trae la tabla de llamadas a métodos y la de objetos.
+- 5 entradas nuevas en el glosario (227 en total): estructura, campo (`.` y `->`), copia de una estructura, arreglo de estructuras, y clase y método.
+
+### Cambiado
+
+- El intérprete admite estructuras y clases con campos `int`: declaración con valores o en arreglo, campos por nombre, por apuntador o referencia y desde un método, copias, alias, intercambio de registros, parámetros por valor, por referencia y arreglos de estructuras, y métodos (funciones con `struct S *self` en C). Rechaza reemplazar o intercambiar un objeto al que se refiere un alias, y una llamada que modifica un objeto que la misma instrucción lee (en C el orden de evaluación no está definido). Las opciones `copyStructs` y `shareStructs` calculan las trampas y `RunResult.mem` guarda también los objetos.
+
 ## [0.25.0] — 2026-12-04
 
 Programación 1 suma su séptimo tema: **Apuntadores y referencias**, en C, C++ y Java. Cada lenguaje lo escribe distinto y los ejercicios lo muestran en cada pestaña: en C se usan apuntadores (`int *p = &a`, `*p`, `void f(int *x)` y la llamada `f(&a)`); en C++, referencias (`void f(int &x)` y la llamada `f(a)`); en Java, que no tiene apuntadores ni paso por referencia de un `int`, la variable que se comparte es un arreglo de un elemento y el apuntador, otra referencia al mismo arreglo (el listado lo explica en un comentario).
