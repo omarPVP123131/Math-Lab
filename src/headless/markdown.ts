@@ -118,9 +118,12 @@ function graphLines(g: GraphView, indent: string): string[] {
   return out;
 }
 
-/** Programa en los tres lenguajes, como bloques de código. */
+/** Programa en cada lenguaje, como bloques de código (Python, si tiene versión; si no, la razón). */
 function codeLines(code: CodeListing): string[] {
-  return (['c', 'cpp', 'java'] as const).flatMap(l => [`**${{ c: 'C', cpp: 'C++', java: 'Java' }[l]}**`, '', '```' + l, code[l], '```', '']).slice(0, -1);
+  const out = (['c', 'cpp', 'java'] as const).flatMap(l => [`**${{ c: 'C', cpp: 'C++', java: 'Java' }[l]}**`, '', '```' + l, code[l], '```', '']);
+  if (code.py !== undefined) out.push('**Python**', '', '```python', code.py, '```', '');
+  else if (code.noPy) out.push(`**Python**: ${code.noPy}`, '');
+  return out.slice(0, -1);
 }
 /** Tabla Markdown (las barras dentro de una celda se escapan). */
 function tableLines(t: TableSpec, indent: string): string[] {

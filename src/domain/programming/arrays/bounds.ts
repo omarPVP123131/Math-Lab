@@ -7,7 +7,7 @@
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
-import { arr, at, bin, decl, emit, InvalidProgram, listingOf, print, run, type BinOp, type Expr, type Program, type Stmt } from '../lang';
+import { arr, at, bin, decl, emit, InvalidProgram, listingOf, print, run, type BinOp, type Expr, type Program, type Stmt, withoutPy, LANGS } from '../lang';
 import { c, outputTex, type Base } from '../shared';
 import { I, N, k, values } from './lib';
 
@@ -76,9 +76,9 @@ function make(base: Base, r: Rng, a: number[], t: Variant, target: string, wrong
   const all = r.shuffle([{ h: t.correct, res: { out: target } as Res, ok: true }, ...wrong.map(w => ({ ...w, ok: false }))]);
   const options = all.map((o, i) => ({ id: 'abcd'[i], label: c(headText(o.h)) }));
   const correctId = options[all.findIndex(o => o.ok)].id;
-  const listing = listingOf(program(a, t.correct, t.body));
+  const listing = withoutPy(listingOf(program(a, t.correct, t.body)), 'Este ejercicio no tiene versión en Python: las opciones están escritas con la sintaxis de C, C++ y Java.');
   const head = `for (${headText(t.correct)})`;
-  for (const l of Object.keys(listing) as (keyof typeof listing)[]) {
+  for (const l of LANGS) {
     if (listing[l].split(head).length !== 2) throw new Error(`el hueco no es único: ${head}`);
     listing[l] = listing[l].replace(head, `for (${BLANK})`);
   }

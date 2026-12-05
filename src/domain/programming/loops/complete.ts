@@ -5,7 +5,7 @@
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
-import { bin, decl, emit, int, listing, print, run, set, step, v, type BinOp, type Expr, type Stmt } from '../lang';
+import { bin, decl, emit, int, listing, print, run, set, step, v, type BinOp, type Expr, type Stmt, withoutPy, LANGS } from '../lang';
 import { c, outputTex, type Base } from '../shared';
 
 const BLANK = '__________';
@@ -91,9 +91,9 @@ function make(base: Base, r: Rng, correct: Head, wrong: { h: Head; out: string |
   const options = all.map((o, i) => ({ id: 'abcd'[i], label: c(headText(o.h, true)) }));
   const correctId = options[all.findIndex(o => o.ok)].id;
   // Listado con el encabezado en blanco: se genera con la opción correcta y se sustituye su texto.
-  const code = listing(prog(correct), true);
+  const code = withoutPy(listing(prog(correct), true), 'Este ejercicio no tiene versión en Python: las opciones están escritas con la sintaxis de C, C++ y Java.');
   const blank = headText(correct, true);
-  for (const k of Object.keys(code) as (keyof typeof code)[]) code[k] = code[k].replace(`for (${blank})`, `for (${BLANK})`);
+  for (const k of LANGS) code[k] = code[k].replace(`for (${blank})`, `for (${BLANK})`);
   const show = (o: string | null) => (o === null ? 'no termina (ciclo infinito)' : o.includes('\n') ? o.split('\n').map(l => (l ? c(l) : '(línea vacía)')).join(' ↵ ') : c(o));
   const steps: Step[] = [
     { text: `Se prueba cada opción: el ${c('for')} inicializa una vez, evalúa la condición antes de cada vuelta y actualiza al final de cada una.`, table: { head: ['Opción', 'Encabezado', 'Imprime'], rows: all.map((o, i) => [options[i].id + ')', options[i].label, show(o.out)]) } },

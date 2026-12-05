@@ -1,0 +1,340 @@
+// Python como cuarto lenguaje de los listados (0.29.0). El mismo árbol de sintaxis se escribe en Python
+// cuando significa lo mismo: si el programa usa algo que Python no tiene (x++ dentro de una expresión,
+// do-while con continue, switch con caídas entre casos) se lanza NoPython con el motivo, y el listado
+// queda sin versión en Python. La comprobación de que la salida es la misma (por ejemplo, // y % redondean
+// hacia abajo en Python y hacia cero en C) la hace pyListing ejecutando el programa con `pyCheck`.
+//
+// Las equivalencias son las mismas que en Java: una variable compartida o un parámetro por referencia es
+// una lista de un elemento (a[0]), un apuntador a un arreglo es otro nombre de la misma lista y un objeto
+// se maneja por referencia (una copia se crea con el constructor).
+import { decStr, declTypes, funcTypes, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type Program, type Stmt, type StructDef, type Ty } from './lang';
+
+/** El programa no tiene una versión en Python con el mismo significado; `message` dice por qué. */
+export class NoPython extends Error {}
+const no = (why: string): never => { throw new NoPython(why); };
+
+// Precedencia en Python: or < and < not < comparaciones < + - < * // % < - unario < átomos.
+const PP: Record<BinOp, number> = { '||': 1, '&&': 2, '<': 4, '<=': 4, '>': 4, '>=': 4, '==': 4, '!=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6 };
+const INV: Partial<Record<BinOp, BinOp>> = { '<': '>=', '<=': '>', '>': '<=', '>=': '<', '==': '!=', '!=': '==' };
+
+let ENV = new Map<string, Ty>();
+let STRUCTS = new Map<string, StructDef>();
+
+const isCmp = (e: Expr) => e.k === 'bin' && PP[e.op] === 4;
+const tyOf = (e: Expr) => typeOf(e, ENV);
+const isChar = (e: Expr) => tyOf(e) === 'char';
+const isDbl = (e: Expr) => tyOf(e) === 'double';
+
+function prec(e: Expr): number {
+  if (e.k === 'bin') return PP[e.op];
+  if (e.k === 'not') return 3;
+  if (e.k === 'neg' || (e.k === 'lit' && e.v.sign() < 0)) return 7;
+  if (e.k === 'peq') return 4;
+  return 9;
+}
+
+/** El operando `e` de un operador de precedencia `p`, con paréntesis si hace falta. Una comparación dentro de otra siempre los lleva (en Python se encadenarían). */
+function wrap(e: Expr, p: number, right: boolean): string {
+  const s = py(e);
+  if (p === 4 && (isCmp(e) || e.k === 'peq')) return `(${s})`;
+  const q = prec(e);
+  return q < p || (right && q === p && e.k === 'bin') ? `(${s})` : s;
+}
+/** Un carácter usado como número: ord(c). */
+const num = (e: Expr, p: number, right: boolean) => (isChar(e) ? `ord(${py(e)})` : wrap(e, p, right));
+const charLit = (code: bigint) => { const ch = String.fromCharCode(Number(code)); return ch === "'" ? `"'"` : ch === '\\' ? `'\\\\'` : `'${ch}'`; };
+
+function oref(o: ORef): string {
+  if (o.via === 'self') return 'self';
+  return o.i ? `${o.obj}[${py(o.i)}]` : o.obj;
+}
+const fieldOf = (o: ORef, f: string) => `${oref(o)}.${f}`;
+const structOf = (st: string) => STRUCTS.get(st) ?? no(`estructura sin definir: ${st}`);
+const newObj = (st: string, o: ORef) => `${st}(${structOf(st).fields.map(f => fieldOf(o, f)).join(', ')})`;
+
+/** Expresión en Python. */
+export function py(e: Expr): string {
+  switch (e.k) {
+    case 'lit': return e.t === 'double' ? decStr(e.v) : e.t === 'char' ? charLit(e.v.n) : `${e.v.n}`;
+    case 'var': return e.name;
+    case 'neg': return `-${num(e.a, 7, true)}`;
+    case 'not': {
+      // not (a < b) se escribe como la comparación contraria: a >= b.
+      if (e.a.k === 'bin' && INV[e.a.op]) return py({ ...e.a, op: INV[e.a.op]! });
+      return `not ${wrap(e.a, 3, true)}`;
+    }
+    case 'cast': {
+      const from = tyOf(e.a);
+      if (e.t === 'int') return from === 'double' ? `int(${py(e.a)})` : from === 'char' ? `ord(${py(e.a)})` : py(e.a);
+      if (e.t === 'char') return from === 'char' ? py(e.a) : `chr(${py(e.a)})`;
+      return from === 'char' ? `float(ord(${py(e.a)}))` : `float(${py(e.a)})`;
+    }
+    case 'inc': return no('usa ++ o -- dentro de una expresión, y en Python no existen');
+    case 'call': return `${e.f}(${e.args.map(py).join(', ')})`;
+    case 'idx': return `${e.name}[${py(e.i)}]`;
+    case 'idx2': return `${e.name}[${py(e.i)}][${py(e.j)}]`;
+    case 'bvar': return `${e.name}[0]`;
+    case 'deref': return `${e.name}[${e.i ? py(e.i) : '0'}]`;
+    case 'rvar': return `${e.name}[0]`;
+    case 'rarg': return e.name;
+    case 'peq': return `${e.a} is ${e.b}`;
+    case 'chr': return `${e.name}[${py(e.i)}]`;
+    case 'len': case 'alen': return `len(${e.name})`;
+    case 'fld': return fieldOf(e.o, e.f);
+    case 'sval': return e.jcopy ? newObj(e.st, e.o) : oref(e.o);
+    case 'sref': return oref(e.o);
+    case 'mcall': return `${oref(e.o)}.${e.m}(${e.args.map(py).join(', ')})`;
+    case 'bin': {
+      const p = PP[e.op];
+      if (p === 4) {
+        // Un carácter se compara con otro tal cual ('a' < 'b'); con un número, por su código.
+        const both = isChar(e.a) && isChar(e.b);
+        const side = (x: Expr, right: boolean) => (both ? wrap(x, p, right) : num(x, p, right));
+        return `${side(e.a, false)} ${e.op} ${side(e.b, true)}`;
+      }
+      if (p <= 2) return `${wrap(e.a, p, false)} ${e.op === '&&' ? 'and' : 'or'} ${wrap(e.b, p, true)}`;
+      const ints = !isDbl(e.a) && !isDbl(e.b);
+      const op = e.op === '/' && ints ? '//' : e.op;
+      return `${num(e.a, p, false)} ${op} ${num(e.b, p, true)}`;
+    }
+  }
+}
+
+/** Valor que se guarda en una variable de tipo t: float(…) si es entero y la variable double; chr(…) si es un número y la variable char. */
+function conv(t: Ty | undefined, e: Expr): string {
+  const et = tyOf(e);
+  if (t === 'double' && et !== 'double') return e.k === 'lit' ? decStr(e.v) : `float(${py(e)})`;
+  if (t === 'char' && et !== 'char') return `chr(${py(e)})`;
+  if (t === 'int' && et === 'char') return `ord(${py(e)})`;
+  return py(e);
+}
+function assign(target: string, t: Ty | undefined, op: AsgOp, e: Expr): string {
+  if (op === '=') return `${target} = ${conv(t, e)}`;
+  const bop = op[0] as BinOp;
+  if (t === 'char') return `${target} = chr(ord(${target}) ${bop === '/' ? '//' : bop} ${num(e, PP[bop], true)})`;
+  const pop = op === '/=' && t !== 'double' && !isDbl(e) ? '//=' : op;
+  return `${target} ${pop} ${num(e, 0, true)}`;
+}
+const stepText = (target: string, t: Ty | undefined, op: '++' | '--') =>
+  t === 'char' ? `${target} = chr(ord(${target}) ${op[0]} 1)` : `${target} ${op[0]}= 1`;
+
+const pyStr = (s: string) => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n');
+
+function printPy(s: Extract<Stmt, { k: 'print' }>): string {
+  const parts = s.parts.filter(p => p !== '');
+  const end = s.nl ? '' : ', end=""';
+  if (!parts.length) return s.nl ? 'print()' : 'print(end="")';
+  const [a, b] = parts;
+  if (parts.length === 1) return typeof a === 'string' ? `print("${pyStr(a)}"${end})` : `print(${py(a)}${end})`;
+  // print(x, end=" "): un valor seguido de un separador, sin salto de línea.
+  if (parts.length === 2 && typeof a !== 'string' && typeof b === 'string' && !s.nl && !b.includes('\n')) return `print(${py(a)}, end="${pyStr(b)}")`;
+  const f = parts.map(p => (typeof p === 'string' ? pyStr(p).replace(/[{}]/g, m => m + m) : `{${py(p)}}`)).join('');
+  return `print(f"${f}"${end})`;
+}
+
+/** Nombres de variables escalares que se asignan en un bloque (para decidir si un for puede ser range). */
+function assigned(body: Stmt[], out = new Set<string>()): Set<string> {
+  for (const s of body) {
+    if (s.k === 'set' || s.k === 'step') out.add(s.name);
+    if (s.k === 'decl') s.vars.forEach(x => out.add(x.name));
+    if (s.k === 'if') { assigned(s.then, out); assigned(s.els ?? [], out); }
+    if (s.k === 'while' || s.k === 'do') assigned(s.body, out);
+    if (s.k === 'for') { if (s.init) assigned([s.init], out); if (s.upd) assigned([s.upd], out); assigned(s.body, out); }
+    if (s.k === 'switch') s.cases.forEach(c => assigned(c.body, out));
+  }
+  return out;
+}
+/** Expresión que no cambia mientras el ciclo corre si ninguna de sus variables se asigna en el cuerpo. */
+function stable(e: Expr, changed: Set<string>): boolean {
+  switch (e.k) {
+    case 'lit': case 'len': return true;
+    case 'var': return !changed.has(e.name);
+    case 'neg': return stable(e.a, changed);
+    case 'bin': return PP[e.op] >= 5 && stable(e.a, changed) && stable(e.b, changed);
+    default: return false;
+  }
+}
+const plusOne = (e: Expr, k: number): string => (e.k === 'lit' && e.t === 'int' ? `${Number(e.v.n) + k}` : `${wrap(e, 5, false)} ${k > 0 ? '+' : '-'} ${Math.abs(k)}`);
+
+/** for (int i = a; i < b; i += k) como range(a, b, k), si el cuerpo no cambia i ni el límite. */
+function rangeFor(s: Extract<Stmt, { k: 'for' }>): string | null {
+  const init = s.init, c = s.c, upd = s.upd;
+  if (!init || init.k !== 'decl' || init.vars.length !== 1 || init.t !== 'int' || !init.vars[0].init) return null;
+  const i = init.vars[0].name, a = init.vars[0].init;
+  if (c.k !== 'bin' || c.a.k !== 'var' || c.a.name !== i || !['<', '<=', '>', '>='].includes(c.op)) return null;
+  let k: number;
+  if (upd?.k === 'step' && upd.name === i) k = upd.op === '++' ? 1 : -1;
+  else if (upd?.k === 'set' && upd.name === i && (upd.op === '+=' || upd.op === '-=') && upd.e.k === 'lit' && upd.e.t === 'int' && upd.e.v.sign() > 0) k = (upd.op === '+=' ? 1 : -1) * Number(upd.e.v.n);
+  else return null;
+  const up = c.op === '<' || c.op === '<=';
+  if (up !== k > 0) return null;
+  const changed = assigned(s.body);
+  if (changed.has(i) || !stable(c.b, changed) || isChar(c.b) || isDbl(c.b)) return null;
+  const stop = c.op === '<' || c.op === '>' ? py(c.b) : plusOne(c.b, up ? 1 : -1);
+  const start = py(a);
+  const args = k === 1 && start === '0' ? [stop] : k === 1 ? [start, stop] : [start, stop, String(k)];
+  return `for ${i} in range(${args.join(', ')}):`;
+}
+
+/** Lo que hay que hacer antes de un continue: la actualización de un for escrito como while. */
+interface Loop { before: string[]; doWhile: boolean }
+const I = '    ';
+const ends = (body: Stmt[]) => { const l = body[body.length - 1]; return !!l && (l.k === 'break' || l.k === 'continue' || l.k === 'ret'); };
+
+function block(body: Stmt[], ind: string, loop: Loop | null): string[] {
+  const out: string[] = [];
+  for (const s of body) out.push(...stmt(s, ind, loop));
+  return out.length ? out : [`${ind}pass`];
+}
+function stmt(s: Stmt, ind: string, loop: Loop | null): string[] {
+  const line = (x: string) => [ind + x];
+  switch (s.k) {
+    case 'decl': return s.vars.filter(x => x.init).map(x => `${ind}${x.name} = ${conv(s.t, x.init!)}`);
+    case 'set': return line(assign(s.name, ENV.get(s.name), s.op, s.e));
+    case 'step': return line(stepText(s.name, ENV.get(s.name), s.op));
+    case 'print': return line(printPy(s));
+    case 'if': {
+      const out: string[] = [];
+      let cur: Stmt | undefined = s, first = true;
+      while (cur && cur.k === 'if') {
+        out.push(`${ind}${first ? 'if' : 'elif'} ${py(cur.c)}:`, ...block(cur.then, ind + I, loop));
+        first = false;
+        const els: Stmt[] | undefined = cur.els;
+        if (els && els.length === 1 && els[0].k === 'if') { cur = els[0]; continue; }
+        if (els) out.push(`${ind}else:`, ...block(els, ind + I, loop));
+        cur = undefined;
+      }
+      return out;
+    }
+    case 'while': return [`${ind}while ${py(s.c)}:`, ...block(s.body, ind + I, { before: [], doWhile: false })];
+    case 'do': {
+      // do { … } while (c);  →  while True: … if not c: break
+      const neg = py({ k: 'not', a: s.c });
+      return [`${ind}while True:`, ...block(s.body, ind + I, { before: [], doWhile: true }), `${ind}${I}if ${neg}:`, `${ind}${I}${I}break`];
+    }
+    case 'for': {
+      const head = rangeFor(s);
+      if (head) return [ind + head, ...block(s.body, ind + I, { before: [], doWhile: false })];
+      // Como while: la actualización va al final del cuerpo y antes de cada continue.
+      const upd = s.upd ? stmt(s.upd, '', null) : [];
+      const inner = { before: upd, doWhile: false };
+      const body = s.body.length ? block(s.body, ind + I, inner) : [];
+      if (!ends(s.body)) body.push(...upd.map(u => ind + I + u));
+      if (!body.length) body.push(`${ind}${I}pass`);
+      return [...(s.init ? stmt(s.init, ind, loop) : []), `${ind}while ${py(s.c)}:`, ...body];
+    }
+    case 'break': return line('break');
+    case 'continue': {
+      if (!loop) return line('continue');
+      if (loop.doWhile) return no('usa continue dentro de un do-while (en Python se saltaría la condición)');
+      return [...loop.before.map(u => ind + u), ind + 'continue'];
+    }
+    case 'switch': return matchStmt(s, ind, loop);
+    case 'ret': return line(s.e ? `return ${py(s.e)}` : 'return');
+    case 'exec': return line(`${s.f}(${s.args.map(py).join(', ')})`);
+    case 'arr': return line(s.init ? `${s.name} = [${s.init.join(', ')}]` : `${s.name} = [0] * ${s.size}`);
+    case 'str': return line(`${s.name} = "${pyStr(s.value)}"`);
+    case 'aset': return line(assign(`${s.name}[${py(s.i)}]`, 'int', s.op, s.e));
+    case 'astep': return line(stepText(`${s.name}[${py(s.i)}]`, 'int', s.op));
+    case 'mat': {
+      if (!s.init) return line(`${s.name} = [[0] * ${s.cols} for _ in range(${s.rows})]`);
+      const rows = s.init.map(r => `[${r.join(', ')}]`);
+      const flat = `[${rows.join(', ')}]`;
+      return flat.length > 40 ? [`${ind}${s.name} = [`, ...rows.map(r => `${ind}${I}${r},`), `${ind}]`] : line(`${s.name} = ${flat}`);
+    }
+    case 'mset': return line(assign(`${s.name}[${py(s.i)}][${py(s.j)}]`, 'int', s.op, s.e));
+    case 'mstep': return line(stepText(`${s.name}[${py(s.i)}][${py(s.j)}]`, 'int', s.op));
+    case 'box': return line(`${s.name} = [${py(s.init)}]`);
+    case 'bset': return line(assign(`${s.name}[0]`, 'int', s.op, s.e));
+    case 'ptr': return line(`${s.name} = ${s.to}`);
+    case 'dset': return line(assign(`${s.name}[${s.i ? py(s.i) : '0'}]`, 'int', s.op, s.e));
+    case 'rset': return line(assign(`${s.name}[0]`, 'int', s.op, s.e));
+    case 'rstep': return line(stepText(`${s.name}[0]`, 'int', s.op));
+    case 'sdecl': return line(`${s.name} = ${s.st}(${s.init.map(py).join(', ')})`);
+    case 'sarr': {
+      const items = s.init.map(r => `${s.st}(${r.join(', ')})`);
+      const flat = `[${items.join(', ')}]`;
+      return flat.length > 40 ? [`${ind}${s.name} = [`, ...items.map(r => `${ind}${I}${r},`), `${ind}]`] : line(`${s.name} = ${flat}`);
+    }
+    case 'fset': return line(assign(fieldOf(s.o, s.f), 'int', s.op, s.e));
+    case 'fstep': return line(stepText(fieldOf(s.o, s.f), 'int', s.op));
+    case 'scopy': return line(`${oref(s.to)} = ${newObj(s.st, s.from)}`);
+    case 'salias': return line(`${s.name} = ${oref(s.to)}`);
+    case 'sswap': {
+      const a = `${s.name}[${py(s.i)}]`, b = `${s.name}[${py(s.j)}]`;
+      return [`${ind}${s.tmp} = ${a}`, `${ind}${a} = ${b}`, `${ind}${b} = ${s.tmp}`];
+    }
+    case 'mexec': return line(`${oref(s.o)}.${s.m}(${s.args.map(py).join(', ')})`);
+  }
+}
+
+/** ¿Hay un break de este switch que no sea la última instrucción de un caso? (en un ciclo interno no cuenta) */
+function midBreak(body: Stmt[]): boolean {
+  return body.some(s => s.k === 'break' || (s.k === 'if' && (midBreak(s.then) || midBreak(s.els ?? []))));
+}
+
+/** switch sin caídas entre casos → match (Python 3.10). Con caídas no hay equivalente directo. */
+function matchStmt(s: Extract<Stmt, { k: 'switch' }>, ind: string, loop: Loop | null): string[] {
+  // Los casos vacíos comparten el cuerpo del siguiente (case 1: case 2: …).
+  const groups: { labels: number[]; dflt: boolean; body: Stmt[] }[] = [];
+  let pend: number[] = [], pendDflt = false;
+  s.cases.forEach((c, k) => {
+    pend.push(...c.labels); pendDflt ||= !!c.dflt;
+    if (!c.body.length && k < s.cases.length - 1) return;
+    const last = k === s.cases.length - 1;
+    let body = c.body;
+    if (body.length && body[body.length - 1].k === 'break') body = body.slice(0, -1);
+    else if (!last && !ends(body)) no('tiene un switch en el que un caso sigue con el siguiente (sin break), y Python no lo permite');
+    if (midBreak(body)) no('tiene un break en medio de un caso del switch');
+    groups.push({ labels: pend, dflt: pendDflt, body });
+    pend = []; pendDflt = false;
+  });
+  // El caso por defecto va al final (en Python, case _ tiene que ser el último).
+  groups.sort((x, y) => Number(x.dflt) - Number(y.dflt));
+  const out = [`${ind}match ${py(s.e)}:`];
+  for (const g of groups) out.push(`${ind}${I}case ${g.dflt ? '_' : g.labels.join(' | ')}:`, ...block(g.body, ind + I + I, loop));
+  return out;
+}
+
+const params = (f: Func, self = false) => [...(self ? ['self'] : []), ...f.params.map((p: Param) => p.name)].join(', ');
+
+function funcLines(f: Func, ind: string, self = false): string[] {
+  const saved = ENV;
+  ENV = funcTypes(f);
+  const out = [`${ind}def ${f.name}(${params(f, self)}):`, ...block(f.body, ind + I, null)];
+  ENV = saved;
+  return out;
+}
+function classLines(d: StructDef): string[] {
+  return [
+    `class ${d.name}:`,
+    `${I}def __init__(self, ${d.fields.join(', ')}):`,
+    ...d.fields.map(f => `${I}${I}self.${f} = ${f}`),
+    ...(d.methods ?? []).flatMap(m => ['', ...funcLines(m, I, true)]),
+    '', '',
+  ];
+}
+
+const has = (x: unknown, pred: (o: Record<string, unknown>) => boolean): boolean => {
+  if (!x || typeof x !== 'object') return false;
+  if (Array.isArray(x)) return x.some(y => has(y, pred));
+  const o = x as Record<string, unknown>;
+  return pred(o) || Object.values(o).some(y => has(y, pred));
+};
+
+/** Programa completo en Python: clases, funciones y después las instrucciones de main. Lanza NoPython si no tiene equivalente. */
+export function emitPython(p: Program, full = true): string {
+  STRUCTS = new Map((p.structs ?? []).map(d => [d.name, d]));
+  const classes = (p.structs ?? []).flatMap(classLines);
+  const funcs = p.funcs.flatMap(f => [...funcLines(f, ''), '', '']);
+  ENV = declTypes(p.main);
+  const main = block(p.main, '', null);
+  if (!full) return main.join('\n');
+  const note: string[] = [];
+  if (has(p, o => o.k === 'box' || o.t === 'int&')) note.push('# Python no tiene apuntadores ni paso por referencia de un int: la variable que se', '# comparte se guarda en una lista de 1 elemento y se usa como a[0].');
+  if (has(p, o => o.k === 'salias' || o.k === 'scopy' || o.k === 'sval' || o.t === 'S&')) {
+    const st = p.structs![0];
+    note.push(`# En Python un objeto se maneja por referencia: q = p no lo copia (q y p son el mismo`, `# objeto). Una copia se crea con ${st.name}(${st.fields.map(f => `p.${f}`).join(', ')}).`);
+  }
+  return [...note, ...(note.length ? [''] : []), ...classes, ...funcs, ...main].join('\n').replace(/\n{3,}$/, '\n');
+}

@@ -36,7 +36,7 @@ export const AREA_BLURB: Record<Area, string> = {
   algebra: 'Conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios.',
   calculus: 'Dominio y límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (sustitución, por partes y trigonométricas).',
   geometry: 'Los temas de Geometría se añadirán en próximas versiones.',
-  programming: 'Programas en C, C++ y Java: lectura y rastreo (expresiones, decisiones, ciclos, funciones, arreglos, apuntadores, estructuras, búsqueda y ordenamiento) y escritura de funciones verificadas con casos de prueba.',
+  programming: 'Programas en C, C++, Java y Python: lectura y rastreo (expresiones, decisiones, ciclos, funciones, arreglos, apuntadores, estructuras, búsqueda y ordenamiento) y escritura de funciones verificadas con casos de prueba.',
 };
 export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'programming', 'geometry'];
 export const areaBySlug = (slug: string): Area | undefined => AREA_ORDER.find(a => AREA_SLUG[a] === slug);
@@ -81,9 +81,14 @@ export interface Step {
 export interface TableSpec { head: string[]; rows: string[][]; caption?: string }
 
 /** Lenguajes de los listados de Programación. */
-export type CodeLang = 'c' | 'cpp' | 'java';
-/** El mismo programa escrito en C, C++ y Java (mismo significado y misma salida en los tres). */
-export type CodeListing = Record<CodeLang, string>;
+export type CodeLang = 'c' | 'cpp' | 'java' | 'py';
+/** Los lenguajes con los que se escriben todos los programas; Python solo cuando significa lo mismo. */
+export type BaseLang = 'c' | 'cpp' | 'java';
+/**
+ * El mismo programa escrito en C, C++ y Java (mismo significado y misma salida en los tres) y, desde 0.29.0,
+ * en Python cuando tiene un equivalente con la misma salida; si no, `noPy` explica por qué.
+ */
+export interface CodeListing { c: string; cpp: string; java: string; py?: string; noPy?: string }
 
 /** Grafo dirigido de una relación en un conjunto finito: un vértice por elemento y una flecha por par. */
 export interface GraphSpec {
@@ -168,9 +173,9 @@ export type AnswerSpec =
    */
   | { kind: 'output'; expected: string; label?: string; traps?: { expected: string; message: string }[] }
   /**
-   * función que escribe el alumno en C, C++ o Java (Escritura de programas): se lee su código, se ejecuta
+   * función que escribe el alumno en C, C++, Java o Python (Escritura de programas): se lee su código, se ejecuta
    * con el intérprete en cada caso de prueba y se compara con la salida esperada (calculada con la
-   * solución oficial). Se envía con las claves `main` (el código) y `lang` ('c', 'cpp' o 'java').
+   * solución oficial). Se envía con las claves `main` (el código) y `lang` ('c', 'cpp', 'java' o 'py').
    */
   | CodeSpec
   // Respuesta por partes: demostración estructurada (inducción) o, con `multi`, varios resultados

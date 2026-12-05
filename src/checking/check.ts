@@ -21,7 +21,7 @@ export const NEXPR_SAMPLE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20];
 export type Status = Outcome;
 export interface CheckResult { status: Status; message: string; exact?: boolean }
 
-// El verificador de código (con el analizador de C, C++ y Java y el intérprete) es grande y solo se usa en
+// El verificador de código (con los analizadores de C, C++, Java y Python y el intérprete) es grande y solo se usa en
 // «Escritura de programas»: se registra al cargar checking/code.ts, que la web descarga al abrir uno de esos
 // ejercicios y el modo sin interfaz importa desde el inicio.
 type CodeChecker = (spec: CodeSpec, src: string, lang: string | undefined) => CheckResult;

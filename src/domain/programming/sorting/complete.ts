@@ -7,7 +7,7 @@
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
-import { arr, at, bin, call, code, decl, listingOf, print, run, set, v, type Expr, type Program, type Stmt } from '../lang';
+import { arr, at, bin, call, code, decl, listingOf, print, run, set, v, type Expr, type Program, type Stmt, withoutPy, LANGS } from '../lang';
 import { c, outputTex, stmtCode, type Base } from '../shared';
 import {
   BIN_COND, BIN_HI, BIN_LO, BUBBLE_CMP, HI, I, INSERTION_COND, J, LO, MID, N, SELECTION_CMP, binaria, bubble, forI, insertion, k, muestra, selection, show, sortedDistinct, values, type BinParts,
@@ -134,11 +134,11 @@ function make(base: Base, r: Rng, vt: Variant, target: string, wrong: { p: Piece
   const options = all.map((o, i) => ({ id: 'abcd'[i], label: c(pieceText(o.p)) }));
   const correctId = options[all.findIndex(o => o.ok)].id;
   // Listado con la pieza en blanco: se genera con la opción correcta y se sustituye su texto.
-  const listing = listingOf(vt.prog(vt.correct));
+  const listing = withoutPy(listingOf(vt.prog(vt.correct)), 'Este ejercicio no tiene versión en Python: las opciones están escritas con la sintaxis de C, C++ y Java.');
   const text = pieceText(vt.correct);
   const from = vt.correct.kind === 'cond' ? `(${text})` : text;
   const to = vt.correct.kind === 'cond' ? `(${BLANK})` : BLANK;
-  for (const key of Object.keys(listing) as (keyof typeof listing)[]) {
+  for (const key of LANGS) {
     const parts = listing[key].split(from);
     if (parts.length !== 2) throw new Error(`po-complete: «${from}» aparece ${parts.length - 1} veces en el listado`);
     listing[key] = parts.join(to);

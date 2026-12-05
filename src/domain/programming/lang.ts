@@ -4,11 +4,13 @@
 // los tres lenguajes: el intérprete rechaza lo que en alguno no compila (asignar un double a un int,
 // una condición que no es booleana, % con decimales) o no está definido (desbordamiento, i = i++).
 import { Q } from '../../core/numbers/rational';
-import type { CodeLang, CodeListing } from '../types';
+import type { BaseLang, CodeLang, CodeListing } from '../types';
+import { emitPython, NoPython } from './python';
 
-export type Lang = CodeLang;
+/** Lenguajes del emisor común (Python tiene su propio emisor, python.ts). */
+export type Lang = BaseLang;
 export const LANGS: readonly Lang[] = ['c', 'cpp', 'java'];
-export const LANG_LABEL: Record<Lang, string> = { c: 'C', cpp: 'C++', java: 'Java' };
+export const LANG_LABEL: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java', py: 'Python' };
 
 export type Ty = 'int' | 'double' | 'char';
 export type BinOp = '+' | '-' | '*' | '/' | '%' | '<' | '<=' | '>' | '>=' | '==' | '!=' | '&&' | '||';
@@ -40,6 +42,8 @@ export type Expr =
   | { k: 'chr'; name: string; i: Expr }
   /** longitud de una cadena: strlen(s) en C, s.length() en C++ y Java */
   | { k: 'len'; name: string }
+  /** longitud de un arreglo: len(a) en el código del alumno en Python */
+  | { k: 'alen'; name: string }
   /** campo de un objeto: p.x, g[i].x, r->x (apuntador en C), x (dentro de un método) */
   | { k: 'fld'; o: ORef; f: string }
   /** argumento estructura por valor: p en C y C++; en Java, new Punto(p.x, p.y) si `jcopy` (si no, la referencia) */
@@ -78,8 +82,8 @@ export type Stmt =
   | { k: 'ret'; e?: Expr }
   /** llamada como instrucción (función void, o se descarta el valor) */
   | { k: 'exec'; f: string; args: Expr[] }
-  /** arreglo de int con valores iniciales, o de `size` ceros */
-  | { k: 'arr'; name: string; init?: number[]; size?: number }
+  /** arreglo de int con valores iniciales, o de `size` ceros (`sizeE`: tamaño calculado, como [0] * n en Python) */
+  | { k: 'arr'; name: string; init?: number[]; size?: number; sizeE?: Expr }
   /** cadena (char[] en C, string en C++, String en Java); solo se lee */
   | { k: 'str'; name: string; value: string }
   | { k: 'aset'; name: string; i: Expr; op: AsgOp; e: Expr }
@@ -232,6 +236,7 @@ export function code(e: Expr, lang: Lang = 'c'): string {
     case 'peq': return `${e.a} == ${e.b}`;
     case 'chr': return lang === 'java' ? `${e.name}.charAt(${code(e.i, lang)})` : `${e.name}[${code(e.i, lang)}]`;
     case 'len': return lang === 'c' ? `strlen(${e.name})` : `${e.name}.length()`;
+    case 'alen': return lang === 'java' ? `${e.name}.length` : `len(${e.name})`;
     case 'fld': return fldCode(e.o, e.f, lang);
     case 'sval': {
       if (lang === 'java' && e.jcopy) return newObj(e.st, e.o, lang);
@@ -283,7 +288,7 @@ function wrap(e: Expr, p: number, right: boolean, lang: Lang): string {
 }
 
 /** Tipos de las variables declaradas (los nombres son únicos en cada programa). */
-function declTypes(body: Stmt[], m = new Map<string, Ty>()): Map<string, Ty> {
+export function declTypes(body: Stmt[], m = new Map<string, Ty>()): Map<string, Ty> {
   for (const s of body) {
     if (s.k === 'decl') for (const x of s.vars) m.set(x.name, s.t);
     if (s.k === 'if') { declTypes(s.then, m); if (s.els) declTypes(s.els, m); }
@@ -293,11 +298,11 @@ function declTypes(body: Stmt[], m = new Map<string, Ty>()): Map<string, Ty> {
   }
   return m;
 }
-function typeOf(e: Expr, env: Map<string, Ty>): Ty | 'bool' {
+export function typeOf(e: Expr, env: Map<string, Ty>): Ty | 'bool' {
   switch (e.k) {
     case 'lit': return e.t;
     case 'var': case 'inc': return env.get(e.name) ?? 'int';
-    case 'idx': case 'idx2': case 'len': case 'bvar': case 'deref': case 'rvar': return 'int';
+    case 'idx': case 'idx2': case 'len': case 'alen': case 'bvar': case 'deref': case 'rvar': return 'int';
     case 'peq': return 'bool';
     case 'rarg': case 'fld': case 'mcall': case 'sval': case 'sref': return 'int';
     case 'chr': return 'char';
@@ -458,7 +463,7 @@ export function emit(body: Stmt[], lang: Lang, full: boolean): string {
 
 /** Tipos de los parámetros y las variables locales de una función. */
 const isScalar = (t: ParamTy): t is Ty => t === 'int' || t === 'double' || t === 'char';
-const funcTypes = (f: Func) => declTypes(f.body, new Map(f.params.filter(p => isScalar(p.t)).map(p => [p.name, p.t] as [string, Ty])));
+export const funcTypes = (f: Func) => declTypes(f.body, new Map(f.params.filter(p => isScalar(p.t)).map(p => [p.name, p.t] as [string, Ty])));
 
 /** Programa completo: las funciones (en el orden dado) y después main. */
 export function emitProgram(p: Program, lang: Lang): string {
@@ -508,8 +513,30 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string): string
   return [`    static class ${d.name} {`, ...d.fields.map(f => `        int ${f};`), '', ...ctor, ...fns, '    }', ''];
 }
 
-export const listing = (body: Stmt[], full: boolean): CodeListing => ({ c: emit(body, 'c', full), cpp: emit(body, 'cpp', full), java: emit(body, 'java', full) });
-export const listingOf = (p: Program): CodeListing => ({ c: emitProgram(p, 'c'), cpp: emitProgram(p, 'cpp'), java: emitProgram(p, 'java') });
+export const listing = (body: Stmt[], full: boolean): CodeListing => ({ c: emit(body, 'c', full), cpp: emit(body, 'cpp', full), java: emit(body, 'java', full), ...pyVersion({ funcs: [], main: body }, full) });
+export const listingOf = (p: Program): CodeListing => ({ c: emitProgram(p, 'c'), cpp: emitProgram(p, 'cpp'), java: emitProgram(p, 'java'), ...pyVersion(p, true) });
+
+/**
+ * Versión en Python del programa, si la tiene: se escribe (python.ts) y se ejecuta con `pyCheck` para confirmar
+ * que la salida es la misma. Un programa que el intérprete rechaza (los que muestran un error a propósito) se
+ * queda sin versión en Python: su comportamiento es el de C, C++ y Java.
+ */
+export function pyVersion(p: Program, full: boolean, opts: RunOptions = {}): { py: string } | { noPy: string } {
+  let text: string;
+  try { text = emitPython(p, full); } catch (e) {
+    if (e instanceof NoPython) return { noPy: `Este programa no tiene versión en Python: ${e.message}.` };
+    throw e;
+  }
+  try { run(p, { ...opts, pyCheck: true }); } catch (e) {
+    if (e instanceof InvalidProgram && /Python/.test(e.message)) return { noPy: 'Este programa no tiene versión en Python: con números negativos, // y % redondean hacia abajo en Python y darían otra salida.' };
+    return { noPy: 'Este programa no tiene versión en Python: el ejercicio trata un comportamiento propio de C, C++ y Java.' };
+  }
+  return { py: text };
+}
+/** Listado sin versión en Python (por ejemplo, cuando las opciones están escritas con la sintaxis de C). */
+export function withoutPy(l: CodeListing, why: string): CodeListing {
+  return { c: l.c, cpp: l.cpp, java: l.java, noPy: why };
+}
 
 // ── Intérprete ─────────────────────────────────────────────────────────────────────────────────
 export type Val = { t: 'int' | 'double' | 'char'; v: Q } | { t: 'bool'; b: boolean };
@@ -571,6 +598,10 @@ export interface RunOptions {
    * verdadero), !, && y || aceptan números, y un booleano se guarda, se devuelve o se imprime como 1 o 0
    */
   lenient?: boolean;
+  /** semántica de Python para // y % entre enteros (redondean hacia abajo): el código del alumno en Python */
+  py?: boolean;
+  /** rechaza una división o un residuo entre enteros que en Python daría otro resultado (listados en Python) */
+  pyCheck?: boolean;
 }
 
 export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
@@ -677,6 +708,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       case 'rarg': return bad('&a solo puede ser argumento de un parámetro por referencia');
       case 'chr': { const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`); return { t: 'char', v: Q.of(t.charCodeAt(index(e.i, t.length, 'la cadena'))) }; }
       case 'len': { const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`); return { t: 'int', v: Q.of(t.length) }; }
+      case 'alen': return { t: 'int', v: Q.of(arrOf(e.name).length) };
       case 'neg': { const x = ev(e.a); return x.t === 'int' || x.t === 'char' ? intOk(x.v.neg()) : x.t === 'double' ? { t: 'double', v: x.v.neg() } : bad('- de un booleano'); }
       case 'not': { const x = truth(ev(e.a)); return x.t === 'bool' ? { t: 'bool', b: !x.b } : bad('! de un número (no compila en Java)'); }
       case 'cast': { const x = num(ev(e.a)); return e.t === 'int' ? intOk(trunc(x)) : e.t === 'char' ? charOk(trunc(x)) : { t: 'double', v: x }; }
@@ -719,11 +751,20 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           case '+': r = a.v.add(b.v); break;
           case '-': r = a.v.sub(b.v); break;
           case '*': r = a.v.mul(b.v); break;
-          case '/': if (b.v.isZero()) bad('división entre cero'); r = isInt ? trunc(a.v.div(b.v)) : a.v.div(b.v); break;
-          default:
+          case '/':
+            if (b.v.isZero()) bad('división entre cero');
+            if (!isInt) { r = a.v.div(b.v); break; }
+            // C, C++ y Java truncan hacia cero; Python (//) redondea hacia abajo.
+            r = opts.py ? Q.of(a.v.div(b.v).floor()) : trunc(a.v.div(b.v));
+            if (opts.pyCheck && !r.eq(Q.of(a.v.div(b.v).floor()))) bad('en Python, // redondea hacia abajo y daría otro resultado');
+            break;
+          default: {
             if (!isInt) bad('% con decimales (no compila en C ni en C++)');
             if (b.v.isZero()) bad('módulo entre cero');
-            r = a.v.sub(trunc(a.v.div(b.v)).mul(b.v));
+            const fl = a.v.sub(Q.of(a.v.div(b.v).floor()).mul(b.v));
+            r = opts.py ? fl : a.v.sub(trunc(a.v.div(b.v)).mul(b.v));
+            if (opts.pyCheck && !r.eq(fl)) bad('en Python, % lleva el signo del divisor y daría otro resultado');
+          }
         }
         return isInt ? intOk(r) : { t: 'double', v: r };
       }
@@ -887,7 +928,11 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         }); break;
         case 'arr':
           if (s.init) { if (!s.init.length) bad('arreglo vacío'); arrs.set(s.name, s.init.map(x => Q.of(x))); }
-          else { const n = s.size ?? 0; if (n < 1) bad('tamaño inválido'); arrs.set(s.name, Array.from({ length: n }, () => Q.of(0))); }
+          else {
+            const n = s.sizeE ? Number(num(ev(s.sizeE)).floor()) : s.size ?? 0;
+            if (n < (s.sizeE ? 0 : 1) || n > 100000) bad('tamaño inválido');
+            arrs.set(s.name, Array.from({ length: n }, () => Q.of(0)));
+          }
           break;
         case 'str':
           if (/[^\x20-\x7e]/.test(s.value) || /["\\]/.test(s.value)) bad('la cadena debe ser ASCII imprimible, sin comillas ni barras');

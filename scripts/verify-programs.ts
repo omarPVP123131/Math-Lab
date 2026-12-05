@@ -1,6 +1,6 @@
 // Verificación independiente de Programación 1: compila y ejecuta con gcc, g++ y javac/java los programas
-// de los ejercicios (los tres lenguajes) y compara lo que imprimen con la respuesta oficial, que calcula el
-// intérprete propio (src/domain/programming/lang.ts).
+// de los ejercicios (C, C++ y Java), y con python3 su versión en Python cuando la tienen, y compara lo que
+// imprimen con la respuesta oficial, que calcula el intérprete propio (src/domain/programming/lang.ts).
 //
 //   - Salida del programa: la salida real debe ser exactamente la esperada (salvo el salto de línea final).
 //   - Valores finales (fragmentos): se envuelve el fragmento en un programa que imprime cada variable
@@ -11,7 +11,7 @@
 //
 // Uso: npx tsx scripts/verify-programs.ts [semillas por tipo y nivel, 25 por defecto]
 //      (con SOLO=pa- en el entorno, solo los tipos cuyo id empieza con ese prefijo)
-// Necesita gcc, g++ y un JDK en el PATH (los tienen las máquinas de la integración continua).
+// Necesita gcc, g++, un JDK y python3 en el PATH (los tienen las máquinas de la integración continua).
 // Avisos que se desactivan: variables sin usar (los fragmentos declaran todas) y paréntesis alrededor de && dentro
 // de || (la precedencia es justamente lo que se pregunta).
 import { execFile, execFileSync } from 'node:child_process';
@@ -20,11 +20,11 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { cpus } from 'node:os';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
-import { AREA_TOPICS, type CodeLang, type Difficulty, type Exercise } from '../src/domain/types';
+import { AREA_TOPICS, type BaseLang, type CodeLang, type Difficulty, type Exercise } from '../src/domain/types';
 import { outputTex } from '../src/domain/programming/shared';
 import { parseProgram } from '../src/domain/programming/parse';
 import { harness } from '../src/domain/programming/harness';
-import { emitProgram, print, type Stmt } from '../src/domain/programming/lang';
+import { emitProgram, print, pyVersion, type Stmt } from '../src/domain/programming/lang';
 
 const run = promisify(execFile);
 const N = Number(process.argv[2] ?? 25);
@@ -33,13 +33,14 @@ rmSync(DIR, { recursive: true, force: true });
 mkdirSync(join(DIR, 'java'), { recursive: true });
 
 type Check = { kind: 'exact'; expected: string } | { kind: 'tests'; expected: string[] } | { kind: 'display'; display: string } | { kind: 'values'; values: number[] };
-interface Job { id: string; code: Record<CodeLang, string>; check: Check }
+/** `code.py`: versión en Python, si el ejercicio la tiene. */
+interface Job { id: string; code: Record<BaseLang, string> & { py?: string }; check: Check }
 
 const ind = (s: string, n: number) => s.split('\n').map(l => (l ? ' '.repeat(n) + l : l)).join('\n');
 const ticks = (s: string) => s.match(/`([^`]+)`/)?.[1];
 
 /** Programa completo a partir de un fragmento: imprime cada número y cada condición (1 o 0). */
-function wrap(prog: Record<CodeLang, string>, nums: string[], conds: string[], n: number): Record<CodeLang, string> {
+function wrap(prog: Record<BaseLang, string> & { py?: string }, nums: string[], conds: string[], n: number): Job['code'] {
   const c = [...nums.map(x => `printf("%.15g\\n", (double)(${x}));`), ...conds.map(x => `printf("%d\\n", (${x}) ? 1 : 0);`)].join('\n');
   const cpp = [...nums.map(x => `cout << setprecision(15) << (double)(${x}) << endl;`), ...conds.map(x => `cout << ((${x}) ? 1 : 0) << endl;`)].join('\n');
   const java = [...nums.map(x => `System.out.println((double)(${x}));`), ...conds.map(x => `System.out.println((${x}) ? 1 : 0);`)].join('\n');
@@ -49,7 +50,13 @@ function wrap(prog: Record<CodeLang, string>, nums: string[], conds: string[], n
     if (k < 0) throw new Error(`no se encontró el final de main: ${JSON.stringify(end)}`);
     return src.slice(0, k) + add + '\n' + src.slice(k);
   };
+  // Python (solo con números: las condiciones del enunciado están escritas con la sintaxis de C): un char
+  // se imprime con su código y una variable pasada por referencia es una lista de un elemento.
+  const py = prog.py !== undefined && !conds.length && nums.every(x => /^[A-Za-z_]\w*(\[\d+\])*$/.test(x))
+    ? `${prog.py}\n\n\ndef __v(x):\n    if isinstance(x, list):\n        x = x[0]\n    if isinstance(x, str):\n        x = ord(x)\n    print(float(x))\n\n\n${nums.map(x => `__v(${x})`).join('\n')}\n`
+    : undefined;
   return {
+    ...(py !== undefined ? { py } : {}),
     c: before(prog.c, '    return 0;\n}', ind(c, 4)) + '\n',
     cpp: before(prog.cpp, '    return 0;\n}', ind(cpp, 4)).replace('#include <iostream>', '#include <iostream>\n#include <iomanip>') + '\n',
     java: before(prog.java, '    }\n}', ind(java, 8)).replace('public class Main', `public class P${n}`) + '\n',
@@ -63,11 +70,13 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
     const sol = ex.steps.find(st => st.code)!.code!;
     const funcs = parseProgram(sol.c, 'c').funcs;
     const main: Stmt[] = a.tests.flatMap((t, i) => [...harness(a, t, String(i + 1)), print(true), print(true, '---')]);
-    const code = { c: emitProgram({ funcs, main }, 'c'), cpp: emitProgram({ funcs, main }, 'cpp'), java: emitProgram({ funcs, main }, 'java').replace('public class Main', `public class P${n}`) };
+    const pv = sol.py !== undefined ? pyVersion({ funcs, main }, true, { maxSteps: 2000000, maxDepth: 300, py: true }) : null;
+    if (pv && 'noPy' in pv) fail(id, 'py', 'la solución tiene versión en Python, pero el programa de prueba no:', pv.noPy);
+    const code = { c: emitProgram({ funcs, main }, 'c'), cpp: emitProgram({ funcs, main }, 'cpp'), java: emitProgram({ funcs, main }, 'java').replace('public class Main', `public class P${n}`), ...(pv && 'py' in pv ? { py: pv.py } : {}) };
     return { id, code, check: { kind: 'tests', expected: a.tests.map(t => t.expected) } };
   }
   const code = ex.code!;
-  if (a.kind === 'output') return { id, code: { ...code, java: code.java.replace('public class Main', `public class P${n}`) }, check: { kind: 'exact', expected: a.expected } };
+  if (a.kind === 'output') return { id, code: { c: code.c, cpp: code.cpp, java: code.java.replace('public class Main', `public class P${n}`), ...(code.py !== undefined ? { py: code.py } : {}) }, check: { kind: 'exact', expected: a.expected } };
   if (a.kind === 'choice') {
     // Completar el ciclo: el encabezado correcto en el espacio en blanco.
     const head = ticks(a.options.find(o => o.id === a.correct)!.label)!;
@@ -105,7 +114,7 @@ for (const g of GENERATORS.filter(g => AREA_TOPICS.programming.includes(g.topic)
     const ex = makeExercise(g.id, d, s);
     // Solo ASCII en los programas: los acentos en las cadenas se ven mal en muchas consolas (Windows).
     const listings = ex.code ? [ex.code] : [...ex.steps.flatMap(st => (st.code ? [st.code] : [])), ...(ex.answer.kind === 'code' ? [ex.answer.starter] : [])];
-    for (const code of listings) for (const l of ['c', 'cpp', 'java'] as const) if (/[^\x00-\x7f]/.test(code[l])) fail(id, l, 'el programa tiene caracteres no ASCII');
+    for (const code of listings) for (const l of ['c', 'cpp', 'java', 'py'] as const) if (/[^\x00-\x7f]/.test(code[l] ?? '')) fail(id, l, 'el programa tiene caracteres no ASCII');
     const j = jobOf(ex, id, jobs.length);
     if (j) jobs.push(j); else skipped++;
   }
@@ -150,6 +159,14 @@ for (const [lang, cc, ext, flags] of [['c', 'gcc', 'c', ['-std=c99', '-Wall', '-
   });
 }
 
+// Python: cada versión en Python se ejecuta con python3.
+const pyJobs = jobs.map((j, n) => ({ j, n })).filter(({ j }) => j.code.py !== undefined);
+await pool(pyJobs, async ({ j, n }) => {
+  const src = join(DIR, `p${n}.py`);
+  writeFileSync(src, j.code.py!);
+  try { verify(j, 'py', (await run('python3', [src], { timeout: 10000 })).stdout); } catch (e) { fail(j.id, 'py', 'error al ejecutar', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(-4).join(' | ')); }
+});
+
 // Java: una sola compilación y una sola máquina virtual, que ejecuta cada clase con su salida capturada.
 jobs.forEach((j, n) => writeFileSync(join(DIR, 'java', `P${n}.java`), j.code.java));
 writeFileSync(join(DIR, 'java', 'Runner.java'), `import java.io.*;
@@ -183,5 +200,7 @@ if (javaOk) {
 }
 
 const kinds = jobs.reduce<Record<string, number>>((m, j) => ({ ...m, [j.check.kind]: (m[j.check.kind] ?? 0) + 1 }), {});
-console.log(`programas: ${jobs.length} ejercicios × 3 lenguajes (${Object.entries(kinds).map(([k, v]) => `${k} ${v}`).join(', ')}; ${skipped} sin comprobar), ${fails} fallos, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+console.log(`programas: ${jobs.length} ejercicios × 3 lenguajes, ${pyJobs.length} también en Python (${Object.entries(kinds).map(([k, v]) => `${k} ${v}`).join(', ')}; ${skipped} sin comprobar), ${fails} fallos, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+// Los programas compilados ocupan cientos de megabytes (en muchas máquinas /tmp está en memoria): se borran si todo salió bien.
 if (fails) process.exit(1);
+rmSync(DIR, { recursive: true, force: true });

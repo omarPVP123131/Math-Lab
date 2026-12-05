@@ -1,13 +1,12 @@
-// Editor del código que escribe el alumno (Escritura de programas): pestañas de lenguaje (C, C++ y Java, la
+// Editor del código que escribe el alumno (Escritura de programas): pestañas de lenguaje (C, C++, Java y Python, la
 // misma preferencia que los listados) y un área de texto monoespaciada con números de línea. Cada lenguaje
 // guarda su propio borrador; al cambiar de pestaña se conserva lo escrito en la otra. Tab sangra (Mayús+Tab
-// quita la sangría), Enter conserva la sangría de la línea (y la aumenta después de «{»), y Ctrl+Enter
+// quita la sangría), Enter conserva la sangría de la línea (y la aumenta después de «{», y en Python después
+// de «:»), y Ctrl+Enter
 // verifica. Para salir del editor con el teclado: Esc y después Tab.
 import type { CodeLang, CodeListing } from '../../domain/types';
 import { h } from '../dom';
-import { LANG_LABEL } from './code-view';
-
-const LANGS: CodeLang[] = ['c', 'cpp', 'java'];
+import { CODE_LANGS, LANG_LABEL } from './code-view';
 const IND = '    ';
 
 export interface CodeEditor {
@@ -20,7 +19,10 @@ export interface CodeEditor {
 }
 
 export function CodeEditor(o: { id: string; starter: CodeListing; lang: CodeLang; label: string; describedBy: string; onSubmit: () => void; onLang: (l: CodeLang) => void }): CodeEditor {
-  const drafts: Record<CodeLang, string> = { ...o.starter };
+  const start = (l: CodeLang) => o.starter[l] ?? '';
+  // Solo los lenguajes con código inicial (Python falta si el ejercicio no se ofrece en Python).
+  const LANGS = CODE_LANGS.filter(l => o.starter[l] !== undefined);
+  const drafts = Object.fromEntries(LANGS.map(l => [l, start(l)])) as Record<CodeLang, string>;
   let current: CodeLang = LANGS.includes(o.lang) ? o.lang : 'c';
   const tabs = h('div', { class: 'code-tabs', role: 'tablist', 'aria-label': 'Lenguaje de tu código' });
   const gutter = h('div', { class: 'ce-gutter', 'aria-hidden': 'true' });
@@ -63,8 +65,8 @@ export function CodeEditor(o: { id: string; starter: CodeListing; lang: CodeLang
     if (k >= 0) { const at = k + 6; ta.setSelectionRange(at, at); }
   };
   reset.addEventListener('click', () => {
-    if (ta.value !== o.starter[current] && !confirm(`¿Borrar tu código en ${LANG_LABEL[current]} y volver al código inicial?`)) return;
-    ta.value = o.starter[current]; drafts[current] = ta.value; lines(); ta.focus(); placeCaret();
+    if (ta.value !== start(current) && !confirm(`¿Borrar tu código en ${LANG_LABEL[current]} y volver al código inicial?`)) return;
+    ta.value = start(current); drafts[current] = ta.value; lines(); ta.focus(); placeCaret();
   });
 
   /** Reemplaza la selección por `text` (con deshacer del navegador cuando es posible). */
@@ -106,7 +108,7 @@ export function CodeEditor(o: { id: string; starter: CodeListing; lang: CodeLang
         insert(`\n${indent}${IND}\n${indent}`);
         const at = s + 1 + indent.length + IND.length;
         ta.setSelectionRange(at, at);
-      } else insert(`\n${indent}${before.endsWith('{') ? IND : ''}`);
+      } else insert(`\n${indent}${before.endsWith('{') || (current === 'py' && before.endsWith(':')) ? IND : ''}`);
       return;
     }
     // Al escribir «}» al inicio de una línea sangrada, se quita un nivel de sangría.
@@ -130,6 +132,6 @@ export function CodeEditor(o: { id: string; starter: CodeListing; lang: CodeLang
     value: () => ta.value,
     lang: () => current,
     setLang: l => { if (l !== current) set(l); },
-    clear: () => { LANGS.forEach(l => (drafts[l] = o.starter[l])); ta.value = o.starter[current]; lines(); },
+    clear: () => { LANGS.forEach(l => (drafts[l] = start(l))); ta.value = start(current); lines(); },
   };
 }

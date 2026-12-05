@@ -1,18 +1,20 @@
 // Verificación de una función escrita por el alumno (Escritura de programas). El código se lee con el
-// analizador de C, C++ o Java (errores de escritura y de tipos, con línea y columna), se revisa la firma y,
+// analizador de C, C++, Java o Python (errores de escritura y de tipos, con línea y columna), se revisa la firma y,
 // si se pide, que sea recursiva; después se ejecuta con el intérprete en cada caso de prueba y se informa
 // el primero que falla. Todo ocurre en el navegador, sin compilador ni conexión.
 import type { CodeLang, CodeSpec } from '../domain/types';
 import { setCodeChecker, type CheckResult } from './check';
 import { parseProgram, CodeError, type Parsed } from '../domain/programming/parse';
+import { parsePython } from '../domain/programming/parse-py';
 import { callText, runTest } from '../domain/programming/harness';
 import { InvalidProgram } from '../domain/programming/lang';
 import { normalizeOutput } from './output';
 
-const LANG_NAME: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java' };
+const LANG_NAME: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java', py: 'Python' };
 
 /** La firma esperada, en palabras: «int suma(int a[], int n)». */
 export function signatureText(spec: CodeSpec, lang: CodeLang): string {
+  if (lang === 'py') return `def ${spec.fn}(${spec.params.map(x => x.name).join(', ')}):`;
   const p = spec.params.map(x => (x.t === 'int[]' ? (lang === 'java' ? `int[] ${x.name}` : `int ${x.name}[]`) : `int ${x.name}`)).join(', ');
   return `${spec.ret} ${spec.fn}(${p})`;
 }
@@ -25,7 +27,10 @@ const shown = (s: string) => {
 };
 
 /** Explicación para el alumno de un error de ejecución del intérprete. */
-function runtimeReason(m: string): string {
+function runtimeReason(m: string, lang: CodeLang): string {
+  if (lang === 'py' && m === 'desbordamiento de int') return 'llega a un número demasiado grande (más de 2147483647): revisa el cálculo';
+  if (lang === 'py' && /^índice fuera de rango: -/.test(m)) return 'usa un índice negativo: en estos ejercicios los índices van de 0 a len(a) - 1 (para el último, a[n - 1])';
+  if (lang === 'py' && /^índice fuera de/.test(m)) return `se sale de la lista (${m.replace(/arreglo/g, 'lista')})`;
   if (m === 'demasiados pasos') return 'no termina (¿un ciclo infinito?) o hace demasiados pasos';
   if (m === 'recursión demasiado profunda') return 'se llama a sí misma sin terminar (¿falta el caso base, o la llamada no se acerca a él?)';
   if (m === 'desbordamiento de int') return 'un resultado no cabe en un int (desbordamiento)';
@@ -48,19 +53,26 @@ function recursionIssue(p: Parsed, fn: string): string | null {
 }
 
 export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined): CheckResult {
-  const lang: CodeLang = lang0 === 'cpp' || lang0 === 'java' ? lang0 : 'c';
+  const lang: CodeLang = lang0 === 'cpp' || lang0 === 'java' || lang0 === 'py' ? lang0 : 'c';
   const code = src.replace(/\r\n?/g, '\n');
   if (!code.trim()) return { status: 'error', message: `Escribe la función ${spec.fn} en ${LANG_NAME[lang]}.` };
   let p: Parsed;
-  try { p = parseProgram(code, lang); } catch (e) {
+  try {
+    p = lang === 'py' ? parsePython(code, { fn: spec.fn, params: spec.params.map(x => (x.t === 'int[]' ? 'arr' : 'int')) }) : parseProgram(code, lang);
+  } catch (e) {
     if (e instanceof CodeError) return { status: 'error', message: `Error en la línea ${e.line}, columna ${e.col}: ${e.message}.`.replace(/\.\.$/, '.') };
     throw e;
   }
   const sig = p.sigs.get(spec.fn);
   const want = signatureText(spec, lang);
   if (!sig) return { status: 'error', message: `No encuentro la función \`${spec.fn}\`: escríbela con esa firma, \`${want}\`.` };
-  const sameParams = sig.params.length === spec.params.length && sig.params.every((x, i) => (spec.params[i].t === 'int[]' ? x.t === 'arr' : x.t === 'int'));
-  const okRet = sig.ret === spec.ret || (spec.ret === 'int' && sig.ret === 'bool' && lang !== 'java');
+  if (lang === 'py') {
+    // En Python la firma no lleva tipos: se revisan el número de parámetros y que devuelva un valor si se pide.
+    if (sig.params.length !== spec.params.length) return { status: 'error', message: `\`${spec.fn}\` recibe ${spec.params.length} ${spec.params.length === 1 ? 'parámetro' : 'parámetros'}: \`${want}\`.` };
+    if (spec.ret !== 'void' && sig.ret === 'void') return { status: 'error', message: `\`${spec.fn}\` debe devolver el resultado con \`return\`.` };
+  }
+  const sameParams = lang === 'py' || sig.params.length === spec.params.length && sig.params.every((x, i) => (spec.params[i].t === 'int[]' ? x.t === 'arr' : x.t === 'int'));
+  const okRet = lang === 'py' || sig.ret === spec.ret || (spec.ret === 'int' && sig.ret === 'bool' && lang !== 'java');
   if (!sameParams || !okRet) return { status: 'error', message: `La firma de \`${spec.fn}\` debe ser \`${want}\`.` };
 
   const tests = spec.tests;
@@ -69,11 +81,11 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
   for (const t of tests) {
     const call = callText(spec, t);
     let out: string;
-    try { out = runTest(p.funcs, spec, t, true).out; } catch (e) {
+    try { out = runTest(p.funcs, spec, t, true, lang === 'py').out; } catch (e) {
       // Una pila de JavaScript agotada (navegadores con poca pila) es una recursión demasiado profunda.
       const msg = e instanceof InvalidProgram ? e.message : e instanceof RangeError ? 'recursión demasiado profunda' : null;
       if (msg === null) throw e;
-      first ??= `Con \`${call}\` tu función ${runtimeReason(msg)}.`;
+      first ??= `Con \`${call}\` tu función ${runtimeReason(msg, lang)}.`;
       continue;
     }
     const got = normalizeOutput(out), exp = normalizeOutput(t.expected);

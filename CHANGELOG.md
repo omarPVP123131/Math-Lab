@@ -6,6 +6,21 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.29.0] — 2026-12-05
+
+Programación 1 suma **Python** como cuarto lenguaje, junto a C, C++ y Java: en los listados de todos los temas y en la escritura de programas.
+
+### Añadido
+
+- **Pestaña Python** en los programas de los diez temas. La versión en Python se escribe a partir del mismo programa (división entera con `//`, `for` con `range`, `do-while` como `while True` con `break`, `switch` como `match`, estructuras como clases, paso por referencia con una lista de un elemento) y solo se muestra si da exactamente la misma salida: el intérprete la ejecuta con las reglas de Python y la verificación de programas la corre con `python3`. Cuando no hay versión equivalente, la pestaña dice por qué (por ejemplo, con números negativos `//` y `%` redondean hacia abajo en Python; `a++` dentro de una expresión no existe; las opciones de «completar» están escritas con la sintaxis de C) y muestra el programa en C. Alrededor del 80 % de los ejercicios de lectura tiene versión en Python; 29 de los 38 tipos, en todas sus variantes.
+- **Escritura de programas en Python**: el editor tiene la pestaña Python con la firma `def …:` ya escrita, y Enter sangra después de «:». El código se lee con un analizador de Python propio (funciones auxiliares, `if`/`elif`/`else`, `while`, `for` con `range` o sobre una lista, asignación múltiple como `a, b = b, a + b`, listas con `[0] * n`, `len`, `abs`, `max`, `min`, la expresión condicional, `print` con `sep`, `end` y f-strings, repetición de cadenas como `"*" * i` y variables de texto que se van juntando con `+=`) y se ejecuta con las mismas pruebas, con `//` y `%` de Python. Los errores dicen la línea y la columna y explican las diferencias con C (`/` da decimales, no existe `++`, tabuladores en la sangría, índices negativos, `and`/`or` con números).
+- Un ejercicio de escritura no se ofrece en Python si la misma solución daría otro resultado en alguna prueba (números negativos con `//` o `%`).
+- En el modo sin interfaz, `lang` admite `"py"`, el código inicial incluye `starter.py` y los listados en Markdown agregan la versión en Python (o la razón de que no la haya).
+
+### Cambiado
+
+- La verificación de programas (`npm run verify:programs`, también en la integración continua) ejecuta además con `python3` cada versión en Python.
+
 ## [0.28.0] — 2026-12-04
 
 Programación 1 suma su décimo tema: **Escritura de programas**. Hasta ahora los ejercicios eran de lectura (rastrear, predecir la salida, completar); ahora el alumno escribe la función en C, C++ o Java y se califica con casos de prueba, en el navegador y sin conexión.

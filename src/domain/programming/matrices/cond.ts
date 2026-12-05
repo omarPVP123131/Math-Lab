@@ -6,7 +6,7 @@
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
-import { at2, bin, code, decl, listingOf, mat, print, run, type Expr, type Program } from '../lang';
+import { at2, bin, code, decl, listingOf, mat, print, run, type Expr, type Program, withoutPy, LANGS } from '../lang';
 import { c, outputTex, type Base } from '../shared';
 import { I, J, byRows, iff, k } from './lib';
 
@@ -75,9 +75,9 @@ function make(base: Base, r: Rng, n: number, correct: Cond, target: string, wron
   const all = r.shuffle([{ c: correct, out: target, ok: true }, ...wrong.map(w => ({ ...w, ok: false }))]);
   const options = all.map((o, i) => ({ id: 'abcd'[i], label: c(code(o.c.e)) }));
   const correctId = options[all.findIndex(o => o.ok)].id;
-  const listing = listingOf(program(n, correct.e));
+  const listing = withoutPy(listingOf(program(n, correct.e)), 'Este ejercicio no tiene versión en Python: las opciones están escritas con la sintaxis de C, C++ y Java.');
   const hole = `if (${code(correct.e)})`;
-  for (const l of Object.keys(listing) as (keyof typeof listing)[]) {
+  for (const l of LANGS) {
     if (listing[l].split(hole).length !== 2) throw new Error(`el hueco no es único: ${hole}`);
     listing[l] = listing[l].replace(hole, `if (${BLANK})`);
   }

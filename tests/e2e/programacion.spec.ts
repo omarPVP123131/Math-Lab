@@ -1,4 +1,4 @@
-// Programación 1 (0.21.0; funciones y recursión desde 0.22.0; estructuras y clases desde 0.26.0; búsqueda y ordenamiento desde 0.27.0; escritura de programas desde 0.28.0): listados en C, C++ y Java con pestañas (la elección se recuerda), salida del
+// Programación 1 (0.21.0; funciones y recursión desde 0.22.0; estructuras y clases desde 0.26.0; búsqueda y ordenamiento desde 0.27.0; escritura de programas desde 0.28.0; Python desde 0.29.0): listados en C, C++, Java y Python con pestañas (la elección se recuerda), salida del
 // programa escrita en un área de texto (los espacios del final no cuentan; los saltos de línea sí),
 // partes de opción y numéricas, tablas de rastreo en la solución y accesibilidad.
 import { test, expect } from '@playwright/test';
@@ -351,6 +351,44 @@ test('escritura de programas: el editor con su código inicial por lenguaje, san
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   await expect(page.locator('.solution .code-view').first()).toContainText('void invierte(int a[], int n)');
   await expect(page.locator('.st-table table').last().locator('tbody tr')).toHaveCount(a.tests.length);
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('Python: pestaña en los listados (o la razón de que no haya versión) y funciones escritas en Python', async ({ page }) => {
+  test.setTimeout(90_000);
+  await openExercise(page, 'pl-trace/2/5');
+  const panel = page.getByRole('tabpanel');
+  await page.getByRole('tab', { name: 'Python' }).click();
+  await expect(panel).toContainText('while n != 1:');
+  await expect(panel).toContainText('n //= 2');
+  await expect(panel).not.toContainText('printf');
+  // Un ejercicio sin versión en Python lo explica y muestra el programa en C.
+  await openExercise(page, 'pl-complete/1/1');
+  await expect(page.getByRole('tab', { name: 'Python' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.code-note')).toContainText('no tiene versión en Python');
+  await expect(page.getByRole('tabpanel')).toContainText('printf');
+  // Escritura en Python: el código inicial es def, Enter sangra después de «:» y se verifica con las pruebas.
+  const id = 'pw-arr/2/3';
+  const a = exOf(id).answer;
+  if (a.kind !== 'code') throw new Error('se esperaba código');
+  await openExercise(page, id);
+  const ta = page.locator('textarea.code-input');
+  await expect(ta).toHaveValue(a.starter.py!);
+  await ta.click();
+  await ta.fill('def invierte(a, n):');
+  await ta.press('Control+End');
+  await ta.pressSequentially('\nfor i in range(n // 2):\na[i], a[n - 1 - i] = a[n - 1 - i], a[i]');
+  await expect(ta).toHaveValue(/\n {4}for i in range\(n \/\/ 2\):\n {8}a\[i\], a\[n - 1 - i\] = a\[n - 1 - i\], a\[i\]$/);
+  await ta.press('Control+Enter');
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await ta.fill('def invierte(a, n):\n    for i in range(n):\n        a[i] = a[i] / 2');
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('//');
+  await expect(feedback(page)).toContainText('línea 3');
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution .code-view').first()).toContainText('def invierte(a, n):');
   await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
 });

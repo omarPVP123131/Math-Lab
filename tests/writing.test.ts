@@ -1,7 +1,9 @@
 // Escritura de programas (0.28.0): el analizador de C, C++ y Java que lee el código del alumno, el
 // verificador que lo ejecuta con los casos de prueba y los generadores (la solución oficial, escrita en cada
-// lenguaje, debe leerse y pasar todas las pruebas en los tres; el código inicial, no).
+// lenguaje, debe leerse y pasar todas las pruebas en los tres; el código inicial, no) y, desde 0.29.0, el
+// analizador de Python (la solución en Python también pasa).
 import { parseProgram, CodeError } from '../src/domain/programming/parse';
+import { parsePython } from '../src/domain/programming/parse-py';
 import { checkCode } from '../src/checking/code';
 import { check } from '../src/checking/check';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
@@ -58,10 +60,43 @@ ok(st('void inv(int *a, int n) { for (int i = 0; i < n / 2; i++) { int t = a[i];
 // El lenguaje llega en la clave lang (por defecto, C); check() delega en checkCode.
 ok(check(fact, { main: 'static int fact(int n) { if (n == 0) return 1; return n * fact(n - 1); }', lang: 'java' }).status === 'correct', 'check con lang = java');
 
+// ── Python ──
+const perr = (src: string) => { try { parsePython(src); return null; } catch (e) { return e instanceof CodeError ? e : null; } };
+{
+  const e = perr('def f(n):\n    if n > 0\n        return 1\n    return 0');
+  ok(e && e.line === 2 && e.message.includes(':'), 'falta «:»: línea', e);
+  ok(perr('def f(n):\n\treturn n')?.message.includes('tabuladores'), 'sangría con tabuladores');
+  ok(perr('def f(n):\n    return n / 2')?.message.includes('//'), '/ da decimales: usar //');
+  ok(perr('def f(n):\n    n++\n    return n')?.message.includes('+= 1'), '++ no existe en Python');
+  ok(perr('def f(n):\n    return m')?.message.includes('no está definida'), 'variable no definida');
+  ok(perr('def f(a, n):\n    a.append(1)')?.message.includes('append'), 'append no se admite');
+  ok(perr('def f(n):\n    x = n and 3\n    return x')?.message.includes('and y or'), 'and con números como valor');
+  ok(perr('def f(n):\n    return n ** 2')?.message.includes('**'), '** no se admite');
+  ok(perr('def f(n):\n  if n:\n      return 1\n    return 0')?.message.includes('sangría'), 'sangría que no coincide');
+  ok(perr('x = 1') !== null, 'sin funciones');
+  const p = parsePython('def g(a, n):\n    return len(a) + a[0]\n\ndef f(n):\n    b = [1]\n    return g(b, n)\n\nprint(f(2))');
+  ok(p.sigs.get('g')?.params[0].t === 'arr' && p.sigs.get('g')?.params[1].t === 'int', 'parámetro lista deducido por su uso');
+}
+const pfact = spec({ fn: 'fact', params: [{ t: 'int', name: 'n' }], tests: fact.tests, recursion: true });
+ok(st('def fact(n):\n    if n == 0:\n        return 1\n    return n * fact(n - 1)', 'py', pfact).status === 'correct', 'Python: recursiva correcta');
+ok(st('def fact(n):\n    return 1 if n == 0 else n * fact(n - 1)', 'py', pfact).status === 'correct', 'Python: expresión condicional');
+ok(st('def fact(n):\n    f = 1\n    for i in range(2, n + 1):\n        f *= i\n    return f', 'py', pfact).status === 'partial', 'Python: con ciclo, no recursiva');
+{ const r = st('def fact(n):\n    print(n)', 'py', pfact); ok(r.status === 'error' && r.message.includes('return'), 'Python: sin return', r); }
+{ const r = st('def fact(a, b):\n    return 1', 'py', pfact); ok(r.status === 'error' && r.message.includes('def fact(n):'), 'Python: número de parámetros', r); }
+ok(st('def tri(n):\n    for i in range(1, n + 1):\n        print("*" * i)', 'py', tri).status === 'correct', 'Python: repetición de cadenas');
+ok(st('def tri(n):\n    for i in range(n):\n        fila = ""\n        for j in range(i + 1):\n            fila += "*"\n        print(fila)', 'py', tri).status === 'correct', 'Python: variable de texto que se va juntando');
+ok(st('def tri(n):\n    for i in range(1, n + 1):\n        for j in range(i):\n            print("*", end="")\n        print()', 'py', tri).status === 'correct', 'Python: print con end');
+ok(st('def inv(a, n):\n    i, j = 0, n - 1\n    while i < j:\n        a[i], a[j] = a[j], a[i]\n        i += 1\n        j -= 1', 'py', inv).status === 'correct', 'Python: intercambio con asignación múltiple');
+{ const r = st('def inv(a, n):\n    x = a[-1]', 'py', inv); ok(r.status === 'wrong' && r.message.includes('negativo'), 'Python: índice negativo', r); }
+const dm = spec({ fn: 'f', params: [{ t: 'int', name: 'n' }], tests: [{ args: [-7], expected: '-4' }] });
+ok(st('def f(n):\n    return n // 2', 'py', dm).status === 'correct', 'Python: // redondea hacia abajo');
+ok(check(fact, { main: 'def fact(n):\n    return 1 if n < 2 else n * fact(n - 1)', lang: 'py' }).status === 'correct', 'check con lang = py');
+
 // ── Generadores: la solución pasa en los tres lenguajes y el código inicial no ──
 const ids = GENERATORS.filter(g => g.topic === 'writing').map(g => g.id);
 ok(ids.join() === 'pw-num,pw-print,pw-arr,pw-rec', 'tipos de Escritura de programas', ids);
 const N = Number(process.env.N ?? 40);
+let pyCount = 0;
 for (const id of ids) for (const d of [1, 2, 3] as const) for (let seed = 1; seed <= N; seed++) {
   const ex = makeExercise(id, d, seed);
   const a = ex.answer;
@@ -76,7 +111,16 @@ for (const id of ids) for (const d of [1, 2, 3] as const) for (let seed = 1; see
     ok(a.starter[lang].includes(`${a.fn}(`), `${name} (${lang}): el código inicial tiene la firma`);
   }
   ok(checkCode(a, a.starter.c, 'c').status !== 'correct', `${name}: el código inicial no pasa`);
+  // Python: la solución en Python pasa y el código inicial no (si el ejercicio se ofrece en Python).
+  ok((sol.py !== undefined) === (a.starter.py !== undefined), `${name}: Python en la solución y en el código inicial`);
+  if (sol.py !== undefined && a.starter.py !== undefined) {
+    const r = checkCode(a, sol.py, 'py');
+    ok(r.status === 'correct', `${name} (py): la solución pasa`, r.message);
+    ok(a.starter.py.startsWith(`def ${a.fn}(`) && checkCode(a, a.starter.py, 'py').status !== 'correct', `${name} (py): el código inicial tiene la firma y no pasa`);
+    pyCount++;
+  }
   ok(new Set(a.tests.map(t => JSON.stringify(t.args))).size === a.tests.length, `${name}: pruebas sin repetir`);
 }
+ok(pyCount >= 0.9 * ids.length * 3 * N, 'casi todos los ejercicios se ofrecen en Python', pyCount);
 console.log(`escritura de programas: ${checks} comprobaciones, ${fails} fallos`);
 if (fails) process.exit(1);

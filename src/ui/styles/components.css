@@ -535,6 +535,7 @@ code.icode { font-family: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo
 .code-tabs button:hover { color: var(--ink); }
 .code-tabs button.on { color: var(--accent-strong); border-bottom-color: var(--accent); background: var(--panel-2); }
 .code-tabs button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.code-note { margin: 0; padding: .55rem 1rem; font-size: .85rem; color: var(--muted); background: var(--panel); border-bottom: 1px solid var(--line); }
 pre.code { margin: 0; padding: .8rem 1rem .9rem 0; overflow-x: auto; scrollbar-width: thin; font-family: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace; font-size: .9rem; line-height: 1.55; counter-reset: ln; tab-size: 4; }
 pre.code:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 pre.code .ln { counter-increment: ln; }

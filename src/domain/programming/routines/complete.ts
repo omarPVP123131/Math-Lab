@@ -6,7 +6,7 @@
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
-import { bin, call, code, decl, fn, int, listingOf, print, ret, run, step, v, type Expr, type Func, type Program } from '../lang';
+import { bin, call, code, decl, fn, int, listingOf, print, ret, run, step, v, type Expr, type Func, type Program, withoutPy, LANGS } from '../lang';
 import { c, outputTex, type Base } from '../shared';
 import { iff } from './lib';
 
@@ -98,10 +98,10 @@ function make(base: Base, r: Rng, t: Template, wrong: { e: Expr; out: string | n
   const all = r.shuffle([{ e: t.correct, out: target as string | null, ok: true }, ...wrong.map(w => ({ ...w, ok: false }))]);
   const options = all.map((o, i) => ({ id: 'abcd'[i], label: c(code(o.e)) }));
   const correctId = options[all.findIndex(o => o.ok)].id;
-  const listing = listingOf(prog(t.correct));
+  const listing = withoutPy(listingOf(prog(t.correct)), 'Este ejercicio no tiene versión en Python: las opciones están escritas con la sintaxis de C, C++ y Java.');
   const hole = t.at === 'if' ? `if (${code(t.correct)})` : `return ${code(t.correct)};`;
   const filled = t.at === 'if' ? `if (${BLANK})` : `return ${BLANK};`;
-  for (const l of Object.keys(listing) as (keyof typeof listing)[]) {
+  for (const l of LANGS) {
     if (listing[l].split(hole).length !== 2) throw new Error(`el hueco no es único: ${hole}`);
     listing[l] = listing[l].replace(hole, filled);
   }

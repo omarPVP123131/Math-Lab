@@ -2,6 +2,8 @@
 // residuo con el signo del dividendo, conversiones, incrementos, cortocircuito, switch con fall-through y
 // ciclos), listados en los tres lenguajes y verificación de la salida escrita por el alumno.
 // La comparación con compiladores reales está en scripts/verify-programs.ts (npm run verify:programs).
+import { emitPython } from '../src/domain/programming/python';
+import { pyVersion } from '../src/domain/programming/lang';
 import { arr, aset, at, at2, bin, box, bvar, call, cast, ch, chr, dbl, decl, deref, dset, exec, fn, inc, int, len, listing, listingOf, mat, mset, mstep, mzeros, peq, print, ptr, rarg, ret, rset, rstep, run, rvar, set, step, str, v, zeros, sdecl, scopy, salias, fset, fld, optr, mexec, sval, sref, oself, type Expr, type Program, type Stmt } from '../src/domain/programming/lang';
 import { binaria, bubble, bubblePasses, insertion, insertionPasses, muestra, selection, selectionPasses } from '../src/domain/programming/sorting/lib';
 import { checkOutput } from '../src/checking/output';
@@ -216,6 +218,7 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
 
 // Cada ejercicio muestra un programa completo, distinto en cada lenguaje (si fuera el mismo texto en C, C++ y Java,
 // cambiar de pestaña no cambiaría nada).
+const pyTypes = new Map<string, number>();
 for (const g of GENERATORS.filter(g => AREA_TOPICS.programming.includes(g.topic))) for (const d of [1, 2, 3] as const) for (let seed = 1; seed <= 8; seed++) {
   // En «Escritura de programas» el listado completo está en la solución (el enunciado no tiene programa).
   const ex = makeExercise(g.id, d, seed);
@@ -225,6 +228,26 @@ for (const g of GENERATORS.filter(g => AREA_TOPICS.programming.includes(g.topic)
   if (!code) continue;
   ok(code.c !== code.cpp && code.c !== code.java && code.cpp !== code.java, `${id}: el listado es distinto en cada lenguaje`);
   ok(code.c.includes('int main(void)') && code.cpp.includes('int main()') && code.java.includes('public static void main'), `${id}: programa completo con main`);
+  // Python: o hay versión (solo ASCII, sin llaves de bloque ni punto y coma) o una razón.
+  ok((code.py === undefined) !== (code.noPy === undefined), `${id}: versión en Python o la razón de que no la haya`, code.noPy);
+  if (code.py !== undefined) ok(!/;\s*$/m.test(code.py) && !/[^\x00-\x7f]/.test(code.py) && !/\b(printf|cout|System\.out|int main)\b/.test(code.py), `${id}: la versión en Python parece Python`, code.py);
+  pyTypes.set(g.id, (pyTypes.get(g.id) ?? 0) + (code.py !== undefined ? 1 : 0));
+}
+// Al menos 3 de cada 4 tipos de ejercicio tienen versión en Python en alguna semilla.
+ok([...pyTypes.values()].filter(n => n > 0).length >= 0.75 * pyTypes.size, 'tipos con versión en Python', Object.fromEntries(pyTypes));
+
+// ── Versión en Python (0.29.0) ──
+{
+  const py = (body: Stmt[]) => emitPython({ funcs: [], main: body }, false);
+  ok(py([decl('int', ['a', int(7)], ['b', bin('/', v('a'), int(2))]), print(true, v('b'))]).includes('b = a // 2'), 'la división entera se escribe con //');
+  ok(py([decl('int', ['s', int(0)]), { k: 'for', init: decl('int', ['i', int(0)]), c: bin('<', v('i'), int(5)), upd: step('i'), body: [set('s', v('i'), '+=')] }]).includes('for i in range(5):'), 'for con contador: range');
+  ok(py([decl('int', ['i', int(0)]), { k: 'do', body: [step('i')], c: bin('<', v('i'), int(3)) }]).includes('while True:'), 'do-while: while True con break');
+  const neg7 = { funcs: [], main: [decl('int', ['a', int(-7)]), print(true, bin('/', v('a'), int(2)))] } as Program;
+  ok('noPy' in pyVersion(neg7, true) && /negativos/.test((pyVersion(neg7, true) as { noPy: string }).noPy), '-7 / 2 no tiene versión en Python (// redondea hacia abajo)');
+  const pos = { funcs: [], main: [decl('int', ['a', int(7)]), print(true, bin('/', v('a'), int(2)), ' ', bin('%', v('a'), int(2)))] } as Program;
+  ok('py' in pyVersion(pos, true), 'con positivos sí hay versión en Python');
+  { let threw = false; try { emitPython({ funcs: [], main: [decl('int', ['a', int(1)], ['b', bin('+', inc('a', '++', true), int(1))])] }, false); } catch { threw = true; } ok(threw, 'a++ dentro de una expresión no tiene versión en Python'); }
+  ok(run([decl('int', ['a', int(-7)]), print(true, bin('/', v('a'), int(2)), ' ', bin('%', v('a'), int(2)))], { py: true }).out === '-4 1\n', 'con py, // y % redondean hacia abajo');
 }
 console.log(`programación: ${checks} comprobaciones, ${fails} fallos`);
 if (fails) process.exit(1);

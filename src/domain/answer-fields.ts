@@ -174,12 +174,12 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
     case 'code': return [{
       key: 'main', label: a.label ?? 'Tu función', placeholder: '', examples: [],
       help: 'Escribe la función completa en el lenguaje elegido; puedes agregar funciones auxiliares. No hace falta main: las pruebas llaman a tu función.',
-      format: `El código de la función ${a.fn} en C, C++ o Java (con la firma del código inicial; se admiten funciones auxiliares, int, ${'arreglos de int, if, while, do-while, for, break, continue, return, recursión, abs, max, min'} y la impresión de cada lenguaje). Se ejecuta con ${a.tests.length} casos de prueba.`,
+      format: `El código de la función ${a.fn} en C, C++, Java${a.starter.py !== undefined ? ' o Python' : ''} (con la firma del código inicial; se admiten funciones auxiliares, int, ${'arreglos de int (listas en Python), if, while, do-while, for, break, continue, return, recursión, abs, max, min'} y la impresión de cada lenguaje). Se ejecuta con ${a.tests.length} casos de prueba.`,
       plainExamples: [a.starter.c],
     }, {
       key: 'lang', label: 'Lenguaje', placeholder: '', examples: [], help: '',
-      format: 'El lenguaje del código: "c", "cpp" o "java" (si falta, C).',
-      plainExamples: ['c', 'cpp', 'java'],
+      format: `El lenguaje del código: "c", "cpp", "java"${a.starter.py !== undefined ? ' o "py" (Python)' : ''} (si falta, C).`,
+      plainExamples: ['c', 'cpp', 'java', ...(a.starter.py !== undefined ? ['py'] : [])],
     }];
     // Una demostración: un campo por parte. Las partes de opción múltiple se describen con sus opciones.
     case 'proof': return a.parts.flatMap(part => part.spec.kind === 'choice'

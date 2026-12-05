@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.28.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.29.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -13,7 +13,7 @@
   <img src="docs/img/captura-movil.png" alt="Math Lab en un teléfono, con tema oscuro: ejercicio de raíces n-ésimas" width="24%" />
 </p>
 
-Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Programación 1** cubre la lectura y el rastreo de programas en C, C++ y Java (expresiones, estructuras de decisión, ciclos, y funciones y recursión); **Geometría** ya tiene su espacio y recibirá sus temas en próximas versiones.
+Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Programación 1** cubre la lectura y el rastreo de programas en C, C++, Java y Python (expresiones, estructuras de decisión, ciclos, funciones y recursión, arreglos, matrices, apuntadores, estructuras, búsqueda y ordenamiento) y la escritura de funciones calificadas con casos de prueba; **Geometría** ya tiene su espacio y recibirá sus temas en próximas versiones.
 
 Funciona por completo en el cliente: la versión web es un sitio estático, sin servidor ni cuentas reales (el inicio de sesión es una demostración, véase más abajo), y el modo sin interfaz permite que personas, scripts y agentes de inteligencia artificial utilicen todas sus funciones desde la terminal, mediante JSON-RPC o a través del Model Context Protocol.
 
@@ -24,7 +24,7 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 - **Verificación exacta.** Racionales de precisión arbitraria, radicales y ángulos notables. La comparación numérica solo se utiliza cuando no existe forma exacta, y la interfaz lo indica.
 - **Retroalimentación precisa.** Distingue entre respuestas correctas, correctas en una forma no pedida, incompletas e incorrectas, y explica el motivo.
 - **Glosario de notación** por tema, con los símbolos del ejercicio actual destacados, los símbolos que cambian de significado según el tema y las abreviaturas; también en el modo sin interfaz y en [docs/glosario.md](docs/glosario.md).
-- **Programación en C, C++ y Java:** el mismo programa en los tres lenguajes, con pestañas y resaltado de sintaxis; la salida se escribe tal cual y se califica línea por línea, y la solución incluye tablas de rastreo. Las respuestas se comprueban compilando y ejecutando los programas con gcc, g++ y Java.
+- **Programación en C, C++, Java y Python:** el mismo programa en cada lenguaje, con pestañas y resaltado de sintaxis (Python, cuando significa lo mismo); la salida se escribe tal cual y se califica línea por línea, la solución incluye tablas de rastreo, y las funciones que escribe el alumno se califican con casos de prueba. Las respuestas se comprueban compilando y ejecutando los programas con gcc, g++, Java y python3.
 - **Diagramas de Venn interactivos:** leer la región sombreada, sombrear una expresión con clic o con casillas accesibles y contar elementos por regiones.
 - **Relaciones de equivalencia** con grafos dirigidos: propiedades con contraejemplos, clausuras explicadas paso a paso, clases y conjunto cociente.
 - **Funciones** con diagramas sagitales y respuestas en forma de intervalo, comparadas de forma exacta: (−∞, 1) ∪ (1, ∞) y ℝ ∖ {1} valen lo mismo.
@@ -67,7 +67,7 @@ Con este tema, todas las preguntas de los tres exámenes de Cálculo tienen ejer
 
 ### Programación 1
 
-Cada ejercicio muestra el mismo programa en C, C++ y Java (con pestañas; la elección se recuerda) y su salida es la misma en los tres. Los programas se compilan y ejecutan con gcc, g++ y Java en la integración continua para comprobar las respuestas.
+Cada ejercicio muestra el mismo programa en C, C++ y Java (con pestañas; la elección se recuerda) y su salida es la misma en los tres; desde 0.29.0 también en Python cuando el programa da la misma salida (si no, la pestaña explica por qué). Los programas se compilan y ejecutan con gcc, g++, Java y python3 en la integración continua para comprobar las respuestas.
 
 | Tema | Tipos de ejercicio |
 |---|---|

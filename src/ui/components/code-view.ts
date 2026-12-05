@@ -1,24 +1,30 @@
-// Listado de un programa en C, C++ o Java, con pestañas para elegir el lenguaje (la elección se guarda en
-// las preferencias y vale para todos los ejercicios) y un resaltado de sintaxis sencillo.
+// Listado de un programa en C, C++, Java o Python, con pestañas para elegir el lenguaje (la elección se guarda
+// en las preferencias y vale para todos los ejercicios) y un resaltado de sintaxis sencillo. Si el programa
+// no tiene versión en Python, la pestaña Python explica por qué y muestra la versión en C.
 import type { CodeLang, CodeListing } from '../../domain/types';
 import { h } from '../dom';
 import { esc } from '../adapters/katex';
 
-export const LANG_LABEL: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java' };
-const LANGS: CodeLang[] = ['c', 'cpp', 'java'];
+export const LANG_LABEL: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java', py: 'Python' };
+export const CODE_LANGS: CodeLang[] = ['c', 'cpp', 'java', 'py'];
+const LANGS = CODE_LANGS;
 
 const KEYWORDS = new Set(['int', 'double', 'float', 'char', 'bool', 'boolean', 'long', 'void', 'return', 'if', 'else', 'for', 'while', 'do', 'switch', 'case', 'default', 'break', 'continue',
   'public', 'static', 'class', 'new', 'true', 'false', 'using', 'namespace', 'const', 'final', 'String', 'include']);
+const PY_KEYWORDS = new Set(['def', 'return', 'if', 'elif', 'else', 'for', 'in', 'while', 'break', 'continue', 'pass', 'and', 'or', 'not', 'is', 'True', 'False', 'None',
+  'class', 'match', 'case', 'self', 'range', 'len', 'print', 'int', 'float', 'chr', 'ord', 'abs', 'max', 'min']);
 const TOKEN = /(\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])')|(#\s*\w+(?:\s*<[^>]*>)?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g;
+const PY_TOKEN = /(#[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(@\w+)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g;
 
 /** HTML resaltado de un listado: comentarios, cadenas, directivas, números y palabras reservadas. */
-export function highlight(src: string): string {
+export function highlight(src: string, lang: CodeLang = 'c'): string {
+  const KEYWORDS_ = lang === 'py' ? PY_KEYWORDS : KEYWORDS;
   let out = '', last = 0;
-  for (const m of src.matchAll(TOKEN)) {
+  for (const m of src.matchAll(lang === 'py' ? PY_TOKEN : TOKEN)) {
     out += esc(src.slice(last, m.index));
     const [t, com, str, dir, num, word] = m;
     out += com ? `<span class="tk-c">${esc(t)}</span>` : str ? `<span class="tk-s">${esc(t)}</span>` : dir ? `<span class="tk-d">${esc(t)}</span>`
-      : num ? `<span class="tk-n">${t}</span>` : word && KEYWORDS.has(word) ? `<span class="tk-k">${t}</span>` : esc(t);
+      : num ? `<span class="tk-n">${t}</span>` : word && KEYWORDS_.has(word) ? `<span class="tk-k">${t}</span>` : esc(t);
     last = m.index! + t.length;
   }
   return out + esc(src.slice(last));
@@ -37,7 +43,8 @@ export function CodeView(code: CodeListing, lang: CodeLang, onLang: (l: CodeLang
   // Flechas izquierda y derecha entre pestañas (patrón de pestañas de ARIA).
   tabs.addEventListener('keydown', ev => {
     const i = btns.indexOf(document.activeElement as HTMLButtonElement); if (i < 0) return;
-    const j = ev.key === 'ArrowRight' ? (i + 1) % 3 : ev.key === 'ArrowLeft' ? (i + 2) % 3 : ev.key === 'Home' ? 0 : ev.key === 'End' ? 2 : -1;
+    const n = btns.length;
+    const j = ev.key === 'ArrowRight' ? (i + 1) % n : ev.key === 'ArrowLeft' ? (i + n - 1) % n : ev.key === 'Home' ? 0 : ev.key === 'End' ? n - 1 : -1;
     if (j < 0) return;
     ev.preventDefault(); btns[j].focus(); btns[j].click();
   });
@@ -46,9 +53,16 @@ export function CodeView(code: CodeListing, lang: CodeLang, onLang: (l: CodeLang
     current = LANGS.includes(l) ? l : 'c';
     btns.forEach(b => { const on = b.dataset.lang === current; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle('on', on); });
     pre.setAttribute('aria-labelledby', `${uid}-${current}`);
-    const lines = code[current].split('\n');
-    pre.innerHTML = `<code>${lines.map(l => `<span class="ln">${highlight(l) || ' '}</span>`).join('\n')}</code>`;
+    // Sin versión en Python: se dice por qué y se muestra el programa en C.
+    const missing = current === 'py' && code.py === undefined;
+    note.hidden = !missing;
+    note.textContent = missing ? `${code.noPy ?? 'Este programa no tiene versión en Python.'} Se muestra en C.` : '';
+    const shown: CodeLang = missing ? 'c' : current;
+    const lines = (code[shown] ?? code.c).split('\n');
+    pre.innerHTML = `<code>${lines.map(l => `<span class="ln">${highlight(l, shown) || ' '}</span>`).join('\n')}</code>`;
   }
+  const note = h('p', { class: 'code-note', id: `${uid}-note`, hidden: true });
+  pre.setAttribute('aria-describedby', `${uid}-note`);
   set(lang);
-  return { el: h('div', { class: 'code-view' }, tabs, pre), setLang: l => { if (l !== current) set(l); } };
+  return { el: h('div', { class: 'code-view' }, tabs, note, pre), setLang: l => { if (l !== current) set(l); } };
 }

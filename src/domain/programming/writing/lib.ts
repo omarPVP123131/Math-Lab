@@ -5,7 +5,7 @@
 // que el listado de la solución sea válido y se comporte igual en C, C++ y Java.
 import type { CodeListing, CodeParam, CodeSpec, CodeTest, Exercise, Step } from '../../types';
 import type { Rng } from '../../rng';
-import { emitProgram, type Func, type Lang } from '../lang';
+import { emitProgram, pyVersion, type Func, type Lang } from '../lang';
 import { parseProgram } from '../parse';
 import { callText, harness, runTest } from '../harness';
 import { c, outputTex, type Base } from '../shared';
@@ -46,12 +46,15 @@ export function signature(t: Pick<Task, 'fn' | 'ret' | 'params'>, lang: Lang): s
 }
 
 /** Código inicial del editor: la firma y el cuerpo vacío. */
-export function starter(t: Task): CodeListing {
+const NO_PY = 'Este ejercicio no se ofrece en Python: con números negativos, // y % redondean hacia abajo en Python, y la misma solución daría otros resultados en algunas pruebas.';
+
+export function starter(t: Task, py = true): CodeListing {
   const body = (lang: Lang) => `${signature(t, lang)} {\n    \n}\n`;
   return {
     c: `#include <stdio.h>\n\n${body('c')}`,
     cpp: `#include <iostream>\nusing namespace std;\n\n${body('cpp')}`,
     java: body('java'),
+    ...(py ? { py: `def ${t.fn}(${t.params.map(x => x.name).join(', ')}):\n    \n` } : {}),
   };
 }
 
@@ -76,6 +79,7 @@ export function writingExercise(base: Base, r: Rng, t: Task, extraGiven: string[
   const funcs = solFuncs(t.sol);
   const shape = { fn: t.fn, ret: t.ret, params: t.params, mode: t.mode, ...(t.arg !== undefined ? { arg: t.arg } : {}) };
   const tests: CodeTest[] = [];
+  let noPy = false;
   const seen = new Set<string>();
   for (const args of t.tests(r)) {
     const key = JSON.stringify(args);
@@ -83,16 +87,20 @@ export function writingExercise(base: Base, r: Rng, t: Task, extraGiven: string[
     seen.add(key);
     const tc: CodeTest = { args, expected: '' };
     try { tc.expected = runTest(funcs, shape, tc, false).out.replace(/\n+$/, ''); } catch { return null; }
+    // En Python, // y % redondean hacia abajo: si la misma solución da otra salida, el ejercicio no se ofrece en Python.
+    try { if (runTest(funcs, shape, tc, false, true).out.replace(/\n+$/, '') !== tc.expected) noPy = true; } catch { noPy = true; }
     if (t.mode === 'out' && !tc.expected.trim()) return null;
     tests.push(tc);
   }
   const shown = Math.min(t.shown ?? 3, tests.length);
   const ex = tests.slice(0, shown);
-  const spec: CodeSpec = { kind: 'code', ...shape, tests, starter: starter(t), ...(t.recursion ? { recursion: true } : {}), label: 'Tu función' };
+  const spec: CodeSpec = { kind: 'code', ...shape, tests, starter: starter(t, !noPy), ...(t.recursion ? { recursion: true } : {}), label: 'Tu función' };
   // Listado de la solución: las funciones y un main que la prueba con los ejemplos.
   const main = ex.flatMap((tc, i) => harness(shape, tc, shown > 1 ? String(i + 1) : ''));
-  const listing = { c: '', cpp: '', java: '' } as CodeListing;
+  const listing: CodeListing = { c: '', cpp: '', java: '' };
   for (const lang of ['c', 'cpp', 'java'] as Lang[]) listing[lang] = emitProgram({ funcs, main }, lang);
+  if (noPy) listing.noPy = NO_PY;
+  else Object.assign(listing, pyVersion({ funcs, main }, true, { maxSteps: 200000, maxDepth: 300, py: true }));
   const steps: Step[] = [
     { text: t.idea },
     { text: `Una solución, con un ${c('main')} que la prueba con ${shown === 1 ? 'el ejemplo' : 'los ejemplos'}:`, code: listing },

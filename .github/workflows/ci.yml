@@ -76,7 +76,7 @@ jobs:
           retention-days: 7
 
   programs:
-    name: Programación 1 (gcc, g++ y Java)
+    name: Programación 1 (gcc, g++, Java y Python)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -88,9 +88,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Instalación
         run: npm ci
-      - name: Programas de los ejercicios compilados y ejecutados en C, C++ y Java
+      - name: Programas de los ejercicios compilados y ejecutados en C, C++ y Java, y en Python
         run: npm run verify:programs -- 30
 
   e2e:

@@ -162,7 +162,7 @@ export function createController(store: Store, notify: Notify = () => {}) {
       if (s().prefs.mix === 'review' && !pool('review', stats).length) setPrefs({ mix: 'off' });
     },
     setTheme(theme: Theme) { setPrefs({ theme }); },
-    /** Lenguaje de los listados de Programación 1 (C, C++ o Java). */
+    /** Lenguaje de los listados de Programación 1 (C, C++, Java o Python). */
     setLang(lang: CodeLang) { if (s().prefs.lang !== lang) setPrefs({ lang }); },
     toggleKeyboard(force?: boolean) { setPrefs({ keyboard: force ?? !s().prefs.keyboard }); },
     toggleDrawer(force?: boolean) { store.set({ drawerOpen: force ?? !s().drawerOpen }); },

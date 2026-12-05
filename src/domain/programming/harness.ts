@@ -44,7 +44,7 @@ export function callText(spec: Pick<CodeSpec, 'fn'>, t: CodeTest): string {
   return `${spec.fn}(${t.args.map(a => (typeof a === 'number' ? String(a) : `{${a.join(', ')}}`)).join(', ')})`;
 }
 
-/** Ejecuta el caso de prueba con las funciones dadas (de la solución o del alumno). */
-export function runTest(funcs: Func[], spec: Shape, t: CodeTest, student: boolean): RunResult {
-  return run({ funcs, main: harness(spec, t) }, student ? { lenient: true, maxSteps: 1000000, maxDepth: 300 } : { maxSteps: 200000, maxDepth: 300 });
+/** Ejecuta el caso de prueba con las funciones dadas (de la solución o del alumno; `py`: código en Python). */
+export function runTest(funcs: Func[], spec: Shape, t: CodeTest, student: boolean, py = false): RunResult {
+  return run({ funcs, main: harness(spec, t) }, student ? { lenient: true, maxSteps: 1000000, maxDepth: 300, py } : { maxSteps: 200000, maxDepth: 300, py });
 }
