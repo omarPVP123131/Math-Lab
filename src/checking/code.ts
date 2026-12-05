@@ -1,0 +1,101 @@
+// Verificación de una función escrita por el alumno (Escritura de programas). El código se lee con el
+// analizador de C, C++ o Java (errores de escritura y de tipos, con línea y columna), se revisa la firma y,
+// si se pide, que sea recursiva; después se ejecuta con el intérprete en cada caso de prueba y se informa
+// el primero que falla. Todo ocurre en el navegador, sin compilador ni conexión.
+import type { CodeLang, CodeSpec } from '../domain/types';
+import { setCodeChecker, type CheckResult } from './check';
+import { parseProgram, CodeError, type Parsed } from '../domain/programming/parse';
+import { callText, runTest } from '../domain/programming/harness';
+import { InvalidProgram } from '../domain/programming/lang';
+import { normalizeOutput } from './output';
+
+const LANG_NAME: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java' };
+
+/** La firma esperada, en palabras: «int suma(int a[], int n)». */
+export function signatureText(spec: CodeSpec, lang: CodeLang): string {
+  const p = spec.params.map(x => (x.t === 'int[]' ? (lang === 'java' ? `int[] ${x.name}` : `int ${x.name}[]`) : `int ${x.name}`)).join(', ');
+  return `${spec.ret} ${spec.fn}(${p})`;
+}
+
+/** Una salida en una sola línea, para los mensajes: los saltos se muestran como ↵. */
+const shown = (s: string) => {
+  const t = s.replace(/\n+$/, '').replace(/`/g, "'");
+  const one = t.length > 160 ? `${t.slice(0, 160)}…` : t;
+  return one === '' ? '(nada)' : one.replace(/\n/g, ' ↵ ');
+};
+
+/** Explicación para el alumno de un error de ejecución del intérprete. */
+function runtimeReason(m: string): string {
+  if (m === 'demasiados pasos') return 'no termina (¿un ciclo infinito?) o hace demasiados pasos';
+  if (m === 'recursión demasiado profunda') return 'se llama a sí misma sin terminar (¿falta el caso base, o la llamada no se acerca a él?)';
+  if (m === 'desbordamiento de int') return 'un resultado no cabe en un int (desbordamiento)';
+  if (m === 'división entre cero') return 'divide entre cero';
+  if (/^variable sin valor: /.test(m)) return `usa la variable ${m.slice(19)} antes de darle un valor`;
+  if (/^índice fuera de/.test(m)) return `se sale del arreglo (${m})`;
+  if (/termina sin return$/.test(m)) return `${m.replace(/ termina sin return$/, '')} llega al final sin return`;
+  return m;
+}
+
+/** ¿Es recursiva la función (se llama a sí misma, directamente o por medio de otra) y no usa ciclos? */
+function recursionIssue(p: Parsed, fn: string): string | null {
+  const reach = new Set<string>(), stack = [fn];
+  while (stack.length) { const f = stack.pop()!; if (reach.has(f) || !p.info.has(f)) continue; reach.add(f); stack.push(...p.info.get(f)!.calls); }
+  const looped = [...reach].filter(f => p.info.get(f)!.loops);
+  if (looped.length) return `se pide una solución recursiva, sin ciclos, y ${looped[0] === fn ? fn : `${looped[0]} (que usa ${fn})`} tiene un ciclo`;
+  const callsBack = [...reach].some(f => p.info.get(f)!.calls.has(fn));
+  if (!callsBack) return `se pide una solución recursiva: ${fn} debe llamarse a sí misma`;
+  return null;
+}
+
+export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined): CheckResult {
+  const lang: CodeLang = lang0 === 'cpp' || lang0 === 'java' ? lang0 : 'c';
+  const code = src.replace(/\r\n?/g, '\n');
+  if (!code.trim()) return { status: 'error', message: `Escribe la función ${spec.fn} en ${LANG_NAME[lang]}.` };
+  let p: Parsed;
+  try { p = parseProgram(code, lang); } catch (e) {
+    if (e instanceof CodeError) return { status: 'error', message: `Error en la línea ${e.line}, columna ${e.col}: ${e.message}.`.replace(/\.\.$/, '.') };
+    throw e;
+  }
+  const sig = p.sigs.get(spec.fn);
+  const want = signatureText(spec, lang);
+  if (!sig) return { status: 'error', message: `No encuentro la función \`${spec.fn}\`: escríbela con esa firma, \`${want}\`.` };
+  const sameParams = sig.params.length === spec.params.length && sig.params.every((x, i) => (spec.params[i].t === 'int[]' ? x.t === 'arr' : x.t === 'int'));
+  const okRet = sig.ret === spec.ret || (spec.ret === 'int' && sig.ret === 'bool' && lang !== 'java');
+  if (!sameParams || !okRet) return { status: 'error', message: `La firma de \`${spec.fn}\` debe ser \`${want}\`.` };
+
+  const tests = spec.tests;
+  let passed = 0, spaceOnly = 0;
+  let first: string | null = null;
+  for (const t of tests) {
+    const call = callText(spec, t);
+    let out: string;
+    try { out = runTest(p.funcs, spec, t, true).out; } catch (e) {
+      // Una pila de JavaScript agotada (navegadores con poca pila) es una recursión demasiado profunda.
+      const msg = e instanceof InvalidProgram ? e.message : e instanceof RangeError ? 'recursión demasiado profunda' : null;
+      if (msg === null) throw e;
+      first ??= `Con \`${call}\` tu función ${runtimeReason(msg)}.`;
+      continue;
+    }
+    const got = normalizeOutput(out), exp = normalizeOutput(t.expected);
+    if (got === exp) { passed++; continue; }
+    if (got.replace(/\s+/g, '') === exp.replace(/\s+/g, '')) spaceOnly++;
+    if (first) continue;
+    if (spec.mode === 'ret') first = `Con \`${call}\` debe devolver \`${shown(exp)}\` y tu función devuelve \`${shown(got)}\`.`;
+    else if (spec.mode === 'arr') {
+      const [er, ea] = spec.ret === 'void' ? ['', exp] : exp.split('\n');
+      const [gr, ga] = spec.ret === 'void' ? ['', got] : got.split('\n');
+      first = er !== gr ? `Con \`${call}\` debe devolver \`${er}\` y tu función devuelve \`${gr}\`.`
+        : `Con \`${call}\` el arreglo debe quedar \`{${(ea ?? '').trim().split(/\s+/).join(', ')}}\` y queda \`{${(ga ?? '').trim().split(/\s+/).join(', ')}}\`.`;
+    } else first = `Con \`${call}\` la salida debe ser \`${shown(exp)}\` y la tuya es \`${shown(got)}\`.`;
+  }
+  const total = tests.length;
+  const count = `Pasa ${passed} de ${total} pruebas.`;
+  if (passed < total) {
+    if (passed + spaceOnly === total) return { status: 'partial', message: `Casi: los valores son correctos, pero no los espacios o los saltos de línea. ${first}\n\nLos espacios entre valores y los saltos de línea cuentan; los del final de cada línea no.` };
+    return { status: 'wrong', message: `${first}\n\n${count}` };
+  }
+  if (spec.recursion) { const issue = recursionIssue(p, spec.fn); if (issue) return { status: 'partial', message: `Pasa las ${total} pruebas, pero ${issue}.` }; }
+  return { status: 'correct', message: `¡Correcto! Tu función pasa las ${total} pruebas.` };
+}
+
+setCodeChecker(checkCode);

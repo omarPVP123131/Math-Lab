@@ -121,6 +121,12 @@ export function normalizeInput(spec: AnswerSpec, field: string, text: string): s
   }
   // La salida de un programa es texto literal: solo se unifican los saltos de línea. Desde la línea de
   // comandos se puede escribir «\n» para separar líneas.
+  // Código del alumno: tal cual (solo se unifican los saltos de línea); el lenguaje admite «C++» o «Java».
+  if (spec.kind === 'code') {
+    if (field !== 'lang') return text.replace(/\r\n?/g, '\n');
+    const l = text.trim().toLowerCase();
+    return l === 'c++' || l === 'cpp' ? 'cpp' : l === 'java' ? 'java' : 'c';
+  }
   if (spec.kind === 'output') return (/\n/.test(text) ? text : text.replace(/\\n/g, '\n')).replace(/\r\n?/g, '\n');
   let s = text.trim();
   // Quitar delimitadores matemáticos que suelen añadir los modelos de lenguaje.

@@ -36,7 +36,7 @@ export const AREA_BLURB: Record<Area, string> = {
   algebra: 'Conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios.',
   calculus: 'Dominio y límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (sustitución, por partes y trigonométricas).',
   geometry: 'Los temas de Geometría se añadirán en próximas versiones.',
-  programming: 'Lectura y rastreo de programas en C, C++ y Java: tipos, operadores y expresiones, estructuras de decisión, ciclos, y funciones y recursión.',
+  programming: 'Programas en C, C++ y Java: lectura y rastreo (expresiones, decisiones, ciclos, funciones, arreglos, apuntadores, estructuras, búsqueda y ordenamiento) y escritura de funciones verificadas con casos de prueba.',
 };
 export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'programming', 'geometry'];
 export const areaBySlug = (slug: string): Area | undefined => AREA_ORDER.find(a => AREA_SLUG[a] === slug);
@@ -45,15 +45,15 @@ export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'seq
 export type CalculusTopic = 'limits' | 'derivatives' | 'applications' | 'integrals' | 'techniques';
 /** Temas de Geometría: ninguno todavía. */
 export type GeometryTopic = never;
-export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops' | 'routines' | 'arrays' | 'matrices' | 'pointers' | 'structs' | 'sorting';
+export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops' | 'routines' | 'arrays' | 'matrices' | 'pointers' | 'structs' | 'sorting' | 'writing';
 export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | ProgrammingTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento' };
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
   calculus: ['limits', 'derivatives', 'applications', 'integrals', 'techniques'],
   geometry: [],
-  programming: ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting'],
+  programming: ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting', 'writing'],
 };
 /** Una materia está disponible si tiene al menos un tema. */
 export const areaAvailable = (a: Area): boolean => AREA_TOPICS[a].length > 0;
@@ -74,6 +74,8 @@ export interface Step {
   graph?: GraphSpec;
   /** Tabla (p. ej. el rastreo de un ciclo): celdas con texto, `código` y $LaTeX$ en línea */
   table?: TableSpec;
+  /** Programa en cada lenguaje (p. ej. la solución de un ejercicio de escritura de programas) */
+  code?: CodeListing;
 }
 
 export interface TableSpec { head: string[]; rows: string[][]; caption?: string }
@@ -165,6 +167,12 @@ export type AnswerSpec =
    * final de cada línea ni las líneas vacías del final
    */
   | { kind: 'output'; expected: string; label?: string; traps?: { expected: string; message: string }[] }
+  /**
+   * función que escribe el alumno en C, C++ o Java (Escritura de programas): se lee su código, se ejecuta
+   * con el intérprete en cada caso de prueba y se compara con la salida esperada (calculada con la
+   * solución oficial). Se envía con las claves `main` (el código) y `lang` ('c', 'cpp' o 'java').
+   */
+  | CodeSpec
   // Respuesta por partes: demostración estructurada (inducción) o, con `multi`, varios resultados
   // (cociente y residuo, parámetros y raíces…), cada uno con su propia respuesta y calificación.
   | { kind: 'proof'; parts: ProofPart[]; multi?: boolean };
@@ -182,6 +190,30 @@ export interface ProofPart {
   spec: ProofPartSpec;
   /** respuesta oficial de la parte: LaTeX, o el identificador de la opción correcta */
   answerTex: string;
+}
+
+/** Parámetro de la función pedida: un entero o un arreglo de int (que se pasa junto con su tamaño). */
+export interface CodeParam { t: 'int' | 'int[]'; name: string }
+/** Caso de prueba: los argumentos (enteros o arreglos) y la salida esperada del programa de prueba. */
+export interface CodeTest { args: (number | number[])[]; expected: string }
+export interface CodeSpec {
+  kind: 'code';
+  /** nombre de la función pedida */
+  fn: string;
+  ret: 'int' | 'void';
+  params: CodeParam[];
+  /**
+   * qué se compara: el valor que devuelve (`ret`), lo que imprime (`out`) o cómo queda el arreglo del
+   * parámetro `arg` (`arr`; si la función devuelve un valor, también se compara)
+   */
+  mode: 'ret' | 'out' | 'arr';
+  arg?: number;
+  tests: CodeTest[];
+  /** código inicial del editor: la firma de la función en cada lenguaje */
+  starter: CodeListing;
+  /** se pide una solución recursiva, sin ciclos */
+  recursion?: boolean;
+  label?: string;
 }
 
 /** Error habitual previsto por el generador: si la respuesta vale `value`, se muestra `message`. */

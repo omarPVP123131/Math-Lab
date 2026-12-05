@@ -6,6 +6,27 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.28.0] — 2026-12-04
+
+Programación 1 suma su décimo tema: **Escritura de programas**. Hasta ahora los ejercicios eran de lectura (rastrear, predecir la salida, completar); ahora el alumno escribe la función en C, C++ o Java y se califica con casos de prueba, en el navegador y sin conexión.
+
+### Añadido
+
+- **Programación 1 · Escritura de programas**, con cuatro tipos de ejercicio y tres niveles cada uno:
+  - **Funciones numéricas** (devuelven un `int`): mayor de tres, valor absoluto, signo, año bisiesto, días del mes, mediana de tres; suma y cantidad de dígitos, invertir un número, factorial, potencia, divisores, MCD, suma de un rango; ¿es primo?, ¿es perfecto?, Fibonacci, pasos de Collatz, capicúas, combinaciones y suma de primos.
+  - **Patrones e impresión** (se compara la salida, línea por línea): contar, pares, cuenta regresiva, tabla de multiplicar, una línea de asteriscos; triángulos, rectángulos, filas de números, divisores; pirámide centrada, cuadrado hueco, tablero, X y triángulo de Floyd.
+  - **Funciones con arreglos**: suma, máximo, mínimo, promedio, cuántos cumplen una condición; posición del máximo, apariciones, ¿está ordenado?, invertir y rotar en el lugar; ordenar, mover los ceros al final, segundo mayor, el más frecuente, búsqueda binaria y la suma consecutiva máxima.
+  - **Funciones recursivas** (la función debe llamarse a sí misma): factorial, suma hasta n, potencia, producto por sumas; dígitos, MCD, Fibonacci, imprimir en binario; suma, máximo y apariciones en un arreglo, palíndromos, combinaciones y Torres de Hanói.
+- **Editor de código** con la firma ya escrita en cada lenguaje, pestañas C, C++ y Java (un borrador por lenguaje), números de línea, sangría con Tab, Enter que conserva la sangría, «}» que la quita, Ctrl + Enter para verificar y el botón «Código inicial».
+- **Verificación con casos de prueba**: el código se analiza (los errores dicen la línea y la columna, y también lo que el lenguaje elegido no compilaría, como una condición entera en Java) y se ejecuta con todas las pruebas, incluidos los casos extremos. Si una falla, se muestra la llamada, lo esperado y lo obtenido, y cuántas pasan; un ciclo que no termina, un índice fuera del arreglo y una recursión sin caso base se explican como tales. Si solo difieren los espacios, la respuesta es parcial.
+- La solución explica la idea, trae un programa completo con `main` en cada lenguaje y la tabla de todas las pruebas.
+- 3 entradas nuevas en el glosario (236 en total): firma de una función, caso de prueba y caso base.
+- En el modo sin interfaz, la respuesta es `{ "main": "<código>", "lang": "c" | "cpp" | "java" }` y la vista del ejercicio incluye el código inicial (`answer.starter`).
+
+### Cambiado
+
+- El verificador de código se descarga solo al abrir un ejercicio de escritura; el resto de la aplicación no crece.
+
 ## [0.27.0] — 2026-12-04
 
 Programación 1 suma su noveno tema: **Búsqueda y ordenamiento**, en C, C++ y Java. Con él queda completo el temario de comprensión y rastreo; lo siguiente es la escritura de programas calificados con casos de prueba.

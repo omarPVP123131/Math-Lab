@@ -41,6 +41,9 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 1: apuntadores y referencias | Disponible | 0.25.0 |
 | Programación 1: estructuras y clases | Disponible | 0.26.0 |
 | Programación 1: búsqueda y ordenamiento | Disponible | 0.27.0 |
+| Programación 1: escritura de programas (funciones calificadas con casos de prueba) | Disponible | 0.28.0 |
+| Programación 1: Python como cuarto lenguaje | Siguiente | 0.29.0 |
+| Programación 1: Rust como quinto lenguaje | Planificada | 0.30.0 |
 
 ## Cálculo y Geometría
 
@@ -75,7 +78,9 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.25.0 (publicada) | Apuntadores y referencias | Apuntadores con tabla de memoria, paso por referencia (`int *x`, `int &x`, arreglo de un elemento en Java), arreglos y alias, funciones con resultados por referencia |
 | 0.26.0 (publicada) | Estructuras y clases | Copia frente a alias (en Java, referencias de objetos), arreglos de estructuras (promedios, máximos, ordenar registros), estructuras como parámetros y clases con métodos |
 | 0.27.0 (publicada) | Búsqueda y ordenamiento | Búsqueda lineal (primera y última aparición, el error de devolver −1 dentro del ciclo, arreglos ordenados), búsqueda binaria con su rastreo (y la primera aparición con repetidos), burbuja, selección e inserción pasada a pasada, y completar cada algoritmo |
-| Siguiente | Escritura de programas | Programas completos calificados con casos de prueba |
+| 0.28.0 (publicada) | Escritura de programas | El alumno escribe una función en C, C++ o Java, verificada en el navegador con casos de prueba: funciones numéricas, patrones impresos, funciones con arreglos y funciones recursivas |
+| 0.29.0 (siguiente) | Python | Todos los temas de Programación 1 también en Python: listados, rastreo y escritura de programas |
+| 0.30.0 | Rust | Todos los temas de Programación 1 también en Rust |
 
 ### Geometría
 

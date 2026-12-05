@@ -1,11 +1,12 @@
 // Solución paso a paso con revelado progresivo.
 import { announce, focusableWhenScrollable, speechFromHtml } from '../a11y';
-import type { Exercise, TableSpec } from '../../domain/types';
+import type { CodeLang, Exercise, TableSpec } from '../../domain/types';
 import { h } from '../dom';
 import { rich, tex, texWrapped } from '../adapters/katex';
 import { vennSvg } from './venn';
 import { sagittalSvg } from './sagittal';
 import { digraphSvg } from './digraph';
+import { CodeView } from './code-view';
 
 /** Tabla de un paso (rastreo de un programa, decisiones de un if): celdas con `código` y $LaTeX$. */
 function tableHtml(t: TableSpec): string {
@@ -14,8 +15,13 @@ function tableHtml(t: TableSpec): string {
     + `<tbody>${t.rows.map(r => `<tr>${r.map((x, i) => cell('td', x, i)).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
-export function Solution(ex: Exercise): HTMLElement {
+/**
+ * @param lang lenguaje de los listados de la solución (Programación)
+ * @param onLang se llama al elegir otro lenguaje en un listado (guarda la preferencia)
+ */
+export function Solution(ex: Exercise, lang: CodeLang = 'c', onLang: (l: CodeLang) => void = () => {}): HTMLElement & { setLang(l: CodeLang): void } {
   let shown = 1;
+  const views: ReturnType<typeof CodeView>[] = [];
   const total = ex.steps.length;
   const list = h('ol', { class: 'steps' });
   ex.steps.forEach((s, i) => {
@@ -25,6 +31,7 @@ export function Solution(ex: Exercise): HTMLElement {
       s.venn?.length ? h('div', { class: 'sv', html: s.venn.map(v => vennSvg(v)).join('') }) : null,
       s.arrows ? h('div', { class: 'sv', html: sagittalSvg(s.arrows) }) : null,
       s.graph ? h('div', { class: 'sv', html: digraphSvg(s.graph) }) : null,
+      s.code ? (() => { const v = CodeView(s.code, lang, onLang); views.push(v); return h('div', { class: 'st-code' }, v.el); })() : null,
       s.table ? focusableWhenScrollable(h('div', { class: 'st-table', html: tableHtml(s.table) }), 'Tabla (desplazable con las flechas)') : null);
     list.appendChild(li);
   });
@@ -59,7 +66,9 @@ export function Solution(ex: Exercise): HTMLElement {
   });
   update(false);
 
-  return h('section', { class: 'card solution', 'aria-label': 'Solución paso a paso', tabindex: -1 },
+  const section = h('section', { class: 'card solution', 'aria-label': 'Solución paso a paso', tabindex: -1 },
     h('div', { class: 'sol-head' }, h('h2', {}, 'Solución paso a paso'), counter),
-    list, controls, final);
+    list, controls, final) as HTMLElement & { setLang(l: CodeLang): void };
+  section.setLang = l => views.forEach(v => v.setLang(l));
+  return section;
 }

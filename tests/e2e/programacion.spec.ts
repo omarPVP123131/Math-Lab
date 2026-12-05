@@ -1,4 +1,4 @@
-// Programación 1 (0.21.0; funciones y recursión desde 0.22.0; estructuras y clases desde 0.26.0; búsqueda y ordenamiento desde 0.27.0): listados en C, C++ y Java con pestañas (la elección se recuerda), salida del
+// Programación 1 (0.21.0; funciones y recursión desde 0.22.0; estructuras y clases desde 0.26.0; búsqueda y ordenamiento desde 0.27.0; escritura de programas desde 0.28.0): listados en C, C++ y Java con pestañas (la elección se recuerda), salida del
 // programa escrita en un área de texto (los espacios del final no cuentan; los saltos de línea sí),
 // partes de opción y numéricas, tablas de rastreo en la solución y accesibilidad.
 import { test, expect } from '@playwright/test';
@@ -8,10 +8,10 @@ import { makeExercise } from '../../src/domain/registry';
 const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3, Number(s)); };
 const expected = (id: string) => { const a = exOf(id).answer; if (a.kind !== 'output') throw new Error('se esperaba salida'); return a.expected; };
 
-test('la página de Programación 1 muestra sus nueve temas y abre un ejercicio', async ({ page }) => {
+test('la página de Programación 1 muestra sus diez temas y abre un ejercicio', async ({ page }) => {
   await page.goto('/#materia/programacion');
   await expect(page.locator('.home-title')).toHaveText('Programación 1', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(9);
+  await expect(page.locator('.topic-card')).toHaveCount(10);
   await page.getByRole('list', { name: 'Tipos de ejercicio de Ciclos' }).getByRole('button', { name: /Rastreo de ciclos/ }).click();
   await expect(page).toHaveURL(/#pl-trace\/1\/\d+$/);
   await expect(page.locator('textarea.output-field')).toBeVisible({ timeout: 20_000 });
@@ -312,6 +312,45 @@ test('ordenamiento: la salida de otro algoritmo es una trampa explicada y comple
   await page.getByRole('button', { name: /Solución/ }).click();
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   await expect(page.locator('.st-table table').last()).toContainText('se sale del arreglo');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('escritura de programas: el editor con su código inicial por lenguaje, sangría automática y la verificación con pruebas', async ({ page }) => {
+  test.setTimeout(90_000);
+  const id = 'pw-arr/2/3';
+  const ex = exOf(id), a = ex.answer;
+  if (a.kind !== 'code' || a.fn !== 'invierte') throw new Error('se esperaba la función invierte');
+  await openExercise(page, id);
+  const ta = page.locator('textarea.code-input');
+  await expect(ta).toHaveValue(a.starter.c);
+  await expect(page.locator('.kb-toggle')).toHaveCount(0);
+  // Se escribe como un alumno: Enter conserva la sangría (y la aumenta tras «{») y «}» la quita.
+  await ta.click();
+  await ta.press('Control+End'); await ta.press('ArrowUp'); await ta.press('ArrowUp'); await ta.press('End');
+  await ta.pressSequentially('for (int i = 0; i < n; i++) {\nint t = a[i];\na[i] = a[n - 1 - i];\na[n - 1 - i] = t;\n}');
+  await expect(ta).toHaveValue(/\n {4}for \(int i = 0; i < n; i\+\+\) \{\n {8}int t = a\[i\];\n[^]*\n {8}a\[n - 1 - i\] = t;\n {4}\}\n\}/);
+  await ta.press('Control+Enter');
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText(/Pasa \d de \d+ pruebas/);
+  await ta.fill((await ta.inputValue()).replace('i < n;', 'i < n / 2;'));
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // Cada lenguaje tiene su borrador: Java empieza con su código inicial y C conserva lo escrito.
+  const tabs = page.getByRole('tablist', { name: 'Lenguaje de tu código' });
+  await tabs.getByRole('tab', { name: 'Java' }).click();
+  await expect(ta).toHaveValue(a.starter.java);
+  await ta.fill('static void invierte(int[] a, int n) {\n    if (a) { }\n}');
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('Revise el código');
+  await expect(feedback(page)).toContainText('línea 2');
+  await tabs.getByRole('tab', { name: 'C', exact: true }).click();
+  await expect(ta).toHaveValue(/i < n \/ 2;/);
+  // La solución: el listado sigue el lenguaje elegido y la tabla tiene todas las pruebas.
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution .code-view').first()).toContainText('void invierte(int a[], int n)');
+  await expect(page.locator('.st-table table').last().locator('tbody tr')).toHaveCount(a.tests.length);
   await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
 });

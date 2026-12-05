@@ -67,6 +67,8 @@ export function createController(store: Store, notify: Notify = () => {}) {
       let exercise: Exercise;
       try {
         exercise = await createExercise(type, difficulty, r.seed);
+        // Escritura de programas: el verificador de código se descarga junto con el ejercicio.
+        if (exercise.answer.kind === 'code') await import('../checking/code');
       } catch (err) {
         if (token !== opening) return;
         console.error(err);

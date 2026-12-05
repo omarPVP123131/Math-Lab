@@ -3,7 +3,7 @@ import { announce, focusableWhenScrollable, speechFromHtml } from '../a11y';
 import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
 import { infoById } from '../../domain/catalog';
-import { AREA_LABEL, DIFFICULTY_LABEL, TOPIC_LABEL, areaOf, type Difficulty } from '../../domain/types';
+import { AREA_LABEL, DIFFICULTY_LABEL, TOPIC_LABEL, areaOf, type CodeLang, type Difficulty } from '../../domain/types';
 import type { CheckResult } from '../../checking';
 import { clear, h } from '../dom';
 import { rich, tex } from '../adapters/katex';
@@ -19,6 +19,8 @@ import { shareUrl, viewHash } from '../../services/router';
 
 const ICON: Record<CheckResult['status'], IconName> = { correct: 'check', partial: 'half', wrong: 'x', error: 'alert' };
 const STATUS_TITLE: Record<CheckResult['status'], string> = { correct: 'Correcto', partial: 'Casi', wrong: 'Incorrecto', error: 'Revise la escritura' };
+/** En el código, un error es de compilación o de la firma, no de notación. */
+const CODE_ERROR_TITLE = 'Revise el código';
 
 /** Un dato es «solo fórmula» si es un único bloque $...$ (se compone más grande). */
 const isMathOnly = (s: string) => /^\$[^$]+\$$/.test(s.trim());
@@ -57,6 +59,8 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
   const figure = h('div', { class: 'ex-figure' });
   const codeSlot = h('div', { class: 'code-slot' });
   let codeView: ReturnType<typeof CodeView> | null = null;
+  /** cambia el lenguaje de los listados de la solución abierta */
+  let solutionCode: ((l: CodeLang) => void) | null = null;
   const statement = h('div', { class: 'statement' }, given, codeSlot, prompt, figure, display);
   const answerBox = h('div', { class: 'answer' });
   // El resultado se anuncia con announce(): esta caja es solo visual y aparece a la vez que su contenido.
@@ -122,9 +126,10 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
     codeSlot.hidden = !codeView;
     clear(answerBox);
     // El teclado matemático no sirve para escribir la salida de un programa.
-    fields = AnswerFields(ex.answer, submit, ex.answer.kind === 'output' ? undefined : kbBtn);
+    fields = AnswerFields(ex.answer, submit, ex.answer.kind === 'output' || ex.answer.kind === 'code' ? undefined : kbBtn, { lang: store.get().prefs.lang, onLang: l => ctl.setLang(l) });
     answerBox.appendChild(fields.el);
     clear(solutionSlot);
+    solutionCode = null;
     document.title = `${g.title} · Math Lab`;
     setTimeout(() => { if (!matchMedia('(pointer: coarse)').matches) fields?.focus(); }, 60);
   };
@@ -148,11 +153,12 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
         `<span class="exact" title="${r.exact ? 'Comparación simbólica exacta' : 'Comparación numérica con tolerancia 10⁻⁹'}">${r.exact ? 'exacta' : 'numérica'}</span>`;
       // El mensaje del verificador ya empieza por «¡Correcto!» en los aciertos; se evita repetirlo.
       const msg = r.message.replace(/^¡Correcto!\s*/, '');
-      feedback.innerHTML = `<span class="ic" aria-hidden="true">${icon(ICON[r.status], 15)}</span><div class="msg"><b>${STATUS_TITLE[r.status]}</b>${msg ? (/\n\s*\n/.test(msg) ? `<div class="msg-body">${rich(msg)}</div>` : ` <span>${rich(msg)}</span>`) : ''}</div>${badge}`;
+      const title = r.status === 'error' && ex.answer.kind === 'code' ? CODE_ERROR_TITLE : STATUS_TITLE[r.status];
+      feedback.innerHTML = `<span class="ic" aria-hidden="true">${icon(ICON[r.status], 15)}</span><div class="msg"><b>${title}</b>${msg ? (/\n\s*\n/.test(msg) ? `<div class="msg-body">${rich(msg)}</div>` : ` <span>${rich(msg)}</span>`) : ''}</div>${badge}`;
       if (r.status === 'correct') { card.classList.remove('pulse'); void card.offsetWidth; card.classList.add('pulse'); }
       if (r !== lastResult) {
         revealIfHidden(feedback);
-        announce(`${STATUS_TITLE[r.status]}. ${speechFromHtml(msg ? rich(msg) : '')}`.replace(/\.\s*$/, '.'), r.status === 'wrong');
+        announce(`${title}. ${speechFromHtml(msg ? rich(msg) : '')}`.replace(/\.\s*$/, '.'), r.status === 'wrong');
       }
     }
     lastResult = r;
@@ -176,7 +182,8 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
     btnSol.disabled = attempt.revealed;
     // solución
     if (attempt.revealed && !solutionSlot.firstChild) {
-      const sol = Solution(ex);
+      const sol = Solution(ex, store.get().prefs.lang, l => ctl.setLang(l));
+      solutionCode = sol.setLang;
       solutionSlot.appendChild(sol);
       // El foco pasa a la solución para que el lector de pantalla y el teclado continúen desde ella.
       sol.focus({ preventScroll: true });
@@ -186,7 +193,7 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
 
   store.on(['exercise'], () => { lastHints = 0; renderExercise(); renderAttempt(); });
   store.on(['attempt'], renderAttempt);
-  store.on(['prefs'], () => { renderHead(); renderKb(); codeView?.setLang(store.get().prefs.lang); });
+  store.on(['prefs'], () => { renderHead(); renderKb(); codeView?.setLang(store.get().prefs.lang); fields?.setLang(store.get().prefs.lang); solutionCode?.(store.get().prefs.lang); });
   renderExercise(); renderAttempt(); renderKb();
 
   return { el, submit, clearAnswer: () => fields?.clear() };

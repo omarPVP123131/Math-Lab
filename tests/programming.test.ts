@@ -217,7 +217,9 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
 // Cada ejercicio muestra un programa completo, distinto en cada lenguaje (si fuera el mismo texto en C, C++ y Java,
 // cambiar de pestaña no cambiaría nada).
 for (const g of GENERATORS.filter(g => AREA_TOPICS.programming.includes(g.topic))) for (const d of [1, 2, 3] as const) for (let seed = 1; seed <= 8; seed++) {
-  const code = makeExercise(g.id, d, seed).code;
+  // En «Escritura de programas» el listado completo está en la solución (el enunciado no tiene programa).
+  const ex = makeExercise(g.id, d, seed);
+  const code = ex.answer.kind === 'code' ? ex.steps.find(st => st.code)?.code : ex.code;
   const id = `${g.id}/${d}/${seed}`;
   ok(code, `${id}: tiene listado`);
   if (!code) continue;

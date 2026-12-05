@@ -566,6 +566,11 @@ export interface RunOptions {
   copyStructs?: boolean;
   /** las copias de estructuras (q = p, paso por valor) se vuelven el mismo objeto (trampa: creer que se comparte) */
   shareStructs?: boolean;
+  /**
+   * reglas de C para el código que escribe el alumno: un número sirve como condición (distinto de 0 es
+   * verdadero), !, && y || aceptan números, y un booleano se guarda, se devuelve o se imprime como 1 o 0
+   */
+  lenient?: boolean;
 }
 
 export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
@@ -652,7 +657,10 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     return x;
   };
   const bad = (m: string): never => { throw new InvalidProgram(m); };
-  const num = (x: Val): Q => (x.t === 'bool' ? bad('se esperaba un número') : x.v);
+  /** Con `lenient`, un booleano vale 1 o 0 donde se espera un número. */
+  const L = (x: Val): Val => (opts.lenient && x.t === 'bool' ? { t: 'int', v: Q.of(x.b ? 1 : 0) } : x);
+  const truth = (x: Val): Val => (opts.lenient && x.t !== 'bool' ? { t: 'bool', b: !x.v.isZero() } : x);
+  const num = (x: Val): Q => { const y = L(x); return y.t === 'bool' ? bad('se esperaba un número') : y.v; };
   const intOk = (q: Q): Val => { if (q.abs().cmp(Q.of(LIMIT - 1)) > 0) bad('desbordamiento de int'); return { t: 'int', v: q }; };
   const trunc = (q: Q): Q => { const f = q.floor(); return Q.of(q.sign() < 0 && !q.isInt() ? f + 1n : f); };
 
@@ -670,7 +678,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       case 'chr': { const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`); return { t: 'char', v: Q.of(t.charCodeAt(index(e.i, t.length, 'la cadena'))) }; }
       case 'len': { const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`); return { t: 'int', v: Q.of(t.length) }; }
       case 'neg': { const x = ev(e.a); return x.t === 'int' || x.t === 'char' ? intOk(x.v.neg()) : x.t === 'double' ? { t: 'double', v: x.v.neg() } : bad('- de un booleano'); }
-      case 'not': { const x = ev(e.a); return x.t === 'bool' ? { t: 'bool', b: !x.b } : bad('! de un número (no compila en Java)'); }
+      case 'not': { const x = truth(ev(e.a)); return x.t === 'bool' ? { t: 'bool', b: !x.b } : bad('! de un número (no compila en Java)'); }
       case 'cast': { const x = num(ev(e.a)); return e.t === 'int' ? intOk(trunc(x)) : e.t === 'char' ? charOk(trunc(x)) : { t: 'double', v: x }; }
       case 'inc': {
         const x = env.get(e.name) ?? bad(`variable sin valor: ${e.name}`);
@@ -685,13 +693,13 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       case 'sval': case 'sref': return bad('una estructura solo se pasa como argumento');
       case 'bin': {
         if (e.op === '&&' || e.op === '||') {
-          const a = ev(e.a); if (a.t !== 'bool') bad('&& o || entre números');
+          const a = truth(ev(e.a)); if (a.t !== 'bool') bad('&& o || entre números');
           if (!opts.noShort && (a as { b: boolean }).b === (e.op === '||')) return a;
-          const b = ev(e.b); if (b.t !== 'bool') bad('&& o || entre números');
+          const b = truth(ev(e.b)); if (b.t !== 'bool') bad('&& o || entre números');
           const x = (a as { b: boolean }).b, y = (b as { b: boolean }).b;
           return { t: 'bool', b: e.op === '&&' ? x && y : x || y };
         }
-        const a = ev(e.a), b = ev(e.b);
+        const a = L(ev(e.a)), b = L(ev(e.b));
         if (a.t === 'bool' || b.t === 'bool') {
           if ((e.op === '==' || e.op === '!=') && a.t === 'bool' && b.t === 'bool') return { t: 'bool', b: (a.b === b.b) === (e.op === '==') };
           return bad('operación entre booleano y número');
@@ -738,14 +746,17 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     es.forEach(walk);
     for (const n of incs) if (n === target || refs.includes(n) || incs.filter(x => x === n).length > 1) bad(`${n} se modifica y se usa en la misma instrucción`);
   };
-  const store = (name: string, x: Val) => {
+  const store = (name: string, x0: Val) => {
+    const x = L(x0);
     const t = types.get(name) ?? bad(`variable sin declarar: ${name}`);
     if (x.t === 'bool') bad('se asigna un booleano');
     if (t === 'int' && x.t === 'double') bad('se asigna un double a un int sin conversión (no compila en Java)');
     if (t === 'char' && x.t !== 'char') bad('se asigna un número a un char sin conversión (no compila en Java)');
     env.set(name, t === 'double' ? { t: 'double', v: (x as { v: Q }).v } : t === 'int' ? { t: 'int', v: (x as { v: Q }).v } : x);
   };
-  const cond = (e: Expr): boolean => evRoot(() => { seq(null, e); const x = ev(e); return x.t === 'bool' ? x.b : bad('la condición no es booleana (no compila en Java)'); });
+  // Con lenient (código del alumno) también cuenta cada condición: while (1) {} debe terminar en «demasiados pasos».
+  const cond = (e: Expr): boolean => evRoot(() => {
+    if (opts.lenient && ++count > maxSteps) bad('demasiados pasos'); seq(null, e); const x = truth(ev(e)); return x.t === 'bool' ? x.b : bad('la condición no es booleana (no compila en Java)'); });
   function callFn(name: string, args: Expr[], recv?: ORef): Val | null {
     const me = recv ? resolve(recv) : null;
     const f = me ? (stOf(me.st).methods ?? []).find(m => m.name === name) ?? bad(`${me.st} no tiene el método ${name}`) : funcs.get(name) ?? bad(`función sin definir: ${name}`);
@@ -783,7 +794,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         return opts.refAsValue ? b.slice() : b;
       }
       if (a.k === 'rarg') bad(`${name}: el argumento ${i + 1} es por valor`);
-      return ev(a);
+      return L(ev(a));
     }));
     if (++depth > maxDepth) bad('recursión demasiado profunda');
     const saved = { env, types, arrs, strs, mats, boxes, ptrs, objs, otype, optrs, sarrs, self, frameAliases };
@@ -829,6 +840,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     if (f.ret === 'void') { if (r) bad(`return con valor en ${name}, que es void`); }
     else {
       if (!r) bad(`${name} termina sin return`);
+      r = L(r!);
       if (r!.t === 'bool') bad('se devuelve un booleano');
       if (f.ret === 'int' && r!.t === 'double') bad(`${name} devuelve un double siendo int (no compila en Java)`);
       if (f.ret === 'char' && r!.t !== 'char') bad(`${name} devuelve un número siendo char (no compila en Java)`);
@@ -863,7 +875,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           let line = '';
           for (const p of s.parts) {
             if (typeof p === 'string') { line += p; continue; }
-            const x = ev(p);
+            const x = L(ev(p));
             if (x.t === 'char') { line += String.fromCharCode(Number(x.v.n)); continue; }
             if (x.t !== 'int') bad('solo se imprimen enteros y caracteres');
             line += (x as { v: Q }).v.n.toString();
@@ -884,7 +896,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         case 'aset': evRoot(() => {
           seq(null, s.i, s.e);
           const a = arrOf(s.name), k = index(s.i, a.length, 'rango');
-          const x = s.op === '=' ? ev(s.e) : ev(bin(s.op[0] as BinOp, { k: 'lit', t: 'int', v: a[k] }, s.e));
+          const x = L(s.op === '=' ? ev(s.e) : ev(bin(s.op[0] as BinOp, { k: 'lit', t: 'int', v: a[k] }, s.e)));
           if (x.t === 'bool' || x.t === 'double') bad('un arreglo de int solo guarda enteros');
           W(a);
           a[k] = intOk((x as { v: Q }).v).t === 'int' ? (x as { v: Q }).v : a[k];

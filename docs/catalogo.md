@@ -2613,3 +2613,164 @@ Respuesta: $\texttt{a[j]~>~a[j~+~1]}$ · 2 pasos de solución · 2 pistas
 > $$\begin{array}{l}\texttt{32:~0} \\ \texttt{50:~9} \\ \texttt{47:~8}\end{array}$$
 
 Respuesta: $\texttt{lo~<=~hi}$ · 2 pasos de solución · 2 pistas
+
+## Escritura de programas
+
+Notación del tema: [glosario](glosario.md#escritura-de-programas).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `pw-num` | Funciones numéricas | Función en C, C++ o Java (verificada con casos de prueba) |
+| `pw-print` | Patrones e impresión | Función en C, C++ o Java (verificada con casos de prueba) |
+| `pw-arr` | Funciones con arreglos | Función en C, C++ o Java (verificada con casos de prueba) |
+| `pw-rec` | Funciones recursivas | Función en C, C++ o Java (verificada con casos de prueba) |
+
+### Funciones numéricas (`pw-num`)
+
+Escribir una función que recibe enteros y devuelve un entero, verificada con casos de prueba: decisiones sin ciclos como el mayor o la mediana de tres, el signo o el año bisiesto (básico); ciclos sobre dígitos o rangos: suma de dígitos, número invertido, factorial, potencia, divisores, máximo común divisor (intermedio); primos, números perfectos, Fibonacci, Collatz, capicúas, combinaciones y la suma de primos con una función auxiliar (avanzado).
+
+**Ejemplo, nivel Básico** — `pw-num/1/7`
+
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `mayor(13, 33, 6)` devuelve `33`.
+> - Ejemplo: `mayor(-5, -16, -26)` devuelve `-5`.
+> - Ejemplo: `mayor(-4, 0, -8)` devuelve `0`.
+> - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
+>
+> Escribe la función `mayor`, que devuelve el mayor de los tres enteros `a`, `b` y `c`.
+
+Respuesta: $\begin{array}{l}\texttt{mayor(13,~33,~6)}\;\to\;\texttt{33} \\[2pt] \texttt{mayor(-5,~-16,~-26)}\;\to\;\texttt{-5} \\[2pt] \texttt{mayor(-4,~0,~-8)}\;\to\;\texttt{0} \\[2pt] \texttt{mayor(5,~9,~9)}\;\to\;\texttt{9} \\[2pt] \texttt{mayor(32,~11,~7)}\;\to\;\texttt{32} \\[2pt] \texttt{mayor(3,~16,~35)}\;\to\;\texttt{35} \\[2pt] \texttt{mayor(7,~7,~7)}\;\to\;\texttt{7}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pw-num/3/7`
+
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `esPrimo(13)` devuelve `1`.
+> - Ejemplo: `esPrimo(33)` devuelve `0`.
+> - Ejemplo: `esPrimo(2)` devuelve `1`.
+> - Además de los ejemplos, se prueba con otros casos (10 en total), incluidos los extremos.
+>
+> Escribe la función `esPrimo`, que devuelve `1` si `n` es primo y `0` si no (`n` ≥ 0; 0 y 1 no son primos).
+
+Respuesta: $\begin{array}{l}\texttt{esPrimo(13)}\;\to\;\texttt{1} \\[2pt] \texttt{esPrimo(33)}\;\to\;\texttt{0} \\[2pt] \texttt{esPrimo(2)}\;\to\;\texttt{1} \\[2pt] \texttt{esPrimo(4)}\;\to\;\texttt{0} \\[2pt] \texttt{esPrimo(0)}\;\to\;\texttt{0} \\[2pt] \texttt{esPrimo(7907)}\;\to\;\texttt{1} \\[2pt] \texttt{esPrimo(169)}\;\to\;\texttt{0} \\[2pt] \texttt{esPrimo(9991)}\;\to\;\texttt{0} \\[2pt] \texttt{esPrimo(1)}\;\to\;\texttt{0} \\[2pt] \texttt{esPrimo(3)}\;\to\;\texttt{1}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función bisiesto en C, C++ o Java (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int, if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 8 casos de prueba. Ejemplos: `#include <stdio.h>
+
+int bisiesto(int anio) {
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp" o "java" (si falta, C). Ejemplos: `c`, `cpp`, `java`.
+
+### Patrones e impresión (`pw-print`)
+
+Escribir una función void que imprime, verificada con su salida exacta: una línea o una lista como contar hasta n, los pares, una cuenta regresiva o la tabla de multiplicar (básico); ciclos anidados: triángulos, rectángulos, filas de números y divisores (intermedio); patrones con espacios y condiciones: pirámide centrada, cuadrado hueco, tablero, equis y triángulo de Floyd (avanzado).
+
+**Ejemplo, nivel Básico** — `pw-print/1/7`
+
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `cuentaHasta(4)` imprime `1 2 3 4`.
+> - Ejemplo: `cuentaHasta(12)` imprime `1 2 3 4 5 6 7 8 9 10 11 12`.
+> - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
+>
+> Escribe la función `cuentaHasta`, que imprime los números de 1 a `n` en una línea, separados por un espacio (`n` ≥ 1).
+
+Respuesta: $\begin{array}{l}\texttt{cuentaHasta(4)}\;\to\;\texttt{1~2~3~4} \\[2pt] \texttt{cuentaHasta(12)}\;\to\;\texttt{1~2~3~4~5~6~7~8~9~10~11~12} \\[2pt] \texttt{cuentaHasta(20)}\;\to\;\texttt{1~2~3~4~5~6~7~8~9~10~11~12~13~14~15~16~17~18~19~20} \\[2pt] \texttt{cuentaHasta(1)}\;\to\;\texttt{1} \\[2pt] \texttt{cuentaHasta(2)}\;\to\;\texttt{1~2} \\[2pt] \texttt{cuentaHasta(3)}\;\to\;\texttt{1~2~3} \\[2pt] \texttt{cuentaHasta(15)}\;\to\;\texttt{1~2~3~4~5~6~7~8~9~10~11~12~13~14~15}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pw-print/3/7`
+
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `piramide(3)` imprime $\begin{array}{l}\texttt{~~*} \\ \texttt{~***} \\ \texttt{*****}\end{array}$.
+> - Ejemplo: `piramide(5)` imprime $\begin{array}{l}\texttt{~~~~*} \\ \texttt{~~~***} \\ \texttt{~~*****} \\ \texttt{~*******} \\ \texttt{*********}\end{array}$.
+> - Además de los ejemplos, se prueba con otros casos (5 en total), incluidos los extremos.
+>
+> Escribe la función `piramide`, que imprime una pirámide centrada de `n` filas con el símbolo `*`: la fila `i` (de 1 a `n`) tiene `n - i` espacios y luego `2i - 1` símbolos.
+
+Respuesta: $\begin{array}{l}\texttt{piramide(3)}\;\to\;\begin{array}{l}\texttt{~~*} \\ \texttt{~***} \\ \texttt{*****}\end{array} \\[2pt] \texttt{piramide(5)}\;\to\;\begin{array}{l}\texttt{~~~~*} \\ \texttt{~~~***} \\ \texttt{~~*****} \\ \texttt{~*******} \\ \texttt{*********}\end{array} \\[2pt] \texttt{piramide(1)}\;\to\;\texttt{*} \\[2pt] \texttt{piramide(2)}\;\to\;\begin{array}{l}\texttt{~*} \\ \texttt{***}\end{array} \\[2pt] \texttt{piramide(6)}\;\to\;\begin{array}{l}\texttt{~~~~~*} \\ \texttt{~~~~***} \\ \texttt{~~~*****} \\ \texttt{~~*******} \\ \texttt{~*********} \\ \texttt{***********}\end{array}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función tabla en C, C++ o Java (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int, if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 7 casos de prueba. Ejemplos: `#include <stdio.h>
+
+void tabla(int n) {
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp" o "java" (si falta, C). Ejemplos: `c`, `cpp`, `java`.
+
+### Funciones con arreglos (`pw-arr`)
+
+Escribir una función que recibe un arreglo de int y su tamaño, verificada con casos de prueba: un recorrido que acumula, como la suma, el máximo, el mínimo, el promedio o cuántos cumplen una condición (básico); posición del máximo, apariciones, si está ordenado, e invertir o rotar el arreglo en su lugar (intermedio); ordenar, segundo mayor, el más frecuente, búsqueda binaria, la mayor suma consecutiva y mover los ceros al final (avanzado).
+
+**Ejemplo, nivel Básico** — `pw-arr/1/7`
+
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `suma({2, 20, 14, 11, 9}, 5)` devuelve `56`.
+> - Ejemplo: `suma({-1, -5, 1, 5, -5, -7}, 6)` devuelve `-12`.
+> - Ejemplo: `suma({0, 0, 0}, 3)` devuelve `0`.
+> - Además de los ejemplos, se prueba con otros casos (6 en total), incluidos los extremos.
+>
+> Escribe la función `suma`, que devuelve la suma de los `n` elementos del arreglo `a`.
+
+Respuesta: $\begin{array}{l}\texttt{suma(\{2,~20,~14,~11,~9\},~5)}\;\to\;\texttt{56} \\[2pt] \texttt{suma(\{-1,~-5,~1,~5,~-5,~-7\},~6)}\;\to\;\texttt{-12} \\[2pt] \texttt{suma(\{0,~0,~0\},~3)}\;\to\;\texttt{0} \\[2pt] \texttt{suma(\{75,~59,~68,~64,~76,~64,~98,~62,~93,~59\},~10)}\;\to\;\texttt{718} \\[2pt] \texttt{suma(\{-5,~-5,~-5,~-5\},~4)}\;\to\;\texttt{-20} \\[2pt] \texttt{suma(\{5\},~1)}\;\to\;\texttt{5}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pw-arr/3/7`
+
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `ordena({4, 49, 35, 27, 21, 24}, 6)` deja el arreglo en `{4, 21, 24, 27, 35, 49}`.
+> - Ejemplo: `ordena({-11, 2, 9, -10, -14, 11, 1}, 7)` deja el arreglo en `{-14, -11, -10, 1, 2, 9, 11}`.
+> - Ejemplo: `ordena({36, 29, 53, 29, 97, 24, 87, 19, 14, 15, 29, 54}, 12)` deja el arreglo en `{14, 15, 19, 24, 29, 29, 29, 36, 53, 54, 87, 97}`.
+> - Además de los ejemplos, se prueba con otros casos (8 en total), incluidos los extremos.
+>
+> Escribe la función `ordena`, que ordena los elementos de `a` de menor a mayor, en el mismo arreglo, con el método que prefieras (burbuja, selección, inserción…).
+
+Respuesta: $\begin{array}{l}\texttt{ordena(\{4,~49,~35,~27,~21,~24\},~6)}\;\to\;\texttt{4~21~24~27~35~49} \\[2pt] \texttt{ordena(\{-11,~2,~9,~-10,~-14,~11,~1\},~7)}\;\to\;\texttt{-14~-11~-10~1~2~9~11} \\[2pt] \texttt{ordena(\{36,~29,~53,~29,~97,~24,~87,~19,~14,~15,~29,~54\},~12)}\;\to\;\texttt{14~15~19~24~29~29~29~36~53~54~87~97} \\[2pt] \texttt{ordena(\{1,~2,~3,~4\},~4)}\;\to\;\texttt{1~2~3~4} \\[2pt] \texttt{ordena(\{2,~1\},~2)}\;\to\;\texttt{1~2} \\[2pt] \texttt{ordena(\{5,~4,~3,~2,~1\},~5)}\;\to\;\texttt{1~2~3~4~5} \\[2pt] \texttt{ordena(\{2\},~1)}\;\to\;\texttt{2} \\[2pt] \texttt{ordena(\{3,~1,~3,~1,~3\},~5)}\;\to\;\texttt{1~1~3~3~3}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función promedio en C, C++ o Java (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int, if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 6 casos de prueba. Ejemplos: `#include <stdio.h>
+
+int promedio(int a[], int n) {
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp" o "java" (si falta, C). Ejemplos: `c`, `cpp`, `java`.
+
+### Funciones recursivas (`pw-rec`)
+
+Escribir una función recursiva, sin ciclos, verificada con casos de prueba y revisando que se llame a sí misma: factorial, suma de 1 a n, potencia y producto por sumas (básico); suma y cantidad de dígitos, máximo común divisor, Fibonacci y la representación binaria (intermedio); suma, máximo y apariciones en un arreglo, palíndromo entre dos índices, combinaciones con el triángulo de Pascal y las torres de Hanoi (avanzado).
+
+**Ejemplo, nivel Básico** — `pw-rec/1/7`
+
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `factorial(4)` devuelve `24`.
+> - Ejemplo: `factorial(9)` devuelve `362880`.
+> - Ejemplo: `factorial(10)` devuelve `3628800`.
+> - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
+>
+> Escribe la función `factorial`, que devuelve `n!`, para 0 ≤ `n` ≤ 12 (0! = 1). Debe ser **recursiva**, sin ciclos.
+
+Respuesta: $\begin{array}{l}\texttt{factorial(4)}\;\to\;\texttt{24} \\[2pt] \texttt{factorial(9)}\;\to\;\texttt{362880} \\[2pt] \texttt{factorial(10)}\;\to\;\texttt{3628800} \\[2pt] \texttt{factorial(0)}\;\to\;\texttt{1} \\[2pt] \texttt{factorial(1)}\;\to\;\texttt{1} \\[2pt] \texttt{factorial(2)}\;\to\;\texttt{2} \\[2pt] \texttt{factorial(12)}\;\to\;\texttt{479001600}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pw-rec/3/7`
+
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `sumaArreglo({2, 20, 14, 11, 9}, 5)` devuelve `56`.
+> - Ejemplo: `sumaArreglo({-1, -5, 1, 5, -5, -7}, 6)` devuelve `-12`.
+> - Ejemplo: `sumaArreglo({7}, 1)` devuelve `7`.
+> - Además de los ejemplos, se prueba con otros casos (6 en total), incluidos los extremos.
+>
+> Escribe la función `sumaArreglo`, que devuelve la suma de los primeros `n` elementos de `a` (`n` ≥ 0). Debe ser **recursiva**, sin ciclos.
+
+Respuesta: $\begin{array}{l}\texttt{sumaArreglo(\{2,~20,~14,~11,~9\},~5)}\;\to\;\texttt{56} \\[2pt] \texttt{sumaArreglo(\{-1,~-5,~1,~5,~-5,~-7\},~6)}\;\to\;\texttt{-12} \\[2pt] \texttt{sumaArreglo(\{7\},~1)}\;\to\;\texttt{7} \\[2pt] \texttt{sumaArreglo(\{0,~0\},~2)}\;\to\;\texttt{0} \\[2pt] \texttt{sumaArreglo(\{52,~20,~37,~30,~53,~30,~97,~25,~87,~19,~15,~16\},~12)}\;\to\;\texttt{481} \\[2pt] \texttt{sumaArreglo(\{4,~5,~6\},~0)}\;\to\;\texttt{0}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función potencia en C, C++ o Java (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int, if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 8 casos de prueba. Ejemplos: `#include <stdio.h>
+
+int potencia(int b, int e) {
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp" o "java" (si falta, C). Ejemplos: `c`, `cpp`, `java`.

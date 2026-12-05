@@ -6,6 +6,7 @@ import { CATALOG } from '../src/domain/catalog';
 import { createExercise } from '../src/domain/loader';
 import { AREA_ORDER, AREA_TOPICS, TOPIC_ORDER, areaOf } from '../src/domain/types';
 import { check, normalizeInput } from '../src/checking';
+import '../src/checking/code'; // registra el verificador de código
 import { toPlain } from '../src/core/sets/intervals';
 import { Difficulty, type NTarget, type ProofPartSpec } from '../src/domain/types';
 import { PolyExp } from '../src/core/numbers/polyexp';
@@ -88,6 +89,8 @@ for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let 
   else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer' || a.kind === 'regions' || a.kind === 'interval' || a.kind === 'number' || a.kind === 'poly' || a.kind === 'nexpr' || a.kind === 'sequence' || a.kind === 'fx' || a.kind === 'reals') inputs = { main: ex.answerTex };
   else if (a.kind === 'choice') inputs = { choice: a.correct };
   else if (a.kind === 'output') inputs = { main: a.expected };
+  // Escritura de programas: la solución oficial (en el listado de la solución), en un lenguaje según la semilla.
+  else if (a.kind === 'code') { const lang = (['c', 'cpp', 'java'] as const)[seed % 3]; inputs = { main: ex.steps.find(st => st.code)!.code![lang], lang }; }
   else if (a.kind === 'proof') for (const p of a.parts) inputs[p.key] = p.spec.kind === 'choice' ? p.spec.correct : p.answerTex;
   const r = check(a, inputs);
   if (a.kind === 'regions') {

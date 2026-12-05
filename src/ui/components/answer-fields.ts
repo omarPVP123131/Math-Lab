@@ -6,7 +6,7 @@
 // descarga falla, el campo pasa a ser de texto plano: el verificador ya acepta respuestas como
 // «sqrt(3)», «pi/6» o «{1, 2}» (checking/normalize.ts), de modo que el ejercicio sigue resolviéndose.
 import { focusableWhenScrollable, richToSpeech } from '../a11y';
-import type { AnswerSpec } from '../../domain/types';
+import type { AnswerSpec, CodeLang } from '../../domain/types';
 import { answerFields, type FieldDef } from '../../domain/answer-fields';
 import { normalizeInput, validateField } from '../../checking';
 import { h } from '../dom';
@@ -14,6 +14,7 @@ import { icon } from '../icons';
 import { rich, tex } from '../adapters/katex';
 import { clearField, createMathField, editorState, whenEditor } from '../adapters/mathfield';
 import { VennInput } from './venn-input';
+import { CodeEditor } from './code-editor';
 import { nextTask } from '../../services/schedule';
 
 export interface AnswerFields {
@@ -23,7 +24,12 @@ export interface AnswerFields {
   focus(): void;
   /** bloquea las opciones (solo para respuestas de opción múltiple) */
   setChoiceLocked(locked: boolean): void;
+  /** cambia el lenguaje del editor de código (si lo hay) */
+  setLang(l: CodeLang): void;
 }
+
+/** Lenguaje inicial del editor de código y aviso al elegir otro (se guarda en las preferencias). */
+export interface CodeOptions { lang: CodeLang; onLang: (l: CodeLang) => void }
 
 /**
  * @param extra control opcional que se coloca junto a la etiqueta del primer campo
@@ -34,7 +40,7 @@ function plainNote(fieldId: string) {
   return h('p', { class: 'plain-note', id: `${fieldId}-plain` }, 'El editor matemático no está disponible. Escriba en texto: por ejemplo sqrt(3), pi/6, 2+3i, {1, 2}, A union B o [1, inf).');
 }
 
-export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTMLElement): AnswerFields {
+export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTMLElement, code?: CodeOptions): AnswerFields {
   const el = h('div', { class: 'fields' });
   /** Un campo: editor matemático, texto plano (si el editor no carga) o marcador mientras carga. */
   interface Field { key: string; el: HTMLElement; value(): string; clear(): void }
@@ -56,6 +62,22 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
       group.appendChild(b);
     }
     el.appendChild(group);
+  }
+
+  // Función que escribe el alumno: editor con pestañas de lenguaje; se envían el código y el lenguaje.
+  let editor: ReturnType<typeof CodeEditor> | null = null;
+  if (spec.kind === 'code') {
+    const d = answerFields(spec)[0];
+    const id = 'fld-main';
+    editor = CodeEditor({ id, starter: spec.starter, lang: code?.lang ?? 'c', label: richToSpeech(d.label), describedBy: `${id}-help`, onSubmit, onLang: l => code?.onLang(l) });
+    const ed = editor;
+    fields.push({ key: 'main', el: ed.textarea, value: () => normalizeInput(spec, 'main', ed.value()), clear: ed.clear });
+    fields.push({ key: 'lang', el: ed.textarea, value: () => ed.lang(), clear: () => {} });
+    el.appendChild(h('div', { class: 'field' },
+      h('div', { class: 'field-head' }, h('label', { for: id, html: rich(d.label) })),
+      ed.el,
+      h('div', { class: 'field-help', id: `${id}-help` },
+        h('span', { class: 'fh-text', html: `${rich(d.help)} <kbd>Tab</kbd> sangra; <kbd>Ctrl</kbd> + <kbd>Enter</kbd> verifica; para salir del editor con el teclado, <kbd>Esc</kbd> y luego <kbd>Tab</kbd>.` }))));
   }
 
   if (spec.kind === 'regions') {
@@ -145,7 +167,7 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
         h('span', { class: 'fh-text', html: rich(d.help) + (s.kind === 'output' ? ' Enter agrega una línea; <kbd>Ctrl</kbd> + <kbd>Enter</kbd> verifica.' : '') }),
         d.examples.length ? h('span', { class: 'fh-ex', html: `<span class="fh-lbl">Ejemplo${d.examples.length > 1 ? 's' : ''}:</span>${examples}` }) : null)));
   };
-  if (spec.kind !== 'regions' && spec.kind !== 'proof') answerFields(spec).forEach(d => addField(spec, d, el));
+  if (spec.kind !== 'regions' && spec.kind !== 'proof' && spec.kind !== 'code') answerFields(spec).forEach(d => addField(spec, d, el));
 
   // Demostración por partes: un grupo numerado por parte, con su enunciado y su campo u opciones.
   // Elegir una opción no envía la respuesta (hay que completar todas las partes).
@@ -196,6 +218,7 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
       (first?.el ?? el.querySelector('.choice') as HTMLElement | null)?.focus();
     },
     setChoiceLocked(locked) { el.querySelectorAll<HTMLButtonElement>('.choice').forEach(b => (b.disabled = locked)); },
+    setLang(l) { editor?.setLang(l); },
   };
 }
 

@@ -30,6 +30,8 @@ export function validateField(spec: AnswerSpec, field: string, latex: string): V
       case 'choice': return { ok: null };
       // Cualquier texto es una salida posible: solo se califica al enviarla.
       case 'output': return { ok: true };
+      // El código se lee al verificar (los errores llevan línea y columna).
+      case 'code': return { ok: null };
       case 'proof': {
         const part = spec.parts.find(p => p.key === field);
         return part && part.spec.kind !== 'choice' ? validateField(part.spec, 'main', latex) : { ok: null };

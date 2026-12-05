@@ -6,6 +6,8 @@
 //   - Valores finales (fragmentos): se envuelve el fragmento en un programa que imprime cada variable
 //     preguntada, y cada condición de las partes «verdadera o falsa»; los números se comparan con 10⁻⁹.
 //   - Completar el ciclo: con el encabezado correcto en el espacio en blanco, la salida es la del enunciado.
+//   - Escritura de programas: las funciones de la solución con un main que ejecuta todos los casos de prueba
+//     (separados por una línea ---); la salida de cada caso debe ser la esperada.
 //
 // Uso: npx tsx scripts/verify-programs.ts [semillas por tipo y nivel, 25 por defecto]
 //      (con SOLO=pa- en el entorno, solo los tipos cuyo id empieza con ese prefijo)
@@ -20,6 +22,9 @@ import { cpus } from 'node:os';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
 import { AREA_TOPICS, type CodeLang, type Difficulty, type Exercise } from '../src/domain/types';
 import { outputTex } from '../src/domain/programming/shared';
+import { parseProgram } from '../src/domain/programming/parse';
+import { harness } from '../src/domain/programming/harness';
+import { emitProgram, print, type Stmt } from '../src/domain/programming/lang';
 
 const run = promisify(execFile);
 const N = Number(process.argv[2] ?? 25);
@@ -27,7 +32,7 @@ const DIR = '/tmp/math-lab-programs';
 rmSync(DIR, { recursive: true, force: true });
 mkdirSync(join(DIR, 'java'), { recursive: true });
 
-type Check = { kind: 'exact'; expected: string } | { kind: 'display'; display: string } | { kind: 'values'; values: number[] };
+type Check = { kind: 'exact'; expected: string } | { kind: 'tests'; expected: string[] } | { kind: 'display'; display: string } | { kind: 'values'; values: number[] };
 interface Job { id: string; code: Record<CodeLang, string>; check: Check }
 
 const ind = (s: string, n: number) => s.split('\n').map(l => (l ? ' '.repeat(n) + l : l)).join('\n');
@@ -52,8 +57,16 @@ function wrap(prog: Record<CodeLang, string>, nums: string[], conds: string[], n
 }
 
 function jobOf(ex: Exercise, id: string, n: number): Job | null {
-  const code = ex.code!;
   const a = ex.answer;
+  if (a.kind === 'code') {
+    // Las funciones se leen del listado de la solución (en C) y se prueban con todos los casos.
+    const sol = ex.steps.find(st => st.code)!.code!;
+    const funcs = parseProgram(sol.c, 'c').funcs;
+    const main: Stmt[] = a.tests.flatMap((t, i) => [...harness(a, t, String(i + 1)), print(true), print(true, '---')]);
+    const code = { c: emitProgram({ funcs, main }, 'c'), cpp: emitProgram({ funcs, main }, 'cpp'), java: emitProgram({ funcs, main }, 'java').replace('public class Main', `public class P${n}`) };
+    return { id, code, check: { kind: 'tests', expected: a.tests.map(t => t.expected) } };
+  }
+  const code = ex.code!;
   if (a.kind === 'output') return { id, code: { ...code, java: code.java.replace('public class Main', `public class P${n}`) }, check: { kind: 'exact', expected: a.expected } };
   if (a.kind === 'choice') {
     // Completar el ciclo: el encabezado correcto en el espacio en blanco.
@@ -91,7 +104,8 @@ for (const g of GENERATORS.filter(g => AREA_TOPICS.programming.includes(g.topic)
     const id = `${g.id}/${d}/${s}`;
     const ex = makeExercise(g.id, d, s);
     // Solo ASCII en los programas: los acentos en las cadenas se ven mal en muchas consolas (Windows).
-    for (const l of ['c', 'cpp', 'java'] as const) if (/[^\x00-\x7f]/.test(ex.code![l])) fail(id, l, 'el programa tiene caracteres no ASCII');
+    const listings = ex.code ? [ex.code] : [...ex.steps.flatMap(st => (st.code ? [st.code] : [])), ...(ex.answer.kind === 'code' ? [ex.answer.starter] : [])];
+    for (const code of listings) for (const l of ['c', 'cpp', 'java'] as const) if (/[^\x00-\x7f]/.test(code[l])) fail(id, l, 'el programa tiene caracteres no ASCII');
     const j = jobOf(ex, id, jobs.length);
     if (j) jobs.push(j); else skipped++;
   }
@@ -102,6 +116,14 @@ const strip = (s: string) => s.replace(/\r\n/g, '\n').replace(/\n+$/, '');
 function verify(j: Job, lang: CodeLang, out: string) {
   const got = strip(out);
   if (j.check.kind === 'exact') { if (got !== strip(j.check.expected)) fail(j.id, lang, 'salida distinta', JSON.stringify(got), 'esperada', JSON.stringify(j.check.expected)); return; }
+  if (j.check.kind === 'tests') {
+    // Cada caso termina con un salto de línea extra y una línea ---.
+    const norm = (x: string) => x.replace(/[ \t]+$/gm, '').replace(/\n+$/, '');
+    const segs = (out.replace(/\r\n/g, '\n') + '\n').split('\n---\n').slice(0, -1);
+    if (segs.length !== j.check.expected.length) { fail(j.id, lang, `se esperaban ${j.check.expected.length} casos y hay ${segs.length}`, JSON.stringify(out.slice(0, 300))); return; }
+    segs.forEach((sg, i) => { if (norm(sg) !== norm((j.check as { expected: string[] }).expected[i])) fail(j.id, lang, `caso ${i + 1}: salida distinta`, JSON.stringify(sg), 'esperada', JSON.stringify((j.check as { expected: string[] }).expected[i])); });
+    return;
+  }
   if (j.check.kind === 'display') { if (outputTex(got) !== j.check.display) fail(j.id, lang, 'el encabezado correcto no da la salida del enunciado', JSON.stringify(got)); return; }
   // Las impresiones del verificador van al final de main: si el programa ya imprime algo, cuentan las últimas líneas.
   const want = j.check.values;

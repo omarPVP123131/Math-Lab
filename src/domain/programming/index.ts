@@ -9,6 +9,7 @@ import { matrixGenerators } from './matrices';
 import { pointerGenerators } from './pointers';
 import { structGenerators } from './structs';
 import { sortingGenerators } from './sorting';
+import { writingGenerators } from './writing';
 import type { Generator } from '../types';
 
-export const programmingGenerators: readonly Generator[] = [...expressionGenerators, ...conditionalGenerators, ...loopGenerators, ...routineGenerators, ...arrayGenerators, ...matrixGenerators, ...pointerGenerators, ...structGenerators, ...sortingGenerators];
+export const programmingGenerators: readonly Generator[] = [...expressionGenerators, ...conditionalGenerators, ...loopGenerators, ...routineGenerators, ...arrayGenerators, ...matrixGenerators, ...pointerGenerators, ...structGenerators, ...sortingGenerators, ...writingGenerators];

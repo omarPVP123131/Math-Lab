@@ -1450,6 +1450,21 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'Toma `t = a[i]`, recorre a la derecha los elementos de su izquierda que son mayores que `t` y lo coloca en el hueco; la parte izquierda siempre está ordenada. La condición revisa `j >= 0` antes que `a[j] > t` para no leer `a[-1]`.',
     textPattern: /\binserción\b|j >= 0 && a\[j\] > t/,
   },
+  {
+    id: 'pw-signature', section: 'writing', tex: R`\texttt{int suma(int a[], int n)}`, name: 'Firma de una función',
+    meaning: 'El tipo que devuelve, el nombre y los parámetros con sus tipos. Las pruebas llaman a la función por su nombre y con esos parámetros, así que la firma debe ser exactamente la pedida; el cuerpo, entre llaves, es lo que se escribe. En Java va precedida de `static`, y un arreglo se escribe `int[] a`.',
+    textPattern: /\bfirma\b/,
+  },
+  {
+    id: 'pw-test', section: 'writing', tex: R`\texttt{factorial(5)}\;\to\;\texttt{120}`, name: 'Caso de prueba',
+    meaning: 'Una llamada con argumentos concretos y el resultado que debe dar: lo que devuelve, lo que imprime o cómo queda el arreglo. La función se ejecuta con todos los casos (también los extremos, como 0, un solo elemento o valores negativos) y es correcta si da lo esperado en cada uno.',
+    commands: [R`\to`],
+  },
+  {
+    id: 'pw-base', section: 'writing', tex: R`\texttt{if (n == 0) return 1;}`, name: 'Caso base de una recursión',
+    meaning: 'El caso que se resuelve sin llamarse a sí misma. Cada llamada recursiva debe acercarse a él (por ejemplo, con `n - 1`); sin caso base, o si las llamadas no lo alcanzan, la recursión no termina.',
+    textPattern: /\bcaso base\b/i,
+  },
 ];
 
 /** Símbolos que cambian de significado según el tema. */

@@ -11,4 +11,5 @@ export const programmingLoaders: Record<ProgrammingTopic, () => Promise<readonly
   pointers: () => import('./pointers').then(m => m.pointerGenerators),
   structs: () => import('./structs').then(m => m.structGenerators),
   sorting: () => import('./sorting').then(m => m.sortingGenerators),
+  writing: () => import('./writing').then(m => m.writingGenerators),
 };
