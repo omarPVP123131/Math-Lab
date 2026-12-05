@@ -15,9 +15,14 @@
 // la firma pedida o una anotación (s: str), o si se le pasa una cadena; es un carácter si se anota (c: str
 // en una función que lo compara) o si se compara con un texto de una letra.
 //
+// Desde 0.34.0, clases con __init__ que solo guarda sus campos (enteros), como registros: parámetros objeto o
+// lista de objetos (p.x, g[i].x, len(g), for a in g), otro nombre para un objeto (t = g[i]: el mismo objeto,
+// como en Python), objetos nuevos (Punto(1, 2)) y el cambio de un elemento (g[i] = g[j]).
+//
 // Una variable de texto se guarda como una lista de piezas (BUF lugares) y su longitud (__n_nombre): cada
 // cadena fija ocupa un lugar con su número en la tabla de piezas de la función; un número ocupa dos (la
 // marca -1 y el valor). Al imprimirla, un ciclo recorre las piezas e imprime cada una.
+import { fld, scopy, sdecl, type ORef } from './lang';
 import { bin, call, cast, ch, decl, exec, fn, int, neg, not, print, ret, set, v, aset, arr, at, type BinOp, type Expr, type Func, type Stmt, type ParamTy } from './lang';
 import { CodeError, charFn, type Parsed } from './parse';
 
@@ -97,13 +102,14 @@ function tokenize(src: string): Tok[] {
 
 /** Tipo estático: 'str' es texto que solo puede imprimirse (segmentos de la impresión). */
 /** 'str': texto para imprimir; 'text': una cadena (parámetro) que se lee; 'char': uno de sus caracteres. */
-type T = 'int' | 'bool' | 'arr' | 'void' | 'str' | 'text' | 'char' | 'mat';
-type PK = 'int' | 'bool' | 'arr' | 'str' | 'char' | 'mat';
+/** 'obj': un objeto (registro); 'sarr': lista de objetos; 'new': Punto(1, 2), solo como valor de una asignación. */
+type T = 'int' | 'bool' | 'arr' | 'void' | 'str' | 'text' | 'char' | 'mat' | 'obj' | 'sarr' | 'new';
+type PK = 'int' | 'bool' | 'arr' | 'str' | 'char' | 'mat' | 'st' | 'starr';
 const CHAR_METHODS: Record<string, string> = { isdigit: 'digit', isalpha: 'alpha', isalnum: 'alnum', isupper: 'upper', islower: 'lower', isspace: 'space', upper: 'toupper', lower: 'tolower' };
 /** Segmento de texto impreso: literal, valor de una expresión o repetición (cadena * n). */
 type Seg = { lit: string } | { e: Expr } | { rep: Seg[]; n: Expr } | { buf: string };
-interface E { e: Expr; t: T; tok: Tok; name?: string; lv?: 'var' | 'idx'; segs?: Seg[]; pure?: boolean; mixed?: boolean }
-interface Sig { name: string; ret: 'int' | 'bool' | 'void'; params: { t: PK; name: string; ann?: boolean }[]; tok: Tok }
+interface E { e: Expr; t: T; tok: Tok; name?: string; lv?: 'var' | 'idx' | 'fld'; segs?: Seg[]; pure?: boolean; mixed?: boolean; o?: ORef; st?: string; f?: string; args?: Expr[] }
+interface Sig { name: string; ret: 'int' | 'bool' | 'void'; params: { t: PK; name: string; ann?: boolean; st?: string }[]; tok: Tok }
 interface FnInfo { loops: boolean; calls: Set<string> }
 
 const BUILTIN: Record<string, Func> = {
@@ -133,7 +139,7 @@ const KEYWORDS = new Set(['def', 'return', 'if', 'elif', 'else', 'while', 'for',
  * `kinds`: tipo de cada parámetro de la función pedida ('int' o 'arr'), que en Python no se escribe; sin él
  * se deduce del uso (una lista se indexa, se mide con len o se recorre).
  */
-export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 'arr' | 'str' | 'mat')[] }): Parsed {
+export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 'arr' | 'str' | 'mat' | 'st' | 'starr')[]; st?: (string | undefined)[] }): Parsed {
   const toks = tokenize(src);
   let p = 0;
   const peek = (k = 0) => toks[Math.min(p + k, toks.length - 1)];
@@ -165,10 +171,62 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     if (is('[')) { let d = 0; do { const t = next(); if (t.v === '[') d++; if (t.v === ']') d--; } while (d > 0); return ''; }
     return w;
   };
+  const structs = new Map<string, string[]>();
+  /** class Punto: con def __init__(self, x, y): self.x = x … (un registro: solo guarda sus campos). */
+  const pyClass = () => {
+    const t0 = next();
+    const nameTok = peek();
+    const name = ident('el nombre de la clase');
+    if (is('(')) { next(); if (is('object')) next(); if (!is(')')) fail('en estos ejercicios las clases no heredan', peek()); next(); }
+    expect(':', ' al final de la línea de class');
+    if (peek().t !== 'nl') fail('el cuerpo de la clase va en las líneas siguientes, con sangría');
+    next();
+    if (peek().t !== 'indent') fail(`se esperaba el cuerpo de ${name} con sangría`);
+    next();
+    while (peek().t === 'nl') next();
+    if (!(is('def') && is('__init__', 1))) fail(`la clase ${name} solo tiene su constructor, def __init__(self, …), que guarda los campos`, peek());
+    next(); next(); expect('(');
+    if (!is('self')) fail('el primer parámetro de __init__ es self', peek());
+    next();
+    const fields: string[] = [];
+    while (is(',')) {
+      next(); const ft = peek(); const f = ident('el nombre de un campo');
+      if (fields.includes(f)) fail(`el campo ${f} está repetido`, ft);
+      if (is(':')) { next(); skipType(); }
+      if (is('=')) fail('los campos no llevan valor por omisión', peek());
+      fields.push(f);
+    }
+    expect(')'); if (is('->')) { next(); expect('None'); }
+    expect(':', ' al final de la línea de def');
+    if (peek().t !== 'nl') fail('el cuerpo de __init__ va en las líneas siguientes, con sangría');
+    next();
+    if (peek().t !== 'indent') fail('se esperaba el cuerpo de __init__ con sangría');
+    next();
+    const set0 = new Set<string>();
+    while (peek().t !== 'dedent' && peek().t !== 'eof') {
+      if (peek().t === 'nl') { next(); continue; }
+      const st = peek();
+      if (!(is('self') && is('.', 1))) fail('__init__ solo guarda cada campo: self.campo = campo', st);
+      next(); next(); const f = ident('el nombre del campo');
+      expect('=', ' en self.campo = campo');
+      const vt = peek();
+      if (vt.t !== 'id' || vt.v !== f || !fields.includes(f)) fail(`__init__ solo guarda cada campo con su parámetro: self.${f} = ${f}`, vt);
+      next(); set0.add(f); endLine();
+    }
+    if (peek().t === 'dedent') next();
+    for (const f of fields) if (!set0.has(f)) fail(`__init__ no guarda el campo ${f} (falta self.${f} = ${f})`, nameTok);
+    while (peek().t === 'nl') next();
+    if (peek().t !== 'dedent' && peek().t !== 'eof') fail(`la clase ${name} solo tiene __init__: las funciones van fuera de la clase, sin sangría`, peek());
+    if (peek().t === 'dedent') next();
+    if (!fields.length) fail(`${name} no tiene campos`, nameTok);
+    if (structs.has(name)) fail(`la clase ${name} está definida dos veces`, t0);
+    structs.set(name, fields);
+  };
   while (peek().t !== 'eof') {
     if (peek().t === 'nl') { next(); continue; }
     if (peek().t === 'indent') fail('sangría inesperada: las funciones empiezan sin sangría');
     if (is('import') || is('from')) fail('en estos ejercicios no se usa import', peek());
+    if (is('class')) { pyClass(); continue; }
     if (!is('def')) { skipStatement(); continue; }
     const t0 = next();
     const nameTok = peek();
@@ -204,6 +262,14 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     for (let k = d.body; k < d.end; k++) {
       const t = toks[k], nx = toks[k + 1], pv = toks[k - 1];
       const prm = d.sig.params.find(x => x.name === t.v && t.t === 'id');
+      // Un objeto: p.campo (un campo de alguna clase); una lista de objetos: g[i].campo.
+      const ofField = (f?: Tok) => (f?.t === 'id' && !(f.v in CHAR_METHODS) ? [...structs].find(([, fs]) => fs.includes(f.v))?.[0] : undefined);
+      if (prm && prm.t === 'int' && nx?.v === '.' && ofField(toks[k + 2])) { prm.t = 'st'; prm.st = ofField(toks[k + 2]); }
+      if (prm && (prm.t === 'int' || prm.t === 'arr') && nx?.v === '[') {
+        let q = k + 2, depth = 1;
+        while (q < d.end && depth > 0) { if (toks[q].v === '[') depth++; else if (toks[q].v === ']') depth--; q++; }
+        if (depth === 0 && toks[q]?.v === '.' && ofField(toks[q + 1])) { prm.t = 'starr'; prm.st = ofField(toks[q + 1]); }
+      }
       if (prm && prm.t === 'int' && ((nx?.t === 'op' && nx.v === '[') || (pv?.v === '(' && toks[k - 2]?.v === 'len') || (pv?.v === 'in' && nx?.v === ':'))) prm.t = 'arr';
       // Una matriz (lista de listas) se indexa dos veces: m[i][j].
       if (prm && prm.t === 'arr' && nx?.v === '[') {
@@ -218,7 +284,8 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
         || (nx?.v === 'in' && toks[k + 2]?.t === 'str') || (nx?.v === '.' && toks[k + 2]?.v in CHAR_METHODS) || (pv?.v === '(' && toks[k - 2]?.v === 'ord'))) prm.t = 'char';
       if (t.t === 'id' && t.v === 'return' && nx && nx.t !== 'nl') d.sig.ret = 'int';
     }
-    if (kinds && kinds.fn === d.sig.name && kinds.params.length === d.sig.params.length) d.sig.params.forEach((q, i) => { q.t = kinds.params[i]; });
+    if (kinds && kinds.fn === d.sig.name && kinds.params.length === d.sig.params.length) d.sig.params.forEach((q, i) => { q.t = kinds.params[i]; if (kinds.st?.[i]) q.st = kinds.st[i]; else delete q.st; });
+    for (const q of d.sig.params) if ((q.t === 'st' || q.t === 'starr') && (!q.st || !structs.has(q.st))) fail(`falta la clase ${q.st ?? 'del parámetro ' + q.name} (está en el código inicial)`, d.sig.tok);
   }
   // Una cadena que se pasa a otra función (f(s), con s parámetro cadena) hace cadena a ese parámetro.
   for (let changed = true; changed;) {
@@ -247,7 +314,8 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
   const used = new Set<string>();
   const info = new Map<string, FnInfo>();
   let cur: Sig, curInfo: FnInfo;
-  let vars = new Map<string, 'int' | 'arr' | 'str' | 'char'>(); // variables de la función (en Python no se declaran)
+  let vars = new Map<string, 'int' | 'arr' | 'str' | 'char' | 'obj'>(); // variables de la función (en Python no se declaran)
+  let vst = new Map<string, string>(); // clase de cada objeto o lista de objetos (parámetros y variables)
   let pieces: string[] = []; // cadenas fijas que se guardan en variables de texto (su número es la posición + 1)
   let pending: { sel: Stmt; at0: Expr }[] = []; // impresiones de variables de texto, para agregarles las piezas
   const piece = (s: string) => { const i = pieces.indexOf(s); if (i >= 0) return i + 1; pieces.push(s); return pieces.length; };
@@ -255,9 +323,13 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
   let loopDepth = 0;
   const tmp = (base: string) => { const n = `__${base}${temps++}`; vars.set(n, 'int'); return n; };
 
-  const needInt = (x: E, where: string) => { if (x.t === 'arr' || x.t === 'void' || x.t === 'str' || x.t === 'text' || x.t === 'char' || x.t === 'mat') bad(x, where); };
+  const needInt = (x: E, where: string) => { if (x.t === 'arr' || x.t === 'void' || x.t === 'str' || x.t === 'text' || x.t === 'char' || x.t === 'mat' || x.t === 'obj' || x.t === 'sarr' || x.t === 'new') bad(x, where); };
+  const fieldEx = (st?: string) => (st && structs.get(st)?.[0]) || 'campo';
   const bad = (x: E, where = ''): never => fail(
-    x.t === 'arr' ? `${x.name ?? 'esa lista'} es una lista: usa uno de sus elementos, como ${x.name ?? 'a'}[i]`
+    x.t === 'obj' ? `${x.name ?? 'eso'}${x.o?.i ? '[i]' : ''} es un objeto: usa uno de sus campos, como ${x.name}${x.o?.i ? '[i]' : ''}.${fieldEx(x.st)}`
+      : x.t === 'sarr' ? `${x.name} es una lista de objetos: usa un campo de uno de ellos, como ${x.name}[i].${fieldEx(x.st)}`
+      : x.t === 'new' ? `un objeto nuevo (${x.st}(…)) solo se guarda en una variable: q = ${x.st}(…)`
+      : x.t === 'arr' ? `${x.name ?? 'esa lista'} es una lista: usa uno de sus elementos, como ${x.name ?? 'a'}[i]`
       : x.t === 'mat' ? `${x.name} es una matriz: usa uno de sus elementos, como ${x.name}[i][j]`
       : x.t === 'text' ? `${x.name} es una cadena: usa uno de sus caracteres, como ${x.name}[i], o su longitud, len(${x.name})`
       : x.t === 'char' ? `${x.name && !x.name.includes('[') ? x.name : 'eso'} es un carácter, no un número: compáralo con otro carácter (como == 'a') o usa ord(…) para su código`
@@ -375,7 +447,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     if (name === 'len' && !sigs.has(name)) {
       const as = args();
       if (as.length === 1 && as[0].t === 'text') return { e: { k: 'len', name: as[0].name! }, t: 'int', tok, pure: true };
-      if (as.length === 1 && as[0].t === 'mat') return { e: { k: 'alen', name: as[0].name! }, t: 'int', tok, pure: true };
+      if (as.length === 1 && (as[0].t === 'mat' || as[0].t === 'sarr')) return { e: { k: 'alen', name: as[0].name! }, t: 'int', tok, pure: true };
       if (as.length !== 1 || as[0].t !== 'arr' || !as[0].name) fail('len recibe una lista o una cadena, como len(a)', tok);
       return { e: { k: 'alen', name: as[0].name! }, t: 'int', tok, pure: true };
     }
@@ -400,6 +472,13 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       used.add(b);
       return { e: call(b, ...as.map(x => x.e)), t: 'int', tok, pure: as.every(x => x.pure) };
     }
+    if (structs.has(name) && !sigs.has(name)) {
+      const fs = structs.get(name)!;
+      const as = args();
+      if (as.length !== fs.length) fail(`${name}(…) recibe sus ${fs.length} campos (${fs.join(', ')}) y se dan ${as.length}`, tok);
+      as.forEach(x => needInt(x, 'el valor de un campo'));
+      return { e: int(0), t: 'new', tok, st: name, args: as.map(x => x.e) };
+    }
     const sig = sigs.get(name);
     if (!sig) fail(vars.has(name) ? `${name} es una variable, no una función` : `la función ${name} no está definida`, tok);
     const as = args();
@@ -410,10 +489,13 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       else if (pt === 'mat') { if (x.t !== 'mat') fail(`el argumento ${i + 1} de ${name} debe ser una matriz (lista de listas)`, x.tok); }
       else if (pt === 'str') { if (x.t !== 'text') fail(`el argumento ${i + 1} de ${name} debe ser una cadena`, x.tok); }
       else if (pt === 'char') { if (x.t !== 'char') fail(`el argumento ${i + 1} de ${name} debe ser un carácter (como s[i])`, x.tok); }
+      else if (pt === 'st') { if (x.t !== 'obj' || x.st !== sig!.params[i].st) fail(`el argumento ${i + 1} de ${name} debe ser un objeto ${sig!.params[i].st}`, x.tok); }
+      else if (pt === 'starr') { if (x.t !== 'sarr' || x.st !== sig!.params[i].st) fail(`el argumento ${i + 1} de ${name} debe ser una lista de objetos ${sig!.params[i].st}`, x.tok); }
       else needInt(x, 'un número');
     });
     curInfo.calls.add(name);
-    return { e: call(name, ...as.map(x => x.e)), t: sig!.ret === 'void' ? 'void' : 'int', tok, name, pure: false };
+    const argE = (x: E, i: number): Expr => (sig!.params[i].t === 'st' ? { k: 'sval', o: x.o!, st: x.st!, jcopy: false } : x.e);
+    return { e: call(name, ...as.map(argE)), t: sig!.ret === 'void' ? 'void' : 'int', tok, name, pure: false };
   };
   /** Contenido de una f-string: texto y {expresiones}. */
   const fstring = (t: Tok): Seg[] => {
@@ -474,9 +556,11 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       } else if (is('(')) x = callExpr(t.v, t);
       else {
         const pk = cur.params.find(q => q.name === t.v)?.t;
-        const kind = vars.get(t.v) ?? (pk === 'arr' ? 'arr' : pk === 'mat' ? 'mat' : pk === 'str' ? 'text' : pk === 'char' ? 'char' : pk ? 'int' : undefined);
-        if (!kind) return fail(sigs.has(t.v) ? `${t.v} es una función: llámala con paréntesis, como ${t.v}(…)` : `la variable ${t.v} no está definida`, t);
-        x = kind === 'mat' ? { e: v(t.v), t: 'mat', tok: t, name: t.v, pure: true }
+        const kind = vars.get(t.v) ?? (pk === 'arr' ? 'arr' : pk === 'mat' ? 'mat' : pk === 'str' ? 'text' : pk === 'char' ? 'char' : pk === 'st' ? 'obj' : pk === 'starr' ? 'sarr' : pk ? 'int' : undefined);
+        if (!kind) return fail(sigs.has(t.v) ? `${t.v} es una función: llámala con paréntesis, como ${t.v}(…)` : structs.has(t.v) ? `${t.v} es una clase: un objeto se crea con ${t.v}(…)` : `la variable ${t.v} no está definida`, t);
+        x = kind === 'obj' ? { e: v(t.v), t: 'obj', tok: t, name: t.v, lv: 'var', o: { obj: t.v }, st: vst.get(t.v), pure: true }
+          : kind === 'sarr' ? { e: v(t.v), t: 'sarr', tok: t, name: t.v, st: vst.get(t.v), pure: true }
+          : kind === 'mat' ? { e: v(t.v), t: 'mat', tok: t, name: t.v, pure: true }
           : kind === 'text' ? { e: v(t.v), t: 'text', tok: t, name: t.v, pure: true }
           : kind === 'char' ? { e: v(t.v), t: 'char', tok: t, name: t.v, lv: 'var', pure: true }
           : kind === 'str' ? { e: int(0), t: 'str', tok: t, name: t.v, lv: 'var', segs: [{ buf: t.v }] } : kind === 'arr' ? { e: v(t.v), t: 'arr', tok: t, name: t.v, pure: true } : { e: v(t.v), t: 'int', tok: t, name: t.v, lv: 'var', pure: true };
@@ -484,6 +568,24 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     } else return fail(`se esperaba un valor y hay ${what(t)}`, t);
     while (is('[') || is('.')) {
       const bt = next();
+      if (bt.v === '.' && x.t === 'obj') {
+        const ft = peek(); const f = ident('el nombre de un campo');
+        const fs = structs.get(x.st!)!;
+        if (!fs.includes(f)) fail(`${x.st} no tiene el campo ${f} (sus campos son ${fs.join(', ')})`, ft);
+        if (is('(')) fail(`${f} es un campo, no un método`, peek());
+        if (is('.') || is('[')) fail(`${f} es un campo entero`, peek());
+        x = { e: fld(x.o!, f), t: 'int', tok: x.tok, name: x.name, lv: 'fld', o: x.o, f, pure: x.pure };
+        continue;
+      }
+      if (x.t === 'sarr') {
+        if (bt.v === '.') fail(`${x.name} es una lista de objetos: usa un campo de uno de ellos, como ${x.name}[i].${fieldEx(x.st)}`, bt);
+        if (is(':', 0) || (peek(1).t === 'op' && peek(1).v === ':')) fail('las rebanadas (g[i:j]) no se admiten', bt);
+        const i = orExpr(); needInt(i, 'un índice'); expect(']');
+        if (is('[')) fail(`${x.name}[…] es un objeto, no una lista`, peek());
+        x = { e: v(x.name!), t: 'obj', tok: x.tok, name: x.name, lv: 'idx', o: { obj: x.name!, i: i.e }, st: x.st, pure: i.pure };
+        continue;
+      }
+      if (x.t === 'obj' && bt.v === '[') fail(`${x.name} es un objeto, no una lista`, bt);
       if (bt.v === '.' && x.t === 'char') {
         const mt = peek(); const m = ident('un método');
         if (!(m in CHAR_METHODS)) fail(`.${m} no se admite con un carácter (sí isdigit, isalpha, isalnum, isupper, islower, isspace, upper y lower)`, mt);
@@ -587,8 +689,8 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       if (is('*')) fail('print(*…) no se admite: imprime los valores con un ciclo y end=" "');
       const x = orExpr();
       if (x.t === 'bool') fail('imprimir un booleano muestra True o False; en estos ejercicios se imprimen números y texto', x.tok);
-      if (x.t === 'arr' || x.t === 'mat') fail('imprimir una lista completa muestra corchetes y comas: imprime sus elementos con un ciclo', x.tok);
-      if (x.t === 'void') bad(x);
+      if (x.t === 'arr' || x.t === 'mat' || x.t === 'sarr') fail('imprimir una lista completa muestra corchetes y comas: imprime sus elementos con un ciclo', x.tok);
+      if (x.t === 'void' || x.t === 'obj' || x.t === 'new') bad(x);
       items.push(x);
     }
     next();
@@ -627,6 +729,31 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
 
   /** Destino de una asignación: variable (se crea si no existe) o elemento de una lista. */
   const assignTo = (target: E, rhs: E, op: string, tok: Tok): Stmt[] => {
+    // Objetos: un campo es un entero; una variable o un elemento de una lista de objetos toma otro objeto
+    // (el mismo, no una copia) o uno nuevo.
+    if (target.lv === 'fld') {
+      needInt(rhs, 'un número');
+      return [{ k: 'fset', o: target.o!, f: target.f!, op: (op === '//=' ? '/=' : op) as '=' | '+=' | '-=' | '*=' | '/=' | '%=', e: rhs.e }];
+    }
+    const name0 = target.name ?? '';
+    if (rhs.t === 'obj' || rhs.t === 'new' || target.t === 'obj' || (target.lv === 'var' && vars.get(name0) === 'obj')) {
+      if (op !== '=') fail(`${op} no se aplica a un objeto: usa sus campos`, tok);
+      if (rhs.t !== 'obj' && rhs.t !== 'new') fail(`${name0}${target.lv === 'idx' ? '[i]' : ''} guarda un objeto: a la izquierda va otra variable para ese valor`, tok);
+      const st = rhs.st!;
+      if (target.lv === 'var' && cur.params.some(q => q.name === name0)) fail(`${name0} = … solo cambia a qué objeto se refiere el nombre ${name0} dentro de la función: el objeto que recibió no cambia; cambia sus campos (${name0}.${fieldEx(rhs.st)} = …)`, tok);
+      if (target.lv === 'var' && vars.has(name0) && vars.get(name0) !== 'obj') fail(`${name0} ya guarda ${vars.get(name0) === 'arr' ? 'una lista' : 'un número'}: usa otra variable para el objeto`, tok);
+      if (target.t === 'obj' && target.st !== st) fail(`${name0} guarda objetos ${target.st} y el valor es ${st}`, tok);
+      if (target.lv === 'idx') {
+        if (rhs.t === 'obj') return [scopy(st, target.o!, rhs.o!, false)];
+        const tn = `__o${temps++}`;
+        return [sdecl(st, tn, rhs.args!), scopy(st, target.o!, tn, false)];
+      }
+      const known = vars.get(name0) === 'obj';
+      if (known && vst.get(name0) !== st) fail(`${name0} guarda objetos ${vst.get(name0)} y el valor es ${st}`, tok);
+      vars.set(name0, 'obj'); vst.set(name0, st);
+      return [rhs.t === 'new' ? sdecl(st, name0, rhs.args!) : scopy(st, name0, rhs.o!, true)];
+    }
+    if (rhs.t === 'sarr') fail(`no se admite otro nombre para la lista ${rhs.name}: úsala directamente`, rhs.tok);
     if (target.lv === 'var' && (rhs.t === 'str' || vars.get(target.name!) === 'str')) return strAssign(target.name!, rhs, op, tok);
     if (rhs.t === 'str') fail('una cadena solo puede ir en print', rhs.tok);
     if (rhs.t === 'void') bad(rhs);
@@ -739,6 +866,16 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       loopDepth++; const body = suite(); loopDepth--;
       return [{ k: 'for', init: { k: 'set', name: k, op: '=', e: int(0) }, c: bin('<', v(k), { k: 'len', name: a.name! }), upd: { k: 'step', name: k, op: '++' }, body: [set(name, { k: 'chr', name: a.name!, i: v(k) }), ...body] }];
     }
+    if (a.t === 'sarr') {
+      // for a in g: a es cada objeto (el mismo de la lista, no una copia).
+      if ((vars.has(name) && vars.get(name) !== 'obj') || cur.params.some(q => q.name === name)) fail(`${name} ya guarda otro valor: usa otra variable para el objeto`, vt);
+      vars.set(name, 'obj'); vst.set(name, a.st!);
+      header(' al final de la línea del for');
+      const k = tmp('i');
+      loopDepth++; const body = suite(); loopDepth--;
+      return [{ k: 'for', init: { k: 'set', name: k, op: '=', e: int(0) }, c: bin('<', v(k), { k: 'alen', name: a.name! }), upd: { k: 'step', name: k, op: '++' }, body: [scopy(a.st!, name, { obj: a.name!, i: v(k) }, true), ...body] }];
+    }
+    if (vars.get(name) === 'obj') fail(`${name} guarda un objeto`, vt);
     if (vars.get(name) === 'char') fail(`${name} guarda un carácter`, vt);
     vars.set(name, 'int');
     if (a.t === 'mat') fail(`en estos ejercicios la matriz se recorre con índices: for i in range(…): y ${a.name}[i][j]`, lt);
@@ -791,7 +928,8 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       const v0 = value();
       endLine();
       return lower(v0, x => {
-        if (x.t === 'arr' || x.t === 'mat') fail('en estos ejercicios no se devuelve una lista: la función la modifica', x.tok);
+        if (x.t === 'arr' || x.t === 'mat' || x.t === 'sarr') fail('en estos ejercicios no se devuelve una lista: la función la modifica', x.tok);
+        if (x.t === 'obj' || x.t === 'new') fail('en estos ejercicios la función devuelve un número, no un objeto (por ejemplo, su posición en la lista)', x.tok);
         if (x.t === 'str' || x.t === 'text') fail('la función devuelve un número, no una cadena', x.tok);
         if (x.t === 'char') fail('la función devuelve un número, no un carácter: para su código usa ord(…)', x.tok);
         if (x.t === 'void') bad(x); return [ret(x.e)];
@@ -800,7 +938,8 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     if (is('break') || is('continue')) { next(); if (!loopDepth) fail(`${t.v} solo puede ir dentro de un ciclo`, t); endLine(); return [{ k: t.v as 'break' | 'continue' }]; }
     if (is('def')) fail('las funciones se definen sin sangría, una después de otra (no dentro de otra)', t);
     if (is('print') && is('(', 1)) { next(); return printStmt(); }
-    if (['global', 'nonlocal', 'import', 'from', 'class', 'try', 'with', 'lambda', 'del', 'match'].includes(t.v) && t.t === 'id') fail(`${t.v} no se admite en estos ejercicios`, t);
+    if (is('class')) fail('las clases se definen sin sangría, fuera de las funciones', t);
+    if (['global', 'nonlocal', 'import', 'from', 'try', 'with', 'lambda', 'del', 'match'].includes(t.v) && t.t === 'id') fail(`${t.v} no se admite en estos ejercicios`, t);
     // Asignación múltiple: a, b = b, a + b (los valores se calculan antes de asignar).
     if (t.t === 'id' && multiTarget()) {
       const targets: E[] = [];
@@ -818,8 +957,13 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       do { if (vals.length) next(); vals.push(orExpr()); } while (is(','));
       if (vals.length !== targets.length) fail(`hay ${targets.length} variables y ${vals.length} valores`, eq);
       endLine();
-      const tmps = vals.map(x => { if (x.t !== 'int' && x.t !== 'bool') bad(x, 'un número'); const n = tmp('t'); return { n, x }; });
-      return [...tmps.map(({ n, x }) => set(n, x.e)), ...targets.flatMap((tg, i) => assignTo(tg, { e: v(tmps[i].n), t: 'int', tok: eq }, '=', eq))];
+      // Un objeto se guarda antes en otro nombre (el mismo objeto): g[i], g[j] = g[j], g[i] intercambia los objetos.
+      const tmps = vals.map(x => {
+        if (x.t === 'obj') { const n = `__o${temps++}`; return { n, x, pre: scopy(x.st!, n, x.o!, true) }; }
+        if (x.t !== 'int' && x.t !== 'bool') bad(x, 'un número');
+        const n = tmp('t'); return { n, x, pre: set(n, x.e) };
+      });
+      return [...tmps.map(({ pre }) => pre), ...targets.flatMap((tg, i) => assignTo(tg, tmps[i].x.t === 'obj' ? { e: v(tmps[i].n), t: 'obj', tok: eq, name: tmps[i].n, o: { obj: tmps[i].n }, st: tmps[i].x.st } : { e: v(tmps[i].n), t: 'int', tok: eq }, '=', eq))];
     }
     if (t.t === 'id' && is('=', 1) && is('[', 2)) { next(); next(); const s = listAssign(t.v, t); endLine(); return s; }
     if (t.t === 'id' && is('=', 1) && !vars.has(t.v) && !cur.params.some(q => q.name === t.v) && !sigs.has(t.v)) {
@@ -849,6 +993,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
   const funcs: Func[] = defs.map(d => {
     cur = d.sig; curInfo = { loops: false, calls: new Set() }; info.set(d.sig.name, curInfo);
     vars = new Map(); temps = 0; pieces = []; pending = [];
+    vst = new Map(d.sig.params.filter(q => q.st).map(q => [q.name, q.st!]));
     p = d.body;
     next(); // indent
     const body: Stmt[] = [];
@@ -862,9 +1007,10 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       pieces.forEach((pc, i) => { chain = [{ k: 'if', c: bin('==', at0, int(i + 1)), then: emitSegsRaw([{ lit: pc }]), ...(chain.length ? { els: chain } : {}) }]; });
       if (chain.length) (sel as { els?: Stmt[] }).els = chain;
     }
-    const ps: [ParamTy, string][] = d.sig.params.map(q => [q.t === 'arr' ? 'int[]' : q.t === 'mat' ? 'int[][]' : q.t === 'str' ? 'string' : q.t === 'char' ? 'char' : 'int', q.name]);
+    const ps: [ParamTy, string, string?][] = d.sig.params.map((q): [ParamTy, string, string?] => q.t === 'st' ? ['S', q.name, q.st] : q.t === 'starr' ? ['S[]', q.name, q.st]
+      : [q.t === 'arr' ? 'int[]' : q.t === 'mat' ? 'int[][]' : q.t === 'str' ? 'string' : q.t === 'char' ? 'char' : 'int', q.name]);
     return fn(d.sig.name, d.sig.ret === 'void' ? 'void' : 'int', ps, [...(locals.length ? [decl('int', ...locals)] : []), ...(chars.length ? [decl('char', ...chars)] : []), ...bufs, ...body]);
   });
   for (const b of used) funcs.push(BUILTIN[b]);
-  return { funcs, sigs: sigs as unknown as Parsed['sigs'], info };
+  return { funcs, sigs: sigs as unknown as Parsed['sigs'], info, structs };
 }

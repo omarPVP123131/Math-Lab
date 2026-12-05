@@ -66,7 +66,7 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
   if (!code.trim()) return { status: 'error', message: `Escribe la función ${spec.fn} en ${LANG_NAME[lang]}.` };
   let p: Parsed;
   try {
-    p = lang === 'py' ? parsePython(code, { fn: spec.fn, params: spec.params.map(x => (x.t === 'int[]' ? 'arr' : x.t === 'string' ? 'str' : x.t === 'int[][]' ? 'mat' : 'int')) }) : lang === 'rs' ? parseRust(code) : parseProgram(code, lang);
+    p = lang === 'py' ? parsePython(code, { fn: spec.fn, params: spec.params.map(x => (x.t === 'int[]' ? 'arr' : x.t === 'string' ? 'str' : x.t === 'int[][]' ? 'mat' : x.t === 'S' || x.t === 'S&' ? 'st' : x.t === 'S[]' ? 'starr' : 'int')), st: spec.params.map(x => x.st) }) : lang === 'rs' ? parseRust(code) : parseProgram(code, lang);
   } catch (e) {
     if (e instanceof CodeError) return { status: 'error', message: `Error en la línea ${e.line}, columna ${e.col}: ${e.message}.`.replace(/\.\.$/, '.') };
     throw e;
@@ -74,6 +74,13 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
   const sig = p.sigs.get(spec.fn);
   const want = signatureText(spec, lang);
   if (!sig) return { status: 'error', message: `No encuentro la función \`${spec.fn}\`: escríbela con esa firma, \`${want}\`.` };
+  // Las estructuras deben ser las del código inicial: mismos campos, en el mismo orden.
+  for (const s of spec.structs ?? []) {
+    const kind = lang === 'java' || lang === 'py' ? 'la clase' : 'la estructura';
+    const got = p.structs.get(s.name);
+    if (!got) return { status: 'error', message: `Falta ${kind} \`${s.name}\` del código inicial (con los campos ${s.fields.join(', ')}).` };
+    if (got.join() !== s.fields.join()) return { status: 'error', message: `${kind[0].toUpperCase()}${kind.slice(1)} \`${s.name}\` debe tener los campos ${s.fields.map(f => `\`${f}\``).join(', ')}, en ese orden, como en el código inicial.` };
+  }
   if (lang === 'py') {
     // En Python la firma no lleva tipos: se revisan el número de parámetros y que devuelva un valor si se pide.
     if (sig.params.length !== spec.params.length) return { status: 'error', message: `\`${spec.fn}\` recibe ${spec.params.length} ${spec.params.length === 1 ? 'parámetro' : 'parámetros'}: \`${want}\`.` };
@@ -83,18 +90,27 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
     const w = spec.params[i];
     // Una matriz debe tener las mismas columnas (en Java no se escriben).
     if (w.t === 'int[][]') return x.t === 'mat' && (!x.cols || x.cols === w.cols);
+    // Una estructura: en Java el parámetro es el objeto (sirve por valor y por referencia).
+    if (w.t === 'S[]') return x.t === 'starr' && x.st === w.st;
+    if (w.t === 'S' || w.t === 'S&') return x.st === w.st && (lang === 'java' ? x.t === 'st' : x.t === (w.t === 'S' ? 'st' : 'stref'));
     return w.t === 'int[]' ? x.t === 'arr' : w.t === 'string' ? x.t === 'str' : x.t === 'int';
   });
   const okRet = lang === 'py' || sig.ret === spec.ret || (spec.ret === 'int' && sig.ret === 'bool' && lang !== 'java' && lang !== 'rs');
   if (!sameParams || !okRet) return { status: 'error', message: `La firma de \`${spec.fn}\` debe ser \`${want}\`.` };
 
+  // En Java y Python el objeto que recibe la función es el mismo del que llama: el parámetro se ejecuta por referencia.
+  if (lang === 'java' || lang === 'py') {
+    const f = p.funcs.find(g => g.name === spec.fn);
+    if (f) spec.params.forEach((w, i) => { if (w.t === 'S&' && f.params[i]) f.params[i] = { ...f.params[i], t: 'S&' }; });
+  }
+  const share = lang === 'java' || lang === 'py';
   const tests = spec.tests;
   let passed = 0, spaceOnly = 0;
   let first: string | null = null;
   for (const t of tests) {
     const call = callText(spec, t);
     let out: string;
-    try { out = runTest(p.funcs, spec, t, true, lang === 'py').out; } catch (e) {
+    try { out = runTest(p.funcs, spec, t, true, lang === 'py', share).out; } catch (e) {
       // Una pila de JavaScript agotada (navegadores con poca pila) es una recursión demasiado profunda.
       const msg = e instanceof InvalidProgram ? e.message : e instanceof RangeError ? 'recursión demasiado profunda' : null;
       if (msg === null) throw e;
@@ -107,14 +123,26 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
     if (first) continue;
     if (spec.mode === 'ret') first = `Con \`${call}\` debe devolver \`${shown(exp)}\` y tu función devuelve \`${shown(got)}\`.`;
     else if (spec.mode === 'arr') {
-      // Una matriz se imprime renglón por renglón (después del valor devuelto, si lo hay).
-      const isMat = spec.params[spec.arg ?? 0]?.t === 'int[][]';
+      // Una matriz se imprime renglón por renglón (después del valor devuelto, si lo hay); una estructura, con
+      // sus campos en una línea, y un arreglo de estructuras, una por línea.
+      const ap = spec.params[spec.arg ?? 0];
+      const isMat = ap?.t === 'int[][]';
+      const isObj = ap?.t === 'S&' || ap?.t === 'S[]';
+      const fields = spec.structs?.find(s => s.name === ap?.st)?.fields ?? [];
+      const objT = (l: string) => `{${l.trim().split(/\s+/).filter(Boolean).map((x, k) => `${fields[k] ?? '?'} = ${x}`).join(', ')}}`;
       const cut = (o: string) => { const ls = o.split('\n'); return spec.ret === 'void' ? ['', ls.join('\n')] : [ls[0], ls.slice(1).join('\n')]; };
       const [er, ea] = cut(exp), [gr, ga] = cut(got);
       const row = (l: string) => `{${l.trim().split(/\s+/).filter(Boolean).join(', ')}}`;
       const val = (o: string) => isMat ? `{${o.split('\n').map(row).join(', ')}}` : row(o.replace(/\n/g, ' '));
+      const objs = (o: string) => (ap?.t === 'S&' ? objT(o.split('\n')[0] ?? '') : `{${o.split('\n').filter(l => l.trim()).map(objT).join(', ')}}`);
       first = er !== gr ? `Con \`${call}\` debe devolver \`${er}\` y tu función devuelve \`${gr}\`.`
+        : isObj ? `Con \`${call}\` ${ap.t === 'S&' ? `\`${ap.name}\`` : 'el arreglo'} debe quedar \`${objs(ea)}\` y queda \`${objs(ga)}\`.`
         : `Con \`${call}\` ${isMat ? 'la matriz' : 'el arreglo'} debe quedar \`${val(ea)}\` y queda \`${val(ga)}\`.`;
+      // En Java y Python, t = g[j] no copia el objeto: si luego se cambian los campos de g[j], t cambia también
+      // y el arreglo termina con estructuras repetidas.
+      const distinct = (o: string) => new Set(o.split('\n').map(l => l.trim()).filter(Boolean)).size;
+      if (ap?.t === 'S[]' && (lang === 'java' || lang === 'py') && er === gr && distinct(ga) < distinct(ea))
+        first += ` En ${lang === 'java' ? 'Java' : 'Python'}, \`t = ${ap.name}[j]\` no copia la estructura: \`t\` es otro nombre para el mismo objeto, así que al cambiar los campos de \`${ap.name}[j]\` también cambia \`t\`. Intercambia los objetos completos (\`${ap.name}[j] = ${ap.name}[j + 1]\`) o crea una copia con ${lang === 'java' ? `\`new ${ap.st}(…)\`` : `\`${ap.st}(…)\``}.`;
     } else first = `Con \`${call}\` la salida debe ser \`${shown(exp)}\` y la tuya es \`${shown(got)}\`.`;
   }
   const total = tests.length;
@@ -124,7 +152,7 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
     return { status: 'wrong', message: `${first}\n\n${count}` };
   }
   if (spec.recursion) { const issue = recursionIssue(p, spec.fn); if (issue) return { status: 'partial', message: `Pasa las ${total} pruebas, pero ${issue}.` }; }
-  return { status: 'correct', message: `¡Correcto! Tu función pasa las ${total} pruebas.` };
+  return { status: 'correct', message: total === 1 ? '¡Correcto! Tu función pasa la prueba.' : `¡Correcto! Tu función pasa las ${total} pruebas.` };
 }
 
 setCodeChecker(checkCode);

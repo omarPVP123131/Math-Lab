@@ -201,10 +201,15 @@ export interface ProofPart {
 /**
  * Parámetro de la función pedida: entero, arreglo de enteros, cadena (char[] en C, string en C++, String en
  * Java, &str en Rust; solo se lee) o matriz de enteros de `cols` columnas (int m[][cols] en C y C++, int[][]
- * en Java, lista de listas en Python, &[[i32; cols]] en Rust).
+ * en Java, lista de listas en Python, &[[i32; cols]] en Rust). Desde 0.34.0, también una estructura `st` de
+ * campos int: por valor (`S`, solo se lee), por referencia (`S&`: struct X *p en C, X &p en C++, &mut X en
+ * Rust; en Java y Python, el objeto) o un arreglo de estructuras (`S[]`).
  */
-export interface CodeParam { t: 'int' | 'int[]' | 'string' | 'int[][]'; name: string; cols?: number }
+export interface CodeParam { t: 'int' | 'int[]' | 'string' | 'int[][]' | 'S' | 'S&' | 'S[]'; name: string; cols?: number; st?: string }
+/** Estructura de la escritura de programas: nombre y campos (todos int). */
+export interface CodeStruct { name: string; fields: string[] }
 /** Caso de prueba: los argumentos (enteros, arreglos, cadenas o matrices) y la salida esperada del programa de prueba. */
+/** Una estructura es la lista de sus campos (number[]) y un arreglo de estructuras, una lista de esas listas (number[][]). */
 export interface CodeTest { args: (number | number[] | string | number[][])[]; expected: string }
 export interface CodeSpec {
   kind: 'code';
@@ -223,6 +228,8 @@ export interface CodeSpec {
   starter: CodeListing;
   /** se pide una solución recursiva, sin ciclos */
   recursion?: boolean;
+  /** estructuras que usan los parámetros (su definición va en el código inicial) */
+  structs?: CodeStruct[];
   label?: string;
 }
 

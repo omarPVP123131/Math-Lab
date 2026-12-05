@@ -249,9 +249,69 @@ const mw = checkCode(mdbl, 'void dobla(int m[][3], int f, int c) { m[0][0] = 2; 
 ok(mw.status === 'wrong' && mw.message.includes('la matriz debe quedar `{{2, 4, 6}, {8, 10, 12}}` y queda `{{2, 2, 3}, {4, 5, 6}}`'), 'matrices: mensaje de la matriz que queda', mw.message);
 ok(callText(msum, msum.tests[0]) === 'suma({{1, 2, 3}, {4, 5, 6}}, 2, 3)', 'matrices: llamada con llaves anidadas');
 
+// ── Estructuras (0.34.0): struct en C y C++ (también typedef), clase en Java y Python, struct Copy en Rust ──
+const AL = { name: 'Alumno', fields: ['id', 'nota'] }, PT = { name: 'Punto', fields: ['x', 'y'] }, RC = { name: 'Rect', fields: ['ancho', 'alto'] };
+const sapr = spec({ fn: 'aprobados', ret: 'int', params: [{ t: 'S[]', name: 'g', st: 'Alumno' }, { t: 'int', name: 'n' }], mode: 'ret', structs: [AL], tests: [{ args: [[[1, 80], [2, 50], [3, 70]], 3], expected: '2\n' }, { args: [[[4, 10]], 1], expected: '0\n' }] });
+const smov = spec({ fn: 'mueve', ret: 'void', params: [{ t: 'S&', name: 'p', st: 'Punto' }, { t: 'int', name: 'dx' }, { t: 'int', name: 'dy' }], mode: 'arr', arg: 0, structs: [PT], tests: [{ args: [[1, 2], 3, -1], expected: '4 1\n' }] });
+const sarea = spec({ fn: 'area', ret: 'int', params: [{ t: 'S', name: 'r', st: 'Rect' }], mode: 'ret', structs: [RC], tests: [{ args: [[3, 4]], expected: '12\n' }] });
+const sord = spec({ fn: 'ordena', ret: 'void', params: [{ t: 'S[]', name: 'g', st: 'Alumno' }, { t: 'int', name: 'n' }], mode: 'arr', arg: 0, structs: [AL], tests: [{ args: [[[1, 80], [2, 50], [3, 70]], 3], expected: '2 50\n3 70\n1 80\n' }] });
+const D = '#[derive(Clone, Copy)]\n';
+// [especificación, lenguaje, código, null si es correcto o el mensaje esperado]
+const stCases: [CodeSpec, string, string, RegExp | null][] = [
+  [sapr, 'c', `#include <stdio.h>\nstruct Alumno {\n int id;\n int nota;\n};\nint aprobados(struct Alumno g[], int n) {\n int c = 0;\n for (int i = 0; i < n; i++) if (g[i].nota >= 60) c++;\n return c;\n}\n`, null],
+  [sapr, 'cpp', `#include <iostream>\nusing namespace std;\nstruct Alumno { int id; int nota; };\nint aprobados(Alumno g[], int n) { int c = 0; for (int i = 0; i < n; i++) { if (g[i].nota >= 60) c++; } return c; }\n`, null],
+  [sapr, 'java', `static class Alumno {\n int id;\n int nota;\n Alumno(int id, int nota) { this.id = id; this.nota = nota; }\n}\nstatic int aprobados(Alumno[] g, int n) { int c = 0; for (int i = 0; i < n; i++) { if (g[i].nota >= 60) c++; } return c; }\n`, null],
+  [sapr, 'java', `public class Main {\n static int aprobados(Alumno[] g, int n) { int c = 0; for (int i = 0; i < n; i++) { if (g[i].nota >= 60) c++; } return c; }\n static class Alumno { int id, nota; Alumno(int id, int nota) { this.id = id; this.nota = nota; } }\n}\n`, null],
+  [sapr, 'c', `typedef struct { int id; int nota; } Alumno;\nint aprobados(Alumno g[], int n) { int c = 0; for (int i = 0; i < n; i++) if (g[i].nota > 60) c++; return c; }\n`, null],
+  [sapr, 'c', `struct Alumno { int nota; int id; };\nint aprobados(struct Alumno g[], int n) { return 0; }\n`, /campos `id`, `nota`, en ese orden/],
+  [sapr, 'c', `struct Alumno { int id; int nota; };\nint aprobados(struct Alumno g[], int n) { int c = 0; for (int i = 0; i < n; i++) if (g[i]->nota >= 60) c++; return c; }\n`, /no un apuntador: el campo se lee con g\[i\]\.nota/],
+  [sapr, 'c', `struct Alumno { int id; int nota; };\nint aprobados(Alumno g[], int n) { return 0; }\n`, /en C el tipo se escribe struct Alumno/],
+  [smov, 'c', `struct Punto { int x; int y; };\nvoid mueve(struct Punto *p, int dx, int dy) { p->x += dx; (*p).y = (*p).y + dy; }\n`, null],
+  [smov, 'c', `struct Punto { int x; int y; };\nvoid mueve(struct Punto *p, int dx, int dy) { p.x += dx; }\n`, /p es un apuntador: el campo se lee con p->x/],
+  [smov, 'c', `struct Punto { int x; int y; };\nvoid mueve(struct Punto p, int dx, int dy) { p.x += dx; p.y += dy; }\n`, /La firma de `mueve` debe ser `void mueve\(struct Punto \*p, int dx, int dy\)`/],
+  [smov, 'cpp', `struct Punto { int x; int y; };\nvoid mueve(Punto &p, int dx, int dy) { p.x += dx; p.y += dy; }\n`, null],
+  [smov, 'cpp', `struct Punto { int x; int y; };\nvoid mueve(Punto &p, int dx, int dy) { p.x += dx; p.y -= dy; }\n`, /`p` debe quedar `\{x = 4, y = 1\}` y queda `\{x = 4, y = 3\}`/],
+  [smov, 'java', `static class Punto { int x; int y; Punto(int x, int y) { this.x = x; this.y = y; } }\nstatic void mueve(Punto p, int dx, int dy) { p.x += dx; p.y += dy; }\n`, null],
+  [sarea, 'c', `struct Rect { int ancho; int alto; };\nint area(struct Rect r) { return r.ancho * r.alto; }\n`, null],
+  [sarea, 'cpp', `struct Rect { int ancho; int alto; };\nint area(const Rect &r) { return r.ancho * r.alto; }\n`, null],
+  [sarea, 'java', `static class Rect { int ancho; int alto; Rect(int ancho, int alto) { this.ancho = ancho; this.alto = alto; } }\nstatic int area(Rect r) { return r.ancho * r.alto; }\n`, null],
+  [sord, 'c', `struct Alumno { int id; int nota; };\nvoid ordena(struct Alumno g[], int n) { for (int i = 0; i < n - 1; i++) for (int j = 0; j < n - 1 - i; j++) if (g[j].nota > g[j + 1].nota) { struct Alumno t = g[j]; g[j] = g[j + 1]; g[j + 1] = t; } }\n`, null],
+  [sord, 'java', `static class Alumno { int id; int nota; Alumno(int id, int nota) { this.id = id; this.nota = nota; } }\nstatic void ordena(Alumno[] g, int n) { for (int i = 0; i < n - 1; i++) for (int j = 0; j < n - 1 - i; j++) if (g[j].nota > g[j + 1].nota) { Alumno t = g[j]; g[j] = g[j + 1]; g[j + 1] = t; } }\n`, null],
+  [sord, 'java', `static class Alumno { int id; int nota; Alumno(int id, int nota) { this.id = id; this.nota = nota; } }\nstatic void ordena(Alumno[] g, int n) { for (int i = 0; i < n - 1; i++) for (int j = 0; j < n - 1 - i; j++) if (g[j].nota > g[j + 1].nota) { Alumno t = g[j]; g[j].id = g[j + 1].id; g[j].nota = g[j+1].nota; g[j + 1].id = t.id; g[j+1].nota = t.nota; } }\n`, /En Java, `t = g\[j\]` no copia la estructura/],
+  [sord, 'cpp', `struct Alumno { int id; int nota; };\nvoid ordena(Alumno g[], int n) { for (int i = 0; i < n - 1; i++) for (int j = 0; j < n - 1 - i; j++) if (g[j].nota > g[j + 1].nota) { Alumno t = g[j]; g[j].id = g[j + 1].id; g[j].nota = g[j+1].nota; g[j + 1].id = t.id; g[j+1].nota = t.nota; } }\n`, null],
+  [sapr, 'py', `class Alumno:\n    def __init__(self, id, nota):\n        self.id = id\n        self.nota = nota\n\n\ndef aprobados(g, n):\n    c = 0\n    for a in g:\n        if a.nota >= 60:\n            c += 1\n    return c\n`, null],
+  [sapr, 'py', `class Alumno:\n    def __init__(self, id, nota):\n        self.id = id\n        self.nota = nota\n\ndef aprobados(g, n):\n    c = 0\n    for i in range(len(g)):\n        if g[i].nota >= 60:\n            c += 1\n    return c\n`, null],
+  [sapr, 'py', `class Alumno:\n    def __init__(self, id, nota):\n        self.id = id\n        self.nota = nota\n\ndef cuenta(g, n, m):\n    c = 0\n    for i in range(n):\n        if g[i].nota >= m:\n            c += 1\n    return c\n\ndef aprobados(g, n):\n    return cuenta(g, n, 60)\n`, null],
+  [smov, 'py', `class Punto:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\ndef mueve(p, dx, dy):\n    p.x += dx\n    p.y = p.y + dy\n`, null],
+  [smov, 'py', `class Punto:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\ndef mueve(p, dx, dy):\n    q = Punto(p.x + dx, p.y + dy)\n    p = q\n`, /solo cambia a qué objeto se refiere el nombre p/],
+  [sarea, 'py', `class Rect:\n    def __init__(self, ancho, alto):\n        self.ancho = ancho\n        self.alto = alto\n\ndef area(r):\n    return r.ancho * r.alto\n`, null],
+  [sord, 'py', `class Alumno:\n    def __init__(self, id, nota):\n        self.id = id\n        self.nota = nota\n\ndef ordena(g, n):\n    for i in range(n - 1):\n        for j in range(n - 1 - i):\n            if g[j].nota > g[j + 1].nota:\n                g[j], g[j + 1] = g[j + 1], g[j]\n`, null],
+  [sord, 'py', `class Alumno:\n    def __init__(self, id, nota):\n        self.id = id\n        self.nota = nota\n\ndef ordena(g, n):\n    for i in range(n - 1):\n        for j in range(n - 1 - i):\n            if g[j].nota > g[j + 1].nota:\n                t = g[j]\n                g[j] = g[j + 1]\n                g[j + 1] = t\n`, null],
+  [sord, 'py', `class Alumno:\n    def __init__(self, id, nota):\n        self.id = id\n        self.nota = nota\n\ndef ordena(g, n):\n    for i in range(n - 1):\n        for j in range(n - 1 - i):\n            if g[j].nota > g[j + 1].nota:\n                t = Alumno(g[j].id, g[j].nota)\n                g[j].id = g[j + 1].id\n                g[j].nota = g[j + 1].nota\n                g[j + 1].id = t.id\n                g[j + 1].nota = t.nota\n`, null],
+  [sapr, 'py', `class Alumno:\n    def __init__(self, nota, id):\n        self.nota = nota\n        self.id = id\n\ndef aprobados(g, n):\n    return 0\n`, /La clase `Alumno` debe tener los campos `id`, `nota`, en ese orden/],
+  [sapr, 'py', `def aprobados(g, n):\n    return 0\n`, /falta la clase Alumno/],
+  [sapr, 'rs', `${D}struct Alumno {\n    id: i32,\n    nota: i32,\n}\n\nfn aprobados(g: &[Alumno], n: i32) -> i32 {\n    let mut c = 0;\n    for i in 0..n as usize {\n        if g[i].nota >= 60 { c += 1; }\n    }\n    c\n}\n`, null],
+  [sapr, 'rs', `${D}struct Alumno { id: i32, nota: i32 }\nfn aprobados(g: &[Alumno], _n: i32) -> i32 {\n    let mut c = 0;\n    for a in g.iter() { if a.nota >= 60 { c += 1; } }\n    c\n}\n`, null],
+  [sapr, 'rs', `${D}struct Alumno { id: i32, nota: i32 }\nfn aprobados(g: &[Alumno], n: i32) -> i32 {\n    let mut c = 0;\n    for i in 0..g.len() { let a = g[i]; if a.nota >= 60 { c += 1; } }\n    c\n}\n`, null],
+  [sapr, 'rs', `struct Alumno { id: i32, nota: i32 }\nfn aprobados(g: &[Alumno], n: i32) -> i32 {\n    let mut c = 0;\n    for i in 0..g.len() { let a = g[i]; if a.nota >= 60 { c += 1; } }\n    c\n}\n`, /escribe #\[derive\(Clone, Copy\)\] antes de struct Alumno/],
+  [smov, 'rs', `${D}struct Punto { x: i32, y: i32 }\nfn mueve(p: &mut Punto, dx: i32, dy: i32) {\n    p.x += dx;\n    p.y = p.y + dy;\n}\n`, null],
+  [smov, 'rs', `${D}struct Punto { x: i32, y: i32 }\nfn mueve(p: &mut Punto, dx: i32, dy: i32) {\n    let q = Punto { y: p.y + dy, x: p.x + dx };\n    p.x = q.x; p.y = q.y;\n}\n`, null],
+  [smov, 'rs', `${D}struct Punto { x: i32, y: i32 }\nfn mueve(p: Punto, dx: i32, dy: i32) {\n    p.x += dx;\n}\n`, /recibe el parámetro como mut p: Punto \(o como &mut Punto/],
+  [sarea, 'rs', `${D}struct Rect { ancho: i32, alto: i32 }\nfn area(r: Rect) -> i32 {\n    r.ancho * r.alto\n}\n`, null],
+  [sarea, 'rs', `${D}struct Rect { ancho: i32, alto: i32 }\nfn area(r: Rect) -> i32 {\n    r.ancho = 2;\n    r.ancho * r.alto\n}\n`, /mut r: Rect/],
+  [sord, 'rs', `${D}struct Alumno { id: i32, nota: i32 }\nfn ordena(g: &mut [Alumno], n: i32) {\n    let n = n as usize;\n    for i in 0..n - 1 {\n        for j in 0..n - 1 - i {\n            if g[j].nota > g[j + 1].nota { g.swap(j, j + 1); }\n        }\n    }\n}\n`, null],
+  [sord, 'rs', `${D}struct Alumno { id: i32, nota: i32 }\nfn ordena(g: &mut [Alumno], n: i32) {\n    let n = n as usize;\n    for i in 0..n - 1 {\n        for j in 0..n - 1 - i {\n            if g[j].nota > g[j + 1].nota { let t = g[j]; g[j] = g[j + 1]; g[j + 1] = t; }\n        }\n    }\n}\n`, null],
+  [sord, 'rs', `${D}struct Alumno { id: i32, nota: i32 }\nfn ordena(g: &[Alumno], n: i32) {\n    g[0].nota = 1;\n}\n`, /g es &\[Alumno\] \(de solo lectura\): para modificarlo, el parámetro debe ser &mut \[Alumno\]/],
+];
+stCases.forEach(([sp, lang, src, re], i) => { const r = checkCode(sp, src, lang); ok(re ? re.test(r.message) : r.status === 'correct', `estructuras: caso ${i + 1} (${sp.fn}, ${lang})`, r.message); });
+// La llamada muestra cada estructura entre llaves, y una sola prueba se nombra en singular.
+ok(callText(sord, sord.tests[0]) === 'ordena({{1, 80}, {2, 50}, {3, 70}}, 3)', 'estructuras: llamada con un arreglo de estructuras');
+ok(callText(smov, smov.tests[0]) === 'mueve({1, 2}, 3, -1)', 'estructuras: llamada con una estructura');
+ok(checkCode(sarea, 'struct Rect { int ancho; int alto; };\nint area(struct Rect r) { return r.ancho * r.alto; }', 'c').message === '¡Correcto! Tu función pasa la prueba.', 'una sola prueba, en singular');
+
 // ── Generadores: la solución pasa en los tres lenguajes y el código inicial no ──
 const ids = GENERATORS.filter(g => g.topic === 'writing').map(g => g.id);
-ok(ids.join() === 'pw-num,pw-print,pw-arr,pw-str,pw-mat,pw-rec', 'tipos de Escritura de programas', ids);
+ok(ids.join() === 'pw-num,pw-print,pw-arr,pw-str,pw-mat,pw-st,pw-rec', 'tipos de Escritura de programas', ids);
 const N = Number(process.env.N ?? 40);
 let pyCount = 0;
 for (const id of ids) for (const d of [1, 2, 3] as const) for (let seed = 1; seed <= N; seed++) {
@@ -273,7 +333,7 @@ for (const id of ids) for (const d of [1, 2, 3] as const) for (let seed = 1; see
   if (sol.py !== undefined && a.starter.py !== undefined) {
     const r = checkCode(a, sol.py, 'py');
     ok(r.status === 'correct', `${name} (py): la solución pasa`, r.message);
-    ok(a.starter.py.startsWith(`def ${a.fn}(`) && checkCode(a, a.starter.py, 'py').status !== 'correct', `${name} (py): el código inicial tiene la firma y no pasa`);
+    ok((a.starter.py.startsWith(`def ${a.fn}(`) || a.starter.py.includes(`\n\ndef ${a.fn}(`)) && checkCode(a, a.starter.py, 'py').status !== 'correct', `${name} (py): el código inicial tiene la firma y no pasa`);
     pyCount++;
   }
   // Rust: la solución en Rust pasa y el código inicial no.
@@ -281,7 +341,7 @@ for (const id of ids) for (const d of [1, 2, 3] as const) for (let seed = 1; see
   if (sol.rs !== undefined && a.starter.rs !== undefined) {
     const r = checkCode(a, sol.rs, 'rs');
     ok(r.status === 'correct', `${name} (rs): la solución pasa`, r.message);
-    ok(a.starter.rs.startsWith(`fn ${a.fn}(`) && checkCode(a, a.starter.rs, 'rs').status !== 'correct', `${name} (rs): el código inicial tiene la firma y no pasa`);
+    ok((a.starter.rs.startsWith(`fn ${a.fn}(`) || a.starter.rs.includes(`\n\nfn ${a.fn}(`)) && checkCode(a, a.starter.rs, 'rs').status !== 'correct', `${name} (rs): el código inicial tiene la firma y no pasa`);
   }
   ok(new Set(a.tests.map(t => JSON.stringify(t.args))).size === a.tests.length, `${name}: pruebas sin repetir`);
 }

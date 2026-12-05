@@ -10,6 +10,12 @@
 // C++, String en Java): sus caracteres (s[i], s.at(i), s.charAt(i)), su longitud (strlen, length, size), el
 // fin de cadena '\0' en C y C++, variables char y las funciones de ctype.h y Character (isdigit,
 // Character.isLetter, toupper…).
+//
+// Desde 0.34.0 admite estructuras de campos int (struct en C y C++, una clase con campos y constructor en
+// Java): como parámetros por valor, por apuntador (C) o referencia (C++) y en arreglos; sus campos (p.x,
+// p->x, (*p).x, g[i].x), copias locales (struct Punto q = g[i];, que en Java es otra referencia al mismo
+// objeto) y la asignación de una estructura completa (g[i] = g[j]).
+import { fld, obj, scopy, sdecl, type ORef } from './lang';
 import { bin, call, cast, ch, decl, exec, fn, inc, int, neg, not, print, ret, set, step, v, aset, astep, arr, zeros, at, type BinOp, type Expr, type Func, type Stmt, type ParamTy } from './lang';
 
 export type SrcLang = 'c' | 'cpp' | 'java';
@@ -79,12 +85,16 @@ function tokenize(src: string, lang: SrcLang): Tok[] {
 
 /** Tipo estático de una expresión (los booleanos se guardan como int en el árbol). */
 /** 'str': texto fijo para imprimir; 'text': una cadena (parámetro), que solo se lee carácter por carácter. */
-type T = 'int' | 'bool' | 'arr' | 'void' | 'str' | 'text' | 'mat';
+/** 'obj': una estructura (variable, elemento de un arreglo o apuntador en C); 'sarr': arreglo de estructuras; 'addr': &p en C. */
+type T = 'int' | 'bool' | 'arr' | 'void' | 'str' | 'text' | 'mat' | 'obj' | 'sarr' | 'addr';
 /** `ch`: la expresión es un carácter (s[i], 'a', una variable char), no un número. */
-interface E { e: Expr; t: T; tok: Tok; name?: string; lv?: 'var' | 'idx'; str?: string; plus?: [E, E]; ch?: boolean }
-type Kind = 'int' | 'bool' | 'arr' | 'str' | 'char' | 'mat';
+/** Con estructuras: `o` es el objeto, `st` su tipo, `f` el campo (lv 'fld') y `ptr` indica un apuntador de C. */
+interface E { e: Expr; t: T; tok: Tok; name?: string; lv?: 'var' | 'idx' | 'fld'; str?: string; plus?: [E, E]; ch?: boolean; o?: ORef; st?: string; f?: string; ptr?: boolean }
+/** 'obj': estructura (en C++ y Java también el parámetro por referencia); 'optr': apuntador a estructura (C); 'sarr': arreglo de estructuras. */
+type Kind = 'int' | 'bool' | 'arr' | 'str' | 'char' | 'mat' | 'obj' | 'optr' | 'sarr';
 /** `cols`: columnas de un parámetro matriz (en Java no se escriben: 0). */
-interface Sig { name: string; ret: 'int' | 'bool' | 'void'; params: { t: 'int' | 'bool' | 'arr' | 'str' | 'mat'; name: string; cols?: number }[]; tok: Tok }
+/** Estructuras: 'st' por valor (en Java, el objeto), 'stref' por apuntador (C) o referencia (C++), 'starr' arreglo; `st` es su tipo. */
+interface Sig { name: string; ret: 'int' | 'bool' | 'void'; params: { t: 'int' | 'bool' | 'arr' | 'str' | 'mat' | 'st' | 'stref' | 'starr'; name: string; cols?: number; st?: string }[]; tok: Tok }
 interface FnInfo { loops: boolean; calls: Set<string> }
 
 export interface Parsed {
@@ -93,6 +103,8 @@ export interface Parsed {
   sigs: Map<string, Sig>;
   /** si cada función tiene ciclos y a quién llama (para pedir recursión) */
   info: Map<string, FnInfo>;
+  /** estructuras definidas: nombre → campos */
+  structs: Map<string, string[]>;
 }
 
 const BUILTIN: Record<string, Func> = {
@@ -150,6 +162,30 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
   const java = lang === 'java';
   const MODS = new Set(['public', 'private', 'protected', 'static', 'final']);
 
+  // Estructuras: sus nombres se reúnen antes (una clase de Java puede estar después de las funciones que la
+  // usan); con typedef, en C el tipo se escribe sin struct.
+  const stNames = new Set<string>(), typedefs = new Set<string>();
+  const structs = new Map<string, string[]>();
+  for (let k = 0; k + 2 < toks.length; k++) {
+    const a = toks[k], b = toks[k + 1], c = toks[k + 2];
+    if (a.t === 'id' && a.v === (java ? 'class' : 'struct') && b.t === 'id' && c.v === '{') stNames.add(b.v);
+    if (!java && a.v === 'typedef' && b.v === 'struct') {
+      let j = k + 2; while (j < toks.length && toks[j].v !== '}' && toks[j].t !== 'eof') j++;
+      if (toks[j + 1]?.t === 'id') { stNames.add(toks[j + 1].v); typedefs.add(toks[j + 1].v); }
+    }
+  }
+  /** ¿Empieza un tipo estructura en peek(k)? (struct Punto, o Punto en C++, Java y con typedef) */
+  const stAt = (k = 0): { name: string; len: number } | null => {
+    if (!java && is('struct', k) && peek(k + 1).t === 'id') return { name: peek(k + 1).v, len: 2 };
+    const t = peek(k);
+    if (t.t !== 'id' || !stNames.has(t.v)) return null;
+    if (lang === 'c' && !typedefs.has(t.v)) {
+      if (peek(k + 1).t === 'id' || is('*', k + 1)) fail(`en C el tipo se escribe struct ${t.v}`, t);
+      return null;
+    }
+    return { name: t.v, len: 1 };
+  };
+
   // ── 1. Firmas: se leen todas antes de los cuerpos, para poder llamar a una función escrita más abajo ──
   interface Def { sig: Sig; body: number }
   const defs: Def[] = [];
@@ -177,8 +213,34 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     if (is('void') && is(')', 1)) next();
     while (!is(')')) {
       if (ps.length) expect(',', ' entre parámetros');
-      if (lang !== 'java' && is('const')) next();
+      const isConst = lang !== 'java' && is('const');
+      if (isConst) next();
       const t0 = peek();
+      const sa = stAt();
+      if (sa) {
+        // Estructuras: struct Punto p, struct Punto *p, struct Punto g[] (C); Punto p, Punto &p, const Punto &p,
+        // Punto g[] (C++); Punto p, Punto[] g (Java).
+        p += sa.len;
+        let k: 'st' | 'stref' | 'starr' = 'st';
+        if (java && is('[')) { next(); expect(']'); k = 'starr'; }
+        else if (is('*')) {
+          if (lang !== 'c') fail(java ? 'en Java no hay apuntadores: el parámetro es el objeto' : `en C++ la estructura se pasa por referencia: ${sa.name} &nombre`, peek());
+          next(); k = 'stref';
+          if (is('*')) fail('** no se admite en estos ejercicios', peek());
+        } else if (is('&')) {
+          if (lang !== 'cpp') fail(lang === 'c' ? `en C no hay referencias: usa un apuntador, struct ${sa.name} *p` : 'en Java no hay referencias con &: el parámetro es el objeto', peek());
+          next(); k = isConst ? 'st' : 'stref';
+        }
+        const name = ident('el nombre del parámetro');
+        if (is('[')) {
+          if (k !== 'st') fail('un arreglo de estructuras se recibe como ' + (java ? `${sa.name}[] ${name}` : `${lang === 'c' ? 'struct ' : ''}${sa.name} ${name}[]`), t0);
+          next(); if (peek().t === 'num') next(); expect(']'); k = 'starr';
+          if (is('[')) fail('solo se admiten arreglos de estructuras de una dimensión', peek());
+        }
+        if (ps.some(x => x.name === name)) fail(`el parámetro ${name} está repetido`, t0);
+        ps.push({ t: k, name, st: sa.name });
+        continue;
+      }
       // Cadenas: String s (Java), string s, const string &s o std::string s (C++).
       if ((java && is('String')) || (lang === 'cpp' && (is('string') || (is('std') && is('::', 1) && is('string', 2))))) {
         if (is('std')) { next(); next(); }
@@ -228,6 +290,9 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
   const readDef = () => {
     while (java && peek().t === 'id' && MODS.has(peek().v)) next();
     const t0 = peek();
+    const rs = stAt();
+    if (rs && peek(rs.len).t === 'id' && is('(', rs.len + 1)) fail('en estos ejercicios las funciones devuelven int o void, no estructuras', t0);
+    if (rs && is('{', rs.len)) fail('las estructuras se definen antes de las funciones, en el nivel principal', t0);
     const ret0 = readType('al inicio de la función');
     if (word === 'char') fail('en estos ejercicios las funciones devuelven int (un carácter se devuelve como su código)', t0);
     if (java && is('[')) fail('una función no puede devolver un arreglo en estos ejercicios');
@@ -246,18 +311,94 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     defs.push({ sig: { name, ret: ret0, params, tok: t0 }, body: p });
     skipBlock();
   };
-  if (java && (is('class') || (is('public') && is('class', 1)))) {
-    if (is('public')) next();
-    next(); ident('el nombre de la clase'); expect('{');
-    while (!is('}')) { if (peek().t === 'eof') fail('falta cerrar la llave de la clase'); readDef(); }
+  /** Los campos de una estructura (todos int): int a; int b, c; */
+  const fieldDecl = (fields: string[]) => {
+    const ft = peek();
+    if (!is('int')) fail(ft.t === 'id' && (ft.v in types || NO_TYPES.has(ft.v) || stNames.has(ft.v)) ? `${ft.v}: en estos ejercicios los campos son int` : `se esperaba un campo (int nombre;) y hay ${what(ft)}`, ft);
     next();
-    if (peek().t !== 'eof') fail(`después de la clase sobra ${what(peek())}`);
-  } else {
-    while (peek().t !== 'eof') {
-      if (!java && is('using')) { next(); expect('namespace'); ident('std'); expect(';'); continue; }
-      readDef();
+    for (;;) {
+      const nt = peek(); const f = ident('el nombre del campo');
+      if (fields.includes(f)) fail(`el campo ${f} está repetido`, nt);
+      if (is('[')) fail('en estos ejercicios los campos son int (sin arreglos)', peek());
+      if (is('=')) fail('los campos no llevan valor inicial', peek());
+      fields.push(f);
+      if (is(',')) { next(); continue; }
+      break;
     }
+    expect(';', ' después del campo');
+  };
+  const addStruct = (name: string, fields: string[], tok: Tok) => {
+    if (!fields.length) fail(`${name} no tiene campos`, tok);
+    if (structs.has(name)) fail(`la estructura ${name} está definida dos veces`, tok);
+    structs.set(name, fields);
+  };
+  /** struct Punto { int x; int y; };  o  typedef struct [Punto] { … } Punto; */
+  const cStruct = () => {
+    const t0 = peek();
+    const td = is('typedef'); if (td) next();
+    expect('struct', ' después de typedef');
+    const tag = peek().t === 'id' ? next().v : '';
+    if (!td && !tag) fail('la estructura necesita un nombre: struct Punto { … };', t0);
+    expect('{', ` con los campos de ${tag || 'la estructura'}`);
+    const fields: string[] = [];
+    while (!is('}')) { if (peek().t === 'eof') fail(`falta cerrar la llave de ${tag || 'la estructura'}`, t0); fieldDecl(fields); }
+    next();
+    const alias = td ? ident('el nombre del tipo después de «}»') : '';
+    if (!td && peek().t === 'id') fail(`después de la llave de ${tag} va «;» (las variables se declaran dentro de las funciones)`);
+    expect(';', ' después de la llave de la estructura');
+    for (const n of new Set([tag, alias].filter(Boolean))) addStruct(n, fields, t0);
+  };
+  /**
+   * Una clase de Java: con campos (int) y su constructor es una estructura; si solo tiene métodos static, es
+   * la clase que los contiene (class Main { … }). Puede haber clases anidadas (static class Punto).
+   */
+  const javaClass = () => {
+    const t0 = expect('class');
+    const nameTok = peek();
+    const name = ident('el nombre de la clase');
+    if (is('extends') || is('implements')) fail('en estos ejercicios las clases no heredan', peek());
+    expect('{');
+    const fields: string[] = [];
+    let methods = 0, ctor = -1;
+    while (!is('}')) {
+      if (peek().t === 'eof') fail('falta cerrar la llave de la clase', t0);
+      const save = p;
+      while (peek().t === 'id' && MODS.has(peek().v)) next();
+      if (is('class')) { javaClass(); continue; }
+      if (is(name) && is('(', 1)) {
+        const ct = next(); next();
+        if (ctor >= 0) fail(`la clase ${name} tiene dos constructores`, ct);
+        ctor = 0;
+        while (!is(')')) {
+          if (ctor) expect(',', ' entre parámetros');
+          if (!is('int')) fail('el constructor recibe los campos, que son int', peek());
+          next(); ident('el nombre del parámetro'); ctor++;
+        }
+        next(); skipBlock(); continue;
+      }
+      if ((isType() || noType() || stAt()) && peek(1).t === 'id' && (is(';', 2) || is(',', 2) || is('=', 2) || is('[', 2))) { fieldDecl(fields); continue; }
+      p = save; readDef(); methods++;
+    }
+    next();
+    if (fields.length) {
+      if (methods) fail(`la clase ${name} tiene campos y métodos: en estos ejercicios la clase solo guarda sus campos (con su constructor) y las funciones van aparte, como static`, nameTok);
+      if (ctor < 0) fail(`falta el constructor de ${name} (está en el código inicial): ${name}(${fields.map(f => `int ${f}`).join(', ')})`, nameTok);
+      if (ctor !== fields.length) fail(`el constructor de ${name} recibe sus ${fields.length} campos`, nameTok);
+      addStruct(name, fields, nameTok);
+    } else if (ctor >= 0) fail(`la clase ${name} tiene constructor pero no campos`, nameTok);
+  };
+  while (peek().t !== 'eof') {
+    if (java) {
+      const save = p;
+      while (peek().t === 'id' && MODS.has(peek().v)) next();
+      if (is('class')) { javaClass(); continue; }
+      p = save; readDef(); continue;
+    }
+    if (is('using')) { next(); expect('namespace'); ident('std'); expect(';'); continue; }
+    if (is('typedef') || (is('struct') && (is('{', 1) || (peek(1).t === 'id' && is('{', 2))))) { cStruct(); continue; }
+    readDef();
   }
+  for (const d of defs) for (const q of d.sig.params) if (q.st && !structs.has(q.st)) fail(`falta la definición de ${java ? 'la clase' : 'struct'} ${q.st} (está en el código inicial)`, d.sig.tok);
   if (!defs.length) fail('no hay ninguna función: escribe la función que pide el enunciado', toks[0]);
   const sigs = new Map(defs.map(d => [d.sig.name, d.sig]));
 
@@ -266,6 +407,8 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
   const info = new Map<string, FnInfo>();
   let cur: Sig, curInfo: FnInfo;
   let scopes: Map<string, Kind>[] = [];
+  /** tipo de cada variable estructura (o arreglo de estructuras) de la función actual */
+  let vst = new Map<string, string>();
   let loopDepth = 0;
   /** Columnas de la matriz `name` (un parámetro de la función actual; 0 si no se escribieron, como en Java). */
   const matCols = (name: string) => cur.params.find(q => q.name === name)?.cols ?? 0;
@@ -277,11 +420,14 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     if (sigs.has(name) && !java) fail(`${name} ya es el nombre de una función`, tok);
     scopes[scopes.length - 1].set(name, t);
   };
-  const notValue = (x: E) => x.t === 'arr' || x.t === 'void' || x.t === 'str' || x.t === 'text' || x.t === 'mat';
+  const notValue = (x: E) => x.t === 'arr' || x.t === 'void' || x.t === 'str' || x.t === 'text' || x.t === 'mat' || x.t === 'obj' || x.t === 'sarr' || x.t === 'addr';
   const needBool = (x: E, where: string) => { if (notValue(x)) bad(x); if (java && x.t !== 'bool') fail(`en Java ${where} debe ser booleana (por ejemplo, x != 0)`, x.tok); };
   const needInt = (x: E, where: string) => { if (notValue(x)) bad(x); if (java && x.t === 'bool') fail(`en Java ${where} no puede ser un boolean`, x.tok); };
   const charAt = (s: string) => (java ? `${s}.charAt(i)` : `${s}[i]`);
-  const bad = (x: E): never => fail(x.t === 'arr' ? `${x.name ?? 'el arreglo'} es un arreglo: usa uno de sus elementos, como ${x.name ?? 'a'}[i]` : x.t === 'mat' ? `${x.name} es una matriz: usa uno de sus elementos, como ${x.name}[i][j]` : x.t === 'void' ? 'esa función es void y no devuelve un valor'
+  const fieldEx = (st?: string) => (st && structs.get(st)?.[0]) || 'campo';
+  const bad = (x: E): never => fail(x.t === 'obj' ? `${x.name} es una estructura: usa uno de sus campos, como ${x.name}${x.ptr ? '->' : x.o?.i ? '[i].' : '.'}${fieldEx(x.st)}`
+    : x.t === 'sarr' ? `${x.name} es un arreglo de estructuras: usa un campo de uno de sus elementos, como ${x.name}[i].${fieldEx(x.st)}`
+    : x.t === 'addr' ? '& solo se usa para pasar una estructura a una función que recibe un apuntador' : x.t === 'arr' ? `${x.name ?? 'el arreglo'} es un arreglo: usa uno de sus elementos, como ${x.name ?? 'a'}[i]` : x.t === 'mat' ? `${x.name} es una matriz: usa uno de sus elementos, como ${x.name}[i][j]` : x.t === 'void' ? 'esa función es void y no devuelve un valor'
     : x.t === 'text' ? `${x.name} es una cadena: usa uno de sus caracteres, como ${charAt(x.name!)}, o su longitud` : 'una cadena solo puede ir en una instrucción de impresión', x.tok);
   const assignable = (target: 'int' | 'bool', x: E, tok: Tok) => {
     if (notValue(x)) bad(x);
@@ -309,6 +455,7 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       if (op === '&&' || op === '||') { needBool(a, `cada lado de ${op}`); needBool(b, `cada lado de ${op}`); a = { e: bin(op, a.e, b.e), t: 'bool', tok: t }; continue; }
       if (op === '==' || op === '!=') {
         if (a.t === 'arr' || b.t === 'arr' || a.t === 'mat' || b.t === 'mat') fail('no se comparan arreglos completos: compara sus elementos', t);
+        if (a.t === 'obj' || b.t === 'obj' || a.t === 'sarr' || b.t === 'sarr' || a.t === 'addr' || b.t === 'addr') fail('no se comparan estructuras completas: compara sus campos', t);
         if (java && a.t !== b.t) fail('en Java no se compara un int con un boolean', t);
         if (a.t === 'void' || b.t === 'void') bad(a.t === 'void' ? a : b);
         a = { e: bin(op, a.e, b.e), t: 'bool', tok: t }; continue;
@@ -407,10 +554,23 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
         if (want && have && want !== have) fail(`${name} recibe una matriz de ${want} columnas y ${x.name} tiene ${have}`, x.tok);
       }
       else if (pt === 'str') { if (x.t !== 'text') fail(`el argumento ${i + 1} de ${name} debe ser una cadena`, x.tok); }
+      else if (pt === 'starr') { if (x.t !== 'sarr' || x.st !== sig!.params[i].st) fail(`el argumento ${i + 1} de ${name} debe ser un arreglo de ${sig!.params[i].st}`, x.tok); }
+      else if (pt === 'st' || pt === 'stref') {
+        const want = sig!.params[i].st!;
+        if (pt === 'stref' && lang === 'c') {
+          if (!(x.t === 'addr' || (x.t === 'obj' && x.ptr)) || x.st !== want) fail(`el argumento ${i + 1} de ${name} es un apuntador a struct ${want}: pásale una dirección, como &${x.t === 'obj' && x.name ? x.name : 'p'}`, x.tok);
+        } else if (x.t !== 'obj' || x.ptr || x.st !== want) fail(x.t === 'addr' ? `${name} recibe la estructura${pt === 'stref' ? ' por referencia' : ''}, sin &` : `el argumento ${i + 1} de ${name} debe ser una estructura ${want}`, x.tok);
+      }
       else assignable(pt, x, x.tok);
     });
     curInfo.calls.add(name);
-    return { e: call(name, ...as.map(x => x.e)), t: sig!.ret === 'void' ? 'void' : sig!.ret, tok };
+    const argE = (x: E, i: number): Expr => {
+      const pt = sig!.params[i].t;
+      if (pt === 'st') return { k: 'sval', o: x.o!, st: x.st!, jcopy: false };
+      if (pt === 'stref') return { k: 'sref', o: x.o! };
+      return x.e;
+    };
+    return { e: call(name, ...as.map(argE)), t: sig!.ret === 'void' ? 'void' : sig!.ret, tok };
   };
   const unary = (allowStr: boolean): E => {
     const t = peek();
@@ -429,6 +589,12 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       const x = unary(false); needInt(x, 'lo que se convierte');
       return ty.v === 'char' ? { e: x.ch ? x.e : cast('char', x.e), t: 'int', tok: t, ch: true } : { e: x.ch ? cast('int', x.e) : x.e, t: 'int', tok: t };
     }
+    if (lang === 'c' && is('&') && peek(1).t === 'id' && (lookup(peek(1).v) === 'obj' || lookup(peek(1).v) === 'sarr')) {
+      next(); const x = postfix(false);
+      if (x.t !== 'obj' || x.ptr) fail('& solo se usa para pasar una estructura por apuntador: &p o &g[i]', t);
+      return { ...x, t: 'addr', lv: undefined, tok: t };
+    }
+    if (is('*') && lang === 'c' && peek(1).t === 'id' && lookup(peek(1).v) === 'optr') fail(`para leer un campo por medio del apuntador escribe ${peek(1).v}->campo (o (*${peek(1).v}).campo)`, t);
     if (is('*') || is('&')) fail(`${t.v} es de apuntadores; en estos ejercicios los arreglos se usan con corchetes, como a[i]`, t);
     return postfix(allowStr);
   };
@@ -436,7 +602,7 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     const x = primary(allowStr);
     if (is('++') || is('--')) {
       const t = next();
-      if (x.lv !== 'var') fail(`${t.v} solo se aplica a una variable${x.lv === 'idx' ? ' en una expresión (como instrucción sí: a[i]++;)' : ''}`, t);
+      if (x.lv !== 'var') fail(`${t.v} solo se aplica a una variable${x.lv === 'idx' ? ' en una expresión (como instrucción sí: a[i]++;)' : x.lv === 'fld' ? ' en una expresión (como instrucción sí: p.x++;)' : ''}`, t);
       needInt(x, `el operando de ${t.v}`);
       return { e: inc(x.name!, t.v as '++' | '--', true), t: 'int', tok: x.tok, name: x.name };
     }
@@ -451,12 +617,19 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     }
     if (t.t === 'chr') { next(); return allowStr ? { e: ch(t.v), t: 'int', tok: t, str: t.v, ch: true } : { e: ch(t.v), t: 'int', tok: t, ch: true }; }
     if (t.t === 'str') { next(); if (!allowStr) fail('una cadena solo puede ir en una instrucción de impresión', t); return { e: int(0), t: 'str', tok: t, str: t.v }; }
+    if (lang === 'c' && is('(') && is('*', 1) && peek(2).t === 'id' && is(')', 3) && lookup(peek(2).v) === 'optr') {
+      // (*p).campo es lo mismo que p->campo.
+      next(); next(); const nt = next(); next();
+      if (!is('.')) fail(`(*${nt.v}) es la estructura completa: usa uno de sus campos, (*${nt.v}).campo`, peek());
+      next(); return field({ obj: nt.v, via: 'ptr' }, vst.get(nt.v)!, nt, nt.v);
+    }
     if (is('(')) { next(); const saved = ternaryOk; ternaryOk = false; const x = expr(allowStr); ternaryOk = saved; expect(')'); return { ...x, lv: undefined }; }
     if (t.t === 'id') {
       if (t.v === 'true' || t.v === 'false') {
         if (lang === 'c' && !src.includes('stdbool')) fail(`${t.v} en C necesita #include <stdbool.h>`, t);
         next(); return { e: int(t.v === 'true' ? 1 : 0), t: 'bool', tok: t };
       }
+      if (t.v === 'new' && java && stNames.has(peek(1).v)) fail(`new ${peek(1).v}(…) solo se usa al declarar una variable o al asignar la estructura completa: ${peek(1).v} q = new ${peek(1).v}(…); o g[i] = new ${peek(1).v}(…);`, t);
       if (t.v === 'new') fail(java ? 'new int[…] solo se usa al declarar un arreglo: int[] b = new int[5];' : 'new no se admite en estos ejercicios', t);
       if (types[t.v] || noType()) fail(`no se esperaba el tipo ${t.v} aquí`, t);
       next();
@@ -464,6 +637,7 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       const kind = lookup(t.v);
       if (!kind) fail(sigs.has(t.v) ? `${t.v} es una función: llámala con paréntesis, como ${t.v}(…)` : `la variable ${t.v} no está declarada`, t);
       if (kind === 'str') return strUse(t);
+      if (kind === 'obj' || kind === 'optr' || kind === 'sarr') return structUse(t, kind);
       if (is('.') && java && (kind === 'arr' || kind === 'mat')) { next(); const f = ident('un campo'); fail(f === 'length' ? `usa el parámetro de ${kind === 'mat' ? 'los renglones' : 'la longitud'} en lugar de ${t.v}.length` : `${t.v}.${f} no se admite`, t); }
       if (kind === 'mat') {
         if (!is('[')) return { e: v(t.v), t: 'mat', tok: t, name: t.v };
@@ -484,6 +658,44 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       return { e: v(t.v), t: kind as T, tok: t, name: t.v, lv: kind === 'arr' ? undefined : 'var' };
     }
     return fail(`se esperaba una expresión y hay ${what(t)}`, t);
+  };
+  /** Un campo después de «.» o «->»: siempre un int. */
+  const field = (o: ORef, st: string, t: Tok, name: string): E => {
+    const ft = peek(); const f = ident('el nombre de un campo');
+    const fs = structs.get(st)!;
+    if (!fs.includes(f)) fail(`${st} no tiene el campo ${f} (sus campos son ${fs.join(', ')})`, ft);
+    if (is('(')) fail(`${f} es un campo, no un método`, peek());
+    if (is('.') || is('->') || is('[')) fail(`${f} es un campo int`, peek());
+    return { e: fld(o, f), t: 'int', tok: t, name, lv: 'fld', o, f };
+  };
+  /** Una estructura: p.x, p->x (apuntador en C), g[i].x, o la estructura completa (como argumento o en una copia). */
+  const structUse = (t: Tok, kind: 'obj' | 'optr' | 'sarr'): E => {
+    const name = t.v, st = vst.get(name)!;
+    const fx = () => (peek(1).t === 'id' ? peek(1).v : fieldEx(st));
+    let o: ORef;
+    if (kind === 'sarr') {
+      if (java && is('.') && is('length', 1)) fail(`usa el parámetro de la longitud en lugar de ${name}.length`, t);
+      if (!is('[')) {
+        if (is('.') || is('->')) fail(`${name} es un arreglo de estructuras: usa un campo de uno de sus elementos, como ${name}[i].${fx()}`, peek());
+        return { e: v(name), t: 'sarr', tok: t, name, st };
+      }
+      next(); const p0 = p; const i = expr(); needInt(i, 'el índice'); expect(']', ' para cerrar el índice');
+      if (is('[')) fail(`${name} es un arreglo de una dimensión`, peek());
+      // El índice tal como está escrito (g[j + 1]), para el mensaje.
+      const ix = toks.slice(p0, p - 1).map(k => k.v).join(' ').replace(/\( /g, '(').replace(/ \)/g, ')');
+      if (is('->')) fail(`${name}[${ix}] es una estructura, no un apuntador: el campo se lee con ${name}[${ix}].${fx()}`, peek());
+      o = { obj: name, i: i.e };
+    } else if (kind === 'optr') {
+      if (is('.')) fail(`${name} es un apuntador: el campo se lee con ${name}->${fx()}`, peek());
+      o = { obj: name, via: 'ptr' };
+      if (!is('->')) return { e: v(name), t: 'obj', tok: t, name, st, o, ptr: true };
+      next(); return field(o, st, t, name);
+    } else {
+      if (is('->')) fail(`${name} no es un apuntador: el campo se lee con ${name}.${fx()}`, peek());
+      o = { obj: name };
+    }
+    if (!is('.')) return { e: v(name), t: 'obj', tok: t, name, st, o };
+    next(); return field(o, st, t, name);
   };
   /** Una cadena: s[i] (o s.at(i), s.charAt(i)), su longitud o la cadena completa (como argumento). */
   const strUse = (t: Tok): E => {
@@ -535,7 +747,7 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       return [...side(x.plus[0]), ...side(x.plus[1])];
     }
     if (x.str !== undefined) return [x.str];
-    if (x.t === 'arr' || x.t === 'void') bad(x);
+    if (x.t === 'arr' || x.t === 'void' || x.t === 'obj' || x.t === 'sarr' || x.t === 'addr' || x.t === 'mat') bad(x);
     if (x.t === 'bool') fail('imprimir un boolean muestra true o false; en estos ejercicios se imprimen números y texto', x.tok);
     return [x.e];
   };
@@ -708,9 +920,48 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     if (!inFor) expect(';', ' al final de la declaración');
     return out;
   };
+  /**
+   * Variable estructura local: struct Punto q = {1, 2}; o = g[i]; (una copia en C y C++); en Java,
+   * Punto q = new Punto(1, 2); o = g[i]; (otra referencia al mismo objeto).
+   */
+  const structDecl = (sa: { name: string; len: number }): Stmt[] => {
+    const t0 = peek(); p += sa.len;
+    const st = sa.name, fs = structs.get(st);
+    if (!fs) fail(`${st} no es una estructura definida`, t0);
+    if (is('{')) fail('las estructuras se definen fuera de las funciones', peek());
+    const alt = `guarda el índice (int k = 0;) o una copia (${java ? '' : lang === 'c' ? 'struct ' : ''}${st} q = ${java ? 'g[0]' : 'g[0]'};)`;
+    if (is('*') || is('&')) fail(`en estos ejercicios no se declaran ${is('*') ? 'apuntadores' : 'referencias'} a estructuras: ${alt}`, peek());
+    if (is('[')) fail('en estos ejercicios no se declaran arreglos de estructuras locales: trabaja con el que recibe la función', peek());
+    const nt = peek(); const name = ident('el nombre de la variable');
+    if (is('[')) fail('en estos ejercicios no se declaran arreglos de estructuras locales: trabaja con el que recibe la función', peek());
+    if (!is('=')) fail(`la estructura ${name} necesita un valor inicial: ${java ? `${st} ${name} = new ${st}(…);` : `${lang === 'c' ? 'struct ' : ''}${st} ${name} = {…};`} o una copia de otra`, peek());
+    next();
+    let out: Stmt;
+    const ctorArgs = (close: string): Expr[] => {
+      const es: Expr[] = [];
+      while (!is(close)) { if (es.length) expect(','); const x = expr(); needInt(x, 'el valor de un campo'); es.push(x.e); }
+      next();
+      if (es.length !== fs!.length) fail(`${st} tiene ${fs!.length} campos (${fs!.join(', ')}) y se dan ${es.length} valores`, nt);
+      return es;
+    };
+    if (java && is('new')) {
+      next(); const ct = peek(); if (ident('el nombre de la clase') !== st) fail(`se esperaba new ${st}(…)`, ct);
+      expect('('); out = sdecl(st, name, ctorArgs(')'));
+    } else if (!java && is('{')) { next(); out = sdecl(st, name, ctorArgs('}')); }
+    else {
+      const r = expr();
+      if (r.t !== 'obj' || r.ptr) fail(r.ptr ? `${r.name} es un apuntador: ${alt}` : `${name} se inicializa con ${java ? `new ${st}(…)` : 'valores entre llaves'} o con otra estructura ${st}`, r.tok);
+      if (r.st !== st) fail(`${r.name} es ${r.st} y ${name} es ${st}`, r.tok);
+      out = scopy(st, name, r.o!, true);
+    }
+    declare(name, 'obj', nt); vst.set(name, st);
+    expect(';', ' al final de la declaración');
+    return [out];
+  };
   /** a[i]++ o m[i][j]++ como instrucción. */
-  const elemStep = (x: E, o: '++' | '--'): Stmt => x.e.k === 'idx2' ? { k: 'mstep', name: x.name!, i: x.e.i, j: x.e.j, op: o } : astep(x.name!, (x.e as { i: Expr }).i, o);
+  const elemStep = (x: E, o: '++' | '--'): Stmt => x.lv === 'fld' ? { k: 'fstep', o: x.o!, f: x.f!, op: o } : x.e.k === 'idx2' ? { k: 'mstep', name: x.name!, i: x.e.i, j: x.e.j, op: o } : astep(x.name!, (x.e as { i: Expr }).i, o);
   /** Asignación, incremento o llamada (sin el ; final). */
+  let newCount = 0;
   const simple = (): Stmt => {
     const t = peek();
     if (is('++') || is('--')) {
@@ -729,6 +980,26 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     const asg = ['=', '+=', '-=', '*=', '/=', '%='];
     if (peek().t === 'op' && asg.includes(peek().v)) {
       const opTok = next();
+      if (x.t === 'obj') {
+        // Una estructura completa: se copian los campos (en Java, la variable o el elemento pasa a ser otra referencia).
+        if (opTok.v !== '=') fail(`${opTok.v} no se aplica a una estructura completa: usa sus campos`, opTok);
+        if (x.ptr) fail(`no se reasigna el apuntador ${x.name}: cambia los campos (${x.name}->${fieldEx(x.st)} = …)`, opTok);
+        if (java && is('new')) {
+          // g[j] = new Alumno(…): un objeto nuevo (en una variable auxiliar) al que pasa a referirse g[j].
+          next(); const ct = peek(); if (ident('el nombre de la clase') !== x.st) fail(`se esperaba new ${x.st}(…)`, ct);
+          expect('(');
+          const fs = structs.get(x.st!)!, es: Expr[] = [];
+          while (!is(')')) { if (es.length) expect(','); const v = expr(); needInt(v, 'el valor de un campo'); es.push(v.e); }
+          next();
+          if (es.length !== fs.length) fail(`${x.st} tiene ${fs.length} campos (${fs.join(', ')}) y se dan ${es.length} valores`, ct);
+          const tmp = `__new${newCount++}`;
+          return { k: 'if', c: int(1), then: [sdecl(x.st!, tmp, es), scopy(x.st!, x.o!, obj(tmp), false)] };
+        }
+        const r = expr();
+        if (r.t !== 'obj' || r.ptr) fail(r.ptr ? `${r.name} es un apuntador: copia los campos uno por uno` : `a una estructura ${x.st} solo se le asigna otra estructura ${x.st}`, r.tok);
+        if (r.st !== x.st) fail(`${r.name} es ${r.st} y ${x.name} es ${x.st}`, r.tok);
+        return scopy(x.st!, x.o!, r.o!, false);
+      }
       if (!x.lv) fail(x.t === 'arr' ? `no se puede asignar un arreglo completo: asigna sus elementos (${x.name}[i] = …)` : x.t === 'mat' ? `no se puede asignar una matriz completa: asigna sus elementos (${x.name}[i][j] = …)` : x.e.k === 'chr' || x.t === 'text' ? `la cadena ${x.name} solo se lee: en estos ejercicios no se cambian sus caracteres` : 'a la izquierda de = debe haber una variable o un elemento de un arreglo', opTok);
       const v0 = value();
       const op = opTok.v as '=' | '+=' | '-=' | '*=' | '/=' | '%=';
@@ -745,6 +1016,7 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
           return [set(x.name!, rhs.e, op)];
         }
         if (op === '=') assignable('int', rhs, opTok); else needInt(rhs, `el lado derecho de ${op}`);
+        if (x.lv === 'fld') return [{ k: 'fset', o: x.o!, f: x.f!, op, e: rhs.e }];
         if (x.e.k === 'idx2') return [{ k: 'mset', name: x.name!, i: x.e.i, j: x.e.j, op, e: rhs.e }];
         return [aset(x.name!, (x.e as { i: Expr }).i, rhs.e, op)];
       }));
@@ -814,6 +1086,8 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       return [{ k: t.v as 'break' | 'continue' }];
     }
     if (is('switch')) fail('switch no se admite en este editor: usa if y else if', t);
+    const sa = stAt();
+    if (sa && (peek(sa.len).t === 'id' || is('*', sa.len) || is('&', sa.len) || is('[', sa.len) || is('{', sa.len))) return structDecl(sa);
     if (isType() || noType() || (lang === 'cpp' && is('const'))) return declStmt(false);
     if (peek().t === 'id' && peek(1).t === 'id') fail(`${t.v} no es un tipo que se admita aquí (usa int${java ? ' o boolean' : ''})`, t);
     const s = simple();
@@ -823,12 +1097,15 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
 
   const funcs: Func[] = defs.map(d => {
     cur = d.sig; curInfo = { loops: false, calls: new Set() }; info.set(d.sig.name, curInfo);
-    scopes = [new Map(d.sig.params.map(q => [q.name, q.t]))];
+    scopes = [new Map(d.sig.params.map((q): [string, Kind] => [q.name, q.t === 'st' ? 'obj' : q.t === 'stref' ? (lang === 'c' ? 'optr' : 'obj') : q.t === 'starr' ? 'sarr' : q.t]))];
+    vst = new Map(d.sig.params.filter(q => q.st).map(q => [q.name, q.st!]));
     p = d.body;
     const body = block(true);
-    const ps: [ParamTy, string, number?][] = d.sig.params.map(q => q.t === 'mat' ? ['int[][]', q.name, q.cols || undefined] : [q.t === 'arr' ? 'int[]' : q.t === 'str' ? 'string' : 'int', q.name]);
+    const ps: [ParamTy, string, (number | string)?][] = d.sig.params.map((q): [ParamTy, string, (number | string)?] => q.t === 'mat' ? ['int[][]', q.name, q.cols || undefined]
+      : q.t === 'st' ? ['S', q.name, q.st] : q.t === 'stref' ? ['S&', q.name, q.st] : q.t === 'starr' ? ['S[]', q.name, q.st]
+      : [q.t === 'arr' ? 'int[]' : q.t === 'str' ? 'string' : 'int', q.name]);
     return fn(d.sig.name, d.sig.ret === 'void' ? 'void' : 'int', ps, body);
   });
   for (const b of used) funcs.push(BUILTIN[b]);
-  return { funcs, sigs, info };
+  return { funcs, sigs, info, structs };
 }

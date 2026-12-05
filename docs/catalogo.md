@@ -2625,6 +2625,7 @@ Notación del tema: [glosario](glosario.md#escritura-de-programas).
 | `pw-arr` | Funciones con arreglos | Función en C, C++ o Java (verificada con casos de prueba) |
 | `pw-str` | Funciones con cadenas | Función en C, C++ o Java (verificada con casos de prueba) |
 | `pw-mat` | Funciones con matrices | Función en C, C++ o Java (verificada con casos de prueba) |
+| `pw-st` | Funciones con estructuras | Función en C, C++ o Java (verificada con casos de prueba) |
 | `pw-rec` | Funciones recursivas | Función en C, C++ o Java (verificada con casos de prueba) |
 
 ### Funciones numéricas (`pw-num`)
@@ -2813,6 +2814,53 @@ Campos de respuesta:
 - `main`: El código de la función sumaTotal en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 7 casos de prueba. Ejemplos: `#include <stdio.h>
 
 int sumaTotal(int m[][4], int f, int c) {
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`, `rs`.
+
+### Funciones con estructuras (`pw-st`)
+
+Escribir una función que recibe una estructura de campos enteros (struct en C y C++, una clase en Java y Python, struct en Rust) o un arreglo de ellas, verificada con casos de prueba: área y perímetro de un rectángulo, una hora en minutos, el cuadrante de un punto, el valor de un producto y la distancia entre dos puntos (básico); mover un punto, avanzar una hora, escalar un rectángulo y vender un producto por referencia, y aprobados, promedio, valor del inventario y subir notas en un arreglo (intermedio); el mejor alumno, buscar un producto, ordenar por nota, aplicar un descuento, el punto más cercano al origen y la hora más temprana (avanzado).
+
+**Ejemplo, nivel Básico** — `pw-st/1/7`
+
+> - La estructura `Rect` tiene los campos `ancho` y `alto` (enteros, en ese orden) y ya está definida en el código inicial (en Java y Python, como una clase con su constructor). En las llamadas de ejemplo, `{4, 7}` es un Rect con `ancho` = 4, `alto` = 7.
+> - Se recibe por valor (una copia): `struct Rect r` en C, `Rect r` en C++ y Java, y `r: Rect` en Rust; los campos se leen con `r.ancho`.
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `area({2, 30})` devuelve `60`.
+> - Ejemplo: `area({21, 16})` devuelve `336`.
+> - Ejemplo: `area({1, 30})` devuelve `30`.
+> - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
+>
+> Escribe la función `area`, que devuelve el área del rectángulo `r` (su `ancho` por su `alto`).
+
+Respuesta: $\begin{array}{l}\texttt{area(\{2,~30\})}\;\to\;\texttt{60} \\[2pt] \texttt{area(\{21,~16\})}\;\to\;\texttt{336} \\[2pt] \texttt{area(\{1,~30\})}\;\to\;\texttt{30} \\[2pt] \texttt{area(\{13,~14\})}\;\to\;\texttt{182} \\[2pt] \texttt{area(\{250,~100\})}\;\to\;\texttt{25000} \\[2pt] \texttt{area(\{7,~7\})}\;\to\;\texttt{49} \\[2pt] \texttt{area(\{1,~1\})}\;\to\;\texttt{1}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pw-st/3/7`
+
+> - La estructura `Alumno` tiene los campos `id` y `nota` (enteros, en ese orden) y ya está definida en el código inicial (en Java y Python, como una clase con su constructor). En las llamadas de ejemplo, `{12, 85}` es un Alumno con `id` = 12, `nota` = 85, y `{{…}, {…}}` un arreglo de ellos.
+> - El arreglo se recibe como `struct Alumno g[]` en C, `Alumno g[]` en C++, `Alumno[] g` en Java, una lista de objetos en Python y `&[Alumno]` en Rust; el campo de un elemento se lee con `g[i].nota`.
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `mejorAlumno({{4, 86}, {26, 19}, {2, 56}, {31, 48}}, 4)` devuelve `4`.
+> - Ejemplo: `mejorAlumno({{21, 48}, {20, 83}, {26, 40}, {31, 98}, {28, 55}}, 5)` devuelve `31`.
+> - Ejemplo: `mejorAlumno({{32, 0}, {23, 0}, {14, 0}}, 3)` devuelve `32`.
+> - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
+>
+> Escribe la función `mejorAlumno`, que devuelve el `id` del alumno con la nota más alta del arreglo `g` (de `n` alumnos). Si varios empatan, el que aparece primero.
+
+Respuesta: $\begin{array}{l}\texttt{mejorAlumno(\{\{4,~86\},~\{26,~19\},~\{2,~56\},~\{31,~48\}\},~4)}\;\to\;\texttt{4} \\[2pt] \texttt{mejorAlumno(\{\{21,~48\},~\{20,~83\},~\{26,~40\},~\{31,~98\},~\{28,~55\}\},~5)}\;\to\;\texttt{31} \\[2pt] \texttt{mejorAlumno(\{\{32,~0\},~\{23,~0\},~\{14,~0\}\},~3)}\;\to\;\texttt{32} \\[2pt] \texttt{mejorAlumno(\{\{33,~69\},~\{30,~39\},~\{37,~58\},~\{19,~30\},~\{35,~88\}\},~5)}\;\to\;\texttt{35} \\[2pt] \texttt{mejorAlumno(\{\{2,~34\},~\{35,~95\},~\{33,~7\},~\{32,~95\}\},~4)}\;\to\;\texttt{35} \\[2pt] \texttt{mejorAlumno(\{\{17,~0\}\},~1)}\;\to\;\texttt{17} \\[2pt] \texttt{mejorAlumno(\{\{17,~76\},~\{31,~62\},~\{23,~73\},~\{3,~62\},~\{7,~60\},~\{20,~27\}\},~6)}\;\to\;\texttt{17}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función cuadrante en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 8 casos de prueba. Ejemplos: `#include <stdio.h>
+
+struct Punto {
+    int x;
+    int y;
+};
+
+int cuadrante(struct Punto p) {
     
 }
 `.

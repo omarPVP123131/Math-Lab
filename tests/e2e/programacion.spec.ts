@@ -1,4 +1,4 @@
-// Programación 1 (0.21.0; funciones y recursión desde 0.22.0; estructuras y clases desde 0.26.0; búsqueda y ordenamiento desde 0.27.0; escritura de programas desde 0.28.0; Python desde 0.29.0; Rust desde 0.30.0; funciones con cadenas desde 0.32.0; con matrices desde 0.33.0): listados en C, C++, Java y Python con pestañas (la elección se recuerda), salida del
+// Programación 1 (0.21.0; funciones y recursión desde 0.22.0; estructuras y clases desde 0.26.0; búsqueda y ordenamiento desde 0.27.0; escritura de programas desde 0.28.0; Python desde 0.29.0; Rust desde 0.30.0; funciones con cadenas desde 0.32.0; con matrices desde 0.33.0; con estructuras desde 0.34.0): listados en C, C++, Java y Python con pestañas (la elección se recuerda), salida del
 // programa escrita en un área de texto (los espacios del final no cuentan; los saltos de línea sí),
 // partes de opción y numéricas, tablas de rastreo en la solución y accesibilidad.
 import { test, expect } from '@playwright/test';
@@ -531,6 +531,64 @@ test('funciones con matrices: las columnas en la firma, la matriz que queda reng
   const rows = page.locator('.st-table table').last().locator('tbody tr');
   await expect(rows).toHaveCount(a.tests.length);
   await expect(rows.first()).toContainText('deja la matriz en {{10, 30, 0, 25}, {35, 20, 45, 10}}');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('funciones con estructuras: la definición en el código inicial, el arreglo que queda y los errores de cada lenguaje', async ({ page }) => {
+  test.setTimeout(120_000);
+  const id = 'pw-st/3/14';
+  const a = exOf(id).answer;
+  if (a.kind !== 'code' || a.fn !== 'ordena') throw new Error('se esperaba la función ordena');
+  const cond = 'g[j].nota < g[j + 1].nota || (g[j].nota == g[j + 1].nota && g[j].id > g[j + 1].id)';
+  await openExercise(page, id);
+  await expect(page.locator('ul.given')).toContainText('struct Alumno g[]');
+  await expect(page.locator('ul.given')).toContainText('ordena({{24, 90}, {6, 44}, {13, 71}, {2, 88}}, 4)');
+  const ta = page.locator('textarea.code-input');
+  const tabs = page.getByRole('tablist', { name: 'Lenguaje de tu código' });
+  // C: la estructura ya está definida; un elemento del arreglo no es un apuntador (g[i].nota, no g[i]->nota).
+  await expect(ta).toHaveValue(a.starter.c);
+  expect(a.starter.c).toContain('struct Alumno {\n    int id;\n    int nota;\n};');
+  const body = (t: string) => `    for (int i = 0; i < n - 1; i++)\n        for (int j = 0; j < n - 1 - i; j++)\n            if (${cond}) {\n                ${t}\n            }\n}`;
+  await ta.fill(a.starter.c.replace(/void ordena[\s\S]*$/, `void ordena(struct Alumno g[], int n) {\n${body('struct Alumno t = g[j]; g[j] = g[j + 1]; g[j + 1] = t;').replace('g[j].nota <', 'g[j]->nota <')}`));
+  await ta.press('Control+Enter');
+  await expect(feedback(page)).toContainText('no un apuntador: el campo se lee con g[j].nota');
+  await ta.fill((await ta.inputValue()).replace('g[j]->nota', 'g[j].nota'));
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // Java: t = g[j] no copia el objeto; copiar campo por campo sobre g[j] cambia también t.
+  await tabs.getByRole('tab', { name: 'Java' }).click();
+  await expect(ta).toHaveValue(a.starter.java);
+  const jbody = (t: string) => `static void ordena(Alumno[] g, int n) {\n${body(t)}`;
+  await ta.fill(a.starter.java.replace(/static void ordena[\s\S]*$/, jbody('Alumno t = g[j]; g[j].id = g[j + 1].id; g[j].nota = g[j + 1].nota; g[j + 1].id = t.id; g[j + 1].nota = t.nota;')));
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('no copia la estructura');
+  await ta.fill(a.starter.java.replace(/static void ordena[\s\S]*$/, jbody('Alumno t = g[j]; g[j] = g[j + 1]; g[j + 1] = t;')));
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // Python: intercambio con tuplas.
+  await tabs.getByRole('tab', { name: 'Python' }).click();
+  await expect(ta).toHaveValue(a.starter.py!);
+  await ta.fill(`${a.starter.py!.replace(/def ordena[\s\S]*$/, '')}def ordena(g, n):\n    for i in range(n - 1):\n        for j in range(n - 1 - i):\n            if ${cond.replace('||', 'or').replace('&&', 'and')}:\n                g[j], g[j + 1] = g[j + 1], g[j]\n`);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // Rust: sin &mut el arreglo es de solo lectura; con &mut, g.swap.
+  await tabs.getByRole('tab', { name: 'Rust' }).click();
+  await expect(ta).toHaveValue(a.starter.rs!);
+  const rs = `${a.starter.rs!.replace(/fn ordena[\s\S]*$/, '')}fn ordena(g: &[Alumno], n: i32) {\n    let n = n as usize;\n    for i in 0..n - 1 {\n        for j in 0..n - 1 - i {\n            if ${cond} {\n                g.swap(j, j + 1);\n            }\n        }\n    }\n}\n`;
+  await ta.fill(rs);
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('&mut [Alumno]');
+  await ta.fill(rs.replace('g: &[Alumno]', 'g: &mut [Alumno]'));
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // La solución: en Java se intercambian las referencias, y la tabla dice cómo queda el arreglo.
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution .code-view').first()).toContainText('fn ordena(g: &mut [Alumno], n: i32) {');
+  const rows = page.locator('.st-table table').last().locator('tbody tr');
+  await expect(rows).toHaveCount(a.tests.length);
+  await expect(rows.first()).toContainText('deja el arreglo en {{id = 24, nota = 90}, {id = 2, nota = 88}');
   await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
 });

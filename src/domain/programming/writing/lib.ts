@@ -3,9 +3,9 @@
 // se escribe en los tres lenguajes con el emisor de lang.ts) y los casos de prueba. La salida esperada de
 // cada caso se calcula ejecutando la solución con el intérprete en modo estricto, que también garantiza
 // que el listado de la solución sea válido y se comporte igual en C, C++ y Java.
-import type { CodeListing, CodeParam, CodeSpec, CodeTest, Exercise, Step } from '../../types';
+import type { CodeListing, CodeParam, CodeSpec, CodeStruct, CodeTest, Exercise, Step } from '../../types';
 import type { Rng } from '../../rng';
-import { emitProgram, pyVersion, rsVersion, type Func, type Lang } from '../lang';
+import { emitProgram, pyVersion, rsVersion, sswap, type Func, type Lang, type Stmt } from '../lang';
 import { parseProgram } from '../parse';
 import { callText, harness, runTest, rustSignature } from '../harness';
 import { c, outputTex, type Base } from '../shared';
@@ -29,20 +29,49 @@ export interface Task {
   idea: string;
   hints: string[];
   recursion?: boolean;
+  /** estructuras de los parámetros (la solución en C las define) */
+  structs?: CodeStruct[];
 }
 
 const parsed = new Map<string, Func[]>();
 /** Funciones de la solución oficial (se leen una sola vez). */
 export function solFuncs(src: string): Func[] {
   let f = parsed.get(src);
-  if (!f) { f = parseProgram(src, 'c').funcs; parsed.set(src, f); }
+  if (!f) { f = parseProgram(src, 'c').funcs.map(g => ({ ...g, body: swaps(g.body) })); parsed.set(src, f); }
   return f;
+}
+
+/**
+ * t = g[a]; g[a] = g[b]; g[b] = t; con estructuras se lista como intercambio (sswap): en Java y Python así se
+ * intercambian las referencias, sin crear objetos con new.
+ */
+function swaps(body: Stmt[]): Stmt[] {
+  const out: Stmt[] = [];
+  const key = (x: unknown) => JSON.stringify(x, (_, v) => (typeof v === 'bigint' ? `${v}n` : v));
+  const same = (x: unknown, y: unknown) => key(x) === key(y);
+  for (let k = 0; k < body.length; k++) {
+    const [a, b, c] = body.slice(k, k + 3);
+    if (a?.k === 'scopy' && b?.k === 'scopy' && c?.k === 'scopy' && a.decl && !b.decl && !c.decl && a.from.i && !a.from.via && b.to.i && b.from.i
+      && same(b.to, a.from) && b.from.obj === a.from.obj && same(c.to, b.from) && c.from.obj === a.to.obj && !c.from.i
+      && k + 3 === body.length) {
+      out.push(sswap(a.st, a.from.obj, a.from.i, b.from.i!, a.to.obj)); k += 2; continue;
+    }
+    const s = body[k];
+    if (s.k === 'if') out.push({ ...s, then: swaps(s.then), ...(s.els ? { els: swaps(s.els) } : {}) });
+    else if (s.k === 'while' || s.k === 'do' || s.k === 'for') out.push({ ...s, body: swaps(s.body) });
+    else out.push(s);
+  }
+  return out;
 }
 
 /** Un parámetro en C, C++ o Java: `int a[]`, `int[] a`, `int m[][3]`, `int[][] m`, `char s[]`, `string s`, `String s`. */
 export function paramText(x: CodeParam, lang: Lang): string {
   if (x.t === 'int[]') return lang === 'java' ? `int[] ${x.name}` : `int ${x.name}[]`;
   if (x.t === 'int[][]') return lang === 'java' ? `int[][] ${x.name}` : `int ${x.name}[][${x.cols}]`;
+  const st = lang === 'c' ? `struct ${x.st}` : x.st;
+  if (x.t === 'S') return `${st} ${x.name}`;
+  if (x.t === 'S&') return lang === 'c' ? `${st} *${x.name}` : lang === 'cpp' ? `${st} &${x.name}` : `${st} ${x.name}`;
+  if (x.t === 'S[]') return lang === 'java' ? `${st}[] ${x.name}` : `${st} ${x.name}[]`;
   if (x.t === 'string') return lang === 'c' ? `char ${x.name}[]` : lang === 'cpp' ? `string ${x.name}` : `String ${x.name}`;
   return `int ${x.name}`;
 }
@@ -56,14 +85,24 @@ export function signature(t: Pick<Task, 'fn' | 'ret' | 'params'>, lang: Lang): s
 /** Código inicial del editor: la firma y el cuerpo vacío. */
 const NO_PY = 'Este ejercicio no se ofrece en Python: con números negativos, // y % redondean hacia abajo en Python, y la misma solución daría otros resultados en algunas pruebas.';
 
+/** Definición de una estructura en cada lenguaje (va en el código inicial y el alumno no la cambia). */
+export function structText(s: CodeStruct, lang: Lang | 'py' | 'rs'): string {
+  const f = s.fields;
+  if (lang === 'c' || lang === 'cpp') return `struct ${s.name} {\n${f.map(x => `    int ${x};\n`).join('')}};\n\n`;
+  if (lang === 'java') return `static class ${s.name} {\n${f.map(x => `    int ${x};\n`).join('')}\n    ${s.name}(${f.map(x => `int ${x}`).join(', ')}) {\n${f.map(x => `        this.${x} = ${x};\n`).join('')}    }\n}\n\n`;
+  if (lang === 'py') return `class ${s.name}:\n    def __init__(self, ${f.join(', ')}):\n${f.map(x => `        self.${x} = ${x}\n`).join('')}\n\n`;
+  return `#[derive(Clone, Copy)]\nstruct ${s.name} {\n${f.map(x => `    ${x}: i32,\n`).join('')}}\n\n`;
+}
+
 export function starter(t: Task, py = true): CodeListing {
   const body = (lang: Lang) => `${signature(t, lang)} {\n    \n}\n`;
+  const defs = (lang: Lang | 'py' | 'rs') => (t.structs ?? []).map(s => structText(s, lang)).join('');
   return {
-    c: `#include <stdio.h>\n${t.params.some(x => x.t === 'string') ? '#include <string.h>\n' : ''}\n${body('c')}`,
-    cpp: `#include <iostream>\n${t.params.some(x => x.t === 'string') ? '#include <string>\n' : ''}using namespace std;\n\n${body('cpp')}`,
-    java: body('java'),
-    ...(py ? { py: `def ${t.fn}(${t.params.map(x => x.name).join(', ')}):\n    \n` } : {}),
-    rs: `${rustSignature(t)} {\n    \n}\n`,
+    c: `#include <stdio.h>\n${t.params.some(x => x.t === 'string') ? '#include <string.h>\n' : ''}\n${defs('c')}${body('c')}`,
+    cpp: `#include <iostream>\n${t.params.some(x => x.t === 'string') ? '#include <string>\n' : ''}using namespace std;\n\n${defs('cpp')}${body('cpp')}`,
+    java: `${defs('java')}${body('java')}`,
+    ...(py ? { py: `${defs('py')}def ${t.fn}(${t.params.map(x => x.name).join(', ')}):\n    \n` } : {}),
+    rs: `${defs('rs')}${rustSignature(t)} {\n    \n}\n`,
   };
 }
 
@@ -80,6 +119,13 @@ function resultText(t: Task, out: string): string {
   if (t.mode === 'out') return o.includes('\n') || /^ /.test(o) ? `imprime $${outputTex(o)}$` : `imprime ${c(o)}`;
   const lines = o.split('\n');
   const m = t.params[t.arg ?? 0];
+  if (m?.t === 'S&' || m?.t === 'S[]') {
+    const fields = t.structs?.find(s => s.name === m.st)?.fields ?? [];
+    const objText = (l: string) => `{${l.trim().split(/\s+/).map((x, k) => `${fields[k]} = ${x}`).join(', ')}}`;
+    const rest = lines.slice(t.ret === 'void' ? 0 : 1);
+    const what = m.t === 'S&' ? `deja ${c(m.name)} en ${c(objText(rest[0] ?? ''))}` : `deja el arreglo en ${c(`{${rest.map(objText).join(', ')}}`)}`;
+    return t.ret === 'void' ? what : `devuelve ${c(lines[0])} y ${what}`;
+  }
   if (m?.t === 'int[][]') {
     const rows = lines.slice(t.ret === 'void' ? 0 : 1).map(l => `{${l.trim().split(/\s+/).join(', ')}}`).join(', ');
     return t.ret === 'void' ? `deja la matriz en ${c(`{${rows}}`)}` : `devuelve ${c(lines[0])} y deja la matriz en ${c(`{${rows}}`)}`;
@@ -91,7 +137,7 @@ function resultText(t: Task, out: string): string {
 /** Ejercicio a partir de una tarea. Devuelve null si algún caso no sirve (la solución falla). */
 export function writingExercise(base: Base, r: Rng, t: Task, extraGiven: string[] = []): Exercise | null {
   const funcs = solFuncs(t.sol);
-  const shape = { fn: t.fn, ret: t.ret, params: t.params, mode: t.mode, ...(t.arg !== undefined ? { arg: t.arg } : {}) };
+  const shape = { fn: t.fn, ret: t.ret, params: t.params, mode: t.mode, ...(t.arg !== undefined ? { arg: t.arg } : {}), ...(t.structs ? { structs: t.structs } : {}) };
   const tests: CodeTest[] = [];
   let noPy = false;
   const seen = new Set<string>();
@@ -111,11 +157,12 @@ export function writingExercise(base: Base, r: Rng, t: Task, extraGiven: string[
   const spec: CodeSpec = { kind: 'code', ...shape, tests, starter: starter(t, !noPy), ...(t.recursion ? { recursion: true } : {}), label: 'Tu función' };
   // Listado de la solución: las funciones y un main que la prueba con los ejemplos.
   const main = ex.flatMap((tc, i) => harness(shape, tc, shown > 1 ? String(i + 1) : ''));
+  const prog = { funcs, main, ...(t.structs ? { structs: t.structs.map(s => ({ name: s.name, fields: s.fields })) } : {}) };
   const listing: CodeListing = { c: '', cpp: '', java: '' };
-  for (const lang of ['c', 'cpp', 'java'] as Lang[]) listing[lang] = emitProgram({ funcs, main }, lang);
+  for (const lang of ['c', 'cpp', 'java'] as Lang[]) listing[lang] = emitProgram(prog, lang);
   if (noPy) listing.noPy = NO_PY;
-  else Object.assign(listing, pyVersion({ funcs, main }, true, { maxSteps: 200000, maxDepth: 300, py: true }));
-  Object.assign(listing, rsVersion({ funcs, main }, true, { maxSteps: 200000, maxDepth: 300 }));
+  else Object.assign(listing, pyVersion(prog, true, { maxSteps: 200000, maxDepth: 300, py: true }));
+  Object.assign(listing, rsVersion(prog, true, { maxSteps: 200000, maxDepth: 300 }));
   const steps: Step[] = [
     { text: t.idea },
     { text: `Una solución, con un ${c('main')} que la prueba con ${shown === 1 ? 'el ejemplo' : 'los ejemplos'}:`, code: listing },

@@ -88,13 +88,15 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
   if (a.kind === 'code') {
     // Las funciones se leen del listado de la solución (en C) y se prueban con todos los casos.
     const sol = ex.steps.find(st => st.code)!.code!;
-    const funcs = parseProgram(sol.c, 'c').funcs;
+    const parsed = parseProgram(sol.c, 'c'), funcs = parsed.funcs;
+    const structs = parsed.structs?.size ? { structs: [...parsed.structs].map(([name, fields]) => ({ name, fields })) } : {};
     const main: Stmt[] = a.tests.flatMap((t, i) => [...harness(a, t, String(i + 1)), print(true), print(true, '---')]);
-    const pv = sol.py !== undefined ? pyVersion({ funcs, main }, true, { maxSteps: 2000000, maxDepth: 300, py: true }) : null;
+    const pv = sol.py !== undefined ? pyVersion({ funcs, main, ...structs }, true, { maxSteps: 2000000, maxDepth: 300, py: true }) : null;
     if (pv && 'noPy' in pv) fail(id, 'py', 'la solución tiene versión en Python, pero el programa de prueba no:', pv.noPy);
-    const rv = sol.rs !== undefined ? rsVersion({ funcs, main }, true, { maxSteps: 2000000, maxDepth: 300 }) : null;
+    const rv = sol.rs !== undefined ? rsVersion({ funcs, main, ...structs }, true, { maxSteps: 2000000, maxDepth: 300 }) : null;
     if (rv && 'noRs' in rv) fail(id, 'rs', 'la solución tiene versión en Rust, pero el programa de prueba no:', rv.noRs);
-    const code = { c: emitProgram({ funcs, main }, 'c'), cpp: emitProgram({ funcs, main }, 'cpp'), java: emitProgram({ funcs, main }, 'java').replace('public class Main', `public class P${n}`), ...(pv && 'py' in pv ? { py: pv.py } : {}), ...(rv && 'rs' in rv ? { rs: rv.rs } : {}) };
+    const prog = { funcs, main, ...structs };
+    const code = { c: emitProgram(prog, 'c'), cpp: emitProgram(prog, 'cpp'), java: emitProgram(prog, 'java').replace('public class Main', `public class P${n}`), ...(pv && 'py' in pv ? { py: pv.py } : {}), ...(rv && 'rs' in rv ? { rs: rv.rs } : {}) };
     return { id, code, check: { kind: 'tests', expected: a.tests.map(t => t.expected) } };
   }
   const code = ex.code!;

@@ -663,10 +663,14 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       return { obj: g[index(o.i, g.length, 'rango')], st: otype.get(o.obj)! };
     }
     const x = objs.get(o.obj) ?? bad(`objeto sin declarar: ${o.obj}`);
-    if (optrs.has(o.obj) !== (o.via === 'ptr')) bad(o.via === 'ptr' ? `${o.obj} no es un apuntador ni una referencia` : `${o.obj} es un apuntador: se usa ${o.obj}->campo`);
+    // En el código del alumno lo revisa el analizador (en Java y Python el objeto es una referencia y el parámetro puede ser por valor).
+    if (!opts.lenient && optrs.has(o.obj) !== (o.via === 'ptr')) bad(o.via === 'ptr' ? `${o.obj} no es un apuntador ni una referencia` : `${o.obj} es un apuntador: se usa ${o.obj}->campo`);
     return { obj: x, st: otype.get(o.obj)! };
   };
-  const newObjName = (name: string) => { if (objs.has(name) || sarrs.has(name) || env.has(name) || arrs.has(name)) bad(`${name} ya está declarado`); };
+  // En el código del alumno el analizador ya revisa los alcances: una estructura declarada dentro de un ciclo se vuelve a crear en cada vuelta.
+  // También se vuelve a crear la que declara la misma instrucción (dentro de un ciclo) en un programa generado.
+  const declOf = new WeakMap<Q[], Stmt>();
+  const newObjName = (name: string, s?: Stmt) => { if ((opts.lenient || (s && declOf.get(objs.get(name)!) === s)) && objs.has(name) && !optrs.has(name)) { objs.delete(name); return; } if (objs.has(name) || sarrs.has(name) || env.has(name) || arrs.has(name)) bad(`${name} ya está declarado`); };
   const matText = (m: Q[][]) => `{${m.map(arrText).join(', ')}}`;
   /** Fila y columna de m[i][j], revisadas por separado (m[0][cols] no es m[1][0]: está fuera de rango). */
   const cell = (name: string, ei: Expr, ej: Expr): [Q[], number] => {
@@ -732,7 +736,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         return { t: 'char', v: Q.of(k === t.length ? 0 : t.charCodeAt(k)) };
       }
       case 'len': { const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`); return { t: 'int', v: Q.of(t.length) }; }
-      case 'alen': return { t: 'int', v: Q.of(mats.has(e.name) ? mats.get(e.name)!.length : arrOf(e.name).length) };
+      case 'alen': return { t: 'int', v: Q.of(mats.has(e.name) ? mats.get(e.name)!.length : sarrs.has(e.name) ? sarrs.get(e.name)!.length : arrOf(e.name).length) };
       case 'neg': { const x = ev(e.a); return x.t === 'int' || x.t === 'char' ? intOk(x.v.neg()) : x.t === 'double' ? { t: 'double', v: x.v.neg() } : bad('- de un booleano'); }
       case 'not': { const x = truth(ev(e.a)); return x.t === 'bool' ? { t: 'bool', b: !x.b } : bad('! de un número (no compila en Java)'); }
       case 'cast': { const x = num(ev(e.a)); return e.t === 'int' ? intOk(trunc(x)) : e.t === 'char' ? charOk(trunc(x)) : { t: 'double', v: x }; }
@@ -987,11 +991,11 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         }); break;
         case 'rstep': { const t = arrOf(s.name); W(t); t[0] = (intOk(t[0].add(Q.of(s.op === '++' ? 1 : -1))) as { v: Q }).v; break; }
         case 'sdecl': {
-          newObjName(s.name);
+          newObjName(s.name, s);
           const d = stOf(s.st);
           if (s.init.length !== d.fields.length) bad(`${s.st} tiene ${d.fields.length} campos`);
           const vals = evRoot(() => { seq(null, ...s.init); return s.init.map(e => { const x = ev(e); return x.t === 'int' ? x.v : bad('los campos son int'); }); });
-          objs.set(s.name, vals); otype.set(s.name, s.st);
+          objs.set(s.name, vals); otype.set(s.name, s.st); declOf.set(vals, s);
           break;
         }
         case 'sarr': {
@@ -1016,8 +1020,9 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           if (s.to.via) bad('la copia se guarda en una variable o en un elemento');
           if (s.decl) {
             if (s.to.i) bad('no se declara un elemento');
-            newObjName(s.to.obj);
-            objs.set(s.to.obj, opts.shareStructs ? src.obj : src.obj.slice()); otype.set(s.to.obj, s.st);
+            newObjName(s.to.obj, s);
+            const o = opts.shareStructs ? src.obj : src.obj.slice();
+            objs.set(s.to.obj, o); otype.set(s.to.obj, s.st); declOf.set(o, s);
           } else if (s.to.i) {
             const g = sarrs.get(s.to.obj) ?? bad(`arreglo de estructuras sin declarar: ${s.to.obj}`);
             const k = evRoot(() => index(s.to.i!, g.length, 'rango'));

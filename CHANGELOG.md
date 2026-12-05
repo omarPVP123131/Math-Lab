@@ -6,6 +6,25 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.34.0] — 2026-12-05
+
+**Funciones con estructuras** en «Escritura de programas»: el alumno escribe una función que recibe una estructura de campos enteros (o un arreglo de ellas), en cualquiera de los cinco lenguajes, verificada con casos de prueba. La definición de la estructura ya está en el código inicial.
+
+### Añadido
+
+- **Tipo `pw-st`, «Funciones con estructuras»**, con 20 funciones en tres niveles sobre `Punto`, `Rect`, `Hora`, `Alumno` y `Producto`. Básico, una estructura por valor: área y perímetro de un rectángulo, una hora en minutos, el cuadrante de un punto (0 sobre los ejes), el valor de un producto y la distancia «de taxista» entre dos puntos. Intermedio, por referencia: mover un punto, avanzar una hora (con la vuelta después de las 23:59), escalar un rectángulo y vender un producto (solo si alcanza); y recorridos de un arreglo de estructuras: aprobados, promedio, valor del inventario y subir notas con tope de 100. Avanzado: el `id` del mejor alumno (el primero si empatan), buscar un producto por código, ordenar por nota y desempatar por `id`, un descuento por porcentaje a los productos con al menos 10 piezas, el punto más cercano al origen y la hora más temprana.
+- **Estructuras en la firma.** Por valor: `struct Punto p` en C, `Punto p` en C++ y Java, `p: Punto` en Rust. Para modificarla: `struct Punto *p` en C (con `p->x` o `(*p).x`), `Punto &p` en C++, el objeto en Java y Python y `&mut Punto` en Rust. Un arreglo: `struct Alumno g[]`, `Alumno g[]`, `Alumno[] g`, una lista de objetos en Python y `&[Alumno]` (o `&mut [Alumno]`) en Rust. En C también se acepta `typedef struct { … } Alumno;`, y en C++ `const Rect &r`.
+- **Los cinco analizadores leen estructuras**: la definición (solo campos `int`, que deben coincidir en nombre y orden con el código inicial), los campos en expresiones y asignaciones (`g[i].nota += k`, `p->x++`), variables locales (`struct Alumno t = g[j];`, `Punto q = new Punto(1, 2);`, `Punto(1, 2)` en Python, `Punto { x: 1, y: 2 }` en Rust), asignar una estructura completa y pasarla a funciones auxiliares. En Java y Python `t = g[j]` es otra referencia al mismo objeto, como en el lenguaje real; en Java también `g[j] = new Alumno(…)`. En Python se reconocen el intercambio con tuplas y `for a in g`. En Rust: `#[derive(Clone, Copy)]` (sin él, copiar una estructura es un error, como en `rustc`), `for a in g.iter()`, `g.swap(i, j)`, `g.len()` y las reglas de `mut` y `&mut`.
+- Las llamadas de las pruebas muestran cada estructura entre llaves (`ordena({{1, 80}, {2, 50}}, 2)`), y el resultado de una función que modifica estructuras se muestra con sus campos: «el arreglo debe quedar `{{id = 2, nota = 50}, …}`».
+- **Mensajes para los errores habituales**: campos distintos o en otro orden, `->` con un elemento del arreglo (`g[j]` es una estructura, no un apuntador) o `.` con un apuntador, `Alumno` sin `struct` en C, una estructura recibida por valor cuando la función debe modificarla, reasignar el parámetro en Python (`p = …` no cambia el objeto de quien llama), falta la clase en Python, falta `#[derive(Clone, Copy)]` en Rust, modificar un parámetro por valor o un `&[X]` en Rust. En Java y Python, si un arreglo de estructuras queda con registros repetidos, el mensaje explica que `t = g[j]` no copia el objeto.
+- Pruebas en `npm run test:writing`: 44 casos de los cinco lenguajes (correctos y errores con su mensaje) y las llamadas con llaves; las soluciones de `pw-st` se leen y pasan en los cinco lenguajes y se compilan y ejecutan con gcc, g++, javac, python3 y rustc (`npm run verify:programs`).
+
+### Cambiado
+
+- El intercambio de dos estructuras de un arreglo se lista como intercambio de referencias en Java y Python (`Alumno t = g[j]; g[j] = g[j + 1]; g[j + 1] = t;`), sin crear copias con `new`.
+- Con una sola prueba, el mensaje dice «pasa la prueba» en lugar de «pasa las 1 pruebas».
+- `npm run verify:programs` incluye las estructuras de la solución en los programas que compila.
+
 ## [0.33.0] — 2026-12-05
 
 **Funciones con matrices** en «Escritura de programas»: el alumno escribe una función que recibe una matriz de enteros y la recorre con dos índices, en cualquiera de los cinco lenguajes, verificada con casos de prueba.

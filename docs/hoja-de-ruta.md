@@ -48,7 +48,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Simulacro de examen: temas mezclados, tiempo límite, calificación al final y versión para imprimir con su clave | Disponible | 0.31.0 |
 | Programación 1: escritura de funciones con cadenas, en los cinco lenguajes | Disponible | 0.32.0 |
 | Programación 1: escritura de funciones con matrices, en los cinco lenguajes | Disponible | 0.33.0 |
-| Programación 1: escritura de funciones con estructuras | Prevista | 0.34.0 |
+| Programación 1: escritura de funciones con estructuras, en los cinco lenguajes | Disponible | 0.34.0 |
 | Programación 1: versiones en Python y en Rust de los tipos que aún no las tienen | Prevista | — |
 | Programación 2: clases, listas enlazadas, pilas y colas | Prevista | — |
 
@@ -90,7 +90,7 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.30.0 (publicada) | Rust | Pestaña Rust en los listados de todos los temas cuando el programa compila y significa lo mismo (si no, la razón; por ejemplo, el verificador de préstamos), y escritura de funciones en Rust verificada con las mismas pruebas |
 | 0.32.0 (publicada) | Escritura con cadenas | Funciones que reciben una cadena (`char s[]`, `string`, `String`, `str`, `&str`) y la recorren: contar, buscar, palíndromos, palabras, convertir a entero, anagramas y comparar como `strcmp` |
 | 0.33.0 (publicada) | Escritura con matrices | Funciones que reciben una matriz de enteros (`int m[][C]`, `int[][]`, lista de listas, `&[[i32; C]]`) y sus dimensiones: sumas por renglón y columna, máximo, diagonales, borde, simétrica, triangular, cuadrado mágico, transponer y puntos silla |
-| 0.34.0 (prevista) | Escritura con estructuras | Funciones que reciben una estructura o un arreglo de estructuras (registros con campos enteros): promedios, máximos, búsquedas y actualización de campos |
+| 0.34.0 (publicada) | Escritura con estructuras | Funciones que reciben una estructura (por valor o por referencia) o un arreglo de estructuras con campos enteros: área, horas, cuadrantes, mover y actualizar campos, aprobados, promedio, inventario, el mejor alumno, buscar por código, ordenar por nota y desempatar, descuentos y el más cercano |
 
 ### Geometría
 

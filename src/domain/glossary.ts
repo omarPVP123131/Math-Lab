@@ -1407,7 +1407,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
   },
   {
     id: 'ps-copy', section: 'structs', tex: R`\texttt{struct Punto q = p;}`, name: 'Copia de una estructura',
-    meaning: 'En C y C++, asignar una estructura (o pasarla por valor) copia todos sus campos: después, cambiar la copia no afecta al original. En Java, `Punto q = p;` no copia: los dos nombres son el mismo objeto, y una copia se hace con `new Punto(p.x, p.y)`.',
+    meaning: 'En C y C++, asignar una estructura (o pasarla por valor) copia todos sus campos: después, cambiar la copia no afecta al original. En Java, `Punto q = p;` no copia: los dos nombres son el mismo objeto, y una copia se hace con `new Punto(p.x, p.y)`; en Python pasa lo mismo (`Punto(p.x, p.y)` crea la copia). En Rust, `let q = p;` copia si la estructura lleva `#[derive(Clone, Copy)]`; sin él, la mueve y `p` ya no se puede usar.',
     textPattern: /\bstruct \w+ \w+ = [a-z]\w*(?:\[[^\]]+\])?;/,
   },
   {
