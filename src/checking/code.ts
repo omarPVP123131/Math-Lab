@@ -1,20 +1,22 @@
 // Verificación de una función escrita por el alumno (Escritura de programas). El código se lee con el
-// analizador de C, C++, Java o Python (errores de escritura y de tipos, con línea y columna), se revisa la firma y,
+// analizador de C, C++, Java, Python o Rust (errores de escritura y de tipos, con línea y columna), se revisa la firma y,
 // si se pide, que sea recursiva; después se ejecuta con el intérprete en cada caso de prueba y se informa
 // el primero que falla. Todo ocurre en el navegador, sin compilador ni conexión.
 import type { CodeLang, CodeSpec } from '../domain/types';
 import { setCodeChecker, type CheckResult } from './check';
 import { parseProgram, CodeError, type Parsed } from '../domain/programming/parse';
 import { parsePython } from '../domain/programming/parse-py';
-import { callText, runTest } from '../domain/programming/harness';
+import { parseRust } from '../domain/programming/parse-rs';
+import { callText, runTest, rustSignature } from '../domain/programming/harness';
 import { InvalidProgram } from '../domain/programming/lang';
 import { normalizeOutput } from './output';
 
-const LANG_NAME: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java', py: 'Python' };
+const LANG_NAME: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java', py: 'Python', rs: 'Rust' };
 
 /** La firma esperada, en palabras: «int suma(int a[], int n)». */
 export function signatureText(spec: CodeSpec, lang: CodeLang): string {
   if (lang === 'py') return `def ${spec.fn}(${spec.params.map(x => x.name).join(', ')}):`;
+  if (lang === 'rs') return rustSignature(spec);
   const p = spec.params.map(x => (x.t === 'int[]' ? (lang === 'java' ? `int[] ${x.name}` : `int ${x.name}[]`) : `int ${x.name}`)).join(', ');
   return `${spec.ret} ${spec.fn}(${p})`;
 }
@@ -31,6 +33,9 @@ function runtimeReason(m: string, lang: CodeLang): string {
   if (lang === 'py' && m === 'desbordamiento de int') return 'llega a un número demasiado grande (más de 2147483647): revisa el cálculo';
   if (lang === 'py' && /^índice fuera de rango: -/.test(m)) return 'usa un índice negativo: en estos ejercicios los índices van de 0 a len(a) - 1 (para el último, a[n - 1])';
   if (lang === 'py' && /^índice fuera de/.test(m)) return `se sale de la lista (${m.replace(/arreglo/g, 'lista')})`;
+  if (lang === 'rs' && m === 'desbordamiento de int') return 'un resultado no cabe en un i32 (desbordamiento: en Rust el programa se detiene con un error)';
+  if (lang === 'rs' && /^índice fuera de/.test(m)) return `se sale del arreglo (${m}; en Rust el programa se detiene con un error)`;
+  if (lang === 'rs' && /^variable sin valor: /.test(m)) return `usa la variable ${m.slice(19).replace(/_\d+$/, '')} antes de darle un valor (Rust no lo permitiría)`;
   if (m === 'demasiados pasos') return 'no termina (¿un ciclo infinito?) o hace demasiados pasos';
   if (m === 'recursión demasiado profunda') return 'se llama a sí misma sin terminar (¿falta el caso base, o la llamada no se acerca a él?)';
   if (m === 'desbordamiento de int') return 'un resultado no cabe en un int (desbordamiento)';
@@ -53,12 +58,13 @@ function recursionIssue(p: Parsed, fn: string): string | null {
 }
 
 export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined): CheckResult {
-  const lang: CodeLang = lang0 === 'cpp' || lang0 === 'java' || lang0 === 'py' ? lang0 : 'c';
+  const l0 = lang0 === 'rust' ? 'rs' : lang0 === 'python' ? 'py' : lang0;
+  const lang: CodeLang = l0 === 'cpp' || l0 === 'java' || l0 === 'py' || l0 === 'rs' ? l0 : 'c';
   const code = src.replace(/\r\n?/g, '\n');
   if (!code.trim()) return { status: 'error', message: `Escribe la función ${spec.fn} en ${LANG_NAME[lang]}.` };
   let p: Parsed;
   try {
-    p = lang === 'py' ? parsePython(code, { fn: spec.fn, params: spec.params.map(x => (x.t === 'int[]' ? 'arr' : 'int')) }) : parseProgram(code, lang);
+    p = lang === 'py' ? parsePython(code, { fn: spec.fn, params: spec.params.map(x => (x.t === 'int[]' ? 'arr' : 'int')) }) : lang === 'rs' ? parseRust(code) : parseProgram(code, lang);
   } catch (e) {
     if (e instanceof CodeError) return { status: 'error', message: `Error en la línea ${e.line}, columna ${e.col}: ${e.message}.`.replace(/\.\.$/, '.') };
     throw e;
@@ -72,7 +78,7 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
     if (spec.ret !== 'void' && sig.ret === 'void') return { status: 'error', message: `\`${spec.fn}\` debe devolver el resultado con \`return\`.` };
   }
   const sameParams = lang === 'py' || sig.params.length === spec.params.length && sig.params.every((x, i) => (spec.params[i].t === 'int[]' ? x.t === 'arr' : x.t === 'int'));
-  const okRet = lang === 'py' || sig.ret === spec.ret || (spec.ret === 'int' && sig.ret === 'bool' && lang !== 'java');
+  const okRet = lang === 'py' || sig.ret === spec.ret || (spec.ret === 'int' && sig.ret === 'bool' && lang !== 'java' && lang !== 'rs');
   if (!sameParams || !okRet) return { status: 'error', message: `La firma de \`${spec.fn}\` debe ser \`${want}\`.` };
 
   const tests = spec.tests;

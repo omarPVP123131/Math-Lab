@@ -5,9 +5,9 @@
 // que el listado de la solución sea válido y se comporte igual en C, C++ y Java.
 import type { CodeListing, CodeParam, CodeSpec, CodeTest, Exercise, Step } from '../../types';
 import type { Rng } from '../../rng';
-import { emitProgram, pyVersion, type Func, type Lang } from '../lang';
+import { emitProgram, pyVersion, rsVersion, type Func, type Lang } from '../lang';
 import { parseProgram } from '../parse';
-import { callText, harness, runTest } from '../harness';
+import { callText, harness, runTest, rustSignature } from '../harness';
 import { c, outputTex, type Base } from '../shared';
 
 export type Args = (number | number[])[];
@@ -55,6 +55,7 @@ export function starter(t: Task, py = true): CodeListing {
     cpp: `#include <iostream>\nusing namespace std;\n\n${body('cpp')}`,
     java: body('java'),
     ...(py ? { py: `def ${t.fn}(${t.params.map(x => x.name).join(', ')}):\n    \n` } : {}),
+    rs: `${rustSignature(t)} {\n    \n}\n`,
   };
 }
 
@@ -101,6 +102,7 @@ export function writingExercise(base: Base, r: Rng, t: Task, extraGiven: string[
   for (const lang of ['c', 'cpp', 'java'] as Lang[]) listing[lang] = emitProgram({ funcs, main }, lang);
   if (noPy) listing.noPy = NO_PY;
   else Object.assign(listing, pyVersion({ funcs, main }, true, { maxSteps: 200000, maxDepth: 300, py: true }));
+  Object.assign(listing, rsVersion({ funcs, main }, true, { maxSteps: 200000, maxDepth: 300 }));
   const steps: Step[] = [
     { text: t.idea },
     { text: `Una solución, con un ${c('main')} que la prueba con ${shown === 1 ? 'el ejemplo' : 'los ejemplos'}:`, code: listing },

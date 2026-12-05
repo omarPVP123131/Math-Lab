@@ -6,11 +6,12 @@
 import { Q } from '../../core/numbers/rational';
 import type { BaseLang, CodeLang, CodeListing } from '../types';
 import { emitPython, NoPython } from './python';
+import { emitRust, NoRust } from './rust';
 
-/** Lenguajes del emisor común (Python tiene su propio emisor, python.ts). */
+/** Lenguajes del emisor común (Python y Rust tienen su propio emisor: python.ts y rust.ts). */
 export type Lang = BaseLang;
 export const LANGS: readonly Lang[] = ['c', 'cpp', 'java'];
-export const LANG_LABEL: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java', py: 'Python' };
+export const LANG_LABEL: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java', py: 'Python', rs: 'Rust' };
 
 export type Ty = 'int' | 'double' | 'char';
 export type BinOp = '+' | '-' | '*' | '/' | '%' | '<' | '<=' | '>' | '>=' | '==' | '!=' | '&&' | '||';
@@ -513,8 +514,8 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string): string
   return [`    static class ${d.name} {`, ...d.fields.map(f => `        int ${f};`), '', ...ctor, ...fns, '    }', ''];
 }
 
-export const listing = (body: Stmt[], full: boolean): CodeListing => ({ c: emit(body, 'c', full), cpp: emit(body, 'cpp', full), java: emit(body, 'java', full), ...pyVersion({ funcs: [], main: body }, full) });
-export const listingOf = (p: Program): CodeListing => ({ c: emitProgram(p, 'c'), cpp: emitProgram(p, 'cpp'), java: emitProgram(p, 'java'), ...pyVersion(p, true) });
+export const listing = (body: Stmt[], full: boolean): CodeListing => ({ c: emit(body, 'c', full), cpp: emit(body, 'cpp', full), java: emit(body, 'java', full), ...pyVersion({ funcs: [], main: body }, full), ...rsVersion({ funcs: [], main: body }, full) });
+export const listingOf = (p: Program): CodeListing => ({ c: emitProgram(p, 'c'), cpp: emitProgram(p, 'cpp'), java: emitProgram(p, 'java'), ...pyVersion(p, true), ...rsVersion(p, true) });
 
 /**
  * Versión en Python del programa, si la tiene: se escribe (python.ts) y se ejecuta con `pyCheck` para confirmar
@@ -533,9 +534,25 @@ export function pyVersion(p: Program, full: boolean, opts: RunOptions = {}): { p
   }
   return { py: text };
 }
-/** Listado sin versión en Python (por ejemplo, cuando las opciones están escritas con la sintaxis de C). */
+/**
+ * Versión en Rust del programa, si la tiene (rust.ts). Como en Python, un programa que el intérprete rechaza
+ * se queda sin versión en Rust; la división y el residuo truncan hacia cero como en C, así que no hace falta
+ * otra comprobación.
+ */
+export function rsVersion(p: Program, full: boolean, opts: RunOptions = {}): { rs: string } | { noRs: string } {
+  let text: string;
+  try { text = emitRust(p, full); } catch (e) {
+    if (e instanceof NoRust) return { noRs: `Este programa no tiene versión en Rust: ${e.message}.` };
+    throw e;
+  }
+  try { run(p, opts); } catch {
+    return { noRs: 'Este programa no tiene versión en Rust: el ejercicio trata un comportamiento propio de C, C++ y Java.' };
+  }
+  return { rs: text };
+}
+/** Listado sin versión en Python ni en Rust (por ejemplo, cuando las opciones están escritas con la sintaxis de C). */
 export function withoutPy(l: CodeListing, why: string): CodeListing {
-  return { c: l.c, cpp: l.cpp, java: l.java, noPy: why };
+  return { c: l.c, cpp: l.cpp, java: l.java, noPy: why, noRs: why.replace('en Python', 'en Rust') };
 }
 
 // ── Intérprete ─────────────────────────────────────────────────────────────────────────────────

@@ -2655,13 +2655,13 @@ Respuesta: $\begin{array}{l}\texttt{esPrimo(13)}\;\to\;\texttt{1} \\[2pt] \textt
 
 Campos de respuesta:
 
-- `main`: El código de la función bisiesto en C, C++, Java o Python (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 8 casos de prueba. Ejemplos: `#include <stdio.h>
+- `main`: El código de la función bisiesto en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 8 casos de prueba. Ejemplos: `#include <stdio.h>
 
 int bisiesto(int anio) {
     
 }
 `.
-- `lang`: El lenguaje del código: "c", "cpp", "java" o "py" (Python) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`.
+- `lang`: El lenguaje del código: "c", "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`, `rs`.
 
 ### Patrones e impresión (`pw-print`)
 
@@ -2691,13 +2691,13 @@ Respuesta: $\begin{array}{l}\texttt{piramide(3)}\;\to\;\begin{array}{l}\texttt{~
 
 Campos de respuesta:
 
-- `main`: El código de la función tabla en C, C++, Java o Python (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 7 casos de prueba. Ejemplos: `#include <stdio.h>
+- `main`: El código de la función tabla en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 7 casos de prueba. Ejemplos: `#include <stdio.h>
 
 void tabla(int n) {
     
 }
 `.
-- `lang`: El lenguaje del código: "c", "cpp", "java" o "py" (Python) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`.
+- `lang`: El lenguaje del código: "c", "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`, `rs`.
 
 ### Funciones con arreglos (`pw-arr`)
 
@@ -2729,13 +2729,13 @@ Respuesta: $\begin{array}{l}\texttt{ordena(\{4,~49,~35,~27,~21,~24\},~6)}\;\to\;
 
 Campos de respuesta:
 
-- `main`: El código de la función promedio en C, C++, Java o Python (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 6 casos de prueba. Ejemplos: `#include <stdio.h>
+- `main`: El código de la función promedio en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 6 casos de prueba. Ejemplos: `#include <stdio.h>
 
 int promedio(int a[], int n) {
     
 }
 `.
-- `lang`: El lenguaje del código: "c", "cpp", "java" o "py" (Python) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`.
+- `lang`: El lenguaje del código: "c", "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`, `rs`.
 
 ### Funciones recursivas (`pw-rec`)
 
@@ -2767,10 +2767,10 @@ Respuesta: $\begin{array}{l}\texttt{sumaArreglo(\{2,~20,~14,~11,~9\},~5)}\;\to\;
 
 Campos de respuesta:
 
-- `main`: El código de la función potencia en C, C++, Java o Python (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 8 casos de prueba. Ejemplos: `#include <stdio.h>
+- `main`: El código de la función potencia en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 8 casos de prueba. Ejemplos: `#include <stdio.h>
 
 int potencia(int b, int e) {
     
 }
 `.
-- `lang`: El lenguaje del código: "c", "cpp", "java" o "py" (Python) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`.
+- `lang`: El lenguaje del código: "c", "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`, `rs`.

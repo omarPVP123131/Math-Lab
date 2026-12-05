@@ -1,9 +1,10 @@
 // Escritura de programas (0.28.0): el analizador de C, C++ y Java que lee el código del alumno, el
 // verificador que lo ejecuta con los casos de prueba y los generadores (la solución oficial, escrita en cada
 // lenguaje, debe leerse y pasar todas las pruebas en los tres; el código inicial, no) y, desde 0.29.0, el
-// analizador de Python (la solución en Python también pasa).
+// analizador de Python (la solución en Python también pasa) y, desde 0.30.0, el de Rust.
 import { parseProgram, CodeError } from '../src/domain/programming/parse';
 import { parsePython } from '../src/domain/programming/parse-py';
+import { parseRust } from '../src/domain/programming/parse-rs';
 import { checkCode } from '../src/checking/code';
 import { check } from '../src/checking/check';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
@@ -92,6 +93,50 @@ const dm = spec({ fn: 'f', params: [{ t: 'int', name: 'n' }], tests: [{ args: [-
 ok(st('def f(n):\n    return n // 2', 'py', dm).status === 'correct', 'Python: // redondea hacia abajo');
 ok(check(fact, { main: 'def fact(n):\n    return 1 if n < 2 else n * fact(n - 1)', lang: 'py' }).status === 'correct', 'check con lang = py');
 
+// ── Rust ──
+const rerr = (src: string) => { try { parseRust(src); return null; } catch (e) { return e instanceof CodeError ? e : null; } };
+{
+  const e = rerr('fn f(n: i32) -> i32 {\n    let x = n\n    x\n}');
+  ok(e && e.line === 3 && e.message.includes(';'), 'Rust: falta ; (línea del siguiente símbolo)', e);
+  ok(rerr('fn f(n: i32) -> i32 { if n { 1 } else { 0 } }')?.message.includes('bool'), 'Rust: condición entera no compila');
+  ok(rerr('fn f(n: i32) -> i32 { let x = 1; x += n; x }')?.message.includes('let mut'), 'Rust: modificar sin mut');
+  ok(rerr('fn f(n: i32) -> i32 { n += 1; n }')?.message.includes('mut n: i32'), 'Rust: parámetro sin mut');
+  ok(rerr('fn f(a: &[i32], n: i32) { a[0] = n; }')?.message.includes('&mut [i32]'), 'Rust: escribir en &[i32]');
+  ok(rerr('fn g(a: &mut [i32]) { a[0] = 1; }\nfn f(a: &mut [i32], n: i32) { let b = [0; 3]; g(&b); }')?.message.includes('&mut b'), 'Rust: pasar &a a &mut [i32]');
+  ok(rerr('fn f(n: i32) -> i32 { let mut i = 0; i++; i }')?.message.includes('+= 1'), 'Rust: ++ no existe');
+  ok(rerr('fn f(n: i32) -> i64 { 0 }')?.message.includes('i32'), 'Rust: solo i32');
+  ok(rerr('fn f(n: i32) -> i32 { let x = 2.5; 0 }')?.message.includes('enteros'), 'Rust: sin decimales');
+  ok(rerr('fn f(n: i32) -> i32 { match n { 0 => 1, _ => 2 } }')?.message.includes('match'), 'Rust: match no se admite');
+  ok(rerr('fn f(n: i32) -> bool { 0 < n < 5 }')?.message.includes('encadenan'), 'Rust: comparaciones encadenadas');
+  ok(rerr('fn f(n: i32) -> i32 { let b = [0; n]; 0 }')?.message.includes('vec!'), 'Rust: [0; n] con tamaño variable');
+  ok(rerr('fn f(n: i32) { println!("{:?}", n); }')?.message.includes('{}'), 'Rust: formato {:?}');
+  ok(rerr('fn f(n: i32) -> i32 { !n }')?.message.includes('bits'), 'Rust: ! sobre un entero');
+  ok(rerr('fn f(n: i32) { n }')?.message.includes('-> i32'), 'Rust: valor final en una función sin -> i32');
+  ok(rerr('fn f(n: i32) -> i32 { let x = if n > 0 { 1 }; x }')?.message.includes('else'), 'Rust: if como valor sin else');
+  ok(parseRust('fn f(n: i32) -> i32 { g(n) + 1 }\nfn g(n: i32) -> i32 { n }\nfn main() { println!("{}", f(2)); }').funcs.length === 2, 'Rust: función escrita más abajo; main se ignora');
+}
+const rs = (src: string, s = fact) => checkCode(s, src, 'rs');
+ok(rs('fn fact(n: i32) -> i32 {\n    if n == 0 { 1 } else { n * fact(n - 1) }\n}').status === 'correct', 'Rust: if como expresión final');
+ok(rs('fn fact(n: i32) -> i32 {\n    if n == 0 {\n        return 1;\n    }\n    n * fact(n - 1)\n}').status === 'correct', 'Rust: return y expresión final');
+ok(rs('fn fact(n: i32) -> i32 { let mut f = 1; for i in 2..=n { f *= i; } f }').status === 'partial', 'Rust: con ciclo, no recursiva');
+{ const r = rs('fn fact(n: i32) -> i32 { let mut f = 1; for i in 1..=n * 20 { f *= i; } f }'); ok(r.status === 'wrong' && r.message.includes('i32'), 'Rust: desbordamiento de i32', r); }
+{ const r = rs('fn fact(n: u32) -> u32 { 1 }'); ok(r.status === 'error' && r.message.includes('i32'), 'Rust: tipo distinto en la firma', r); }
+{ const r = rs('fn fact(n: i32) -> bool { true }'); ok(r.status === 'error' && r.message.includes('fn fact(n: i32) -> i32'), 'Rust: firma con -> bool', r); }
+ok(rs('fn tri(n: i32) {\n    for i in 1..=n {\n        println!("{}", "*".repeat(i as usize));\n    }\n}', tri).status === 'correct', 'Rust: "*".repeat');
+ok(rs('fn tri(n: i32) {\n    for i in 0..n {\n        for _j in 0..=i {\n            print!("*");\n        }\n        println!();\n    }\n}', tri).status === 'correct', 'Rust: print! y println!()');
+ok(rs('fn inv(a: &mut [i32], n: i32) {\n    let (mut i, mut j) = (0, n - 1);\n}', inv).status === 'error', 'Rust: tuplas no se admiten');
+ok(rs('fn inv(a: &mut [i32], n: i32) {\n    let mut i = 0;\n    let mut j = n - 1;\n    while i < j {\n        a.swap(i as usize, j as usize);\n        i += 1;\n        j -= 1;\n    }\n}', inv).status === 'correct', 'Rust: swap');
+ok(rs('fn inv(a: &mut [i32], n: i32) {\n    for i in 0..(n / 2) as usize {\n        let t = a[i];\n        a[i] = a[a.len() - 1 - i];\n        a[a.len() - 1 - i] = t;\n    }\n}', inv).status === 'correct', 'Rust: índices usize y len()');
+{
+  const suma = spec({ fn: 'suma', params: [{ t: 'int[]', name: 'a' }, { t: 'int', name: 'n' }], tests: [{ args: [[1, 2, 3], 3], expected: '6' }, { args: [[5], 1], expected: '5' }] });
+  ok(rs('fn suma(a: &[i32], n: i32) -> i32 {\n    let mut s = 0;\n    for x in a.iter() {\n        s += *x;\n    }\n    s\n}', suma).status === 'correct', 'Rust: for x in a.iter()');
+  ok(rs('fn suma(a: &[i32], n: i32) -> i32 {\n    let mut s = 0;\n    for &x in a { s += x; }\n    s\n}', suma).status === 'correct', 'Rust: for &x in a');
+  ok(rs('fn suma(a: &[i32], n: i32) -> i32 {\n    let mut s = 0;\n    for i in (0..n).rev() { s += a[i as usize]; }\n    let s = s * 1;\n    s\n}', suma).status === 'correct', 'Rust: (0..n).rev() y sombreado');
+  ok(rs('fn suma(a: &[i32], n: i32) -> i32 {\n    let mut b = vec![0; n as usize];\n    let mut s = 0;\n    for i in 0..n as usize { b[i] = a[i]; s = s + b[i]; }\n    return s;\n}', suma).status === 'correct', 'Rust: vec![0; n]');
+  ok(rs('use std::cmp::max;\nfn suma(a: &[i32], n: i32) -> i32 {\n    let mut m = i32::MIN;\n    let mut s = 0;\n    for i in 0..n { m = max(m, a[i as usize]); s += a[i as usize]; }\n    let r = if m > -1000 { s } else { 0 };\n    r\n}', suma).status === 'correct', 'Rust: use std::cmp::max, i32::MIN e if como valor');
+}
+ok(check(fact, { main: 'fn fact(n: i32) -> i32 { if n < 2 { 1 } else { n * fact(n - 1) } }', lang: 'rust' }).status === 'correct', 'check con lang = rust');
+
 // ── Generadores: la solución pasa en los tres lenguajes y el código inicial no ──
 const ids = GENERATORS.filter(g => g.topic === 'writing').map(g => g.id);
 ok(ids.join() === 'pw-num,pw-print,pw-arr,pw-rec', 'tipos de Escritura de programas', ids);
@@ -118,6 +163,13 @@ for (const id of ids) for (const d of [1, 2, 3] as const) for (let seed = 1; see
     ok(r.status === 'correct', `${name} (py): la solución pasa`, r.message);
     ok(a.starter.py.startsWith(`def ${a.fn}(`) && checkCode(a, a.starter.py, 'py').status !== 'correct', `${name} (py): el código inicial tiene la firma y no pasa`);
     pyCount++;
+  }
+  // Rust: la solución en Rust pasa y el código inicial no.
+  ok(sol.rs !== undefined && a.starter.rs !== undefined, `${name}: versión en Rust`, sol.noRs);
+  if (sol.rs !== undefined && a.starter.rs !== undefined) {
+    const r = checkCode(a, sol.rs, 'rs');
+    ok(r.status === 'correct', `${name} (rs): la solución pasa`, r.message);
+    ok(a.starter.rs.startsWith(`fn ${a.fn}(`) && checkCode(a, a.starter.rs, 'rs').status !== 'correct', `${name} (rs): el código inicial tiene la firma y no pasa`);
   }
   ok(new Set(a.tests.map(t => JSON.stringify(t.args))).size === a.tests.length, `${name}: pruebas sin repetir`);
 }

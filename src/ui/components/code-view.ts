@@ -1,24 +1,26 @@
-// Listado de un programa en C, C++, Java o Python, con pestañas para elegir el lenguaje (la elección se guarda
-// en las preferencias y vale para todos los ejercicios) y un resaltado de sintaxis sencillo. Si el programa
-// no tiene versión en Python, la pestaña Python explica por qué y muestra la versión en C.
+// Listado de un programa en C, C++, Java, Python o Rust, con pestañas para elegir el lenguaje (la elección se
+// guarda en las preferencias y vale para todos los ejercicios) y un resaltado de sintaxis sencillo. Si el
+// programa no tiene versión en Python o en Rust, esa pestaña explica por qué y muestra la versión en C.
 import type { CodeLang, CodeListing } from '../../domain/types';
 import { h } from '../dom';
 import { esc } from '../adapters/katex';
 
-export const LANG_LABEL: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java', py: 'Python' };
-export const CODE_LANGS: CodeLang[] = ['c', 'cpp', 'java', 'py'];
+export const LANG_LABEL: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java', py: 'Python', rs: 'Rust' };
+export const CODE_LANGS: CodeLang[] = ['c', 'cpp', 'java', 'py', 'rs'];
 const LANGS = CODE_LANGS;
 
 const KEYWORDS = new Set(['int', 'double', 'float', 'char', 'bool', 'boolean', 'long', 'void', 'return', 'if', 'else', 'for', 'while', 'do', 'switch', 'case', 'default', 'break', 'continue',
   'public', 'static', 'class', 'new', 'true', 'false', 'using', 'namespace', 'const', 'final', 'String', 'include']);
 const PY_KEYWORDS = new Set(['def', 'return', 'if', 'elif', 'else', 'for', 'in', 'while', 'break', 'continue', 'pass', 'and', 'or', 'not', 'is', 'True', 'False', 'None',
   'class', 'match', 'case', 'self', 'range', 'len', 'print', 'int', 'float', 'chr', 'ord', 'abs', 'max', 'min']);
+const RS_KEYWORDS = new Set(['fn', 'let', 'mut', 'return', 'if', 'else', 'for', 'in', 'while', 'loop', 'match', 'break', 'continue', 'struct', 'impl', 'self', 'Self',
+  'true', 'false', 'as', 'pub', 'use', 'i32', 'f64', 'usize', 'u8', 'bool', 'char', 'str', 'derive', 'Clone', 'Copy', 'println', 'print', 'vec']);
 const TOKEN = /(\/\/[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])')|(#\s*\w+(?:\s*<[^>]*>)?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g;
 const PY_TOKEN = /(#[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(@\w+)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g;
 
 /** HTML resaltado de un listado: comentarios, cadenas, directivas, números y palabras reservadas. */
 export function highlight(src: string, lang: CodeLang = 'c'): string {
-  const KEYWORDS_ = lang === 'py' ? PY_KEYWORDS : KEYWORDS;
+  const KEYWORDS_ = lang === 'py' ? PY_KEYWORDS : lang === 'rs' ? RS_KEYWORDS : KEYWORDS;
   let out = '', last = 0;
   for (const m of src.matchAll(lang === 'py' ? PY_TOKEN : TOKEN)) {
     out += esc(src.slice(last, m.index));
@@ -53,10 +55,10 @@ export function CodeView(code: CodeListing, lang: CodeLang, onLang: (l: CodeLang
     current = LANGS.includes(l) ? l : 'c';
     btns.forEach(b => { const on = b.dataset.lang === current; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle('on', on); });
     pre.setAttribute('aria-labelledby', `${uid}-${current}`);
-    // Sin versión en Python: se dice por qué y se muestra el programa en C.
-    const missing = current === 'py' && code.py === undefined;
+    // Sin versión en Python o en Rust: se dice por qué y se muestra el programa en C.
+    const missing = (current === 'py' && code.py === undefined) || (current === 'rs' && code.rs === undefined);
     note.hidden = !missing;
-    note.textContent = missing ? `${code.noPy ?? 'Este programa no tiene versión en Python.'} Se muestra en C.` : '';
+    note.textContent = !missing ? '' : current === 'py' ? `${code.noPy ?? 'Este programa no tiene versión en Python.'} Se muestra en C.` : `${code.noRs ?? 'Este programa no tiene versión en Rust.'} Se muestra en C.`;
     const shown: CodeLang = missing ? 'c' : current;
     const lines = (code[shown] ?? code.c).split('\n');
     pre.innerHTML = `<code>${lines.map(l => `<span class="ln">${highlight(l, shown) || ' '}</span>`).join('\n')}</code>`;

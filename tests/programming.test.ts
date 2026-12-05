@@ -3,7 +3,8 @@
 // ciclos), listados en los tres lenguajes y verificación de la salida escrita por el alumno.
 // La comparación con compiladores reales está en scripts/verify-programs.ts (npm run verify:programs).
 import { emitPython } from '../src/domain/programming/python';
-import { pyVersion } from '../src/domain/programming/lang';
+import { pyVersion, rsVersion } from '../src/domain/programming/lang';
+import { emitRust, NoRust } from '../src/domain/programming/rust';
 import { arr, aset, at, at2, bin, box, bvar, call, cast, ch, chr, dbl, decl, deref, dset, exec, fn, inc, int, len, listing, listingOf, mat, mset, mstep, mzeros, peq, print, ptr, rarg, ret, rset, rstep, run, rvar, set, step, str, v, zeros, sdecl, scopy, salias, fset, fld, optr, mexec, sval, sref, oself, type Expr, type Program, type Stmt } from '../src/domain/programming/lang';
 import { binaria, bubble, bubblePasses, insertion, insertionPasses, muestra, selection, selectionPasses } from '../src/domain/programming/sorting/lib';
 import { checkOutput } from '../src/checking/output';
@@ -218,7 +219,7 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
 
 // Cada ejercicio muestra un programa completo, distinto en cada lenguaje (si fuera el mismo texto en C, C++ y Java,
 // cambiar de pestaña no cambiaría nada).
-const pyTypes = new Map<string, number>();
+const pyTypes = new Map<string, number>(), rsTypes = new Map<string, number>();
 for (const g of GENERATORS.filter(g => AREA_TOPICS.programming.includes(g.topic))) for (const d of [1, 2, 3] as const) for (let seed = 1; seed <= 8; seed++) {
   // En «Escritura de programas» el listado completo está en la solución (el enunciado no tiene programa).
   const ex = makeExercise(g.id, d, seed);
@@ -232,7 +233,12 @@ for (const g of GENERATORS.filter(g => AREA_TOPICS.programming.includes(g.topic)
   ok((code.py === undefined) !== (code.noPy === undefined), `${id}: versión en Python o la razón de que no la haya`, code.noPy);
   if (code.py !== undefined) ok(!/;\s*$/m.test(code.py) && !/[^\x00-\x7f]/.test(code.py) && !/\b(printf|cout|System\.out|int main)\b/.test(code.py), `${id}: la versión en Python parece Python`, code.py);
   pyTypes.set(g.id, (pyTypes.get(g.id) ?? 0) + (code.py !== undefined ? 1 : 0));
+  // Rust: o hay versión (solo ASCII, con println! o print!, sin printf ni cout) o una razón.
+  ok((code.rs === undefined) !== (code.noRs === undefined), `${id}: versión en Rust o la razón de que no la haya`, code.noRs);
+  if (code.rs !== undefined) ok(!/[^\x00-\x7f]/.test(code.rs) && /\bfn main\(\)/.test(code.rs) && !/\b(printf|cout|System\.out|int main|def )\b/.test(code.rs) && !/\+\+|--/.test(code.rs.replace(/\/\/.*$/gm, '')), `${id}: la versión en Rust parece Rust`, code.rs);
+  rsTypes.set(g.id, (rsTypes.get(g.id) ?? 0) + (code.rs !== undefined ? 1 : 0));
 }
+ok([...rsTypes.values()].filter(n => n > 0).length >= 0.7 * rsTypes.size, 'tipos con versión en Rust', Object.fromEntries(rsTypes));
 // Al menos 3 de cada 4 tipos de ejercicio tienen versión en Python en alguna semilla.
 ok([...pyTypes.values()].filter(n => n > 0).length >= 0.75 * pyTypes.size, 'tipos con versión en Python', Object.fromEntries(pyTypes));
 
@@ -248,6 +254,17 @@ ok([...pyTypes.values()].filter(n => n > 0).length >= 0.75 * pyTypes.size, 'tipo
   ok('py' in pyVersion(pos, true), 'con positivos sí hay versión en Python');
   { let threw = false; try { emitPython({ funcs: [], main: [decl('int', ['a', int(1)], ['b', bin('+', inc('a', '++', true), int(1))])] }, false); } catch { threw = true; } ok(threw, 'a++ dentro de una expresión no tiene versión en Python'); }
   ok(run([decl('int', ['a', int(-7)]), print(true, bin('/', v('a'), int(2)), ' ', bin('%', v('a'), int(2)))], { py: true }).out === '-4 1\n', 'con py, // y % redondean hacia abajo');
+}
+// ── Versión en Rust (0.30.0) ──
+{
+  const r = (body: Stmt[], funcs: Program['funcs'] = []) => emitRust({ funcs, main: body }, true);
+  const neg7 = { funcs: [], main: [decl('int', ['a', int(-7)]), print(true, bin('/', v('a'), int(2)), ' ', bin('%', v('a'), int(2)))] } as Program;
+  ok('rs' in rsVersion(neg7, true) && (rsVersion(neg7, true) as { rs: string }).rs.includes('a / 2'), '-7 / 2 sí tiene versión en Rust (trunca hacia cero como C)');
+  ok(r([decl('int', ['s', int(0)]), { k: 'for', init: decl('int', ['i', int(0)]), c: bin('<', v('i'), int(5)), upd: step('i'), body: [set('s', v('i'), '+=')] }]).includes('for i in 0..5 {'), 'for con contador: rango');
+  ok(r([decl('int', ['s', int(0)]), { k: 'for', init: decl('int', ['i', int(9)]), c: bin('>=', v('i'), int(0)), upd: set('i', int(3), '-='), body: [set('s', v('i'), '+=')] }]).includes('for i in (0..=9).rev().step_by(3) {'), 'for hacia abajo: rev y step_by');
+  ok(r([decl('int', ['i', int(0)]), { k: 'do', body: [step('i')], c: bin('<', v('i'), int(3)) }]).includes('loop {'), 'do-while: loop con break');
+  ok(/let mut s = 0;[\s\S]*let t = 1;/.test(r([decl('int', ['s', int(0)], ['t', int(1)]), set('s', v('t'), '+='), print(true, v('s'))])), 'mut solo en lo que cambia');
+  { let threw = false; try { emitRust({ funcs: [], main: [decl('int', ['a', int(1)], ['b', bin('+', inc('a', '++', true), int(1))])] }, false); } catch (e) { threw = e instanceof NoRust; } ok(threw, 'a++ dentro de una expresión no tiene versión en Rust'); }
 }
 console.log(`programación: ${checks} comprobaciones, ${fails} fallos`);
 if (fails) process.exit(1);

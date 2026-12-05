@@ -43,7 +43,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 1: búsqueda y ordenamiento | Disponible | 0.27.0 |
 | Programación 1: escritura de programas (funciones calificadas con casos de prueba) | Disponible | 0.28.0 |
 | Programación 1: Python como cuarto lenguaje | Disponible | 0.29.0 |
-| Programación 1: Rust como quinto lenguaje | Siguiente | 0.30.0 |
+| Programación 1: Rust como quinto lenguaje | Disponible | 0.30.0 |
 
 ## Cálculo y Geometría
 
@@ -80,7 +80,7 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.27.0 (publicada) | Búsqueda y ordenamiento | Búsqueda lineal (primera y última aparición, el error de devolver −1 dentro del ciclo, arreglos ordenados), búsqueda binaria con su rastreo (y la primera aparición con repetidos), burbuja, selección e inserción pasada a pasada, y completar cada algoritmo |
 | 0.28.0 (publicada) | Escritura de programas | El alumno escribe una función en C, C++ o Java, verificada en el navegador con casos de prueba: funciones numéricas, patrones impresos, funciones con arreglos y funciones recursivas |
 | 0.29.0 (publicada) | Python | Pestaña Python en los listados de todos los temas cuando el programa significa lo mismo (si no, la razón), y escritura de funciones en Python verificada con las mismas pruebas |
-| 0.30.0 (siguiente) | Rust | Todos los temas de Programación 1 también en Rust |
+| 0.30.0 (publicada) | Rust | Pestaña Rust en los listados de todos los temas cuando el programa compila y significa lo mismo (si no, la razón; por ejemplo, el verificador de préstamos), y escritura de funciones en Rust verificada con las mismas pruebas |
 
 ### Geometría
 

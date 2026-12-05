@@ -76,7 +76,7 @@ jobs:
           retention-days: 7
 
   programs:
-    name: Programación 1 (gcc, g++, Java y Python)
+    name: Programación 1 (gcc, g++, Java, Python y Rust)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -91,6 +91,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
       - name: Instalación
         run: npm ci
       - name: Programas de los ejercicios compilados y ejecutados en C, C++ y Java, y en Python

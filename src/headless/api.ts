@@ -98,7 +98,7 @@ export interface ExerciseView {
   arrows?: ArrowsView;
   /** grafo dirigido de una relación que forma parte del enunciado (relaciones en conjuntos finitos) */
   graph?: GraphView;
-  /** programa del enunciado (Programación 1): el mismo en C, C++ y Java, y en Python si tiene versión (py; si no, noPy dice por qué) */
+  /** programa del enunciado (Programación 1): el mismo en C, C++ y Java, y en Python y Rust si tienen versión (py y rs; si no, noPy y noRs dicen por qué) */
   code?: CodeListing;
   answer: {
     kind: AnswerSpec['kind'];
@@ -121,7 +121,7 @@ export interface ExerciseView {
 export function answerInstructions(a: AnswerSpec): string {
   if (a.kind === 'choice') return `Envíe answers = { "choice": "<id>" } con uno de: ${a.options.map(o => `"${o.id}" (${o.label})`).join(', ')}. También se acepta la etiqueta.`;
   if (a.kind === 'output') return 'Envíe answers = { "main": "..." } con la salida exacta del programa: un salto de línea (o \\n) entre líneas. No cuentan los espacios al final de cada línea ni los saltos de línea del final; los espacios entre valores sí.';
-  if (a.kind === 'code') return `Envíe answers = { "main": "<código>", "lang": "c" | "cpp" | "java" | "py" } con la función ${a.fn} completa (su firma está en starter, el código inicial de cada lenguaje). Se lee el código, se revisa la firma${a.recursion ? ', que sea recursiva sin ciclos' : ''} y se ejecuta con ${a.tests.length} casos de prueba; los errores de escritura indican línea y columna.`;
+  if (a.kind === 'code') return `Envíe answers = { "main": "<código>", "lang": "c" | "cpp" | "java" | "py" | "rs" } con la función ${a.fn} completa (su firma está en starter, el código inicial de cada lenguaje). Se lee el código, se revisa la firma${a.recursion ? ', que sea recursiva sin ciclos' : ''} y se ejecuta con ${a.tests.length} casos de prueba; los errores de escritura indican línea y columna.`;
   if (a.kind === 'proof') return `${a.multi ? 'Respuesta por partes' : 'Demostración por partes'}: envíe answers = { ${a.parts.map(p => `"${p.key}": ${p.spec.kind === 'choice' ? '"<id>"' : '"..."'}`).join(', ')} } con una respuesta por parte (${a.parts.map(p => `${p.key} = ${p.title.toLowerCase()}`).join('; ')}). Cada parte se califica por separado; el formato de cada una está en fields.`;
   const keys = answerFields(a).map(f => `"${f.key}": "..."`).join(', ');
   return `Envíe answers = { ${keys} }. Se acepta LaTeX o texto plano (sqrt(3), pi, ±, ∪, ∩, A', {1,2}); se normaliza antes de calificar.`;

@@ -48,3 +48,9 @@ export function callText(spec: Pick<CodeSpec, 'fn'>, t: CodeTest): string {
 export function runTest(funcs: Func[], spec: Shape, t: CodeTest, student: boolean, py = false): RunResult {
   return run({ funcs, main: harness(spec, t) }, student ? { lenient: true, maxSteps: 1000000, maxDepth: 300, py } : { maxSteps: 200000, maxDepth: 300, py });
 }
+
+/** Firma en Rust: un arreglo es &[i32], o &mut [i32] si la función lo modifica (modo 'arr'). */
+export function rustSignature(spec: Pick<CodeSpec, 'fn' | 'ret' | 'params' | 'mode'>): string {
+  const p = spec.params.map(x => `${x.name}: ${x.t === 'int[]' ? (spec.mode === 'arr' ? '&mut [i32]' : '&[i32]') : 'i32'}`).join(', ');
+  return `fn ${spec.fn}(${p})${spec.ret === 'int' ? ' -> i32' : ''}`;
+}

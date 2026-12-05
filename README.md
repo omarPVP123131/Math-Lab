@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.29.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.30.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -24,7 +24,7 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 - **Verificación exacta.** Racionales de precisión arbitraria, radicales y ángulos notables. La comparación numérica solo se utiliza cuando no existe forma exacta, y la interfaz lo indica.
 - **Retroalimentación precisa.** Distingue entre respuestas correctas, correctas en una forma no pedida, incompletas e incorrectas, y explica el motivo.
 - **Glosario de notación** por tema, con los símbolos del ejercicio actual destacados, los símbolos que cambian de significado según el tema y las abreviaturas; también en el modo sin interfaz y en [docs/glosario.md](docs/glosario.md).
-- **Programación en C, C++, Java y Python:** el mismo programa en cada lenguaje, con pestañas y resaltado de sintaxis (Python, cuando significa lo mismo); la salida se escribe tal cual y se califica línea por línea, la solución incluye tablas de rastreo, y las funciones que escribe el alumno se califican con casos de prueba. Las respuestas se comprueban compilando y ejecutando los programas con gcc, g++, Java y python3.
+- **Programación en C, C++, Java, Python y Rust:** el mismo programa en cada lenguaje, con pestañas y resaltado de sintaxis (Python y Rust, cuando significan lo mismo); la salida se escribe tal cual y se califica línea por línea, la solución incluye tablas de rastreo, y las funciones que escribe el alumno se califican con casos de prueba. Las respuestas se comprueban compilando y ejecutando los programas con gcc, g++, Java, python3 y rustc.
 - **Diagramas de Venn interactivos:** leer la región sombreada, sombrear una expresión con clic o con casillas accesibles y contar elementos por regiones.
 - **Relaciones de equivalencia** con grafos dirigidos: propiedades con contraejemplos, clausuras explicadas paso a paso, clases y conjunto cociente.
 - **Funciones** con diagramas sagitales y respuestas en forma de intervalo, comparadas de forma exacta: (−∞, 1) ∪ (1, ∞) y ℝ ∖ {1} valen lo mismo.
@@ -67,7 +67,7 @@ Con este tema, todas las preguntas de los tres exámenes de Cálculo tienen ejer
 
 ### Programación 1
 
-Cada ejercicio muestra el mismo programa en C, C++ y Java (con pestañas; la elección se recuerda) y su salida es la misma en los tres; desde 0.29.0 también en Python cuando el programa da la misma salida (si no, la pestaña explica por qué). Los programas se compilan y ejecutan con gcc, g++, Java y python3 en la integración continua para comprobar las respuestas.
+Cada ejercicio muestra el mismo programa en C, C++ y Java (con pestañas; la elección se recuerda) y su salida es la misma en los tres; desde 0.29.0 también en Python y desde 0.30.0 en Rust cuando el programa da la misma salida y compila (si no, la pestaña explica por qué). Los programas se compilan y ejecutan con gcc, g++, Java, python3 y rustc en la integración continua para comprobar las respuestas.
 
 | Tema | Tipos de ejercicio |
 |---|---|

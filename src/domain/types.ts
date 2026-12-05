@@ -81,14 +81,15 @@ export interface Step {
 export interface TableSpec { head: string[]; rows: string[][]; caption?: string }
 
 /** Lenguajes de los listados de Programación. */
-export type CodeLang = 'c' | 'cpp' | 'java' | 'py';
-/** Los lenguajes con los que se escriben todos los programas; Python solo cuando significa lo mismo. */
+export type CodeLang = 'c' | 'cpp' | 'java' | 'py' | 'rs';
+/** Los lenguajes con los que se escriben todos los programas; Python y Rust solo cuando significan lo mismo. */
 export type BaseLang = 'c' | 'cpp' | 'java';
 /**
  * El mismo programa escrito en C, C++ y Java (mismo significado y misma salida en los tres) y, desde 0.29.0,
- * en Python cuando tiene un equivalente con la misma salida; si no, `noPy` explica por qué.
+ * en Python cuando tiene un equivalente con la misma salida; si no, `noPy` explica por qué. Desde 0.30.0,
+ * también en Rust (`rs`, o `noRs` con el motivo).
  */
-export interface CodeListing { c: string; cpp: string; java: string; py?: string; noPy?: string }
+export interface CodeListing { c: string; cpp: string; java: string; py?: string; noPy?: string; rs?: string; noRs?: string }
 
 /** Grafo dirigido de una relación en un conjunto finito: un vértice por elemento y una flecha por par. */
 export interface GraphSpec {
@@ -173,9 +174,9 @@ export type AnswerSpec =
    */
   | { kind: 'output'; expected: string; label?: string; traps?: { expected: string; message: string }[] }
   /**
-   * función que escribe el alumno en C, C++, Java o Python (Escritura de programas): se lee su código, se ejecuta
+   * función que escribe el alumno en C, C++, Java, Python o Rust (Escritura de programas): se lee su código, se ejecuta
    * con el intérprete en cada caso de prueba y se compara con la salida esperada (calculada con la
-   * solución oficial). Se envía con las claves `main` (el código) y `lang` ('c', 'cpp', 'java' o 'py').
+   * solución oficial). Se envía con las claves `main` (el código) y `lang` ('c', 'cpp', 'java', 'py' o 'rs').
    */
   | CodeSpec
   // Respuesta por partes: demostración estructurada (inducción) o, con `multi`, varios resultados

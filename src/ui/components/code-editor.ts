@@ -1,4 +1,4 @@
-// Editor del código que escribe el alumno (Escritura de programas): pestañas de lenguaje (C, C++, Java y Python, la
+// Editor del código que escribe el alumno (Escritura de programas): pestañas de lenguaje (C, C++, Java, Python y Rust, la
 // misma preferencia que los listados) y un área de texto monoespaciada con números de línea. Cada lenguaje
 // guarda su propio borrador; al cambiar de pestaña se conserva lo escrito en la otra. Tab sangra (Mayús+Tab
 // quita la sangría), Enter conserva la sangría de la línea (y la aumenta después de «{», y en Python después
@@ -20,7 +20,7 @@ export interface CodeEditor {
 
 export function CodeEditor(o: { id: string; starter: CodeListing; lang: CodeLang; label: string; describedBy: string; onSubmit: () => void; onLang: (l: CodeLang) => void }): CodeEditor {
   const start = (l: CodeLang) => o.starter[l] ?? '';
-  // Solo los lenguajes con código inicial (Python falta si el ejercicio no se ofrece en Python).
+  // Solo los lenguajes con código inicial (Python o Rust faltan si el ejercicio no se ofrece en ellos).
   const LANGS = CODE_LANGS.filter(l => o.starter[l] !== undefined);
   const drafts = Object.fromEntries(LANGS.map(l => [l, start(l)])) as Record<CodeLang, string>;
   let current: CodeLang = LANGS.includes(o.lang) ? o.lang : 'c';

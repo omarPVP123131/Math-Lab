@@ -392,3 +392,37 @@ test('Python: pestaña en los listados (o la razón de que no haya versión) y f
   await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
 });
+
+test('Rust: pestaña en los listados (o la razón de que no haya versión) y funciones escritas en Rust', async ({ page }) => {
+  test.setTimeout(90_000);
+  await openExercise(page, 'pl-trace/2/5');
+  const panel = page.getByRole('tabpanel');
+  await page.getByRole('tab', { name: 'Rust' }).click();
+  await expect(panel).toContainText('let mut pasos = 0;');
+  await expect(panel).toContainText('print!("{} ", n);');
+  await expect(panel).not.toContainText('printf');
+  // Un ejercicio sin versión en Rust (el verificador de préstamos no lo permitiría) lo explica y muestra el programa en C.
+  await openExercise(page, 'pp-alias/1/1');
+  await expect(page.getByRole('tab', { name: 'Rust' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.code-note')).toContainText('no tiene versión en Rust');
+  await expect(page.getByRole('tabpanel')).toContainText('printf');
+  // Escritura en Rust: el código inicial es la firma con &mut [i32], Enter sangra después de «{» y se verifica con las pruebas.
+  const id = 'pw-arr/2/3';
+  const a = exOf(id).answer;
+  if (a.kind !== 'code') throw new Error('se esperaba código');
+  await openExercise(page, id);
+  const ta = page.locator('textarea.code-input');
+  await expect(ta).toHaveValue(a.starter.rs!);
+  await ta.fill('fn invierte(a: &mut [i32], n: i32) {\n    let mut i = 0;\n    let mut j = n - 1;\n    while i < j {\n        a.swap(i as usize, j as usize);\n        i += 1;\n        j -= 1;\n    }\n}');
+  await ta.press('Control+Enter');
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await ta.fill('fn invierte(a: &mut [i32], n: i32) {\n    let i = 0;\n    i += 1;\n}');
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('let mut i');
+  await expect(feedback(page)).toContainText('línea 3');
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution .code-view').first()).toContainText('fn invierte(a: &mut [i32], n: i32) {');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});

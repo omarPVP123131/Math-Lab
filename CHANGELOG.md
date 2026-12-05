@@ -6,6 +6,20 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.30.0] — 2026-12-05
+
+Programación 1 suma **Rust** como quinto lenguaje, junto a C, C++, Java y Python: en los listados de todos los temas y en la escritura de programas.
+
+### Añadido
+
+- **Pestaña Rust** en los programas de los diez temas. La versión en Rust se escribe a partir del mismo programa: `i32`, `f64` y `char` con conversiones explícitas (`as`), `let` y `let mut` solo donde la variable cambia, `for` con rangos (`0..n`, `(a..=b).rev()`, `.step_by(k)`), `do-while` como `loop` con `break`, `switch` como `match`, arreglos como `&[i32]` o `&mut [i32]`, paso por referencia con `&mut i32` y estructuras como `struct` con `#[derive(Clone, Copy)]` y métodos en un `impl`. Como la división entera y el residuo truncan hacia cero igual que en C, la salida es la misma. Cuando no hay versión equivalente, la pestaña dice por qué (sobre todo, lo que el verificador de préstamos de Rust no permite, como usar una variable mientras un apuntador a ella la modifica; también `a++` dentro de una expresión y `switch` con caídas) y muestra el programa en C. El 73 % de los ejercicios tiene versión en Rust; 25 de los 38 tipos, en todas sus variantes.
+- **Escritura de programas en Rust**: el editor tiene la pestaña Rust con la firma (`fn suma(a: &[i32], n: i32) -> i32`, o `&mut [i32]` si la función modifica el arreglo) ya escrita. El código se lee con un analizador de Rust propio (`let` y `let mut`, también con sombreado; `if` como valor y la expresión final sin `return`; `while`, `loop`, `for` sobre un rango o sobre `a.iter()`; `[0; N]` y `vec![0; n]`; `a.swap(i, j)`, `x.abs()`, `a.max(b)`, `std::cmp::min`, `len()`, `i32::MAX`; `print!` y `println!` con `{}` y `{nombre}`; `"*".repeat(n)`) y se ejecuta con las mismas pruebas. Como el compilador, rechaza las condiciones que no son `bool`, modificar una variable declarada sin `mut`, escribir en un `&[i32]` y pasar un arreglo sin `&mut`, con la línea, la columna y la corrección.
+- En el modo sin interfaz, `lang` admite `"rs"` (o `"rust"`), el código inicial incluye `starter.rs` y los listados en Markdown agregan la versión en Rust (o la razón de que no la haya).
+
+### Cambiado
+
+- La verificación de programas (`npm run verify:programs`, también en la integración continua) compila además con `rustc` cada versión en Rust, sin optimizar para que un desbordamiento detenga el programa, y compara su salida con la respuesta oficial.
+
 ## [0.29.0] — 2026-12-05
 
 Programación 1 suma **Python** como cuarto lenguaje, junto a C, C++ y Java: en los listados de todos los temas y en la escritura de programas.
@@ -943,7 +957,15 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.22.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.29.0...v0.30.0
+[0.29.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.28.0...v0.29.0
+[0.28.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.27.0...v0.28.0
+[0.27.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.26.0...v0.27.0
+[0.26.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.25.0...v0.26.0
+[0.25.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.24.0...v0.25.0
+[0.24.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.23.0...v0.24.0
+[0.23.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.21.1...v0.22.0
 [0.21.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.21.0...v0.21.1
 [0.21.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.20.0...v0.21.0
