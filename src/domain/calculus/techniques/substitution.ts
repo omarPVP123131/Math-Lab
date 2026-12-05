@@ -41,12 +41,13 @@ function fnInner(fn: string): Inner {
   };
 }
 const U = polyInner('u');
-/** u ya evaluada en un límite: «\left(9\right)^{\frac{3}{2}}», «\ln 9», «e^{4}». */
+/** u ya evaluada en un límite: «9^{\frac{3}{2}}», «\left(\frac{1}{2}\right)^{2}», «\ln 9», «e^{4}». */
 function numInner(v: Q): Inner {
-  const t = v.tex(), par = `\\left(${t}\\right)`;
+  // Solo un negativo o una fracción necesita paréntesis bajo un exponente o tras una función.
+  const t = v.tex(), plain = v.isInt() && v.sign() >= 0, par = plain ? t : `\\left(${t}\\right)`;
   return {
     tex: t, pw: e => `${par}^{${e}}`, sqrt: `\\sqrt{${t}}`, cbrt: `\\sqrt[3]{${t}}`,
-    abs: v.isInt() ? ` ${t}` : t, arg: t, fnArg: fn => `\\${fn}${par}`,
+    abs: v.isInt() ? ` ${t}` : t, arg: t, fnArg: fn => (plain ? `\\${fn} ${t}` : `\\${fn}${par}`),
   };
 }
 
@@ -129,7 +130,7 @@ const recipOut: Outer = {
 const expOut: Outer = {
   id: 'exp', positive: false,
   num: g => `e^{${g.arg}}`, den: () => '', hU: 'e^{u}',
-  H: (g, c) => coef(c, `e^{${g.arg}}`),
+  H: (g, c) => coef(c, g.arg === '1' ? 'e' : `e^{${g.arg}}`),
   rule: 'La exponencial es su propia primitiva: $\\int e^{u}\\,du = e^{u}$.',
   wrong: () => [],
 };

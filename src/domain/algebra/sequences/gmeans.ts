@@ -8,6 +8,14 @@ import { meta } from '../../shared';
 import { distinctTraps, listTex, q } from './shared';
 import { gterms, powTex, R, rootMath, signWord, sqrtQ } from './geo';
 
+/** Término con signo: «+ 3\\, r», «- r», «- 4» (sin coeficiente 1 delante de una variable); el primero, sin «+». */
+function sterm(c: Q, body: string, first = false): string {
+  if (c.isZero()) return '';
+  const one = c.abs().cmp(Q.ONE) === 0 && body !== '';
+  const mag = one ? body : body ? `${c.abs().tex()}\\, ${body}` : c.abs().tex();
+  return c.sign() < 0 ? (first ? `-${mag}` : `- ${mag}`) : first ? mag : `+ ${mag}`;
+}
+
 type Base = Pick<Exercise, 'type' | 'seed' | 'difficulty'>;
 
 export const geoMeans: Generator = {
@@ -130,7 +138,7 @@ function productSum(r: Rng, base: Base): Exercise {
     if (!sqrtQ(disc)) continue;
     const steps: Step[] = [
       { text: 'Llamamos a los tres números $\\frac{x}{r},\\ x,\\ x\\,r$; así el producto solo depende de $x$:', math: `\\frac{x}{r}\\cdot x\\cdot x\\,r = x^3 = ${P.tex()} \\;\\Rightarrow\\; x = \\sqrt[3]{${P.tex()}} = ${m.tex()}` },
-      { text: 'Con la suma obtenemos una ecuación para $r$ (multiplicando por $r$):', math: `\\frac{${m.tex()}}{r} + ${m.tex()} + ${m.tex()}\\, r = ${S.tex()} \\;\\Rightarrow\\; ${m.tex()}\\, r^2 ${B.sign() < 0 ? '-' : '+'} ${B.abs().tex()}\\, r ${m.sign() < 0 ? '-' : '+'} ${m.abs().tex()} = 0` },
+      { text: 'Con la suma obtenemos una ecuación para $r$ (multiplicando por $r$):', math: `${m.sign() < 0 ? '-' : ''}\\frac{${m.abs().tex()}}{r} ${sterm(m, '')} ${sterm(m, 'r')} = ${S.tex()} \\;\\Rightarrow\\; ${sterm(m, 'r^2', true)} ${sterm(B, 'r')} ${sterm(m, '')} = 0`.replace(/\s+/g, ' ') },
       { text: 'Sus soluciones son inversas entre sí ($r$ y $\\frac{1}{r}$) y dan los mismos tres números en orden contrario:', math: `r = ${ratio.tex()} \\ \\text{o}\\ r = ${ratio.inv().tex()}` },
       { text: 'Los números, de menor a mayor:', math: listTex(sorted, false) },
     ];
@@ -180,7 +188,7 @@ function mixed(r: Rng, base: Base): Exercise {
     const steps: Step[] = [
       { text: 'Escribimos los números de la progresión aritmética como $x - d,\\ x,\\ x + d$; la suma da $x$ directamente:', math: `(x - d) + x + (x + d) = 3x = ${sum} \\;\\Rightarrow\\; x = ${m}` },
       { text: 'Al sumar las cantidades se obtienen tres números en progresión geométrica; el cuadrado del central es el producto de los extremos:', math: `(${m} + ${s})^2 = (${m} - d + ${p})(${m} + d + ${t}) \\;\\Rightarrow\\; ${(m + s) ** 2} = (${m + p} - d)(${m + t} + d)` },
-      { text: 'Desarrollamos:', math: `d^2 ${B < 0 ? `- ${-B}` : B > 0 ? `+ ${B}` : ''}${B !== 0 ? 'd' : ''} ${C < 0 ? `- ${-C}` : C > 0 ? `+ ${C}` : ''} = 0 \\;\\Rightarrow\\; d = ${ds[0]} \\ \\text{o}\\ d = ${ds[1]}`.replace(/\s+/g, ' ') },
+      { text: 'Desarrollamos:', math: `d^2 ${B < 0 ? `- ${B === -1 ? '' : -B}d` : B > 0 ? `+ ${B === 1 ? '' : B}d` : ''} ${C < 0 ? `- ${-C}` : C > 0 ? `+ ${C}` : ''} = 0 \\;\\Rightarrow\\; d = ${ds[0]} \\ \\text{o}\\ d = ${ds[1]}`.replace(/\s+/g, ' ') },
       { text: `La progresión es ${sign}, así que $d = ${d}$. Los números y los que se obtienen al sumarles las cantidades:`, math: `${ap.join(',\\ ')} \\qquad\\text{y}\\qquad ${gp.join(',\\ ')} \\quad \\left(r = ${q(gp[1], gp[0]).tex()}\\right)` },
       { text: `Con $d = ${other}$ saldría ${otherGp.join(', ')}, que también es geométrica, pero la progresión aritmética sería ${other > 0 ? 'creciente' : 'decreciente'}.` },
     ];

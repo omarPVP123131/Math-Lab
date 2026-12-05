@@ -12,9 +12,9 @@ import { P, T, cx, deriv, fxAnswer } from './shared';
 const AT = [0.3, 0.6, 0.9, 1.2, 1.5, 1.8];
 
 /** u elevado a k: «t^{4}», «\left(x^{2} + 1\right)^{4}». */
-const pw = (u: string, k: number) => (/^[a-z]$/.test(u) ? `${u}^{${k}}` : `\\left(${u}\\right)^{${k}}`);
+const pw = (u: string, k: number) => (/^([a-z]|\d+)$/.test(u) ? `${u}^{${k}}` : `\\left(${u}\\right)^{${k}}`);
 /** u como factor: «t», «\left(x^{2} + 1\right)». */
-const fac = (u: string) => (/^[a-z]$/.test(u) ? u : `\\left(${u}\\right)`);
+const fac = (u: string) => (/^([a-z]|\d+)$/.test(u) ? u : `\\left(${u}\\right)`);
 
 interface Integrand { h: (u: string) => string; name: string }
 const integrands = (k: number): Integrand[] => [
@@ -27,7 +27,7 @@ const integrands = (k: number): Integrand[] => [
   { h: u => `\\ln\\left(${k} + ${pw(u, 2)}\\right)`, name: 'logaritmo' },
   { h: u => `\\frac{1}{${k} + ${pw(u, 4)}}`, name: 'fracción' },
   { h: u => `\\sqrt[3]{${k} + ${pw(u, 2)}}`, name: 'raíz cúbica' },
-  { h: u => `${fac(u)}\\,e^{${u}}`, name: 'producto' },
+  { h: u => (u === '1' ? 'e' : `${fac(u)}\\,e^{${u}}`), name: 'producto' },
   { h: u => `\\frac{${u}}{${pw(u, 2)} + ${k}}`, name: 'fracción' },
   { h: u => `\\frac{${pw(u, 2)}}{\\sqrt{${pw(u, 4)} + ${k}}}`, name: 'fracción' },
 ];

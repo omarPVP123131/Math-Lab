@@ -121,7 +121,7 @@ function independent(r: Rng, base: Base): Exercise {
       hints: ['El término independiente es el que tiene $x^{0}$.', 'Escribe la potencia de $x$ del término general en función de $k$ e iguálala a $0$.'],
       steps: [
         { text: 'Término general:', math: generalTerm(b) },
-        { text: `Se reúnen las potencias de $x$: $x^{${b.e1}(${b.n} - k)}\\cdot x^{${b.e2}k} = x^{${expInK(b)}}$. El término independiente tiene exponente $0$:`, math: `${expInK(b)} = 0 \\quad\\Rightarrow\\quad k = ${k}` },
+        { text: `Se reúnen las potencias de $x$: $x^{${b.e1 === 1 ? `${b.n} - k` : `${b.e1 === -1 ? '-' : b.e1}(${b.n} - k)`}}\\cdot x^{${b.e2 === 1 ? '' : b.e2 === -1 ? '-' : b.e2}k} = x^{${expInK(b)}}$. El término independiente tiene exponente $0$:`, math: `${expInK(b)} = 0 \\quad\\Rightarrow\\quad k = ${k}` },
         ...coefSteps(b, k),
       ],
     };
@@ -138,7 +138,7 @@ function coefMixed(r: Rng, base: Base): Exercise {
     const traps: Trap<Q>[] = [
       { value: Cq(b.n, k), message: 'Faltan las potencias de los coeficientes del binomio.' },
       { value: c.neg(), message: 'Revisa el signo de la potencia del término negativo.' },
-      ...(k < b.n ? [{ value: coefAt(b, k + 1), message: `Revisa el valor de $k$: para $x^{${rr}}$ es $k = ${k}$.` }] : []),
+      ...(k < b.n ? [{ value: coefAt(b, k + 1), message: `Revisa el valor de $k$: para $${rr === 1 ? 'x' : `x^{${rr}}`}$ es $k = ${k}$.` }] : []),
     ];
     const rTex = rr < 0 ? `x^{${rr}} = ${mono(Q.ONE, rr)}` : `x^{${rr}}`;
     return {

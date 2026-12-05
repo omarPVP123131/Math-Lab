@@ -25,7 +25,7 @@ function pick(r: Rng, d: number): { p: Poly; g: Poly } {
 }
 
 /** p(x)·e^{G}: «x^{3}e^{2x}», «\left(2x^{2} - x + 1\right)e^{-3x}». */
-const prodTex = (p: Poly, E: string) => (nTerms(p) > 1 ? `\\left(${T(p)}\\right)${E}` : `${T(p)}${E}`);
+const prodTex = (p: Poly, E: string) => (nTerms(p) > 1 ? `\\left(${T(p)}\\right)${E}` : `${T(p).replace(/^(-?)1$/, '$1')}${E}`);
 
 export const derProduct: Generator = {
   id: 'der-prod', topic: 'derivatives', title: 'Regla del producto con exponencial',
@@ -44,7 +44,7 @@ export const derProduct: Generator = {
     const fact = (m > 0 || !c.isOne()) && nTerms(rest) > 1
       ? cx(c, `${m === 0 ? '' : m === 1 ? 'x' : `x^{${m}}`}\\left(${T(rest)}\\right)`) : null;
     // Respuesta: con el factor común fuera, «-xe^{5x}\left(5x + 2\right)».
-    const target = fact ? `${cx(c, m === 0 ? '' : m === 1 ? 'x' : `x^{${m}}`).replace(/^1$/, '')}${E}\\left(${T(rest)}\\right)` : expanded;
+    const target = fact ? `${cx(c, m === 0 ? '' : m === 1 ? 'x' : `x^{${m}}`).replace(/^(-?)1$/, '$1')}${E}\\left(${T(rest)}\\right)` : expanded;
     const chainText = dg.isConst()
       ? `aquí $g(x) = ${G}$, así que $g'(x) = ${T(dg)}$`
       : `aquí $g(x) = ${G}$, así que $g'(x) = ${T(dg)}$, que no es constante`;

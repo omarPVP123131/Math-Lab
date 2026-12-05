@@ -66,7 +66,7 @@ function expProduct(r: Rng): Case {
   return {
     f: `${wpp(p)}${E}`, a, y0: p.eval(a), m: inner.eval(a), fp: `${E}\\left(${T(inner)}\\right)`,
     derive: [
-      { text: `Regla del producto con $u = ${T(p)}$ y $v = ${E}$; por la regla de la cadena, $v' = ${k === 1 ? '' : k === -1 ? '-' : k}${E}$.`, math: `f'(x) = ${wpp(dp)}${E} + ${wpp(p)}\\cdot ${k < 0 ? `\\left(${k}\\right)` : k}${E} = ${E}\\left(${T(inner)}\\right)` },
+      { text: `Regla del producto con $u = ${T(p)}$ y $v = ${E}$; por la regla de la cadena, $v' = ${k === 1 ? '' : k === -1 ? '-' : k}${E}$.`, math: `f'(x) = ${wpp(dp).replace(/^(-?)1$/, '$1')}${E} + ${wpp(p)}${k === 1 ? '' : `\\cdot ${k < 0 ? `\\left(${k}\\right)` : k}`}${E} = ${E}\\left(${T(inner)}\\right)` },
     ],
     evalF: `f(${a.tex()}) = ${wpp(p).replace(/x/g, `(${a.tex()})`)}\\,e^{0} = ${p.eval(a).tex()}`,
     evalFp: `f'(${a.tex()}) = e^{0}\\left(${subst(inner, a)}\\right) = ${inner.eval(a).tex()}`,

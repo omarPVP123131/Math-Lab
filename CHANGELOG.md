@@ -6,6 +6,22 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.30.1] — 2026-12-05
+
+Revisión de la presentación: las fórmulas de las soluciones se escriben como las escribiría un profesor.
+
+### Corregido
+
+- **Coeficiente 1 delante de una variable o una función.** La regla del producto con $e^{-x}$ mostraba $v' = -1e^{-x}$ y la respuesta $-1e^{-x}(\dots)$ (ahora $-e^{-x}$); también la recta tangente con exponencial ($-1e^{-x + 1}$), el dominio con $-1x \ge 9$, la ecuación $d^2 + 1d - 12 = 0$ en los medios geométricos, el término independiente del binomio ($x^{1(10 - k)}\cdot x^{-1k}$, ahora $x^{10 - k}\cdot x^{-k}$), el sistema de los coeficientes consecutivos ($= 1k$) y un mensaje de las raíces conjugadas ($-1r$).
+- **Paréntesis sobrantes.** Un número positivo ya no va entre paréntesis bajo un exponente o tras una función: $9^{\frac{3}{2}}$ y $\ln 9$ en el cambio de límites de la sustitución (antes $\left(9\right)^{\frac{3}{2}}$), $3^{n}$ en las desigualdades de Bernoulli, $\cos\left(1^{2}\right)$ en el teorema fundamental, $i^{2}$ en las sumas de Riemann con $x_i = i$ y $\pm 2$ en las raíces cuadradas de un complejo. $e^{1}$ se escribe $e$.
+- **Sumas de negativos.** $\frac{-4}{r} + -4 + -4\,r$ en los tres números en progresión geométrica se escribe $-\frac{4}{r} - 4 - 4r$, y en los ciclos que calculan una sucesión, `t = t * 3 + (-1)` (y `+ -1` en Python) es ahora `t = t * 3 - 1`, sin `+ 0` cuando no se suma nada.
+- La suma geométrica con denominador $1$ ya no repite $\frac{-4092}{1}$, y $r^{1}$ se escribe $r$ en el término de una progresión geométrica.
+- Las trampas de alias en estructuras y clases nombran el objeto del programa (`struct Cuenta *r = &b`, `r = g[2]`) en lugar de un `struct ... *r = &a` fijo, y la de la función que recibe por referencia habla de su parámetro.
+
+### Añadido
+
+- Prueba `npm run test:format` (también en la integración continua): recorre los enunciados, pistas, soluciones y mensajes de todos los tipos de Álgebra superior y Cálculo y falla si encuentra un coeficiente 1 delante de una variable o una función, un entero positivo entre paréntesis bajo un exponente o tras una función, «+ -4» o un exponente 1 sobre una variable. Con el código anterior encontraba 212 casos.
+
 ## [0.30.0] — 2026-12-05
 
 Programación 1 suma **Rust** como quinto lenguaje, junto a C, C++, Java y Python: en los listados de todos los temas y en la escritura de programas.
@@ -957,7 +973,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.30.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.30.1...HEAD
+[0.30.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.30.0...v0.30.1
 [0.30.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.27.0...v0.28.0

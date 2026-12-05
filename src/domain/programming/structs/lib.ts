@@ -41,5 +41,5 @@ export const outOf = (p: Program, o: RunOptions = {}) => { try { return run(p, o
 export const fieldsText = (d: StructDef) => `{${d.fields.join(', ')}}`;
 
 export const copyTrap = (st: string) => `Esa sería la salida si la asignación (o el paso por valor) compartiera el objeto. En C y C++, asignar una estructura copia todos sus campos y la copia es independiente. (En Java sí se compartiría; por eso el listado de Java hace la copia con new ${st}(…).)`;
-export const aliasTrap = (st: string) => `Esa sería la salida si el apuntador o la referencia fuera una copia. struct ${st} *r = &a en C, ${st} &r = a en C++ y ${st} r = a en Java dan otro nombre para el mismo objeto: lo que se cambia por r se ve en el original.`;
+export const aliasTrap = (st: string, target = 'a', name = 'r') => `Esa sería la salida si el apuntador o la referencia fuera una copia. struct ${st} *${name} = &${target} en C, ${st} &${name} = ${target} en C++ y ${st} ${name} = ${target} en Java dan otro nombre para el mismo objeto: lo que se cambia por ${name} se ve en ${target}.`;
 export const NOTE = 'En C y C++ una estructura es un valor: asignarla o pasarla por valor copia sus campos. En Java un objeto se maneja por referencia: «q = p» no lo copia, así que el listado de Java crea la copia con new.';

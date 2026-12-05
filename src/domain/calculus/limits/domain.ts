@@ -32,7 +32,7 @@ function linearIneq(p: Poly, strict: boolean): { set: RealSet; step: Step } {
   const rel = up ? (strict ? '>' : '\\ge') : (strict ? '<' : '\\le');
   const set: RealSet = [up ? iv(r, !strict, null, false) : iv(null, false, r, !strict)];
   const flip = up ? '' : ' Al dividir entre un número negativo, la desigualdad cambia de sentido.';
-  const isolate = a.isOne() ? '' : ` \\;\\Longrightarrow\\; ${a.tex()}x ${strict ? '>' : '\\ge'} ${b.neg().tex()}`;
+  const isolate = a.isOne() ? '' : ` \\;\\Longrightarrow\\; ${a.neg().isOne() ? '-' : a.tex()}x ${strict ? '>' : '\\ge'} ${b.neg().tex()}`;
   return {
     set,
     step: { text: `Despejamos $x$.${flip}`, math: `${T(p)} ${ge(strict)} 0${isolate} \\;\\Longrightarrow\\; x ${rel} ${r.tex()} \\;\\Longrightarrow\\; ${D(set)}` },

@@ -116,14 +116,14 @@ function fromTwo(r: Rng, base: Base): Exercise {
     const steps: Step[] = [
       { text: `De $a_{${p}}$ a $a_{${qq}}$ se multiplica por $r$ un total de $${qq} - ${p} = ${g}$ veces:`, math: `a_{${qq}} = a_{${p}}\\cdot r^{${g}} \\;\\Rightarrow\\; r^{${g}} = \\frac{${aq.tex()}}{${ap.tex()}} = ${v.tex()}` },
       { text: even ? `Con exponente par hay dos razones reales; el enunciado indica la ${signWord(ratio)}:` : 'Con exponente impar la raíz real es única:', math: `${rootMath(g, v, ratio)}${even ? ` \\;\\Rightarrow\\; r = ${ratio.tex()}` : ''}` },
-      { text: `De $a_{${p}}$ a $a_{${k}}$ hay $${k - p}$ pasos${k < p ? ' (hacia atrás: se divide entre $r$)' : ''}:`, math: `a_{${k}} = a_{${p}}\\cdot r^{${k - p}} = ${ap.tex()}\\cdot ${powTex(ratio, k - p)} = ${ak.tex()}` },
+      { text: `De $a_{${p}}$ a $a_{${k}}$ hay $${k - p}$ pasos${k < p ? ' (hacia atrás: se divide entre $r$)' : ''}:`, math: `a_{${k}} = a_{${p}}\\cdot ${k - p === 1 ? 'r' : `r^{${k - p}}`} = ${ap.tex()}\\cdot ${powTex(ratio, k - p)} = ${ak.tex()}` },
     ];
     return {
       ...base,
       prompt: `En una progresión geométrica${even ? ` de razón ${signWord(ratio)}` : ''}, $a_{${p}} = ${ap.tex()}$ y $a_{${qq}} = ${aq.tex()}$. Halla $a_{${k}}$.`,
       answer: { kind: 'number', value: ak, label: `$a_{${k}}$`, traps: distinctTraps(ak, traps) },
       answerTex: ak.tex(),
-      hints: [`$a_{${qq}} = a_{${p}}\\cdot r^{${g}}$: despeja $r^{${g}}$.`, `Después $a_{${k}} = a_{${p}}\\cdot r^{${k - p}}$${k < p ? ' (exponente negativo: se divide)' : ''}.`],
+      hints: [`$a_{${qq}} = a_{${p}}\\cdot r^{${g}}$: despeja $r^{${g}}$.`, `Después $a_{${k}} = a_{${p}}\\cdot ${k - p === 1 ? 'r' : `r^{${k - p}}`}$${k < p ? ' (exponente negativo: se divide)' : ''}.`],
       steps,
     };
   }

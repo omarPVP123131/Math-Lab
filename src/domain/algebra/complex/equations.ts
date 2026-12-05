@@ -67,8 +67,8 @@ export const equations: Generator = {
       steps: [
         { text: 'Discriminante:', math: `\\Delta = b^2 - 4ac = ${B.texParen()}^2 - 4${Cc.texParen()} = ${disc.tex()}` },
         { text: 'Buscamos $x+yi$ con $(x+yi)^2 = \\Delta$. Igualando partes y usando el módulo:', math: `\\begin{cases} x^2 - y^2 = ${disc.re.tex()} \\\\ 2xy = ${disc.im.tex()} \\\\ x^2 + y^2 = |\\Delta| = ${mag.tex()} \\end{cases}` },
-        { text: 'Sumando y restando las ecuaciones 1 y 3:', math: `x^2 = ${x.mul(x).tex()},\\quad y^2 = ${y.mul(y).tex()} \\;\\Rightarrow\\; \\sqrt{\\Delta} = \\pm\\left(${sr.tex()}\\right)` },
-        { text: 'Fórmula general:', math: `z = \\dfrac{${B.neg().texParen()} \\pm \\left(${sr.tex()}\\right)}{2}` },
+        { text: 'Sumando y restando las ecuaciones 1 y 3:', math: `x^2 = ${x.mul(x).tex()},\\quad y^2 = ${y.mul(y).tex()} \\;\\Rightarrow\\; \\sqrt{\\Delta} = \\pm${/[+-]/.test(sr.tex().slice(1)) ? `\\left(${sr.tex()}\\right)` : ` ${sr.tex()}`}` },
+        { text: 'Fórmula general:', math: `z = \\dfrac{${B.neg().texParen()} \\pm ${/[+-]/.test(sr.tex().slice(1)) ? `\\left(${sr.tex()}\\right)` : sr.tex()}}{2}` },
         { text: 'Soluciones:', math: `z_1 = ${z1.tex()}, \\qquad z_2 = ${z2.tex()}` },
       ],
     };

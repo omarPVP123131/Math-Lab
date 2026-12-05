@@ -117,7 +117,7 @@ function hard(r: Rng, base: Base): Exercise {
       parts: [
         numPart('m', 'Valor de m', 'El valor de $m$.', m, [], '$m$'),
         numPart('n', 'Valor de n', 'El valor de $n$.', n, [], '$n$'),
-        numPart('x', 'Raíz real', 'La raíz real de $P(x)$.', x0, [{ value: x0.neg(), message: `Revisa el signo: el término independiente de $(x - r)\\left(${T(quad)}\\right)$ es $-${N.tex()}r$.` }], 'Raíz real'),
+        numPart('x', 'Raíz real', 'La raíz real de $P(x)$.', x0, [{ value: x0.neg(), message: `Revisa el signo: el término independiente de $(x - r)\\left(${T(quad)}\\right)$ es $${N.isOne() ? '-' : `-${N.tex()}`}r$.` }], 'Raíz real'),
       ],
       hints: [
         `Como $m$ y $n$ son reales, $${z.conj().tex()}$ también es raíz.`,

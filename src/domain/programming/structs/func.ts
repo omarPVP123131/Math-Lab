@@ -11,7 +11,7 @@ import { meta } from '../../shared';
 import { bin, call, decl, exec, fld, fn, fset, obj, optr, print, ret, sarr, scopy, sdecl, set, sref, sval, v, type Program, type RunOptions, type Stmt, type StructDef } from '../lang';
 import { c, outputExercise, type Base } from '../shared';
 import { callsStep } from '../routines/lib';
-import { ALUMNO, PUNTO, RECT, aliasTrap, copyTrap, iff, k, loop, outOf } from './lib';
+import { ALUMNO, PUNTO, RECT, copyTrap, iff, k, loop, outOf } from './lib';
 
 interface Built { prog: Program; d: StructDef; explain: string; hint: string; traps: { opts: RunOptions; message: string }[] }
 const callI = call;
@@ -29,7 +29,7 @@ function level1(r: Rng): Built {
     prog: { structs: [d], funcs: [byVal, byRef], main }, d,
     explain: `${c('copiaEscalada')} recibe ${c(p)} por valor: trabaja sobre una copia de ${c('a')}, imprime la copia escalada y al terminar la copia desaparece; ${c('a')} no cambia. ${c('escala')} la recibe por referencia (${c(`struct ${d.name} *${p}`)} con ${c(`${p}->${f0}`)} en C, ${c(`${d.name} &${p}`)} en C++): cambia la ${c('a')} de main. En Java la función recibiría siempre el mismo objeto, por eso el listado de Java pasa ${c(`new ${d.name}(a.${f0}, a.${f1})`)} a ${c('copiaEscalada')}.`,
     hint: 'Solo la función que recibe un apuntador o una referencia cambia a.',
-    traps: [{ opts: { shareStructs: true }, message: 'Esa sería la salida si copiaEscalada recibiera el objeto mismo. Por valor recibe una copia: lo que le hace no cambia a. (En Java sí cambiaría, y por eso su listado pasa una copia hecha con new.)' }, { opts: { copyStructs: true }, message: aliasTrap(d.name).replace('el apuntador o la referencia fuera una copia', 'escala recibiera una copia') }],
+    traps: [{ opts: { shareStructs: true }, message: 'Esa sería la salida si copiaEscalada recibiera el objeto mismo. Por valor recibe una copia: lo que le hace no cambia a. (En Java sí cambiaría, y por eso su listado pasa una copia hecha con new.)' }, { opts: { copyStructs: true }, message: `Esa sería la salida si escala recibiera una copia. Recibe un apuntador (struct ${d.name} *${p} en C) o una referencia (${d.name} &${p} en C++; en Java, el objeto mismo): lo que hace con ${p} cambia la a de main.` }],
   };
 }
 

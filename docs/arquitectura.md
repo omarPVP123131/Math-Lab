@@ -156,6 +156,7 @@ Ambas se instalan como dependencias de desarrollo con versión exacta; la compil
 | `scripts/verify-programs.ts` | `npm run verify:programs`: compila con gcc, g++ y javac los programas de los ejercicios de Programación 1 en los tres lenguajes, los ejecuta y compara lo que imprimen con la respuesta oficial (trabajo propio en la integración continua). |
 | `tests/speech.test.ts` | Lectura hablada de fórmulas (`src/ui/speech.ts`, sin DOM): integrales, sumas, límites y evaluaciones. |
 | `tests/glossary.test.ts` | Toda la notación de los ejercicios generados tiene entrada en el glosario de su tema; cada entrada aparece en algún ejercicio; el LaTeX compila; las formas en texto plano se aceptan y `docs/glosario.md` está actualizado. |
+| `tests/format.test.ts` | Presentación de las fórmulas en Álgebra superior y Cálculo: sin coeficiente 1 delante de una variable o una función, sin enteros positivos entre paréntesis bajo un exponente o tras una función, sin «+ -4» ni exponente 1 sobre una variable (con exclusiones para las sustituciones que se muestran a propósito). |
 | `tests/headless.test.ts` | Normalización, ejemplos documentados, reglas de práctica, sesión, JSON-RPC, MCP y la CLI como proceso real. |
 | `tests/e2e/*.spec.ts` | Pruebas de extremo a extremo con Playwright sobre la compilación de producción servida por `vite preview` (con las mismas cabeceras que Vercel), en escritorio y en móvil emulado: flujo de práctica, uso sin conexión, accesibilidad con axe, uso con teclado y adaptación a pantallas. |
 

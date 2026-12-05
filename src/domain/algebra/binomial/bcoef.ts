@@ -342,7 +342,7 @@ function ratio3(r: Rng, base: Base): Exercise {
       steps: [
         { text: 'El cociente de dos números combinatorios vecinos se simplifica:', math: `\\frac{\\binom{n}{k}}{\\binom{n}{k-1}} = \\frac{n-k+1}{k}, \\qquad \\frac{\\binom{n}{k+1}}{\\binom{n}{k}} = \\frac{n-k}{k+1}` },
         { text: 'Se igualan a los cocientes de la razón:', math: `\\frac{n-k+1}{k} = ${r1.tex()}, \\qquad \\frac{n-k}{k+1} = ${r2.tex()}` },
-        { text: 'Se quitan denominadores; queda un sistema lineal:', math: `${r1.d}(n - k + 1) = ${r1.n}k, \\qquad ${r2.d}(n - k) = ${r2.n}(k + 1)` },
+        { text: 'Se quitan denominadores; queda un sistema lineal:', math: `${r1.d === 1n ? 'n - k + 1' : `${r1.d}(n - k + 1)`} = ${r1.n === 1n ? '' : r1.n}k, \\qquad ${r2.d === 1n ? 'n - k' : `${r2.d}(n - k)`} = ${r2.n === 1n ? 'k + 1' : `${r2.n}(k + 1)`}` },
         { text: 'Se despeja $n$ de la primera y se sustituye en la segunda:', math: `n = ${q(r1.n + r1.d, r1.d).tex()}k - 1 \\quad\\Rightarrow\\quad k = ${k},\\ n = ${n}` },
         { text: 'Comprobación:', math: `${binom(n, k - 1)} : ${binom(n, k)} : ${binom(n, k + 1)} = ${x} : ${y} : ${z} = ${a} : ${b} : ${c}` },
       ],

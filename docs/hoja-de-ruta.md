@@ -44,6 +44,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 1: escritura de programas (funciones calificadas con casos de prueba) | Disponible | 0.28.0 |
 | Programación 1: Python como cuarto lenguaje | Disponible | 0.29.0 |
 | Programación 1: Rust como quinto lenguaje | Disponible | 0.30.0 |
+| Presentación de las fórmulas: sin coeficientes 1 ni paréntesis sobrantes, y su prueba | Disponible | 0.30.1 |
 
 ## Cálculo y Geometría
 

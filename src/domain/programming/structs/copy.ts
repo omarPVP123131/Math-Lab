@@ -12,7 +12,7 @@ import { fld, fset, fstep, obj, optr, print, salias, sarr, scopy, sdecl, v, decl
 import { c, outputExercise, type Base } from '../shared';
 import { ALUMNO, HORA, PUNTO, RECT, aliasTrap, copyTrap, fieldsText, k, loop, objStep, outOf } from './lib';
 
-interface Built { prog: Program; d: StructDef; explain: string; hint: string; copy: boolean; alias: boolean }
+interface Built { prog: Program; d: StructDef; explain: string; hint: string; copy: boolean; alias: boolean; target?: string }
 const show = (name: string, d: StructDef, ptr = false): (string | ReturnType<typeof fld>)[] =>
   d.fields.flatMap((f, i) => [`${i ? ', ' : `${name}: `}${f} = `, fld(ptr ? optr(name) : name, f)]);
 
@@ -70,7 +70,7 @@ function level3(r: Rng): Built {
     print(true, 't: ', fld('t', 'id'), ' ', fld('t', 'nota')),
   ];
   return {
-    prog: { structs: [d], funcs: [], main }, d, copy: true, alias: true,
+    prog: { structs: [d], funcs: [], main }, d, copy: true, alias: true, target: `g[${j}]`,
     explain: `${c(`struct Alumno t = g[${i}];`)} copia el elemento ${i}: cambiar ${c('t')} no cambia el arreglo. ${c('r')} se refiere al elemento ${j} mismo (en C, ${c(`struct Alumno *r = &g[${j}];`)}; en C++, ${c(`Alumno &r = g[${j}];`)}; en Java, ${c(`Alumno r = g[${j}];`)}): los dos cambios a ${c('r->nota')} cambian ${c(`g[${j}]`)}. ${c(`g[${q}] = t;`)} copia ${c('t')} (con su nota aumentada) en el elemento ${q}; poner después ${c('t.nota = 0')} ya no afecta al arreglo.`,
     hint: 'Una copia es independiente desde el momento en que se hace; r es otro nombre del elemento.',
   };
@@ -88,7 +88,7 @@ export const psCopy: Generator = {
       if (!outOf(b.prog)) continue;
       const traps: { expected: string; message: string }[] = [];
       if (b.copy) { const t = outOf(b.prog, { shareStructs: true }); if (t) traps.push({ expected: t, message: copyTrap(b.d.name) }); }
-      if (b.alias) { const t = outOf(b.prog, { copyStructs: true }); if (t) traps.push({ expected: t, message: aliasTrap(b.d.name) }); }
+      if (b.alias) { const t = outOf(b.prog, { copyStructs: true }); if (t) traps.push({ expected: t, message: aliasTrap(b.d.name, b.target) }); }
       return make(base, b, traps);
     }
   },

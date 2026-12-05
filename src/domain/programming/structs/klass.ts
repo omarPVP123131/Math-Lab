@@ -89,7 +89,7 @@ function level2(r: Rng): Built {
     explain: `${c('respaldo')} es una copia de ${c('a')} hecha al principio: no cambia después (en Java, ${c('new Cuenta(a.id, a.saldo)')}). ${c('r')} es otro nombre de ${c('b')} (${c('struct Cuenta *r = &b;')} en C, ${c('Cuenta &r = b;')} en C++, ${c('Cuenta r = b;')} en Java): lo que se hace con ${c('r')} le pasa a ${c('b')}. ${c('transfiere')} retira de su objeto y, solo si pudo, deposita en la otra cuenta, que recibe por referencia; la última transferencia pide más de lo que tiene ${c('b')} y no hace nada. ${NOTE}`,
     hint: 'Hay tres objetos: a, b y respaldo; r es b.',
     traps: [
-      { opts: { copyStructs: true }, message: aliasTrap('Cuenta') },
+      { opts: { copyStructs: true }, message: aliasTrap('Cuenta', 'b') },
       { opts: { shareStructs: true }, message: copyTrap('Cuenta') },
       { prog: build(false), message: UNCHECKED },
     ],

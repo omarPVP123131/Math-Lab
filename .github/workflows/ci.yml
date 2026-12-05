@@ -46,6 +46,10 @@ jobs:
         run: npm run test:glossary
         env:
           N: 300
+      - name: Presentación de las fórmulas (coeficientes 1, paréntesis sobrantes)
+        run: npm run test:format
+        env:
+          N: 150
       - name: Funciones (intervalos, imagen y preimagen exactas)
         run: npm run test:functions
       - name: Relaciones (propiedades y clausuras por fuerza bruta)

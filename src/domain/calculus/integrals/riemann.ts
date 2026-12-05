@@ -33,7 +33,7 @@ function inTex(c: Q, j: number, k: number): string {
 const signed = (terms: { c: Q; tex: string }[]) => terms.filter(t => !t.c.isZero()).map((t, i) => (i === 0 ? (t.c.sign() < 0 ? '-' : '') : t.c.sign() < 0 ? ' - ' : ' + ') + t.tex).join('') || '0';
 
 /** f en el punto xᵢ escrito como polinomio en i: «2\left(\frac{1}{2}i\right)^{2} + 1». */
-const fAtTex = (f: Poly, xi: Poly) => T(f).replace(/x/g, `\\left(${xi.tex('i')}\\right)`);
+const fAtTex = (f: Poly, xi: Poly) => { const t = xi.tex('i'); return T(f).replace(/x/g, t === 'i' ? 'i' : `\\left(${t}\\right)`); };
 
 function pickF(r: Rng, cubic: boolean): Poly {
   for (;;) {

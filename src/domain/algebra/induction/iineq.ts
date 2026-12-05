@@ -108,11 +108,13 @@ function factVsPoly(j: number): IneqFam {
 function bernoulli(r: Rng): IneqFam {
   const x = r.pick([q(1, 2), q(1, 3), q(2), q(3), q(2, 3), q(1, 4)]);
   const one = Q.ONE.add(x), xt = x.tex();
+  // Una base entera no necesita paréntesis: «3^{n}»; una fracción sí: «\left(\frac{3}{2}\right)^{n}».
+  const base = one.isInt() ? one.tex() : `\\left(${one.tex()}\\right)`;
   const nx = (s: string, o: number) => (x.isInt() ? `${xt}${V(s, o)}` : `\\frac{${x.n === 1n ? E(s, o) : `${x.n}${V(s, o)}`}}{${x.d}}`);
   return {
-    Ltex: (s, o) => `\\left(${one.tex()}\\right)^{${E(s, o)}}`, Rtex: (s, o) => `1 + ${nx(s, o)}`,
+    Ltex: (s, o) => `${base}^{${E(s, o)}}`, Rtex: (s, o) => `1 + ${nx(s, o)}`,
     L: n => one.pow(n), R: n => Q.ONE.add(x.mul(Q.of(n))),
-    mu: one.tex(), split: `\\left(${one.tex()}\\right)^{k+1} = ${one.tex()}\\cdot\\left(${one.tex()}\\right)^{k}`,
+    mu: one.tex(), split: `${base}^{k+1} = ${one.tex()}\\cdot ${base}^{k}`,
     D: P(0, x.mul(x)), ask: `Escribe la diferencia $${one.tex()}\\left(1 + ${nx('k', 0)}\\right) - \\left(1 + ${nx('k', 1)}\\right)$ simplificada.`,
     traps: [
       { value: P(0, x.mul(x).neg()), message: 'Es la resta al revés.' },

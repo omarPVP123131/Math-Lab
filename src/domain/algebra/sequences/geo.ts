@@ -41,7 +41,7 @@ export function sumMath(a1: Q, r: Q, n: number): string {
   const num = up ? `${a1.tex()}\\left(${powTex(r, n)} - 1\\right)` : `${a1.tex()}\\left(1 - ${powTex(r, n)}\\right)`;
   const den = up ? r.sub(Q.ONE) : Q.ONE.sub(r);
   const numVal = up ? a1.mul(rn.sub(Q.ONE)) : a1.mul(Q.ONE.sub(rn));
-  return `S_{${n}} = \\frac{${num}}{${den.tex()}} = \\frac{${numVal.tex()}}{${den.tex()}} = ${gsum(a1, r, n).tex()}`;
+  return `S_{${n}} = \\frac{${num}}{${den.tex()}} = ${den.isOne() ? '' : `\\frac{${numVal.tex()}}{${den.tex()}} = `}${gsum(a1, r, n).tex()}`;
 }
 
 export const ratioMath = (x1: Q, x2: Q, r: Q) => `r = \\frac{a_2}{a_1} = \\frac{${x2.tex()}}{${x1.tex()}} = ${r.tex()}`;

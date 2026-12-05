@@ -29,7 +29,7 @@ function level1(r: Rng): Algo {
     return { body: [decl('int', ['cont', int(0)], ['i']), loop([iff(bin('==', bin('%', v('i'), int(m)), int(0)), [print(false, v('i'), ' '), step('cont')])], ['i', 'cont'], a, cond, k === 1 ? step('i') : set('i', int(k), '+=')), print(true), print(true, 'cont = ', v('cont'))], vars: ['i', 'cont'], cond, what: `múltiplos de ${m}` };
   }
   const a = r.int(2, 5), q = r.int(2, 3);
-  return { body: [decl('int', ['t', int(a)], ['i']), loop([print(false, v('t'), ' '), set('t', bin('+', bin('*', v('t'), int(q)), int(r.int(-1, 1))))], ['i', 't'], 1), print(true)], vars: ['i', 't'], cond: bin('<=', v('i'), int(n)), what: 'términos de una sucesión' };
+  return { body: [decl('int', ['t', int(a)], ['i']), loop([print(false, v('t'), ' '), set('t', ((c: number) => c === 0 ? bin('*', v('t'), int(q)) : bin(c < 0 ? '-' : '+', bin('*', v('t'), int(q)), int(1)))(r.int(-1, 1)))], ['i', 't'], 1), print(true)], vars: ['i', 't'], cond: bin('<=', v('i'), int(n)), what: 'términos de una sucesión' };
 }
 
 function level2(r: Rng): Algo {
