@@ -32,6 +32,7 @@ const shown = (s: string) => {
 /** Explicación para el alumno de un error de ejecución del intérprete. */
 function runtimeReason(m: string, lang: CodeLang): string {
   if (lang === 'py' && m === 'desbordamiento de int') return 'llega a un número demasiado grande (más de 2147483647): revisa el cálculo';
+  if (/^índice fuera de rango \((fila|columna)\)/.test(m)) return `se sale de la matriz (${m.replace(/^índice fuera de rango \((fila|columna)\): /, (_, k: string) => `índice de ${k} fuera de rango: `)}${lang === 'rs' ? '; en Rust el programa se detiene con un error' : ''})`;
   if (lang === 'py' && /^índice fuera de rango: -/.test(m)) return 'usa un índice negativo: en estos ejercicios los índices van de 0 a len(a) - 1 (para el último, a[n - 1])';
   if (lang === 'py' && /^índice fuera de/.test(m)) return `se sale de la lista (${m.replace(/arreglo/g, 'lista')})`;
   if (lang === 'rs' && m === 'desbordamiento de int') return 'un resultado no cabe en un i32 (desbordamiento: en Rust el programa se detiene con un error)';
@@ -65,7 +66,7 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
   if (!code.trim()) return { status: 'error', message: `Escribe la función ${spec.fn} en ${LANG_NAME[lang]}.` };
   let p: Parsed;
   try {
-    p = lang === 'py' ? parsePython(code, { fn: spec.fn, params: spec.params.map(x => (x.t === 'int[]' ? 'arr' : x.t === 'string' ? 'str' : 'int')) }) : lang === 'rs' ? parseRust(code) : parseProgram(code, lang);
+    p = lang === 'py' ? parsePython(code, { fn: spec.fn, params: spec.params.map(x => (x.t === 'int[]' ? 'arr' : x.t === 'string' ? 'str' : x.t === 'int[][]' ? 'mat' : 'int')) }) : lang === 'rs' ? parseRust(code) : parseProgram(code, lang);
   } catch (e) {
     if (e instanceof CodeError) return { status: 'error', message: `Error en la línea ${e.line}, columna ${e.col}: ${e.message}.`.replace(/\.\.$/, '.') };
     throw e;
@@ -78,7 +79,12 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
     if (sig.params.length !== spec.params.length) return { status: 'error', message: `\`${spec.fn}\` recibe ${spec.params.length} ${spec.params.length === 1 ? 'parámetro' : 'parámetros'}: \`${want}\`.` };
     if (spec.ret !== 'void' && sig.ret === 'void') return { status: 'error', message: `\`${spec.fn}\` debe devolver el resultado con \`return\`.` };
   }
-  const sameParams = lang === 'py' || sig.params.length === spec.params.length && sig.params.every((x, i) => (spec.params[i].t === 'int[]' ? x.t === 'arr' : spec.params[i].t === 'string' ? x.t === 'str' : x.t === 'int'));
+  const sameParams = lang === 'py' || sig.params.length === spec.params.length && sig.params.every((x, i) => {
+    const w = spec.params[i];
+    // Una matriz debe tener las mismas columnas (en Java no se escriben).
+    if (w.t === 'int[][]') return x.t === 'mat' && (!x.cols || x.cols === w.cols);
+    return w.t === 'int[]' ? x.t === 'arr' : w.t === 'string' ? x.t === 'str' : x.t === 'int';
+  });
   const okRet = lang === 'py' || sig.ret === spec.ret || (spec.ret === 'int' && sig.ret === 'bool' && lang !== 'java' && lang !== 'rs');
   if (!sameParams || !okRet) return { status: 'error', message: `La firma de \`${spec.fn}\` debe ser \`${want}\`.` };
 
@@ -101,10 +107,14 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
     if (first) continue;
     if (spec.mode === 'ret') first = `Con \`${call}\` debe devolver \`${shown(exp)}\` y tu función devuelve \`${shown(got)}\`.`;
     else if (spec.mode === 'arr') {
-      const [er, ea] = spec.ret === 'void' ? ['', exp] : exp.split('\n');
-      const [gr, ga] = spec.ret === 'void' ? ['', got] : got.split('\n');
+      // Una matriz se imprime renglón por renglón (después del valor devuelto, si lo hay).
+      const isMat = spec.params[spec.arg ?? 0]?.t === 'int[][]';
+      const cut = (o: string) => { const ls = o.split('\n'); return spec.ret === 'void' ? ['', ls.join('\n')] : [ls[0], ls.slice(1).join('\n')]; };
+      const [er, ea] = cut(exp), [gr, ga] = cut(got);
+      const row = (l: string) => `{${l.trim().split(/\s+/).filter(Boolean).join(', ')}}`;
+      const val = (o: string) => isMat ? `{${o.split('\n').map(row).join(', ')}}` : row(o.replace(/\n/g, ' '));
       first = er !== gr ? `Con \`${call}\` debe devolver \`${er}\` y tu función devuelve \`${gr}\`.`
-        : `Con \`${call}\` el arreglo debe quedar \`{${(ea ?? '').trim().split(/\s+/).join(', ')}}\` y queda \`{${(ga ?? '').trim().split(/\s+/).join(', ')}}\`.`;
+        : `Con \`${call}\` ${isMat ? 'la matriz' : 'el arreglo'} debe quedar \`${val(ea)}\` y queda \`${val(ga)}\`.`;
     } else first = `Con \`${call}\` la salida debe ser \`${shown(exp)}\` y la tuya es \`${shown(got)}\`.`;
   }
   const total = tests.length;

@@ -20,7 +20,7 @@ ok(same(AREA_ORDER.flatMap(a => AREA_TOPICS[a]), [...TOPIC_ORDER]), 'el orden de
 ok(GENERATORS.every(g => AREA_TOPICS.algebra.includes(g.topic) || AREA_TOPICS.calculus.includes(g.topic) || AREA_TOPICS.programming.includes(g.topic)), 'todos los generadores pertenecen a una materia con temas');
 ok(same(AREA_TOPICS.programming, ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting', 'writing']), 'temas de Programación 1');
 ok(GENERATORS.filter(g => g.topic === 'sorting').map(g => g.id).join() === 'po-linear,po-binary,po-sort,po-complete', 'tipos de «Búsqueda y ordenamiento» en orden');
-ok(GENERATORS.filter(g => g.topic === 'writing').map(g => g.id).join() === 'pw-num,pw-print,pw-arr,pw-str,pw-rec', 'tipos de «Escritura de programas» en orden');
+ok(GENERATORS.filter(g => g.topic === 'writing').map(g => g.id).join() === 'pw-num,pw-print,pw-arr,pw-str,pw-mat,pw-rec', 'tipos de «Escritura de programas» en orden');
 ok(GENERATORS.filter(g => g.topic === 'structs').map(g => g.id).join() === 'ps-copy,ps-array,ps-func,ps-class', 'tipos de «Estructuras y clases» en orden');
 ok(GENERATORS.filter(g => g.topic === 'pointers').map(g => g.id).join() === 'pp-ptr,pp-ref,pp-alias,pp-fn', 'tipos de «Apuntadores y referencias» en orden');
 ok(GENERATORS.filter(g => g.topic === 'matrices').map(g => g.id).join() === 'pm-fill,pm-trace,pm-cond,pm-param', 'tipos de «Matrices» en orden');

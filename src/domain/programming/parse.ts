@@ -79,11 +79,12 @@ function tokenize(src: string, lang: SrcLang): Tok[] {
 
 /** Tipo estático de una expresión (los booleanos se guardan como int en el árbol). */
 /** 'str': texto fijo para imprimir; 'text': una cadena (parámetro), que solo se lee carácter por carácter. */
-type T = 'int' | 'bool' | 'arr' | 'void' | 'str' | 'text';
+type T = 'int' | 'bool' | 'arr' | 'void' | 'str' | 'text' | 'mat';
 /** `ch`: la expresión es un carácter (s[i], 'a', una variable char), no un número. */
 interface E { e: Expr; t: T; tok: Tok; name?: string; lv?: 'var' | 'idx'; str?: string; plus?: [E, E]; ch?: boolean }
-type Kind = 'int' | 'bool' | 'arr' | 'str' | 'char';
-interface Sig { name: string; ret: 'int' | 'bool' | 'void'; params: { t: 'int' | 'bool' | 'arr' | 'str'; name: string }[]; tok: Tok }
+type Kind = 'int' | 'bool' | 'arr' | 'str' | 'char' | 'mat';
+/** `cols`: columnas de un parámetro matriz (en Java no se escriben: 0). */
+interface Sig { name: string; ret: 'int' | 'bool' | 'void'; params: { t: 'int' | 'bool' | 'arr' | 'str' | 'mat'; name: string; cols?: number }[]; tok: Tok }
 interface FnInfo { loops: boolean; calls: Set<string> }
 
 export interface Parsed {
@@ -190,12 +191,30 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       }
       const ty = readType('del parámetro');
       if (ty === 'void') fail('un parámetro no puede ser void', t0);
-      let isArr = false;
-      if (java && is('[')) { next(); expect(']'); isArr = true; }
-      if (!java && is('*')) { next(); isArr = true; }
+      let isArr = false, dims = 0, cols = 0;
+      if (java && is('[')) { next(); expect(']'); isArr = true; dims = 1; if (is('[')) { next(); expect(']'); dims = 2; } }
+      if (!java && is('*')) { next(); isArr = true; if (is('*')) fail('int ** no se admite: una matriz se recibe como int m[][C], con el número de columnas', t0); }
       if (lang === 'cpp' && is('&')) fail('en estos ejercicios los parámetros int se pasan por valor (sin &)');
       const name = ident('el nombre del parámetro');
-      if (is('[')) { next(); if (peek().t === 'num') next(); expect(']'); isArr = true; }
+      if (is('[')) {
+        next(); if (peek().t === 'num') next(); expect(']'); isArr = true; dims++;
+        if (is('[')) {
+          const ct = next();
+          if (java) { expect(']'); }
+          else {
+            if (peek().t !== 'num') fail(`en ${lang === 'c' ? 'C' : 'C++'} el parámetro matriz lleva el número de columnas: int ${name}[][3]`, ct);
+            cols = Number(next().v); expect(']');
+          }
+          dims++;
+        }
+      }
+      if (dims > 2) fail('solo se admiten matrices de dos dimensiones', t0);
+      if (dims === 2) {
+        if (word !== 'int') fail('solo se admiten matrices de int', t0);
+        if (ps.some(x => x.name === name)) fail(`el parámetro ${name} está repetido`, t0);
+        ps.push({ t: 'mat', name, cols });
+        continue;
+      }
       if (isArr && word === 'char') {
         if (lang === 'cpp') fail(`en C++ la cadena se recibe como string ${name}`, t0);
         if (java) fail(`en Java la cadena se recibe como String ${name}`, t0);
@@ -248,6 +267,8 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
   let cur: Sig, curInfo: FnInfo;
   let scopes: Map<string, Kind>[] = [];
   let loopDepth = 0;
+  /** Columnas de la matriz `name` (un parámetro de la función actual; 0 si no se escribieron, como en Java). */
+  const matCols = (name: string) => cur.params.find(q => q.name === name)?.cols ?? 0;
   const lookup = (name: string) => { for (let k = scopes.length - 1; k >= 0; k--) { const x = scopes[k].get(name); if (x) return x; } return undefined; };
   const declare = (name: string, t: Kind, tok: Tok) => {
     if (scopes[scopes.length - 1].has(name)) fail(`la variable ${name} ya está declarada`, tok);
@@ -256,11 +277,11 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     if (sigs.has(name) && !java) fail(`${name} ya es el nombre de una función`, tok);
     scopes[scopes.length - 1].set(name, t);
   };
-  const notValue = (x: E) => x.t === 'arr' || x.t === 'void' || x.t === 'str' || x.t === 'text';
+  const notValue = (x: E) => x.t === 'arr' || x.t === 'void' || x.t === 'str' || x.t === 'text' || x.t === 'mat';
   const needBool = (x: E, where: string) => { if (notValue(x)) bad(x); if (java && x.t !== 'bool') fail(`en Java ${where} debe ser booleana (por ejemplo, x != 0)`, x.tok); };
   const needInt = (x: E, where: string) => { if (notValue(x)) bad(x); if (java && x.t === 'bool') fail(`en Java ${where} no puede ser un boolean`, x.tok); };
   const charAt = (s: string) => (java ? `${s}.charAt(i)` : `${s}[i]`);
-  const bad = (x: E): never => fail(x.t === 'arr' ? `${x.name ?? 'el arreglo'} es un arreglo: usa uno de sus elementos, como ${x.name ?? 'a'}[i]` : x.t === 'void' ? 'esa función es void y no devuelve un valor'
+  const bad = (x: E): never => fail(x.t === 'arr' ? `${x.name ?? 'el arreglo'} es un arreglo: usa uno de sus elementos, como ${x.name ?? 'a'}[i]` : x.t === 'mat' ? `${x.name} es una matriz: usa uno de sus elementos, como ${x.name}[i][j]` : x.t === 'void' ? 'esa función es void y no devuelve un valor'
     : x.t === 'text' ? `${x.name} es una cadena: usa uno de sus caracteres, como ${charAt(x.name!)}, o su longitud` : 'una cadena solo puede ir en una instrucción de impresión', x.tok);
   const assignable = (target: 'int' | 'bool', x: E, tok: Tok) => {
     if (notValue(x)) bad(x);
@@ -287,7 +308,7 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       if (a.t === 'str' || b.t === 'str') fail('una cadena solo puede ir en una instrucción de impresión', a.t === 'str' ? a.tok : b.tok);
       if (op === '&&' || op === '||') { needBool(a, `cada lado de ${op}`); needBool(b, `cada lado de ${op}`); a = { e: bin(op, a.e, b.e), t: 'bool', tok: t }; continue; }
       if (op === '==' || op === '!=') {
-        if (a.t === 'arr' || b.t === 'arr') fail('no se comparan arreglos completos: compara sus elementos', t);
+        if (a.t === 'arr' || b.t === 'arr' || a.t === 'mat' || b.t === 'mat') fail('no se comparan arreglos completos: compara sus elementos', t);
         if (java && a.t !== b.t) fail('en Java no se compara un int con un boolean', t);
         if (a.t === 'void' || b.t === 'void') bad(a.t === 'void' ? a : b);
         a = { e: bin(op, a.e, b.e), t: 'bool', tok: t }; continue;
@@ -379,7 +400,12 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     if (as.length !== sig!.params.length) fail(`${name} recibe ${sig!.params.length} ${sig!.params.length === 1 ? 'argumento' : 'argumentos'} y se llama con ${as.length}`, tok);
     as.forEach((x, i) => {
       const pt = sig!.params[i].t;
-      if (pt === 'arr') { if (x.t !== 'arr') fail(`el argumento ${i + 1} de ${name} debe ser un arreglo`, x.tok); }
+      if (pt === 'arr') { if (x.t !== 'arr') fail(x.t === 'mat' ? `el argumento ${i + 1} de ${name} debe ser un arreglo, y ${x.name} es una matriz` : `el argumento ${i + 1} de ${name} debe ser un arreglo`, x.tok); }
+      else if (pt === 'mat') {
+        if (x.t !== 'mat') fail(`el argumento ${i + 1} de ${name} debe ser una matriz`, x.tok);
+        const want = sig!.params[i].cols ?? 0, have = matCols(x.name!);
+        if (want && have && want !== have) fail(`${name} recibe una matriz de ${want} columnas y ${x.name} tiene ${have}`, x.tok);
+      }
       else if (pt === 'str') { if (x.t !== 'text') fail(`el argumento ${i + 1} de ${name} debe ser una cadena`, x.tok); }
       else assignable(pt, x, x.tok);
     });
@@ -438,7 +464,16 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       const kind = lookup(t.v);
       if (!kind) fail(sigs.has(t.v) ? `${t.v} es una función: llámala con paréntesis, como ${t.v}(…)` : `la variable ${t.v} no está declarada`, t);
       if (kind === 'str') return strUse(t);
-      if (is('.') && java && kind === 'arr') { next(); const f = ident('un campo'); fail(f === 'length' ? `usa el parámetro de la longitud en lugar de ${t.v}.length` : `${t.v}.${f} no se admite`, t); }
+      if (is('.') && java && (kind === 'arr' || kind === 'mat')) { next(); const f = ident('un campo'); fail(f === 'length' ? `usa el parámetro de ${kind === 'mat' ? 'los renglones' : 'la longitud'} en lugar de ${t.v}.length` : `${t.v}.${f} no se admite`, t); }
+      if (kind === 'mat') {
+        if (!is('[')) return { e: v(t.v), t: 'mat', tok: t, name: t.v };
+        next(); const i = expr(); needInt(i, 'el índice del renglón'); expect(']', ' para cerrar el índice');
+        if (!is('[')) fail(java && is('.') && is('length', 1) ? `usa el parámetro de las columnas en lugar de ${t.v}[i].length` : `${t.v}[…] es un renglón completo: en estos ejercicios se usa un elemento, como ${t.v}[i][j]`, t);
+        next(); const j = expr(); needInt(j, 'el índice de la columna'); expect(']', ' para cerrar el índice');
+        if (is('[')) fail(`${t.v} tiene dos dimensiones`, peek());
+        if (is('.') && java) { next(); const f = ident('un campo'); fail(f === 'length' ? `usa el parámetro de las columnas en lugar de ${t.v}[i].length` : `.${f} no se admite`, t); }
+        return { e: { k: 'idx2', name: t.v, i: i.e, j: j.e }, t: 'int', tok: t, name: t.v, lv: 'idx' };
+      }
       if (is('[')) {
         if (kind !== 'arr') fail(`${t.v} no es un arreglo`, t);
         next(); const i = expr(); needInt(i, 'el índice'); expect(']', ' para cerrar el índice');
@@ -673,13 +708,15 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     if (!inFor) expect(';', ' al final de la declaración');
     return out;
   };
+  /** a[i]++ o m[i][j]++ como instrucción. */
+  const elemStep = (x: E, o: '++' | '--'): Stmt => x.e.k === 'idx2' ? { k: 'mstep', name: x.name!, i: x.e.i, j: x.e.j, op: o } : astep(x.name!, (x.e as { i: Expr }).i, o);
   /** Asignación, incremento o llamada (sin el ; final). */
   const simple = (): Stmt => {
     const t = peek();
     if (is('++') || is('--')) {
       next(); const x = postfix(false);
       if (x.lv === 'var') { needInt(x, `el operando de ${t.v}`); return step(x.name!, t.v as '++' | '--', true); }
-      if (x.lv === 'idx') { const e = x.e as { i: Expr }; return astep(x.name!, e.i, t.v as '++' | '--'); }
+      if (x.lv === 'idx') return elemStep(x, t.v as '++' | '--');
       fail(`${t.v} solo se aplica a una variable o a un elemento de un arreglo`, t);
     }
     // Un elemento de arreglo con ++ al final se trata aparte (a[i]++ no es una expresión del árbol).
@@ -687,12 +724,12 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     if ((is('++') || is('--')) && x.lv) {
       const o = next().v as '++' | '--';
       if (x.lv === 'var') { needInt(x, `el operando de ${o}`); return step(x.name!, o); }
-      return astep(x.name!, (x.e as { i: Expr }).i, o);
+      return elemStep(x, o);
     }
     const asg = ['=', '+=', '-=', '*=', '/=', '%='];
     if (peek().t === 'op' && asg.includes(peek().v)) {
       const opTok = next();
-      if (!x.lv) fail(x.t === 'arr' ? `no se puede asignar un arreglo completo: asigna sus elementos (${x.name}[i] = …)` : x.e.k === 'chr' || x.t === 'text' ? `la cadena ${x.name} solo se lee: en estos ejercicios no se cambian sus caracteres` : 'a la izquierda de = debe haber una variable o un elemento de un arreglo', opTok);
+      if (!x.lv) fail(x.t === 'arr' ? `no se puede asignar un arreglo completo: asigna sus elementos (${x.name}[i] = …)` : x.t === 'mat' ? `no se puede asignar una matriz completa: asigna sus elementos (${x.name}[i][j] = …)` : x.e.k === 'chr' || x.t === 'text' ? `la cadena ${x.name} solo se lee: en estos ejercicios no se cambian sus caracteres` : 'a la izquierda de = debe haber una variable o un elemento de un arreglo', opTok);
       const v0 = value();
       const op = opTok.v as '=' | '+=' | '-=' | '*=' | '/=' | '%=';
       return one(lower(v0, rhs => {
@@ -708,6 +745,7 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
           return [set(x.name!, rhs.e, op)];
         }
         if (op === '=') assignable('int', rhs, opTok); else needInt(rhs, `el lado derecho de ${op}`);
+        if (x.e.k === 'idx2') return [{ k: 'mset', name: x.name!, i: x.e.i, j: x.e.j, op, e: rhs.e }];
         return [aset(x.name!, (x.e as { i: Expr }).i, rhs.e, op)];
       }));
     }
@@ -788,7 +826,7 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     scopes = [new Map(d.sig.params.map(q => [q.name, q.t]))];
     p = d.body;
     const body = block(true);
-    const ps: [ParamTy, string][] = d.sig.params.map(q => [q.t === 'arr' ? 'int[]' : q.t === 'str' ? 'string' : 'int', q.name]);
+    const ps: [ParamTy, string, number?][] = d.sig.params.map(q => q.t === 'mat' ? ['int[][]', q.name, q.cols || undefined] : [q.t === 'arr' ? 'int[]' : q.t === 'str' ? 'string' : 'int', q.name]);
     return fn(d.sig.name, d.sig.ret === 'void' ? 'void' : 'int', ps, body);
   });
   for (const b of used) funcs.push(BUILTIN[b]);

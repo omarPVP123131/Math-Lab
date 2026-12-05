@@ -97,8 +97,8 @@ function tokenize(src: string): Tok[] {
 
 /** Tipo estático: 'str' es texto que solo puede imprimirse (segmentos de la impresión). */
 /** 'str': texto para imprimir; 'text': una cadena (parámetro) que se lee; 'char': uno de sus caracteres. */
-type T = 'int' | 'bool' | 'arr' | 'void' | 'str' | 'text' | 'char';
-type PK = 'int' | 'bool' | 'arr' | 'str' | 'char';
+type T = 'int' | 'bool' | 'arr' | 'void' | 'str' | 'text' | 'char' | 'mat';
+type PK = 'int' | 'bool' | 'arr' | 'str' | 'char' | 'mat';
 const CHAR_METHODS: Record<string, string> = { isdigit: 'digit', isalpha: 'alpha', isalnum: 'alnum', isupper: 'upper', islower: 'lower', isspace: 'space', upper: 'toupper', lower: 'tolower' };
 /** Segmento de texto impreso: literal, valor de una expresión o repetición (cadena * n). */
 type Seg = { lit: string } | { e: Expr } | { rep: Seg[]; n: Expr } | { buf: string };
@@ -133,7 +133,7 @@ const KEYWORDS = new Set(['def', 'return', 'if', 'elif', 'else', 'while', 'for',
  * `kinds`: tipo de cada parámetro de la función pedida ('int' o 'arr'), que en Python no se escribe; sin él
  * se deduce del uso (una lista se indexa, se mide con len o se recorre).
  */
-export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 'arr' | 'str')[] }): Parsed {
+export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 'arr' | 'str' | 'mat')[] }): Parsed {
   const toks = tokenize(src);
   let p = 0;
   const peek = (k = 0) => toks[Math.min(p + k, toks.length - 1)];
@@ -205,6 +205,12 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       const t = toks[k], nx = toks[k + 1], pv = toks[k - 1];
       const prm = d.sig.params.find(x => x.name === t.v && t.t === 'id');
       if (prm && prm.t === 'int' && ((nx?.t === 'op' && nx.v === '[') || (pv?.v === '(' && toks[k - 2]?.v === 'len') || (pv?.v === 'in' && nx?.v === ':'))) prm.t = 'arr';
+      // Una matriz (lista de listas) se indexa dos veces: m[i][j].
+      if (prm && prm.t === 'arr' && nx?.v === '[') {
+        let q = k + 2, depth = 1;
+        while (q < d.end && depth > 0) { if (toks[q].v === '[') depth++; else if (toks[q].v === ']') depth--; q++; }
+        if (depth === 0 && toks[q]?.v === '[') prm.t = 'mat';
+      }
       // Un carácter: se compara con un texto de una letra, se busca en un texto (c in "aeiou"), se le aplica un
       // método de carácter (c.isdigit()) o se pasa a ord.
       const cmpStr = (a?: Tok, b?: Tok) => a?.t === 'op' && ['==', '!=', '<', '<=', '>', '>='].includes(a.v) && b?.t === 'str' && b.v.length === 1;
@@ -249,9 +255,10 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
   let loopDepth = 0;
   const tmp = (base: string) => { const n = `__${base}${temps++}`; vars.set(n, 'int'); return n; };
 
-  const needInt = (x: E, where: string) => { if (x.t === 'arr' || x.t === 'void' || x.t === 'str' || x.t === 'text' || x.t === 'char') bad(x, where); };
+  const needInt = (x: E, where: string) => { if (x.t === 'arr' || x.t === 'void' || x.t === 'str' || x.t === 'text' || x.t === 'char' || x.t === 'mat') bad(x, where); };
   const bad = (x: E, where = ''): never => fail(
     x.t === 'arr' ? `${x.name ?? 'esa lista'} es una lista: usa uno de sus elementos, como ${x.name ?? 'a'}[i]`
+      : x.t === 'mat' ? `${x.name} es una matriz: usa uno de sus elementos, como ${x.name}[i][j]`
       : x.t === 'text' ? `${x.name} es una cadena: usa uno de sus caracteres, como ${x.name}[i], o su longitud, len(${x.name})`
       : x.t === 'char' ? `${x.name && !x.name.includes('[') ? x.name : 'eso'} es un carácter, no un número: compáralo con otro carácter (como == 'a') o usa ord(…) para su código`
       : x.t === 'void' ? `${x.name ?? 'esa función'} no devuelve un valor (no tiene return con valor)`
@@ -300,7 +307,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
           return fail(x.t === 'str' ? 'un carácter se compara con un texto de una sola letra, como \'a\'' : 'en Python un carácter no se compara con un número: usa ord(c) para su código, o compáralo con otro carácter', t);
         };
         left = asChar(left); right = asChar(right);
-      } else [left, right].forEach(x => { if (x.t === 'arr') fail('no se comparan listas completas: compara sus elementos', t); if (x.t === 'text') fail('no se comparan cadenas completas: compara sus caracteres con un ciclo', t); needInt(x, 'un número'); });
+      } else [left, right].forEach(x => { if (x.t === 'arr' || x.t === 'mat') fail('no se comparan listas completas: compara sus elementos', t); if (x.t === 'text') fail('no se comparan cadenas completas: compara sus caracteres con un ciclo', t); needInt(x, 'un número'); });
       const c: E = { e: bin(t.v as BinOp, left.e, right.e), t: 'bool', tok: t, pure: left.pure && right.pure };
       if (out && !left.pure) fail('en una comparación encadenada (a < b < c) el valor de en medio no puede tener llamadas a funciones', left.tok);
       out = out ? { e: bin('&&', out.e, c.e), t: 'bool', tok: t, pure: out.pure && c.pure } : c;
@@ -368,6 +375,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     if (name === 'len' && !sigs.has(name)) {
       const as = args();
       if (as.length === 1 && as[0].t === 'text') return { e: { k: 'len', name: as[0].name! }, t: 'int', tok, pure: true };
+      if (as.length === 1 && as[0].t === 'mat') return { e: { k: 'alen', name: as[0].name! }, t: 'int', tok, pure: true };
       if (as.length !== 1 || as[0].t !== 'arr' || !as[0].name) fail('len recibe una lista o una cadena, como len(a)', tok);
       return { e: { k: 'alen', name: as[0].name! }, t: 'int', tok, pure: true };
     }
@@ -385,7 +393,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     const b = ({ abs: '__abs', max: '__max', min: '__min' } as Record<string, string>)[name];
     if (b && !sigs.has(name)) {
       const as = args();
-      if (as.some(x => x.t === 'arr')) fail(`${name} de una lista no se admite: recórrela con un ciclo`, tok);
+      if (as.some(x => x.t === 'arr' || x.t === 'mat')) fail(`${name} de una ${as.some(x => x.t === 'mat') ? 'matriz' : 'lista'} no se admite: recórrela con un ciclo`, tok);
       const n = b === '__abs' ? 1 : 2;
       if (as.length !== n) fail(`${name} recibe ${n} ${n === 1 ? 'argumento' : 'argumentos'} en estos ejercicios`, tok);
       as.forEach(x => needInt(x, 'un número'));
@@ -398,7 +406,8 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     if (as.length !== sig!.params.length) fail(`${name} recibe ${sig!.params.length} ${sig!.params.length === 1 ? 'argumento' : 'argumentos'} y se llama con ${as.length}`, tok);
     as.forEach((x, i) => {
       const pt = sig!.params[i].t;
-      if (pt === 'arr') { if (x.t !== 'arr') fail(`el argumento ${i + 1} de ${name} debe ser una lista`, x.tok); }
+      if (pt === 'arr') { if (x.t !== 'arr') fail(x.t === 'mat' ? `el argumento ${i + 1} de ${name} debe ser una lista, y ${x.name} es una matriz` : `el argumento ${i + 1} de ${name} debe ser una lista`, x.tok); }
+      else if (pt === 'mat') { if (x.t !== 'mat') fail(`el argumento ${i + 1} de ${name} debe ser una matriz (lista de listas)`, x.tok); }
       else if (pt === 'str') { if (x.t !== 'text') fail(`el argumento ${i + 1} de ${name} debe ser una cadena`, x.tok); }
       else if (pt === 'char') { if (x.t !== 'char') fail(`el argumento ${i + 1} de ${name} debe ser un carácter (como s[i])`, x.tok); }
       else needInt(x, 'un número');
@@ -465,9 +474,10 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       } else if (is('(')) x = callExpr(t.v, t);
       else {
         const pk = cur.params.find(q => q.name === t.v)?.t;
-        const kind = vars.get(t.v) ?? (pk === 'arr' ? 'arr' : pk === 'str' ? 'text' : pk === 'char' ? 'char' : pk ? 'int' : undefined);
+        const kind = vars.get(t.v) ?? (pk === 'arr' ? 'arr' : pk === 'mat' ? 'mat' : pk === 'str' ? 'text' : pk === 'char' ? 'char' : pk ? 'int' : undefined);
         if (!kind) return fail(sigs.has(t.v) ? `${t.v} es una función: llámala con paréntesis, como ${t.v}(…)` : `la variable ${t.v} no está definida`, t);
-        x = kind === 'text' ? { e: v(t.v), t: 'text', tok: t, name: t.v, pure: true }
+        x = kind === 'mat' ? { e: v(t.v), t: 'mat', tok: t, name: t.v, pure: true }
+          : kind === 'text' ? { e: v(t.v), t: 'text', tok: t, name: t.v, pure: true }
           : kind === 'char' ? { e: v(t.v), t: 'char', tok: t, name: t.v, lv: 'var', pure: true }
           : kind === 'str' ? { e: int(0), t: 'str', tok: t, name: t.v, lv: 'var', segs: [{ buf: t.v }] } : kind === 'arr' ? { e: v(t.v), t: 'arr', tok: t, name: t.v, pure: true } : { e: v(t.v), t: 'int', tok: t, name: t.v, lv: 'var', pure: true };
       }
@@ -489,6 +499,15 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
         const i = orExpr(); needInt(i, 'un índice');
         expect(']');
         x = { e: { k: 'chr', name: x.name!, i: i.e }, t: 'char', tok: x.tok, name: `${x.name}[…]`, pure: i.pure };
+        continue;
+      }
+      if (bt.v === '[' && x.t === 'mat') {
+        if (is(':', 0) || (peek(1).t === 'op' && peek(1).v === ':')) fail('las rebanadas (m[i:j]) no se admiten', bt);
+        const i = orExpr(); needInt(i, 'un índice'); expect(']');
+        if (!is('[')) fail(`${x.name}[…] es un renglón completo: en estos ejercicios se usa un elemento, como ${x.name}[i][j] (y el número de columnas es el parámetro)`, bt);
+        next();
+        const j = orExpr(); needInt(j, 'un índice'); expect(']');
+        x = { e: { k: 'idx2', name: x.name!, i: i.e, j: j.e }, t: 'int', tok: x.tok, name: x.name, lv: 'idx', pure: i.pure && j.pure };
         continue;
       }
       if (bt.v === '.') { const m = ident('un método'); fail(x.t === 'str' ? `los métodos de texto (.${m}) no se admiten en estos ejercicios` : m === 'append' ? 'append no se admite: crea la lista con su tamaño (b = [0] * n) y asigna b[i]' : `.${m} no se admite en estos ejercicios`, bt); }
@@ -568,7 +587,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       if (is('*')) fail('print(*…) no se admite: imprime los valores con un ciclo y end=" "');
       const x = orExpr();
       if (x.t === 'bool') fail('imprimir un booleano muestra True o False; en estos ejercicios se imprimen números y texto', x.tok);
-      if (x.t === 'arr') fail('imprimir una lista completa muestra corchetes y comas: imprime sus elementos con un ciclo', x.tok);
+      if (x.t === 'arr' || x.t === 'mat') fail('imprimir una lista completa muestra corchetes y comas: imprime sus elementos con un ciclo', x.tok);
       if (x.t === 'void') bad(x);
       items.push(x);
     }
@@ -620,17 +639,20 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       vars.set(name, 'char');
       return [set(name, rhs.e)];
     }
+    if (rhs.t === 'mat') fail(`no se admite otro nombre para la matriz ${rhs.name}: úsala directamente`, rhs.tok);
     if (rhs.t === 'char') fail('una lista guarda números: para el código del carácter usa ord(…)', rhs.tok);
     if (target.lv === 'idx' && target.e.k === 'chr') fail('las cadenas no se modifican (en Python son inmutables)', tok);
     const aop = (op === '//=' ? '/=' : op) as '=' | '+=' | '-=' | '*=' | '/=' | '%=';
     if (target.lv === 'idx') {
       if (rhs.t === 'arr') fail('no se guarda una lista dentro de otra', rhs.tok);
+      if (target.e.k === 'idx2') return [{ k: 'mset', name: target.name!, i: target.e.i, j: target.e.j, op: aop, e: rhs.e }];
       return [aset(target.name!, (target.e as { i: Expr }).i, rhs.e, aop)];
     }
     const name = target.name!;
     if (rhs.t === 'arr') fail(`no se admite ${name} = ${rhs.name}: dos nombres para la misma lista; crea otra con [0] * n y copia los elementos`, tok);
     if (op !== '=' && !vars.has(name) && !cur.params.some(q => q.name === name)) fail(`la variable ${name} no tiene valor todavía`, target.tok);
     if (cur.params.find(q => q.name === name)?.t === 'arr' || vars.get(name) === 'arr') fail(`${name} es una lista: asigna sus elementos (${name}[i] = …)`, tok);
+    if (cur.params.find(q => q.name === name)?.t === 'mat') fail(`${name} es una matriz: asigna sus elementos (${name}[i][j] = …)`, tok);
     vars.set(name, 'int');
     return [set(name, rhs.e, aop)];
   };
@@ -719,6 +741,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     }
     if (vars.get(name) === 'char') fail(`${name} guarda un carácter`, vt);
     vars.set(name, 'int');
+    if (a.t === 'mat') fail(`en estos ejercicios la matriz se recorre con índices: for i in range(…): y ${a.name}[i][j]`, lt);
     if (a.t !== 'arr' || a.lv) fail('el for recorre range(…), una lista o una cadena', lt);
     header(' al final de la línea del for');
     const k = tmp('i');
@@ -768,7 +791,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       const v0 = value();
       endLine();
       return lower(v0, x => {
-        if (x.t === 'arr') fail('en estos ejercicios no se devuelve una lista: la función la modifica', x.tok);
+        if (x.t === 'arr' || x.t === 'mat') fail('en estos ejercicios no se devuelve una lista: la función la modifica', x.tok);
         if (x.t === 'str' || x.t === 'text') fail('la función devuelve un número, no una cadena', x.tok);
         if (x.t === 'char') fail('la función devuelve un número, no un carácter: para su código usa ord(…)', x.tok);
         if (x.t === 'void') bad(x); return [ret(x.e)];
@@ -813,7 +836,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     if (is('**=')) fail('**= no se admite: calcula la potencia con un ciclo');
     if (peek().t === 'op' && asg.includes(peek().v)) {
       const opTok = next();
-      if (!x.lv) fail(x.t === 'arr' ? `no se puede asignar una lista completa: asigna sus elementos (${x.name}[i] = …)` : x.e.k === 'chr' || x.t === 'text' ? 'las cadenas no se modifican (en Python son inmutables)' : 'a la izquierda de = debe haber una variable o un elemento de una lista', opTok);
+      if (!x.lv) fail(x.t === 'arr' ? `no se puede asignar una lista completa: asigna sus elementos (${x.name}[i] = …)` : x.t === 'mat' ? `no se puede asignar una matriz completa: asigna sus elementos (${x.name}[i][j] = …)` : x.e.k === 'chr' || x.t === 'text' ? 'las cadenas no se modifican (en Python son inmutables)' : 'a la izquierda de = debe haber una variable o un elemento de una lista', opTok);
       if (opTok.v === '=') { const v0 = value(); endLine(); return lower(v0, rhs => assignTo(x, rhs, '=', opTok)); }
       const v0 = value(); endLine();
       return lower(v0, rhs => { if (vars.get(x.name ?? '') !== 'str') needInt(rhs, 'un número'); return assignTo(x, rhs, opTok.v, opTok); });
@@ -839,7 +862,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       pieces.forEach((pc, i) => { chain = [{ k: 'if', c: bin('==', at0, int(i + 1)), then: emitSegsRaw([{ lit: pc }]), ...(chain.length ? { els: chain } : {}) }]; });
       if (chain.length) (sel as { els?: Stmt[] }).els = chain;
     }
-    const ps: [ParamTy, string][] = d.sig.params.map(q => [q.t === 'arr' ? 'int[]' : q.t === 'str' ? 'string' : q.t === 'char' ? 'char' : 'int', q.name]);
+    const ps: [ParamTy, string][] = d.sig.params.map(q => [q.t === 'arr' ? 'int[]' : q.t === 'mat' ? 'int[][]' : q.t === 'str' ? 'string' : q.t === 'char' ? 'char' : 'int', q.name]);
     return fn(d.sig.name, d.sig.ret === 'void' ? 'void' : 'int', ps, [...(locals.length ? [decl('int', ...locals)] : []), ...(chars.length ? [decl('char', ...chars)] : []), ...bufs, ...body]);
   });
   for (const b of used) funcs.push(BUILTIN[b]);

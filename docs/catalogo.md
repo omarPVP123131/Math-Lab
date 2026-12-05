@@ -2624,6 +2624,7 @@ Notación del tema: [glosario](glosario.md#escritura-de-programas).
 | `pw-print` | Patrones e impresión | Función en C, C++ o Java (verificada con casos de prueba) |
 | `pw-arr` | Funciones con arreglos | Función en C, C++ o Java (verificada con casos de prueba) |
 | `pw-str` | Funciones con cadenas | Función en C, C++ o Java (verificada con casos de prueba) |
+| `pw-mat` | Funciones con matrices | Función en C, C++ o Java (verificada con casos de prueba) |
 | `pw-rec` | Funciones recursivas | Función en C, C++ o Java (verificada con casos de prueba) |
 
 ### Funciones numéricas (`pw-num`)
@@ -2772,6 +2773,46 @@ Campos de respuesta:
 #include <string.h>
 
 int cuentaDigitos(char s[]) {
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`, `rs`.
+
+### Funciones con matrices (`pw-mat`)
+
+Escribir una función que recibe una matriz de enteros (int m[][C] en C y C++, int[][] en Java, lista de listas en Python, &[[i32; C]] en Rust) y la recorre con dos índices, verificada con casos de prueba: suma total, cuántos pares, suma de un renglón o de una columna (básico); máximo, traza, diagonal secundaria, renglón de mayor suma, multiplicar por un número y suma del borde (intermedio); simétrica, triangular superior, cuadrado mágico, transponer en su lugar y puntos silla (avanzado).
+
+**Ejemplo, nivel Básico** — `pw-mat/1/7`
+
+> - La matriz tiene 3 columnas: en C y C++ se recibe como `int m[][3]` (el número de columnas va en la firma), en Java como `int[][] m`, en Python como una lista de listas y en Rust como `&[[i32; 3]]`.
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `sumaTotal({{9, 6, 5}, {4, 4, 2}}, 2, 3)` devuelve `30`.
+> - Ejemplo: `sumaTotal({{1, 4, -5}, {-7, 5, 0}, {-6, -3, -4}}, 3, 3)` devuelve `-15`.
+> - Ejemplo: `sumaTotal({{5, 3, 9}}, 1, 3)` devuelve `17`.
+> - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
+>
+> Escribe la función `sumaTotal`, que devuelve la suma de todos los elementos de la matriz `m`, de `f` renglones y `c` columnas.
+
+Respuesta: $\begin{array}{l}\texttt{sumaTotal(\{\{9,~6,~5\},~\{4,~4,~2\}\},~2,~3)}\;\to\;\texttt{30} \\[2pt] \texttt{sumaTotal(\{\{1,~4,~-5\},~\{-7,~5,~0\},~\{-6,~-3,~-4\}\},~3,~3)}\;\to\;\texttt{-15} \\[2pt] \texttt{sumaTotal(\{\{5,~3,~9\}\},~1,~3)}\;\to\;\texttt{17} \\[2pt] \texttt{sumaTotal(\{\{-16,~-3,~-17\},~\{-18,~-17,~-15\},~\{-10,~-5,~-19\},~\{-2,~-9,~-8\}\},~4,~3)}\;\to\;\texttt{-139} \\[2pt] \texttt{sumaTotal(\{\{18,~47,~13\},~\{43,~33,~-46\},~\{-33,~-14,~-8\},~\{-48,~-42,~27\}\},~4,~3)}\;\to\;\texttt{-10} \\[2pt] \texttt{sumaTotal(\{\{7,~7,~7\},~\{7,~7,~7\},~\{7,~7,~7\}\},~3,~3)}\;\to\;\texttt{63} \\[2pt] \texttt{sumaTotal(\{\{0,~0,~0\},~\{0,~0,~0\}\},~2,~3)}\;\to\;\texttt{0}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pw-mat/3/7`
+
+> - La matriz tiene 3 columnas: en C y C++ se recibe como `int m[][3]` (el número de columnas va en la firma), en Java como `int[][] m`, en Python como una lista de listas y en Rust como `&[[i32; 3]]`.
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `esSimetrica({{9, 5, 2}, {5, 1, -2}, {2, -2, -2}}, 3)` devuelve `1`.
+> - Ejemplo: `esSimetrica({{-3, 6, 2}, {7, 0, -1}, {2, -1, 9}}, 3)` devuelve `0`.
+> - Ejemplo: `esSimetrica({{9, 5, 2}, {7, 1, -2}, {2, -2, -2}}, 3)` devuelve `0`.
+> - Además de los ejemplos, se prueba con otros casos (8 en total), incluidos los extremos.
+>
+> Escribe la función `esSimetrica`, que devuelve `1` si la matriz cuadrada `m` de `n` × `n` es simétrica (`m[i][j] == m[j][i]` para todo `i` y `j`) y `0` si no.
+
+Respuesta: $\begin{array}{l}\texttt{esSimetrica(\{\{9,~5,~2\},~\{5,~1,~-2\},~\{2,~-2,~-2\}\},~3)}\;\to\;\texttt{1} \\[2pt] \texttt{esSimetrica(\{\{-3,~6,~2\},~\{7,~0,~-1\},~\{2,~-1,~9\}\},~3)}\;\to\;\texttt{0} \\[2pt] \texttt{esSimetrica(\{\{9,~5,~2\},~\{7,~1,~-2\},~\{2,~-2,~-2\}\},~3)}\;\to\;\texttt{0} \\[2pt] \texttt{esSimetrica(\{\{8,~9,~-5\},~\{7,~0,~1\},~\{-5,~1,~6\}\},~3)}\;\to\;\texttt{0} \\[2pt] \texttt{esSimetrica(\{\{1,~0,~0\},~\{0,~1,~0\},~\{0,~0,~1\}\},~3)}\;\to\;\texttt{1} \\[2pt] \texttt{esSimetrica(\{\{9,~1,~2\},~\{1,~4,~3\},~\{2,~3,~3\}\},~3)}\;\to\;\texttt{1} \\[2pt] \texttt{esSimetrica(\{\{3,~6,~-4\},~\{6,~3,~4\},~\{-4,~4,~4\}\},~3)}\;\to\;\texttt{1} \\[2pt] \texttt{esSimetrica(\{\{0,~0,~0\},~\{0,~0,~0\},~\{0,~0,~0\}\},~3)}\;\to\;\texttt{1}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función sumaTotal en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 7 casos de prueba. Ejemplos: `#include <stdio.h>
+
+int sumaTotal(int m[][4], int f, int c) {
     
 }
 `.

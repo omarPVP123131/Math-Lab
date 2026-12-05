@@ -732,7 +732,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         return { t: 'char', v: Q.of(k === t.length ? 0 : t.charCodeAt(k)) };
       }
       case 'len': { const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`); return { t: 'int', v: Q.of(t.length) }; }
-      case 'alen': return { t: 'int', v: Q.of(arrOf(e.name).length) };
+      case 'alen': return { t: 'int', v: Q.of(mats.has(e.name) ? mats.get(e.name)!.length : arrOf(e.name).length) };
       case 'neg': { const x = ev(e.a); return x.t === 'int' || x.t === 'char' ? intOk(x.v.neg()) : x.t === 'double' ? { t: 'double', v: x.v.neg() } : bad('- de un booleano'); }
       case 'not': { const x = truth(ev(e.a)); return x.t === 'bool' ? { t: 'bool', b: !x.b } : bad('! de un número (no compila en Java)'); }
       case 'cast': { const x = num(ev(e.a)); return e.t === 'int' ? intOk(trunc(x)) : e.t === 'char' ? charOk(trunc(x)) : { t: 'double', v: x }; }
@@ -835,7 +835,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       if (t === 'int[]') { const x = arrOf(ref(i)); return opts.copyArrays ? x.slice() : x; }
       if (t === 'int[][]') {
         const x = matOf(ref(i));
-        if (f.params[i].cols !== x[0].length) bad(`${name}: la matriz tiene ${x[0].length} columnas`);
+        if (f.params[i].cols !== undefined && f.params[i].cols !== x[0].length) bad(`${name}: la matriz tiene ${x[0].length} columnas`);
         return opts.copyArrays ? x.map(r => r.slice()) : x;
       }
       if (t === 'string') return strs.get(ref(i)) ?? bad(`cadena sin declarar: ${ref(i)}`);

@@ -10,7 +10,7 @@ import { parseProgram } from '../parse';
 import { callText, harness, runTest, rustSignature } from '../harness';
 import { c, outputTex, type Base } from '../shared';
 
-export type Args = (number | number[] | string)[];
+export type Args = (number | number[] | string | number[][])[];
 
 export interface Task {
   fn: string;
@@ -39,9 +39,10 @@ export function solFuncs(src: string): Func[] {
   return f;
 }
 
-/** Un parámetro en C, C++ o Java: `int a[]`, `int[] a`, `char s[]`, `string s`, `String s`. */
+/** Un parámetro en C, C++ o Java: `int a[]`, `int[] a`, `int m[][3]`, `int[][] m`, `char s[]`, `string s`, `String s`. */
 export function paramText(x: CodeParam, lang: Lang): string {
   if (x.t === 'int[]') return lang === 'java' ? `int[] ${x.name}` : `int ${x.name}[]`;
+  if (x.t === 'int[][]') return lang === 'java' ? `int[][] ${x.name}` : `int ${x.name}[][${x.cols}]`;
   if (x.t === 'string') return lang === 'c' ? `char ${x.name}[]` : lang === 'cpp' ? `string ${x.name}` : `String ${x.name}`;
   return `int ${x.name}`;
 }
@@ -78,6 +79,11 @@ function resultText(t: Task, out: string): string {
   if (t.mode === 'ret') return `devuelve ${c(o)}`;
   if (t.mode === 'out') return o.includes('\n') || /^ /.test(o) ? `imprime $${outputTex(o)}$` : `imprime ${c(o)}`;
   const lines = o.split('\n');
+  const m = t.params[t.arg ?? 0];
+  if (m?.t === 'int[][]') {
+    const rows = lines.slice(t.ret === 'void' ? 0 : 1).map(l => `{${l.trim().split(/\s+/).join(', ')}}`).join(', ');
+    return t.ret === 'void' ? `deja la matriz en ${c(`{${rows}}`)}` : `devuelve ${c(lines[0])} y deja la matriz en ${c(`{${rows}}`)}`;
+  }
   const a = lines[lines.length - 1].trim().split(/\s+/).join(', ');
   return t.ret === 'void' ? `deja el arreglo en ${c(`{${a}}`)}` : `devuelve ${c(lines[0])} y deja el arreglo en ${c(`{${a}}`)}`;
 }

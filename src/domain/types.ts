@@ -198,11 +198,14 @@ export interface ProofPart {
   answerTex: string;
 }
 
-/** Parámetro de la función pedida: un entero o un arreglo de int (que se pasa junto con su tamaño). */
-/** Parámetro de la función pedida: entero, arreglo de enteros o cadena (char[] en C, string en C++, String en Java, &str en Rust; solo se lee). */
-export interface CodeParam { t: 'int' | 'int[]' | 'string'; name: string }
-/** Caso de prueba: los argumentos (enteros, arreglos o cadenas) y la salida esperada del programa de prueba. */
-export interface CodeTest { args: (number | number[] | string)[]; expected: string }
+/**
+ * Parámetro de la función pedida: entero, arreglo de enteros, cadena (char[] en C, string en C++, String en
+ * Java, &str en Rust; solo se lee) o matriz de enteros de `cols` columnas (int m[][cols] en C y C++, int[][]
+ * en Java, lista de listas en Python, &[[i32; cols]] en Rust).
+ */
+export interface CodeParam { t: 'int' | 'int[]' | 'string' | 'int[][]'; name: string; cols?: number }
+/** Caso de prueba: los argumentos (enteros, arreglos, cadenas o matrices) y la salida esperada del programa de prueba. */
+export interface CodeTest { args: (number | number[] | string | number[][])[]; expected: string }
 export interface CodeSpec {
   kind: 'code';
   /** nombre de la función pedida */

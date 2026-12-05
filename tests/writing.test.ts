@@ -199,9 +199,59 @@ ok(checkCode(voc, "int vocales(char s[]) { return s[10] + s[0] - s[0]; }", 'c').
 const q = callText(cmpS, { args: ['x"y', 'a b'], expected: '' });
 ok(q === 'iguales("x\\"y", "a b")', 'cadenas: llamada con comillas', q);
 
+// ── Matrices (0.33.0): int m[][C] en C y C++, int[][] en Java, lista de listas en Python, &[[i32; C]] en Rust ──
+const MP: CodeSpec['params'] = [{ t: 'int[][]', name: 'm', cols: 3 }, { t: 'int', name: 'f' }, { t: 'int', name: 'c' }];
+const msum = spec({ fn: 'suma', params: MP, tests: [{ args: [[[1, 2, 3], [4, 5, 6]], 2, 3], expected: '21' }, { args: [[[1, -2, 3]], 1, 3], expected: '2' }] });
+const mdbl = spec({ fn: 'dobla', ret: 'void', mode: 'arr', arg: 0, params: MP, tests: [{ args: [[[1, 2, 3], [4, 5, 6]], 2, 3], expected: '2 4 6 \n8 10 12 ' }] });
+const matGood: [string, string, CodeSpec][] = [
+  ['c', 'int suma(int m[][3], int f, int c) { int s = 0; for (int i = 0; i < f; i++) for (int j = 0; j < c; j++) s += m[i][j]; return s; }', msum],
+  ['c', 'int suma(int m[2][3], int f, int c) { int s = 0; for (int i = 0; i < f; i++) for (int j = 0; j < 3; j++) s = s + m[i][j]; return s; }', msum],
+  ['c', 'int fila(int x[][3], int i, int c) { int s = 0; for (int j = 0; j < c; j++) s += x[i][j]; return s; }\nint suma(int m[][3], int f, int c) { int s = 0; for (int i = 0; i < f; i++) s += fila(m, i, c); return s; }', msum],
+  ['cpp', 'int suma(int m[][3], int f, int c) { int s = 0; for (int i = 0; i < f; i++) { for (int j = 0; j < c; j++) { s += m[i][j]; } } return s; }', msum],
+  ['java', 'static int suma(int[][] m, int f, int c) { int s = 0; for (int i = 0; i < f; i++) for (int j = 0; j < c; j++) s += m[i][j]; return s; }', msum],
+  ['java', 'static int suma(int m[][], int f, int c) { int s = 0; for (int i = 0; i < f; i++) for (int j = 0; j < c; j++) s += m[i][j]; return s; }', msum],
+  ['py', 'def suma(m, f, c):\n    s = 0\n    for i in range(len(m)):\n        for j in range(c):\n            s += m[i][j]\n    return s', msum],
+  ['py', 'def fila(m, i, c):\n    s = 0\n    for j in range(c):\n        s += m[i][j]\n    return s\n\ndef suma(m, f, c):\n    s = 0\n    for i in range(f):\n        s += fila(m, i, c)\n    return s', msum],
+  ['rs', 'fn suma(m: &[[i32; 3]], f: i32, c: i32) -> i32 {\n    let mut s = 0;\n    for i in 0..f as usize {\n        for j in 0..c as usize {\n            s += m[i][j];\n        }\n    }\n    s\n}', msum],
+  ['rs', 'fn t(x: &[[i32; 3]], i: i32) -> i32 { x[i as usize][0] + x[i as usize][1] + x[i as usize][2] }\nfn suma(m: &[[i32; 3]], f: i32, c: i32) -> i32 {\n    let mut s = 0;\n    for i in 0..m.len() { s += t(m, i as i32); }\n    s\n}', msum],
+  ['c', 'void dobla(int m[][3], int f, int c) { for (int i = 0; i < f; i++) for (int j = 0; j < c; j++) m[i][j] *= 2; }', mdbl],
+  ['java', 'static void dobla(int[][] m, int f, int c) { for (int i = 0; i < f; i++) for (int j = 0; j < c; j++) m[i][j]++; for (int i = 0; i < f; i++) for (int j = 0; j < c; j++) m[i][j] = 2 * m[i][j] - 2; }', mdbl],
+  ['py', 'def dobla(m, f, c):\n    for i in range(f):\n        for j in range(c):\n            m[i][j] *= 2', mdbl],
+  ['rs', 'fn dobla(m: &mut [[i32; 3]], f: i32, c: i32) {\n    for i in 0..f as usize {\n        for j in 0..c as usize {\n            m[i][j] += m[i][j];\n        }\n    }\n}', mdbl],
+];
+matGood.forEach(([lang, src, sp], i) => { const r = checkCode(sp, src, lang); ok(r.status === 'correct', `matrices: variante ${i + 1} (${lang})`, r.message); });
+const matErr: [string, string, CodeSpec, RegExp][] = [
+  ['c', 'int suma(int m[][], int f, int c) { return 0; }', msum, /número de columnas: int m\[\]\[3\]/],
+  ['c', 'int suma(int m[][4], int f, int c) { return 0; }', msum, /La firma de `suma` debe ser `int suma\(int m\[\]\[3\], int f, int c\)`/],
+  ['c', 'int suma(int **m, int f, int c) { return 0; }', msum, /int \*\*/],
+  ['c', 'int suma(int m[][3], int f, int c) { return m[0]; }', msum, /renglón completo/],
+  ['c', 'int suma(int m[][3], int f, int c) { return m; }', msum, /es una matriz: usa uno de sus elementos/],
+  ['c', 'int fila(int r[], int c) { return r[0]; }\nint suma(int m[][3], int f, int c) { return fila(m, c); }', msum, /debe ser un arreglo, y m es una matriz/],
+  ['c', 'int t(int x[][4], int f) { return 0; }\nint suma(int m[][3], int f, int c) { return t(m, f); }', msum, /recibe una matriz de 4 columnas y m tiene 3/],
+  ['c', 'void dobla(int m[][3], int f, int c) { m = 0; }', mdbl, /no se puede asignar una matriz completa/],
+  ['c', 'void dobla(int m[][3], int f, int c) { for (int i = 0; i < f; i++) for (int j = 0; j <= c; j++) m[i][j] *= 2; }', mdbl, /se sale de la matriz \(índice de columna fuera de rango/],
+  ['java', 'static int suma(int[][] m, int f, int c) { return m.length; }', msum, /usa el parámetro de los renglones/],
+  ['java', 'static int suma(int[][] m, int f, int c) { return m[0].length; }', msum, /usa el parámetro de las columnas/],
+  ['py', 'def suma(m, f, c):\n    s = 0\n    for fila in m:\n        s += 1\n    return s', msum, /se recorre con índices/],
+  ['py', 'def suma(m, f, c):\n    return sum(m[0])', msum, /no se admite/],
+  ['py', 'def suma(m, f, c):\n    return len(m[0])', msum, /renglón completo/],
+  ['py', 'def suma(m, f, c):\n    m = 0\n    return 0', msum, /asignar una matriz completa/],
+  ['rs', 'fn suma(m: &[Vec<i32>], f: i32, c: i32) -> i32 { 0 }', msum, /&\[\[i32; C\]\]/],
+  ['rs', 'fn suma(m: &[[i32; 4]], f: i32, c: i32) -> i32 { 0 }', msum, /debe ser `fn suma\(m: &\[\[i32; 3\]\], f: i32, c: i32\) -> i32`/],
+  ['rs', 'fn suma(m: &[[i32; 3]], f: i32, c: i32) -> i32 {\n    let mut s = 0;\n    for fila in m.iter() { s += 1; }\n    s\n}', msum, /se recorre con índices/],
+  ['rs', 'fn suma(m: &[[i32; 3]], f: i32, c: i32) -> i32 {\n    m[0][0] = 1;\n    0\n}', msum, /de solo lectura: para modificarla, el parámetro debe ser &mut \[\[i32; 3\]\]/],
+  ['rs', 'fn suma(m: &[[i32; 3]], f: i32, c: i32) -> i32 { m[0].len() as i32 }', msum, /usa el parámetro de las columnas/],
+  ['rs', 'fn suma(m: &[[i32; 3]; 2], f: i32, c: i32) -> i32 { 0 }', msum, /no lleva el número de renglones/],
+];
+matErr.forEach(([lang, src, sp, re], i) => { const r = checkCode(sp, src, lang); ok(re.test(r.message), `matrices: error ${i + 1} (${lang})`, r.message); });
+// El resultado de una matriz modificada se muestra renglón por renglón, y la llamada con llaves anidadas.
+const mw = checkCode(mdbl, 'void dobla(int m[][3], int f, int c) { m[0][0] = 2; }', 'c');
+ok(mw.status === 'wrong' && mw.message.includes('la matriz debe quedar `{{2, 4, 6}, {8, 10, 12}}` y queda `{{2, 2, 3}, {4, 5, 6}}`'), 'matrices: mensaje de la matriz que queda', mw.message);
+ok(callText(msum, msum.tests[0]) === 'suma({{1, 2, 3}, {4, 5, 6}}, 2, 3)', 'matrices: llamada con llaves anidadas');
+
 // ── Generadores: la solución pasa en los tres lenguajes y el código inicial no ──
 const ids = GENERATORS.filter(g => g.topic === 'writing').map(g => g.id);
-ok(ids.join() === 'pw-num,pw-print,pw-arr,pw-str,pw-rec', 'tipos de Escritura de programas', ids);
+ok(ids.join() === 'pw-num,pw-print,pw-arr,pw-str,pw-mat,pw-rec', 'tipos de Escritura de programas', ids);
 const N = Number(process.env.N ?? 40);
 let pyCount = 0;
 for (const id of ids) for (const d of [1, 2, 3] as const) for (let seed = 1; seed <= N; seed++) {

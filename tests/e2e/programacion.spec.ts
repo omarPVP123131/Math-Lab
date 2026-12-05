@@ -1,4 +1,4 @@
-// Programación 1 (0.21.0; funciones y recursión desde 0.22.0; estructuras y clases desde 0.26.0; búsqueda y ordenamiento desde 0.27.0; escritura de programas desde 0.28.0; Python desde 0.29.0; Rust desde 0.30.0; funciones con cadenas desde 0.32.0): listados en C, C++, Java y Python con pestañas (la elección se recuerda), salida del
+// Programación 1 (0.21.0; funciones y recursión desde 0.22.0; estructuras y clases desde 0.26.0; búsqueda y ordenamiento desde 0.27.0; escritura de programas desde 0.28.0; Python desde 0.29.0; Rust desde 0.30.0; funciones con cadenas desde 0.32.0; con matrices desde 0.33.0): listados en C, C++, Java y Python con pestañas (la elección se recuerda), salida del
 // programa escrita en un área de texto (los espacios del final no cuentan; los saltos de línea sí),
 // partes de opción y numéricas, tablas de rastreo en la solución y accesibilidad.
 import { test, expect } from '@playwright/test';
@@ -477,6 +477,60 @@ test('funciones con cadenas: la firma de cada lenguaje, la cadena entre comillas
   const rows = page.locator('.st-table table').last().locator('tbody tr');
   await expect(rows).toHaveCount(a.tests.length);
   await expect(rows.first()).toContainText('esPalindromo("rotor")');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('funciones con matrices: las columnas en la firma, la matriz que queda renglón por renglón y los errores de cada lenguaje', async ({ page }) => {
+  test.setTimeout(120_000);
+  const id = 'pw-mat/2/5';
+  const a = exOf(id).answer;
+  if (a.kind !== 'code' || a.fn !== 'multiplica') throw new Error('se esperaba la función multiplica');
+  await openExercise(page, id);
+  await expect(page.locator('ul.given')).toContainText('int m[][4]');
+  await expect(page.locator('ul.given')).toContainText('multiplica({{2, 6, 0, 5}, {7, 4, 9, 2}}, 2, 4, 5)');
+  const ta = page.locator('textarea.code-input');
+  const tabs = page.getByRole('tablist', { name: 'Lenguaje de tu código' });
+  // C: el número de columnas va en la firma; un índice de más se sale de la matriz.
+  await expect(ta).toHaveValue(a.starter.c);
+  expect(a.starter.c).toContain('void multiplica(int m[][4], int f, int c, int x)');
+  await ta.fill('void multiplica(int m[][4], int f, int c, int x) {\n    for (int i = 0; i < f; i++)\n        for (int j = 0; j <= c; j++)\n            m[i][j] *= x;\n}');
+  await ta.press('Control+Enter');
+  await expect(feedback(page)).toContainText('se sale de la matriz');
+  await ta.fill((await ta.inputValue()).replace('j <= c', 'j < c'));
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // Java: m.length no se admite (se usan los parámetros).
+  await tabs.getByRole('tab', { name: 'Java' }).click();
+  await expect(ta).toHaveValue(/static void multiplica\(int\[\]\[\] m, int f, int c, int x\)/);
+  await ta.fill('static void multiplica(int[][] m, int f, int c, int x) {\n    for (int i = 0; i < m.length; i++)\n        for (int j = 0; j < c; j++)\n            m[i][j] *= x;\n}');
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('usa el parámetro de los renglones');
+  // Python: una lista de listas con índices; si no la modifica, se ve cómo debía quedar.
+  await tabs.getByRole('tab', { name: 'Python' }).click();
+  await expect(ta).toHaveValue(a.starter.py!);
+  await ta.fill('def multiplica(m, f, c, x):\n    for i in range(f):\n        for j in range(c):\n            y = m[i][j] * x');
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('la matriz debe quedar `{{10, 30, 0, 25}, {35, 20, 45, 10}}`'.replace(/`/g, ''));
+  await ta.fill('def multiplica(m, f, c, x):\n    for i in range(f):\n        for j in range(c):\n            m[i][j] *= x');
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // Rust: sin &mut no se puede modificar.
+  await tabs.getByRole('tab', { name: 'Rust' }).click();
+  await expect(ta).toHaveValue(/fn multiplica\(m: &mut \[\[i32; 4\]\], f: i32, c: i32, x: i32\)/);
+  await ta.fill('fn multiplica(m: &[[i32; 4]], f: i32, c: i32, x: i32) {\n    for i in 0..f as usize {\n        for j in 0..c as usize {\n            m[i][j] *= x;\n        }\n    }\n}');
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('&mut [[i32; 4]]');
+  await ta.fill((await ta.inputValue()).replace('m: &[[', 'm: &mut [['));
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // La solución: la tabla dice cómo queda la matriz en cada prueba.
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution .code-view').first()).toContainText('fn multiplica(m: &mut [[i32; 4]], f: i32, c: i32, x: i32) {');
+  const rows = page.locator('.st-table table').last().locator('tbody tr');
+  await expect(rows).toHaveCount(a.tests.length);
+  await expect(rows.first()).toContainText('deja la matriz en {{10, 30, 0, 25}, {35, 20, 45, 10}}');
   await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
 });

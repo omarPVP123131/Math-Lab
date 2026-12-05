@@ -86,7 +86,7 @@ function tokenize(src: string): Tok[] {
 }
 
 /** 'str': texto para imprimir; 'text': una cadena &str; 'bytes': s.as_bytes(); 'char' y 'u8': un carácter. */
-type T = 'int' | 'bool' | 'arr' | 'void' | 'str' | 'text' | 'bytes' | 'char' | 'u8';
+type T = 'int' | 'bool' | 'arr' | 'void' | 'str' | 'text' | 'bytes' | 'char' | 'u8' | 'mat';
 type Scalar = 'int' | 'bool' | 'char' | 'u8';
 const RN: Record<string, string> = { int: 'i32', bool: 'bool', char: 'char', u8: 'u8' };
 /** Métodos de char (y los is_ascii_*, to_ascii_* también de u8). */
@@ -98,10 +98,10 @@ const CHAR_RS: Record<string, string> = {
 /** Segmento de una impresión: texto, un valor o una cadena repetida ("*".repeat(n)). */
 type Seg = { lit: string } | { e: Expr } | { rep: string; n: Expr };
 interface E { e: Expr; t: T; tok: Tok; name?: string; lv?: 'var' | 'idx'; str?: string; rep?: { s: string; n: Expr }; borrow?: 'ref' | 'mut' }
-interface Sig { name: string; ret: 'int' | 'bool' | 'void'; params: { t: 'int' | 'bool' | 'arr' | 'str' | 'char'; name: string; mut: boolean }[]; tok: Tok }
+interface Sig { name: string; ret: 'int' | 'bool' | 'void'; params: { t: 'int' | 'bool' | 'arr' | 'str' | 'char' | 'mat'; name: string; mut: boolean; cols?: number }[]; tok: Tok }
 interface FnInfo { loops: boolean; calls: Set<string> }
 /** Variable visible: nombre interno (único en la función), tipo y si se puede modificar. */
-interface Var { id: string; t: 'int' | 'bool' | 'arr' | 'text' | 'bytes' | 'char' | 'u8'; mut: boolean; slice?: boolean; init: boolean; of?: string }
+interface Var { id: string; t: 'int' | 'bool' | 'arr' | 'text' | 'bytes' | 'char' | 'u8' | 'mat'; mut: boolean; slice?: boolean; init: boolean; of?: string }
 /** Bloque que puede terminar en un valor (la expresión final sin ;). */
 interface TBlock { stmts: Stmt[]; val?: E | TIf }
 interface TIf { c: E; then: TBlock; els?: TBlock; tok: Tok }
@@ -157,7 +157,7 @@ export function parseRust(src: string): Parsed {
     return fail(`se esperaba un tipo (i32, bool, &[i32] o &mut [i32]) y hay ${what(t)}`, t);
   };
   /** Tipo de un parámetro: i32, bool, &[i32] o &mut [i32]. */
-  const paramType = (): { t: Sig['params'][number]['t']; mut: boolean } => {
+  const paramType = (): { t: Sig['params'][number]['t']; mut: boolean; cols?: number } => {
     if (is('&')) {
       next();
       const mut = is('mut') ? (next(), true) : false;
@@ -165,8 +165,20 @@ export function parseRust(src: string): Parsed {
         if (mut) fail('en estos ejercicios la cadena solo se lee: recíbela como &str');
         next(); return { t: 'str', mut: false };
       }
-      if (is('Vec')) fail('recibe el arreglo como &[i32] (o &mut [i32]), no como &Vec<i32>');
+      if (is('Vec')) fail(is('Vec', 2) ? 'recibe la matriz como &[[i32; C]] (o &mut [[i32; C]]), con el número de columnas C' : 'recibe el arreglo como &[i32] (o &mut [i32]), no como &Vec<i32>');
       expect('[', ' (un arreglo se recibe como &[i32] o &mut [i32])');
+      if (is('Vec')) fail('recibe la matriz como &[[i32; C]] (o &mut [[i32; C]]), con el número de columnas C');
+      if (is('[')) {
+        // Matriz: &[[i32; C]], un arreglo de renglones de C columnas.
+        next();
+        const et = peek(); if (!is('i32')) badType(et); next();
+        expect(';', ' y el número de columnas: &[[i32; 3]]');
+        const ct = peek(); if (ct.t !== 'num') fail('el número de columnas es un número: &[[i32; 3]]', ct);
+        next(); expect(']'); 
+        if (is(';')) fail('el parámetro no lleva el número de renglones: &[[i32; C]] recibe una matriz con cualquier número de renglones');
+        expect(']');
+        return { t: 'mat', mut, cols: Number(ct.v.replace(/\D+$/, '')) };
+      }
       const et = peek(); if (!is('i32')) badType(et); next();
       if (is(';')) fail('el parámetro no lleva tamaño: &[i32] recibe un arreglo de cualquier longitud');
       expect(']');
@@ -224,9 +236,10 @@ export function parseRust(src: string): Parsed {
       expect(':', ` después de ${pn} (cada parámetro lleva su tipo: ${pn}: i32)`);
       const ty = paramType();
       if (mut && ty.t === 'arr') fail(`mut va dentro del tipo: ${pn}: &mut [i32]`, pt0);
+      if (mut && ty.t === 'mat') fail(`mut va dentro del tipo: ${pn}: &mut [[i32; ${ty.cols}]]`, pt0);
       if (mut && ty.t === 'str') fail(`la cadena solo se lee: ${pn}: &str, sin mut`, pt0);
       if (params.some(x => x.name === pn)) fail(`el parámetro ${pn} está repetido`, pt0);
-      params.push({ t: ty.t, name: pn, mut: ty.t === 'arr' ? ty.mut : mut });
+      params.push({ t: ty.t, name: pn, mut: ty.t === 'arr' || ty.t === 'mat' ? ty.mut : mut, ...(ty.cols ? { cols: ty.cols } : {}) });
     }
     expect(')');
     const ret0 = retType();
@@ -263,7 +276,7 @@ export function parseRust(src: string): Parsed {
   };
   const tmp = (base: string) => { const id = `__${base}${temps++}`; names.add(id); locals.push(id); return id; };
 
-  const notValue = (x: E) => x.t === 'arr' || x.t === 'void' || x.t === 'str' || x.t === 'text' || x.t === 'bytes';
+  const notValue = (x: E) => x.t === 'arr' || x.t === 'void' || x.t === 'str' || x.t === 'text' || x.t === 'bytes' || x.t === 'mat';
   const needBool = (x: E, where: string) => {
     if (notValue(x)) bad(x);
     if (x.t !== 'bool') fail(`en Rust ${where} debe ser bool (por ejemplo, x != 0)`, x.tok);
@@ -274,7 +287,7 @@ export function parseRust(src: string): Parsed {
     if (x.t === 'char') fail(`en Rust un char no es un número (${where}): para su código usa ${x.name && !x.name.includes('(') ? x.name : 'c'} as i32`, x.tok);
     if (x.t === 'u8') fail(`${where} debe ser i32 y el valor es u8: conviértelo con as i32 (por ejemplo, b[i] as i32 - b'0' as i32)`, x.tok);
   };
-  const bad = (x: E): never => fail(x.t === 'arr' ? `${x.name ?? 'el arreglo'} es un arreglo: usa uno de sus elementos, como ${x.name ?? 'a'}[i]` : x.t === 'void' ? 'esa función no devuelve un valor'
+  const bad = (x: E): never => fail(x.t === 'arr' ? `${x.name ?? 'el arreglo'} es un arreglo: usa uno de sus elementos, como ${x.name ?? 'a'}[i]` : x.t === 'mat' ? `${x.name} es una matriz: usa uno de sus elementos, como ${x.name}[i][j]` : x.t === 'void' ? 'esa función no devuelve un valor'
     : x.t === 'text' ? `${x.name} es una cadena: usa su longitud (${x.name}.len()), sus bytes (${x.name}.as_bytes()[i]) o recórrela con for c in ${x.name}.chars()`
     : x.t === 'bytes' ? `${x.name} son los bytes de una cadena: usa uno, como ${x.name}[i]` : 'una cadena solo puede ir en print! o println!', x.tok);
   const assignable = (target: Scalar, x: E, tok: Tok) => {
@@ -302,7 +315,7 @@ export function parseRust(src: string): Parsed {
       if (op === '&&' || op === '||') { needBool(a, `cada lado de ${op}`); needBool(b, `cada lado de ${op}`); a = { e: bin(op, a.e, b.e), t: 'bool', tok: t }; continue; }
       if (level === 2) {
         compared = true;
-        if (a.t === 'arr' || b.t === 'arr') fail('no se comparan arreglos completos: compara sus elementos', t);
+        if (a.t === 'arr' || b.t === 'arr' || a.t === 'mat' || b.t === 'mat') fail('no se comparan arreglos completos: compara sus elementos', t);
         if (notValue(a) || notValue(b)) bad(notValue(a) ? a : b);
         if (a.t !== b.t) fail(`en Rust no se compara un ${RN[a.t]} con un ${RN[b.t]}${(a.t === 'u8' && b.t === 'char') || (a.t === 'char' && b.t === 'u8') ? ": un u8 se compara con b'a' y un char con 'a'" : a.t === 'char' || b.t === 'char' || a.t === 'u8' || b.t === 'u8' ? ' (conviértelo con as i32)' : ''}`, t);
         if (a.t === 'bool' && op !== '==' && op !== '!=') fail('los bool solo se comparan con == y !=', t);
@@ -361,8 +374,8 @@ export function parseRust(src: string): Parsed {
       next(); const mut = is('mut') ? (next(), true) : false;
       const x = unary();
       if (x.t === 'text' && !mut) return x; // &s con s: &str (se convierte solo)
-      if (x.t !== 'arr') fail('& solo se usa para pasar un arreglo a una función: &a (o &mut a si la función lo modifica)', t);
-      if (mut) { const vr = lookup(x.name!); if (vr && !vr.mut && !vr.slice) fail(`para pasar &mut ${x.name}, declara el arreglo con let mut ${x.name}`, t); if (vr?.slice && !vr.mut) fail(`${x.name} es &[i32] (de solo lectura): para modificarlo, el parámetro debe ser &mut [i32]`, t); }
+      if (x.t !== 'arr' && x.t !== 'mat') fail('& solo se usa para pasar un arreglo a una función: &a (o &mut a si la función lo modifica)', t);
+      if (mut) { const vr = lookup(x.name!); if (vr && !vr.mut && !vr.slice) fail(`para pasar &mut ${x.name}, declara el arreglo con let mut ${x.name}`, t); if (vr?.slice && !vr.mut) fail(x.t === 'mat' ? `${x.name} es de solo lectura: para modificarla, el parámetro debe ser &mut [[i32; …]]` : `${x.name} es &[i32] (de solo lectura): para modificarlo, el parámetro debe ser &mut [i32]`, t); }
       return { ...x, borrow: mut ? 'mut' : 'ref' };
     }
     return postfix();
@@ -398,6 +411,12 @@ export function parseRust(src: string): Parsed {
         const vr = lookup(x.name!)!;
         if (!x.borrow && !vr.slice) fail(`pasa el arreglo como referencia: &${q.mut ? 'mut ' : ''}${x.name}`, x.tok);
         if (q.mut && !(x.borrow === 'mut' || (vr.slice && !x.borrow && vr.mut))) fail(`${name} modifica el arreglo: pásalo como &mut ${x.name}${vr.slice && !vr.mut ? ` (y recibe ${x.name} como &mut [i32])` : ''}`, x.tok);
+      } else if (q.t === 'mat') {
+        if (x.t !== 'mat') fail(`el argumento ${i + 1} de ${name} debe ser una matriz (${q.mut ? '&mut ' : ''}m)`, x.tok);
+        const vr = lookup(x.name!)!;
+        const pc = cur.params.find(z => z.name === x.name)?.cols;
+        if (pc && q.cols && pc !== q.cols) fail(`${name} recibe una matriz de ${q.cols} columnas y ${x.name} tiene ${pc}`, x.tok);
+        if (q.mut && !(x.borrow === 'mut' || (vr.slice && !x.borrow && vr.mut))) fail(`${name} modifica la matriz: pásala como &mut ${x.name}${vr.slice && !vr.mut ? ` (y recibe ${x.name} como &mut [[i32; …]])` : ''}`, x.tok);
       } else if (q.t === 'str') { if (x.t !== 'text') fail(`el argumento ${i + 1} de ${name} debe ser una cadena (&str)`, x.tok); }
       else assignable(q.t, x, x.tok);
     });
@@ -455,12 +474,12 @@ export function parseRust(src: string): Parsed {
       }
       if (m === 'len') {
         expect('('); expect(')');
-        if (x.t !== 'arr') fail(`${x.name ?? 'eso'} no es un arreglo: len() mide un arreglo`, dot);
+        if (x.t !== 'arr' && x.t !== 'mat') fail(`${x.name ?? 'eso'} no es un arreglo: len() mide un arreglo`, dot);
         x = { e: { k: 'alen', name: lookup(x.name!)!.id }, t: 'int', tok: x.tok };
         continue;
       }
       if (m === 'abs' || m === 'max' || m === 'min') {
-        if (x.t === 'arr') fail(`${m} no se aplica a un arreglo: recórrelo con un ciclo`, dot);
+        if (x.t === 'arr' || x.t === 'mat') fail(`${m} no se aplica a un arreglo: recórrelo con un ciclo`, dot);
         const as = args();
         x = builtinCall(`__${m}`, [x, ...as], dot);
         continue;
@@ -536,13 +555,19 @@ export function parseRust(src: string): Parsed {
         return { e: byteAt(vr!.of!, i.e), t: 'u8', tok: t, name: `${t.v}[i]` };
       }
       if (is('[') && vr!.t === 'text') fail(`en Rust una cadena no se indexa: usa ${t.v}.as_bytes()[i] (un u8) o recórrela con for c in ${t.v}.chars()`, peek());
+      if (is('[') && vr!.t === 'mat') {
+        next(); const i = expr(); needInt(i, 'el índice del renglón'); expect(']', ' para cerrar el índice');
+        if (!is('[')) fail(is('.') && is('len', 1) ? `usa el parámetro de las columnas en lugar de ${t.v}[i].len()` : `${t.v}[…] es un renglón completo: en estos ejercicios se usa un elemento, como ${t.v}[i][j]`, t);
+        next(); const j = expr(); needInt(j, 'el índice de la columna'); expect(']', ' para cerrar el índice');
+        return { e: { k: 'idx2', name: vr!.id, i: i.e, j: j.e }, t: 'int', tok: t, name: t.v, lv: 'idx' };
+      }
       if (is('[')) {
         if (vr!.t !== 'arr') fail(`${t.v} no es un arreglo`, t);
         next(); const i = expr(); needInt(i, 'el índice'); expect(']', ' para cerrar el índice');
         if (is('[')) fail('solo se admiten arreglos de una dimensión', peek());
         return { e: at(vr!.id, i.e), t: 'int', tok: t, name: t.v, lv: 'idx' };
       }
-      return { e: { k: 'var', name: vr!.id }, t: vr!.t, tok: t, name: t.v, lv: vr!.t === 'arr' || vr!.t === 'text' || vr!.t === 'bytes' ? undefined : 'var' };
+      return { e: { k: 'var', name: vr!.id }, t: vr!.t, tok: t, name: t.v, lv: vr!.t === 'arr' || vr!.t === 'text' || vr!.t === 'bytes' || vr!.t === 'mat' ? undefined : 'var' };
     }
     return fail(`se esperaba una expresión y hay ${what(t)}`, t);
   };
@@ -770,7 +795,7 @@ export function parseRust(src: string): Parsed {
     if (is('(')) { next(); paren = true; }
     const lt = peek();
     const isText = (k: number) => peek(k).t === 'id' && ['text', 'bytes'].includes(lookup(peek(k).v)?.t ?? '');
-    const arrWalk = !paren && (is('&') || isText(0) || (peek().t === 'id' && lookup(peek().v)?.t === 'arr' && (is('{', 1) || (is('.', 1) && (is('iter', 2) || is('iter_mut', 2))))));
+    const arrWalk = !paren && (is('&') || isText(0) || (peek().t === 'id' && ['arr', 'mat'].includes(lookup(peek().v)?.t ?? '') && (is('{', 1) || (is('.', 1) && (is('iter', 2) || is('iter_mut', 2))))));
     const first = arrWalk ? null : expr();
     if (first && (is('..') || is('..='))) {
       if (amp) fail('en un for sobre un rango la variable va sin &', nt);
@@ -841,6 +866,7 @@ export function parseRust(src: string): Parsed {
     const at0 = peek();
     const an = ident('un rango o un arreglo');
     const av = lookup(an);
+    if (av?.t === 'mat') fail(`en estos ejercicios la matriz se recorre con índices: for i in 0..f { for j in 0..c { … ${an}[i][j] … } }`, at0);
     if (!av || av.t !== 'arr') fail(av ? `${an} no es un arreglo: el for recorre un rango (0..n) o un arreglo` : `la variable ${an} no está declarada`, at0);
     if (is('.')) {
       next(); const m = ident('iter');
@@ -862,7 +888,7 @@ export function parseRust(src: string): Parsed {
     const vr = lookup(x.name!)!;
     if (x.lv === 'var') {
       if (!vr.mut && !(first && !vr.init)) fail(`${x.name} no se puede modificar: declárala con let mut ${x.name}${cur.params.some(q => q.name === x.name) ? ` (o recibe el parámetro como mut ${x.name}: i32)` : ''}`, tok);
-    } else if (!vr.mut) fail(vr.slice ? `${x.name} es &[i32] (de solo lectura): para modificarlo, el parámetro debe ser &mut [i32]` : `${x.name} no se puede modificar: declara el arreglo con let mut ${x.name}`, tok);
+    } else if (!vr.mut) fail(vr.t === 'mat' ? `${x.name} es de solo lectura: para modificarla, el parámetro debe ser &mut [[i32; ${cur.params.find(q => q.name === x.name)?.cols ?? 'C'}]]` : vr.slice ? `${x.name} es &[i32] (de solo lectura): para modificarlo, el parámetro debe ser &mut [i32]` : `${x.name} no se puede modificar: declara el arreglo con let mut ${x.name}`, tok);
   };
   type R = { stmts: Stmt[] } | { val: E | TIf };
   const statement = (): R => {
@@ -931,7 +957,7 @@ export function parseRust(src: string): Parsed {
     const asg = ['=', '+=', '-=', '*=', '/=', '%='];
     if (peek().t === 'op' && asg.includes(peek().v)) {
       const opTok = next();
-      if (!x.lv) fail(x.t === 'arr' ? `no se puede asignar un arreglo completo: asigna sus elementos (${x.name}[i] = …)` : 'a la izquierda de = debe haber una variable o un elemento de un arreglo', opTok);
+      if (!x.lv) fail(x.t === 'arr' ? `no se puede asignar un arreglo completo: asigna sus elementos (${x.name}[i] = …)` : x.t === 'mat' ? `no se puede asignar una matriz completa: asigna sus elementos (${x.name}[i][j] = …)` : 'a la izquierda de = debe haber una variable o un elemento de un arreglo', opTok);
       const op = opTok.v as '=' | '+=' | '-=' | '*=' | '/=' | '%=';
       const v0 = op === '=' ? value() : expr();
       const vr = lookup(x.name!)!;
@@ -944,6 +970,7 @@ export function parseRust(src: string): Parsed {
             return [set(vr.id, rhs.e, op)];
           }
           if (op === '=') assignable('int', rhs, opTok); else needInt(rhs, `el lado derecho de ${op}`);
+          if (x.e.k === 'idx2') return [{ k: 'mset', name: vr.id, i: x.e.i, j: x.e.j, op, e: rhs.e }];
           return [aset(vr.id, (x.e as { i: Expr }).i, rhs.e, op)];
         }),
       };
@@ -963,7 +990,7 @@ export function parseRust(src: string): Parsed {
   const funcs: Func[] = defs.map(d => {
     cur = d.sig; curInfo = { loops: false, calls: new Set() }; info.set(d.sig.name, curInfo);
     names = new Set(d.sig.params.map(q => q.name)); locals = []; charLocals = []; temps = 0; loopDepth = 0;
-    scopes = [new Map(d.sig.params.map(q => [q.name, { id: q.name, t: q.t === 'str' ? 'text' : q.t, mut: q.mut, init: true, ...(q.t === 'arr' ? { slice: true } : {}) } as Var]))];
+    scopes = [new Map(d.sig.params.map(q => [q.name, { id: q.name, t: q.t === 'str' ? 'text' : q.t, mut: q.mut, init: true, ...(q.t === 'arr' || q.t === 'mat' ? { slice: true } : {}) } as Var]))];
     p = d.body;
     const b = block();
     let body = b.stmts;
@@ -980,7 +1007,7 @@ export function parseRust(src: string): Parsed {
         })];
       }
     }
-    const ps: [ParamTy, string][] = d.sig.params.map(q => [q.t === 'arr' ? 'int[]' : q.t === 'str' ? 'string' : q.t === 'char' ? 'char' : 'int', q.name]);
+    const ps: [ParamTy, string, number?][] = d.sig.params.map(q => q.t === 'mat' ? ['int[][]', q.name, q.cols] : [q.t === 'arr' ? 'int[]' : q.t === 'str' ? 'string' : q.t === 'char' ? 'char' : 'int', q.name]);
     // Como en Python, las variables se declaran al inicio (sin valor) y cada let es una asignación.
     const decls: Stmt[] = [
       ...(locals.length ? [{ k: 'decl', t: 'int', vars: locals.map(name => ({ name })) } as Stmt] : []),
@@ -989,6 +1016,6 @@ export function parseRust(src: string): Parsed {
     return fn(d.sig.name, d.sig.ret === 'void' ? 'void' : 'int', ps, [...decls, ...body]);
   });
   for (const b of used) funcs.push(BUILTIN[b]);
-  const outSigs = new Map([...sigs].map(([k, s]) => [k, { name: s.name, ret: s.ret, params: s.params.map(q => ({ t: q.t, name: q.name })), tok: s.tok }]));
+  const outSigs = new Map([...sigs].map(([k, s]) => [k, { name: s.name, ret: s.ret, params: s.params.map(q => ({ t: q.t, name: q.name, ...(q.cols ? { cols: q.cols } : {}) })), tok: s.tok }]));
   return { funcs, sigs: outSigs as unknown as Parsed['sigs'], info };
 }

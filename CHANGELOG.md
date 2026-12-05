@@ -6,6 +6,18 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.33.0] — 2026-12-05
+
+**Funciones con matrices** en «Escritura de programas»: el alumno escribe una función que recibe una matriz de enteros y la recorre con dos índices, en cualquiera de los cinco lenguajes, verificada con casos de prueba.
+
+### Añadido
+
+- **Tipo `pw-mat`, «Funciones con matrices»**, con 15 funciones en tres niveles. Básico: suma de todos los elementos, cuántos son pares (con negativos), suma de un renglón y suma de una columna. Intermedio: el máximo (con todos negativos), la traza, la diagonal secundaria, el renglón de mayor suma (el primero si hay empate), multiplicar todo por un número (la función modifica la matriz) y la suma del borde sin repetir las esquinas. Avanzado: simétrica, triangular superior, cuadrado mágico (con cuadrados latinos, que fallan solo en las diagonales), transponer en su lugar y puntos silla. Cada ejercicio fija el número de columnas (3 o 4); las pruebas incluyen matrices de un renglón, de ceros, con todos iguales y la identidad.
+- **Matrices en la firma.** Se escriben `int m[][3]` en C y C++ (el número de columnas es obligatorio; también `int m[2][3]`), `int[][] m` (o `int m[][]`) en Java, sin tipo en Python (una lista de listas) y `&[[i32; 3]]` en Rust (`&mut [[i32; 3]]` si la función la modifica). Se usan con `m[i][j]`, en expresiones y asignaciones (`m[i][j] += x`, `m[i][j]++`), y se pasan a funciones auxiliares que reciben una matriz con las mismas columnas. En Python también `len(m)` y en Rust `m.len()` (los renglones).
+- Las llamadas de las pruebas muestran la matriz con llaves anidadas (`traza({{1, 2}, {3, 4}}, 2)`), y una función que modifica la matriz se compara renglón por renglón: «la matriz debe quedar `{{2, 4, 6}, {8, 10, 12}}` y queda …». Un índice fuera de rango dice si es el del renglón o el de la columna.
+- **Mensajes para los errores habituales**: falta el número de columnas en C y C++, `int **m`, columnas distintas de las del enunciado, `m[i]` solo (un renglón completo), una matriz donde se espera un arreglo, `m.length` y `m[i].length` en Java, `m[i].len()` en Rust (se usan los parámetros), recorrer la matriz con `for fila in m` (se piden índices), `sum(m[i])` en Python, `&[Vec<i32>]` o el número de renglones en el tipo de Rust, y modificar una matriz recibida como `&[[i32; C]]`.
+- Pruebas en `npm run test:writing`: 14 variantes idiomáticas, 21 errores con su mensaje, el mensaje de la matriz que queda y la llamada con llaves anidadas; las soluciones de `pw-mat` se leen y pasan en los cinco lenguajes y se compilan y ejecutan con gcc, g++, javac, python3 y rustc.
+
 ## [0.32.0] — 2026-12-05
 
 **Funciones con cadenas** en «Escritura de programas»: el alumno escribe una función que recibe una cadena y la recorre carácter por carácter, en cualquiera de los cinco lenguajes, verificada con casos de prueba.
