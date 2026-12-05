@@ -26,6 +26,8 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
   // ---- inicio ----
   const homeLink = h('a', { class: 'side-home', href: '#inicio', html: `${icon('home', 16)}<span>Inicio: todas las materias</span>` });
   nav.appendChild(homeLink);
+  const examLink = h('a', { class: 'side-home', href: '#simulacro', html: `${icon('clipboard', 16)}<span>Simulacro de examen</span>` });
+  nav.appendChild(examLink);
 
   // ---- búsqueda ----
   const search = h('input', { type: 'search', class: 'side-search', placeholder: 'Buscar ejercicio', 'aria-label': 'Buscar tipo de ejercicio', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
@@ -116,6 +118,7 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
     // En las páginas de inicio y de materia no hay ejercicio activo en la lista.
     const exercise = view ? null : shown;
     if (view?.kind === 'home') homeLink.setAttribute('aria-current', 'page'); else homeLink.removeAttribute('aria-current');
+    if (view?.kind.startsWith('exam')) examLink.setAttribute('aria-current', 'page'); else examLink.removeAttribute('aria-current');
     mix.value = prefs.mix;
     mix.classList.toggle('on', prefs.mix !== 'off');
     mixHelp.textContent = prefs.mix === 'review'

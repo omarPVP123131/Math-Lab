@@ -19,8 +19,9 @@ function tableHtml(t: TableSpec): string {
  * @param lang lenguaje de los listados de la solución (Programación)
  * @param onLang se llama al elegir otro lenguaje en un listado (guarda la preferencia)
  */
-export function Solution(ex: Exercise, lang: CodeLang = 'c', onLang: (l: CodeLang) => void = () => {}): HTMLElement & { setLang(l: CodeLang): void } {
-  let shown = 1;
+export function Solution(ex: Exercise, lang: CodeLang = 'c', onLang: (l: CodeLang) => void = () => {}, opts: { all?: boolean; heading?: 'h2' | 'h3' | 'h4' } = {}): HTMLElement & { setLang(l: CodeLang): void } {
+  // `all`: todos los pasos a la vista (resultados del simulacro y versión impresa).
+  let shown = opts.all ? Math.max(1, ex.steps.length) : 1;
   const views: ReturnType<typeof CodeView>[] = [];
   const total = ex.steps.length;
   const list = h('ol', { class: 'steps' });
@@ -67,7 +68,7 @@ export function Solution(ex: Exercise, lang: CodeLang = 'c', onLang: (l: CodeLan
   update(false);
 
   const section = h('section', { class: 'card solution', 'aria-label': 'Solución paso a paso', tabindex: -1 },
-    h('div', { class: 'sol-head' }, h('h2', {}, 'Solución paso a paso'), counter),
+    h('div', { class: 'sol-head' }, h(opts.heading ?? 'h2', {}, 'Solución paso a paso'), opts.all ? null : counter),
     list, controls, final) as HTMLElement & { setLang(l: CodeLang): void };
   section.setLang = l => views.forEach(v => v.setLang(l));
   return section;

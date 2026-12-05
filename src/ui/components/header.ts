@@ -12,7 +12,10 @@ import { viewHash } from '../../services/router';
 
 /** Materia de la página o del ejercicio actual (ninguna en el inicio). */
 export function currentArea(s: ReturnType<Store['get']>): Area | null {
-  if (s.view) return s.view.kind === 'area' ? s.view.area : null;
+  if (s.view) {
+    const v = s.view;
+    return v.kind === 'area' ? v.area : v.kind === 'exam' || v.kind === 'exam-print' ? v.config.area : v.kind === 'exam-setup' ? v.area ?? null : null;
+  }
   const t = s.exercise && infoById(s.exercise.type)?.topic;
   return t ? areaOf(t) : null;
 }

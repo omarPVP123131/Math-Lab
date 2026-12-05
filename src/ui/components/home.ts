@@ -8,6 +8,8 @@ import { infoById, infoByTopic } from '../../domain/catalog';
 import { AREA_BLURB, AREA_LABEL, AREA_ORDER, AREA_TOPICS, DIFFICULTY_LABEL, TOPIC_LABEL, areaAvailable, areaOf, type Area, type Topic } from '../../domain/types';
 import type { View } from '../../services/router';
 import { viewHash } from '../../services/router';
+import { storage } from '../../services/storage';
+import { formatDuration } from '../../domain/exam';
 import { clear, h } from '../dom';
 import { tex } from '../adapters/katex';
 import { icon } from '../icons';
@@ -111,7 +113,23 @@ export function HomeView(store: Store, ctl: Controller): HTMLElement {
       h('button', { type: 'button', class: 'btn primary', onclick: () => ctl.selectType(g.id), html: `<span>Continuar</span>${icon('arrowRight', 16)}` }));
   }
 
-  function draw(v: View) {
+  /** Acceso al simulacro de examen (o al que está en curso). */
+  function examCard(area?: Area): HTMLElement {
+    const run = storage.loadExam();
+    const live = run && run.finishedAt === null && (!area || run.config.area === area) ? run : null;
+    const left = live && live.deadline !== null ? Math.max(0, live.deadline - Date.now()) : null;
+    const answered = live ? live.answers.filter(Boolean).length : 0;
+    return h('section', { class: 'exam-cta', 'aria-labelledby': 'exam-cta-t' },
+      h('span', { class: 'exam-cta-ic', 'aria-hidden': 'true', html: icon('clipboard', 22) }),
+      h('div', { class: 'exam-cta-txt' },
+        h('h3', { class: 'cont-kicker', id: 'exam-cta-t' }, live ? 'Simulacro en curso' : area ? `Simulacro de examen de ${AREA_LABEL[area]}` : 'Simulacro de examen'),
+        h('p', { class: 'cont-meta' }, live
+          ? `${AREA_LABEL[live.config.area]} · ${answered} de ${live.items.length} respondidas${left !== null ? ` · quedan ${formatDuration(left)}` : ''}`
+          : 'Preguntas de varios temas con tiempo límite, sin pistas ni soluciones hasta entregar; al final, la calificación de 0 a 10 y cada solución. También se puede imprimir con su clave de respuestas.')),
+      h('a', { class: `btn${live ? ' primary' : ''}`, href: live ? `#simulacro/${live.key}` : viewHash({ kind: 'exam-setup', area }), html: `<span>${live ? 'Continuar el simulacro' : 'Preparar un simulacro'}</span>${icon('arrowRight', 16)}` }));
+  }
+
+  function draw(v: Extract<View, { kind: 'home' | 'area' }>) {
     clear(el);
     const single = v.kind === 'area';
     const heading = h('h2', { class: 'home-title', tabindex: -1 }, single ? AREA_LABEL[v.area] : 'Elige una materia');
@@ -122,24 +140,27 @@ export function HomeView(store: Store, ctl: Controller): HTMLElement {
       ? (areaAvailable(v.area) ? 'Elige un tema para empezar, o un tipo de ejercicio concreto.' : AREA_BLURB[v.area])
       : 'Ejercicios generados al momento, con verificación exacta, pistas graduales y soluciones paso a paso.'));
     el.appendChild(head);
-    if (!single) { el.appendChild(picker()); const c = continueCard(); if (c) el.appendChild(c); }
+    if (!single) { el.appendChild(picker()); const c = continueCard(); if (c) el.appendChild(c); el.appendChild(examCard()); }
+    else if (areaAvailable(v.area)) el.appendChild(examCard(v.area));
     for (const a of single ? [v.area] : AREA_ORDER) el.appendChild(subject(a, single));
     document.title = single ? `${AREA_LABEL[v.area]} · Math Lab` : 'Math Lab · Ejercicios de matemáticas';
     return heading;
   }
 
-  const key = (v: View) => v.kind === 'home' ? 'home' : `area:${v.area}`;
+  const key = (v: View) => v.kind === 'area' ? `area:${v.area}` : v.kind;
   let first = true;
   const render = (_: unknown, changed?: ReadonlySet<string>) => {
     const { view } = store.get();
-    el.hidden = !view;
-    if (!view) { shown = null; return; }
-    const k = key(view);
+    // Las páginas del simulacro tienen su propio componente.
+    const mine = view && (view.kind === 'home' || view.kind === 'area') ? view : null;
+    el.hidden = !mine;
+    if (!mine) { shown = null; drawn = ''; return; }
+    const k = key(mine);
     // Se recompone al cambiar de página o, con la página a la vista, al cambiar el progreso.
     if (k === drawn && shown && !changed?.has('stats')) return;
     const isNew = k !== drawn || !shown;
-    const heading = draw(view);
-    drawn = k; shown = view;
+    const heading = draw(mine);
+    drawn = k; shown = mine;
     if (isNew && !first) { scrollTo(0, 0); heading.focus({ preventScroll: true }); }
     first = false;
   };

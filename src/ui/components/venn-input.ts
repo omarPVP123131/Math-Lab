@@ -12,19 +12,21 @@ export interface VennInput {
   /** códigos de las regiones seleccionadas, separados por comas («110,100») */
   read(): string;
   clear(): void;
+  /** Sombrea exactamente las regiones de `v` (el formato de read()). */
+  write(v: string): void;
   focus(): void;
 }
 
-export function VennInput(vars: string[], onChange?: () => void): VennInput {
+export function VennInput(vars: string[], onChange?: () => void, idPrefix = 'vi'): VennInput {
   const regions = regionLabels(vars);
   const shade = regions.map(() => false);
   let hover = -1;
 
   const pad = h('div', { class: 'vi-diagram' });
   const boxes = regions.map((r, i) => {
-    const input = h('input', { type: 'checkbox', id: `vi-${r.code}`, 'data-code': r.code }) as HTMLInputElement;
+    const input = h('input', { type: 'checkbox', id: `${idPrefix}-${r.code}`, 'data-code': r.code }) as HTMLInputElement;
     input.addEventListener('change', () => { shade[i] = input.checked; draw(); onChange?.(); });
-    return { input, row: h('label', { class: 'vi-opt', for: `vi-${r.code}` }, input, h('span', {}, r.label)) };
+    return { input, row: h('label', { class: 'vi-opt', for: `${idPrefix}-${r.code}` }, input, h('span', {}, r.label)) };
   });
   const list = h('fieldset', { class: 'vi-list' }, h('legend', {}, 'Regiones del diagrama'), ...boxes.map(b => b.row));
   const el = h('div', { class: 'venn-input' }, pad, list);
@@ -58,6 +60,7 @@ export function VennInput(vars: string[], onChange?: () => void): VennInput {
     el,
     read: () => regions.filter((_, i) => shade[i]).map(r => r.code).join(','),
     clear() { shade.fill(false); draw(); },
+    write(v: string) { const on = new Set(v.split(',').filter(Boolean)); regions.forEach((r, i) => (shade[i] = on.has(r.code))); draw(); },
     focus() { boxes[0]?.input.focus(); },
   };
 }

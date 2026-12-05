@@ -76,6 +76,18 @@ export async function startApp(root: HTMLElement, prefs: Prefs): Promise<void> {
   const header = Header(store, ctl, help.open, progress.open, () => { signOut(); location.reload(); });
   const side = Sidebar(store, ctl);
   const home = HomeView(store, ctl);
+  // El simulacro de examen (su página y sus casos de uso) se descarga la primera vez que se abre.
+  const examSlot = h('div', { class: 'exam-slot', hidden: true });
+  let examLoading = false;
+  const ensureExam = () => {
+    if (examLoading || !store.get().view?.kind.startsWith('exam')) return;
+    examLoading = true;
+    void Promise.all([import('../ui/components/exam'), import('./exam-runner')])
+      .then(([page, run]) => examSlot.replaceWith(page.ExamPage(store, ctl, run.createExamRunner(store))))
+      .catch(() => { examLoading = false; toast('No se pudo abrir el simulacro. Compruebe la conexión e inténtelo de nuevo.', 5000); });
+  };
+  store.on(['view'], ensureExam);
+  ensureExam();
   const skip = h('a', { class: 'skip-link', href: '#main', onclick: (ev: Event) => { ev.preventDefault(); const m = document.getElementById('main'); m?.focus(); m?.scrollIntoView(); } });
   const syncView = () => {
     const v = store.get().view;
@@ -93,7 +105,7 @@ export async function startApp(root: HTMLElement, prefs: Prefs): Promise<void> {
     header,
     h('div', { class: 'layout' },
       ...side,
-      h('main', { class: 'main', id: 'main', tabindex: -1 }, home, panel.el,
+      h('main', { class: 'main', id: 'main', tabindex: -1 }, home, examSlot, panel.el,
         h('footer', { class: 'foot' }, 'Ejercicios generados y verificados con aritmética exacta, directamente en su navegador.'))),
   );
   // El teclado en pantalla (unos 400 nodos y una fórmula KaTeX por tecla) solo se construye ya si
@@ -103,7 +115,7 @@ export async function startApp(root: HTMLElement, prefs: Prefs): Promise<void> {
   if (store.get().prefs.keyboard) ensureKeyboard();
   else store.on(['prefs'], () => { if (store.get().prefs.keyboard) ensureKeyboard(); });
   installNotices();
-  installShortcuts(ctl, { help: help.open, progress: progress.open, notation: notation.open }, () => store.get().prefs.mix);
+  installShortcuts(ctl, { help: help.open, progress: progress.open, notation: notation.open }, () => store.get().prefs.mix, () => !!store.get().view?.kind.startsWith('exam'));
   // El editor de respuestas se descarga después de pintar el primer ejercicio: el callback de
   // requestAnimationFrame corre justo antes del pintado y el setTimeout, justo después.
   requestAnimationFrame(() => setTimeout(() => void loadEditor().then(ok => {

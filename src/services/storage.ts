@@ -1,6 +1,7 @@
 // Persistencia local (localStorage) con valores por defecto, migración de versiones
 // anteriores y tolerancia a datos corruptos o a la falta de almacenamiento.
 import { emptyStats, type Stats } from '../domain/practice';
+import { EXAM_HISTORY_LIMIT, parseSession, type ExamRecord, type ExamSession } from '../domain/exam';
 import type { CodeLang, Difficulty, Topic } from '../domain/types';
 
 export type { Stats } from '../domain/practice';
@@ -13,7 +14,7 @@ export type MixMode = 'off' | 'all' | 'review' | Topic;
 /** `lang`: lenguaje en que se muestran los programas de Programación 1. */
 export interface Prefs { theme: Theme; keyboard: boolean; difficulty: Difficulty; mix: MixMode; lang: CodeLang }
 
-export const STORAGE_KEYS = { stats: 'math-lab:stats:v1', prefs: 'math-lab:prefs:v1' } as const;
+export const STORAGE_KEYS = { stats: 'math-lab:stats:v1', prefs: 'math-lab:prefs:v1', exam: 'math-lab:exam:v1', exams: 'math-lab:exams:v1' } as const;
 
 /** Claves de versiones anteriores, de la más reciente a la más antigua. */
 const LEGACY = {
@@ -89,4 +90,24 @@ export const storage = {
   resetStats: (): Stats => { const s = emptyStats(); write(STORAGE_KEYS.stats, s); return s; },
   loadPrefs: (): Prefs => { ensureMigrated(); return read(STORAGE_KEYS.prefs, defaultPrefs); },
   savePrefs: (p: Prefs) => write(STORAGE_KEYS.prefs, p),
+  /** Simulacro en curso o el último entregado (null si no hay o no es válido en esta versión). */
+  loadExam: (): ExamSession | null => {
+    try { const raw = localStorage.getItem(STORAGE_KEYS.exam); return raw ? parseSession(JSON.parse(raw)) : null; } catch { return null; }
+  },
+  saveExam: (s: ExamSession | null) => {
+    if (s) write(STORAGE_KEYS.exam, s);
+    else try { localStorage.removeItem(STORAGE_KEYS.exam); } catch { /* sin acceso */ }
+  },
+  /** Simulacros entregados, del más reciente al más antiguo. */
+  loadExamHistory: (): ExamRecord[] => {
+    try {
+      const v: unknown = JSON.parse(localStorage.getItem(STORAGE_KEYS.exams) ?? '[]');
+      return Array.isArray(v) ? v.filter((r): r is ExamRecord => !!r && typeof r === 'object' && typeof (r as ExamRecord).key === 'string' && typeof (r as ExamRecord).grade === 'number') : [];
+    } catch { return []; }
+  },
+  addExamRecord: (r: ExamRecord): ExamRecord[] => {
+    const list = [r, ...storage.loadExamHistory().filter(x => !(x.key === r.key && x.at === r.at))].slice(0, EXAM_HISTORY_LIMIT);
+    write(STORAGE_KEYS.exams, list);
+    return list;
+  },
 };

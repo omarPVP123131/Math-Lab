@@ -66,6 +66,8 @@ jobs:
         run: npm run test:programming
       - name: Progreso (pistas, repaso, exportar e importar)
         run: npm run test:progress
+      - name: Simulacro de examen (plan de preguntas, sesión y calificación)
+        run: npm run test:exam
       - name: Modo sin interfaz
         run: npm run test:headless
       - name: Compilación

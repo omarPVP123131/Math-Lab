@@ -6,6 +6,26 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.31.0] — 2026-12-05
+
+**Simulacro de examen**: preguntas de varios temas de una materia, con tiempo límite y sin pistas ni soluciones, que se califican al final de 0 a 10. También se puede imprimir (o guardar en PDF) con su clave de respuestas.
+
+### Añadido
+
+- **Configuración** (`#simulacro`, también desde el inicio, la página de cada materia y el panel lateral): materia, temas, número de preguntas (5 a 20), nivel (básico, intermedio, avanzado o mixto: 30 % / 40 % / 30 %) y tiempo, con una duración sugerida (unos 6 minutos por pregunta; 8 en Programación) o sin límite.
+- **Preguntas como en un examen real.** Se reparten parejas entre los temas elegidos, con tipos distintos dentro de cada tema mientras alcancen, y se ordenan por tema en el orden del programa. La dirección (`#simulacro/calculo?temas=limits,derivatives&n=8&nivel=mixto&min=45&semilla=…`) determina el examen: compartirla da a otra persona exactamente las mismas preguntas.
+- **Examen con reloj.** Barra fija con el tiempo restante (avisos a los 10, 5 y 1 minutos; en rojo los últimos 5), navegación entre preguntas con su estado (respondida, marcada para revisar), «Anterior» y «Siguiente». Las respuestas se guardan al escribirlas, también el código de cada lenguaje: si se recarga o se cierra la página, el examen continúa donde estaba y el reloj sigue corriendo. Al acabarse el tiempo se entrega solo (aunque la página estuviera cerrada, a la hora límite).
+- **Entrega con confirmación**, que enumera las preguntas sin responder y las marcadas, con enlaces a cada una. El código inicial sin cambios cuenta como sin responder.
+- **Resultados:** calificación de 0 a 10 (correcta 1 punto, correcta pero incompleta ½; se aprueba con 6), conteo por resultado, tiempo empleado, puntos por tema y la revisión de cada pregunta: el enunciado, la respuesta del alumno, el motivo del verificador, la respuesta correcta y la solución paso a paso. Desde ahí, otro simulacro igual con preguntas nuevas, resolver de nuevo el mismo, imprimirlo o copiar el enlace. Las preguntas respondidas cuentan en el progreso como intentos.
+- **Historial** de los últimos 20 simulacros en la página de configuración, con su calificación y un enlace para volver a presentarlos.
+- **Versión para imprimir** (`#simulacro/imprimir/…`): hoja con nombre, fecha y calificación, cada pregunta con su espacio para responder (las opciones y las partes de las demostraciones, enumeradas) y, en hoja aparte, la clave de respuestas, opcionalmente con las soluciones paso a paso. «Guardar como PDF» en el cuadro de impresión da el archivo.
+- Pruebas `npm run test:exam` (dirección, plan de preguntas en todas las materias, tamaños, niveles y semillas, sesión, reloj, calificación, historial y validación de lo guardado; también en la integración continua) y `tests/e2e/simulacro.spec.ts` (configuración, examen sin pistas, recarga, entrega, calificación 5 y 10, tiempo agotado con reloj simulado, código, impresión y accesibilidad).
+
+### Cambiado
+
+- Durante el simulacro, los atajos que abren o resuelven ejercicios (Alt+N, Alt+H, Alt+S, Alt+M, Alt+1–3) no hacen nada; Alt+K, Alt+P y Alt+G siguen disponibles.
+- El enunciado de un ejercicio es un componente propio (`statement.ts`), y los campos de respuesta pueden guardarse y restaurarse tal cual se escribieron (`snapshot` y `restore`).
+
 ## [0.30.1] — 2026-12-05
 
 Revisión de la presentación: las fórmulas de las soluciones se escriben como las escribiría un profesor.

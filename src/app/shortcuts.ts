@@ -4,7 +4,8 @@ import { isTyping } from '../ui/dom';
 
 export interface Dialogs { help(): void; progress(): void; notation(): void }
 
-export function installShortcuts(ctl: Controller, dialogs: Dialogs, getMix: () => string) {
+/** `inExam`: en las páginas del simulacro solo quedan los atajos que no abren ni muestran ejercicios (teclado, progreso y notación). */
+export function installShortcuts(ctl: Controller, dialogs: Dialogs, getMix: () => string, inExam: () => boolean = () => false) {
   const openHelp = dialogs.help;
   window.addEventListener('keydown', ev => {
     if (ev.altKey && !ev.ctrlKey && !ev.metaKey) {
@@ -14,6 +15,7 @@ export function installShortcuts(ctl: Controller, dialogs: Dialogs, getMix: () =
         KeyM: () => ctl.setMix(getMix() === 'off' ? 'all' : 'off'), KeyP: () => dialogs.progress(), KeyG: () => dialogs.notation(),
         Digit1: () => ctl.selectDifficulty(1), Digit2: () => ctl.selectDifficulty(2), Digit3: () => ctl.selectDifficulty(3),
       };
+      if (map[k] && inExam() && !['KeyK', 'KeyP', 'KeyG'].includes(k)) { ev.preventDefault(); ev.stopPropagation(); return; }
       if (map[k]) { ev.preventDefault(); ev.stopPropagation(); map[k](); }
       return;
     }

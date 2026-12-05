@@ -16,6 +16,9 @@ export interface CodeEditor {
   lang(): CodeLang;
   setLang(l: CodeLang): void;
   clear(): void;
+  /** Borradores de cada lenguaje, para guardarlos y restaurarlos (simulacro). */
+  drafts(): Record<string, string>;
+  restore(d: Record<string, string>, lang?: string): void;
 }
 
 export function CodeEditor(o: { id: string; starter: CodeListing; lang: CodeLang; label: string; describedBy: string; onSubmit: () => void; onLang: (l: CodeLang) => void }): CodeEditor {
@@ -133,5 +136,11 @@ export function CodeEditor(o: { id: string; starter: CodeListing; lang: CodeLang
     lang: () => current,
     setLang: l => { if (l !== current) set(l); },
     clear: () => { LANGS.forEach(l => (drafts[l] = start(l))); ta.value = start(current); lines(); },
+    drafts: () => { drafts[current] = ta.value; return { ...drafts }; },
+    restore(d, lang) {
+      for (const l of LANGS) if (typeof d[l] === 'string') drafts[l] = d[l];
+      ready = false; // set() no debe guardar el contenido actual encima del restaurado
+      set((lang && (LANGS as string[]).includes(lang) ? lang : current) as CodeLang);
+    },
   };
 }

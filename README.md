@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.30.1-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.31.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -20,6 +20,7 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 ## Características
 
 - **Organizada por materias**, con una página de inicio (materias, temas con su progreso y «Continuar donde te quedaste»), una página por materia y la ruta de cada ejercicio.
+- **Simulacro de examen:** preguntas de varios temas con tiempo límite, sin pistas ni soluciones hasta entregar, calificación de 0 a 10 con la revisión de cada pregunta, historial y versión para imprimir o guardar en PDF con su clave de respuestas. El enlace determina el examen, así que se puede compartir.
 - **Ejercicios ilimitados y reproducibles.** Cada ejercicio se determina por la terna `tipo/dificultad/semilla`, que forma parte de la dirección y puede compartirse.
 - **Verificación exacta.** Racionales de precisión arbitraria, radicales y ángulos notables. La comparación numérica solo se utiliza cuando no existe forma exacta, y la interfaz lo indica.
 - **Retroalimentación precisa.** Distingue entre respuestas correctas, correctas en una forma no pedida, incompletas e incorrectas, y explica el motivo.
