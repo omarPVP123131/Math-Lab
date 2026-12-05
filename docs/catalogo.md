@@ -2522,3 +2522,94 @@ Respuesta: $\begin{array}{l}\texttt{cuenta~1:~20} \\ \texttt{cuenta~2:~10} \\ \t
 Campos de respuesta:
 
 - `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+## Búsqueda y ordenamiento
+
+Notación del tema: [glosario](glosario.md#búsqueda-y-ordenamiento).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `po-linear` | Búsqueda lineal | Salida de un programa (texto, línea por línea) |
+| `po-binary` | Búsqueda binaria | Salida de un programa (texto, línea por línea) |
+| `po-sort` | Ordenamiento paso a paso | Salida de un programa (texto, línea por línea) |
+| `po-complete` | Completar el algoritmo | Opción múltiple |
+
+### Búsqueda lineal (`po-linear`)
+
+Salida de programas que buscan un valor recorriendo el arreglo: con break (primera aparición) o sin él (última), contando comparaciones (básico); funciones busca y cuenta, o la búsqueda con el error de devolver -1 dentro del ciclo (intermedio); búsqueda en un arreglo ordenado que se detiene en el primer elemento no menor, con el cortocircuito de i < n && a[i] < x (avanzado).
+
+**Ejemplo, nivel Básico** — `po-linear/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{pos~=~3} \\ \texttt{comparaciones~=~4}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `po-linear/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{10:~esta~en~1} \\ \texttt{33:~no~esta,~iria~en~7} \\ \texttt{13:~no~esta,~iria~en~4}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Búsqueda binaria (`po-binary`)
+
+Salida de programas con búsqueda binaria en un arreglo ordenado, que imprimen lo, mid y hi en cada vuelta: un valor que está (básico); uno que no está, con la posición donde iría (intermedio); la primera aparición en un arreglo con repetidos, que sigue buscando a la izquierda al encontrarlo (avanzado). Trampas: redondear mid hacia arriba, while (lo < hi) y detenerse en la primera coincidencia.
+
+**Ejemplo, nivel Básico** — `po-binary/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{lo~=~0,~mid~=~3,~hi~=~7} \\ \texttt{lo~=~0,~mid~=~1,~hi~=~2} \\ \texttt{lo~=~2,~mid~=~2,~hi~=~2} \\ \texttt{pos~=~2}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `po-binary/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{4~1~2~3~} \\ \texttt{primera(24)~=~3} \\ \texttt{4~7~8~9~} \\ \texttt{primera(37)~=~-1}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Ordenamiento paso a paso (`po-sort`)
+
+Salida de programas que imprimen el arreglo después de cada pasada: burbuja o selección (básico); inserción, o la burbuja que termina cuando una pasada no intercambia nada (intermedio); selección descendente sobre arreglos paralelos, o selección que cuenta solo los intercambios necesarios (avanzado). Las trampas son las salidas de los otros algoritmos con los mismos datos.
+
+**Ejemplo, nivel Básico** — `po-sort/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{2~34~12~27~35~} \\ \texttt{2~12~27~34~35~} \\ \texttt{2~12~27~34~35~} \\ \texttt{2~12~27~34~35~} \\ \texttt{2~12~27~34~35~}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `po-sort/3/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{102:~96} \\ \texttt{103:~93} \\ \texttt{104:~77} \\ \texttt{105:~76} \\ \texttt{101:~67}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Completar el algoritmo (`po-complete`)
+
+Elegir la condición o la instrucción que falta para que el programa imprima la salida dada: la comparación de la burbuja o de la selección (básico); la condición del while de la inserción, donde importa el orden de j >= 0 && a[j] > t (intermedio); una línea de la búsqueda binaria: lo <= hi, lo = mid + 1 o hi = mid - 1 (avanzado).
+
+**Ejemplo, nivel Básico** — `po-complete/1/7`
+
+> ¿Qué va en el espacio en blanco para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{2~34~12~27~35~} \\ \texttt{2~12~27~34~35~} \\ \texttt{2~12~27~34~35~} \\ \texttt{2~12~27~34~35~} \\ \texttt{2~12~27~34~35~}\end{array}$$
+
+Respuesta: $\texttt{a[j]~>~a[j~+~1]}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `po-complete/3/7`
+
+> ¿Qué va en el espacio en blanco para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{32:~0} \\ \texttt{50:~9} \\ \texttt{47:~8}\end{array}$$
+
+Respuesta: $\texttt{lo~<=~hi}$ · 2 pasos de solución · 2 pistas

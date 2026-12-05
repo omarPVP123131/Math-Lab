@@ -1420,6 +1420,36 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'Una clase junta los campos con las funciones que trabajan sobre ellos (métodos). `c.deposita(50)` llama al método con el objeto `c`, y dentro del método un campo escrito solo (`saldo`) es el de ese objeto. En C se escribe una función que recibe la dirección del objeto: `deposita(&c, 50)`, con `c->saldo` dentro.',
     textPattern: /\bmétodos?\b/,
   },
+  {
+    id: 'po-linear', section: 'sorting', tex: R`\texttt{if (a[i] == x)}`, name: 'Búsqueda lineal',
+    meaning: 'Recorrer el arreglo desde el principio comparando cada elemento con el valor buscado. Con `break` (o `return i` dentro de una función) se queda con la primera aparición; sin él, sigue hasta el final y se queda con la última. En el peor caso hace n comparaciones.',
+    textPattern: /\ba\[i\] == x\b/,
+  },
+  {
+    id: 'po-notfound', section: 'sorting', tex: R`\texttt{return -1;}`, name: 'Resultado −1 («no encontrado»)',
+    meaning: 'Una búsqueda devuelve una posición entre 0 y n − 1; −1 no es una posición válida, así que se usa para decir que el valor no está. El `return -1;` va después del ciclo, cuando ya se revisaron todos los elementos, no en un `else` dentro de él.',
+    textPattern: /\breturn -1;|\bpos = -1\b/,
+  },
+  {
+    id: 'po-binary', section: 'sorting', tex: R`\texttt{mid = (lo + hi) / 2}`, name: 'Búsqueda binaria',
+    meaning: 'Busca en un arreglo ordenado: compara con el elemento central y descarta la mitad donde el valor no puede estar (`lo = mid + 1` o `hi = mid - 1`), mientras `lo <= hi`. La división entera trunca. Con n elementos hace a lo más unas log₂ n + 1 comparaciones: 4 para 10 elementos, 20 para un millón.',
+    textPattern: /\(lo \+ hi\) \/ 2/,
+  },
+  {
+    id: 'po-bubble', section: 'sorting', tex: R`\texttt{if (a[j] > a[j + 1])}`, name: 'Método de la burbuja',
+    meaning: 'Recorre el arreglo comparando vecinos e intercambiándolos si están en desorden; en cada pasada el mayor de los que faltan llega al final. Hace n − 1 pasadas, o menos si se detiene en la primera pasada sin intercambios.',
+    textPattern: /\bburbuja\b|a\[j\] > a\[j \+ 1\]/,
+  },
+  {
+    id: 'po-selection', section: 'sorting', tex: R`\texttt{if (a[j] < a[m]) m = j;}`, name: 'Ordenamiento por selección',
+    meaning: 'En la pasada i busca la posición m del menor elemento entre i y el final y lo intercambia con `a[i]`: un intercambio por pasada, y después de la pasada i las posiciones 0 … i ya tienen su valor definitivo.',
+    textPattern: /\bselección\b|a\[j\] < a\[m\]/,
+  },
+  {
+    id: 'po-insertion', section: 'sorting', tex: R`\texttt{while (j >= 0 \&\& a[j] > t)}`, name: 'Ordenamiento por inserción',
+    meaning: 'Toma `t = a[i]`, recorre a la derecha los elementos de su izquierda que son mayores que `t` y lo coloca en el hueco; la parte izquierda siempre está ordenada. La condición revisa `j >= 0` antes que `a[j] > t` para no leer `a[-1]`.',
+    textPattern: /\binserción\b|j >= 0 && a\[j\] > t/,
+  },
 ];
 
 /** Símbolos que cambian de significado según el tema. */

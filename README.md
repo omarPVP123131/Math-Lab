@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.26.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.27.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -79,6 +79,7 @@ Cada ejercicio muestra el mismo programa en C, C++ y Java (con pestañas; la ele
 | Matrices | Llenar matrices (fórmulas, identidad, triangulares, Pascal, caminos), recorridos (filas y columnas, diagonales, triángulos, transponer, producto, rotar), condiciones sobre índices (elegir la que dibuja una figura) y matrices como parámetros (`int m[][3]` frente a `int[][] m`) |
 | Apuntadores y referencias | Apuntadores (`*p`, cambiar a dónde apunta, comparar e intercambiar apuntadores, `*(p + i)`) con tabla de memoria, paso por referencia (`int *x` en C, `int &x` en C++, arreglo de un elemento en Java: intercambio, dos resultados, alias), arreglos y alias (asignar no copia, reasignar un parámetro) y funciones con arreglos y resultados por referencia |
 | Estructuras y clases | Copia y alias de estructuras (`struct Punto q = p;` copia; `Punto q = p;` en Java no), con tabla de objetos; arreglos de estructuras (aprobados y promedio, máximo de `precio * cantidad`, ordenar registros completos), estructuras como parámetros (por valor frente a por referencia) y clases con métodos (cuentas con depósitos, retiros y transferencias; contadores) |
+| Búsqueda y ordenamiento | Búsqueda lineal (con y sin `break`, funciones que devuelven −1, el `else return -1` dentro del ciclo, arreglos ordenados con cortocircuito), búsqueda binaria con la tabla de `lo`, `mid` y `hi` (valor ausente y dónde iría, primera aparición con repetidos), ordenamiento paso a paso (burbuja, selección e inserción; salida temprana, arreglos paralelos) y completar el algoritmo (la comparación, la condición del `while` de la inserción, una línea de la búsqueda binaria) |
 
 Las respuestas son la salida exacta del programa (los espacios al final de una línea no cuentan; si solo fallan espacios o saltos de línea, la respuesta es parcial), los valores finales de las variables o una opción, con tablas de rastreo y de llamadas en la solución.
 

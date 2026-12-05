@@ -3,6 +3,7 @@
 // ciclos), listados en los tres lenguajes y verificación de la salida escrita por el alumno.
 // La comparación con compiladores reales está en scripts/verify-programs.ts (npm run verify:programs).
 import { arr, aset, at, at2, bin, box, bvar, call, cast, ch, chr, dbl, decl, deref, dset, exec, fn, inc, int, len, listing, listingOf, mat, mset, mstep, mzeros, peq, print, ptr, rarg, ret, rset, rstep, run, rvar, set, step, str, v, zeros, sdecl, scopy, salias, fset, fld, optr, mexec, sval, sref, oself, type Expr, type Program, type Stmt } from '../src/domain/programming/lang';
+import { binaria, bubble, bubblePasses, insertion, insertionPasses, muestra, selection, selectionPasses } from '../src/domain/programming/sorting/lib';
 import { checkOutput } from '../src/checking/output';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
 import { AREA_TOPICS } from '../src/domain/types';
@@ -196,6 +197,21 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
   const M = listingOf(m);
   ok(M.c.includes('suma(&ct, 4);') && M.cpp.includes('class Contador') && M.cpp.includes('ct.suma(4);') && M.java.includes('ct.suma(4);'), 'método en C, C++ y Java', M);
   rejects({ structs: [P], funcs: [], main: [sdecl('Punto', 'a', [int(3)])] }, '', 'faltan campos al declarar');
+}
+
+// Búsqueda y ordenamiento: los tres algoritmos del intérprete imprimen las mismas pasadas que sus versiones
+// en TypeScript (con las que se escriben las soluciones), y la búsqueda binaria encuentra cada elemento.
+{
+  const algos = [['burbuja', bubble({ passes: true }), bubblePasses], ['selección', selection({ passes: true }), selectionPasses], ['inserción', insertion({ passes: true }), insertionPasses]] as const;
+  for (const a of [[5, 1, 4, 2, 8], [9, 7, 5, 3, 1, 0], [1, 2, 3, 4], [3, 3, 1, 2]]) for (const [name, body, ts] of algos) {
+    const out = run({ funcs: [muestra], main: [arr('a', a), decl('int', ['n', int(a.length)]), body] }).out;
+    const want = ts(a).map(p => p.after.join(' ') + ' \n').join('');
+    ok(out === want, `${name} de {${a.join(', ')}}: pasadas`, { out, want });
+  }
+  const s = [2, 5, 8, 13, 21, 34, 55];
+  const found = s.map(x => run({ funcs: [binaria()], main: [arr('a', s), decl('int', ['n', int(s.length)]), print(true, call('binaria', v('a'), v('n'), int(x)))] }).out);
+  ok(found.join('') === '0\n1\n2\n3\n4\n5\n6\n', 'búsqueda binaria de cada elemento', found);
+  ok(run({ funcs: [binaria()], main: [arr('a', s), decl('int', ['n', int(s.length)]), print(true, call('binaria', v('a'), v('n'), int(9)))] }).out === '-1\n', 'búsqueda binaria de un valor ausente');
 }
 
 // Cada ejercicio muestra un programa completo, distinto en cada lenguaje (si fuera el mismo texto en C, C++ y Java,

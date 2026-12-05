@@ -1,4 +1,4 @@
-// Programación 1 (0.21.0; funciones y recursión desde 0.22.0; estructuras y clases desde 0.26.0): listados en C, C++ y Java con pestañas (la elección se recuerda), salida del
+// Programación 1 (0.21.0; funciones y recursión desde 0.22.0; estructuras y clases desde 0.26.0; búsqueda y ordenamiento desde 0.27.0): listados en C, C++ y Java con pestañas (la elección se recuerda), salida del
 // programa escrita en un área de texto (los espacios del final no cuentan; los saltos de línea sí),
 // partes de opción y numéricas, tablas de rastreo en la solución y accesibilidad.
 import { test, expect } from '@playwright/test';
@@ -8,10 +8,10 @@ import { makeExercise } from '../../src/domain/registry';
 const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3, Number(s)); };
 const expected = (id: string) => { const a = exOf(id).answer; if (a.kind !== 'output') throw new Error('se esperaba salida'); return a.expected; };
 
-test('la página de Programación 1 muestra sus ocho temas y abre un ejercicio', async ({ page }) => {
+test('la página de Programación 1 muestra sus nueve temas y abre un ejercicio', async ({ page }) => {
   await page.goto('/#materia/programacion');
   await expect(page.locator('.home-title')).toHaveText('Programación 1', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(8);
+  await expect(page.locator('.topic-card')).toHaveCount(9);
   await page.getByRole('list', { name: 'Tipos de ejercicio de Ciclos' }).getByRole('button', { name: /Rastreo de ciclos/ }).click();
   await expect(page).toHaveURL(/#pl-trace\/1\/\d+$/);
   await expect(page.locator('textarea.output-field')).toBeVisible({ timeout: 20_000 });
@@ -284,6 +284,34 @@ test('estructuras: la copia en cada lenguaje, la trampa de la copia compartida y
   await page.getByRole('button', { name: /Solución/ }).click();
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   await expect(page.locator('.st-table table').last()).toContainText('→ b');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('ordenamiento: la salida de otro algoritmo es una trampa explicada y completar la inserción con su tabla de opciones', async ({ page }) => {
+  test.setTimeout(90_000);
+  const id = 'po-sort/1/1';
+  const a = exOf(id).answer;
+  if (a.kind !== 'output' || !a.traps?.length) throw new Error('se esperaba salida con trampa');
+  await openExercise(page, id);
+  await expect(page.getByRole('tabpanel')).toContainText('a[j] > a[j + 1]');
+  const ta = page.locator('textarea.output-field');
+  await ta.fill(a.traps[0].expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('ordenamiento por');
+  await ta.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  const cid = 'po-complete/2/2';
+  const ch = exOf(cid).answer;
+  if (ch.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, cid);
+  await expect(page.getByRole('tabpanel')).toContainText('while (__________)');
+  await page.locator(`button.choice[data-choice="${ch.correct}"]`).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.st-table table').last()).toContainText('se sale del arreglo');
   await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
 });

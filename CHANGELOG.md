@@ -6,6 +6,23 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.27.0] — 2026-12-04
+
+Programación 1 suma su noveno tema: **Búsqueda y ordenamiento**, en C, C++ y Java. Con él queda completo el temario de comprensión y rastreo; lo siguiente es la escritura de programas calificados con casos de prueba.
+
+### Añadido
+
+- **Programación 1 · Búsqueda y ordenamiento**, con cuatro tipos de ejercicio y tres niveles cada uno:
+  - **Búsqueda lineal:** buscar con `break` (primera aparición) o sin él (última), contando comparaciones; funciones `busca` (posición o −1) y `cuenta`, o la búsqueda con el error clásico de devolver −1 en un `else` dentro del ciclo; búsqueda en un arreglo ordenado que se detiene en el primer elemento no menor que `x`, con el cortocircuito de `i < n && a[i] < x`. Trampas: con o sin `break`, posiciones contadas desde 1, la función con o sin el error y `<=` en lugar de `<`.
+  - **Búsqueda binaria:** el programa imprime `lo`, `mid` y `hi` en cada vuelta; un valor que está, uno que no está (y dónde iría: `lo` al terminar), y la primera aparición en un arreglo con repetidos. Trampas: redondear `mid` hacia arriba, `while (lo < hi)` y detenerse en la primera coincidencia. La solución trae la tabla de vueltas con la decisión de cada una.
+  - **Ordenamiento paso a paso:** el arreglo después de cada pasada de la burbuja, la selección o la inserción; la burbuja con salida temprana; la selección descendente sobre arreglos paralelos (identificador y nota) y la que solo cuenta los intercambios necesarios. Trampas: la salida de los otros algoritmos con los mismos datos, la burbuja sin `break`, intercambiar solo las notas y contar un intercambio por pasada. La solución explica qué hace cada pasada.
+  - **Completar el algoritmo** (opción múltiple): la comparación de la burbuja o de la selección; la condición del `while` de la inserción (`j > 0` nunca compara con `a[0]`; `a[j] > t && j >= 0` lee `a[-1]`); una línea de la búsqueda binaria (`lo <= hi`, `lo = mid + 1`, `hi = mid - 1`). La solución dice qué hace el programa con cada opción, incluidos los ciclos que no terminan y los índices fuera de rango.
+- 6 entradas nuevas en el glosario (233 en total): búsqueda lineal, el resultado −1, búsqueda binaria, burbuja, selección e inserción.
+
+### Cambiado
+
+- Los commits del repositorio, incluidos los anteriores, están a nombre de omarPVP123131 (con su correo `noreply` de GitHub). El contenido, las fechas, los mensajes y las etiquetas no cambiaron.
+
 ## [0.26.0] — 2026-12-04
 
 Programación 1 suma su octavo tema: **Estructuras y clases**, en C, C++ y Java. Los tres lenguajes difieren justo en lo que más se pregunta: en C y C++ asignar una estructura (o pasarla por valor) copia todos sus campos, mientras que en Java `Punto q = p;` da otro nombre al mismo objeto. Por eso el listado de Java hace las copias con `new` y lo explica en un comentario, y la salida es la misma en los tres.
