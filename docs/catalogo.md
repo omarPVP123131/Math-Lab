@@ -1430,7 +1430,7 @@ Respuesta: $f'(x) = -xe^{-3x}\left(3x - 2\right)$ · 6 pasos de solución · 3 p
 >
 > $$f(x) = \left(x - 5\right)e^{-2x^{2} + 3x}$$
 
-Respuesta: $f'(x) = -1e^{-2x^{2} + 3x}\left(4x^{2} - 23x + 14\right)$ · 6 pasos de solución · 3 pistas
+Respuesta: $f'(x) = -e^{-2x^{2} + 3x}\left(4x^{2} - 23x + 14\right)$ · 6 pasos de solución · 3 pistas
 
 Campos de respuesta:
 
