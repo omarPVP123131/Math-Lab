@@ -199,9 +199,10 @@ export interface ProofPart {
 }
 
 /** Parámetro de la función pedida: un entero o un arreglo de int (que se pasa junto con su tamaño). */
-export interface CodeParam { t: 'int' | 'int[]'; name: string }
-/** Caso de prueba: los argumentos (enteros o arreglos) y la salida esperada del programa de prueba. */
-export interface CodeTest { args: (number | number[])[]; expected: string }
+/** Parámetro de la función pedida: entero, arreglo de enteros o cadena (char[] en C, string en C++, String en Java, &str en Rust; solo se lee). */
+export interface CodeParam { t: 'int' | 'int[]' | 'string'; name: string }
+/** Caso de prueba: los argumentos (enteros, arreglos o cadenas) y la salida esperada del programa de prueba. */
+export interface CodeTest { args: (number | number[] | string)[]; expected: string }
 export interface CodeSpec {
   kind: 'code';
   /** nombre de la función pedida */

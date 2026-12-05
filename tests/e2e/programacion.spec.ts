@@ -1,4 +1,4 @@
-// Programación 1 (0.21.0; funciones y recursión desde 0.22.0; estructuras y clases desde 0.26.0; búsqueda y ordenamiento desde 0.27.0; escritura de programas desde 0.28.0; Python desde 0.29.0): listados en C, C++, Java y Python con pestañas (la elección se recuerda), salida del
+// Programación 1 (0.21.0; funciones y recursión desde 0.22.0; estructuras y clases desde 0.26.0; búsqueda y ordenamiento desde 0.27.0; escritura de programas desde 0.28.0; Python desde 0.29.0; Rust desde 0.30.0; funciones con cadenas desde 0.32.0): listados en C, C++, Java y Python con pestañas (la elección se recuerda), salida del
 // programa escrita en un área de texto (los espacios del final no cuentan; los saltos de línea sí),
 // partes de opción y numéricas, tablas de rastreo en la solución y accesibilidad.
 import { test, expect } from '@playwright/test';
@@ -423,6 +423,60 @@ test('Rust: pestaña en los listados (o la razón de que no haya versión) y fun
   await page.getByRole('button', { name: /Solución/ }).click();
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   await expect(page.locator('.solution .code-view').first()).toContainText('fn invierte(a: &mut [i32], n: i32) {');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('funciones con cadenas: la firma de cada lenguaje, la cadena entre comillas en las pruebas y los errores propios de cada uno', async ({ page }) => {
+  test.setTimeout(120_000);
+  const id = 'pw-str/2/6';
+  const ex = exOf(id), a = ex.answer;
+  if (a.kind !== 'code' || a.fn !== 'esPalindromo') throw new Error('se esperaba la función esPalindromo');
+  await openExercise(page, id);
+  await expect(page.locator('ul.given')).toContainText('esPalindromo("rotor")');
+  const ta = page.locator('textarea.code-input');
+  const tabs = page.getByRole('tablist', { name: 'Lenguaje de tu código' });
+  // C: char s[] con string.h en el código inicial, y un ciclo hasta el '\0'.
+  await expect(ta).toHaveValue(a.starter.c);
+  expect(a.starter.c).toContain('#include <string.h>');
+  expect(a.starter.c).toContain('int esPalindromo(char s[])');
+  await ta.fill("#include <string.h>\n\nint esPalindromo(char s[]) {\n    int n = 0;\n    while (s[n] != '\\0') n++;\n    for (int i = 0; i < n / 2; i++) {\n        if (s[i] != s[n - 1 - i]) return 0;\n    }\n    return 1;\n}");
+  await ta.press('Control+Enter');
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // Java: s[i] no compila; con charAt sí.
+  await tabs.getByRole('tab', { name: 'Java' }).click();
+  await expect(ta).toHaveValue(/static int esPalindromo\(String s\)/);
+  await ta.fill('static int esPalindromo(String s) {\n    return s[0] == s[s.length() - 1] ? 1 : 0;\n}');
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('charAt');
+  await ta.fill('static int esPalindromo(String s) {\n    int j = s.length() - 1;\n    for (int i = 0; i < j; i++) {\n        if (s.charAt(i) != s.charAt(j)) return 0;\n        j--;\n    }\n    return 1;\n}');
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // Python: las rebanadas no se admiten; recorrer con índices, sí.
+  await tabs.getByRole('tab', { name: 'Python' }).click();
+  await expect(ta).toHaveValue(a.starter.py!);
+  await ta.fill('def esPalindromo(s):\n    return 1 if s == s[::-1] else 0');
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('rebanadas');
+  await ta.fill('def esPalindromo(s):\n    for i in range(len(s) // 2):\n        if s[i] != s[len(s) - 1 - i]:\n            return 0\n    return 1');
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // Rust: &str en la firma; un u8 no se compara con un char.
+  await tabs.getByRole('tab', { name: 'Rust' }).click();
+  await expect(ta).toHaveValue(/fn esPalindromo\(s: &str\) -> i32/);
+  await ta.fill("fn esPalindromo(s: &str) -> i32 {\n    let b = s.as_bytes();\n    if b.len() > 0 && b[0] == 'x' { return 0; }\n    1\n}");
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText("b'a'");
+  await ta.fill('fn esPalindromo(s: &str) -> i32 {\n    let b = s.as_bytes();\n    let n = b.len();\n    for i in 0..n / 2 {\n        if b[i] != b[n - 1 - i] { return 0; }\n    }\n    1\n}');
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // La solución: el listado en Rust recibe &str y la tabla muestra las llamadas con la cadena entre comillas.
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution .code-view').first()).toContainText('fn esPalindromo(s: &str) -> i32 {');
+  const rows = page.locator('.st-table table').last().locator('tbody tr');
+  await expect(rows).toHaveCount(a.tests.length);
+  await expect(rows.first()).toContainText('esPalindromo("rotor")');
   await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
 });

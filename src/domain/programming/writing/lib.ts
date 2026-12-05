@@ -10,7 +10,7 @@ import { parseProgram } from '../parse';
 import { callText, harness, runTest, rustSignature } from '../harness';
 import { c, outputTex, type Base } from '../shared';
 
-export type Args = (number | number[])[];
+export type Args = (number | number[] | string)[];
 
 export interface Task {
   fn: string;
@@ -39,9 +39,16 @@ export function solFuncs(src: string): Func[] {
   return f;
 }
 
+/** Un parámetro en C, C++ o Java: `int a[]`, `int[] a`, `char s[]`, `string s`, `String s`. */
+export function paramText(x: CodeParam, lang: Lang): string {
+  if (x.t === 'int[]') return lang === 'java' ? `int[] ${x.name}` : `int ${x.name}[]`;
+  if (x.t === 'string') return lang === 'c' ? `char ${x.name}[]` : lang === 'cpp' ? `string ${x.name}` : `String ${x.name}`;
+  return `int ${x.name}`;
+}
+
 /** Firma de la función en un lenguaje. */
 export function signature(t: Pick<Task, 'fn' | 'ret' | 'params'>, lang: Lang): string {
-  const p = t.params.map(x => (x.t === 'int[]' ? (lang === 'java' ? `int[] ${x.name}` : `int ${x.name}[]`) : `int ${x.name}`));
+  const p = t.params.map(x => paramText(x, lang));
   return `${lang === 'java' ? 'static ' : ''}${t.ret} ${t.fn}(${p.length ? p.join(', ') : lang === 'c' ? 'void' : ''})`;
 }
 
@@ -51,8 +58,8 @@ const NO_PY = 'Este ejercicio no se ofrece en Python: con números negativos, //
 export function starter(t: Task, py = true): CodeListing {
   const body = (lang: Lang) => `${signature(t, lang)} {\n    \n}\n`;
   return {
-    c: `#include <stdio.h>\n\n${body('c')}`,
-    cpp: `#include <iostream>\nusing namespace std;\n\n${body('cpp')}`,
+    c: `#include <stdio.h>\n${t.params.some(x => x.t === 'string') ? '#include <string.h>\n' : ''}\n${body('c')}`,
+    cpp: `#include <iostream>\n${t.params.some(x => x.t === 'string') ? '#include <string>\n' : ''}using namespace std;\n\n${body('cpp')}`,
     java: body('java'),
     ...(py ? { py: `def ${t.fn}(${t.params.map(x => x.name).join(', ')}):\n    \n` } : {}),
     rs: `${rustSignature(t)} {\n    \n}\n`,

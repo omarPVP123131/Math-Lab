@@ -6,6 +6,25 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.32.0] — 2026-12-05
+
+**Funciones con cadenas** en «Escritura de programas»: el alumno escribe una función que recibe una cadena y la recorre carácter por carácter, en cualquiera de los cinco lenguajes, verificada con casos de prueba.
+
+### Añadido
+
+- **Tipo `pw-str`, «Funciones con cadenas»**, con 15 funciones en tres niveles. Básico: contar una letra (elegida al azar), las vocales, los dígitos o las mayúsculas. Intermedio: primera y última posición de una letra (o −1), palíndromo con dos índices, suma de los dígitos y número de palabras con espacios repetidos o en los extremos. Avanzado: convertir a entero como `atoi` (con signo y ceros a la izquierda, hasta 2147483647), la palabra más larga, la racha más larga de caracteres iguales, anagramas con 26 contadores, comparar dos cadenas como `strcmp` (−1, 0 o 1) y cuántas letras distintas. Las pruebas incluyen la cadena vacía, mayúsculas que no deben contar y las posiciones extremas.
+- **Cadenas en la firma.** Un parámetro cadena se escribe `char s[]` en C (también `char *s` y `const char *s`), `string s` en C++ (también `const string &s` y `std::string`), `String s` en Java, `&str` en Rust, y en Python sin tipo (o `s: str`). Las llamadas de las pruebas se muestran entre comillas: `cuentaVocales("hola mundo")`. Una función puede recibir dos cadenas.
+- **C, C++ y Java.** Caracteres con `s[i]`, `s.at(i)` o `s.charAt(i)`; longitud con `strlen` (pide `#include <string.h>`), `s.length()` o `s.size()`; el `'\0'` del final en C y C++ (para `while (s[i] != '\0')`; un índice más allá se informa como fuera de la cadena); variables `char`, la conversión `(char)` y las funciones de `ctype.h` y de `Character` (`isdigit`, `isalpha`, `isalnum`, `isupper`, `islower`, `isspace`, `toupper`, `tolower` y sus equivalentes `Character.isDigit`, `isLetter`…).
+- **Python.** `s[i]`, `len(s)`, `for c in s`, variables con un carácter, comparaciones con `'a'` (también encadenadas: `'a' <= c <= 'z'`), `c in "aeiou"`, `ord` y `chr`, y los métodos de un carácter (`isdigit`, `isalpha`, `isalnum`, `isupper`, `islower`, `isspace`, `upper`, `lower`). Una función auxiliar que recibe la cadena o uno de sus caracteres se reconoce por su uso.
+- **Rust**, con las reglas del compilador: `s.len()`, `s.as_bytes()[i]` (un `u8`, que se compara con `b'a'`), `let b = s.as_bytes();`, `for c in s.chars()`, `for b in s.bytes()` y `for &b in s.as_bytes()`, parámetros y variables `char`, `"aeiou".contains(c)`, `as i32`, `as u8`, `as char` (solo desde un `u8`) y los métodos de `char` y `u8` (`is_ascii_digit`, `is_alphabetic`, `to_ascii_uppercase`…). No deja comparar un `u8` con un `char` ni operar con caracteres sin convertirlos, como `rustc`.
+- **Mensajes para los errores habituales**: `s[i]` en Java (se usa `charAt`), indexar una cadena en Rust (`as_bytes()[i]` o `chars()`), `to_digit` y `nth` en Rust (devuelven un `Option`), rebanadas y métodos de cadena en Python (`s[::-1]`, `s.count`), modificar la cadena (en Python es inmutable), `strlen` sin `string.h` o en C++, comparar un carácter con un número en Python (se usa `ord`), y una función que devuelve `char`.
+- Pruebas en `npm run test:writing`: las variantes idiomáticas de cada lenguaje, 23 errores con su mensaje, el `'\0'` y la llamada con comillas; las soluciones de `pw-str` se leen y pasan en los cinco lenguajes y se compilan y ejecutan con gcc, g++, javac, python3 y rustc (`npm run verify:programs`).
+
+### Cambiado
+
+- El código del alumno puede usar la longitud de una cadena directamente en una condición (`i < strlen(s)`, `i < s.length()`); los programas generados la siguen guardando antes en un `int`, para que compilen sin avisos.
+- Un carácter entre comillas simples en el código del alumno es un `char` (antes, su código como `int`), así que se imprime como carácter y se guarda en una variable `char` sin conversión.
+
 ## [0.31.0] — 2026-12-05
 
 **Simulacro de examen**: preguntas de varios temas de una materia, con tiempo límite y sin pistas ni soluciones, que se califican al final de 0 a 10. También se puede imprimir (o guardar en PDF) con su clave de respuestas.

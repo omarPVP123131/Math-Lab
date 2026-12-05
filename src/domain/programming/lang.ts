@@ -40,7 +40,8 @@ export type Expr =
   /** elemento de una matriz de int: m[i][j] */
   | { k: 'idx2'; name: string; i: Expr; j: Expr }
   /** carácter de una cadena: s[i] en C y C++, s.charAt(i) en Java */
-  | { k: 'chr'; name: string; i: Expr }
+  /** s[i]; con `nul` (código del alumno en C y C++), s[longitud] es el '\0' del final */
+  | { k: 'chr'; name: string; i: Expr; nul?: boolean }
   /** longitud de una cadena: strlen(s) en C, s.length() en C++ y Java */
   | { k: 'len'; name: string }
   /** longitud de un arreglo: len(a) en el código del alumno en Python */
@@ -628,7 +629,8 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   const maxDepth = opts.maxDepth ?? 200;
   const funcs = new Map(fs.map(f => [f.name, f]));
   const fTypes = new Map(fs.map(f => [f.name, funcTypes(f)]));
-  if (lenUse([fs, body]).misplaced) throw new InvalidProgram('la longitud de una cadena se guarda primero en un int');
+  // Solo para los programas generados: el código del alumno (lenient) puede escribir i < strlen(s).
+  if (!opts.lenient && lenUse([fs, body]).misplaced) throw new InvalidProgram('la longitud de una cadena se guarda primero en un int');
   let env = new Map<string, Val>();
   // Arreglos y cadenas de la función actual. Un arreglo pasado a una función es el mismo objeto (C y C++
   // pasan su dirección y Java su referencia): lo que la función le haga se ve al regresar.
@@ -723,7 +725,12 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       case 'deref': { const a = arrOf(e.name); R(a); return { t: 'int', v: a[e.i ? index(e.i, a.length, 'rango') : 0] }; }
       case 'peq': return { t: 'bool', b: arrOf(e.a) === arrOf(e.b) };
       case 'rarg': return bad('&a solo puede ser argumento de un parámetro por referencia');
-      case 'chr': { const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`); return { t: 'char', v: Q.of(t.charCodeAt(index(e.i, t.length, 'la cadena'))) }; }
+      case 'chr': {
+        const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`);
+        // El índice se evalúa una sola vez (s[i++]).
+        const k = e.nul ? index({ k: 'lit', t: 'int', v: num(ev(e.i)) }, t.length + 1, 'la cadena') : index(e.i, t.length, 'la cadena');
+        return { t: 'char', v: Q.of(k === t.length ? 0 : t.charCodeAt(k)) };
+      }
       case 'len': { const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`); return { t: 'int', v: Q.of(t.length) }; }
       case 'alen': return { t: 'int', v: Q.of(arrOf(e.name).length) };
       case 'neg': { const x = ev(e.a); return x.t === 'int' || x.t === 'char' ? intOk(x.v.neg()) : x.t === 'double' ? { t: 'double', v: x.v.neg() } : bad('- de un booleano'); }

@@ -46,6 +46,10 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 1: Rust como quinto lenguaje | Disponible | 0.30.0 |
 | Presentación de las fórmulas: sin coeficientes 1 ni paréntesis sobrantes, y su prueba | Disponible | 0.30.1 |
 | Simulacro de examen: temas mezclados, tiempo límite, calificación al final y versión para imprimir con su clave | Disponible | 0.31.0 |
+| Programación 1: escritura de funciones con cadenas, en los cinco lenguajes | Disponible | 0.32.0 |
+| Programación 1: escritura de funciones con matrices y con estructuras | Prevista | 0.33.0 – 0.34.0 |
+| Programación 1: versiones en Python y en Rust de los tipos que aún no las tienen | Prevista | — |
+| Programación 2: clases, listas enlazadas, pilas y colas | Prevista | — |
 
 ## Cálculo y Geometría
 
@@ -83,6 +87,9 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.28.0 (publicada) | Escritura de programas | El alumno escribe una función en C, C++ o Java, verificada en el navegador con casos de prueba: funciones numéricas, patrones impresos, funciones con arreglos y funciones recursivas |
 | 0.29.0 (publicada) | Python | Pestaña Python en los listados de todos los temas cuando el programa significa lo mismo (si no, la razón), y escritura de funciones en Python verificada con las mismas pruebas |
 | 0.30.0 (publicada) | Rust | Pestaña Rust en los listados de todos los temas cuando el programa compila y significa lo mismo (si no, la razón; por ejemplo, el verificador de préstamos), y escritura de funciones en Rust verificada con las mismas pruebas |
+| 0.32.0 (publicada) | Escritura con cadenas | Funciones que reciben una cadena (`char s[]`, `string`, `String`, `str`, `&str`) y la recorren: contar, buscar, palíndromos, palabras, convertir a entero, anagramas y comparar como `strcmp` |
+| 0.33.0 (prevista) | Escritura con matrices | Funciones que reciben una matriz de enteros y sus dimensiones: sumas por fila y columna, diagonales, simetría, búsqueda y transformaciones |
+| 0.34.0 (prevista) | Escritura con estructuras | Funciones que reciben una estructura o un arreglo de estructuras (registros con campos enteros): promedios, máximos, búsquedas y actualización de campos |
 
 ### Geometría
 

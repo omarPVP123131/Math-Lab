@@ -5,7 +5,12 @@
 // do-while, for, break, continue, return, llamadas (también recursivas), abs, max y min, y la impresión de
 // cada lenguaje (printf, cout y System.out). Los errores llevan línea y columna, y en Java se revisan los
 // tipos como lo haría el compilador (una condición debe ser booleana, un int no es un boolean).
-import { bin, call, decl, exec, fn, inc, int, neg, not, print, ret, set, step, v, aset, astep, arr, zeros, at, type BinOp, type Expr, type Func, type Stmt, type ParamTy } from './lang';
+//
+// Desde 0.32.0 también admite cadenas como parámetros, solo para leerlas (char s[] o char *s en C, string en
+// C++, String en Java): sus caracteres (s[i], s.at(i), s.charAt(i)), su longitud (strlen, length, size), el
+// fin de cadena '\0' en C y C++, variables char y las funciones de ctype.h y Character (isdigit,
+// Character.isLetter, toupper…).
+import { bin, call, cast, ch, decl, exec, fn, inc, int, neg, not, print, ret, set, step, v, aset, astep, arr, zeros, at, type BinOp, type Expr, type Func, type Stmt, type ParamTy } from './lang';
 
 export type SrcLang = 'c' | 'cpp' | 'java';
 
@@ -24,8 +29,8 @@ function tokenize(src: string, lang: SrcLang): Tok[] {
   let i = 0, line = 1, col = 1;
   const adv = (n: number) => { for (let k = 0; k < n; k++) { if (src[i] === '\n') { line++; col = 1; } else col++; i++; } };
   const unesc = (s: string, l: number, c: number) => s.replace(/\\(.)/g, (_, x: string) => {
-    const m: Record<string, string> = { n: '\n', '\\': '\\', '"': '"', "'": "'" };
-    if (!(x in m)) throw new CodeError(x === 't' ? 'el tabulador \\t no se admite: usa espacios' : `secuencia de escape no admitida: \\${x} (solo \\n, \\\\, \\" y \\')`, l, c);
+    const m: Record<string, string> = { n: '\n', '\\': '\\', '"': '"', "'": "'", 0: '\0' };
+    if (!(x in m)) throw new CodeError(x === 't' ? 'el tabulador \\t no se admite: usa espacios' : `secuencia de escape no admitida: \\${x} (solo \\n, \\0, \\\\, \\" y \\')`, l, c);
     return m[x];
   });
   while (i < src.length) {
@@ -73,9 +78,12 @@ function tokenize(src: string, lang: SrcLang): Tok[] {
 }
 
 /** Tipo estático de una expresión (los booleanos se guardan como int en el árbol). */
-type T = 'int' | 'bool' | 'arr' | 'void' | 'str';
-interface E { e: Expr; t: T; tok: Tok; name?: string; lv?: 'var' | 'idx'; str?: string; plus?: [E, E] }
-interface Sig { name: string; ret: 'int' | 'bool' | 'void'; params: { t: 'int' | 'bool' | 'arr'; name: string }[]; tok: Tok }
+/** 'str': texto fijo para imprimir; 'text': una cadena (parámetro), que solo se lee carácter por carácter. */
+type T = 'int' | 'bool' | 'arr' | 'void' | 'str' | 'text';
+/** `ch`: la expresión es un carácter (s[i], 'a', una variable char), no un número. */
+interface E { e: Expr; t: T; tok: Tok; name?: string; lv?: 'var' | 'idx'; str?: string; plus?: [E, E]; ch?: boolean }
+type Kind = 'int' | 'bool' | 'arr' | 'str' | 'char';
+interface Sig { name: string; ret: 'int' | 'bool' | 'void'; params: { t: 'int' | 'bool' | 'arr' | 'str'; name: string }[]; tok: Tok }
 interface FnInfo { loops: boolean; calls: Set<string> }
 
 export interface Parsed {
@@ -93,11 +101,36 @@ const BUILTIN: Record<string, Func> = {
 };
 
 const TYPE_WORDS: Record<SrcLang, Record<string, 'int' | 'bool' | 'void'>> = {
-  c: { int: 'int', void: 'void', bool: 'bool', _Bool: 'bool' },
-  cpp: { int: 'int', void: 'void', bool: 'bool' },
-  java: { int: 'int', void: 'void', boolean: 'bool' },
+  c: { int: 'int', void: 'void', bool: 'bool', _Bool: 'bool', char: 'int' },
+  cpp: { int: 'int', void: 'void', bool: 'bool', char: 'int' },
+  java: { int: 'int', void: 'void', boolean: 'bool', char: 'int' },
 };
-const NO_TYPES = new Set(['double', 'float', 'long', 'short', 'char', 'string', 'String', 'unsigned', 'auto', 'var', 'vector', 'Integer']);
+const NO_TYPES = new Set(['double', 'float', 'long', 'short', 'string', 'String', 'unsigned', 'auto', 'var', 'vector', 'Integer']);
+
+/** Funciones de caracteres (ctype.h en C y C++, Character en Java): se escriben como comparaciones. */
+export const CTYPE: Record<string, string> = { isdigit: 'digit', isalpha: 'alpha', isalnum: 'alnum', isupper: 'upper', islower: 'lower', isspace: 'space', toupper: 'toupper', tolower: 'tolower' };
+const JCHAR: Record<string, string> = { isDigit: 'digit', isLetter: 'alpha', isLetterOrDigit: 'alnum', isUpperCase: 'upper', isLowerCase: 'lower', isWhitespace: 'space', toUpperCase: 'toupper', toLowerCase: 'tolower' };
+const between = (x: Expr, a: string, b: string) => bin('&&', bin('>=', x, ch(a)), bin('<=', x, ch(b)));
+export function charFn(kind: string, x: Expr): { e: Expr; bool: boolean } {
+  const up = between(x, 'A', 'Z'), low = between(x, 'a', 'z'), dig = between(x, '0', '9');
+  switch (kind) {
+    case 'digit': return { e: dig, bool: true };
+    case 'upper': return { e: up, bool: true };
+    case 'lower': return { e: low, bool: true };
+    case 'alpha': return { e: bin('||', up, low), bool: true };
+    case 'alnum': return { e: bin('||', bin('||', up, low), dig), bool: true };
+    case 'space': return { e: bin('||', bin('==', x, ch(' ')), bin('==', x, ch('\n'))), bool: true };
+    // toupper(x) = x - 32·(x es minúscula): el booleano vale 1 o 0 (el código del alumno se ejecuta con lenient).
+    case 'toupper': return { e: bin('-', x, bin('*', int(32), low)), bool: false };
+    default: return { e: bin('+', x, bin('*', int(32), up)), bool: false };
+  }
+}
+/** ¿Se puede evaluar dos veces sin efectos (sin llamadas ni ++)? */
+export const pure = (e: Expr): boolean => {
+  const o = e as unknown as Record<string, unknown>;
+  if (e.k === 'call' || e.k === 'inc') return false;
+  return Object.values(o).every(x => (x && typeof x === 'object' && 'k' in (x as object) ? pure(x as Expr) : true));
+};
 
 export function parseProgram(src: string, lang: SrcLang): Parsed {
   const toks = tokenize(src, lang);
@@ -129,10 +162,12 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       if (t.t === 'op' && t.v === '}') depth--;
     }
   };
+  let word = ''; // el último tipo leído, tal como se escribió (char se lee como int)
   const readType = (where: string): 'int' | 'bool' | 'void' => {
     if (lang === 'cpp' && is('const')) next();
-    if (noType()) fail(`${peek().v}: en estos ejercicios solo se usan ${java ? 'int y boolean' : 'int'}${java ? '' : ' (y bool)'}`);
+    if (noType()) fail(/^(string|String)$/.test(peek().v) ? `${peek().v}: las cadenas solo se reciben como parámetro; para recorrerlas usa un índice` : `${peek().v}: en estos ejercicios solo se usan ${java ? 'int, char y boolean' : 'int y char'}${java ? '' : ' (y bool)'}`);
     if (!isType()) fail(`se esperaba un tipo (${Object.keys(types).join(', ')}) ${where} y hay ${what(peek())}`);
+    word = peek().v;
     return types[next().v];
   };
   const readParams = (): Sig['params'] => {
@@ -143,6 +178,16 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       if (ps.length) expect(',', ' entre parámetros');
       if (lang !== 'java' && is('const')) next();
       const t0 = peek();
+      // Cadenas: String s (Java), string s, const string &s o std::string s (C++).
+      if ((java && is('String')) || (lang === 'cpp' && (is('string') || (is('std') && is('::', 1) && is('string', 2))))) {
+        if (is('std')) { next(); next(); }
+        next();
+        if (lang === 'cpp' && is('&')) next();
+        const name = ident('el nombre del parámetro');
+        if (ps.some(x => x.name === name)) fail(`el parámetro ${name} está repetido`, t0);
+        ps.push({ t: 'str', name });
+        continue;
+      }
       const ty = readType('del parámetro');
       if (ty === 'void') fail('un parámetro no puede ser void', t0);
       let isArr = false;
@@ -151,9 +196,12 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       if (lang === 'cpp' && is('&')) fail('en estos ejercicios los parámetros int se pasan por valor (sin &)');
       const name = ident('el nombre del parámetro');
       if (is('[')) { next(); if (peek().t === 'num') next(); expect(']'); isArr = true; }
-      if (isArr && ty !== 'int') fail('solo se admiten arreglos de int', t0);
+      if (isArr && word === 'char') {
+        if (lang === 'cpp') fail(`en C++ la cadena se recibe como string ${name}`, t0);
+        if (java) fail(`en Java la cadena se recibe como String ${name}`, t0);
+      } else if (isArr && word !== 'int') fail('solo se admiten arreglos de int', t0);
       if (ps.some(x => x.name === name)) fail(`el parámetro ${name} está repetido`, t0);
-      ps.push({ t: isArr ? 'arr' : ty as 'int' | 'bool', name });
+      ps.push({ t: isArr ? (word === 'char' ? 'str' : 'arr') : ty as 'int' | 'bool', name });
     }
     expect(')');
     return ps;
@@ -162,6 +210,7 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     while (java && peek().t === 'id' && MODS.has(peek().v)) next();
     const t0 = peek();
     const ret0 = readType('al inicio de la función');
+    if (word === 'char') fail('en estos ejercicios las funciones devuelven int (un carácter se devuelve como su código)', t0);
     if (java && is('[')) fail('una función no puede devolver un arreglo en estos ejercicios');
     const nameTok = peek();
     const name = ident('el nombre de la función');
@@ -197,23 +246,29 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
   const used = new Set<string>();
   const info = new Map<string, FnInfo>();
   let cur: Sig, curInfo: FnInfo;
-  let scopes: Map<string, 'int' | 'bool' | 'arr'>[] = [];
+  let scopes: Map<string, Kind>[] = [];
   let loopDepth = 0;
   const lookup = (name: string) => { for (let k = scopes.length - 1; k >= 0; k--) { const x = scopes[k].get(name); if (x) return x; } return undefined; };
-  const declare = (name: string, t: 'int' | 'bool' | 'arr', tok: Tok) => {
+  const declare = (name: string, t: Kind, tok: Tok) => {
     if (scopes[scopes.length - 1].has(name)) fail(`la variable ${name} ya está declarada`, tok);
     // Ocultar una variable con otra del mismo nombre no compila en Java y confunde en C y C++: no se admite.
     if (lookup(name)) fail(java ? `en Java no se puede volver a declarar ${name} dentro de su alcance` : `ya hay una variable ${name} en este alcance: usa otro nombre`, tok);
     if (sigs.has(name) && !java) fail(`${name} ya es el nombre de una función`, tok);
     scopes[scopes.length - 1].set(name, t);
   };
-  const needBool = (x: E, where: string) => { if (java && x.t !== 'bool') fail(`en Java ${where} debe ser booleana (por ejemplo, x != 0)`, x.tok); if (x.t === 'arr' || x.t === 'void' || x.t === 'str') bad(x); };
-  const needInt = (x: E, where: string) => { if (x.t === 'arr' || x.t === 'void' || x.t === 'str') bad(x); if (java && x.t === 'bool') fail(`en Java ${where} no puede ser un boolean`, x.tok); };
-  const bad = (x: E): never => fail(x.t === 'arr' ? `${x.name ?? 'el arreglo'} es un arreglo: usa uno de sus elementos, como ${x.name ?? 'a'}[i]` : x.t === 'void' ? 'esa función es void y no devuelve un valor' : 'una cadena solo puede ir en una instrucción de impresión', x.tok);
+  const notValue = (x: E) => x.t === 'arr' || x.t === 'void' || x.t === 'str' || x.t === 'text';
+  const needBool = (x: E, where: string) => { if (notValue(x)) bad(x); if (java && x.t !== 'bool') fail(`en Java ${where} debe ser booleana (por ejemplo, x != 0)`, x.tok); };
+  const needInt = (x: E, where: string) => { if (notValue(x)) bad(x); if (java && x.t === 'bool') fail(`en Java ${where} no puede ser un boolean`, x.tok); };
+  const charAt = (s: string) => (java ? `${s}.charAt(i)` : `${s}[i]`);
+  const bad = (x: E): never => fail(x.t === 'arr' ? `${x.name ?? 'el arreglo'} es un arreglo: usa uno de sus elementos, como ${x.name ?? 'a'}[i]` : x.t === 'void' ? 'esa función es void y no devuelve un valor'
+    : x.t === 'text' ? `${x.name} es una cadena: usa uno de sus caracteres, como ${charAt(x.name!)}, o su longitud` : 'una cadena solo puede ir en una instrucción de impresión', x.tok);
   const assignable = (target: 'int' | 'bool', x: E, tok: Tok) => {
-    if (x.t === 'arr' || x.t === 'void' || x.t === 'str') bad(x);
+    if (notValue(x)) bad(x);
     if (java && target !== x.t) fail(target === 'int' ? 'en Java un boolean no se puede guardar en un int' : 'en Java un int no se puede guardar en un boolean', tok);
   };
+
+  /** El valor que se guarda en una variable char: un número se convierte (como (char) en Java). */
+  const toChar = (x: E): Expr => (x.ch ? x.e : cast('char', x.e));
 
   // Expresiones, de menor a mayor precedencia.
   const PREC: [string[], BinOp[]][] = [[['||'], ['||']], [['&&'], ['&&']], [['==', '!='], ['==', '!=']], [['<', '<=', '>', '>='], ['<', '<=', '>', '>=']], [['+', '-'], ['+', '-']], [['*', '/', '%'], ['*', '/', '%']]];
@@ -277,7 +332,38 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     expect(')');
     return out;
   };
+  const textArg = (f: string, tok: Tok): E => {
+    const as = args();
+    if (as.length !== 1 || as[0].t !== 'text') fail(`${f} recibe una cadena, como ${f}(s)`, tok);
+    return as[0];
+  };
+  const charCall = (f: string, kind: string, tok: Tok): E => {
+    const as = args();
+    if (as.length !== 1) fail(`${f} recibe un carácter, como ${f}(${java ? 's.charAt(i)' : 's[i]'})`, tok);
+    needInt(as[0], `el argumento de ${f}`);
+    if (!pure(as[0].e)) fail(`a ${f} pásale una variable o un carácter de la cadena, sin llamadas ni ++`, as[0].tok);
+    const r = charFn(kind, as[0].e);
+    // toupper/tolower dan un carácter (en C, su código como int; se guarda igual en una variable char).
+    return r.bool ? { e: r.e, t: 'bool', tok } : { e: cast('char', r.e), t: 'int', tok, ch: true };
+  };
   const callExpr = (name: string, tok: Tok): E => {
+    if (!sigs.has(name)) {
+      if (lang === 'c' && name === 'strlen') {
+        if (!/#include\s*<string\.h>/.test(src)) fail('strlen necesita #include <string.h>', tok);
+        const s = textArg('strlen', tok);
+        return { e: { k: 'len', name: s.name! }, t: 'int', tok };
+      }
+      if (lang === 'cpp' && name === 'strlen') fail('en C++ la longitud de un string es s.length()', tok);
+      if (!java && name in CTYPE && is('(')) {
+        if (lang === 'c' && !/#include\s*<ctype\.h>/.test(src)) fail(`${name} necesita #include <ctype.h>`, tok);
+        return charCall(name, CTYPE[name], tok);
+      }
+      if (java && name === 'Character' && is('.')) {
+        next(); const f = ident('una función de Character');
+        if (!(f in JCHAR)) fail(`Character.${f} no se admite (sí isDigit, isLetter, isLetterOrDigit, isUpperCase, isLowerCase, isWhitespace, toUpperCase y toLowerCase)`, tok);
+        return charCall(`Character.${f}`, JCHAR[f], tok);
+      }
+    }
     const b = builtin(name, tok);
     if (b) {
       const as = args();
@@ -294,6 +380,7 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     as.forEach((x, i) => {
       const pt = sig!.params[i].t;
       if (pt === 'arr') { if (x.t !== 'arr') fail(`el argumento ${i + 1} de ${name} debe ser un arreglo`, x.tok); }
+      else if (pt === 'str') { if (x.t !== 'text') fail(`el argumento ${i + 1} de ${name} debe ser una cadena`, x.tok); }
       else assignable(pt, x, x.tok);
     });
     curInfo.calls.add(name);
@@ -312,8 +399,9 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     }
     if (is('(') && (isType(1) || noType(1)) && is(')', 2)) {
       next(); const ty = peek(); next(); next();
-      if (ty.v !== 'int') fail(`la conversión (${ty.v}) no se admite: en estos ejercicios todo es int`, ty);
-      const x = unary(false); needInt(x, 'lo que se convierte'); return x;
+      if (ty.v !== 'int' && ty.v !== 'char') fail(`la conversión (${ty.v}) no se admite: en estos ejercicios todo es int o char`, ty);
+      const x = unary(false); needInt(x, 'lo que se convierte');
+      return ty.v === 'char' ? { e: x.ch ? x.e : cast('char', x.e), t: 'int', tok: t, ch: true } : { e: x.ch ? cast('int', x.e) : x.e, t: 'int', tok: t };
     }
     if (is('*') || is('&')) fail(`${t.v} es de apuntadores; en estos ejercicios los arreglos se usan con corchetes, como a[i]`, t);
     return postfix(allowStr);
@@ -335,7 +423,7 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       if (BigInt(t.v) > 2147483647n) fail(`${t.v} no cabe en un int`, t);
       return { e: int(Number(t.v)), t: 'int', tok: t };
     }
-    if (t.t === 'chr') { next(); return allowStr ? { e: int(t.v.charCodeAt(0)), t: 'int', tok: t, str: t.v } : { e: int(t.v.charCodeAt(0)), t: 'int', tok: t }; }
+    if (t.t === 'chr') { next(); return allowStr ? { e: ch(t.v), t: 'int', tok: t, str: t.v, ch: true } : { e: ch(t.v), t: 'int', tok: t, ch: true }; }
     if (t.t === 'str') { next(); if (!allowStr) fail('una cadena solo puede ir en una instrucción de impresión', t); return { e: int(0), t: 'str', tok: t, str: t.v }; }
     if (is('(')) { next(); const saved = ternaryOk; ternaryOk = false; const x = expr(allowStr); ternaryOk = saved; expect(')'); return { ...x, lv: undefined }; }
     if (t.t === 'id') {
@@ -346,9 +434,10 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       if (t.v === 'new') fail(java ? 'new int[…] solo se usa al declarar un arreglo: int[] b = new int[5];' : 'new no se admite en estos ejercicios', t);
       if (types[t.v] || noType()) fail(`no se esperaba el tipo ${t.v} aquí`, t);
       next();
-      if (is('(') || (java && t.v === 'Math' && is('.')) || (!java && t.v === 'std' && is('::'))) return callExpr(t.v, t);
+      if (is('(') || (java && (t.v === 'Math' || t.v === 'Character') && is('.')) || (!java && t.v === 'std' && is('::'))) return callExpr(t.v, t);
       const kind = lookup(t.v);
       if (!kind) fail(sigs.has(t.v) ? `${t.v} es una función: llámala con paréntesis, como ${t.v}(…)` : `la variable ${t.v} no está declarada`, t);
+      if (kind === 'str') return strUse(t);
       if (is('.') && java && kind === 'arr') { next(); const f = ident('un campo'); fail(f === 'length' ? `usa el parámetro de la longitud en lugar de ${t.v}.length` : `${t.v}.${f} no se admite`, t); }
       if (is('[')) {
         if (kind !== 'arr') fail(`${t.v} no es un arreglo`, t);
@@ -356,9 +445,36 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
         if (is('[')) fail('solo se admiten arreglos de una dimensión', peek());
         return { e: at(t.v, i.e), t: 'int', tok: t, name: t.v, lv: 'idx' };
       }
-      return { e: v(t.v), t: kind!, tok: t, name: t.v, lv: kind === 'arr' ? undefined : 'var' };
+      if (kind === 'char') return { e: v(t.v), t: 'int', tok: t, name: t.v, lv: 'var', ch: true };
+      return { e: v(t.v), t: kind as T, tok: t, name: t.v, lv: kind === 'arr' ? undefined : 'var' };
     }
     return fail(`se esperaba una expresión y hay ${what(t)}`, t);
+  };
+  /** Una cadena: s[i] (o s.at(i), s.charAt(i)), su longitud o la cadena completa (como argumento). */
+  const strUse = (t: Tok): E => {
+    const s = t.v;
+    const charOf = (iTok: Tok): E => {
+      const i = expr(); needInt(i, 'el índice');
+      // En C y C++ s[longitud] es el '\0' del final: se admite para los ciclos while (s[i] != '\0').
+      return { e: { k: 'chr', name: s, i: i.e, ...(java ? {} : { nul: true }) }, t: 'int', tok: iTok, name: s, ch: true };
+    };
+    if (is('[')) {
+      if (java) fail(`en Java los caracteres de un String se leen con ${s}.charAt(i)`, peek());
+      next(); const x = charOf(t); expect(']', ' para cerrar el índice');
+      if (is('[')) fail(`${s} es una cadena: tiene una sola dimensión`, peek());
+      return x;
+    }
+    if (is('.')) {
+      if (lang === 'c') fail(`en C una cadena es un arreglo de char: usa ${s}[i] y strlen(${s})`, peek());
+      next(); const mt = peek(); const m = ident('un método de la cadena');
+      const ok = java ? ['charAt', 'length'] : ['at', 'length', 'size'];
+      if (!ok.includes(m)) fail(`${s}.${m} no se admite (solo ${ok.map(x => `${s}.${x}(…)`).join(', ')})`, mt);
+      if (m === 'length' || m === 'size') { expect('('); expect(')', ` después de ${s}.${m}(`); return { e: { k: 'len', name: s }, t: 'int', tok: t }; }
+      expect('('); const x = charOf(t); expect(')', ` para cerrar ${s}.${m}(…)`);
+      if (m === 'at') (x.e as { nul?: boolean }).nul = undefined;
+      return x;
+    }
+    return { e: v(s), t: 'text', tok: t, name: s };
   };
 
   /** Instrucciones de impresión: cada \n dentro de un texto termina una línea (print con salto). */
@@ -489,12 +605,13 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
   const declStmt = (inFor: boolean): Stmt[] => {
     const t0 = peek();
     const ty = readType('');
+    const isChar = word === 'char';
     if (ty === 'void') fail('una variable no puede ser void', t0);
     let jarr = false;
     if (java && is('[')) { next(); expect(']'); jarr = true; }
     const out: Stmt[] = [];
     const vars: [string, Expr?][] = [];
-    const flush = () => { if (vars.length) { out.push(decl('int', ...vars)); vars.length = 0; } };
+    const flush = () => { if (vars.length) { out.push(decl(isChar ? 'char' : 'int', ...vars)); vars.length = 0; } };
     for (;;) {
       const nt = peek();
       const name = ident('el nombre de la variable');
@@ -505,7 +622,7 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
         expect(']');
       }
       if (isArr) {
-        if (ty !== 'int') fail('solo se admiten arreglos de int', t0);
+        if (ty !== 'int' || isChar) fail(isChar ? 'no se admiten arreglos de char: la cadena se recibe como parámetro' : 'solo se admiten arreglos de int', t0);
         declare(name, 'arr', nt);
         let init: number[] | null = null;
         if (is('=')) {
@@ -536,16 +653,17 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
         let init: V | undefined;
         let at0: Tok | undefined;
         if (is('=')) { at0 = next(); init = inFor ? expr() : value(); }
-        const asg = (x: E) => { assignable(ty as 'int' | 'bool', x, at0!); return x; };
+        const asg = (x: E) => { assignable(ty as 'int' | 'bool', x, at0!); return isChar ? toChar(x) : x.e; };
+        const kind: Kind = isChar ? 'char' : ty as 'int' | 'bool';
         if (init && 'tern' in init) {
           // int x = c ? a : b;  →  int x; if (c) x = a; else x = b;
-          declare(name, ty as 'int' | 'bool', nt);
+          declare(name, kind, nt);
           vars.push([name]); flush();
-          out.push(...lower(init, x => [set(name, asg(x).e)]));
+          out.push(...lower(init, x => [set(name, asg(x))]));
         } else {
-          if (init) asg(init);
-          declare(name, ty as 'int' | 'bool', nt);
-          vars.push(init ? [name, init.e] : [name]);
+          const e = init ? asg(init) : undefined;
+          declare(name, kind, nt);
+          vars.push(e ? [name, e] : [name]);
         }
       }
       if (is(',')) { next(); continue; }
@@ -574,12 +692,18 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     const asg = ['=', '+=', '-=', '*=', '/=', '%='];
     if (peek().t === 'op' && asg.includes(peek().v)) {
       const opTok = next();
-      if (!x.lv) fail(x.t === 'arr' ? `no se puede asignar un arreglo completo: asigna sus elementos (${x.name}[i] = …)` : 'a la izquierda de = debe haber una variable o un elemento de un arreglo', opTok);
+      if (!x.lv) fail(x.t === 'arr' ? `no se puede asignar un arreglo completo: asigna sus elementos (${x.name}[i] = …)` : x.e.k === 'chr' || x.t === 'text' ? `la cadena ${x.name} solo se lee: en estos ejercicios no se cambian sus caracteres` : 'a la izquierda de = debe haber una variable o un elemento de un arreglo', opTok);
       const v0 = value();
       const op = opTok.v as '=' | '+=' | '-=' | '*=' | '/=' | '%=';
       return one(lower(v0, rhs => {
         if (x.lv === 'var') {
-          const vt = lookup(x.name!) as 'int' | 'bool';
+          const k = lookup(x.name!);
+          if (k === 'char') {
+            if (op !== '=') fail(`${x.name} es char: en estos ejercicios se le asigna un valor con = (para contar o sumar, usa una variable int)`, opTok);
+            assignable('int', rhs, opTok);
+            return [set(x.name!, toChar(rhs))];
+          }
+          const vt = k as 'int' | 'bool';
           if (op === '=') assignable(vt, rhs, opTok); else { needInt(x, `la variable de ${op}`); needInt(rhs, `el lado derecho de ${op}`); }
           return [set(x.name!, rhs.e, op)];
         }
@@ -664,7 +788,7 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     scopes = [new Map(d.sig.params.map(q => [q.name, q.t]))];
     p = d.body;
     const body = block(true);
-    const ps: [ParamTy, string][] = d.sig.params.map(q => [q.t === 'arr' ? 'int[]' : 'int', q.name]);
+    const ps: [ParamTy, string][] = d.sig.params.map(q => [q.t === 'arr' ? 'int[]' : q.t === 'str' ? 'string' : 'int', q.name]);
     return fn(d.sig.name, d.sig.ret === 'void' ? 'void' : 'int', ps, body);
   });
   for (const b of used) funcs.push(BUILTIN[b]);

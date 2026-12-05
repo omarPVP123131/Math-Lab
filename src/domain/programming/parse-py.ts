@@ -9,11 +9,17 @@
 // (fila += "*") para imprimirlas después. Las instrucciones fuera de las funciones se ignoran (como main en
 // C): las pruebas llaman directamente a la función pedida.
 //
+// Desde 0.32.0, cadenas como parámetros (solo se leen): s[i], len(s), for c in s, variables con un carácter,
+// comparaciones con 'a' (también 'a' <= c <= 'z'), c in "aeiou", ord, chr y los métodos de un carácter
+// (isdigit, isalpha, isalnum, isupper, islower, isspace, upper, lower). Un parámetro es una cadena si lo dice
+// la firma pedida o una anotación (s: str), o si se le pasa una cadena; es un carácter si se anota (c: str
+// en una función que lo compara) o si se compara con un texto de una letra.
+//
 // Una variable de texto se guarda como una lista de piezas (BUF lugares) y su longitud (__n_nombre): cada
 // cadena fija ocupa un lugar con su número en la tabla de piezas de la función; un número ocupa dos (la
 // marca -1 y el valor). Al imprimirla, un ciclo recorre las piezas e imprime cada una.
-import { bin, call, decl, exec, fn, int, neg, not, print, ret, set, v, aset, arr, at, type BinOp, type Expr, type Func, type Stmt, type ParamTy } from './lang';
-import { CodeError, type Parsed } from './parse';
+import { bin, call, cast, ch, decl, exec, fn, int, neg, not, print, ret, set, v, aset, arr, at, type BinOp, type Expr, type Func, type Stmt, type ParamTy } from './lang';
+import { CodeError, charFn, type Parsed } from './parse';
 
 interface Tok { t: 'id' | 'num' | 'str' | 'fstr' | 'op' | 'nl' | 'indent' | 'dedent' | 'eof'; v: string; line: number; col: number }
 
@@ -90,11 +96,14 @@ function tokenize(src: string): Tok[] {
 }
 
 /** Tipo estático: 'str' es texto que solo puede imprimirse (segmentos de la impresión). */
-type T = 'int' | 'bool' | 'arr' | 'void' | 'str';
+/** 'str': texto para imprimir; 'text': una cadena (parámetro) que se lee; 'char': uno de sus caracteres. */
+type T = 'int' | 'bool' | 'arr' | 'void' | 'str' | 'text' | 'char';
+type PK = 'int' | 'bool' | 'arr' | 'str' | 'char';
+const CHAR_METHODS: Record<string, string> = { isdigit: 'digit', isalpha: 'alpha', isalnum: 'alnum', isupper: 'upper', islower: 'lower', isspace: 'space', upper: 'toupper', lower: 'tolower' };
 /** Segmento de texto impreso: literal, valor de una expresión o repetición (cadena * n). */
 type Seg = { lit: string } | { e: Expr } | { rep: Seg[]; n: Expr } | { buf: string };
 interface E { e: Expr; t: T; tok: Tok; name?: string; lv?: 'var' | 'idx'; segs?: Seg[]; pure?: boolean; mixed?: boolean }
-interface Sig { name: string; ret: 'int' | 'bool' | 'void'; params: { t: 'int' | 'bool' | 'arr'; name: string }[]; tok: Tok }
+interface Sig { name: string; ret: 'int' | 'bool' | 'void'; params: { t: PK; name: string; ann?: boolean }[]; tok: Tok }
 interface FnInfo { loops: boolean; calls: Set<string> }
 
 const BUILTIN: Record<string, Func> = {
@@ -124,7 +133,7 @@ const KEYWORDS = new Set(['def', 'return', 'if', 'elif', 'else', 'while', 'for',
  * `kinds`: tipo de cada parámetro de la función pedida ('int' o 'arr'), que en Python no se escribe; sin él
  * se deduce del uso (una lista se indexa, se mide con len o se recorre).
  */
-export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 'arr')[] }): Parsed {
+export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 'arr' | 'str')[] }): Parsed {
   const toks = tokenize(src);
   let p = 0;
   const peek = (k = 0) => toks[Math.min(p + k, toks.length - 1)];
@@ -150,10 +159,11 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     if (peek().t === 'nl') next();
     skipBlock();
   };
-  const skipType = () => {
-    // Anotación de tipo (int, list[int], List[int]): se ignora.
-    ident('un tipo');
-    if (is('[')) { let d = 0; do { const t = next(); if (t.v === '[') d++; if (t.v === ']') d--; } while (d > 0); }
+  const skipType = (): string => {
+    // Anotación de tipo (int, list[int], List[int], str): solo cuenta str.
+    const w = ident('un tipo');
+    if (is('[')) { let d = 0; do { const t = next(); if (t.v === '[') d++; if (t.v === ']') d--; } while (d > 0); return ''; }
+    return w;
   };
   while (peek().t !== 'eof') {
     if (peek().t === 'nl') { next(); continue; }
@@ -169,10 +179,11 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       if (params.length) expect(',', ' entre parámetros');
       const pt = peek();
       const pn = ident('el nombre del parámetro');
-      if (is(':')) { next(); skipType(); }
+      let ann = '';
+      if (is(':')) { next(); ann = skipType(); }
       if (is('=')) fail('los parámetros con valor por omisión no se admiten', peek());
       if (params.some(x => x.name === pn)) fail(`el parámetro ${pn} está repetido`, pt);
-      params.push({ t: 'int', name: pn });
+      params.push({ t: ann === 'str' ? 'str' : 'int', name: pn, ...(ann === 'str' ? { ann: true } : {}) });
     }
     next();
     if (is('->')) { next(); if (is('None')) next(); else skipType(); }
@@ -193,17 +204,44 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     for (let k = d.body; k < d.end; k++) {
       const t = toks[k], nx = toks[k + 1], pv = toks[k - 1];
       const prm = d.sig.params.find(x => x.name === t.v && t.t === 'id');
-      if (prm && ((nx?.t === 'op' && nx.v === '[') || (pv?.v === '(' && toks[k - 2]?.v === 'len') || (pv?.v === 'in' && nx?.v === ':'))) prm.t = 'arr';
+      if (prm && prm.t === 'int' && ((nx?.t === 'op' && nx.v === '[') || (pv?.v === '(' && toks[k - 2]?.v === 'len') || (pv?.v === 'in' && nx?.v === ':'))) prm.t = 'arr';
+      // Un carácter: se compara con un texto de una letra, se busca en un texto (c in "aeiou"), se le aplica un
+      // método de carácter (c.isdigit()) o se pasa a ord.
+      const cmpStr = (a?: Tok, b?: Tok) => a?.t === 'op' && ['==', '!=', '<', '<=', '>', '>='].includes(a.v) && b?.t === 'str' && b.v.length === 1;
+      if (prm && (prm.t === 'int' || prm.ann) && (cmpStr(nx, toks[k + 2]) || (pv && cmpStr(pv, toks[k - 2]) && toks[k - 2].t === 'str')
+        || (nx?.v === 'in' && toks[k + 2]?.t === 'str') || (nx?.v === '.' && toks[k + 2]?.v in CHAR_METHODS) || (pv?.v === '(' && toks[k - 2]?.v === 'ord'))) prm.t = 'char';
       if (t.t === 'id' && t.v === 'return' && nx && nx.t !== 'nl') d.sig.ret = 'int';
     }
     if (kinds && kinds.fn === d.sig.name && kinds.params.length === d.sig.params.length) d.sig.params.forEach((q, i) => { q.t = kinds.params[i]; });
+  }
+  // Una cadena que se pasa a otra función (f(s), con s parámetro cadena) hace cadena a ese parámetro.
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const d of defs) {
+      for (let k = d.body; k < d.end; k++) {
+        const callee = sigs.get(toks[k].v);
+        if (toks[k].t !== 'id' || !callee || toks[k + 1]?.v !== '(') continue;
+        let arg = 0, depth = 0;
+        for (let j = k + 2; j < d.end; j++) {
+          const x = toks[j];
+          if (x.v === '(' || x.v === '[') depth++;
+          else if (x.v === ')' || x.v === ']') { if (depth === 0) break; depth--; }
+          else if (x.v === ',' && depth === 0) { arg++; continue; }
+          const before = toks[j - 1].v, after = toks[j + 1]?.v;
+          if (x.t === 'id' && depth === 0 && (before === '(' || before === ',') && (after === ',' || after === ')')) {
+            const q = callee.params[arg];
+            if (q && q.t !== 'str' && d.sig.params.find(z => z.name === x.v)?.t === 'str' && !(kinds && kinds.fn === callee.name)) { q.t = 'str'; changed = true; }
+          }
+        }
+      }
+    }
   }
 
   // ── 2. Cuerpos ──
   const used = new Set<string>();
   const info = new Map<string, FnInfo>();
   let cur: Sig, curInfo: FnInfo;
-  let vars = new Map<string, 'int' | 'arr' | 'str'>(); // variables de la función (en Python no se declaran)
+  let vars = new Map<string, 'int' | 'arr' | 'str' | 'char'>(); // variables de la función (en Python no se declaran)
   let pieces: string[] = []; // cadenas fijas que se guardan en variables de texto (su número es la posición + 1)
   let pending: { sel: Stmt; at0: Expr }[] = []; // impresiones de variables de texto, para agregarles las piezas
   const piece = (s: string) => { const i = pieces.indexOf(s); if (i >= 0) return i + 1; pieces.push(s); return pieces.length; };
@@ -211,9 +249,11 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
   let loopDepth = 0;
   const tmp = (base: string) => { const n = `__${base}${temps++}`; vars.set(n, 'int'); return n; };
 
-  const needInt = (x: E, where: string) => { if (x.t === 'arr' || x.t === 'void' || x.t === 'str') bad(x, where); };
+  const needInt = (x: E, where: string) => { if (x.t === 'arr' || x.t === 'void' || x.t === 'str' || x.t === 'text' || x.t === 'char') bad(x, where); };
   const bad = (x: E, where = ''): never => fail(
     x.t === 'arr' ? `${x.name ?? 'esa lista'} es una lista: usa uno de sus elementos, como ${x.name ?? 'a'}[i]`
+      : x.t === 'text' ? `${x.name} es una cadena: usa uno de sus caracteres, como ${x.name}[i], o su longitud, len(${x.name})`
+      : x.t === 'char' ? `${x.name && !x.name.includes('[') ? x.name : 'eso'} es un carácter, no un número: compáralo con otro carácter (como == 'a') o usa ord(…) para su código`
       : x.t === 'void' ? `${x.name ?? 'esa función'} no devuelve un valor (no tiene return con valor)`
         : `el texto solo se junta (con + o +=) y se imprime${where ? ` (aquí se esperaba ${where})` : ''}`, x.tok);
 
@@ -235,15 +275,32 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
   const CMP = ['<', '<=', '>', '>=', '==', '!='];
   const compare = (): E => {
     const first = arith();
-    if (is('in') || (is('not') && is('in', 1))) fail('el operador in no se admite: busca con un ciclo');
+    if (is('in') || (is('not') && is('in', 1))) {
+      // c in "aeiou"  →  c == 'a' or c == 'e' or …
+      const negd = is('not'); if (negd) next();
+      const it = next(), r = peek();
+      if (first.t !== 'char' || r.t !== 'str' || !r.v.length) fail('el operador in solo se admite para buscar un carácter en un texto fijo, como c in "aeiou"; para lo demás busca con un ciclo', it);
+      if (!first.pure) fail('a la izquierda de in va una variable o un carácter de la cadena, sin llamadas', first.tok);
+      next();
+      const e = [...new Set(r.v)].map(c => bin(negd ? '!=' : '==', first.e, ch(c))).reduce((a, b) => bin(negd ? '&&' : '||', a, b));
+      return { e, t: 'bool', tok: it, pure: true };
+    }
     if (is('is')) fail('is compara objetos; para comparar números usa == o !=');
     if (!(peek().t === 'op' && CMP.includes(peek().v))) return first;
     // a < b < c  →  a < b and b < c (la expresión de en medio se evalúa dos veces: no puede tener llamadas).
     let left = first, out: E | null = null;
     while (peek().t === 'op' && CMP.includes(peek().v)) {
       const t = next();
-      const right = arith();
-      [left, right].forEach(x => { if (x.t === 'arr') fail('no se comparan listas completas: compara sus elementos', t); needInt(x, 'un número'); });
+      let right = arith();
+      // Un carácter se compara con otro carácter o con un texto de una letra ('a').
+      if (left.t === 'char' || right.t === 'char') {
+        const asChar = (x: E): E => {
+          if (x.t === 'char') return x;
+          if (x.t === 'str' && x.segs?.length === 1 && 'lit' in x.segs[0] && x.segs[0].lit.length === 1 && !x.name) return { e: ch(x.segs[0].lit), t: 'char', tok: x.tok, pure: true };
+          return fail(x.t === 'str' ? 'un carácter se compara con un texto de una sola letra, como \'a\'' : 'en Python un carácter no se compara con un número: usa ord(c) para su código, o compáralo con otro carácter', t);
+        };
+        left = asChar(left); right = asChar(right);
+      } else [left, right].forEach(x => { if (x.t === 'arr') fail('no se comparan listas completas: compara sus elementos', t); if (x.t === 'text') fail('no se comparan cadenas completas: compara sus caracteres con un ciclo', t); needInt(x, 'un número'); });
       const c: E = { e: bin(t.v as BinOp, left.e, right.e), t: 'bool', tok: t, pure: left.pure && right.pure };
       if (out && !left.pure) fail('en una comparación encadenada (a < b < c) el valor de en medio no puede tener llamadas a funciones', left.tok);
       out = out ? { e: bin('&&', out.e, c.e), t: 'bool', tok: t, pure: out.pure && c.pure } : c;
@@ -256,6 +313,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     while (is('+') || is('-')) {
       const t = next();
       const b = term();
+      if (a.t === 'char' || b.t === 'char') fail('en Python un carácter no se suma ni se resta: usa ord(c) para su código', t);
       if (a.t === 'str' || b.t === 'str') {
         if (t.v === '+' && a.t === 'str' && b.t === 'str') { a = { e: int(0), t: 'str', tok: t, segs: [...a.segs!, ...b.segs!] }; continue; }
         fail(t.v === '+' ? 'en Python no se suma un número con una cadena: usa str(x) o una f-string' : 'no se puede restar a una cadena', t);
@@ -307,10 +365,20 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
   const callExpr = (name: string, tok: Tok): E => {
     if (name in UNSUPPORTED) fail(UNSUPPORTED[name], tok);
     if (name === 'print') fail('print es una instrucción: va sola en su línea', tok);
-    if (name === 'len') {
+    if (name === 'len' && !sigs.has(name)) {
       const as = args();
-      if (as.length !== 1 || as[0].t !== 'arr' || !as[0].name) fail('len recibe una lista, como len(a)', tok);
+      if (as.length === 1 && as[0].t === 'text') return { e: { k: 'len', name: as[0].name! }, t: 'int', tok, pure: true };
+      if (as.length !== 1 || as[0].t !== 'arr' || !as[0].name) fail('len recibe una lista o una cadena, como len(a)', tok);
       return { e: { k: 'alen', name: as[0].name! }, t: 'int', tok, pure: true };
+    }
+    if ((name === 'ord' || name === 'chr') && !sigs.has(name)) {
+      const as = args();
+      if (as.length !== 1) fail(`${name} recibe un argumento`, tok);
+      const x = as[0];
+      if (name === 'chr') { needInt(x, 'un número'); return { e: cast('char', x.e), t: 'char', tok, pure: x.pure }; }
+      if (x.t === 'str' && x.segs?.length === 1 && 'lit' in x.segs[0] && x.segs[0].lit.length === 1) return { e: int(x.segs[0].lit.charCodeAt(0)), t: 'int', tok, pure: true };
+      if (x.t !== 'char') fail('ord recibe un carácter, como ord(s[i]) u ord(\'a\')', x.tok);
+      return { e: cast('int', x.e), t: 'int', tok, pure: x.pure };
     }
     if (name === 'int') { const as = args(); if (as.length !== 1) fail('int recibe un argumento', tok); needInt(as[0], 'un número'); return as[0]; }
     if (name === 'str') fail('str(x) solo se usa dentro de print', tok);
@@ -329,7 +397,10 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     const as = args();
     if (as.length !== sig!.params.length) fail(`${name} recibe ${sig!.params.length} ${sig!.params.length === 1 ? 'argumento' : 'argumentos'} y se llama con ${as.length}`, tok);
     as.forEach((x, i) => {
-      if (sig!.params[i].t === 'arr') { if (x.t !== 'arr') fail(`el argumento ${i + 1} de ${name} debe ser una lista`, x.tok); }
+      const pt = sig!.params[i].t;
+      if (pt === 'arr') { if (x.t !== 'arr') fail(`el argumento ${i + 1} de ${name} debe ser una lista`, x.tok); }
+      else if (pt === 'str') { if (x.t !== 'text') fail(`el argumento ${i + 1} de ${name} debe ser una cadena`, x.tok); }
+      else if (pt === 'char') { if (x.t !== 'char') fail(`el argumento ${i + 1} de ${name} debe ser un carácter (como s[i])`, x.tok); }
       else needInt(x, 'un número');
     });
     curInfo.calls.add(name);
@@ -362,7 +433,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       if (peek().t !== 'eof') fail('expresión mal escrita dentro de la f-string', t);
       toks.splice(0, toks.length, ...saved.toks); p = saved.p;
       if (x.t === 'bool') fail('imprimir un booleano muestra True o False; en estos ejercicios se imprimen números y texto', t);
-      if (x.t === 'str') segs.push(...x.segs!); else { needInt(x, 'un valor'); segs.push({ e: x.e }); }
+      if (x.t === 'str') segs.push(...x.segs!); else { if (x.t !== 'char') needInt(x, 'un valor'); segs.push({ e: x.e }); }
       k = close + 1;
     }
     if (lit) segs.push({ lit });
@@ -390,18 +461,38 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       if (t.v === 'str' && is('(')) {
         next(); const y = orExpr(); expect(')');
         if (y.t === 'bool') fail('imprimir un booleano muestra True o False; en estos ejercicios se imprimen números y texto', t);
-        x = y.t === 'str' ? y : (needInt(y, 'un número'), { e: int(0), t: 'str', tok: t, segs: [{ e: y.e }] });
+        x = y.t === 'str' ? y : (y.t !== 'char' && needInt(y, 'un número'), { e: int(0), t: 'str', tok: t, segs: [{ e: y.e }] });
       } else if (is('(')) x = callExpr(t.v, t);
       else {
-        const kind = vars.get(t.v) ?? (cur.params.find(q => q.name === t.v)?.t === 'arr' ? 'arr' : cur.params.some(q => q.name === t.v) ? 'int' : undefined);
+        const pk = cur.params.find(q => q.name === t.v)?.t;
+        const kind = vars.get(t.v) ?? (pk === 'arr' ? 'arr' : pk === 'str' ? 'text' : pk === 'char' ? 'char' : pk ? 'int' : undefined);
         if (!kind) return fail(sigs.has(t.v) ? `${t.v} es una función: llámala con paréntesis, como ${t.v}(…)` : `la variable ${t.v} no está definida`, t);
-        x = kind === 'str' ? { e: int(0), t: 'str', tok: t, name: t.v, lv: 'var', segs: [{ buf: t.v }] } : kind === 'arr' ? { e: v(t.v), t: 'arr', tok: t, name: t.v, pure: true } : { e: v(t.v), t: 'int', tok: t, name: t.v, lv: 'var', pure: true };
+        x = kind === 'text' ? { e: v(t.v), t: 'text', tok: t, name: t.v, pure: true }
+          : kind === 'char' ? { e: v(t.v), t: 'char', tok: t, name: t.v, lv: 'var', pure: true }
+          : kind === 'str' ? { e: int(0), t: 'str', tok: t, name: t.v, lv: 'var', segs: [{ buf: t.v }] } : kind === 'arr' ? { e: v(t.v), t: 'arr', tok: t, name: t.v, pure: true } : { e: v(t.v), t: 'int', tok: t, name: t.v, lv: 'var', pure: true };
       }
     } else return fail(`se esperaba un valor y hay ${what(t)}`, t);
     while (is('[') || is('.')) {
       const bt = next();
+      if (bt.v === '.' && x.t === 'char') {
+        const mt = peek(); const m = ident('un método');
+        if (!(m in CHAR_METHODS)) fail(`.${m} no se admite con un carácter (sí isdigit, isalpha, isalnum, isupper, islower, isspace, upper y lower)`, mt);
+        expect('('); expect(')', ` después de .${m}(`);
+        if (!x.pure) fail(`a .${m}() se le aplica una variable o un carácter de la cadena, sin llamadas`, x.tok);
+        const r = charFn(CHAR_METHODS[m], x.e);
+        x = r.bool ? { e: r.e, t: 'bool', tok: x.tok, pure: true } : { e: cast('char', r.e), t: 'char', tok: x.tok, pure: true };
+        continue;
+      }
+      if (bt.v === '.' && x.t === 'text') { const m = ident('un método'); fail(`los métodos de cadena (.${m}) no se admiten: recorre ${x.name} con un ciclo`, bt); }
+      if (bt.v === '[' && x.t === 'text') {
+        if (is(':', 0) || (peek(1).t === 'op' && peek(1).v === ':') || is('::')) fail('las rebanadas (s[i:j], s[::-1]) no se admiten: recorre la cadena con un índice', bt);
+        const i = orExpr(); needInt(i, 'un índice');
+        expect(']');
+        x = { e: { k: 'chr', name: x.name!, i: i.e }, t: 'char', tok: x.tok, name: `${x.name}[…]`, pure: i.pure };
+        continue;
+      }
       if (bt.v === '.') { const m = ident('un método'); fail(x.t === 'str' ? `los métodos de texto (.${m}) no se admiten en estos ejercicios` : m === 'append' ? 'append no se admite: crea la lista con su tamaño (b = [0] * n) y asigna b[i]' : `.${m} no se admite en estos ejercicios`, bt); }
-      if (x.t !== 'arr') fail(x.t === 'str' ? 'en estos ejercicios no se indexan cadenas' : `${x.name ?? 'eso'} no es una lista`, bt);
+      if (x.t !== 'arr') fail(x.t === 'str' ? 'en estos ejercicios no se indexan textos fijos' : x.t === 'char' ? 'un carácter no se indexa' : `${x.name ?? 'eso'} no es una lista`, bt);
       if (is(':', 0) || (peek(1).t === 'op' && peek(1).v === ':')) fail('las rebanadas (a[i:j]) no se admiten', bt);
       const i = orExpr(); needInt(i, 'un índice');
       expect(']');
@@ -520,6 +611,17 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     if (target.lv === 'var' && (rhs.t === 'str' || vars.get(target.name!) === 'str')) return strAssign(target.name!, rhs, op, tok);
     if (rhs.t === 'str') fail('una cadena solo puede ir en print', rhs.tok);
     if (rhs.t === 'void') bad(rhs);
+    if (rhs.t === 'text') fail(`no se admite otro nombre para la cadena ${rhs.name}: úsala directamente`, rhs.tok);
+    if (target.lv === 'var' && (rhs.t === 'char' || vars.get(target.name!) === 'char' || cur.params.find(q => q.name === target.name)?.t === 'char')) {
+      const name = target.name!;
+      if (rhs.t !== 'char') fail(`${name} guarda un carácter: usa otra variable para los números`, tok);
+      if (op !== '=') fail(`a un carácter solo se le asigna otro con =`, tok);
+      if (vars.get(name) === 'int' || vars.get(name) === 'arr' || ['int', 'arr', 'str'].includes(cur.params.find(q => q.name === name)?.t ?? '')) fail(`${name} ya guarda ${vars.get(name) === 'arr' ? 'una lista' : 'un número'}: usa otra variable para el carácter`, tok);
+      vars.set(name, 'char');
+      return [set(name, rhs.e)];
+    }
+    if (rhs.t === 'char') fail('una lista guarda números: para el código del carácter usa ord(…)', rhs.tok);
+    if (target.lv === 'idx' && target.e.k === 'chr') fail('las cadenas no se modifican (en Python son inmutables)', tok);
     const aop = (op === '//=' ? '/=' : op) as '=' | '+=' | '-=' | '*=' | '/=' | '%=';
     if (target.lv === 'idx') {
       if (rhs.t === 'arr') fail('no se guarda una lista dentro de otra', rhs.tok);
@@ -580,8 +682,9 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     expect('in', ' en el for');
     curInfo.loops = true;
     if (cur.params.find(q => q.name === name)?.t === 'arr' || vars.get(name) === 'arr') fail(`${name} es una lista`, vt);
-    vars.set(name, 'int');
     if (is('range')) {
+      if (vars.get(name) === 'char') fail(`${name} guarda un carácter: usa otra variable para el índice`, vt);
+      vars.set(name, 'int');
       const rt = next();
       const as = args();
       if (as.length < 1 || as.length > 3) fail('range recibe 1, 2 o 3 argumentos', rt);
@@ -605,7 +708,18 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     }
     const lt = peek();
     const a = primary();
-    if (a.t !== 'arr' || a.lv) fail('el for recorre range(…) o una lista', lt);
+    if (a.t === 'text') {
+      // for c in s: c toma cada carácter.
+      if (vars.get(name) === 'int' || cur.params.some(q => q.name === name)) fail(`${name} ya guarda un número: usa otra variable para el carácter`, vt);
+      vars.set(name, 'char');
+      header(' al final de la línea del for');
+      const k = tmp('i');
+      loopDepth++; const body = suite(); loopDepth--;
+      return [{ k: 'for', init: { k: 'set', name: k, op: '=', e: int(0) }, c: bin('<', v(k), { k: 'len', name: a.name! }), upd: { k: 'step', name: k, op: '++' }, body: [set(name, { k: 'chr', name: a.name!, i: v(k) }), ...body] }];
+    }
+    if (vars.get(name) === 'char') fail(`${name} guarda un carácter`, vt);
+    vars.set(name, 'int');
+    if (a.t !== 'arr' || a.lv) fail('el for recorre range(…), una lista o una cadena', lt);
     header(' al final de la línea del for');
     const k = tmp('i');
     loopDepth++; const body = suite(); loopDepth--;
@@ -653,7 +767,12 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       if (peek().t === 'nl') { next(); if (cur.ret !== 'void') fail(`${cur.name} debe devolver un valor en todos sus return`, t); return [ret()]; }
       const v0 = value();
       endLine();
-      return lower(v0, x => { if (x.t === 'arr') fail('en estos ejercicios no se devuelve una lista: la función la modifica', x.tok); if (x.t === 'str') fail('la función devuelve un número, no una cadena', x.tok); if (x.t === 'void') bad(x); return [ret(x.e)]; });
+      return lower(v0, x => {
+        if (x.t === 'arr') fail('en estos ejercicios no se devuelve una lista: la función la modifica', x.tok);
+        if (x.t === 'str' || x.t === 'text') fail('la función devuelve un número, no una cadena', x.tok);
+        if (x.t === 'char') fail('la función devuelve un número, no un carácter: para su código usa ord(…)', x.tok);
+        if (x.t === 'void') bad(x); return [ret(x.e)];
+      });
     }
     if (is('break') || is('continue')) { next(); if (!loopDepth) fail(`${t.v} solo puede ir dentro de un ciclo`, t); endLine(); return [{ k: t.v as 'break' | 'continue' }]; }
     if (is('def')) fail('las funciones se definen sin sangría, una después de otra (no dentro de otra)', t);
@@ -694,7 +813,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     if (is('**=')) fail('**= no se admite: calcula la potencia con un ciclo');
     if (peek().t === 'op' && asg.includes(peek().v)) {
       const opTok = next();
-      if (!x.lv) fail(x.t === 'arr' ? `no se puede asignar una lista completa: asigna sus elementos (${x.name}[i] = …)` : 'a la izquierda de = debe haber una variable o un elemento de una lista', opTok);
+      if (!x.lv) fail(x.t === 'arr' ? `no se puede asignar una lista completa: asigna sus elementos (${x.name}[i] = …)` : x.e.k === 'chr' || x.t === 'text' ? 'las cadenas no se modifican (en Python son inmutables)' : 'a la izquierda de = debe haber una variable o un elemento de una lista', opTok);
       if (opTok.v === '=') { const v0 = value(); endLine(); return lower(v0, rhs => assignTo(x, rhs, '=', opTok)); }
       const v0 = value(); endLine();
       return lower(v0, rhs => { if (vars.get(x.name ?? '') !== 'str') needInt(rhs, 'un número'); return assignTo(x, rhs, opTok.v, opTok); });
@@ -713,14 +832,15 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     while (peek().t !== 'dedent' && peek().t !== 'eof') body.push(...statement());
     // En Python las variables no se declaran: se declaran todas al inicio de la función (sin valor).
     const locals = [...vars].filter(([n, k]) => k === 'int' && !d.sig.params.some(q => q.name === n)).map(([n]) => [n] as [string]);
+    const chars = [...vars].filter(([n, k]) => k === 'char' && !d.sig.params.some(q => q.name === n)).map(([n]) => [n] as [string]);
     const bufs = [...vars].filter(([, k]) => k === 'str').map(([n]): Stmt => ({ k: 'arr', name: n, size: BUF }));
     for (const { sel, at0 } of pending) {
       let chain: Stmt[] = [];
       pieces.forEach((pc, i) => { chain = [{ k: 'if', c: bin('==', at0, int(i + 1)), then: emitSegsRaw([{ lit: pc }]), ...(chain.length ? { els: chain } : {}) }]; });
       if (chain.length) (sel as { els?: Stmt[] }).els = chain;
     }
-    const ps: [ParamTy, string][] = d.sig.params.map(q => [q.t === 'arr' ? 'int[]' : 'int', q.name]);
-    return fn(d.sig.name, d.sig.ret === 'void' ? 'void' : 'int', ps, [...(locals.length ? [decl('int', ...locals)] : []), ...bufs, ...body]);
+    const ps: [ParamTy, string][] = d.sig.params.map(q => [q.t === 'arr' ? 'int[]' : q.t === 'str' ? 'string' : q.t === 'char' ? 'char' : 'int', q.name]);
+    return fn(d.sig.name, d.sig.ret === 'void' ? 'void' : 'int', ps, [...(locals.length ? [decl('int', ...locals)] : []), ...(chars.length ? [decl('char', ...chars)] : []), ...bufs, ...body]);
   });
   for (const b of used) funcs.push(BUILTIN[b]);
   return { funcs, sigs: sigs as unknown as Parsed['sigs'], info };

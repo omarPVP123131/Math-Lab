@@ -6,6 +6,7 @@ import { parseProgram, CodeError } from '../src/domain/programming/parse';
 import { parsePython } from '../src/domain/programming/parse-py';
 import { parseRust } from '../src/domain/programming/parse-rs';
 import { checkCode } from '../src/checking/code';
+import { callText } from '../src/domain/programming/harness';
 import { check } from '../src/checking/check';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
 import type { CodeSpec } from '../src/domain/types';
@@ -137,9 +138,70 @@ ok(rs('fn inv(a: &mut [i32], n: i32) {\n    for i in 0..(n / 2) as usize {\n    
 }
 ok(check(fact, { main: 'fn fact(n: i32) -> i32 { if n < 2 { 1 } else { n * fact(n - 1) } }', lang: 'rust' }).status === 'correct', 'check con lang = rust');
 
+// ── Cadenas (0.32.0): parámetros que se leen carácter por carácter, en los cinco lenguajes ──
+const voc = spec({ fn: 'vocales', params: [{ t: 'string', name: 's' }], tests: [{ args: ['hola mundo'], expected: '4' }, { args: [''], expected: '0' }, { args: ['xyz'], expected: '0' }, { args: ['aeiou'], expected: '5' }] });
+const cmpS = spec({ fn: 'iguales', params: [{ t: 'string', name: 's' }, { t: 'string', name: 't' }], tests: [{ args: ['ab', 'ab'], expected: '1' }, { args: ['ab', 'abc'], expected: '0' }, { args: ['', ''], expected: '1' }, { args: ['a b', 'a  b'], expected: '0' }] });
+const good: [string, string, CodeSpec?][] = [
+  ['c', "#include <string.h>\nint vocales(char s[]) { int n = 0; for (int i = 0; s[i] != '\\0'; i++) { char c = s[i]; if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') n++; } return n; }"],
+  ['c', "#include <string.h>\nint vocales(const char *s) { int n = 0; for (int i = 0; i < strlen(s); i++) if (s[i] == 'a' || s[i] == 'e' || s[i] == 'i' || s[i] == 'o' || s[i] == 'u') n++; return n; }"],
+  ['c', "#include <ctype.h>\nint vocales(char s[]) { int n = 0, i = 0; while (s[i]) { char c = tolower(s[i]); i++; if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') n++; } return n; }"],
+  ['cpp', "#include <string>\nusing namespace std;\nint vocales(const string &s) { int n = 0; for (int i = 0; i < (int)s.size(); i++) { char c = s.at(i); if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') n++; } return n; }"],
+  ['cpp', "#include <string>\nusing namespace std;\nint vocales(std::string s) { int n = 0; for (int i = 0; i < s.length(); i++) if (s[i] == 'a' || s[i] == 'e' || s[i] == 'i' || s[i] == 'o' || s[i] == 'u') n++; return n; }"],
+  ['java', "public class Main { static int vocales(String s) { int n = 0; for (int i = 0; i < s.length(); i++) { char c = Character.toLowerCase(s.charAt(i)); if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') n++; } return n; } }"],
+  ['py', 'def vocales(s):\n    n = 0\n    for c in s:\n        if c in "aeiou":\n            n += 1\n    return n\n'],
+  ['py', "def vocales(s):\n    n = 0\n    for i in range(len(s)):\n        if es_vocal(s[i]):\n            n += 1\n    return n\n\ndef es_vocal(c):\n    return c == 'a' or c == 'e' or c == 'i' or c == 'o' or c == 'u'\n"],
+  ['py', "def vocales(s: str) -> int:\n    n = 0\n    for c in s:\n        if not c.isalpha() or c.upper() in 'BCDFGHJKLMNPQRSTVWXYZ':\n            continue\n        n += 1\n    return n\n"],
+  ['rs', 'fn vocales(s: &str) -> i32 {\n    let mut n = 0;\n    for c in s.chars() {\n        if "aeiou".contains(c) { n += 1; }\n    }\n    n\n}'],
+  ['rs', "fn vocales(s: &str) -> i32 {\n    let b = s.as_bytes();\n    let mut n = 0;\n    for i in 0..b.len() {\n        if b[i] == b'a' || b[i] == b'e' || b[i] == b'i' || b[i] == b'o' || b[i] == b'u' { n += 1; }\n    }\n    n\n}"],
+  ['rs', "fn es_vocal(c: char) -> bool { c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' }\nfn vocales(s: &str) -> i32 {\n    let mut n = 0;\n    for &b in s.as_bytes() { if es_vocal(b as char) { n += 1; } }\n    n\n}"],
+  ['c', '#include <string.h>\nint iguales(char s[], char t[]) { int n = strlen(s); if (n != strlen(t)) return 0; for (int i = 0; i < n; i++) if (s[i] != t[i]) return 0; return 1; }', cmpS],
+  ['java', 'static int iguales(String s, String t) { if (s.length() != t.length()) return 0; for (int i = 0; i < s.length(); i++) if (s.charAt(i) != t.charAt(i)) return 0; return 1; }', cmpS],
+  ['py', 'def aux(s, t, i):\n    return s[i] == t[i]\n\ndef iguales(s, t):\n    if len(s) != len(t):\n        return 0\n    for i in range(len(s)):\n        if not aux(s, t, i):\n            return 0\n    return 1\n', cmpS],
+  ['rs', 'fn iguales(s: &str, t: &str) -> i32 {\n    if s.len() != t.len() { return 0; }\n    let (a, b) = (1, 0);\n    a - b\n}', cmpS],
+];
+good.forEach(([lang, src, sp], i) => {
+  const r = checkCode(sp ?? voc, src, lang);
+  ok(i === good.length - 1 ? r.status === 'error' && /tuplas/.test(r.message) : r.status === 'correct', `cadenas: variante ${i + 1} (${lang})`, r.message);
+});
+const strErr: [string, string, RegExp][] = [
+  ['c', 'int vocales(char s[]) { return strlen(s); }', /string\.h/],
+  ['c', '#include <string.h>\nint vocales(char s[]) { s[0] = 0; return 0; }', /solo se lee/],
+  ['c', 'int vocales(char s[]) { return s.length(); }', /strlen/],
+  ['c', 'int vocales(char s[]) { return isdigit(s[0]); }', /ctype\.h/],
+  ['cpp', 'int vocales(char s[]) { return 0; }', /string s/],
+  ['cpp', '#include <string.h>\nint vocales(string s) { return strlen(s); }', /length\(\)/],
+  ['cpp', 'int vocales(string s) { return s.find(0); }', /no se admite/],
+  ['java', 'static int vocales(String s) { return s[0]; }', /charAt/],
+  ['java', 'static int vocales(String s) { return s + 1; }', /es una cadena/],
+  ['java', 'static int vocales(String s) { String t = s; return 0; }', /parámetro/],
+  ['c', 'char primera(char s[]) { return s[0]; }', /devuelven int/],
+  ['py', 'def vocales(s):\n    return s.count("a")\n', /métodos de cadena/],
+  ['py', 'def vocales(s):\n    return s[::-1]\n', /rebanadas/],
+  ['py', 'def vocales(s):\n    n = 0\n    for c in s:\n        if c > 3:\n            n += 1\n    return n\n', /ord/],
+  ['py', 'def vocales(s):\n    return s[0]\n', /no un carácter/],
+  ['py', 'def vocales(s):\n    s[0] = "x"\n    return 0\n', /inmutables/],
+  ['rs', "fn vocales(s: &str) -> i32 { let mut n = 0; for i in 0..s.len() { if s[i] == 'a' { n += 1; } } n }", /no se indexa/],
+  ['rs', "fn vocales(s: &str) -> i32 { let mut n = 0; for i in 0..s.len() { if s.as_bytes()[i] == 'a' { n += 1; } } n }", /b'a'/],
+  ['rs', "fn vocales(s: &str) -> i32 { let mut n = 0; for c in s.chars() { n += c - 'a'; } n }", /as i32/],
+  ['rs', 'fn vocales(s: &str) -> i32 { s.chars().nth(0).unwrap() as i32 }', /as_bytes/],
+  ['rs', 'fn vocales(s: &mut str) -> i32 { 0 }', /&str/],
+  ['rs', 'fn vocales(s: &str) -> i32 { let mut n = 0; for c in s.chars() { if c.to_digit(10) == 1 { n += 1; } } n }', /Option/],
+  ['rs', 'fn vocales(s: &str) -> i32 { let x = 65; (x as char) as i32 }', /solo un u8/],
+];
+for (const [lang, src, re] of strErr) {
+  const r = checkCode(voc, src, lang);
+  ok(r.status === 'error' && re.test(r.message), `cadenas: error esperado ${re} (${lang})`, r.message);
+}
+// En C, s[longitud] es el '\0' (los ciclos while (s[i] != '\0')); un índice más allá se sale de la cadena.
+ok(checkCode(voc, "int vocales(char s[]) { return s[20]; }", 'c').message.includes('fuera'), "cadenas: s[i] más allá del '\\0'");
+ok(checkCode(voc, "int vocales(char s[]) { return s[10] + s[0] - s[0]; }", 'c').message.includes('tu función devuelve `0`'), "cadenas: s[longitud] es el '\\0' (vale 0)");
+// La llamada con una cadena se muestra entre comillas, con las comillas internas escapadas.
+const q = callText(cmpS, { args: ['x"y', 'a b'], expected: '' });
+ok(q === 'iguales("x\\"y", "a b")', 'cadenas: llamada con comillas', q);
+
 // ── Generadores: la solución pasa en los tres lenguajes y el código inicial no ──
 const ids = GENERATORS.filter(g => g.topic === 'writing').map(g => g.id);
-ok(ids.join() === 'pw-num,pw-print,pw-arr,pw-rec', 'tipos de Escritura de programas', ids);
+ok(ids.join() === 'pw-num,pw-print,pw-arr,pw-str,pw-rec', 'tipos de Escritura de programas', ids);
 const N = Number(process.env.N ?? 40);
 let pyCount = 0;
 for (const id of ids) for (const d of [1, 2, 3] as const) for (let seed = 1; seed <= N; seed++) {

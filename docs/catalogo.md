@@ -2623,6 +2623,7 @@ Notación del tema: [glosario](glosario.md#escritura-de-programas).
 | `pw-num` | Funciones numéricas | Función en C, C++ o Java (verificada con casos de prueba) |
 | `pw-print` | Patrones e impresión | Función en C, C++ o Java (verificada con casos de prueba) |
 | `pw-arr` | Funciones con arreglos | Función en C, C++ o Java (verificada con casos de prueba) |
+| `pw-str` | Funciones con cadenas | Función en C, C++ o Java (verificada con casos de prueba) |
 | `pw-rec` | Funciones recursivas | Función en C, C++ o Java (verificada con casos de prueba) |
 
 ### Funciones numéricas (`pw-num`)
@@ -2732,6 +2733,45 @@ Campos de respuesta:
 - `main`: El código de la función promedio en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 6 casos de prueba. Ejemplos: `#include <stdio.h>
 
 int promedio(int a[], int n) {
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`, `rs`.
+
+### Funciones con cadenas (`pw-str`)
+
+Escribir una función que recibe una cadena (char s[] en C, string en C++, String en Java, &str en Rust) y la recorre carácter por carácter, verificada con casos de prueba: contar una letra, las vocales, los dígitos o las mayúsculas (básico); primera y última posición de una letra, palíndromo, suma de los dígitos y número de palabras (intermedio); convertir a entero como atoi, la palabra más larga, la racha más larga, anagramas, comparar dos cadenas como strcmp y cuántas letras distintas (avanzado).
+
+**Ejemplo, nivel Básico** — `pw-str/1/7`
+
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `cuentaLetra("examen codigo ciudad nube")` devuelve `2`.
+> - Ejemplo: `cuentaLetra("camino arbol")` devuelve `2`.
+> - Ejemplo: `cuentaLetra("AaA")` devuelve `1`.
+> - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
+>
+> Escribe la función `cuentaLetra`, que devuelve cuántas veces aparece la letra `'a'` (minúscula) en la cadena `s`.
+
+Respuesta: $\begin{array}{l}\texttt{cuentaLetra("examen~codigo~ciudad~nube")}\;\to\;\texttt{2} \\[2pt] \texttt{cuentaLetra("camino~arbol")}\;\to\;\texttt{2} \\[2pt] \texttt{cuentaLetra("AaA")}\;\to\;\texttt{1} \\[2pt] \texttt{cuentaLetra("libro~luna~lista~ciudad~mar~fuego")}\;\to\;\texttt{4} \\[2pt] \texttt{cuentaLetra("")}\;\to\;\texttt{0} \\[2pt] \texttt{cuentaLetra("aaaaa")}\;\to\;\texttt{5} \\[2pt] \texttt{cuentaLetra("verde")}\;\to\;\texttt{0}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Avanzado** — `pw-str/3/7`
+
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `aEntero("6289")` devuelve `6289`.
+> - Ejemplo: `aEntero("-9769")` devuelve `-9769`.
+> - Ejemplo: `aEntero("-0")` devuelve `0`.
+> - Además de los ejemplos, se prueba con otros casos (9 en total), incluidos los extremos.
+>
+> Escribe la función `aEntero`, que devuelve el número entero que representa `s`: uno o más dígitos, quizá precedidos de un signo `'-'` (como `atoi`; el valor cabe en un int). No uses funciones de conversión.
+
+Respuesta: $\begin{array}{l}\texttt{aEntero("6289")}\;\to\;\texttt{6289} \\[2pt] \texttt{aEntero("-9769")}\;\to\;\texttt{-9769} \\[2pt] \texttt{aEntero("-0")}\;\to\;\texttt{0} \\[2pt] \texttt{aEntero("0")}\;\to\;\texttt{0} \\[2pt] \texttt{aEntero("000120")}\;\to\;\texttt{120} \\[2pt] \texttt{aEntero("2147483647")}\;\to\;\texttt{2147483647} \\[2pt] \texttt{aEntero("7")}\;\to\;\texttt{7} \\[2pt] \texttt{aEntero("569300741")}\;\to\;\texttt{569300741} \\[2pt] \texttt{aEntero("-7")}\;\to\;\texttt{-7}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función cuentaDigitos en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 7 casos de prueba. Ejemplos: `#include <stdio.h>
+#include <string.h>
+
+int cuentaDigitos(char s[]) {
     
 }
 `.

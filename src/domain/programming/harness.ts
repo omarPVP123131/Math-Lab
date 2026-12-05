@@ -3,7 +3,7 @@
 // generador (con la solución oficial, para calcular la salida esperada y escribir el listado de la
 // solución) y el verificador (con el código del alumno).
 import type { CodeSpec, CodeTest } from '../types';
-import { arr, at, bin, call, decl, exec, int, print, run, step, v, type Func, type Stmt, type RunResult } from './lang';
+import { arr, at, bin, call, decl, exec, int, print, run, step, str, v, type Func, type Stmt, type RunResult } from './lang';
 
 /** Nombre del arreglo de prueba del argumento `i` (el primero se llama `datos`). */
 const arrName = (i: number, spec: Pick<CodeSpec, 'params'>, tag: string) => {
@@ -21,6 +21,12 @@ export function harness(spec: Shape, t: CodeTest, tag = ''): Stmt[] {
   const pre: Stmt[] = [];
   const args = t.args.map((a, i) => {
     if (typeof a === 'number') return int(a);
+    if (typeof a === 'string') {
+      const k = spec.params.slice(0, i).filter(p => p.t === 'string').length;
+      const name = `texto${tag}${k === 0 ? '' : String.fromCharCode(98 + k - 1)}`;
+      pre.push(str(name, a));
+      return v(name);
+    }
     const name = arrName(i, spec, tag);
     pre.push(arr(name, a));
     return v(name);
@@ -39,9 +45,12 @@ export function harness(spec: Shape, t: CodeTest, tag = ''): Stmt[] {
   ];
 }
 
-/** La llamada del caso de prueba tal como se escribe: `suma({3, 1, 2}, 3)`. */
+/** Una cadena como se escribe en el código: entre comillas, con \\ y \" escapados. */
+export const quoted = (s: string) => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+
+/** La llamada del caso de prueba tal como se escribe: `suma({3, 1, 2}, 3)`, `vocales("hola")`. */
 export function callText(spec: Pick<CodeSpec, 'fn'>, t: CodeTest): string {
-  return `${spec.fn}(${t.args.map(a => (typeof a === 'number' ? String(a) : `{${a.join(', ')}}`)).join(', ')})`;
+  return `${spec.fn}(${t.args.map(a => (typeof a === 'number' ? String(a) : typeof a === 'string' ? quoted(a) : `{${a.join(', ')}}`)).join(', ')})`;
 }
 
 /** Ejecuta el caso de prueba con las funciones dadas (de la solución o del alumno; `py`: código en Python). */
@@ -49,8 +58,8 @@ export function runTest(funcs: Func[], spec: Shape, t: CodeTest, student: boolea
   return run({ funcs, main: harness(spec, t) }, student ? { lenient: true, maxSteps: 1000000, maxDepth: 300, py } : { maxSteps: 200000, maxDepth: 300, py });
 }
 
-/** Firma en Rust: un arreglo es &[i32], o &mut [i32] si la función lo modifica (modo 'arr'). */
+/** Firma en Rust: un arreglo es &[i32], o &mut [i32] si la función lo modifica (modo 'arr'); una cadena, &str. */
 export function rustSignature(spec: Pick<CodeSpec, 'fn' | 'ret' | 'params' | 'mode'>): string {
-  const p = spec.params.map(x => `${x.name}: ${x.t === 'int[]' ? (spec.mode === 'arr' ? '&mut [i32]' : '&[i32]') : 'i32'}`).join(', ');
+  const p = spec.params.map(x => `${x.name}: ${x.t === 'int[]' ? (spec.mode === 'arr' ? '&mut [i32]' : '&[i32]') : x.t === 'string' ? '&str' : 'i32'}`).join(', ');
   return `fn ${spec.fn}(${p})${spec.ret === 'int' ? ' -> i32' : ''}`;
 }

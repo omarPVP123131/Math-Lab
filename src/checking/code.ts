@@ -8,6 +8,7 @@ import { parseProgram, CodeError, type Parsed } from '../domain/programming/pars
 import { parsePython } from '../domain/programming/parse-py';
 import { parseRust } from '../domain/programming/parse-rs';
 import { callText, runTest, rustSignature } from '../domain/programming/harness';
+import { paramText } from '../domain/programming/writing/lib';
 import { InvalidProgram } from '../domain/programming/lang';
 import { normalizeOutput } from './output';
 
@@ -17,7 +18,7 @@ const LANG_NAME: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java', 
 export function signatureText(spec: CodeSpec, lang: CodeLang): string {
   if (lang === 'py') return `def ${spec.fn}(${spec.params.map(x => x.name).join(', ')}):`;
   if (lang === 'rs') return rustSignature(spec);
-  const p = spec.params.map(x => (x.t === 'int[]' ? (lang === 'java' ? `int[] ${x.name}` : `int ${x.name}[]`) : `int ${x.name}`)).join(', ');
+  const p = spec.params.map(x => paramText(x, lang)).join(', ');
   return `${spec.ret} ${spec.fn}(${p})`;
 }
 
@@ -64,7 +65,7 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
   if (!code.trim()) return { status: 'error', message: `Escribe la función ${spec.fn} en ${LANG_NAME[lang]}.` };
   let p: Parsed;
   try {
-    p = lang === 'py' ? parsePython(code, { fn: spec.fn, params: spec.params.map(x => (x.t === 'int[]' ? 'arr' : 'int')) }) : lang === 'rs' ? parseRust(code) : parseProgram(code, lang);
+    p = lang === 'py' ? parsePython(code, { fn: spec.fn, params: spec.params.map(x => (x.t === 'int[]' ? 'arr' : x.t === 'string' ? 'str' : 'int')) }) : lang === 'rs' ? parseRust(code) : parseProgram(code, lang);
   } catch (e) {
     if (e instanceof CodeError) return { status: 'error', message: `Error en la línea ${e.line}, columna ${e.col}: ${e.message}.`.replace(/\.\.$/, '.') };
     throw e;
@@ -77,7 +78,7 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
     if (sig.params.length !== spec.params.length) return { status: 'error', message: `\`${spec.fn}\` recibe ${spec.params.length} ${spec.params.length === 1 ? 'parámetro' : 'parámetros'}: \`${want}\`.` };
     if (spec.ret !== 'void' && sig.ret === 'void') return { status: 'error', message: `\`${spec.fn}\` debe devolver el resultado con \`return\`.` };
   }
-  const sameParams = lang === 'py' || sig.params.length === spec.params.length && sig.params.every((x, i) => (spec.params[i].t === 'int[]' ? x.t === 'arr' : x.t === 'int'));
+  const sameParams = lang === 'py' || sig.params.length === spec.params.length && sig.params.every((x, i) => (spec.params[i].t === 'int[]' ? x.t === 'arr' : spec.params[i].t === 'string' ? x.t === 'str' : x.t === 'int'));
   const okRet = lang === 'py' || sig.ret === spec.ret || (spec.ret === 'int' && sig.ret === 'bool' && lang !== 'java' && lang !== 'rs');
   if (!sameParams || !okRet) return { status: 'error', message: `La firma de \`${spec.fn}\` debe ser \`${want}\`.` };
 
