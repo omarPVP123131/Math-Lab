@@ -2927,19 +2927,19 @@ Leer las notas escritas en clave de sol, de fa o de do (con líneas adicionales 
 
 **Ejemplo, nivel Básico** — `ml-name/1/7`
 
-> ¿Qué nota está escrita en este pentagrama, en clave de sol?
+> ¿Qué nota está escrita en este pentagrama, en clave de sol? Indica también la octava de cada una (índice científico: el do central es Do4).
 
-Respuesta: $⟪E⟫$ · 3 pasos de solución · 2 pistas
+Respuesta: $⟪E4⟫$ · 3 pasos de solución · 3 pistas
 
 **Ejemplo, nivel Difícil** — `ml-name/4/7`
 
 > ¿Qué notas están escritas en este pentagrama, en clave de sol? Escríbelas en orden, de izquierda a derecha. Indica también la octava de cada una (índice científico: el do central es Do4).
 
-Respuesta: $⟪E#6⟫,\ ⟪A4⟫,\ ⟪C#5⟫,\ ⟪A5⟫$ · 6 pasos de solución · 3 pistas
+Respuesta: $⟪E#6⟫,\ ⟪A4⟫,\ ⟪C#5⟫,\ ⟪A5⟫$ · 6 pasos de solución · 4 pistas
 
 Campos de respuesta:
 
-- `main`: Una nota, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+- `main`: Una nota, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Cada nota lleva su octava en índice científico: el do central es Do4 (C4). La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do#4`, `F#4 A4 C#5`, `Sib3`.
 
 ### Ubicar una nota en el pentagrama (`ml-pos`)
 
@@ -2963,19 +2963,19 @@ Leer la misma posición en otra clave, o escribir el mismo sonido en otra clave.
 
 **Ejemplo, nivel Básico** — `ml-clefs/1/7`
 
-> Esta nota está escrita en clave de sol. Si en el mismo lugar del pentagrama se pone la clave de fa, ¿qué nota se lee?
+> Esta nota está escrita en clave de sol. Si en el mismo lugar del pentagrama se pone la clave de fa, ¿qué nota se lee? Indica la octava (do central = Do4).
 
-Respuesta: $⟪A⟫$ · 3 pasos de solución · 2 pistas
+Respuesta: $⟪A3⟫$ · 3 pasos de solución · 3 pistas
 
 **Ejemplo, nivel Difícil** — `ml-clefs/4/7`
 
 > Estas notas están escritas en clave de sol. Si en el mismo lugar del pentagrama se pone la clave de fa, ¿qué notas se leen? Indica la octava (do central = Do4).
 
-Respuesta: $⟪C4⟫,\ ⟪G3⟫,\ ⟪D3⟫$ · 3 pasos de solución · 2 pistas
+Respuesta: $⟪C4⟫,\ ⟪G3⟫,\ ⟪D3⟫$ · 3 pasos de solución · 3 pistas
 
 Campos de respuesta (notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava)):
 
-- `main`: Una nota, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+- `main`: Una nota, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Cada nota lleva su octava en índice científico: el do central es Do4 (C4). La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do#4`, `F#4 A4 C#5`, `Sib3`.
 
 ### Índices acústicos (octavas) (`ml-index`)
 
@@ -3151,19 +3151,19 @@ Escribir escalas mayores, menores natural, armónica y melódica (ascendente y d
 
 **Ejemplo, nivel Básico** — `me-build/1/7`
 
-> Escribe la escala de **⟪C⟫ mayor**, ascendente, de la tónica a la séptima nota. Usa sostenidos y bemoles; no armadura.
+> Escribe la escala de **⟪C⟫ mayor**, ascendente, desde ⟪C4⟫ hasta la séptima nota. Usa sostenidos y bemoles; no armadura. Escribe cada nota con su octava (índice científico: el do central es Do4).
 
-Respuesta: $⟪C⟫,\ ⟪D⟫,\ ⟪E⟫,\ ⟪F⟫,\ ⟪G⟫,\ ⟪A⟫,\ ⟪B⟫$ · 2 pasos de solución · 2 pistas
+Respuesta: $⟪C4⟫,\ ⟪D4⟫,\ ⟪E4⟫,\ ⟪F4⟫,\ ⟪G4⟫,\ ⟪A4⟫,\ ⟪B4⟫$ · 2 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `me-build/4/7`
 
-> Escribe la escala de **⟪Eb⟫ menor armónica**, ascendente, de la tónica a la séptima nota. Usa sostenidos y bemoles; no armadura.
+> Escribe la escala de **⟪Eb⟫ menor armónica**, ascendente, desde ⟪Eb4⟫ hasta la séptima nota. Usa sostenidos y bemoles; no armadura. Escribe cada nota con su octava (índice científico: el do central es Do4).
 
-Respuesta: $⟪Eb⟫,\ ⟪F⟫,\ ⟪Gb⟫,\ ⟪Ab⟫,\ ⟪Bb⟫,\ ⟪Cb⟫,\ ⟪D⟫$ · 2 pasos de solución · 2 pistas
+Respuesta: $⟪Eb4⟫,\ ⟪F4⟫,\ ⟪Gb4⟫,\ ⟪Ab4⟫,\ ⟪Bb4⟫,\ ⟪Cb5⟫,\ ⟪D5⟫$ · 2 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
-- `main`: Las notas separadas por espacios o comas, en orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+- `main`: Las notas separadas por espacios o comas, en orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Cada nota lleva su octava en índice científico: el do central es Do4 (C4). La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do#4`, `F#4 A4 C#5`, `Sib3`.
 
 ### Reconocer escalas (`me-identify`)
 
@@ -3199,7 +3199,7 @@ Respuesta: $\text{d) V (dominante)}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta (notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava)):
 
-- `main`: Una nota, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+- `main`: Una nota, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Cada nota lleva su octava en índice científico: el do central es Do4 (C4). La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do#4`, `F#4 A4 C#5`, `Sib3`.
 
 ## Armaduras y tonalidades
 
@@ -3233,19 +3233,19 @@ Escribir en orden los sostenidos o bemoles de la armadura de una tonalidad mayor
 
 **Ejemplo, nivel Básico** — `mk-write/1/7`
 
-> Escribe, en orden, las alteraciones de la armadura de **⟪C⟫ mayor**. Si no tiene, escribe «ninguna».
+> Escribe, en orden, las alteraciones de la armadura de **⟪C⟫ mayor** en clave de sol, cada una con la octava de la línea o el espacio donde se escribe (el do central es Do4). Si no tiene, escribe «ninguna».
 
 Respuesta: $\text{ninguna}$ · 2 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `mk-write/4/7`
 
-> Escribe, en orden, las alteraciones de la armadura de **⟪Ab⟫ menor**. Si no tiene, escribe «ninguna».
+> Escribe, en orden, las alteraciones de la armadura de **⟪Ab⟫ menor** en clave de fa, cada una con la octava de la línea o el espacio donde se escribe (el do central es Do4). Si no tiene, escribe «ninguna».
 
-Respuesta: $⟪Bb⟫,\ ⟪Eb⟫,\ ⟪Ab⟫,\ ⟪Db⟫,\ ⟪Gb⟫,\ ⟪Cb⟫,\ ⟪Fb⟫$ · 3 pasos de solución · 2 pistas
+Respuesta: $⟪Bb2⟫,\ ⟪Eb3⟫,\ ⟪Ab2⟫,\ ⟪Db3⟫,\ ⟪Gb2⟫,\ ⟪Cb3⟫,\ ⟪Fb3⟫$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
-- `main`: Una nota, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+- `main`: Una nota, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Cada nota lleva su octava en índice científico: el do central es Do4 (C4). La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do#4`, `F#4 A4 C#5`, `Sib3`.
 
 ### Tonalidades relativas, homónimas y vecinas (`mk-related`)
 
@@ -3296,19 +3296,19 @@ Escribir las notas de un acorde (tríada o séptima) en estado fundamental o en 
 
 **Ejemplo, nivel Básico** — `ma-build/1/7`
 
-> Escribe el acorde de **⟪C⟫ mayor** en estado fundamental.
+> Escribe el acorde de **⟪C⟫ mayor** en estado fundamental, en posición cerrada (cada nota, la más cercana por encima de la anterior) y con el bajo en la octava 4. Escribe cada nota con su octava (índice científico: el do central es Do4).
 
-Respuesta: $⟪C⟫,\ ⟪E⟫,\ ⟪G⟫$ · 2 pasos de solución · 1 pistas
+Respuesta: $⟪C4⟫,\ ⟪E4⟫,\ ⟪G4⟫$ · 2 pasos de solución · 1 pistas
 
 **Ejemplo, nivel Difícil** — `ma-build/4/7`
 
-> Escribe el acorde de **⟪Gb⟫ séptima de dominante** en segunda inversión (escribe primero la nota del bajo).
+> Escribe el acorde de **⟪Gb⟫ séptima de dominante** en segunda inversión, en posición cerrada (cada nota, la más cercana por encima de la anterior) y con el bajo en la octava 4. Escribe cada nota con su octava (índice científico: el do central es Do4).
 
-Respuesta: $⟪Db⟫,\ ⟪Fb⟫,\ ⟪Gb⟫,\ ⟪Bb⟫$ · 3 pasos de solución · 2 pistas
+Respuesta: $⟪Db4⟫,\ ⟪Fb4⟫,\ ⟪Gb4⟫,\ ⟪Bb4⟫$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
-- `main`: Las notas separadas por espacios o comas, en cualquier orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+- `main`: Las notas separadas por espacios o comas, en cualquier orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Cada nota lleva su octava en índice científico: el do central es Do4 (C4). La ortografía cuenta: Do# y Reb no son la misma nota. Ejemplos: `Do#4`, `F#4 A4 C#5`, `Sib3`.
 
 ### Estado, inversión y cifrado (`ma-inv`)
 
@@ -3349,7 +3349,7 @@ Respuesta: $\text{e) V}$ · 2 pasos de solución · 2 pistas
 
 Campos de respuesta (notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava)):
 
-- `main`: Las notas separadas por espacios o comas, en cualquier orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+- `main`: Las notas separadas por espacios o comas, en cualquier orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Cada nota lleva su octava en índice científico: el do central es Do4 (C4). La ortografía cuenta: Do# y Reb no son la misma nota. Ejemplos: `Do#4`, `F#4 A4 C#5`, `Sib3`.
 
 ## Armonía diatónica
 
@@ -3459,7 +3459,7 @@ Respuesta: $\text{c) vii°/V}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta (notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava)):
 
-- `main`: Las notas separadas por espacios o comas, en cualquier orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+- `main`: Las notas separadas por espacios o comas, en cualquier orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Cada nota lleva su octava en índice científico: el do central es Do4 (C4). La ortografía cuenta: Do# y Reb no son la misma nota. Ejemplos: `Do#4`, `F#4 A4 C#5`, `Sib3`.
 
 ### Napolitana y sextas aumentadas (`mh-chrom`)
 
@@ -3467,19 +3467,19 @@ Escribir y reconocer la sexta napolitana y las sextas aumentadas italiana, franc
 
 **Ejemplo, nivel Básico** — `mh-chrom/1/7`
 
-> En ⟪A⟫ menor, escribe las notas de la **sexta napolitana (N6)** (las tres notas del acorde).
+> En ⟪A⟫ menor, escribe las notas de la **sexta napolitana (N6)** (en primera inversión, como se usa) en posición cerrada desde el bajo (cada nota, la más cercana por encima de la anterior), con el bajo en la octava 4. Escribe cada nota con su octava (índice científico: el do central es Do4).
 
-Respuesta: $⟪D⟫,\ ⟪F⟫,\ ⟪Bb⟫$ · 3 pasos de solución · 2 pistas
+Respuesta: $⟪D4⟫,\ ⟪F4⟫,\ ⟪Bb4⟫$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `mh-chrom/4/7`
 
-> En ⟪D#⟫ menor, escribe las notas de la **sexta napolitana (N6)** (las tres notas del acorde).
+> En ⟪D#⟫ menor, escribe las notas de la **sexta napolitana (N6)** (en primera inversión, como se usa) en posición cerrada desde el bajo (cada nota, la más cercana por encima de la anterior), con el bajo en la octava 4. Escribe cada nota con su octava (índice científico: el do central es Do4).
 
-Respuesta: $⟪G#⟫,\ ⟪B⟫,\ ⟪E⟫$ · 3 pasos de solución · 2 pistas
+Respuesta: $⟪G#4⟫,\ ⟪B4⟫,\ ⟪E5⟫$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta (notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava)):
 
-- `main`: Las notas separadas por espacios o comas, en cualquier orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+- `main`: Las notas separadas por espacios o comas, en cualquier orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Cada nota lleva su octava en índice científico: el do central es Do4 (C4). La ortografía cuenta: Do# y Reb no son la misma nota. Ejemplos: `Do#4`, `F#4 A4 C#5`, `Sib3`.
 
 ### Modulación (`mh-mod`)
 

@@ -3,7 +3,7 @@
 import type { Generator } from '../types';
 import type { Rng } from '../rng';
 import { N, SCALE_NAME, degreeName, fifthsOf, intervalBetween, keyOfFifths, melodicDown, midi, scale, signature, spellable, transpose, type FullPitch, type Pitch, type ScaleKind } from '../../core/music/theory';
-import { choice, musicGen, notesAnswer, notesList, notesTex, staffOf, step, txt, type Level } from './shared';
+import { OCT_NOTE, choice, musicGen, notesAnswer, notesList, notesTex, stackDown, stackUp, staffOf, step, txt, type Level } from './shared';
 
 type Kind = Exclude<ScaleKind, 'chromatic' | 'wholetone'>;
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -55,15 +55,17 @@ const build: Generator = musicGen({
     const down = s.kind === 'melodic' && lv === 3 && r.bool(0.5);
     const notes = down ? melodicDown(s.tonic) : scale(s.tonic, s.kind);
     if (!spellable(notes)) return null;
+    // Con octava: la ascendente empieza en la tónica de la 4.ª octava; la descendente, en la de la 5.ª.
+    const full = down ? stackDown(notes, 5) : stackUp(notes, 4);
     return {
-      prompt: `Escribe la escala de **${scaleLabel(s.tonic, s.kind)}**${down ? ' descendente, desde la tónica aguda hasta la tónica grave (8 notas)' : ', ascendente, de la tónica a la séptima nota'}. Usa sostenidos y bemoles; no armadura.`,
-      answer: { ...notesAnswer(notes, 'seq', false, { clef: 'treble' }), ...(down ? {} : { scale: true }) },
-      answerTex: notesTex(notes),
+      prompt: `Escribe la escala de **${scaleLabel(s.tonic, s.kind)}**${down ? `, descendente, desde ${N(full[0])} hasta ${N(full[full.length - 1])} (8 notas)` : `, ascendente, desde ${N(full[0])} hasta la séptima nota`}. Usa sostenidos y bemoles; no armadura. ${OCT_NOTE}`,
+      answer: { ...notesAnswer(full, 'seq', true, { clef: 'treble' }), ...(down ? {} : { scale: true }) },
+      answerTex: notesTex(full),
       hints: [howTo(s.tonic, s.kind), 'Cada nota de la escala lleva un nombre distinto (no se repite ninguna letra): Do, Re, Mi… con las alteraciones que hagan falta.'],
       steps: [
         step(howTo(s.tonic, s.kind)),
         ...(down ? [step('Al bajar, la menor melódica deja la 6.ª y la 7.ª como en la natural (sin elevarlas).')] : []),
-        step(`La escala: **${notesList(notes)}**.`, { staff: scaleStaff(notes, at4(notes[0]), notes.map((_, i) => down ? '' : ROMAN[i])) }),
+        step(`La escala: **${notesList(full)}**.`, { staff: staffOf('treble', full, { dur: 'w', labels: full.map((_, i) => down ? '' : ROMAN[i]) }) }),
       ],
     };
   },
@@ -113,12 +115,13 @@ const degrees: Generator = musicGen({
     const keyLbl = `${N(tonic)} ${minor ? `menor${kind === 'natural' ? ' (natural)' : ' (armónica)'}` : 'mayor'}`;
     const steps = [step(`La escala de ${keyLbl}: ${sc.map((p, i) => `${ROMAN[i]} ${N(p)}`).join(', ')}.`), step(`Los grados se llaman: I tónica, II supertónica, III mediante, IV subdominante, V dominante, VI superdominante y VII sensible (si está a medio tono de la tónica) o subtónica (si está a un tono).`)];
     if (r.bool(0.5)) {
+      const up = stackUp(sc, 4);
       return {
-        prompt: `En ${keyLbl}, ¿qué nota es la **${degreeName(deg, leading)}** (grado ${ROMAN[deg]})?`,
-        answer: notesAnswer([sc[deg]], 'seq', false),
-        answerTex: notesTex([sc[deg]]),
-        hints: [`Escribe la escala de ${keyLbl} y cuenta los grados desde la tónica (I).`, steps[1].text],
-        steps: [...steps, step(`La ${degreeName(deg, leading)} es **${N(sc[deg])}**.`)],
+        prompt: `En ${keyLbl}, con la escala ascendente que empieza en ${N(up[0])}, ¿qué nota es la **${degreeName(deg, leading)}** (grado ${ROMAN[deg]})? ${OCT_NOTE}`,
+        answer: notesAnswer([up[deg]], 'seq', true, { clef: 'treble' }),
+        answerTex: notesTex([up[deg]]),
+        hints: [`Escribe la escala de ${keyLbl} desde ${N(up[0])} y cuenta los grados desde la tónica (I); la octava sube al pasar por Do.`, steps[1].text],
+        steps: [...steps, step(`La ${degreeName(deg, leading)} es **${N(up[deg])}**.`, { staff: staffOf('treble', up, { dur: 'w', labels: up.map((_, i) => ROMAN[i]) }) })],
       };
     }
     const wrong = [0, 1, 2, 3, 4, 5, 6].filter(i => i !== deg).map(i => DEG_SHORT(i, leading));

@@ -104,7 +104,7 @@ export function NotesInput(spec: NotesSpec, o: NotesInputOpts) {
       h('button', { type: 'button', class: 'np-del', title: 'Borrar la última nota', onclick: () => { input.value = input.value.trim().split(/\s+/).slice(0, -1).join(' '); changed(); input.focus(); } }, '⌫ Borrar')));
   paintAcc(); paintOct(); paint();
   const el = h('div', { class: 'notes-input' }, input, pad,
-    focusableWhenScrollable(h('div', { class: 'notes-staff' }, view, h('p', { class: 'np-tip' }, spec.input?.key ? 'Así se ve lo que escribiste. También puedes hacer clic en una línea o espacio del pentagrama para agregar esa nota (con la alteración de la armadura, salvo que elijas otra o ♮).' : 'Así se ve lo que escribiste. También puedes hacer clic en una línea o espacio del pentagrama para agregar esa nota.')), 'Vista en el pentagrama'));
+    focusableWhenScrollable(h('div', { class: 'notes-staff' }, view, h('p', { class: 'np-tip' }, (spec.input?.key ? 'Así se ve lo que escribiste. También puedes hacer clic en una línea o espacio del pentagrama para agregar esa nota (con la alteración de la armadura, salvo que elijas otra o ♮).' : 'Así se ve lo que escribiste. También puedes hacer clic en una línea o espacio del pentagrama para agregar esa nota.') + (spec.octave ? ' Cada nota lleva su octava (el do central es Do4); los botones de nota usan la octava elegida con − y +.' : ''))), 'Vista en el pentagrama'));
   return {
     el, input,
     clear: () => { input.value = ''; changed(); },

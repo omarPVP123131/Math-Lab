@@ -6,6 +6,23 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.39.0] — 2026-12-06
+
+**Teoría musical: toda nota escrita lleva su octava.** En todos los ejercicios donde se escriben notas (leer notas, cambiar de clave, construir intervalos, escalas, grados, armaduras, acordes, dominantes secundarias, napolitana y sextas aumentadas, motivos) la respuesta se escribe con su octava en índice científico (Do4 = do central; `C4`, `F#5`…) y se califica por altura exacta. Las soluciones muestran siempre la octava.
+
+### Cambiado
+
+- **Escalas:** la ascendente se escribe desde la tónica en la octava 4 y la descendente desde la tónica en la 5 (el enunciado lo dice: «desde Re4…»). Al final se acepta la tónica una octava arriba.
+- **Grados de la escala:** la nota se pide en la escala ascendente que empieza en la tónica de la octava 4.
+- **Acordes** (construir por especie e inversión, por grado, dominantes secundarias, napolitana y sextas aumentadas): en posición cerrada, cada nota la más cercana por encima de la anterior, desde la octava que indica el enunciado. La napolitana se pide en primera inversión, como se usa.
+- **Armaduras:** cada alteración se escribe con la octava de la línea o el espacio donde se graba, en clave de sol (Fa♯5, Do♯5, Sol♯5…; Si♭4, Mi♭5, La♭4…) o, desde el nivel Intermedio, en clave de fa (Fa♯3, Do♯3…; Si♭2, Mi♭3…).
+- **Leer notas y cambio de clave:** la octava, que antes era opcional según el nivel, se pide siempre.
+- El nombre correcto en otra octava cuenta como parcialmente correcto, con la explicación; la botonera de respuesta recuerda que el do central es Do4 y que − y + cambian la octava.
+
+### Verificación
+
+- El oráculo de música calcula por su cuenta la octava de cada respuesta (apila por nombre de nota y usa su propia tabla de posiciones de armadura) y falla si alguna respuesta con notas no pide octava.
+
 ## [0.38.1] — 2026-12-06
 
 **Teoría musical sin errores: lo que se pide es lo que se califica.** Revisión completa de la parte musical con tres verificaciones nuevas que leen los pentagramas dibujados como un músico y recalculan cada respuesta desde cero (véase [Verificación, Teoría musical](docs/verificacion.md#teoría-musical)). Corrige las preguntas que daban por buena una respuesta distinta de la pedida o con más de una opción correcta.
@@ -1147,7 +1164,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.38.1...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.0...HEAD
+[0.39.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.38.1...v0.39.0
 [0.38.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.38.0...v0.38.1
 [0.38.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.36.0...v0.37.0

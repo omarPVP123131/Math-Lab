@@ -44,21 +44,21 @@ const name: Generator = musicGen({
       if (ps.length && dia(ps[ps.length - 1]) === dia(p)) continue;
       ps.push(p);
     }
-    const oct = lv === 3;
     return {
-      prompt: `¿Qué ${n === 1 ? 'nota está escrita' : 'notas están escritas'} en este pentagrama, en ${CLEF_NAME[clef]}?${n > 1 ? ' Escríbelas en orden, de izquierda a derecha.' : ''}${oct ? ' Indica también la octava de cada una (índice científico: el do central es Do4).' : ''}`,
+      prompt: `¿Qué ${n === 1 ? 'nota está escrita' : 'notas están escritas'} en este pentagrama, en ${CLEF_NAME[clef]}?${n > 1 ? ' Escríbelas en orden, de izquierda a derecha.' : ''} Indica también la octava de cada una (índice científico: el do central es Do4).`,
       staff: staffOf(clef, ps),
-      answer: notesAnswer(ps, 'seq', oct),
-      answerTex: notesTex(oct ? ps : ps.map(p => ({ step: p.step, alt: p.alt }))),
+      answer: notesAnswer(ps, 'seq', true),
+      answerTex: notesTex(ps),
       hints: [
         clefHint(clef),
+        'La octava cambia en cada Do: Si3 y Do4 son vecinas, y el do central es Do4 (en clave de sol, la primera línea adicional inferior; en clave de fa, la primera adicional superior).',
         lv >= 1 ? 'Las líneas adicionales continúan el pentagrama: cuenta igual que dentro de él, alternando línea y espacio.' : 'Cuenta las líneas de abajo hacia arriba: la de abajo es la primera.',
         ...(lv >= 2 ? ['Una alteración escrita junto a la nota cambia su nombre: ♯ sube medio tono (sostenido) y ♭ lo baja (bemol).'] : []),
       ],
       steps: [
         step(clefHint(clef)),
-        ...ps.map((p, i) => step(`${n > 1 ? `La ${i + 1}.ª nota` : 'La nota'} ${fromClef(p, clef)}${accNote(p)}${oct ? ` (octava ${p.oct})` : ''}.`)),
-        step(`Las ${n === 1 ? 'nota' : 'notas'}, con su nombre:`, { staff: staffOf(clef, ps, { labels: ps.map(p => N(oct ? p : { step: p.step, alt: p.alt })) }) }),
+        ...ps.map((p, i) => step(`${n > 1 ? `La ${i + 1}.ª nota` : 'La nota'} ${fromClef(p, clef)}${accNote(p)} (octava ${p.oct}).`)),
+        step(`Las ${n === 1 ? 'nota' : 'notas'}, con su nombre:`, { staff: staffOf(clef, ps, { labels: ps.map(p => N(p)) }) }),
       ],
     };
   },
@@ -108,17 +108,16 @@ const clefs: Generator = musicGen({
     if (lv <= 1 || r.bool(0.5)) {
       // La misma posición leída en otra clave.
       const read = poss.map(x => atPos(x, to));
-      const oct = lv === 3;
       return {
-        prompt: `${n === 1 ? 'Esta nota está escrita' : 'Estas notas están escritas'} en ${CLEF_NAME[from]}. Si en el mismo lugar del pentagrama se pone la ${CLEF_NAME[to]}, ¿qué ${n === 1 ? 'nota se lee' : 'notas se leen'}?${oct ? ' Indica la octava (do central = Do4).' : ''}`,
+        prompt: `${n === 1 ? 'Esta nota está escrita' : 'Estas notas están escritas'} en ${CLEF_NAME[from]}. Si en el mismo lugar del pentagrama se pone la ${CLEF_NAME[to]}, ¿qué ${n === 1 ? 'nota se lee' : 'notas se leen'}? Indica la octava (do central = Do4).`,
         staff: staffOf(from, src),
-        answer: notesAnswer(read, 'seq', oct),
-        answerTex: notesTex(oct ? read : read.map(p => ({ step: p.step, alt: 0 }))),
-        hints: [`Las posiciones no cambian: ${n === 1 ? 'la nota sigue' : 'cada nota sigue'} en la misma línea o espacio. Solo cambia el nombre, que ahora da la ${CLEF_NAME[to]}.`, clefHint(to)],
+        answer: notesAnswer(read, 'seq', true),
+        answerTex: notesTex(read),
+        hints: [`Las posiciones no cambian: ${n === 1 ? 'la nota sigue' : 'cada nota sigue'} en la misma línea o espacio. Solo cambia el nombre, que ahora da la ${CLEF_NAME[to]}.`, clefHint(to), 'La octava cambia en cada Do: Si3 y Do4 son vecinas, y el do central es Do4 (en clave de sol, la primera línea adicional inferior; en clave de fa, la primera adicional superior).'],
         steps: [
           step(`Posiciones: ${poss.map(x => posName(x)).join('; ')}.`),
           step(clefHint(to)),
-          step(`En ${CLEF_NAME[to]}, esas posiciones son ${read.map(p => N(oct ? p : { step: p.step, alt: 0 })).join(', ')}.`, { staff: staffOf(to, read, { labels: read.map(p => N(oct ? p : { step: p.step, alt: 0 })) }) }),
+          step(`En ${CLEF_NAME[to]}, esas posiciones son ${read.map(p => N(p)).join(', ')}.`, { staff: staffOf(to, read, { labels: read.map(p => N(p)) }) }),
         ],
       };
     }

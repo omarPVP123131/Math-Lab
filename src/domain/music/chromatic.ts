@@ -4,7 +4,7 @@
 import type { Generator, StaffSpec } from '../types';
 import { CHORD_SHORT, N, chord, chordKind, keyOfFifths, keyName, midi, pcode, transpose, type ChordKind, type FullPitch, type Interval, type Key, type Pitch } from '../../core/music/theory';
 import { degreeChord, hchord, keyScale, romanFig, samePc, voiceProgression, type HChord } from '../../core/music/harmony';
-import { choice, mixTex, musicGen, notesAnswer, notesList, notesTex, step, txt, type Level } from './shared';
+import { OCT_NOTE, choice, mixTex, musicGen, notesAnswer, notesList, notesTex, staffOf, step, txt, type Level } from './shared';
 import { voice } from './chords';
 import { KEY_MAX, keyLbl, satbAudio, satbStaff } from './harmony';
 
@@ -61,11 +61,11 @@ const sec: Generator = musicGen({
     const hints = ['V/x es el acorde que funciona como dominante del grado x: se construye en la tonalidad de ese grado, como si fuera su tónica.', 'La fundamental de V/x está una 5.ª justa arriba de la de x; la de vii°7/x, medio tono abajo (su sensible).'];
     if (mode === 'build') {
       return {
-        prompt: `En ${keyLbl(key)}, escribe las notas del **${s.label}** (en estado fundamental).`,
-        answer: notesAnswer(s.notes, 'set', false, { clef: 'treble', key: k }),
-        answerTex: notesTex(s.notes),
+        prompt: `En ${keyLbl(key)}, escribe las notas del **${s.label}** en estado fundamental y posición cerrada, con la fundamental en la octava 4. ${OCT_NOTE}`,
+        answer: notesAnswer(voice(s.notes, 4), 'set', true, { clef: 'treble', key: k }),
+        answerTex: notesTex(voice(s.notes, 4)),
         hints,
-        steps: [step(`El grado ${s.tRoman} de ${keyLbl(key)} es ${chordName(s.target)}.`), step(how, { staff: closedStaff(s.notes, k, undefined, [s.label]) }), step(`Notas: **${notesList(s.notes)}**.${alt}`)],
+        steps: [step(`El grado ${s.tRoman} de ${keyLbl(key)} es ${chordName(s.target)}.`), step(how, { staff: closedStaff(s.notes, k, undefined, [s.label]) }), step(`Notas: **${notesList(voice(s.notes, 4))}**.${alt}`)],
       };
     }
     if (mode === 'res') {
@@ -147,14 +147,14 @@ const chrom: Generator = musicGen({
       };
     }
     return {
-      prompt: `En ${keyLbl(key)}, escribe las notas de la **${lbl(c)}**${c === 'N6' ? ' (las tres notas del acorde)' : ''}.`,
-      answer: notesAnswer(ns, 'set', false, { clef: 'treble', key: k }),
-      answerTex: notesTex(ns),
+      prompt: `En ${keyLbl(key)}, escribe las notas de la **${lbl(c)}**${c === 'N6' ? ' (en primera inversión, como se usa)' : ''} en posición cerrada desde el bajo (cada nota, la más cercana por encima de la anterior), con el bajo en la octava 4. ${OCT_NOTE}`,
+      answer: notesAnswer(voice(ns, 4), 'set', true, { clef: 'treble', key: k }),
+      answerTex: notesTex(voice(ns, 4)),
       hints,
       steps: [
         step(how),
         step(c === 'N6' ? `El 2.º grado de ${keyLbl(key)} rebajado es ${N(ns[2])}; su acorde mayor: ${notesList([ns[2], ns[0], ns[1]])}, con ${N(ns[0])} en el bajo.` : `6.º grado rebajado ${N(ns[0])}, tónica ${N(ns[1])}${c === 'Fr' ? `, 2.º grado ${N(ns[2])}` : c === 'Ger' ? `, 3.er grado menor ${N(ns[2])}` : ''} y 4.º elevado ${N(ns[ns.length - 1])}.`, { staff: closedStaff(ns.slice(1), k, ns[0]) }),
-        step(`Notas: **${notesList(ns)}**. Resuelve a ${res}.`),
+        step(`En posición cerrada desde el bajo en la octava 4: **${notesList(voice(ns, 4))}**. Resuelve a ${res}.`, { staff: staffOf('treble', voice(ns, 4), { chord: true, ...(k ? { key: k } : {}) }) }),
       ],
     };
   },

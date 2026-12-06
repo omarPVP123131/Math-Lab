@@ -53,6 +53,43 @@ export function posName(pos: number): string {
 }
 /** «en la segunda línea», «en el primer espacio», «en el espacio bajo la primera línea». */
 export const enPos = (pos: number) => { const n = posName(pos); return /^(primer|segundo|tercer|cuarto) espacio|^espacio/.test(n) ? `en el ${n}` : `en la ${n}`; };
+/** Posiciones de las alteraciones de la armadura (0 = 1.ª línea) en clave de sol; las demás se derivan. */
+const SHARP_TREBLE = [8, 5, 9, 6, 3, 7, 4];
+const FLAT_TREBLE = [4, 7, 3, 6, 2, 5, 1];
+export function keyPositions(clef: Clef, k: number): number[] {
+  const n = Math.abs(k), sharp = k > 0;
+  if (clef === 'tenor') return (sharp ? [2, 6, 3, 7, 4, 8, 5] : [5, 8, 4, 7, 3, 6, 2]).slice(0, n);
+  const base = (sharp ? SHARP_TREBLE : FLAT_TREBLE).slice(0, n);
+  // Desplazamiento desde la clave de sol (1.ª línea = Mi4, posición 30): la misma nota en la otra clave.
+  const shift = ((((30 - CLEF_BOTTOM[clef]) % 7) + 7 + 3) % 7) - 3;
+  // Se conserva el dibujo de la clave de sol, desplazado al nombre de cada nota y dentro del pentagrama.
+  return base.map(p => { let q = p + shift; while (q > 9) q -= 7; while (q < 0) q += 7; return q; });
+}
+
+/** Notas de la armadura con la octava en que se escriben en la clave (en orden: Fa♯5 Do♯5… en clave de sol). */
+export const keyPitches = (clef: Clef, k: number): FullPitch[] => keyPositions(clef, k).map(pos => atPos(pos, clef, k > 0 ? 1 : -1));
+/** Coloca las notas en orden ascendente: la primera en la octava `oct` y cada una, la más cercana por encima de la anterior. */
+export function stackUp(ps: Pitch[], oct: number): FullPitch[] {
+  const out: FullPitch[] = [];
+  for (const p of ps) {
+    let q: FullPitch = { step: p.step, alt: p.alt, oct: out.length ? out[out.length - 1].oct : oct };
+    while (out.length && dia(q) <= dia(out[out.length - 1])) q = { ...q, oct: q.oct + 1 };
+    out.push(q);
+  }
+  return out;
+}
+/** Igual, hacia abajo: cada nota, la más cercana por debajo de la anterior. */
+export function stackDown(ps: Pitch[], oct: number): FullPitch[] {
+  const out: FullPitch[] = [];
+  for (const p of ps) {
+    let q: FullPitch = { step: p.step, alt: p.alt, oct: out.length ? out[out.length - 1].oct : oct };
+    while (out.length && dia(q) >= dia(out[out.length - 1])) q = { ...q, oct: q.oct - 1 };
+    out.push(q);
+  }
+  return out;
+}
+/** Recordatorio de la octava para los enunciados. */
+export const OCT_NOTE = 'Escribe cada nota con su octava (índice científico: el do central es Do4).';
 /** Intervalo de posiciones razonable según el nivel (líneas adicionales en Normal y más allá). */
 export const RANGE: Record<Level, [number, number]> = { 0: [0, 8], 1: [-3, 11], 2: [-4, 12], 3: [-6, 14] };
 

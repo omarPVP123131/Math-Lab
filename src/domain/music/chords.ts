@@ -4,7 +4,7 @@
 import type { Clef, Generator, ProofPart } from '../types';
 import type { Rng } from '../rng';
 import { CHORD_SHORT, INVERSION_NAME, N, SEVENTHS, TRIADS, chord, chordKind, diatonicChord, figures, keyOfFifths, midi, roman, scale, spellable, type ChordKind, type FullPitch, type Pitch } from '../../core/music/theory';
-import { choice, musicGen, notesAnswer, notesList, notesTex, staffOf, step, txt, type Level } from './shared';
+import { OCT_NOTE, choice, musicGen, notesAnswer, notesList, notesTex, staffOf, step, txt, type Level } from './shared';
 
 const NAT_ROOTS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const ANY_ROOTS = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'Bb', 'Eb', 'Ab', 'Db', 'F#', 'C#', 'Gb'];
@@ -82,14 +82,14 @@ const build: Generator = musicGen({
     const ordered = rotate(c.notes, c.inv);
     const sev = c.notes.length === 4;
     return {
-      prompt: `Escribe el acorde de **${N(c.root)} ${CHORD_SHORT[c.kind]}** en ${INVERSION_NAME[c.inv]}${c.inv ? ' (escribe primero la nota del bajo)' : ''}.`,
-      answer: notesAnswer(ordered, c.inv ? 'chord' : 'set', false, { clef: c.clef }),
-      answerTex: notesTex(ordered),
+      prompt: `Escribe el acorde de **${N(c.root)} ${CHORD_SHORT[c.kind]}** en ${INVERSION_NAME[c.inv]}, en posición cerrada (cada nota, la más cercana por encima de la anterior) y con el bajo en la octava ${c.voiced[0].oct}${c.clef === 'bass' ? ' (clave de fa)' : ''}. ${OCT_NOTE}`,
+      answer: notesAnswer(c.voiced, 'set', true, { clef: c.clef }),
+      answerTex: notesTex(c.voiced),
       hints: [`Un acorde ${CHORD_SHORT[c.kind]} tiene ${STRUCT[c.kind]}.`, ...(c.inv ? [`En ${INVERSION_NAME[c.inv]} el bajo es la ${['fundamental', '3.ª', '5.ª', '7.ª'][c.inv]} del acorde.`] : [])],
       steps: [
         step(`Desde ${N(c.root)}: ${STRUCT[c.kind]} → ${notesList(c.notes)}.`),
         ...(c.inv ? [step(`En ${INVERSION_NAME[c.inv]}, el bajo es la ${['fundamental', '3.ª', '5.ª', '7.ª'][c.inv]} (${N(ordered[0])}): ${notesList(ordered)}. Cifrado: ${figures(c.inv, sev)}.`)] : []),
-        step(`El acorde: **${notesList(ordered)}**.`, { staff: staffOf(c.clef, c.voiced, { chord: true }) }),
+        step(`En posición cerrada, desde el bajo en la octava ${c.voiced[0].oct}: **${notesList(c.voiced)}**.`, { staff: staffOf(c.clef, c.voiced, { chord: true }) }),
       ],
     };
   },
@@ -141,11 +141,11 @@ const degree: Generator = musicGen({
     const intro = step(`La escala de ${keyLbl}${minor ? ' (armónica: con la sensible, como se usa para los acordes)' : ''}: ${sc.map(p => N(p)).join(', ')}.`);
     if (r.bool(0.5)) {
       return {
-        prompt: `En ${keyLbl}, escribe el acorde del grado **${rn}** (en estado fundamental).`,
-        answer: notesAnswer(notes, 'set', false, { clef: 'treble' }),
-        answerTex: notesTex(notes),
+        prompt: `En ${keyLbl}, escribe el acorde del grado **${rn}** en estado fundamental y posición cerrada, con la fundamental en la octava 4. ${OCT_NOTE}`,
+        answer: notesAnswer(voice(notes, 4), 'set', true, { clef: 'treble' }),
+        answerTex: notesTex(voice(notes, 4)),
         hints: [`El acorde de un grado se forma por terceras con notas de la escala: la ${deg + 1}.ª, la ${((deg + 2) % 7) + 1}.ª y la ${((deg + 4) % 7) + 1}.ª${sev ? ` (y la ${((deg + 6) % 7) + 1}.ª)` : ''}.`, 'En menor, la 7.ª de la escala se eleva (sensible) en los acordes de V y vii°.'],
-        steps: [intro, step(`Sobre ${N(sc[deg])}, por terceras dentro de la escala: **${notesList(notes)}**, un acorde ${CHORD_SHORT[kind]} (${rn}).`, { staff: staffOf('treble', voice(notes, 4), { chord: true }) })],
+        steps: [intro, step(`Sobre ${N(sc[deg])}, por terceras dentro de la escala: ${notesList(notes)}, un acorde ${CHORD_SHORT[kind]} (${rn}). Desde la octava 4: **${notesList(voice(notes, 4))}**.`, { staff: staffOf('treble', voice(notes, 4), { chord: true }) })],
       };
     }
     const wrongDeg = [0, 1, 2, 3, 4, 5, 6].filter(i => i !== deg).map(i => { const nn = diatonicChord(sc, i, sev); const kk = chordKind(nn); return kk ? roman(i, kk) : ''; }).filter(Boolean);

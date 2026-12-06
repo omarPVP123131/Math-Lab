@@ -2,7 +2,7 @@
 // armadura en orden, y tonalidades relativas, homónimas, vecinas y enarmónicas (círculo de quintas).
 import type { Clef, Generator } from '../types';
 import { N, fifthsOf, keyOfFifths, relative, signature, transpose, type Key } from '../../core/music/theory';
-import { choice, musicGen, notesAnswer, notesList, notesTex, plural, step, txt, type Level } from './shared';
+import { CLEF_NAME, choice, keyPitches, musicGen, notesAnswer, notesList, notesTex, plural, step, txt, type Level } from './shared';
 
 const RANGE_K: Record<Level, number> = { 0: 2, 1: 4, 2: 6, 3: 7 };
 const accWord = (k: number) => k === 0 ? 'ninguna alteración' : plural(Math.abs(k), k > 0 ? 'sostenido' : 'bemol', k > 0 ? 'sostenidos' : 'bemoles');
@@ -45,15 +45,19 @@ const write: Generator = musicGen({
     const minor = lv >= 1 && r.bool(0.5);
     const key = keyOfFifths(k, minor);
     const sig = signature(k);
+    // Con octava: la línea o el espacio donde va cada alteración en la clave (Fa♯5, Do♯5… en clave de sol).
+    const clef: Clef = lv <= 1 ? 'treble' : r.pick(['treble', 'bass'] as Clef[]);
+    const full = keyPitches(clef, k);
+    if (full.some((p, i) => p.step !== sig[i].step || p.alt !== sig[i].alt)) return null;
     return {
-      prompt: `Escribe, en orden, las alteraciones de la armadura de **${keyLabel(key)}**. Si no tiene, escribe «ninguna».`,
-      answer: { ...notesAnswer(sig, 'seq', false), label: 'Alteraciones' },
-      answerTex: notesTex(sig),
-      hints: [ORDER_TXT, minor ? `Una tonalidad menor tiene la armadura de su relativa mayor, que está una 3.ª menor arriba.` : RULE],
+      prompt: `Escribe, en orden, las alteraciones de la armadura de **${keyLabel(key)}** en ${CLEF_NAME[clef]}, cada una con la octava de la línea o el espacio donde se escribe (el do central es Do4). Si no tiene, escribe «ninguna».`,
+      answer: { ...notesAnswer(full, 'seq', true, { clef }), label: 'Alteraciones' },
+      answerTex: notesTex(full),
+      hints: [ORDER_TXT + ' En clave de sol los sostenidos van en Fa5, Do5, Sol5, Re5, La4, Mi5, Si4 y los bemoles en Si4, Mi5, La4, Re5, Sol4, Do5, Fa4; en clave de fa, los sostenidos en Fa3, Do3, Sol3, Re3, La2, Mi3, Si2 y los bemoles en Si2, Mi3, La2, Re3, Sol2, Do3, Fa3.', minor ? `Una tonalidad menor tiene la armadura de su relativa mayor, que está una 3.ª menor arriba.` : RULE],
       steps: [
         ...(minor ? [step(`La relativa mayor de ${keyLabel(key)} está una 3.ª menor arriba: ${keyLabel(relative(key))}. Tienen la misma armadura.`)] : []),
         step(`${keyLabel(minor ? relative(key) : key)} tiene ${accWord(k)} (en el círculo de quintas está a ${plural(Math.abs(k), 'quinta', 'quintas')} de Do, hacia ${k >= 0 ? 'los sostenidos' : 'los bemoles'}).`.replace('Do', N('C'))),
-        step(k === 0 ? 'No lleva alteraciones.' : `En orden: **${notesList(sig)}**.`, k === 0 ? {} : { staff: { clefs: ['treble'], key: k, cols: [] } }),
+        step(k === 0 ? 'No lleva alteraciones.' : `En orden: ${notesList(sig)}. En ${CLEF_NAME[clef]} se escriben así: **${notesList(full)}**.`, k === 0 ? {} : { staff: { clefs: [clef], key: k, cols: [] } }),
       ],
     };
   },

@@ -105,6 +105,36 @@ function analyzeChord(ps: Pt[]): { root: Pt; kind: string; inv: number } | null 
   return null;
 }
 const sameNotes = (a: Pt[], b: Pt[]) => a.length === b.length && a.every((p, i) => p.l === b[i].l && p.a === b[i].a && (p.o === undefined || b[i].o === undefined || p.o === b[i].o));
+/** Apila notas hacia arriba (posición cerrada): la primera en la octava `o` y cada una, la más cercana por encima de la anterior (por nombre). */
+function stackUp(ps: Pt[], o: number): Pt[] {
+  const out: Pt[] = [];
+  for (const p of ps) {
+    if (!out.length) { out.push({ l: p.l, a: p.a, o }); continue; }
+    const prev = dia(out[out.length - 1]);
+    let q: Pt = { l: p.l, a: p.a, o: Math.floor(prev / 7) };
+    while (dia(q) <= prev) q = { ...q, o: q.o! + 1 };
+    out.push(q);
+  }
+  return out;
+}
+/** Igual, hacia abajo. */
+function stackDown(ps: Pt[], o: number): Pt[] {
+  const out: Pt[] = [];
+  for (const p of ps) {
+    if (!out.length) { out.push({ l: p.l, a: p.a, o }); continue; }
+    const prev = dia(out[out.length - 1]);
+    let q: Pt = { l: p.l, a: p.a, o: Math.floor(prev / 7) };
+    while (dia(q) >= prev) q = { ...q, o: q.o! - 1 };
+    out.push(q);
+  }
+  return out;
+}
+/** Dónde se escribe cada alteración de la armadura (grabado estándar). */
+const KEY_SPOTS: Record<string, { sharps: string[]; flats: string[] }> = {
+  treble: { sharps: ['F5', 'C5', 'G5', 'D5', 'A4', 'E5', 'B4'], flats: ['B4', 'E5', 'A4', 'D5', 'G4', 'C5', 'F4'] },
+  bass: { sharps: ['F3', 'C3', 'G3', 'D3', 'A2', 'E3', 'B2'], flats: ['B2', 'E3', 'A2', 'D3', 'G2', 'C3', 'F3'] },
+};
+const octIn = (s: string, re: RegExp) => { const m = s.match(re); if (!m) throw new Error(`sin octava en «${s.slice(0, 80)}»`); return Number(m[m.length - 1]); };
 const setKey = (ps: Pt[]) => ps.map(p => name(p, false)).sort().join(' ');
 
 // ── Lectura de lo que ve el alumno ───────────────────────────────────────────
@@ -254,15 +284,16 @@ function oracle(ex: Exercise, id: string): Want {
       return { parts };
     }
     case 'me-build': {
-      const m = P.match(new RegExp(`escala de ${NOTE} (.+?)(?: \\(modo\\))?(,| descendente)`))!;
+      const m = P.match(new RegExp(`escala de ${NOTE} (.+?)(?: \\(modo\\))?,`))!;
       const t = { ...pt(m[1]), o: 4 };
       const kind = m[2];
-      if (m[3] === ' descendente') {
+      const o = octIn(P, new RegExp(`desde ${NOTE.replace('-?\\d*', '')}(-?\\d+)`));
+      if (/descendente/.test(P)) {
         // Melódica descendente = natural, de la tónica aguda a la grave.
         const nat = scaleOf(t, 'menor natural');
-        return { notes: [t, ...nat.slice(1).reverse(), t].map(p => ({ l: p.l, a: p.a })), mode: 'seq' };
+        return { notes: stackDown([t, ...nat.slice(1).reverse(), t], o), mode: 'seq' };
       }
-      return { notes: scaleOf(t, kind).map(p => ({ l: p.l, a: p.a })), mode: 'seq' };
+      return { notes: stackUp(scaleOf(t, kind), o), mode: 'seq' };
     }
     case 'me-identify': {
       const t = flat[0];
@@ -282,13 +313,17 @@ function oracle(ex: Exercise, id: string): Want {
         return { choice: `${ROMAN[d]} (${nm})` };
       }
       const m = P.match(/grado (I|II|III|IV|V|VI|VII)\)/)!;
-      return { notes: [sc[ROMAN.indexOf(m[1])]].map(p => ({ l: p.l, a: p.a })), mode: 'seq' };
+      const o = octIn(P, new RegExp(`empieza en ${NOTE.replace('-?\\d*', '')}(-?\\d+)`));
+      return { notes: [stackUp(sc, o)[ROMAN.indexOf(m[1])]], mode: 'seq' };
     }
     case 'mk-read': {
       const k = sp!.key ?? 0;
       return { choice: `${pretty(keyFromFifths(k, false))} mayor / ${pretty(keyFromFifths(k, true))} menor` };
     }
-    case 'mk-write': { const k = keyIn(P)!; return { notes: signature(fifthsOf(k.t, k.minor)).map(pt), mode: 'seq' }; }
+    case 'mk-write': {
+      const k = keyIn(P)!, f = fifthsOf(k.t, k.minor), spots = KEY_SPOTS[clefIn(P)!];
+      return { notes: signature(f).map((s, i) => ({ ...pt(s), o: pt((f >= 0 ? spots.sharps : spots.flats)[i]).o })), mode: 'seq' };
+    }
     case 'mk-related': {
       const k = keyIn(P)!;
       const f = fifthsOf(k.t, k.minor);
@@ -310,9 +345,10 @@ function oracle(ex: Exercise, id: string): Want {
     }
     case 'ma-build': {
       const m = P.match(new RegExp(`acorde de ${NOTE} (.+?) en (estado fundamental|primera inversión|segunda inversión|tercera inversión)`))!;
-      const ch = chordOf({ ...pt(m[1]), o: 4 }, m[2]).map(p => ({ l: p.l, a: p.a }));
+      const ch = chordOf({ ...pt(m[1]), o: 4 }, m[2]);
       const inv = ['estado fundamental', 'primera inversión', 'segunda inversión', 'tercera inversión'].indexOf(m[3]);
-      return inv === 0 ? { notes: ch, mode: 'set' } : { notes: [ch[inv], ...ch.filter((_, i) => i !== inv)], mode: 'chord' };
+      // Posición cerrada desde el bajo: la nota de la inversión y, encima, las demás en su orden.
+      return { notes: stackUp([...ch.slice(inv), ...ch.slice(0, inv)], octIn(P, /bajo en la octava (-?\d+)/)), mode: 'set' };
     }
     case 'ma-inv': {
       const an = analyzeChord(flat)!;
@@ -327,13 +363,13 @@ function oracle(ex: Exercise, id: string): Want {
     }
     case 'ma-degree': {
       const k = keyIn(P)!;
-      const m = P.match(/acorde del grado (\S+) \(/);
+      const m = P.match(/acorde del grado (\S+) en estado fundamental/);
       if (m) {
         const r = m[1];
         const deg = ROMAN.indexOf(r.replace(/[°ø+]|M?7$/g, '').toUpperCase());
         const sc = harmonyScale(k.t, k.minor);
         const ps = [0, 2, 4, ...(/7$/.test(r) ? [6] : [])].map(i => sc[(deg + i) % 7]);
-        return { notes: ps.map(p => ({ l: p.l, a: p.a })), mode: 'set' };
+        return { notes: stackUp(ps, octIn(P, /fundamental en la octava (-?\d+)/)), mode: 'set' };
       }
       const d = degreeOfChord(flat, k)!;
       return { choice: romanOf(d.deg, d.kind) };
@@ -378,13 +414,13 @@ function oracle(ex: Exercise, id: string): Want {
       const nat = k.minor ? scaleOf({ ...k.t, o: 4 }, 'menor natural') : sc;
       // El V de una tonalidad menor es mayor (escala armónica); los demás grados, de la menor natural.
       const degName = (deg: number) => { const r = ROMAN[deg]; const an = analyzeChord([0, 2, 4].map(i => (deg === 4 ? sc : nat)[(deg + i) % 7]))!; return an.kind === 'menor' ? r.toLowerCase() : an.kind === 'disminuido' ? `${r.toLowerCase()}°` : r; };
-      const w = P.match(/escribe las notas del (V7?|vii°7?|viiø7)\/(\S+?) \(/);
+      const w = P.match(/escribe las notas del (V7?|vii°7?|viiø7)\/(\S+?) en estado fundamental/);
       if (w) {
         const deg = ROMAN.indexOf(w[2].toUpperCase().replace('°', ''));
         const target = nat[deg];
         const root = w[1].startsWith('V') ? move({ ...target, o: 4 }, 4, 7) : move({ ...target, o: 4 }, -1, -1);
         const kind = w[1] === 'V' ? 'mayor' : w[1] === 'V7' ? 'séptima de dominante' : w[1] === 'vii°' ? 'disminuido' : w[1] === 'viiø7' ? 'semidisminuido' : 'séptima disminuida';
-        return { notes: chordOf(root, kind).map(p => ({ l: p.l, a: p.a })), mode: 'set' };
+        return { notes: stackUp(chordOf(root, kind), octIn(P, /fundamental en la octava (-?\d+)/)), mode: 'set' };
       }
       const ps = /suena/.test(P) ? P.match(/\(([^)]*)\)/)![1].split(', ').map(pt) : flat;
       const an = analyzeChord(ps)!;
@@ -402,7 +438,7 @@ function oracle(ex: Exercise, id: string): Want {
       const b6 = move(t, 5, 8), one = t, s4 = move(t, 3, 6), two = move(t, 1, 2), b3 = move(t, 2, 3);
       const AUG: Record<string, Pt[]> = { 'It+6': [b6, one, s4], 'Fr+6': [b6, one, two, s4], 'Al+6': [b6, one, b3, s4] };
       const which = P.match(/\((N6|It\+6|Fr\+6|Al\+6)\)/)?.[1];
-      if (which) return { notes: (which === 'N6' ? n6 : AUG[which]).map(p => ({ l: p.l, a: p.a })), mode: 'set' };
+      if (which) return { notes: stackUp(which === 'N6' ? n6 : AUG[which], octIn(P, /bajo en la octava (-?\d+)/)), mode: 'set' };
       const k2 = setKey(flat);
       const found = Object.entries({ N6: n6, ...AUG }).find(([, v]) => setKey(v) === k2)?.[0];
       return { choice: (l: string) => !!found && l.includes(`(${found})`) };
@@ -620,7 +656,10 @@ function compare(spec: AnswerSpec, want: Want, where: string, id: string, ex: Ex
   if ('notes' in want) {
     if (spec.kind !== 'notes') return fail(id, where, `se esperaban notas y la respuesta es ${spec.kind}`);
     const got = spec.target.map(pt);
-    const w = want.notes.map(p => (spec.octave ? p : { l: p.l, a: p.a }));
+    // Toda escritura de notas lleva octava: el oráculo también tiene que calcularla.
+    if (!spec.octave) return fail(id, where, `la respuesta con notas no pide octava: «${plain(ex.prompt).slice(0, 100)}»`);
+    if (want.notes.some(p => p.o === undefined)) return fail(id, where, `el oráculo no calcula la octava: «${plain(ex.prompt).slice(0, 100)}»`);
+    const w = want.notes;
     const ok = spec.mode === 'seq' ? sameNotes(w, got) : spec.mode === 'set' ? setKey(w) === setKey(got) : name(w[0], false) === name(got[0], false) && setKey(w) === setKey(got);
     if (!ok) fail(id, where, `«${plain(ex.prompt).slice(0, 140)}»\n     el ejercicio espera: ${spec.target.join(' ') || 'ninguna'} [${spec.mode}]\n     el oráculo calcula: ${w.map(p => name(p, !!spec.octave)).join(' ') || 'ninguna'}`);
     if (want.mode && want.mode !== spec.mode && !(want.mode === 'set' && spec.mode === 'chord')) fail(id, where, `modo ${spec.mode}, el oráculo esperaba ${want.mode}`);

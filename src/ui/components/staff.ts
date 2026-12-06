@@ -3,7 +3,7 @@
 // alteraciones previas del compás), barras de compás y textos bajo las notas. Sin fuentes musicales: todo
 // se dibuja con trazos, así funciona sin conexión y en cualquier navegador.
 import type { AudioSpec, Clef, Dur, StaffCol, StaffSpec } from '../../domain/types';
-import { CLEF_BOTTOM, CLEF_LINE } from '../../domain/music/shared';
+import { CLEF_BOTTOM, CLEF_LINE, keyPositions } from '../../domain/music/shared';
 import { describeStaff } from '../../domain/music/describe';
 import { P, keyAlt, type FullPitch } from '../../core/music/theory';
 import { esc, notes as localize, rich } from '../adapters/katex';
@@ -15,19 +15,6 @@ const S = 10;            // separación entre líneas
 const H = S / 2;         // media separación (una posición)
 const ACC_W = 11;
 const dia = (p: FullPitch) => p.oct * 7 + p.step;
-
-/** Posiciones de las alteraciones de la armadura (0 = 1.ª línea) en clave de sol; las demás se derivan. */
-const SHARP_TREBLE = [8, 5, 9, 6, 3, 7, 4];
-const FLAT_TREBLE = [4, 7, 3, 6, 2, 5, 1];
-function keyPositions(clef: Clef, k: number): number[] {
-  const n = Math.abs(k), sharp = k > 0;
-  if (clef === 'tenor') return (sharp ? [2, 6, 3, 7, 4, 8, 5] : [5, 8, 4, 7, 3, 6, 2]).slice(0, n);
-  const base = (sharp ? SHARP_TREBLE : FLAT_TREBLE).slice(0, n);
-  // Desplazamiento desde la clave de sol (1.ª línea = Mi4, posición 30): la misma nota en la otra clave.
-  const shift = ((((30 - CLEF_BOTTOM[clef]) % 7) + 7 + 3) % 7) - 3;
-  // Se conserva el dibujo de la clave de sol, desplazado al nombre de cada nota y dentro del pentagrama.
-  return base.map(p => { let q = p + shift; while (q > 9) q -= 7; while (q < 0) q += 7; return q; });
-}
 
 // ── Glifos ───────────────────────────────────────────────────────────────────
 

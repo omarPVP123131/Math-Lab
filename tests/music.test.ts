@@ -102,6 +102,14 @@ ok(st(ch, 'Mi4 Do5 Sol4') === 'correct' && st(ch, 'Do4 Mi4 Sol4') === 'partial',
 const one = spec(['G#2'], 'seq', true);
 ok(st(one, 'Sol#2') === 'correct' && st(one, 'Sol#3') === 'partial' && st(one, 'Lab2') === 'partial' && st(one, 'Sol#') === 'error', 'una nota con octava');
 ok(st(spec([], 'seq', false), 'ninguna') === 'correct', 'sin alteraciones');
+// Con octava (toda la escritura de notas): la tónica final solo vale una octava arriba; el conjunto, por altura exacta.
+const sco = { ...spec(['D4', 'E4', 'F#4', 'G4', 'A4', 'B4', 'C#5'], 'seq', true), scale: true };
+ok(st(sco, 'Re4 Mi4 Fa#4 Sol4 La4 Si4 Do#5') === 'correct' && st(sco, 'D4 E4 F#4 G4 A4 B4 C#5 D5') === 'correct', 'escala con octava (con o sin la tónica aguda)');
+ok(st(sco, 'D4 E4 F#4 G4 A4 B4 C#5 D4') !== 'correct' && st(sco, 'D4 E4 F#4 G4 A4 B4 C#4') === 'partial' && st(sco, 'D E F# G A B C#') === 'error', 'escala con octava: la tónica en la octava equivocada no pasa');
+const cho = spec(['E4', 'G4', 'C5'], 'set', true);
+ok(st(cho, 'Do5 Mi4 Sol4') === 'correct' && st(cho, 'Do4 Mi4 Sol4') === 'partial' && st(cho, 'Mi4 Sol4') !== 'correct', 'acorde con octava: altura exacta, sin importar el orden');
+const arm = spec(['F#5', 'C#5'], 'seq', true);
+ok(st(arm, 'Fa#5 Do#5') === 'correct' && st(arm, 'F#4 C#4') === 'partial' && st(arm, 'C#5 F#5') === 'partial', 'armadura con octava: posición y orden');
 ok(st(sc, '⟪D⟫,\\ ⟪E⟫,\\ ⟪F#⟫,\\ ⟪G⟫,\\ ⟪A⟫,\\ ⟪B⟫,\\ ⟪C#⟫') === 'correct', 'acepta la respuesta oficial (LaTeX con marcas)');
 
 // ── Pentagrama ──
