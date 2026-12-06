@@ -101,7 +101,7 @@ test('verdadera o falsa por condición y solución con tabla de rastreo accesibl
   await axe(page);
 });
 
-test('completar el ciclo: el encabezado correcto entre errores típicos', async ({ page }) => {
+test('completar el ciclo: el encabezado correcto entre errores típicos, escrito en cada lenguaje', async ({ page }) => {
   const id = 'pl-complete/2/9';
   const a = exOf(id).answer;
   if (a.kind !== 'choice') throw new Error('se esperaba opción múltiple');
@@ -113,6 +113,22 @@ test('completar el ciclo: el encabezado correcto entre errores típicos', async 
   await expect(feedback(page)).toHaveClass(/correct/);
   await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
+  // Desde 0.36.0, en Python y en Rust las opciones, el listado y la solución se escriben en ese lenguaje.
+  const right = page.locator(`button.choice[data-choice="${a.correct}"]`);
+  await expect(right).toHaveText('int i = 5; i < 9; i++');
+  if (!(await page.locator('.solution').isVisible())) await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  const tabs = page.getByRole('tablist').first();
+  await tabs.getByRole('tab', { name: 'Python' }).click();
+  await expect(page.getByRole('tabpanel').first()).toContainText('__________:');
+  await expect(right).toHaveText('for i in range(5, 9)');
+  await expect(page.locator('.solution .final')).toContainText('for i in range(5, 9)');
+  await expect(page.locator('.solution .st-table').first()).toContainText('range(4, 9)');
+  await tabs.getByRole('tab', { name: 'Rust' }).click();
+  await expect(right).toHaveText('for i in 5..9');
+  await expect(page.locator('.solution .st-table').first()).toContainText('4..=8');
+  await tabs.getByRole('tab', { name: 'C', exact: true }).click();
+  await expect(right).toHaveText('int i = 5; i < 9; i++');
 });
 
 test('los ejercicios de expresiones también cambian de lenguaje: programa completo en cada pestaña', async ({ page }) => {
@@ -364,10 +380,10 @@ test('Python: pestaña en los listados (o la razón de que no haya versión) y f
   await expect(panel).toContainText('n //= 2');
   await expect(panel).not.toContainText('printf');
   // Un ejercicio sin versión en Python lo explica y muestra el programa en C.
-  await openExercise(page, 'pl-complete/2/1');
+  await openExercise(page, 'pe-eval/3/1');
   await expect(page.getByRole('tab', { name: 'Python' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.code-note')).toContainText('no tiene versión en Python');
-  await expect(page.getByRole('tabpanel')).toContainText('printf');
+  await expect(page.getByRole('tabpanel')).toContainText('int main(void)');
   // Escritura en Python: el código inicial es def, Enter sangra después de «:» y se verifica con las pruebas.
   const id = 'pw-arr/3/3';
   const a = exOf(id).answer;
@@ -402,7 +418,7 @@ test('Rust: pestaña en los listados (o la razón de que no haya versión) y fun
   await expect(panel).toContainText('print!("{} ", n);');
   await expect(panel).not.toContainText('printf');
   // Un ejercicio sin versión en Rust (el verificador de préstamos no lo permitiría) lo explica y muestra el programa en C.
-  await openExercise(page, 'pp-alias/2/1');
+  await openExercise(page, 'pp-alias/3/1');
   await expect(page.getByRole('tab', { name: 'Rust' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.code-note')).toContainText('no tiene versión en Rust');
   await expect(page.getByRole('tabpanel')).toContainText('printf');

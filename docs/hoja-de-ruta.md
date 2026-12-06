@@ -92,6 +92,12 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.33.0 (publicada) | Escritura con matrices | Funciones que reciben una matriz de enteros (`int m[][C]`, `int[][]`, lista de listas, `&[[i32; C]]`) y sus dimensiones: sumas por renglón y columna, máximo, diagonales, borde, simétrica, triangular, cuadrado mágico, transponer y puntos silla |
 | 0.34.0 (publicada) | Escritura con estructuras | Funciones que reciben una estructura (por valor o por referencia) o un arreglo de estructuras con campos enteros: área, horas, cuadrantes, mover y actualizar campos, aprobados, promedio, inventario, el mejor alumno, buscar por código, ordenar por nota y desempatar, descuentos y el más cercano |
 | 0.35.0 (publicada) | Cuatro niveles | Básico, Normal, Intermedio y Difícil en todos los tipos: el antiguo Básico pasa a Normal y el nuevo Básico toma los casos más directos (números chicos, subtipos sencillos); en el simulacro, el nivel mixto reparte 15/35/30/20 % |
+| 0.36.0 (publicada) | Completar el hueco en Python y Rust | Las opciones, el listado y la solución de los ejercicios de completar (encabezado de un ciclo, caso base, comparación de un ordenamiento, índices válidos, condición sobre una matriz) en el lenguaje de la pestaña, con las reglas de cada uno (`a[-1]` en Python, `panic` en Rust) |
+| Siguiente | Programación 2 | Clases (constructores, encapsulamiento, métodos), listas ligadas, pilas y colas, en los cinco lenguajes |
+
+### Teoría musical
+
+Materia nueva, después de Programación 2. Alcance decidido con el usuario (30 de noviembre de 2026): desde lo básico hasta lo que pide el examen de admisión a la Facultad de Música (FaM, UNAM) y a los conservatorios, incluida la armonía de nivel universitario. Las notas se nombran a elección del alumno: Do, Re, Mi… o C, D, E… Habrá ejercicios con pentagrama dibujado (claves de sol y de fa) y con audio en el navegador (identificar de oído intervalos, acordes y escalas).
 
 ### Geometría
 

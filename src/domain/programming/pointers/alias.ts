@@ -1,4 +1,5 @@
-// Arreglos y alias: un apuntador a un arreglo (int *b = a en C y C++; int[] b = a en Java) no es una copia,
+// Arreglos y alias: un apuntador a un arreglo (int *b = a en C y C++; int[] b = a en Java; b = a en Python;
+// let b = &mut a en Rust, solo en el nivel normal: los demás no pasan el verificador de préstamos) no es una copia,
 // es otro nombre para el mismo arreglo. Nivel normal: alias frente a copia elemento por elemento. Nivel intermedio: una
 // función que reasigna su parámetro arreglo a un arreglo local (desde ahí sus cambios ya no llegan a main),
 // el error clásico de Java. Nivel difícil: intercambiar dos apuntadores a arreglos (los arreglos no cambian) y
@@ -23,15 +24,16 @@ function level1(r: Rng): Built {
   const a = Array.from({ length: n }, () => r.int(1, 9));
   const j = r.int(0, n - 1), q = r.int(0, n - 1);
   const build = (alias: boolean): Program => ({ funcs: [], main: [
+    // c se copia antes de tomar el alias b: así, en Rust, b (&mut a) se usa una sola vez y no se cruza con a.
     arr('a', a), decl('int', ['n', k(n)]),
-    ...(alias ? [ptr('b', 'a', 'name')] : [zeros('b', n), copyLoop('b', 'a')]),
     zeros('c', n), copyLoop('c', 'a'),
+    ...(alias ? [ptr('b', 'a', 'name')] : [zeros('b', n), copyLoop('b', 'a')]),
     aset('b', k(j), k(100)), aset('c', k(q), k(200)),
     ...show('a', 'a: '), ...show('c', 'c: '),
   ] });
   return {
     prog: build(true),
-    explain: `${c('b')} no es un arreglo nuevo: ${c('int *b = a;')} (en Java ${c('int[] b = a;')}) hace que ${c('b')} se refiera al mismo arreglo que ${c('a')}, así que ${c(`b[${j}] = 100`)} cambia ${c(`a[${j}]`)}. ${c('c')} sí es otro arreglo: el ciclo copia los valores uno por uno y ${c(`c[${q}] = 200`)} no afecta a ${c('a')}.`,
+    explain: `${c('b')} no es un arreglo nuevo: ${c('int *b = a;')} (en Java ${c('int[] b = a;')}, en Python ${c('b = a')}, en Rust ${c('let b = &mut a;')}) hace que ${c('b')} se refiera al mismo arreglo que ${c('a')}, así que ${c(`b[${j}] = 100`)} cambia ${c(`a[${j}]`)}. ${c('c')} sí es otro arreglo: el ciclo copia los valores uno por uno y ${c(`c[${q}] = 200`)} no afecta a ${c('a')}.`,
     hint: 'Copiar un arreglo requiere un ciclo; asignar el nombre solo copia la dirección (o la referencia).',
     traps: [{ prog: build(false), message: 'Esa sería la salida si int *b = a (int[] b = a en Java) copiara el arreglo. Solo copia la dirección: b y a son el mismo arreglo.' }],
   };

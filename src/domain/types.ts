@@ -91,7 +91,18 @@ export interface Step {
   table?: TableSpec;
   /** Programa en cada lenguaje (p. ej. la solución de un ejercicio de escritura de programas) */
   code?: CodeListing;
+  /**
+   * Texto y tabla del paso cuando el listado se ve en Python o en Rust (desde 0.36.0; p. ej. las opciones de un
+   * ejercicio de completar el hueco escritas en ese lenguaje). Sin esto, el paso es el mismo en todos.
+   */
+  byLang?: Partial<Record<'py' | 'rs', { text?: string; table?: TableSpec }>>;
 }
+
+/**
+ * Opción de una pregunta de opción múltiple. `langLabel` (desde 0.36.0) es su texto cuando el listado del
+ * enunciado se ve en ese lenguaje: el código de la opción escrito en Python o en Rust.
+ */
+export interface ChoiceOption { id: string; label: string; langLabel?: Partial<Record<CodeLang, string>> }
 
 export interface TableSpec { head: string[]; rows: string[][]; caption?: string }
 
@@ -182,7 +193,7 @@ export type AnswerSpec =
    * `noun`: cómo llamar a los valores en los mensajes (singular, plural).
    */
   | { kind: 'reals'; targets: string[]; label?: string; single?: boolean; noun?: [string, string]; traps?: Trap<string[]>[] }
-  | { kind: 'choice'; options: { id: string; label: string }[]; correct: string }
+  | { kind: 'choice'; options: ChoiceOption[]; correct: string }
   /**
    * salida de un programa, como texto: se compara línea por línea sin tener en cuenta los espacios al
    * final de cada línea ni las líneas vacías del final

@@ -12,7 +12,7 @@ import {
   planExam, remainingMs, scoreExam, suggestedMinutes, timeIsUp,
   type ExamAnswer, type ExamConfig, type ExamLevel, type ExamMark, type ExamSession, type MarkStatus,
 } from '../../domain/exam';
-import { AREA_LABEL, AREA_ORDER, AREA_TOPICS, DIFFICULTY_LABEL, TOPIC_LABEL, areaAvailable, type Area, type CodeLang, type Exercise, type Topic } from '../../domain/types';
+import { AREA_LABEL, AREA_ORDER, AREA_TOPICS, DIFFICULTY_LABEL, TOPIC_LABEL, areaAvailable, type Area, type ChoiceOption, type CodeLang, type Exercise, type Topic } from '../../domain/types';
 import { randomSeed, viewHash, type View } from '../../services/router';
 import { storage } from '../../services/storage';
 import { announce, focusableWhenScrollable } from '../a11y';
@@ -49,15 +49,22 @@ function untouchedCode(ex: Exercise, raw: Record<string, string>): boolean {
   return Object.entries(raw).every(([k, v]) => !k.startsWith('code:') || v.trim() === (starter[k.slice(5)] ?? '').trim());
 }
 
+/** La respuesta correcta: una opción con código se muestra en el lenguaje del listado. */
+function keyHtml(ex: Exercise, lang: CodeLang): string {
+  const a = ex.answer;
+  const alt = a.kind === 'choice' ? a.options.find(o => o.id === a.correct)?.langLabel?.[lang] : undefined;
+  return alt ? rich(alt) : tex(ex.answerTex, true);
+}
+
 /** La respuesta del alumno, para la revisión. */
-function answerView(ex: Exercise, a: ExamAnswer | null): HTMLElement {
+function answerView(ex: Exercise, a: ExamAnswer | null, lang: CodeLang): HTMLElement {
   if (!a || isBlank(a.inputs)) return h('p', { class: 'exr-none' }, 'Sin respuesta.');
   const spec = ex.answer;
   const raw = a.raw;
   const math = (v: string) => focusableWhenScrollable(h('div', { class: 'exr-math', html: tex(v, true) }), 'Respuesta (desplazable con las flechas)');
-  const optionLabel = (options: { id: string; label: string }[], id: string | undefined) => {
+  const optionLabel = (options: ChoiceOption[], id: string | undefined) => {
     const o = options.find(x => x.id === id);
-    return h('div', { class: 'exr-choice', html: o ? rich(o.label) : '—' });
+    return h('div', { class: 'exr-choice', html: o ? rich(o.langLabel?.[lang] ?? o.label) : '—' });
   };
   if (spec.kind === 'choice') return optionLabel(spec.options, raw.choice ?? a.inputs.choice);
   if (spec.kind === 'code') {
@@ -257,6 +264,7 @@ export function ExamPage(store: Store, ctl: Controller, runner: ExamRunner): HTM
     let s = start;
     const exs = runner.exercises();
     let fields: Fields | null = null;
+    let statement: ReturnType<typeof Statement> | null = null;
     let dirty = false;
     let saveTimer = 0;
     let shownIndex = -1;
@@ -318,7 +326,8 @@ export function ExamPage(store: Store, ctl: Controller, runner: ExamRunner): HTM
       clear(qHead); clear(qBody); clear(answerBox);
       qHead.append(h('p', { class: 'ex-topic' }, `${TOPIC_LABEL[it.topic]} · ${LEVEL_LABEL[it.difficulty]}`),
         h('h3', { class: 'ex-title', id: 'exq-title', tabindex: -1 }, `Pregunta ${i + 1} de ${s.items.length}`));
-      qBody.appendChild(Statement(ex, lang(), onLang).el);
+      statement = Statement(ex, lang(), onLang);
+      qBody.appendChild(statement.el);
       const mathy = ex.answer.kind !== 'output' && ex.answer.kind !== 'code' && ex.answer.kind !== 'choice' && ex.answer.kind !== 'regions';
       // Enter (o elegir una opción) solo guarda: no se califica hasta entregar.
       fields = AnswerFields(ex.answer, () => { dirty = true; save(); }, mathy ? kbBtn : undefined, { lang: lang(), onLang }, { idPrefix: 'exf', onChange: changed });
@@ -383,7 +392,8 @@ export function ExamPage(store: Store, ctl: Controller, runner: ExamRunner): HTM
     next.addEventListener('click', () => go(s.current + 1));
     flag.addEventListener('click', () => { save(); s = runner.flag(s, s.current); const on = s.flagged.includes(s.current); flag.setAttribute('aria-pressed', String(on)); flag.classList.toggle('on', on); drawNav(); });
     submitBtn.addEventListener('click', confirmSubmit);
-    const syncKb = () => { const on = store.get().prefs.keyboard; kbBtn.classList.toggle('on', on); kbBtn.setAttribute('aria-pressed', String(on)); };
+    // Al cambiar de lenguaje, el listado y las opciones con código lo siguen.
+    const syncKb = () => { const on = store.get().prefs.keyboard; kbBtn.classList.toggle('on', on); kbBtn.setAttribute('aria-pressed', String(on)); statement?.setLang(lang()); fields?.setLang(lang()); };
     syncKb();
     const offPrefs = store.on(['prefs'], syncKb);
 
@@ -454,24 +464,36 @@ export function ExamPage(store: Store, ctl: Controller, runner: ExamRunner): HTM
     }
     // Revisión de cada pregunta: enunciado, respuesta del alumno, respuesta correcta y solución.
     const review = h('section', { class: 'exam-review', 'aria-labelledby': 'exr-t' }, h('h3', { id: 'exr-t' }, 'Revisión de las preguntas'));
+    // Al cambiar de lenguaje en un listado, todas las preguntas lo siguen: listado, respuestas y solución.
+    const syncs: ((l: CodeLang) => void)[] = [];
+    const offLang = store.on(['prefs'], () => syncs.forEach(f => f(lang())));
+    leave = offLang;
     s.items.forEach((it, i) => {
       const ex = exs[i]; if (!ex) return;
       const m = marks[i] ?? { status: 'blank' as const, message: '' };
       const solSlot = h('div', { class: 'exr-sol' });
       const det = h('details', { class: 'exr-sol-d' }, h('summary', {}, 'Solución paso a paso'), solSlot) as HTMLDetailsElement;
-      det.addEventListener('toggle', () => { if (det.open && !solSlot.firstChild) solSlot.appendChild(Solution(ex, lang(), onLang, { all: true, heading: 'h4' })); });
+      let sol: ReturnType<typeof Solution> | null = null;
+      det.addEventListener('toggle', () => { if (det.open && !solSlot.firstChild) { sol = Solution(ex, lang(), onLang, { all: true, heading: 'h4' }); solSlot.appendChild(sol); } });
+      const statement = Statement(ex, lang(), onLang);
+      const mine = h('div', {}, answerView(ex, s.answers[i], lang()));
+      const keyMath = h('div', { class: 'exr-math', html: keyHtml(ex, lang()) });
+      syncs.push(l => {
+        statement.setLang(l); sol?.setLang(l);
+        if (ex.answer.kind === 'choice') { clear(mine); mine.appendChild(answerView(ex, s.answers[i], l)); keyMath.innerHTML = keyHtml(ex, l); }
+      });
       const msg = m.message.replace(/^¡Correcto!\s*/, '');
       review.appendChild(h('article', { class: `card exr exr-${m.status}`, id: `exr-${i + 1}`, 'aria-labelledby': `exr-${i + 1}-t` },
         h('header', { class: 'exr-head' },
           h('h4', { id: `exr-${i + 1}-t` }, `Pregunta ${i + 1}`),
           h('span', { class: 'exr-topic' }, `${TOPIC_LABEL[it.topic]} · ${LEVEL_LABEL[it.difficulty]}`),
           h('span', { class: `exr-badge exs-${m.status}` }, h('span', { html: icon(STATUS_ICON[m.status], 13) }), STATUS_LABEL[m.status])),
-        Statement(ex, lang(), onLang).el,
+        statement.el,
         h('div', { class: 'exr-cols' },
-          h('div', { class: 'exr-mine' }, h('p', { class: 'exr-lbl' }, 'Su respuesta'), answerView(ex, s.answers[i]),
+          h('div', { class: 'exr-mine' }, h('p', { class: 'exr-lbl' }, 'Su respuesta'), mine,
             msg && m.status !== 'blank' && m.status !== 'correct' ? h('p', { class: 'exr-msg', html: rich(msg) }) : null),
           h('div', { class: 'exr-key' }, h('p', { class: 'exr-lbl' }, 'Respuesta correcta'),
-            focusableWhenScrollable(h('div', { class: 'exr-math', html: tex(ex.answerTex, true) }), 'Respuesta correcta (desplazable con las flechas)'))),
+            focusableWhenScrollable(keyMath, 'Respuesta correcta (desplazable con las flechas)'))),
         det));
     });
     el.appendChild(review);
@@ -500,7 +522,7 @@ export function ExamPage(store: Store, ctl: Controller, runner: ExamRunner): HTM
     };
     const space = (ex: Exercise) => {
       const k = ex.answer.kind;
-      if (k === 'choice') return h('ol', { class: 'exp-options', type: 'a' }, ...ex.answer.options.map(o => h('li', { html: rich(o.label) })));
+      if (k === 'choice') return h('ol', { class: 'exp-options', type: 'a' }, ...ex.answer.options.map(o => h('li', { html: rich(o.langLabel?.[lang()] ?? o.label) })));
       if (k === 'proof') return h('ol', { class: 'exp-parts' }, ...ex.answer.parts.map(p => h('li', {}, h('b', {}, `${p.title}. `), h('span', { html: rich(p.prompt) }),
         p.spec.kind === 'choice' ? h('ol', { class: 'exp-options', type: 'a' }, ...p.spec.options.map(o => h('li', { html: rich(o.label) }))) : h('div', { class: 'exp-space sm' }))));
       return h('div', { class: `exp-space${k === 'code' ? ' xl' : k === 'output' ? ' lg' : ''}` });

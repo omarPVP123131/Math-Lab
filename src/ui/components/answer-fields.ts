@@ -61,11 +61,17 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
   let wantFocus = false;
   let focusRegions: (() => void) | null = null;
 
+  // Opciones con código: su texto sigue al lenguaje del listado (langLabel; si no, el de C, C++ y Java).
+  const choiceLabels: (() => void)[] = [];
+  let choiceLang: CodeLang = code?.lang ?? 'c';
   if (spec.kind === 'choice') {
     const group = h('div', { class: 'choices', role: 'group', 'aria-label': 'Elija una opción' });
     for (const o of spec.options) {
       const math = o.label.includes('$');
-      const b = h('button', { class: `choice${math ? ' math' : ''}`, type: 'button', 'aria-pressed': 'false', 'data-choice': o.id, html: math && spec.options.length > 2 ? `<span class="choice-id">${o.id})</span><span class="choice-body">${rich(o.label)}</span>` : rich(o.label) });
+      const b = h('button', { class: `choice${math ? ' math' : ''}`, type: 'button', 'aria-pressed': 'false', 'data-choice': o.id });
+      const paint = () => { const label = o.langLabel?.[choiceLang] ?? o.label; b.innerHTML = math && spec.options.length > 2 ? `<span class="choice-id">${o.id})</span><span class="choice-body">${rich(label)}</span>` : rich(label); };
+      paint();
+      if (o.langLabel) choiceLabels.push(paint);
       b.addEventListener('click', () => {
         choice = o.id;
         group.querySelectorAll('.choice').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', String(x === b)); });
@@ -238,7 +244,7 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
       (first?.el ?? el.querySelector('.choice') as HTMLElement | null)?.focus();
     },
     setChoiceLocked(locked) { el.querySelectorAll<HTMLButtonElement>('.choice').forEach(b => (b.disabled = locked)); },
-    setLang(l) { editor?.setLang(l); },
+    setLang(l) { editor?.setLang(l); if (l !== choiceLang) { choiceLang = l; choiceLabels.forEach(f => f()); } },
     snapshot() {
       const out: Record<string, string> = {};
       fields.forEach(f => { const v = f.raw(); if (v) out[f.key] = v; });

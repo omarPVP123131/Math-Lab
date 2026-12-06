@@ -6,7 +6,8 @@
 //   - Salida del programa: la salida real debe ser exactamente la esperada (salvo el salto de línea final).
 //   - Valores finales (fragmentos): se envuelve el fragmento en un programa que imprime cada variable
 //     preguntada, y cada condición de las partes «verdadera o falsa»; los números se comparan con 10⁻⁹.
-//   - Completar el ciclo: con el encabezado correcto en el espacio en blanco, la salida es la del enunciado.
+//   - Completar el hueco: con la opción correcta en el espacio en blanco (en Python y Rust, escrita en ese
+//     lenguaje), la salida es la del enunciado.
 //   - Escritura de programas: las funciones de la solución con un main que ejecuta todos los casos de prueba
 //     (separados por una línea ---); la salida de cada caso debe ser la esperada.
 //
@@ -103,10 +104,18 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
   if (a.kind === 'output') return { id, code: { c: code.c, cpp: code.cpp, java: code.java.replace('public class Main', `public class P${n}`), ...(code.py !== undefined ? { py: code.py } : {}), ...(code.rs !== undefined ? { rs: rsFull(code.rs) } : {}) }, check: { kind: 'exact', expected: a.expected } };
   if (a.kind === 'choice') {
     // Completar el ciclo: el encabezado correcto en el espacio en blanco.
-    const head = ticks(a.options.find(o => o.id === a.correct)!.label)!;
+    const right = a.options.find(o => o.id === a.correct)!;
+    const head = ticks(right.label)!;
     const fill = (s: string) => s.replace('__________', head);
     const javaHead = head; // int i = …; el mismo encabezado sirve en los tres lenguajes
-    return { id, code: { c: fill(code.c), cpp: fill(code.cpp), java: code.java.replace('__________', javaHead).replace('public class Main', `public class P${n}`) }, check: { kind: 'display', display: ex.display! } };
+    // Python y Rust: la opción escrita en ese lenguaje; con varios huecos, sus partes (separadas por «; ») en orden.
+    const fillIn = (src: string, label: string) => {
+      const parts = src.split('__________').length - 1 > 1 ? label.split('; ') : [label];
+      let k = 0;
+      return src.replace(/__________/g, () => parts[k++] ?? '__________');
+    };
+    const other = (l: 'py' | 'rs') => (code[l] !== undefined ? { [l]: (l === 'rs' ? rsFull : (x: string) => x)(fillIn(code[l]!, ticks(right.langLabel?.[l] ?? right.label)!)) } : {});
+    return { id, code: { c: fill(code.c), cpp: fill(code.cpp), java: code.java.replace('__________', javaHead).replace('public class Main', `public class P${n}`), ...other('py'), ...other('rs') }, check: { kind: 'display', display: ex.display! } };
   }
   const nums: string[] = [], values: number[] = [], conds: string[] = [], condVals: number[] = [];
   if (a.kind === 'number') {

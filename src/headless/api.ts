@@ -1,7 +1,7 @@
 // API sin interfaz: vistas serializables (JSON) de catálogo, ejercicios, pistas, soluciones y calificaciones.
 // Funciones puras sobre las capas core, domain y checking. No usa el DOM ni APIs de Node.
 import { answerKindsOf, byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
-import { DIFFICULTIES, DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER, type AnswerSpec, type Difficulty, type Exercise, type Topic, type VennSpec, type ArrowSpec, type GraphSpec, type CodeListing, type TableSpec } from '../domain/types';
+import { DIFFICULTIES, DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER, type AnswerSpec, type ChoiceOption, type Difficulty, type Exercise, type Topic, type VennSpec, type ArrowSpec, type GraphSpec, type CodeListing, type TableSpec } from '../domain/types';
 import { answerFields, answerKeys, proofPart } from '../domain/answer-fields';
 import { exerciseId, parseExerciseId, type Attempt } from '../domain/practice';
 import { check, normalizeInputs, validateField, type CheckResult } from '../checking';
@@ -104,7 +104,8 @@ export interface ExerciseView {
     kind: AnswerSpec['kind'];
     fields: FieldView[];
     /** sólo en preguntas de opción múltiple */
-    options?: { id: string; label: string }[];
+    /** opciones; `langLabel` es su texto en Python o Rust cuando el listado está en ese lenguaje */
+    options?: ChoiceOption[];
     /** código inicial del editor en cada lenguaje (respuestas de tipo code) */
     starter?: CodeListing;
     /** cómo construir el objeto `answers` */

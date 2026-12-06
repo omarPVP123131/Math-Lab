@@ -7,13 +7,13 @@
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
-import { arr, at, bin, call, code, decl, listingOf, print, run, set, v, type Expr, type Program, type Stmt, withoutPy, LANGS } from '../lang';
+import { arr, at, bin, call, code, decl, listingOf, print, run, set, v, type Expr, type Program, type RunOptions, type Stmt, LANGS } from '../lang';
+import { BLANK, PY_NEGATIVE, langOptions, langStep, otherVersions, pyProse, withOther, type ResultLang } from '../blanks';
 import { c, outputTex, stmtCode, type Base } from '../shared';
 import {
   BIN_COND, BIN_HI, BIN_LO, BUBBLE_CMP, HI, I, INSERTION_COND, J, LO, MID, N, SELECTION_CMP, binaria, bubble, forI, insertion, k, muestra, selection, show, sortedDistinct, values, type BinParts,
 } from './lib';
 
-const BLANK = '__________';
 type Piece = { kind: 'cond'; e: Expr } | { kind: 'stmt'; s: Stmt };
 interface Variant { prog: (p: Piece) => Program; correct: Piece; wrong: Piece[]; explain: string; hint: string }
 
@@ -96,10 +96,11 @@ function variant(r: Rng, d: number): Variant {
 }
 
 /** Salida de un programa, o la razón por la que no termina bien. */
-function outcome(p: Program): { out: string | null; why?: string } {
-  try { return { out: run(p, { maxSteps: 3000 }).out.replace(/\n+$/, '') }; } catch (e) {
+function outcome(p: Program, lang: ResultLang = 'c', opts: RunOptions = {}): { out: string | null; why?: string } {
+  try { return { out: run(p, { maxSteps: 3000, ...opts }).out.replace(/\n+$/, '') }; } catch (e) {
     const m = (e as Error).message;
-    return { out: null, why: /pasos/.test(m) ? 'no termina (ciclo infinito)' : /fuera de/.test(m) ? 'se sale del arreglo (en Java, ArrayIndexOutOfBoundsException)' : 'no es válido' };
+    const outside = lang === 'py' ? 'se sale de la lista (IndexError)' : lang === 'rs' ? 'se sale del arreglo (el programa se detiene con panic)' : 'se sale del arreglo (en Java, ArrayIndexOutOfBoundsException)';
+    return { out: null, why: /pasos/.test(m) ? 'no termina (ciclo infinito)' : /fuera de/.test(m) ? outside : 'no es válido' };
   }
 }
 
@@ -131,10 +132,14 @@ export const poComplete: Generator = {
 
 function make(base: Base, r: Rng, vt: Variant, target: string, wrong: { p: Piece; out: string | null; why?: string }[]) {
   const all = r.shuffle([{ p: vt.correct, out: target as string | null, why: undefined as string | undefined, ok: true }, ...wrong.map(w => ({ ...w, ok: false }))]);
-  const options = all.map((o, i) => ({ id: 'abcd'[i], label: c(pieceText(o.p)) }));
-  const correctId = options[all.findIndex(o => o.ok)].id;
+  // En Python y Rust, cada opción se escribe en ese lenguaje (blanks.ts).
+  const ok = all.findIndex(o => o.ok);
+  const show = (o: { out: string | null; why?: string }) => (o.out === null ? o.why! : o.out.split('\n').map(l => c(l.trimEnd())).join(' ↵ '));
+  const other = otherVersions(all.map(o => vt.prog(o.p)), ok, all.map(o => pieceText(o.p)), { run: { maxSteps: 3000 }, describe: (p, l, opts) => show(outcome(p, l, opts)) });
+  const options = langOptions(all.map(o => pieceText(o.p)), other);
+  const correctId = options[ok].id;
   // Listado con la pieza en blanco: se genera con la opción correcta y se sustituye su texto.
-  const listing = withoutPy(listingOf(vt.prog(vt.correct)), 'Este ejercicio no tiene versión en Python: las opciones están escritas con la sintaxis de C, C++ y Java.');
+  const listing = withOther(listingOf(vt.prog(vt.correct)), other);
   const text = pieceText(vt.correct);
   const from = vt.correct.kind === 'cond' ? `(${text})` : text;
   const to = vt.correct.kind === 'cond' ? `(${BLANK})` : BLANK;
@@ -143,10 +148,9 @@ function make(base: Base, r: Rng, vt: Variant, target: string, wrong: { p: Piece
     if (parts.length !== 2) throw new Error(`po-complete: «${from}» aparece ${parts.length - 1} veces en el listado`);
     listing[key] = parts.join(to);
   }
-  const show = (o: { out: string | null; why?: string }) => (o.out === null ? o.why! : o.out.split('\n').map(l => c(l.trimEnd())).join(' ↵ '));
   const steps: Step[] = [
-    { text: vt.explain },
-    { text: 'Lo que hace el programa con cada opción:', table: { head: ['Opción', 'Código', 'Resultado'], rows: all.map((o, i) => [options[i].id + ')', options[i].label, show(o)]) } },
+    { text: vt.explain, byLang: { py: { text: pyProse(vt.explain) + (other.pyRules ? ` ${PY_NEGATIVE}` : '') } } },
+    langStep({ text: 'Lo que hace el programa con cada opción:', table: { head: ['Opción', 'Código', 'Resultado'], rows: all.map((o, i) => [options[i].id + ')', options[i].label, show(o)]) } }, 1, other, undefined, 2),
   ];
   return {
     ...base,

@@ -50,7 +50,7 @@ export function mdExercise(v: ExerciseView, ctx: MdContext = {}): string {
   if (v.graph) out.push('', ...graphLines(v.graph, ''));
   out.push('', '## Cómo responder', '');
   if (v.answer.options) {
-    out.push('Opciones:', ...v.answer.options.map(o => `- \`${o.id}\`: ${o.label}`));
+    out.push('Opciones:', ...v.answer.options.map(o => `- \`${o.id}\`: ${o.label}${o.langLabel ? ` (${Object.entries(o.langLabel).map(([l, x]) => `${l === 'py' ? 'Python' : 'Rust'}: ${x}`).join('; ')})` : ''}`));
   }
   for (const f of v.answer.fields) {
     out.push(`- Campo \`${f.key}\` (${f.label}): ${f.format}`, ...(f.examples.length ? [`  Ejemplos: ${f.examples.map(e => `\`${e}\``).join(', ')}`] : []));

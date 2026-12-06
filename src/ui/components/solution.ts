@@ -25,21 +25,36 @@ export function Solution(ex: Exercise, lang: CodeLang = 'c', onLang: (l: CodeLan
   const views: ReturnType<typeof CodeView>[] = [];
   const total = ex.steps.length;
   const list = h('ol', { class: 'steps' });
+  // Pasos con otra versión en Python o Rust (byLang): su texto y su tabla se repintan al cambiar de lenguaje.
+  const repaint: ((l: CodeLang) => void)[] = [];
+  const pick = <T>(base: T, l: CodeLang, alt: T | undefined) => ((l === 'py' || l === 'rs') && alt !== undefined && (!ex.code || ex.code[l]) ? alt : base);
   ex.steps.forEach((s, i) => {
+    const text = h('div', { class: 'st', html: rich(pick(s.text, lang, s.byLang?.[lang as 'py']?.text)) });
+    const tableBox = s.table ? h('div', { class: 'st-table', html: tableHtml(pick(s.table, lang, s.byLang?.[lang as 'py']?.table)) }) : null;
+    if (s.byLang) repaint.push(l => {
+      text.innerHTML = rich(pick(s.text, l, s.byLang?.[l as 'py']?.text));
+      if (tableBox && s.table) tableBox.innerHTML = tableHtml(pick(s.table, l, s.byLang?.[l as 'py']?.table));
+    });
     const li = h('li', { class: 'step', 'data-i': i, tabindex: -1 },
-      h('div', { class: 'st', html: rich(s.text) }),
+      text,
       s.math ? focusableWhenScrollable(h('div', { class: 'sm', html: texWrapped(s.math) })) : null,
       s.venn?.length ? h('div', { class: 'sv', html: s.venn.map(v => vennSvg(v)).join('') }) : null,
       s.arrows ? h('div', { class: 'sv', html: sagittalSvg(s.arrows) }) : null,
       s.graph ? h('div', { class: 'sv', html: digraphSvg(s.graph) }) : null,
       s.code ? (() => { const v = CodeView(s.code, lang, onLang); views.push(v); return h('div', { class: 'st-code' }, v.el); })() : null,
-      s.table ? focusableWhenScrollable(h('div', { class: 'st-table', html: tableHtml(s.table) }), 'Tabla (desplazable con las flechas)') : null);
+      tableBox ? focusableWhenScrollable(tableBox, 'Tabla (desplazable con las flechas)') : null);
     list.appendChild(li);
   });
   const counter = h('span', { class: 'counter' });
   const nextBtn = h('button', { class: 'btn', type: 'button' }, 'Siguiente paso');
   const allBtn = h('button', { class: 'btn ghost', type: 'button' }, 'Mostrar todo');
-  const finalMath = focusableWhenScrollable(h('div', { class: 'final-math', html: tex(ex.answerTex, true) }), 'Respuesta (desplazable con las flechas)');
+  // Si la respuesta es una opción con código, se muestra en el lenguaje del listado.
+  const answerHtml = (l: CodeLang) => {
+    const a = ex.answer;
+    const alt = a.kind === 'choice' ? a.options.find(o => o.id === a.correct)?.langLabel?.[l] : undefined;
+    return alt ? rich(alt) : tex(ex.answerTex, true);
+  };
+  const finalMath = focusableWhenScrollable(h('div', { class: 'final-math', html: answerHtml(lang) }), 'Respuesta (desplazable con las flechas)');
   const final = h('div', { class: 'final', hidden: true, tabindex: -1 }, h('span', { class: 'final-label' }, 'Respuesta'), finalMath);
   const controls = h('div', { class: 'sol-controls' }, nextBtn, allBtn);
 
@@ -70,6 +85,6 @@ export function Solution(ex: Exercise, lang: CodeLang = 'c', onLang: (l: CodeLan
   const section = h('section', { class: 'card solution', 'aria-label': 'Solución paso a paso', tabindex: -1 },
     h('div', { class: 'sol-head' }, h(opts.heading ?? 'h2', {}, 'Solución paso a paso'), opts.all ? null : counter),
     list, controls, final) as HTMLElement & { setLang(l: CodeLang): void };
-  section.setLang = l => views.forEach(v => v.setLang(l));
+  section.setLang = l => { views.forEach(v => v.setLang(l)); repaint.forEach(f => f(l)); if (ex.answer.kind === 'choice') finalMath.innerHTML = answerHtml(l); };
   return section;
 }

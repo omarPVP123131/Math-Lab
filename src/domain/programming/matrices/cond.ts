@@ -6,11 +6,11 @@
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
-import { at2, bin, code, decl, listingOf, mat, print, run, type Expr, type Program, withoutPy, LANGS } from '../lang';
+import { at2, bin, code, decl, listingOf, mat, print, run, type Expr, type Program, type RunOptions, LANGS } from '../lang';
+import { BLANK, langOptions, langStep, langText, otherVersions, withOther } from '../blanks';
 import { c, outputTex, type Base } from '../shared';
 import { I, J, byRows, iff, k } from './lib';
 
-const BLANK = '__________';
 const N = { k: 'var', name: 'n' } as Expr;
 const n1 = bin('-', N, k(1));
 const and = (a: Expr, b: Expr) => bin('&&', a, b), or = (a: Expr, b: Expr) => bin('||', a, b);
@@ -42,7 +42,7 @@ const program = (n: number, cond: Expr): Program => ({
   main: [mat('m', Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i * n + j + 1))), decl('int', ['n', k(n)]),
     byRows([iff(cond, [print(false, at2('m', I, J), ' ')], [print(false, '. ')])], [print(true)], N, N)],
 });
-const outOf = (p: Program) => { try { return run(p).out.replace(/\n+$/, ''); } catch { return null; } };
+const outOf = (p: Program, opts: RunOptions = {}) => { try { return run(p, opts).out.replace(/\n+$/, ''); } catch { return null; } };
 
 export const pmCond: Generator = {
   id: 'pm-cond',
@@ -73,17 +73,20 @@ export const pmCond: Generator = {
 
 function make(base: Base, r: Rng, n: number, correct: Cond, target: string, wrong: { c: Cond; out: string }[]) {
   const all = r.shuffle([{ c: correct, out: target, ok: true }, ...wrong.map(w => ({ ...w, ok: false }))]);
-  const options = all.map((o, i) => ({ id: 'abcd'[i], label: c(code(o.c.e)) }));
-  const correctId = options[all.findIndex(o => o.ok)].id;
-  const listing = withoutPy(listingOf(program(n, correct.e)), 'Este ejercicio no tiene versión en Python: las opciones están escritas con la sintaxis de C, C++ y Java.');
+  // En Python y Rust, cada opción se escribe en ese lenguaje (blanks.ts).
+  const ok = all.findIndex(o => o.ok);
+  const other = otherVersions(all.map(o => program(n, o.c.e)), ok, all.map(o => code(o.c.e)), { describe: (p, _l, opts) => outOf(p, opts) ?? '(no es válido)' });
+  const options = langOptions(all.map(o => code(o.c.e)), other);
+  const correctId = options[ok].id;
+  const listing = withOther(listingOf(program(n, correct.e)), other);
   const hole = `if (${code(correct.e)})`;
   for (const l of LANGS) {
     if (listing[l].split(hole).length !== 2) throw new Error(`el hueco no es único: ${hole}`);
     listing[l] = listing[l].replace(hole, `if (${BLANK})`);
   }
   const steps: Step[] = [
-    { text: `La matriz guarda ${c('i * n + j + 1')}: el número de cada casilla dice su posición (fila i, columna j, desde 0). La figura pedida es ${correct.what}. Cada opción selecciona:`, table: { head: ['Opción', 'Condición', 'Selecciona'], rows: all.map((o, i) => [options[i].id + ')', options[i].label, o.c.what]) } },
-    { text: `Solo ${options.find(o => o.id === correctId)!.label} produce exactamente la figura. En la diagonal principal i = j; en la secundaria i + j = n − 1 = ${n - 1}; arriba de una diagonal el índice que se compara es menor.` },
+    langStep({ text: `La matriz guarda ${c('i * n + j + 1')}: el número de cada casilla dice su posición (fila i, columna j, desde 0). La figura pedida es ${correct.what}. Cada opción selecciona:`, table: { head: ['Opción', 'Condición', 'Selecciona'], rows: all.map((o, i) => [options[i].id + ')', options[i].label, o.c.what]) } }, 1, other),
+    langText(lab => `Solo ${lab(ok)} produce exactamente la figura. En la diagonal principal i = j; en la secundaria i + j = n − 1 = ${n - 1}; arriba de una diagonal el índice que se compara es menor.`, all.map(o => code(o.c.e)), other),
   ];
   return {
     ...base,

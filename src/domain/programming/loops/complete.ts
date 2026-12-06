@@ -5,10 +5,10 @@
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
-import { bin, decl, emit, int, listing, print, run, set, step, v, type BinOp, type Expr, type Stmt, withoutPy, LANGS } from '../lang';
+import { bin, decl, emit, int, listing, print, run, set, step, v, type BinOp, type Expr, type Program, type RunOptions, type Stmt, LANGS } from '../lang';
+import { BLANK, langOptions, langStep, langText, otherVersions, withOther, type ResultLang } from '../blanks';
 import { c, outputTex, type Base } from '../shared';
 
-const BLANK = '__________';
 type Head = { init: Stmt; cond: Expr; upd: Stmt };
 /** Texto del encabezado «int i = 2; i <= 10; i += 2». */
 const headText = (h: Head, declare: boolean) => {
@@ -34,11 +34,14 @@ function variants(r: Rng, d: number): { correct: Head; wrong: Head[]; nested: bo
     if (r.bool()) {
       const k = r.int(1, 4), last = r.int(0, 6), cnt = r.int(4, 6), a = last + k * (cnt - 1);
       const dn = k === 1 ? step('i', '--') : set('i', int(k), '-=');
-      return { correct: mk(a, '>=', last, dn), nested: false, wrong: [mk(a, '>', last, dn), mk(a, '<=', last, dn), mk(a - k, '>=', last, dn), mk(a, '>=', last - k, dn), mk(a, '>', last - 1 - k, dn)] };
+      // Desde 0.36.0 no hay opción con la comparación al revés (i <= …, que no imprime nada): en Python y Rust
+      // ese ciclo no se escribe con range ni con un rango, y las opciones dejarían de ser del mismo tipo.
+      return { correct: mk(a, '>=', last, dn), nested: false, wrong: [mk(a, '>', last, dn), mk(a + k, '>=', last, dn), mk(a - k, '>=', last, dn), mk(a, '>=', last - k, dn), mk(a, '>', last - 1 - k, dn)] };
     }
     const m = r.pick([2, 3]), a = r.pick([1, 2, 3]), cnt = r.int(4, 6), last = a * m ** (cnt - 1);
     const mul = set('i', int(m), '*=');
-    return { correct: mk(a, '<=', last, mul), nested: false, wrong: [mk(a, '<', last, mul), mk(a * m, '<=', last, mul), mk(a, '<=', last * m, mul), mk(a, '<=', last, set('i', int(m), '+='))] };
+    // Todas las opciones multiplican (en Python y Rust son un while, y así cambian las mismas tres líneas).
+    return { correct: mk(a, '<=', last, mul), nested: false, wrong: [mk(a, '<', last, mul), mk(a * m, '<=', last, mul), mk(a, '<=', last * m, mul), mk(a, '<=', last, set('i', int(5 - m), '*='))] };
   }
   // Nivel difícil: encabezado del ciclo interno (j) de un triángulo.
   const n = r.int(4, 5), J = v('j');
@@ -88,16 +91,21 @@ export const plComplete: Generator = {
 
 function make(base: Base, r: Rng, correct: Head, wrong: { h: Head; out: string | null }[], target: string, nested: boolean, prog: (h: Head) => Stmt[]) {
   const all = r.shuffle([{ h: correct, out: target as string | null, ok: true }, ...wrong.map(w => ({ ...w, ok: false }))]);
-  const options = all.map((o, i) => ({ id: 'abcd'[i], label: c(headText(o.h, true)) }));
-  const correctId = options[all.findIndex(o => o.ok)].id;
+  // En Python y Rust, cada opción se escribe en ese lenguaje (blanks.ts).
+  const show = (o: string | null) => (o === null ? 'no termina (ciclo infinito)' : o.includes('\n') ? o.split('\n').map(l => (l ? c(l) : '(línea vacía)')).join(' ↵ ') : c(o));
+  const describe = (p: Program, _l: ResultLang, opts: RunOptions) => { try { return show(run(p, opts).out.replace(/\n+$/, '')); } catch { return show(null); } };
+  const other = otherVersions(all.map(o => ({ funcs: [], main: prog(o.h) })), all.findIndex(o => o.ok), all.map(o => headText(o.h, true)), { run: { maxSteps: 3000 }, describe });
+  const options = langOptions(all.map(o => headText(o.h, true)), other);
+  const ok = all.findIndex(o => o.ok);
+  const correctId = options[ok].id;
   // Listado con el encabezado en blanco: se genera con la opción correcta y se sustituye su texto.
-  const code = withoutPy(listing(prog(correct), true), 'Este ejercicio no tiene versión en Python: las opciones están escritas con la sintaxis de C, C++ y Java.');
+  const code = withOther(listing(prog(correct), true), other);
   const blank = headText(correct, true);
   for (const k of LANGS) code[k] = code[k].replace(`for (${blank})`, `for (${BLANK})`);
-  const show = (o: string | null) => (o === null ? 'no termina (ciclo infinito)' : o.includes('\n') ? o.split('\n').map(l => (l ? c(l) : '(línea vacía)')).join(' ↵ ') : c(o));
   const steps: Step[] = [
-    { text: `Se prueba cada opción: el ${c('for')} inicializa una vez, evalúa la condición antes de cada vuelta y actualiza al final de cada una.`, table: { head: ['Opción', 'Encabezado', 'Imprime'], rows: all.map((o, i) => [options[i].id + ')', options[i].label, show(o.out)]) } },
-    { text: `Solo ${c(headText(correct, true))} produce exactamente la salida pedida.${nested ? ` En un patrón, el ciclo interno decide cuántos símbolos lleva la línea número ${c('i')}.` : ' Revisa el primer valor (inicialización), el último (condición: ¿con < o con <=?) y el paso.'}` },
+    langStep({ text: `Se prueba cada opción: el ${c('for')} inicializa una vez, evalúa la condición antes de cada vuelta y actualiza al final de cada una.`, table: { head: ['Opción', 'Encabezado', 'Imprime'], rows: all.map((o, i) => [options[i].id + ')', options[i].label, show(o.out)]) } }, 1, other,
+      () => 'Se prueba cada opción en su lugar del programa: lo que imprime depende del primer valor, de hasta dónde llega el ciclo y del paso.', 2),
+    langText(lab => `Solo ${lab(ok)} produce exactamente la salida pedida.${nested ? ` En un patrón, el ciclo interno decide cuántos símbolos lleva la línea número ${c('i')}.` : ' Revisa el primer valor, el último (¿se incluye el límite o se detiene antes?) y el paso.'}`, all.map(o => headText(o.h, true)), other),
   ];
   return {
     ...base,
@@ -108,7 +116,7 @@ function make(base: Base, r: Rng, correct: Head, wrong: { h: Head; out: string |
     answerTex: `\\texttt{${headText(correct, true).replace(/ /g, '~').replace(/%/g, '\\%')}}`,
     hints: [
       `Mira el primer valor impreso (va en la inicialización), el último (decide la condición) y la diferencia o el cociente entre valores consecutivos (el paso).`,
-      `${c('i < 10')} se detiene antes de 10; ${c('i <= 10')} incluye el 10. Si el paso no cae exactamente en el límite, el último valor impreso es el último que cumple la condición.`,
+      `${c('i < 10')} se detiene antes de 10; ${c('i <= 10')} incluye el 10. Si el paso no cae exactamente en el límite, el último valor impreso es el último que cumple la condición. En Python, ${c('range(1, 10)')} llega hasta 9; en Rust, ${c('1..10')} también, y ${c('1..=10')} incluye el 10.`,
     ],
     steps,
   };

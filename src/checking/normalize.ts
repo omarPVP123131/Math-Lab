@@ -164,9 +164,10 @@ export function normalizeInput(spec: AnswerSpec, field: string, text: string): s
 /** Acepta el identificador de la opción o su etiqueta, sin distinguir mayúsculas ni acentos. */
 function normalizeChoice(spec: AnswerSpec, text: string): string {
   if (spec.kind !== 'choice') return text;
-  const plain = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  // Las opciones con código van entre comillas invertidas: se aceptan con o sin ellas.
+  const plain = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^`(.*)`$/, '$1').trim().toLowerCase();
   const t = plain(text);
-  const hit = spec.options.find(o => plain(o.id) === t || plain(o.label) === t)
+  const hit = spec.options.find(o => plain(o.id) === t || plain(o.label) === t || Object.values(o.langLabel ?? {}).some(x => x !== undefined && plain(x) === t))
     ?? (/^(true|v|si|yes|cierto|verdad)/.test(t) ? spec.options.find(o => plain(o.label).startsWith('verdad'))
       : /^(false|f$|no$|fals)/.test(t) ? spec.options.find(o => plain(o.label).startsWith('fals')) : undefined);
   return hit ? hit.id : text;

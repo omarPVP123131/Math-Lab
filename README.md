@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.35.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.36.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -68,7 +68,7 @@ Con este tema, todas las preguntas de los tres exámenes de Cálculo tienen ejer
 
 ### Programación 1
 
-Cada ejercicio muestra el mismo programa en C, C++ y Java (con pestañas; la elección se recuerda) y su salida es la misma en los tres; desde 0.29.0 también en Python y desde 0.30.0 en Rust cuando el programa da la misma salida y compila (si no, la pestaña explica por qué). Los programas se compilan y ejecutan con gcc, g++, Java, python3 y rustc en la integración continua para comprobar las respuestas.
+Cada ejercicio muestra el mismo programa en C, C++ y Java (con pestañas; la elección se recuerda) y su salida es la misma en los tres; desde 0.29.0 también en Python y desde 0.30.0 en Rust cuando el programa da la misma salida y compila (si no, la pestaña explica por qué). Desde 0.36.0, en los ejercicios de completar el hueco (el encabezado de un ciclo, el caso base, la condición) las opciones, el listado y la solución también se escriben en el lenguaje de la pestaña. Los programas se compilan y ejecutan con gcc, g++, Java, python3 y rustc en la integración continua para comprobar las respuestas.
 
 | Tema | Tipos de ejercicio |
 |---|---|

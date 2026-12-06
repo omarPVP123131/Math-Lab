@@ -551,10 +551,6 @@ export function rsVersion(p: Program, full: boolean, opts: RunOptions = {}): { r
   }
   return { rs: text };
 }
-/** Listado sin versión en Python ni en Rust (por ejemplo, cuando las opciones están escritas con la sintaxis de C). */
-export function withoutPy(l: CodeListing, why: string): CodeListing {
-  return { c: l.c, cpp: l.cpp, java: l.java, noPy: why, noRs: why.replace('en Python', 'en Rust') };
-}
 
 // ── Intérprete ─────────────────────────────────────────────────────────────────────────────────
 export type Val = { t: 'int' | 'double' | 'char'; v: Q } | { t: 'bool'; b: boolean };
@@ -620,6 +616,8 @@ export interface RunOptions {
   py?: boolean;
   /** rechaza una división o un residuo entre enteros que en Python daría otro resultado (listados en Python) */
   pyCheck?: boolean;
+  /** índices negativos como en Python: a[-1] es el último elemento, a[-n] el primero (desde 0.36.0) */
+  pyIndex?: boolean;
 }
 
 export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
@@ -682,6 +680,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     const i = num(ev(e));
     if (!i.isInt()) bad('índice no entero');
     const k = Number(i.n);
+    if (opts.pyIndex && k < 0 && k >= -size) return k + size;   // Python: a[-1] es el último
     if (k < 0 || k >= size) bad(`índice fuera de ${what}: ${k} (tamaño ${size})`);
     return k;
   };

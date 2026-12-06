@@ -7,11 +7,11 @@
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
-import { arr, at, bin, decl, emit, InvalidProgram, listingOf, print, run, type BinOp, type Expr, type Program, type Stmt, withoutPy, LANGS } from '../lang';
+import { arr, at, bin, decl, emit, InvalidProgram, listingOf, print, run, type BinOp, type Expr, type Program, type RunOptions, type Stmt, LANGS } from '../lang';
+import { BLANK, PY_NEGATIVE, langOptions, langStep, langText, otherVersions, withLangText, withOther, type ResultLang } from '../blanks';
 import { c, outputTex, type Base } from '../shared';
 import { I, N, k, values } from './lib';
 
-const BLANK = '__________';
 interface Head { from: Expr; op: BinOp; to: Expr; down?: boolean; by?: number }
 const H = (from: Expr, op: BinOp, to: Expr, o: { down?: boolean; by?: number } = {}): Head => ({ from, op, to, ...o });
 const n1 = bin('-', N, k(1)), n2 = bin('-', N, k(2)), half = bin('/', N, k(2));
@@ -37,8 +37,8 @@ function variant(r: Rng, d: number): Variant {
 
 const program = (a: number[], h: Head, body: Stmt[]): Program => ({ funcs: [], main: [arr('a', a), decl('int', ['n', k(a.length)]), loopOf(h, body), print(true)] });
 type Res = { out: string } | { oob: number };
-function result(p: Program): Res | null {
-  try { return { out: run(p).out.replace(/\n+$/, '') }; } catch (e) {
+function result(p: Program, opts: RunOptions = {}): Res | null {
+  try { return { out: run(p, opts).out.replace(/\n+$/, '') }; } catch (e) {
     const m = e instanceof InvalidProgram ? /índice fuera de rango: (-?\d+)/.exec(e.message) : null;
     return m ? { oob: Number(m[1]) } : null;
   }
@@ -74,19 +74,25 @@ export const paBounds: Generator = {
 
 function make(base: Base, r: Rng, a: number[], t: Variant, target: string, wrong: { h: Head; res: Res }[]) {
   const all = r.shuffle([{ h: t.correct, res: { out: target } as Res, ok: true }, ...wrong.map(w => ({ ...w, ok: false }))]);
-  const options = all.map((o, i) => ({ id: 'abcd'[i], label: c(headText(o.h)) }));
-  const correctId = options[all.findIndex(o => o.ok)].id;
-  const listing = withoutPy(listingOf(program(a, t.correct, t.body)), 'Este ejercicio no tiene versión en Python: las opciones están escritas con la sintaxis de C, C++ y Java.');
+  const show = (x: Res | null, l: ResultLang = 'c') => (!x ? 'no es válido' : 'out' in x ? (x.out.trim() ? c(x.out) : '(nada)') : `usa ${c(`a[${x.oob}]`)}: ${l === 'py' ? 'fuera de la lista (IndexError)' : l === 'rs' ? 'fuera del arreglo (panic)' : 'fuera del arreglo'}`);
+  // En Python y Rust, cada opción se escribe en ese lenguaje (blanks.ts).
+  const ok = all.findIndex(o => o.ok);
+  const other = otherVersions(all.map(o => program(a, o.h, t.body)), ok, all.map(o => headText(o.h)), { describe: (p, l, opts) => show(result(p, opts), l) });
+  const options = langOptions(all.map(o => headText(o.h)), other);
+  const correctId = options[ok].id;
+  const listing = withOther(listingOf(program(a, t.correct, t.body)), other);
   const head = `for (${headText(t.correct)})`;
   for (const l of LANGS) {
     if (listing[l].split(head).length !== 2) throw new Error(`el hueco no es único: ${head}`);
     listing[l] = listing[l].replace(head, `for (${BLANK})`);
   }
   const n = a.length;
-  const show = (x: Res) => ('out' in x ? (x.out.trim() ? c(x.out) : '(nada)') : `usa ${c(`a[${x.oob}]`)}: fuera del arreglo`);
   const steps: Step[] = [
-    { text: `El arreglo tiene ${n} elementos: sus índices válidos son 0 … ${n - 1}. La salida pedida son ${t.what}. Se prueba cada encabezado:`, table: { head: ['Opción', 'Encabezado', 'Resultado'], rows: all.map((o, i) => [options[i].id + ')', options[i].label, show(o.res)]) } },
-    { text: `Solo ${options.find(o => o.id === correctId)!.label} produce exactamente la salida. Un índice fuera de 0 … ${n - 1} es un error distinto en cada lenguaje: en Java el programa se detiene con ${c('ArrayIndexOutOfBoundsException')}; en C y C++ no se revisa el índice y el comportamiento no está definido (puede imprimir un valor cualquiera, modificar otra variable o terminar con un error de segmentación).` },
+    langStep({ text: `El arreglo tiene ${n} elementos: sus índices válidos son 0 … ${n - 1}. La salida pedida son ${t.what}. Se prueba cada encabezado:`, table: { head: ['Opción', 'Encabezado', 'Resultado'], rows: all.map((o, i) => [options[i].id + ')', options[i].label, show(o.res)]) } }, 1, other, undefined, 2),
+    withLangText(langText(lab => `Solo ${lab(ok)} produce exactamente la salida. Un índice fuera de 0 … ${n - 1} es un error distinto en cada lenguaje: en Java el programa se detiene con ${c('ArrayIndexOutOfBoundsException')}; en C y C++ no se revisa el índice y el comportamiento no está definido (puede imprimir un valor cualquiera, modificar otra variable o terminar con un error de segmentación).`, all.map(o => headText(o.h)), other), {
+      py: `Solo ${c(other.labels.py?.[ok] ?? headText(t.correct))} produce exactamente la salida. En Python, un índice mayor o igual que ${n} detiene el programa con ${c('IndexError')}.${other.pyRules ? ` ${PY_NEGATIVE}` : ''}`,
+      rs: `Solo ${c(other.labels.rs?.[ok] ?? headText(t.correct))} produce exactamente la salida. En Rust se revisa cada índice: uno fuera de 0 … ${n - 1} detiene el programa con un ${c('panic')} (index out of bounds).`,
+    }),
   ];
   return {
     ...base,

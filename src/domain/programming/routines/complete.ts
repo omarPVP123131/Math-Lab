@@ -6,11 +6,11 @@
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
-import { bin, call, code, decl, fn, int, listingOf, print, ret, run, step, v, type Expr, type Func, type Program, withoutPy, LANGS } from '../lang';
+import { bin, call, code, decl, fn, int, listingOf, print, ret, run, step, v, type Expr, type Func, type Program, type RunOptions, LANGS } from '../lang';
+import { BLANK, langOptions, langStep, langText, otherVersions, withOther, type ResultLang } from '../blanks';
 import { c, outputTex, type Base } from '../shared';
 import { iff } from './lib';
 
-const BLANK = '__________';
 const N = v('n'), X = v('x');
 const k = (n: number) => int(n);
 
@@ -96,20 +96,24 @@ export const pfComplete: Generator = {
 
 function make(base: Base, r: Rng, t: Template, wrong: { e: Expr; out: string | null }[], target: string, prog: (e: Expr) => Program) {
   const all = r.shuffle([{ e: t.correct, out: target as string | null, ok: true }, ...wrong.map(w => ({ ...w, ok: false }))]);
-  const options = all.map((o, i) => ({ id: 'abcd'[i], label: c(code(o.e)) }));
-  const correctId = options[all.findIndex(o => o.ok)].id;
-  const listing = withoutPy(listingOf(prog(t.correct)), 'Este ejercicio no tiene versión en Python: las opciones están escritas con la sintaxis de C, C++ y Java.');
+  // En Python y Rust, cada opción se escribe en ese lenguaje (blanks.ts).
+  const ok = all.findIndex(o => o.ok);
+  const show = (o: string | null) => (o === null ? 'no termina (la recursión nunca llega al caso base)' : c(o));
+  const describe = (p: Program, _l: ResultLang, opts: RunOptions) => { try { return show(run(p, opts).out.replace(/\n+$/, '')); } catch { return show(null); } };
+  const other = otherVersions(all.map(o => prog(o.e)), ok, all.map(o => code(o.e)), { run: { maxSteps: 20000, maxDepth: 60 }, describe });
+  const options = langOptions(all.map(o => code(o.e)), other);
+  const correctId = options[ok].id;
+  const listing = withOther(listingOf(prog(t.correct)), other);
   const hole = t.at === 'if' ? `if (${code(t.correct)})` : `return ${code(t.correct)};`;
   const filled = t.at === 'if' ? `if (${BLANK})` : `return ${BLANK};`;
   for (const l of LANGS) {
     if (listing[l].split(hole).length !== 2) throw new Error(`el hueco no es único: ${hole}`);
     listing[l] = listing[l].replace(hole, filled);
   }
-  const show = (o: string | null) => (o === null ? 'no termina (la recursión nunca llega al caso base)' : c(o));
   const what = t.at === 'if' ? 'la condición del caso base' : 'la expresión que se devuelve';
   const steps: Step[] = [
-    { text: `La función calcula ${t.what}. Se prueba cada opción como ${what}:`, table: { head: ['Opción', 'Código', 'Imprime'], rows: all.map((o, i) => [options[i].id + ')', options[i].label, show(o.out)]) } },
-    { text: `Solo ${options.find(o => o.id === correctId)!.label} produce exactamente la salida pedida.${t.at === 'if' ? ' El caso base debe detener la recursión justo en el valor más pequeño que se calcula directamente.' : t.at === 'return' && base.difficulty === 3 ? ' El paso recursivo combina el valor actual con la llamada que se acerca al caso base.' : ''}` },
+    langStep({ text: `La función calcula ${t.what}. Se prueba cada opción como ${what}:`, table: { head: ['Opción', 'Código', 'Imprime'], rows: all.map((o, i) => [options[i].id + ')', options[i].label, show(o.out)]) } }, 1, other, undefined, 2),
+    langText(lab => `Solo ${lab(ok)} produce exactamente la salida pedida.${t.at === 'if' ? ' El caso base debe detener la recursión justo en el valor más pequeño que se calcula directamente.' : t.at === 'return' && base.difficulty === 3 ? ' El paso recursivo combina el valor actual con la llamada que se acerca al caso base.' : ''}`, all.map(o => code(o.e)), other),
   ];
   return {
     ...base,

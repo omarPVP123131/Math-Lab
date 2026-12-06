@@ -6,6 +6,24 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.36.0] — 2026-12-05
+
+**Completar el hueco en Python y Rust.** Los ejercicios de elegir lo que falta en un programa (el encabezado de un ciclo, el caso base de una recursión, la comparación de un ordenamiento, los índices válidos de un arreglo, la condición sobre una matriz) estaban solo en C, C++ y Java, porque sus opciones se escribían con la sintaxis de C. Ahora cada opción se escribe también en Python y en Rust.
+
+### Añadido
+
+- **Versión en Python y Rust** de `pl-complete`, `pf-complete`, `po-complete`, `pa-bounds` y `pm-cond`, en los cuatro niveles. En la pestaña de Python, las opciones de «Completar el ciclo» son `for i in range(5, 9)` o `for i in range(0, 11, 2)`; en la de Rust, `for i in 5..9` o `for i in (0..=10).step_by(2)`; las condiciones usan `and` y `or` en Python y `a[j as usize]` en Rust. Al cambiar de pestaña cambian el listado, las opciones, la tabla de la solución y la respuesta (también en el simulacro, en su revisión y en la versión impresa).
+- Un ciclo que en Python o Rust se escribe con `while` (por ejemplo, `i *= 2`) deja varios huecos: el valor inicial, la condición y el cambio de `i`. Cada opción los llena en orden, separados por «; », y un comentario al inicio del listado lo indica.
+- **Las reglas de cada lenguaje cuentan.** Cada opción se ejecuta con las de Python: un índice negativo no es un error (`a[-1]` es el último elemento) y `//` y `%` redondean hacia abajo. Si por eso una opción hace otra cosa, la tabla de la solución lo muestra y la explicación lo dice (en la burbuja, `a[j - 1]` con `j = 0` lee el último elemento en lugar de salirse del arreglo). Si la opción correcta deja de ser la única, ese ejercicio no se ofrece en Python y la pestaña explica por qué; ocurre en parte de los ejercicios de inserción de `po-complete`, donde `a[j] > t && j >= 0` lee `a[-1]`. Las salidas del arreglo se explican en cada lenguaje: `IndexError` en Python, un `panic` en Rust.
+- `pp-alias` tiene versión en Rust en Básico y Normal (`let b = &mut a;`). En Intermedio y Difícil sigue sin ella, porque el verificador de préstamos de Rust no permite esos programas.
+- Modo sin interfaz: las opciones incluyen `langLabel` con su texto en Python y Rust, y la respuesta se puede dar con la etiqueta de cualquier lenguaje, con o sin comillas invertidas.
+- `npm run verify:programs` llena el hueco con la opción correcta escrita en Python y en Rust y ejecuta esos programas con `python3` y `rustc`. Hay pruebas nuevas en `npm run test:programming` y en la prueba de interfaz de «Completar el ciclo».
+
+### Cambiado
+
+- `pl-complete`, nivel Intermedio: ya no hay una opción con la comparación al revés en los ciclos que bajan (`i <= …`, que no imprime nada), y en los que multiplican todas las opciones multiplican (antes una sumaba). Así todas se escriben igual en Python y Rust. Algunos enlaces de ese nivel abren un ejercicio con otras opciones.
+- `pp-alias`, nivel Normal: la copia `c` se hace antes de tomar el alias `b`. La salida es la misma.
+
 ## [0.35.0] — 2026-12-05
 
 **Cuatro niveles de dificultad en todos los tipos de ejercicio: Básico, Normal, Intermedio y Difícil.** Muchos ejercicios del antiguo Básico eran demasiado para empezar; ahora ese contenido es el nivel Normal y el nuevo Básico se queda con los casos más directos.

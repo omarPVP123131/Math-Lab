@@ -266,5 +266,50 @@ ok([...pyTypes.values()].filter(n => n > 0).length >= 0.75 * pyTypes.size, 'tipo
   ok(/let mut s = 0;[\s\S]*let t = 1;/.test(r([decl('int', ['s', int(0)], ['t', int(1)]), set('s', v('t'), '+='), print(true, v('s'))])), 'mut solo en lo que cambia');
   { let threw = false; try { emitRust({ funcs: [], main: [decl('int', ['a', int(1)], ['b', bin('+', inc('a', '++', true), int(1))])] }, false); } catch (e) { threw = e instanceof NoRust; } ok(threw, 'a++ dentro de una expresión no tiene versión en Rust'); }
 }
+// ── Completar el hueco en Python y Rust (0.36.0) ──
+{
+  // Índices como en Python: a[-1] es el último; más allá de -n sigue siendo un error.
+  const neg = (i: number) => { try { return run([arr('a', [4, 5, 6]), print(true, at('a', int(i)))], { pyIndex: true }).out; } catch { return 'error'; } };
+  ok(neg(-1) === '6\n' && neg(-3) === '4\n' && neg(-4) === 'error' && neg(3) === 'error', 'pyIndex: a[-1] es el último elemento', [neg(-1), neg(-3), neg(-4), neg(3)]);
+  const full = { 'pl-complete': [1, 2, 3, 4], 'pf-complete': [1, 2, 3, 4], 'pa-bounds': [1, 2, 3, 4], 'pm-cond': [1, 2, 3, 4], 'po-complete': [1, 4], 'pp-alias': [1, 2] } as Record<string, number[]>;
+  for (const [id, levels] of Object.entries(full)) for (const d of levels as (1 | 2 | 3 | 4)[]) {
+    let py = 0, rs = 0;
+    for (let seed = 1; seed <= 10; seed++) {
+      const ex = makeExercise(id, d, seed);
+      if (ex.code?.py) py++;
+      if (ex.code?.rs) rs++;
+      if (ex.answer.kind !== 'choice') continue;
+      const a = ex.answer;
+      for (const l of ['py', 'rs'] as const) {
+        const src = ex.code?.[l];
+        if (src === undefined) { ok(!a.options.some(o => o.langLabel?.[l]), `${id}/${d}/${seed}: sin versión en ${l}, sin opciones en ${l}`); continue; }
+        const holes = src.split('__________').length - 1;
+        ok(holes >= 1 && holes <= 3, `${id}/${d}/${seed}: el listado en ${l} tiene el hueco`, src);
+        ok(holes === 1 || src.startsWith(l === 'py' ? '# Cada opcion llena' : '// Cada opcion llena'), `${id}/${d}/${seed}: con varios huecos, el comentario dice cómo se llenan`);
+        const labels = a.options.map(o => o.langLabel?.[l] ?? o.label);
+        ok(new Set(labels).size === labels.length, `${id}/${d}/${seed}: las opciones en ${l} son distintas`, labels);
+        if (l === 'py') ok(labels.every(x => !/&&|\|\||\bint /.test(x)), `${id}/${d}/${seed}: las opciones en Python no usan la sintaxis de C`, labels);
+        if (l === 'rs') ok(labels.every(x => !/\+\+|--|\bint /.test(x)), `${id}/${d}/${seed}: las opciones en Rust no usan la sintaxis de C`, labels);
+      }
+      // Los pasos con versión en otro lenguaje cambian la columna del código, no el número de filas.
+      for (const st of ex.steps) for (const l of ['py', 'rs'] as const) {
+        const t = st.byLang?.[l]?.table;
+        if (t && st.table) ok(t.rows.length === st.table.rows.length, `${id}/${d}/${seed}: la tabla en ${l} tiene las mismas filas`);
+      }
+    }
+    ok(py >= 8, `${id}, nivel ${d}: versión en Python`, py);
+    ok(rs >= 8, `${id}, nivel ${d}: versión en Rust`, rs);
+  }
+  // En Python, la opción con a[j - 1] lee a[-1] (el último) en lugar de salirse del arreglo: la tabla lo dice.
+  let seen = false;
+  for (let seed = 1; seed <= 60 && !seen; seed++) {
+    const ex = makeExercise('po-complete', 2, seed);
+    const st = ex.steps.find(x => x.byLang?.py?.table);
+    if (!ex.code?.py || !st) continue;
+    const i = st.table!.rows.findIndex(r => /se sale/.test(r[2]));
+    if (i >= 0 && !/se sale/.test(st.byLang!.py!.table!.rows[i][2])) seen = /a\[-1\]/.test(ex.steps[0].byLang?.py?.text ?? '');
+  }
+  ok(seen, 'po-complete: en Python, la opción que se sale del arreglo lee a[-1] y la explicación lo dice');
+}
 console.log(`programación: ${checks} comprobaciones, ${fails} fallos`);
 if (fails) process.exit(1);
