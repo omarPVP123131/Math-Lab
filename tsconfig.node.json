@@ -17,6 +17,8 @@
     "scripts"
   ],
   "exclude": [
-    "tests/e2e"
+    "tests/e2e",
+    "tests/music-render.test.ts",
+    "tests/staff-reader.ts"
   ]
 }

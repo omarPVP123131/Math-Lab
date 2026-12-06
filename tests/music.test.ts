@@ -87,8 +87,12 @@ ok(threw, 'nombre desconocido');
 // ── Verificación ──
 const spec = (target: string[], mode: 'seq' | 'set' | 'chord', octave: boolean): Extract<AnswerSpec, { kind: 'notes' }> => ({ kind: 'notes', target, mode, octave });
 const st = (s: ReturnType<typeof spec>, t: string) => checkNotes(s, normalizeInput(s, 'main', t)).status;
-const sc = spec(['D', 'E', 'F#', 'G', 'A', 'B', 'C#'], 'seq', false);
+const sc = { ...spec(['D', 'E', 'F#', 'G', 'A', 'B', 'C#'], 'seq', false), scale: true };
 ok(st(sc, 'Re Mi Fa# Sol La Si Do#') === 'correct' && st(sc, 'D E F# G A B C# D') === 'correct', 'escala (con o sin la octava)');
+// Repetir la primera nota al final solo vale en una escala ascendente: en una melodía o una armadura es una nota de más.
+const mel = spec(['D', 'E', 'F#', 'G'], 'seq', false);
+ok(st(mel, 'D E F# G') === 'correct' && st(mel, 'D E F# G D') !== 'correct', 'sucesión que no es escala: sin nota de más');
+ok(st(spec([], 'seq', false), 'C') !== 'correct', 'sin alteraciones: una nota de más no pasa');
 ok(st(sc, 'Re Mi Solb Sol La Si Reb') === 'partial', 'enarmonía: parcial');
 ok(st(sc, 'Re Mi Fa Sol La Si Do') === 'partial', 'casi: parcial');
 const set = spec(['F#', 'C#', 'G#'], 'set', false);

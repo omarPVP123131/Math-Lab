@@ -142,7 +142,9 @@ const props: Generator = musicGen({
       if (lv >= 1) {
         const cons = consonance(iv);
         const label = cons === 'perfecta' ? 'consonancia perfecta' : cons === 'imperfecta' ? 'consonancia imperfecta' : cons === 'cuarta' ? 'consonancia perfecta (la 4.ª justa; disonante sobre el bajo en armonía)' : 'disonancia';
-        add('cons', 'Consonancia', 'El intervalo original es…', label, ['consonancia perfecta', 'consonancia imperfecta', 'disonancia']);
+        // La 4.ª justa es consonancia perfecta en melodía y disonante sobre el bajo: sus opciones no pueden ser
+        // «consonancia perfecta» ni «disonancia» a secas, que también serían en parte ciertas.
+        add('cons', 'Consonancia', 'El intervalo original es…', label, cons === 'cuarta' ? ['consonancia imperfecta', 'disonancia en cualquier contexto, como la 2.ª y la 7.ª'] : ['consonancia perfecta', 'consonancia imperfecta', 'disonancia']);
         steps.push(step(`Consonancias perfectas: unísono, 4.ª, 5.ª y 8.ª justas (la 4.ª justa se trata como disonancia cuando se forma con el bajo). Imperfectas: 3.ª y 6.ª mayores y menores. Las 2.ª y 7.ª y los intervalos aumentados y disminuidos son disonancias: es **${label}**.`));
       }
       steps.push(step(`Inversión: los números suman 9 (${iv.num} + ${inv.num} = 9) y la cualidad se invierte (mayor ↔ menor, aumentado ↔ disminuido; el justo sigue justo): **${intervalName(inv)}**${lv <= 1 ? `, con ${semitones(inv)} semitonos (12 − ${semitones(iv)})` : ''}.`));

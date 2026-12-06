@@ -43,6 +43,24 @@ const TR_EXPLAIN: Record<Tr, string> = {
 };
 const TR_ID: Record<Level, Tr[]> = { 0: ['trans', 'retro', 'inv'], 1: ['trans', 'inv', 'retro', 'aug'], 2: ['trans', 'inv', 'retro', 'retinv', 'aug', 'dim'], 3: ['trans', 'inv', 'retro', 'retinv', 'aug', 'dim'] };
 
+const dsteps = (ps: FullPitch[]) => ps.slice(1).map((p, i) => (p.oct * 7 + p.step) - (ps[i].oct * 7 + ps[i].step));
+const eqn = (a: number[], b: number[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+const DUR_V: Record<string, number> = { '8': 1, q: 2, h: 4 };
+/**
+ * Todas las lecturas posibles de la respuesta `t` del motivo `m`, comparando solo los pasos de la escala
+ * (como lo haría quien analiza): si hay más de una, el ejercicio sería ambiguo.
+ */
+function readings(m: FullPitch[], t: FullPitch[], durs: [Dur, Dur]): Tr[] {
+  if (durs[0] !== durs[1]) return same(m, t) ? [DUR_V[durs[1]] > DUR_V[durs[0]] ? 'aug' : 'dim'] : [];
+  const mi = dsteps(m), ti = dsteps(t), rev = [...mi].reverse();
+  const out: Tr[] = [];
+  if (eqn(mi, ti) && !same(m, t)) out.push('trans');
+  if (eqn(mi.map(x => -x), ti)) out.push('inv');
+  if (eqn(rev.map(x => -x), ti)) out.push('retro');
+  if (eqn(rev, ti)) out.push('retinv');
+  return out;
+}
+
 /** Inversión diatónica (en la escala) o real (intervalos exactos) alrededor de la primera nota. */
 function invert(ps: FullPitch[], sc: Pitch[], real: boolean): FullPitch[] | null {
   const f = ps[0];
@@ -80,8 +98,9 @@ const motive: Generator = musicGen({
         case 'dim': durs = ['q', '8']; break;
       }
       if (!t || !fits(t) || same(t, m) && tr !== 'aug' && tr !== 'dim') return null;
-      if (tr === 'retro' && same([...m].reverse(), invert(m, sc, false)!)) return null;
-      if (tr === 'inv' && same(t, [...m].reverse())) return null;
+      // Sin ambigüedad: la respuesta solo puede leerse como la transformación pedida.
+      const rd = readings(m, t, durs);
+      if (rd.length !== 1 || rd[0] !== tr) return null;
       const cols: StaffCol[] = [...m.map(p => ({ n: [{ p: pcode(p) }], dur: durs[0] })), { bar: 'double' }, ...t.map(p => ({ n: [{ p: pcode(p) }], dur: durs[1] })), { bar: 'final' }];
       const staff: StaffSpec = { clefs: ['treble'], ...(k ? { key: k } : {}), cols, caption: 'Motivo y su transformación (después de la doble barra).' };
       const ch = choice(r, TR_NAME[tr], TR_ID[Math.max(lv, 1) as Level].filter(x => x !== tr).map(x => TR_NAME[x]), lv === 0 ? 3 : 5);

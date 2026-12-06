@@ -118,7 +118,8 @@ const cadEar: Generator = musicGen({
     if (!pr) return null;
     const labels = pr.cs.map((c, i) => rn(c, pr.ds[i].d));
     const audio = satbAudio(pr.vs, 'Fragmento');
-    const ch = choice(r, earCadName(cad, lv), EAR_CAD[lv].filter(x => x !== cad).map(x => earCadName(x, lv)), lv === 0 ? 3 : 5);
+    // La frigia es una semicadencia: si es la respuesta, «semicadencia» no puede ser otra opción.
+    const ch = choice(r, earCadName(cad, lv), EAR_CAD[lv].filter(x => x !== cad && !(cad === 'phrygian' && x === 'half')).map(x => earCadName(x, lv)), lv === 0 ? 3 : 5);
     return {
       prompt: `Escucha el fragmento (en ${keyName(key)}) y di con qué cadencia termina.`,
       audio,

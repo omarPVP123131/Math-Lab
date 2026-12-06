@@ -1,0 +1,65 @@
+// Pentagramas de Teoría musical leídos como los leería un alumno: se dibuja cada pentagrama de cada
+// ejercicio (enunciado y pasos de la solución), se lee el SVG con tests/staff-reader.ts (sin usar las tablas
+// del dibujo) y se compara con lo que el ejercicio quiere mostrar: claves, armadura, compás, notas con su
+// octava y alteración, figuras, puntillos, silencios y barras.
+import { GENERATORS, makeExercise } from '../src/domain/registry';
+import { layoutStaff } from '../src/ui/components/staff';
+import { P, pcode } from '../src/core/music/theory';
+import type { StaffSpec } from '../src/domain/types';
+import { readStaff, type ReadItem } from './staff-reader';
+
+const N = Number(process.env.N ?? 12);
+const ONLY = process.env.ONLY?.split(',');
+let fails = 0, staffs = 0;
+const seen = new Map<string, number>();
+function fail(key: string, ...msg: unknown[]) {
+  fails++;
+  const n = (seen.get(key) ?? 0) + 1; seen.set(key, n);
+  if (n <= 3) console.log('FALLO', ...msg);
+}
+
+const norm = (p: string) => pcode(P(p) as never);
+type Want = { bar: string } | { rest: string } | { notes: string[]; dur: string; dots: number; marks: string[] };
+function expected(spec: StaffSpec): Want[] {
+  const out: Want[] = [];
+  for (const c of spec.cols) {
+    if (c.bar) { out.push({ bar: c.bar }); continue; }
+    if (c.rest) { out.push({ rest: c.dur ?? 'w' }); continue; }
+    if (!c.n?.length) continue;
+    out.push({ notes: c.n.map(n => `${norm(n.p)}@${n.s ?? 0}`).sort(), dur: c.dur ?? 'w', dots: c.dots ?? 0, marks: c.n.filter(n => n.mark).map(n => norm(n.p)).sort() });
+  }
+  return out;
+}
+function got(items: ReadItem[]): Want[] {
+  return items.map(i => 'bar' in i ? { bar: i.bar } : 'rest' in i ? { rest: i.rest } : { notes: i.notes.map(n => `${norm(n.p)}@${n.s}`).sort(), dur: i.dur, dots: i.dots, marks: i.notes.filter(n => n.mark).map(n => norm(n.p)).sort() });
+}
+const show = (w: Want[]) => w.map(x => 'bar' in x ? '|' : 'rest' in x ? `r${x.rest}` : `${x.notes.join('+')}:${x.dur}${'.'.repeat(x.dots)}${x.marks.length ? '*' : ''}`).join(' ');
+
+export function checkStaff(spec: StaffSpec, where: string, type: string) {
+  staffs++;
+  const L = layoutStaff(spec);
+  const r = readStaff(L.svg);
+  for (const p of r.problems) fail(`${type} ${p}`, where, '—', p);
+  if (r.clefs.join() !== spec.clefs.join()) fail(`${type} clave`, where, `clave leída ${r.clefs.join('+')}, debía ser ${spec.clefs.join('+')}`);
+  if (r.key !== (spec.key ?? 0)) fail(`${type} armadura`, where, `armadura leída ${r.key}, debía ser ${spec.key ?? 0}`);
+  if (String(r.time ?? '') !== String(spec.time ?? '')) fail(`${type} compás`, where, `compás leído ${r.time}, debía ser ${spec.time}`);
+  const w = show(expected(spec)), g = show(got(r.items));
+  if (w !== g) fail(`${type} notas`, where, `\n   debía: ${w}\n   se lee: ${g}`);
+}
+
+for (const g of GENERATORS.filter(x => /^m[a-z]-/.test(x.id) && (!ONLY || ONLY.includes(x.id)))) {
+  for (const d of [1, 2, 3, 4] as const) for (let s = 1; s <= N; s++) {
+    const ex = makeExercise(g.id, d, s);
+    const id = `${g.id}/${d}/${s}`;
+    if (ex.staff) checkStaff(ex.staff, `${id} enunciado`, g.id);
+    ex.steps.forEach((st, i) => { if (st.staff) checkStaff(st.staff, `${id} paso ${i + 1}`, g.id); });
+  }
+}
+
+// La armadura de cada tonalidad en cada clave, como la leería un músico.
+for (const clef of ['treble', 'french', 'bass', 'baritone', 'soprano', 'mezzo', 'alto', 'tenor'] as const)
+  for (let k = -7; k <= 7; k++) checkStaff({ clefs: [clef], key: k, cols: [{ n: [{ p: 'C4' }] }] }, `armadura ${k} en ${clef}`, `armadura-${clef}`);
+
+for (const [k, n] of seen) if (n > 3) console.log(`   … ${k}: ${n} fallos en total`);
+console.log(`pentagramas: ${staffs} leídos, ${fails} fallos`);
+if (fails) process.exit(1);

@@ -25,8 +25,8 @@ function closedStaff(ps: Pitch[], k: number, bass?: Pitch, labels?: string[]): S
 type SecKind = 'V' | 'V7' | 'vii°7' | 'viiø7' | 'vii°';
 const SEC_CHORD: Record<SecKind, ChordKind> = { V: 'M', V7: 'V7', 'vii°7': 'dim7', 'viiø7': 'hdim7', 'vii°': 'dim' };
 const SEC_POOL: Record<Level, SecKind[]> = { 0: ['V', 'V7'], 1: ['V', 'V7'], 2: ['V', 'V7', 'vii°7'], 3: ['V', 'V7', 'vii°7', 'viiø7', 'vii°'] };
-/** Grados que pueden tonicizarse (acordes mayores o menores de la tonalidad). */
-const targetsOf = (key: Key, lv: Level) => key.minor ? [2, 3, 4, 5, 6] : lv === 0 ? [4] : lv === 1 ? [1, 3, 4, 5] : [1, 2, 3, 4, 5];
+/** Grados que pueden tonicizarse: solo acordes mayores o menores (en menor, III, iv, V y VI; el vii° es disminuido). */
+const targetsOf = (key: Key, lv: Level) => key.minor ? [2, 3, 4, 5] : lv === 0 ? [4] : lv === 1 ? [1, 3, 4, 5] : [1, 2, 3, 4, 5];
 
 function secondary(key: Key, kind: SecKind, t: number) {
   const target = degreeChord(key, t);
@@ -212,11 +212,19 @@ const modulation: Generator = musicGen({
       const newTonic = transpose(qq, I('2m'));
       const newChord = chord(qq, 'dim7');
       if (!spell(newChord) || !spell([newTonic])) return null;
+      // Tónicas imposibles (Mi♯, Si♯, Fa♭) no sirven como respuesta.
+      if (['E1', 'B1', 'F-1'].includes(`${'CDEFGAB'[newTonic.step]}${newTonic.alt}`) || Math.abs(newTonic.alt) > 1) return null;
       const ok = `${N(newTonic)} menor (o mayor)`;
-      const wrong = [`${N(key.tonic)} menor (o mayor)`, ...d7.filter((_, i) => i !== m && i !== 0).map(p => `${N(transpose(p, I('2m')))} menor (o mayor)`), `${N(transpose(qq, I('2m'), true))} menor (o mayor)`];
+      // Distractores: las otras resoluciones del mismo acorde y la tónica medio tono abajo, siempre con el nombre
+      // usual de la tonalidad (nada de «Sol♭♭ menor» o «Mi♯ menor», que delatarían la respuesta).
+      const pcOf = (p: Pitch) => ((([0, 2, 4, 5, 7, 9, 11][p.step] + p.alt) % 12) + 12) % 12;
+      const STD: Pitch[] = [[0, 0], [0, 1], [1, 0], [2, -1], [2, 0], [3, 0], [3, 1], [4, 0], [5, -1], [5, 0], [6, -1], [6, 0]].map(([step, alt]) => ({ step, alt }));
+      const okPc = pcOf(newTonic);
+      const wrongPcs = [pcOf(key.tonic), ...d7.map(p => (pcOf(p) + 1) % 12), (pcq + 11) % 12, (pcq + 2) % 12].filter((x, i, a) => x !== okPc && a.indexOf(x) === i);
+      const wrong = wrongPcs.map(x => `${N(x === pcOf(key.tonic) ? key.tonic : STD[x])} menor (o mayor)`);
       const ch = choice(r, ok, wrong, 5);
       return {
-        prompt: `En ${keyLbl(key)}, el acorde ${notesList(d7)} es el vii°7. Si ${N(q)} se reescribe como ${N(qq)}, ¿hacia qué tonalidad lleva el acorde reinterpretado?`,
+        prompt: `En ${keyLbl(key)}, el acorde ${notesList(d7)} es el vii°7. Si ${N(q)} se reescribe como ${N(qq)} y pasa a ser la fundamental, ¿hacia qué tonalidad lleva el acorde reinterpretado?`,
         staff: closedStaff(d7, k),
         answer: ch.answer, answerTex: mixTex(`${ch.id}) ${ok}`),
         hints: ['El acorde de séptima disminuida divide la octava en cuatro 3.ª menores: cualquiera de sus notas, bien escrita, puede ser la fundamental (la sensible).', 'Si una nota pasa a ser la fundamental del acorde, la tónica nueva está medio tono arriba de ella.'],
@@ -232,8 +240,16 @@ const modulation: Generator = musicGen({
     if (!commons.length) return null;
     if (mode === 'pivot') {
       const c = r.pick(commons);
-      const notIn = (kk: Key, other: Key) => [0, 1, 2, 3, 4, 5, 6].map(d => degreeChord(kk, d)).filter(x => chordKind(x) && !commonChords(kk, other).some(cc => cc.notes.every((p, i) => samePc(p, x[i]))));
-      const wrong = [...notIn(key, nb.key), ...notIn(nb.key, key)].map(chordName);
+      // Un distractor no puede pertenecer a las dos tonalidades en ninguna de sus formas: en menor cuentan
+      // también los acordes de la menor natural (v, VII), y los disminuidos también pueden ser comunes.
+      const diat = (kk: Key) => {
+        const sc = keyScale(kk);
+        const nat = kk.minor ? [0, 1, 2, 3, 4, 5, 6].map(d => [0, 2, 4].map(j => sc[(d + j) % 7])) : [];
+        return [...[0, 1, 2, 3, 4, 5, 6].map(d => degreeChord(kk, d)), ...nat].filter(x => chordKind(x));
+      };
+      const has = (list: Pitch[][], x: Pitch[]) => list.some(y => y.every((p, i) => samePc(p, x[i])));
+      const dA = diat(key), dB = diat(nb.key);
+      const wrong = [...new Set([...dA, ...dB].filter(x => !(has(dA, x) && has(dB, x))).map(chordName))];
       const ch = choice(r, chordName(c.notes), wrong, lv === 2 ? 4 : 5);
       return {
         prompt: `¿Cuál de estos acordes sirve de acorde pivote (común) para modular de ${keyName(key)} a ${keyName(nb.key)}?`,

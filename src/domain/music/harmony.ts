@@ -170,7 +170,8 @@ const cadence: Generator = musicGen({
     if (!pr) return null;
     const { cs, ds, vs } = pr;
     const labels = cs.map((c, i) => rn(c, ds[i].d));
-    const ch = choice(r, CADENCE_NAME[cad], CADENCE_POOL[lv].filter(x => x !== cad).map(x => CADENCE_NAME[x]), lv === 0 ? 3 : 5);
+    // La cadencia frigia es una semicadencia (iv6 → V): si es la respuesta, «semicadencia» no puede ser una opción.
+    const ch = choice(r, CADENCE_NAME[cad], CADENCE_POOL[lv].filter(x => x !== cad && !(cad === 'phrygian' && x === 'half')).map(x => CADENCE_NAME[x]), lv === 0 ? 3 : 5);
     const n = vs.length;
     const last = vs[n - 1], prev = vs[n - 2];
     const detail = cad === 'pac' ? ` Los dos acordes están en estado fundamental y la soprano termina en ${N(last[3])}, la tónica.`

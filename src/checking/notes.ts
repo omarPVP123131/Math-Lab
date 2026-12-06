@@ -18,8 +18,8 @@ export function checkNotes(spec: NotesSpec, text: string): CheckResult {
   if (!got.length && want.length) return { status: 'error', message: 'Escribe las notas, separadas por espacios o comas.' };
   if (spec.octave && got.some(p => p.oct === undefined)) return { status: 'error', message: 'Indica también la octava de cada nota (do central = Do4), por ejemplo «Sol4» o «G4».' };
   const oct = spec.octave;
-  // Si se escribe la tónica al final de una escala, se acepta (la escala «completa» hasta la octava).
-  if (spec.mode === 'seq' && got.length === want.length + 1 && !oct && key(got[got.length - 1], false) === key(want[0], false)) got = got.slice(0, -1);
+  // Solo en las escalas: si se escribe la tónica al final, se acepta (la escala «completa» hasta la octava).
+  if (spec.scale && spec.mode === 'seq' && want.length && got.length === want.length + 1 && !oct && key(got[got.length - 1], false) === key(want[0], false)) got = got.slice(0, -1);
   if (spec.mode === 'chord' && oct) {
     // Bajo: la nota más grave; el resto, sin importar el orden ni la octava.
     const low = [...got].sort((a, b) => (a.oct! * 7 + a.step) - (b.oct! * 7 + b.step))[0];

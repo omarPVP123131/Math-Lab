@@ -57,7 +57,7 @@ const build: Generator = musicGen({
     if (!spellable(notes)) return null;
     return {
       prompt: `Escribe la escala de **${scaleLabel(s.tonic, s.kind)}**${down ? ' descendente, desde la tónica aguda hasta la tónica grave (8 notas)' : ', ascendente, de la tónica a la séptima nota'}. Usa sostenidos y bemoles; no armadura.`,
-      answer: notesAnswer(notes, 'seq', false, { clef: 'treble' }),
+      answer: { ...notesAnswer(notes, 'seq', false, { clef: 'treble' }), ...(down ? {} : { scale: true }) },
       answerTex: notesTex(notes),
       hints: [howTo(s.tonic, s.kind), 'Cada nota de la escala lleva un nombre distinto (no se repite ninguna letra): Do, Re, Mi… con las alteraciones que hagan falta.'],
       steps: [

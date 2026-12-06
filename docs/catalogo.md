@@ -3455,7 +3455,7 @@ Respuesta: $\text{a) V/V}$ · 3 pasos de solución · 2 pistas
 
 > En ⟪Eb⟫ menor, ¿qué dominante secundaria es este acorde?
 
-Respuesta: $\text{c) vii°/VI}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\text{c) vii°/V}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta (notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava)):
 
@@ -3493,9 +3493,9 @@ Respuesta: $\text{d) }⟪G⟫\text{ mayor}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `mh-mod/4/7`
 
-> En ⟪Bb⟫ menor, el acorde ⟪A⟫, ⟪C⟫, ⟪Eb⟫, ⟪Gb⟫ es el vii°7. Si ⟪Gb⟫ se reescribe como ⟪F#⟫, ¿hacia qué tonalidad lleva el acorde reinterpretado?
+> En ⟪Bb⟫ menor, el acorde ⟪A⟫, ⟪C⟫, ⟪Eb⟫, ⟪Gb⟫ es el vii°7. Si ⟪Gb⟫ se reescribe como ⟪F#⟫ y pasa a ser la fundamental, ¿hacia qué tonalidad lleva el acorde reinterpretado?
 
-Respuesta: $\text{b) }⟪G⟫\text{ menor (o mayor)}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\text{c) }⟪G⟫\text{ menor (o mayor)}$ · 3 pasos de solución · 2 pistas
 
 ## Forma y análisis
 
@@ -3518,9 +3518,9 @@ Respuesta: $\text{b) transposición}$ · 2 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `mf-motif/4/7`
 
-> ¿Qué transformación del motivo aparece después de la doble barra?
+> Escribe su **inversión tonal** desde ⟪Ab4⟫ (por grados de ⟪Eb⟫ mayor) del motivo, con la octava de cada nota.
 
-Respuesta: $\text{b) inversión}$ · 2 pasos de solución · 2 pistas
+Respuesta: $⟪Ab4⟫,\ ⟪Bb4⟫,\ ⟪C5⟫,\ ⟪D5⟫,\ ⟪C5⟫$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta (notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava)):
 

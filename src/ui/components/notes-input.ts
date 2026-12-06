@@ -3,7 +3,7 @@
 // escrito en el pentagrama, para comprobarlo a la vista antes de verificar.
 import type { AnswerSpec, Clef, StaffSpec } from '../../domain/types';
 import { CLEF_BOTTOM } from '../../domain/music/shared';
-import { LATIN, LETTERS, parseNotes, pcode, type FullPitch, type Pitch } from '../../core/music/theory';
+import { LATIN, LETTERS, keyAlt, parseNotes, pcode, type FullPitch, type Pitch } from '../../core/music/theory';
 import { h } from '../dom';
 import { esc, getNoteStyle } from '../adapters/katex';
 import { focusableWhenScrollable } from '../a11y';
@@ -24,16 +24,22 @@ function preview(spec: NotesSpec, text: string, clef: Clef): StaffSpec | null {
   let ps: Pitch[];
   try { ps = parseNotes(text); } catch { return null; }
   if (!ps.length) return null;
-  // Sin octava, se colocan en la octava cómoda de la clave, ascendiendo.
+  // Sin octava: la primera nota va en la octava cómoda de la clave. En un acorde o conjunto las demás se
+  // apilan hacia arriba; en una sucesión (escala, melodía, armadura) cada nota va a la altura más cercana
+  // a la anterior, para que una escala descendente se vea bajar y no subir.
   const base = Math.floor((CLEF_BOTTOM[clef] + 1) / 7);
-  let last = -Infinity;
+  const lo = CLEF_BOTTOM[clef] - 6, hi = CLEF_BOTTOM[clef] + 14;
+  let last: number | null = null;
   const full = ps.map(p => {
-    if (p.oct !== undefined) return p as FullPitch;
-    let oct = base;
-    while (oct * 7 + p.step <= last && oct < base + 2) oct++;
-    const fp = { ...p, oct };
-    last = oct * 7 + p.step;
-    return fp;
+    if (p.oct !== undefined) { last = p.oct * 7 + p.step; return p as FullPitch; }
+    let d: number;
+    if (last === null) d = base * 7 + p.step;
+    else if (spec.mode === 'seq') { d = Math.floor(last / 7) * 7 + p.step; if (d - last > 3) d -= 7; else if (last - d > 3) d += 7; }
+    else { d = Math.floor(last / 7) * 7 + p.step; while (d <= last) d += 7; }
+    while (d > hi) d -= 7;
+    while (d < lo) d += 7;
+    last = d;
+    return { ...p, oct: Math.floor(d / 7) } as FullPitch;
   });
   const asChord = spec.mode === 'chord';
   return {
@@ -51,7 +57,8 @@ export function NotesInput(spec: NotesSpec, o: NotesInputOpts) {
   const input = h('input', { class: 'notes-field', id: o.id, type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': o.describedBy, 'aria-label': o.label,
     placeholder: spec.octave ? (style === 'latin' ? 'p. ej. Fa#4 La4 Do#5' : 'p. ej. F#4 A4 C#5') : (style === 'latin' ? 'p. ej. Re Fa# La' : 'p. ej. D F# A') }) as HTMLInputElement;
   const view = h('div', { class: 'notes-preview', 'aria-hidden': 'true' });
-  let alt = 0;
+  // Alteración elegida para la siguiente nota; null = ninguna (en el pentagrama manda la armadura).
+  let alt: number | null = null;
   let octave = Math.floor((CLEF_BOTTOM[clef] + 4) / 7);
   const accBtns: HTMLButtonElement[] = [];
   const paint = () => {
@@ -66,7 +73,10 @@ export function NotesInput(spec: NotesSpec, o: NotesInputOpts) {
       const yy = (ev.clientY - r.top) * (L.height / r.height);
       const pos = Math.max(-6, Math.min(14, L.posAt(yy)));
       const d = CLEF_BOTTOM[clef] + pos;
-      const p: FullPitch = { step: ((d % 7) + 7) % 7, alt, oct: Math.floor(d / 7) };
+      // Una línea o espacio del pentagrama vale lo que dice la armadura (Fa en Re mayor es Fa♯), salvo que se
+      // haya elegido una alteración; el ♮ la anula.
+      const step = ((d % 7) + 7) % 7;
+      const p: FullPitch = { step, alt: alt ?? keyAlt(spec.input?.key ?? 0, step), oct: Math.floor(d / 7) };
       add(p);
     });
   };
@@ -75,7 +85,7 @@ export function NotesInput(spec: NotesSpec, o: NotesInputOpts) {
     const word = `${names[p.step]}${acc}${spec.octave && p.oct !== undefined ? p.oct : ''}`;
     input.value = (input.value.trim() ? `${input.value.trim()} ` : '') + word;
     changed();
-    alt = 0; paintAcc();
+    alt = null; paintAcc();
   };
   const changed = () => { paint(); o.onInput(input.value.trim() ? input.value.trim() : ''); };
   input.addEventListener('input', changed);
@@ -85,16 +95,16 @@ export function NotesInput(spec: NotesSpec, o: NotesInputOpts) {
   const octLbl = h('span', { class: 'oct-lbl', 'aria-live': 'polite' });
   const paintOct = () => { octLbl.textContent = `Octava ${octave}`; };
   const pad = h('div', { class: 'notes-pad', role: 'group', 'aria-label': 'Botonera de notas' },
-    h('div', { class: 'np-row' }, ...names.map((n, step) => h('button', { type: 'button', class: 'np-note', title: `Agregar ${n}`, onclick: () => add({ step, alt, oct: spec.octave ? octave : undefined }) }, n))),
+    h('div', { class: 'np-row' }, ...names.map((n, step) => h('button', { type: 'button', class: 'np-note', title: `Agregar ${n}`, onclick: () => add({ step, alt: alt ?? 0, oct: spec.octave ? octave : undefined }) }, n))),
     h('div', { class: 'np-row' },
-      ...ACCS.map(a => { const b = h('button', { type: 'button', class: 'np-acc', 'data-alt': a.alt, title: `La siguiente nota con ${a.name}`, 'aria-label': `Alteración: ${a.name}`, onclick: () => { alt = alt === a.alt ? 0 : a.alt; paintAcc(); } }, a.label) as HTMLButtonElement; accBtns.push(b); return b; }),
+      ...ACCS.map(a => { const b = h('button', { type: 'button', class: 'np-acc', 'data-alt': a.alt, title: `La siguiente nota con ${a.name}`, 'aria-label': `Alteración: ${a.name}`, onclick: () => { alt = alt === a.alt ? null : a.alt; paintAcc(); } }, a.label) as HTMLButtonElement; accBtns.push(b); return b; }),
       spec.octave ? h('span', { class: 'np-oct' },
         h('button', { type: 'button', class: 'np-acc', 'aria-label': 'Bajar una octava', onclick: () => { octave = Math.max(1, octave - 1); paintOct(); } }, '−'), octLbl,
         h('button', { type: 'button', class: 'np-acc', 'aria-label': 'Subir una octava', onclick: () => { octave = Math.min(7, octave + 1); paintOct(); } }, '+')) : null,
       h('button', { type: 'button', class: 'np-del', title: 'Borrar la última nota', onclick: () => { input.value = input.value.trim().split(/\s+/).slice(0, -1).join(' '); changed(); input.focus(); } }, '⌫ Borrar')));
   paintAcc(); paintOct(); paint();
   const el = h('div', { class: 'notes-input' }, input, pad,
-    focusableWhenScrollable(h('div', { class: 'notes-staff' }, view, h('p', { class: 'np-tip' }, 'Así se ve lo que escribiste. También puedes hacer clic en una línea o espacio del pentagrama para agregar esa nota.')), 'Vista en el pentagrama'));
+    focusableWhenScrollable(h('div', { class: 'notes-staff' }, view, h('p', { class: 'np-tip' }, spec.input?.key ? 'Así se ve lo que escribiste. También puedes hacer clic en una línea o espacio del pentagrama para agregar esa nota (con la alteración de la armadura, salvo que elijas otra o ♮).' : 'Así se ve lo que escribiste. También puedes hacer clic en una línea o espacio del pentagrama para agregar esa nota.')), 'Vista en el pentagrama'));
   return {
     el, input,
     clear: () => { input.value = ''; changed(); },

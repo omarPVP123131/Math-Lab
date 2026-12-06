@@ -106,7 +106,8 @@ export function voicingOk(c: HChord, v: FullPitch[]): boolean {
   if (count[0] === 0 || count[1] === 0) return false;
   if (sev && count[3] !== 1) return false;
   if (!sev && count[2] === 0) return false;
-  if (sev && count[2] === 0 && count[0] !== 2) return false;
+  // En los acordes de séptima solo se omite una 5.ª justa: la disminuida (ø7, °7) o aumentada define el acorde.
+  if (sev && count[2] === 0 && (count[0] !== 2 || !['V7', 'M7', 'm7', 'mM7'].includes(c.kind))) return false;
   if (c.lt && v.filter(p => samePc(p, c.lt!)).length > 1) return false;
   if (!sev) {
     const dbl = count.findIndex(k => k === 2);
@@ -119,10 +120,10 @@ export function voicingOk(c: HChord, v: FullPitch[]): boolean {
 
 // ── Conducción de voces ──────────────────────────────────────────────────────
 
-export type VLCode = 'par5' | 'par8' | 'direct' | 'cross' | 'spacing' | 'lt' | 'dblLT' | 'seventh' | 'aug2';
+export type VLCode = 'par5' | 'par8' | 'con58' | 'direct' | 'cross' | 'spacing' | 'lt' | 'dblLT' | 'seventh' | 'aug2';
 export interface VLError { code: VLCode; voices: number[] }
 export const VL_NAME: Record<VLCode, string> = {
-  par5: 'quintas paralelas', par8: 'octavas (o unísonos) paralelas', direct: 'quinta u octava directa (oculta) entre las voces extremas',
+  par5: 'quintas paralelas', par8: 'octavas (o unísonos) paralelas', con58: 'quintas u octavas consecutivas por movimiento contrario', direct: 'quinta u octava directa (oculta) entre las voces extremas',
   cross: 'cruzamiento de voces', spacing: 'separación mayor que una octava entre voces superiores', lt: 'la sensible no resuelve a la tónica',
   dblLT: 'sensible duplicada', seventh: 'la séptima no resuelve bajando por grado conjunto', aug2: 'salto de segunda aumentada',
 };
@@ -144,8 +145,11 @@ export function linkErrors(ca: HChord, a: FullPitch[], cb: HChord, b: FullPitch[
     const ia = midi(a[j]) - midi(a[i]), ib = midi(b[j]) - midi(b[i]);
     const moved = midi(a[i]) !== midi(b[i]) && midi(a[j]) !== midi(b[j]);
     if (!moved) continue;
-    if (mod(ia, 12) === 7 && mod(ib, 12) === 7 && ia > 0 && ib > 0) e.push({ code: 'par5', voices: [i, j] });
-    if (mod(ia, 12) === 0 && mod(ib, 12) === 0) e.push({ code: 'par8', voices: [i, j] });
+    // Paralelas: las dos voces van en la misma dirección. Por movimiento contrario (5.ª → 12.ª, 8.ª → unísono)
+    // también se evitan, pero no son «paralelas»: llevan su propio nombre.
+    const same = Math.sign(midi(b[i]) - midi(a[i])) === Math.sign(midi(b[j]) - midi(a[j]));
+    if (mod(ia, 12) === 7 && mod(ib, 12) === 7 && ia > 0 && ib > 0) e.push({ code: same ? 'par5' : 'con58', voices: [i, j] });
+    if (mod(ia, 12) === 0 && mod(ib, 12) === 0) e.push({ code: same ? 'par8' : 'con58', voices: [i, j] });
   }
   // Directas: bajo y soprano por movimiento directo a 5.ª u 8.ª justa, con salto en la soprano.
   const db = midi(b[0]) - midi(a[0]), ds = midi(b[3]) - midi(a[3]);

@@ -6,6 +6,32 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.38.1] — 2026-12-06
+
+**Teoría musical sin errores: lo que se pide es lo que se califica.** Revisión completa de la parte musical con tres verificaciones nuevas que leen los pentagramas dibujados como un músico y recalculan cada respuesta desde cero (véase [Verificación, Teoría musical](docs/verificacion.md#teoría-musical)). Corrige las preguntas que daban por buena una respuesta distinta de la pedida o con más de una opción correcta.
+
+### Corregido
+
+- **Escribir armaduras:** «Escribe la armadura de Do mayor» (sin alteraciones) fallaba al verificar. En cualquier sucesión de notas que no fuera una escala ascendente, una nota de más igual a la primera se daba por buena.
+- **Conducción de voces:** quintas u octavas por movimiento contrario se calificaban como «quintas paralelas»; ya no se presentan como tales.
+- **Acordes de séptima a cuatro voces:** ya no se omite la 5.ª disminuida de un ø7 (sin ella el acorde no se distingue de un m7); solo se omite una 5.ª justa.
+- **Dominantes secundarias:** en menor se pedía el «V/vii°», que no existe (el vii° es disminuido y no se toniciza).
+- **Acorde pivote:** los distractores podían ser acordes comunes a las dos tonalidades (v o VII de la menor natural, acordes disminuidos), con lo que había varias respuestas correctas.
+- **Modulación enarmónica:** los distractores eran tonalidades imposibles (Sol♭♭, Mi♯ o Si♯ menor) que delataban la respuesta; ahora son las otras resoluciones del mismo acorde de séptima disminuida, con su nombre usual.
+- **Cadencias:** la frigia y la semicadencia (la frigia es un tipo de semicadencia) ya no aparecen juntas como opciones, en armonía ni al oído.
+- **Consonancia de la 4.ª justa:** «disonancia» y «consonancia perfecta» eran ambas en parte correctas junto a la respuesta oficial.
+- **Transformaciones del motivo:** se descartan los motivos cuya transformación admite otra lectura (por ejemplo, una disminución que también es retrogradación de la inversión, o una transposición de un motivo simétrico).
+- **Tonalidades relacionadas:** ya no se piden ni se ofrecen tonalidades teóricas (Do♭ menor, Re♯ mayor…).
+- **Pentagrama:** la armadura se dibujaba desplazada en algunas claves, las líneas adicionales de notas en el pentagrama inferior se mezclaban con las del superior y los unísonos y dobles bemoles se superponían.
+- **Vista previa de la respuesta:** una escala descendente escrita sin octavas se dibujaba subiendo; ahora cada nota va a la altura más cercana a la anterior (y los acordes se apilan hacia arriba).
+- **Clic en el pentagrama de respuesta:** respeta la armadura (en Re mayor, la 5.ª línea de la clave de sol es Fa♯), salvo que se elija otra alteración; el ♮ la anula.
+
+### Añadido
+
+- `tests/staff-reader.ts` y `tests/music-render.test.ts`: lectura independiente de cada pentagrama dibujado.
+- `tests/music-oracle.test.ts`: oráculo que recalcula la respuesta de todas las preguntas de música desde el enunciado, el pentagrama y el audio; falla también si hay más de una opción correcta. Forma parte de `npm run test:music`.
+- `tests/e2e/musica-pentagramas.spec.ts`: cada tipo de música en el navegador, en los 4 niveles, con «Siguiente» sin recargar, simulacros de Teoría musical calificados con 10 y el clic en el pentagrama.
+
 ## [0.38.0] — 2026-12-06
 
 **Teoría musical, segunda parte: armonía, forma y más oído.** Tres temas nuevos y 13 tipos de ejercicio que completan el temario de armonía del examen de ingreso a la Facultad de Música (UNAM) y a los conservatorios: armonía diatónica a cuatro voces, armonía cromática con modulación, forma y análisis, y cuatro tipos nuevos de entrenamiento auditivo.
@@ -1121,7 +1147,9 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.37.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.38.1...HEAD
+[0.38.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.38.0...v0.38.1
+[0.38.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.34.0...v0.35.0

@@ -1,7 +1,7 @@
 // Armaduras y tonalidades: leer una armadura (mayor y relativa menor), escribir las alteraciones de una
 // armadura en orden, y tonalidades relativas, homónimas, vecinas y enarmónicas (círculo de quintas).
 import type { Clef, Generator } from '../types';
-import { N, keyOfFifths, relative, signature, transpose, type Key } from '../../core/music/theory';
+import { N, fifthsOf, keyOfFifths, relative, signature, transpose, type Key } from '../../core/music/theory';
 import { choice, musicGen, notesAnswer, notesList, notesTex, plural, step, txt, type Level } from './shared';
 
 const RANGE_K: Record<Level, number> = { 0: 2, 1: 4, 2: 6, 3: 7 };
@@ -74,17 +74,21 @@ const related: Generator = musicGen({
     const label = keyLabel(key);
     const near = (kk: number) => [kk - 1, kk + 1, kk + 3, kk - 3, -kk].filter(x => x >= -7 && x <= 7);
     let q: string, ok: string, wrong: string[], expl: string;
+    // Solo tonalidades reales (hasta 7 alteraciones): ni Do♭ menor ni Re♯ mayor, como respuesta ni como distractor.
+    let theoretical = false;
+    const kl = (kk: Key) => fifthsOf(kk) === null ? '' : keyLabel(kk);
+    const okl = (kk: Key) => { if (fifthsOf(kk) === null) theoretical = true; return keyLabel(kk); };
     switch (rel) {
       case 'relative': {
         const rk = relative(key);
-        q = `¿Cuál es la tonalidad relativa de ${label}?`; ok = keyLabel(rk);
-        wrong = [keyLabel({ tonic: key.tonic, minor: !minor }), keyLabel({ tonic: transpose(key.tonic, { num: 3, q: 'm' }, minor), minor: !minor }), keyLabel({ tonic: transpose(key.tonic, { num: 3, q: 'M' }, !minor), minor: !minor }), keyLabel({ tonic: transpose(key.tonic, { num: 6, q: 'M' }), minor: !minor })];
+        q = `¿Cuál es la tonalidad relativa de ${label}?`; ok = okl(rk);
+        wrong = [kl({ tonic: key.tonic, minor: !minor }), kl({ tonic: transpose(key.tonic, { num: 3, q: 'm' }, minor), minor: !minor }), kl({ tonic: transpose(key.tonic, { num: 3, q: 'M' }, !minor), minor: !minor }), kl({ tonic: transpose(key.tonic, { num: 6, q: 'M' }), minor: !minor })];
         expl = `La relativa tiene la misma armadura y el otro modo; la ${minor ? 'mayor está una 3.ª menor arriba' : 'menor está una 3.ª menor abajo'}: **${ok}**.`;
         break;
       }
       case 'parallel': {
-        q = `¿Cuál es la tonalidad homónima de ${label}?`; ok = keyLabel({ tonic: key.tonic, minor: !minor });
-        wrong = [keyLabel(relative(key)), ...near(k).map(x => keyLabel(keyOfFifths(x, !minor)))];
+        q = `¿Cuál es la tonalidad homónima de ${label}?`; ok = okl({ tonic: key.tonic, minor: !minor });
+        wrong = [kl(relative(key)), ...near(k).map(x => kl(keyOfFifths(x, !minor)))];
         expl = `La homónima tiene la misma tónica y el otro modo: **${ok}**. Su armadura está 3 quintas ${minor ? 'hacia los sostenidos' : 'hacia los bemoles'} en el círculo de quintas.`;
         break;
       }
@@ -92,8 +96,8 @@ const related: Generator = musicGen({
         const dk = k + (rel === 'dominant' ? 1 : -1);
         if (dk < -7 || dk > 7) return null;
         const t = sameMode(dk);
-        q = `¿Cuál es la tonalidad vecina de la ${rel === 'dominant' ? 'dominante' : 'subdominante'} de ${label} (en el mismo modo)?`; ok = keyLabel(t);
-        wrong = [k - (rel === 'dominant' ? 1 : -1), k + 2, k - 2, k + 3].filter(x => x >= -7 && x <= 7).map(x => keyLabel(sameMode(x)));
+        q = `¿Cuál es la tonalidad vecina de la ${rel === 'dominant' ? 'dominante' : 'subdominante'} de ${label} (en el mismo modo)?`; ok = okl(t);
+        wrong = [k - (rel === 'dominant' ? 1 : -1), k + 2, k - 2, k + 3].filter(x => x >= -7 && x <= 7).map(x => kl(sameMode(x)));
         expl = `La tonalidad de la ${rel === 'dominant' ? 'dominante' : 'subdominante'} está una 5.ª ${rel === 'dominant' ? 'arriba' : 'abajo'} y su armadura tiene una alteración ${rel === 'dominant' ? 'más hacia los sostenidos' : 'más hacia los bemoles'}: **${ok}**.`;
         break;
       }
@@ -102,7 +106,7 @@ const related: Generator = musicGen({
         if (k >= 7 || k <= -7) return null;
         const vec = [relative(key), sameMode(k + 1), sameMode(k - 1), relative(sameMode(k + 1)), relative(sameMode(k - 1))];
         const not = r.pick([{ tonic: key.tonic, minor: !minor }, sameMode(k + 2 <= 7 ? k + 2 : k - 2), relative(sameMode(k + 2 <= 7 ? k + 2 : k - 2))]);
-        q = `¿Cuál de estas tonalidades **no** es vecina de ${label}?`; ok = keyLabel(not);
+        q = `¿Cuál de estas tonalidades **no** es vecina de ${label}?`; ok = okl(not);
         wrong = vec.map(keyLabel);
         expl = `Las tonalidades vecinas difieren en una alteración como máximo: la relativa (${keyLabel(vec[0])}), la dominante (${keyLabel(vec[1])}) y su relativa (${keyLabel(vec[3])}), la subdominante (${keyLabel(vec[2])}) y su relativa (${keyLabel(vec[4])}). **${ok}** no está entre ellas.`;
         break;
@@ -111,13 +115,14 @@ const related: Generator = musicGen({
         const ek = k > 0 ? k - 12 : k + 12;
         if (ek < -7 || ek > 7) return null;
         const e = sameMode(ek);
-        q = `¿Qué tonalidad es enarmónica de ${label} (suena igual, con otra armadura)?`; ok = keyLabel(e);
-        wrong = [keyLabel(relative(key)), keyLabel(sameMode(ek + 1 <= 7 ? ek + 1 : ek - 1)), keyLabel(sameMode(-k)), keyLabel({ tonic: e.tonic, minor: !minor })];
+        q = `¿Qué tonalidad es enarmónica de ${label} (suena igual, con otra armadura)?`; ok = okl(e);
+        wrong = [kl(relative(key)), kl(sameMode(ek + 1 <= 7 ? ek + 1 : ek - 1)), kl(sameMode(-k)), kl({ tonic: e.tonic, minor: !minor })];
         expl = `${label} tiene ${accWord(k)}; su enarmónica tiene ${accWord(ek)} (entre las dos suman 12): **${ok}**.`;
         break;
       }
     }
-    const c = choice(r, ok, wrong.filter(w => w !== label || rel === 'neighbors'), lv === 0 ? 3 : 5);
+    if (theoretical) return null;
+    const c = choice(r, ok, wrong.filter(w => w && (w !== label || rel === 'neighbors')), lv === 0 ? 3 : 5);
     const okKey = c.answer.options.find(o => o.id === c.id)!.label;
     return {
       prompt: q,

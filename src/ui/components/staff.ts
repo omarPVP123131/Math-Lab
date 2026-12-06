@@ -23,7 +23,8 @@ function keyPositions(clef: Clef, k: number): number[] {
   const n = Math.abs(k), sharp = k > 0;
   if (clef === 'tenor') return (sharp ? [2, 6, 3, 7, 4, 8, 5] : [5, 8, 4, 7, 3, 6, 2]).slice(0, n);
   const base = (sharp ? SHARP_TREBLE : FLAT_TREBLE).slice(0, n);
-  const shift = { treble: 0, bass: -2, alto: -1, french: 2, soprano: 2, mezzo: 4, baritone: 0 }[clef] ?? 0;
+  // Desplazamiento desde la clave de sol (1.ª línea = Mi4, posición 30): la misma nota en la otra clave.
+  const shift = ((((30 - CLEF_BOTTOM[clef]) % 7) + 7 + 3) % 7) - 3;
   // Se conserva el dibujo de la clave de sol, desplazado al nombre de cada nota y dentro del pentagrama.
   return base.map(p => { let q = p + shift; while (q > 9) q -= 7; while (q < 0) q += 7; return q; });
 }
@@ -51,7 +52,9 @@ function accGlyph(alt: number, x: number, y: number): string {
   if (alt === -1) return `<g class="acc">${ln(x - 3, y - 15, x - 3, y + 5, 1.3)}<path d="M${x - 3},${y + 5} C${x + 6},${y} ${x + 5},${y - 7} ${x - 3},${y - 1.5}" fill="none" stroke="currentColor" stroke-width="1.8"/></g>`;
   if (alt === 0) return `<g class="acc">${ln(x - 2.6, y - 12, x - 2.6, y + 5, 1.2)}${ln(x + 2.6, y - 5, x + 2.6, y + 12, 1.2)}${ln(x - 2.6, y - 2, x + 2.6, y - 4.4, 2.6)}${ln(x - 2.6, y + 4.4, x + 2.6, y + 2, 2.6)}</g>`;
   if (alt === 2) return `<g class="acc">${ln(x - 3.6, y - 3.6, x + 3.6, y + 3.6, 1.8)}${ln(x - 3.6, y + 3.6, x + 3.6, y - 3.6, 1.8)}<rect x="${x - 5}" y="${y - 5}" width="2.8" height="2.8" fill="currentColor"/><rect x="${x + 2.2}" y="${y - 5}" width="2.8" height="2.8" fill="currentColor"/><rect x="${x - 5}" y="${y + 2.2}" width="2.8" height="2.8" fill="currentColor"/><rect x="${x + 2.2}" y="${y + 2.2}" width="2.8" height="2.8" fill="currentColor"/></g>`;
-  return accGlyph(-1, x - 3.5, y) + accGlyph(-1, x + 3.5, y);
+  // Doble bemol: un solo signo con dos bemoles juntos.
+  const flat = (fx: number) => `${ln(fx - 3, y - 15, fx - 3, y + 5, 1.3)}<path d="M${fx - 3},${y + 5} C${fx + 6},${y} ${fx + 5},${y - 7} ${fx - 3},${y - 1.5}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+  return `<g class="acc">${flat(x - 3.5)}${flat(x + 3.5)}</g>`;
 }
 /** Elipse girada como trazo (para combinar con un hueco con evenodd). */
 function ell(cx: number, cy: number, rx: number, ry: number, deg: number): string {
@@ -104,18 +107,26 @@ export function layoutStaff(spec: StaffSpec, o: StaffOptions = {}): StaffLayout 
   const key = spec.key ?? 0;
   // Posiciones extremas, para el margen de arriba y de abajo.
   let maxP = 8, minP = 0;
+  // Extremos de cada pentagrama: el espacio entre dos pentagramas crece con las líneas adicionales de ambos,
+  // para que una nota con líneas adicionales no quede en el terreno del otro pentagrama.
+  const hi = spec.clefs.map(() => 8), lo = spec.clefs.map(() => 0);
   const notesOf = (c: StaffCol) => (c.n ?? []).map(n => ({ ...n, fp: P(n.p) as FullPitch }));
   for (const c of spec.cols) for (const n of notesOf(c)) {
-    const pos = dia(n.fp) - CLEF_BOTTOM[spec.clefs[n.s ?? 0]];
-    maxP = Math.max(maxP, pos + (c.dur && c.dur !== 'w' && pos < 4 ? 7 : 0)); minP = Math.min(minP, pos - (c.dur && c.dur !== 'w' && pos >= 4 ? 7 : 0));
+    const st = n.s ?? 0;
+    const pos = dia(n.fp) - CLEF_BOTTOM[spec.clefs[st]];
+    const up = pos + (c.dur && c.dur !== 'w' && pos < 4 ? 7 : 0), down = pos - (c.dur && c.dur !== 'w' && pos >= 4 ? 7 : 0);
+    hi[st] = Math.max(hi[st], up); lo[st] = Math.min(lo[st], down);
+    if (st === 0) maxP = Math.max(maxP, up);
+    if (st === spec.clefs.length - 1) minP = Math.min(minP, down);
   }
   if (o.ghost) { maxP = Math.max(maxP, o.ghost.pos); minP = Math.min(minP, o.ghost.pos); }
   const tupletRoom = spec.cols.some(c => c.tuplet) ? 14 : 0;
   const top = Math.max(18, (maxP - 8) * H + 16) + tupletRoom;
   const labels = spec.cols.some(c => c.label);
-  const gap = 34;
   const staffH = 8 * H;
-  const bottomLine = (s: number) => top + staffH + s * (staffH + gap + Math.max(0, -minP) * H * 0);
+  // Separación entre el pentagrama s − 1 y el s: al menos 34 y lo que ocupen las notas de ambos más un margen.
+  const gaps = spec.clefs.map((_, s) => s === 0 ? 0 : Math.max(34, (Math.max(0, -lo[s - 1]) + Math.max(0, hi[s] - 8)) * H + 22));
+  const bottomLine = (s: number) => top + staffH + s * staffH + gaps.slice(0, s + 1).reduce((a, b) => a + b, 0);
   const y = (pos: number, s = 0) => bottomLine(s) - pos * H;
   const posAt = (yy: number, s = 0) => Math.round((bottomLine(s) - yy) / H);
   const lastBottom = bottomLine(staves - 1);
@@ -201,13 +212,16 @@ export function layoutStaff(spec: StaffSpec, o: StaffOptions = {}): StaffLayout 
       // Segundas: la nota de la segunda se corre al lado contrario de la plica.
       const off = ps.map(() => 0);
       for (let i = 1; i < ps.length; i++) if (ps[i].pos - ps[i - 1].pos === 1 && off[i - 1] === 0) off[up ? i : i - 1] = up ? 12 : -12;
+      // Unísono de dos voces: la segunda cabeza va al lado de la primera.
+      for (let i = 1; i < ps.length; i++) if (ps[i].pos === ps[i - 1].pos && off[i] === off[i - 1]) off[i] = off[i - 1] + 13;
       for (const [i, p] of ps.entries()) {
         out.push(ledger(cx + off[i], p.pos, s));
         out.push(head(dur, cx + off[i], y(p.pos, s), `nh${p.mark ? ' mk' : ''}${sel}`));
         for (let k = 0; k < (c.dots ?? 0); k++) out.push(`<circle cx="${cx + 11 + Math.max(...off) + k * 5}" cy="${y(p.pos % 2 === 0 ? p.pos + 1 : p.pos, s)}" r="1.8" fill="currentColor"/>`);
       }
       // Alteraciones, escalonadas hacia la izquierda.
-      const accs = ps.filter(p => p.showAcc !== null);
+      // Una sola alteración por altura (en un unísono la llevan las dos cabezas).
+      const accs = ps.filter((p, i) => p.showAcc !== null && !ps.slice(0, i).some(q => q.pos === p.pos && q.showAcc === p.showAcc));
       const colOf = new Map<Placed, number>();
       for (const a of [...accs].reverse()) { let k = 0; while ([...colOf].some(([b, kk]) => kk === k && Math.abs(b.pos - a.pos) < 6)) k++; colOf.set(a, k); }
       for (const a of accs) out.push(accGlyph(a.showAcc!, cx - 14 - colOf.get(a)! * ACC_W + Math.min(0, ...off), y(a.pos, s)));

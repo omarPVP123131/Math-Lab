@@ -267,7 +267,7 @@ export type AnswerSpec =
    * armaduras), `set` sin orden, `chord` sin orden pero con el bajo (la primera nota, o la más grave) fijo. Con
    * `input`, la interfaz ofrece un pentagrama en esa clave para escribirlas con el ratón.
    */
-  | { kind: 'notes'; target: string[]; mode: 'seq' | 'set' | 'chord'; octave: boolean; input?: { clef: Clef; key?: number }; label?: string }
+  | { kind: 'notes'; target: string[]; mode: 'seq' | 'set' | 'chord'; octave: boolean; input?: { clef: Clef; key?: number }; label?: string; /** escala: se acepta también con la tónica repetida al final */ scale?: boolean }
   // Respuesta por partes: demostración estructurada (inducción) o, con `multi`, varios resultados
   // (cociente y residuo, parámetros y raíces…), cada uno con su propia respuesta y calificación.
   | { kind: 'proof'; parts: ProofPart[]; multi?: boolean };
