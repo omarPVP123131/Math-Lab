@@ -1,7 +1,7 @@
-// Salida de un programa con if, else if y else. Nivel 1: una cadena de decisiones que clasifica un
+// Salida de un programa con if, else if y else. Nivel normal: una cadena de decisiones que clasifica un
 // número (rangos, divisibilidad), a veces con las condiciones en un orden que deja ramas inalcanzables.
-// Nivel 2: varios if seguidos que modifican las variables, de modo que cada decisión depende de las
-// anteriores. Nivel 3: if anidados con condiciones compuestas (&&, ||, !).
+// Nivel intermedio: varios if seguidos que modifican las variables, de modo que cada decisión depende de las
+// anteriores. Nivel difícil: if anidados con condiciones compuestas (&&, ||, !).
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
@@ -12,7 +12,7 @@ import { decisionStep, ifRows } from './describe';
 const iff = (cnd: Expr, then: Stmt[], els?: Stmt[]): Stmt => ({ k: 'if', c: cnd, then, ...(els ? { els } : {}) });
 const WORDS = ['rojo', 'verde', 'azul', 'gris', 'negro', 'blanco', 'norte', 'sur', 'este', 'oeste', 'sol', 'luna', 'mar', 'pino', 'roble', 'lima'];
 
-/** Nivel 1: clasificación de un número con una cadena if / else if / else. */
+/** Nivel normal: clasificación de un número con una cadena if / else if / else. */
 function chain(r: Rng): Stmt[] {
   const n = r.pick(['n', 'x', 'nota', 'edad']);
   const kind = r.int(0, 2);
@@ -105,7 +105,7 @@ export const pcIf: Generator = {
       try {
         const { rows, res } = ifRows(body);
         const taken = rows.map(x => x[2]);
-        // Al menos una condición verdadera y una falsa (salvo en el nivel 1, que puede acertar a la primera).
+        // Al menos una condición verdadera y una falsa (salvo en el nivel normal, que puede acertar a la primera).
         if (d > 1 && (!taken.includes('verdadera') || !taken.includes('falsa'))) continue;
         if (d === 1 && rows.length < 2 && r.bool(0.7)) continue;
         if (res.out.split('\n').some(l => /-?\d{4,}/.test(l))) continue;

@@ -1,7 +1,7 @@
-// Integración por sustitución (cambio de variable). Nivel 1: u = axᵐ + b con potencias enteras de u
+// Integración por sustitución (cambio de variable). Nivel normal: u = axᵐ + b con potencias enteras de u
 // (también negativas, como ∫x²/(2 + x³)³ dx) y e^u, con un coeficiente que no coincide con du.
-// Nivel 2: raíces de u, 1/u (logaritmo), cos u y sen u; u = x² + 2hx + q, ln x, cos x, sen x y eˣ + b.
-// Nivel 3: integrales definidas con cambio de límites, como ∫₀² x√(5 + x²) dx = 9 − 5√5/3.
+// Nivel intermedio: raíces de u, 1/u (logaritmo), cos u y sen u; u = x² + 2hx + q, ln x, cos x, sen x y eˣ + b.
+// Nivel difícil: integrales definidas con cambio de límites, como ∫₀² x√(5 + x²) dx = 9 − 5√5/3.
 import type { Generator, ProofPart, Step, Trap } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
@@ -290,7 +290,7 @@ function indefinite(r: Rng, d: 1 | 2, base: ReturnType<typeof meta>) {
   });
 }
 
-// ─── Nivel 3: integral definida con cambio de límites ─────────────────────────────────────────
+// ─── Nivel difícil: integral definida con cambio de límites ─────────────────────────────────────────
 interface DefCase {
   c: Case;
   Atex: string; Btex: string;

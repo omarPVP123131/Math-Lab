@@ -13,7 +13,7 @@ test('muestra el enunciado sin esperar al editor', async ({ page }) => {
   await page.route(MATHLIVE, async route => { await gate; await route.continue(); });
 
   // Sin esperar al evento load, que aguarda también a la descarga retenida.
-  await page.goto('/#s-ops/1/5', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#s-ops/2/5', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.display')).toBeVisible();
   const loading = page.locator('.field-loading');
   await expect(loading).toHaveText('Cargando el editor…');
@@ -27,7 +27,7 @@ test('muestra el enunciado sin esperar al editor', async ({ page }) => {
 
 test('sin editor se responde en texto plano', async ({ page }) => {
   await page.route(MATHLIVE, route => route.abort());
-  await page.goto('/#s-ops/1/5');
+  await page.goto('/#s-ops/2/5');
   const input = page.getByRole('textbox', { name: /Resultado|Respuesta|Conjunto/ });
   await expect(input).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('.plain-note')).toContainText('sqrt(3)');
@@ -43,7 +43,7 @@ test('sin editor se responde en texto plano', async ({ page }) => {
   await expect(feedback(page)).toHaveClass(/correct/);
 
   // Los ejercicios siguientes también usan texto plano, con números complejos incluidos.
-  await page.goto('/#c-eq/1/77');
+  await page.goto('/#c-eq/2/77');
   const z = page.locator('input.plain-field');
   await expect(z).toBeVisible({ timeout: 20_000 });
   await z.fill('-1+i, -1-i');

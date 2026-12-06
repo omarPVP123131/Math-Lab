@@ -1,6 +1,6 @@
 // Teorema fundamental del cálculo (primera parte) con la regla de la cadena: si F(x) = ∫ₐ^{u(x)} h(t) dt,
-// entonces F′(x) = h(u(x))·u′(x). Nivel 1: límite superior x (o el inferior, con signo menos). Nivel 2:
-// límite superior u(x), como F(x) = ∫₀^{x² + 1} √(1 + t⁴) dt ⇒ F′(x) = 2x√(1 + (x² + 1)⁴). Nivel 3:
+// entonces F′(x) = h(u(x))·u′(x). Nivel normal: límite superior x (o el inferior, con signo menos). Nivel intermedio:
+// límite superior u(x), como F(x) = ∫₀^{x² + 1} √(1 + t⁴) dt ⇒ F′(x) = 2x√(1 + (x² + 1)⁴). Nivel difícil:
 // los dos límites dependen de x.
 import type { Generator, Step, Trap } from '../../types';
 import type { Rng } from '../../rng';

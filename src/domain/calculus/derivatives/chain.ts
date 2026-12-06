@@ -1,6 +1,6 @@
 // Regla de la cadena para potencias de un polinomio: f(x) = k·g(x)^e ⇒ f'(x) = k·e·g(x)^{e−1}·g'(x).
-// Nivel 1: (axᵐ + c)ⁿ; nivel 2: trinomios o cúbicas con exponente entero, también negativo (k/gⁿ);
-// nivel 3: exponentes fraccionarios escritos como raíces (√g, ∛g², 1/√g, √g³), con g > 0 siempre.
+// Nivel normal: (axᵐ + c)ⁿ; nivel intermedio: trinomios o cúbicas con exponente entero, también negativo (k/gⁿ);
+// nivel difícil: exponentes fraccionarios escritos como raíces (√g, ∛g², 1/√g, √g³), con g > 0 siempre.
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';

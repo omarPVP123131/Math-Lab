@@ -1543,7 +1543,7 @@ export interface Abbreviation {
 
 export const ABBREVIATIONS: readonly Abbreviation[] = [
   { abbr: 'c-…, s-…, r-…, f-…, pa-…', full: 'números complejos, álgebra de conjuntos, relaciones, funciones, progresiones aritméticas', usage: 'Prefijo del tipo de ejercicio en los identificadores `tipo/dificultad/semilla` (por ejemplo, `s-ext/2/1`: tipo `s-ext`, dificultad 2, semilla 1). El catálogo describe todos los tipos.', section: 'general' },
-  { abbr: '1, 2, 3', full: 'Básico, Intermedio, Avanzado', usage: 'Nivel de dificultad en los identificadores y en el modo sin interfaz.', section: 'general' },
+  { abbr: '1, 2, 3, 4', full: 'Básico, Normal, Intermedio, Difícil', usage: 'Nivel de dificultad en los identificadores y en el modo sin interfaz.', section: 'general' },
   { abbr: 'U', full: 'universo', usage: 'Conjunto respecto del cual se calcula el complemento.', section: 'sets' },
   { abbr: 'c (en $A^{c}$)', full: 'complemento', usage: R`$A^{c}$, $A'$ y $\overline{A}$ significan lo mismo y se aceptan en las respuestas.`, section: 'sets' },
   { abbr: R`$\mathcal{P}$`, full: 'conjunto potencia (conjunto de las partes)', usage: R`$\mathcal{P}(A)$ reúne todos los subconjuntos de $A$.`, section: 'sets' },

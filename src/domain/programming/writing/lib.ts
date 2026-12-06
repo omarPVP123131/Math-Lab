@@ -189,3 +189,10 @@ export const ints = (...names: string[]): CodeParam[] => names.map(name => ({ t:
 export const examplesFirst = (r: Rng, normal: Args[], edge: Args[]): Args[] => [...normal.slice(0, 2), ...r.shuffle([...normal.slice(2), ...edge])];
 /** Arreglo de `n` enteros en [lo, hi]. */
 export const randArr = (r: Rng, n: number, lo: number, hi: number) => Array.from({ length: n }, () => r.int(lo, hi));
+
+/**
+ * Nivel Básico de un generador de escritura: solo estas funciones del grado 1 (las de una sola fórmula o un solo
+ * ciclo directo); las demás quedan para Normal en adelante.
+ */
+export const basicFns = (...fns: string[]) => (ex: Exercise) => ex.answer.kind === 'code' && fns.includes(ex.answer.fn);
+

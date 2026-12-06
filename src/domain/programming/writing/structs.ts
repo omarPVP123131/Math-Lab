@@ -1,10 +1,10 @@
 // Funciones con estructuras (desde 0.34.0): escribir una función que recibe una estructura de campos
 // enteros (struct en C y C++, una clase con sus campos en Java y Python, struct con #[derive(Clone, Copy)]
 // en Rust) o un arreglo de ellas. La definición de la estructura ya está en el código inicial.
-// Nivel 1: una estructura por valor (área y perímetro de un rectángulo, una hora en minutos, el cuadrante de
-// un punto, el valor de un producto, la distancia entre dos puntos). Nivel 2: modificarla por referencia
+// Nivel normal: una estructura por valor (área y perímetro de un rectángulo, una hora en minutos, el cuadrante de
+// un punto, el valor de un producto, la distancia entre dos puntos). Nivel intermedio: modificarla por referencia
 // (mover un punto, avanzar una hora, escalar un rectángulo, vender un producto) y recorridos sencillos de
-// un arreglo de estructuras (aprobados, promedio, valor del inventario, subir notas). Nivel 3: algoritmos con
+// un arreglo de estructuras (aprobados, promedio, valor del inventario, subir notas). Nivel difícil: algoritmos con
 // arreglos de estructuras (el mejor alumno, buscar por código, ordenar por nota, aplicar un descuento, el
 // punto más cercano al origen y la hora más temprana).
 import type { CodeParam, CodeStruct, Generator } from '../../types';
@@ -12,7 +12,7 @@ import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { c } from '../shared';
 import { ALUMNO, HORA, PRODUCTO, PUNTO, RECT } from '../structs/lib';
-import { examplesFirst, writingExercise, type Args, type Task } from './lib';
+import { examplesFirst, writingExercise, type Args, type Task, basicFns } from './lib';
 
 const S = (x: { name: string; fields: string[] }): CodeStruct => ({ name: x.name, fields: [...x.fields] });
 const ST = { punto: S(PUNTO), rect: S(RECT), hora: S(HORA), alumno: S(ALUMNO), producto: S(PRODUCTO) };
@@ -244,7 +244,8 @@ export const pwSt: Generator = {
   id: 'pw-st',
   topic: 'writing',
   title: 'Funciones con estructuras',
-  description: 'Escribir una función que recibe una estructura de campos enteros (struct en C y C++, una clase en Java y Python, struct en Rust) o un arreglo de ellas, verificada con casos de prueba: área y perímetro de un rectángulo, una hora en minutos, el cuadrante de un punto, el valor de un producto y la distancia entre dos puntos (básico); mover un punto, avanzar una hora, escalar un rectángulo y vender un producto por referencia, y aprobados, promedio, valor del inventario y subir notas en un arreglo (intermedio); el mejor alumno, buscar un producto, ordenar por nota, aplicar un descuento, el punto más cercano al origen y la hora más temprana (avanzado).',
+  description: 'Escribir una función que recibe una estructura de campos enteros (struct en C y C++, una clase en Java y Python, struct en Rust) o un arreglo de ellas, verificada con casos de prueba: área y perímetro de un rectángulo, una hora en minutos, el cuadrante de un punto, el valor de un producto y la distancia entre dos puntos (normal); mover un punto, avanzar una hora, escalar un rectángulo y vender un producto por referencia, y aprobados, promedio, valor del inventario y subir notas en un arreglo (intermedio); el mejor alumno, buscar un producto, ordenar por nota, aplicar un descuento, el punto más cercano al origen y la hora más temprana (difícil).',
+  basic: basicFns('area', 'perimetro', 'aMinutos'),
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

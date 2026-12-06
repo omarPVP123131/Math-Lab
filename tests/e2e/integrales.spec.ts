@@ -44,7 +44,7 @@ test('la página de Cálculo abre «Integral definida»', async ({ page }) => {
 });
 
 test('suma de Riemann concreta: extremos izquierdos tienen su mensaje; x_i en función de i es correcto', async ({ page }) => {
-  const id = 'int-riem/1/1';
+  const id = 'int-riem/2/1';
   expect(exOf(id).display).toBe('f(x) = 3x^{2} - 4x + 3');
   await openExercise(page, id);
   // x_i = (i − 1)/2 son los extremos izquierdos; la suma completa se deja bien.
@@ -59,7 +59,7 @@ test('suma de Riemann concreta: extremos izquierdos tienen su mensaje; x_i en fu
 });
 
 test('la tecla de variable del teclado escribe i en x_i y n en Δx de la suma general', async ({ page }) => {
-  await openExercise(page, 'int-riem/1/1');
+  await openExercise(page, 'int-riem/2/1');
   await page.locator('math-field[data-key="xi"]').focus();
   await page.getByRole('button', { name: /Teclado/ }).first().click();
   const kb = page.getByRole('region', { name: 'Teclado matemático' });
@@ -69,7 +69,7 @@ test('la tecla de variable del teclado escribe i en x_i y n en Δx de la suma ge
 });
 
 test('suma de Riemann general: R_n con extremos izquierdos y el límite en lugar de R_n', async ({ page }) => {
-  const id = 'int-riem/3/1';
+  const id = 'int-riem/4/1';
   const rn = partsOf(id).find(p => p.key === 'rn')!;
   await openExercise(page, id);
   await fillAll(page, id, { rn: '\\frac{100}{3}' });
@@ -84,7 +84,7 @@ test('suma de Riemann general: R_n con extremos izquierdos y el límite en lugar
 });
 
 test('integral definida con ln: primitiva con otra constante es correcta; el decimal pide el valor exacto', async ({ page }) => {
-  const id = 'int-def/3/2';
+  const id = 'int-def/4/2';
   expect(exOf(id).display).toBe('\\int_{1}^{e} \\left(3x + 3 + \\frac{3}{x}\\right)dx');
   await openExercise(page, id);
   const exact = 1.5 * Math.E ** 2 + 3 * Math.E - 1.5;
@@ -97,7 +97,7 @@ test('integral definida con ln: primitiva con otra constante es correcta; el dec
 });
 
 test('derivada de una integral: sin la regla de la cadena tiene su mensaje; con ella es correcta', async ({ page }) => {
-  const id = 'int-ftc/2/1';
+  const id = 'int-ftc/3/1';
   expect(exOf(id).display).toBe('F(x) = \\int_{-1}^{x^{3} + 3} \\sqrt{1 + t^{4}}\\,dt');
   const spec = exOf(id).answer as Fx;
   const trap = spec.traps!.find(t => t.message.includes('regla de la cadena'))!;
@@ -112,7 +112,7 @@ test('derivada de una integral: sin la regla de la cadena tiene su mensaje; con 
 });
 
 test('área con cruce: la integral con signo en lugar del área se marca; todo correcto al final', async ({ page }) => {
-  const id = 'int-area/3/6';
+  const id = 'int-area/4/6';
   await openExercise(page, id);
   await fillAll(page, id, { area: '-\\frac{9}{4}' });
   await checkButton(page).click();
@@ -125,7 +125,7 @@ test('área con cruce: la integral con signo en lugar del área se marca; todo c
 });
 
 test('área encerrada: elegir la curva de arriba y la integral de la diferencia', async ({ page }) => {
-  const id = 'int-area/1/1';
+  const id = 'int-area/2/1';
   await openExercise(page, id);
   await fillAll(page, id);
   await checkButton(page).click();
@@ -134,7 +134,7 @@ test('área encerrada: elegir la curva de arriba y la integral de la diferencia'
   await expect(page.locator('.solution-slot')).toContainText('125');
 });
 
-for (const id of ['int-riem/3/1', 'int-def/3/2', 'int-ftc/3/1', 'int-area/3/6']) {
+for (const id of ['int-riem/4/1', 'int-def/4/2', 'int-ftc/4/1', 'int-area/4/6']) {
   test(`sin infracciones de axe con la solución abierta (${id})`, async ({ page }) => {
     test.setTimeout(90_000);
     await openExercise(page, id);

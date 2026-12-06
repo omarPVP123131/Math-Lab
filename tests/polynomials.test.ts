@@ -5,13 +5,13 @@
 //  · Raíces: evaluación exacta (radicales y complejos) y, para ver que no falta ni sobra ninguna,
 //    todas las raíces numéricas con el método de Durand-Kerner.
 //  · Cardano-Vieta: las expresiones se calculan con las raíces numéricas.
-import { makeExercise } from '../src/domain/registry';
+import { makeTier } from '../src/domain/registry';
 import { parsePoly, parseExprList } from '../src/core/parsing';
 import { evaluate } from '../src/core/complex/evaluate';
 import { Q } from '../src/core/numbers/rational';
 import { Poly } from '../src/core/numbers/poly';
 import { CS } from '../src/core/complex/complex';
-import type { AnswerSpec, Difficulty, Exercise, ProofPart } from '../src/domain/types';
+import type { AnswerSpec, Tier, Exercise, ProofPart } from '../src/domain/types';
 
 let fails = 0, checks = 0;
 const ok = (c: boolean, msg: string, extra?: unknown) => { checks++; if (!c) { fails++; if (fails < 40) console.log('FALLO', msg, extra ?? ''); } };
@@ -91,10 +91,10 @@ const subst = (s: string, vals: Record<string, Q>) => s.replace(/\b([mnk])(?=x|\
 const exprVal = (s: string): CS => evaluate(parseExprList(s)[0]).ex as unknown as CS;
 
 const N = Number(process.env.N ?? 400);
-for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+for (const d of [1, 2, 3] as Tier[]) for (let seed = 1; seed <= N; seed++) {
   // ── po-div ──
   {
-    const w = `po-div/${d}/${seed}`, ex = makeExercise('po-div', d, seed);
+    const w = `po-div/${d}/${seed}`, ex = makeTier('po-div', d, seed);
     const m = ex.display?.match(DIV);
     if (m) {
       const p = parsePoly(m[1], 'x'), dv = parsePoly(m[2], 'x');
@@ -110,7 +110,7 @@ for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++)
   }
   // ── po-rem ──
   {
-    const w = `po-rem/${d}/${seed}`, ex = makeExercise('po-rem', d, seed), a = ex.answer;
+    const w = `po-rem/${d}/${seed}`, ex = makeTier('po-rem', d, seed), a = ex.answer;
     const m = ex.display?.match(DIV);
     if (m) {
       const R = remainder(anyPoly(m[1]), parsePoly(m[2], 'x'));
@@ -132,7 +132,7 @@ for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++)
   }
   // ── po-roots ──
   {
-    const w = `po-roots/${d}/${seed}`, ex = makeExercise('po-roots', d, seed), a = ex.answer;
+    const w = `po-roots/${d}/${seed}`, ex = makeTier('po-roots', d, seed), a = ex.answer;
     ok(a.kind === 'complexList', `${w}: tipo de respuesta`);
     if (a.kind === 'complexList') {
       const p = readP(ex.display!);
@@ -143,7 +143,7 @@ for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++)
   }
   // ── po-vieta ──
   {
-    const w = `po-vieta/${d}/${seed}`, ex = makeExercise('po-vieta', d, seed), a = ex.answer;
+    const w = `po-vieta/${d}/${seed}`, ex = makeTier('po-vieta', d, seed), a = ex.answer;
     const disp = ex.display!;
     if (a.kind === 'proof' && a.parts.some(p => p.key === 'k')) {
       const k = numVal(partOf(ex, 'k')), p = readP(subst(disp, { k })), roots = (partOf(ex, 'roots').spec as { targets: CS[] }).targets;
@@ -190,7 +190,7 @@ for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++)
   }
   // ── po-fta ──
   {
-    const w = `po-fta/${d}/${seed}`, ex = makeExercise('po-fta', d, seed), a = ex.answer;
+    const w = `po-fta/${d}/${seed}`, ex = makeTier('po-fta', d, seed), a = ex.answer;
     if (a.kind === 'complexList') {
       const p = readP(ex.display!), z = exprVal(ex.prompt.match(/\$([^$]+)\$ es raíz/)![1]);
       sameRoots(p, a.targets, w);
@@ -215,8 +215,8 @@ for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++)
   }
 }
 // Mensaje para un residuo incorrecto («compruébalo con R = P(a)»): P(a) es de verdad el residuo oficial.
-for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
-  const ex = makeExercise('po-div', d, seed), w = `po-div/${d}/${seed}`;
+for (const d of [1, 2, 3] as Tier[]) for (let seed = 1; seed <= N; seed++) {
+  const ex = makeTier('po-div', d, seed), w = `po-div/${d}/${seed}`;
   const r = ex.answer.kind === 'proof' ? ex.answer.parts.find(p => p.key === 'r') : undefined;
   if (r?.spec.kind !== 'number' || !r.spec.wrong) continue;
   const at = r.spec.wrong.match(/P\\left\((.+?)\\right\)|P\((.+?)\)/);
@@ -227,9 +227,9 @@ for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++)
   ok(evalC(readP(div[1] ?? div[2]), x).eq(CS.of(r.spec.value, Q.ZERO)), `${w}: el mensaje del residuo no da el residuo`, r.spec.wrong);
 }
 // Variedad: enunciados distintos (display y datos) en cada tipo y nivel.
-for (const id of ['po-div', 'po-rem', 'po-roots', 'po-vieta', 'po-fta']) for (const d of [1, 2, 3] as Difficulty[]) {
+for (const id of ['po-div', 'po-rem', 'po-roots', 'po-vieta', 'po-fta']) for (const d of [1, 2, 3] as Tier[]) {
   const seen = new Set<string>();
-  for (let seed = 1; seed <= N; seed++) { const ex = makeExercise(id, d, seed); seen.add([ex.prompt, ex.display, ...(ex.given ?? [])].join('|')); }
+  for (let seed = 1; seed <= N; seed++) { const ex = makeTier(id, d, seed); seen.add([ex.prompt, ex.display, ...(ex.given ?? [])].join('|')); }
   ok(seen.size > Math.min(N * 0.6, 180), `${id} d${d}: enunciados repetidos (${seen.size} distintos de ${N})`);
 }
 console.log(`polinomios: ${checks} comprobaciones, ${fails} fallos`);

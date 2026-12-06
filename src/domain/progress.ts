@@ -3,7 +3,7 @@
 // en el navegador se puede importar en la terminal y al revés.
 import { infoById } from './catalog';
 import type { Difficulty } from './types';
-import { HISTORY_LIMIT, accuracy, emptyStats, parseExerciseId, type HistoryEntry, type Stats, type TypeStats } from './practice';
+import { HISTORY_LIMIT, LEVELS, accuracy, emptyStats, fromLegacyHistory, parseExerciseId, type HistoryEntry, type Stats, type TypeStats } from './practice';
 
 /** Versión del formato del archivo de progreso. Se incrementa solo con cambios incompatibles. */
 export const PROGRESS_FORMAT = 1;
@@ -14,13 +14,15 @@ export interface ProgressFile {
   format: typeof PROGRESS_FORMAT;
   /** versión de Math Lab que creó el archivo (informativa) */
   version: string;
+  /** niveles de dificultad de los datos; sin este campo, el archivo es anterior a la 0.35.0 (tres niveles) */
+  levels: typeof LEVELS;
   /** fecha de exportación (ISO 8601) */
   exportedAt: string;
   stats: Stats;
 }
 
 export function exportProgress(stats: Stats, version: string, now = Date.now()): ProgressFile {
-  return { app: 'math-lab', format: PROGRESS_FORMAT, version, exportedAt: new Date(now).toISOString(), stats };
+  return { app: 'math-lab', format: PROGRESS_FORMAT, version, levels: LEVELS, exportedAt: new Date(now).toISOString(), stats };
 }
 
 /** Nombre de archivo sugerido: math-lab-progreso-AAAA-MM-DD.json (fecha local). */
@@ -67,6 +69,9 @@ export function parseProgress(input: unknown): ImportResult {
     return { ok: false, error: 'El archivo no contiene progreso de Math Lab.' };
   }
   if (!isObj(raw)) return { ok: false, error: 'El archivo no contiene estadísticas.' };
+  // Archivos de Math Lab y sesiones de la terminal anteriores a los cuatro niveles (sin `levels`): su historial sube
+  // un nivel. Las estadísticas sin envoltorio no dicen de qué versión son y se toman como están.
+  const legacy = raw !== data && data.levels !== LEVELS;
 
   const totals = (['attempted', 'solved', 'streak', 'best'] as const).map(k => nat(raw[k]));
   if (totals.some(t => t === null)) return { ok: false, error: 'Los totales del archivo no son válidos.' };
@@ -87,7 +92,8 @@ export function parseProgress(input: unknown): ImportResult {
 
   const seen = new Set<string>();
   const history: HistoryEntry[] = [];
-  const entries = Array.isArray(raw.history) ? raw.history : [];
+  const hist = legacy ? fromLegacyHistory(raw.history) : raw.history;
+  const entries = Array.isArray(hist) ? hist : [];
   for (const e of entries) {
     const ref = isObj(e) && typeof e.id === 'string' ? parseExerciseId(e.id) : null;
     const tries = isObj(e) ? nat(e.tries) : null;

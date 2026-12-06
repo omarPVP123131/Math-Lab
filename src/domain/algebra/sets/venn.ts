@@ -5,7 +5,7 @@
 //  - s-vcount: completar las regiones desconocidas a partir de totales y contar una expresión.
 import { parseSetExpr, type SetAst } from '../../../core/parsing';
 import { membershipTableTex, regionLabel, regionTex, rename, rows, setTex, size, subexprs, truthVector } from '../../../core/sets/sets';
-import type { Difficulty, Generator, Step } from '../../types';
+import type { Tier, Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { randExpr, vennCounts, vennPlain } from './shared';
@@ -14,7 +14,7 @@ const AB = ['A', 'B'];
 const ABC = ['A', 'B', 'C'];
 
 /** Expresiones breves por nivel; cada una describe su región con pocas apariciones de conjuntos. */
-const POOL: Record<Difficulty, string[]> = {
+const POOL: Record<Tier, string[]> = {
   1: ['A \\cap B', 'A \\cup B', 'A \\setminus B', 'A \\triangle B', '(A \\cup B)^{c}', 'A^{c}', '(A \\cap B)^{c}', 'A^{c} \\cup B'],
   2: ['A \\cap B \\cap C', 'A \\cup B \\cup C', '(A \\cap B) \\setminus C', 'A \\setminus (B \\cup C)', '(A \\cup B) \\cap C',
     'A \\cap (B \\cup C)', '(A \\cup B \\cup C)^{c}', '(A \\cup B) \\setminus C', 'A \\cup (B \\cap C)',
@@ -23,7 +23,7 @@ const POOL: Record<Difficulty, string[]> = {
     'A^{c} \\cap (B \\cup C)', '(A \\cap B) \\cup C^{c}', '(A \\setminus B) \\cup (B \\cap C)', '(A \\triangle B) \\triangle C', 'C \\setminus (A \\cap B)',
     'A \\triangle (B \\cap C)', '(A \\cup B) \\triangle C', 'A \\cup (B \\triangle C)', '(A \\setminus B) \\cup (C \\setminus A)', '(A \\cup B) \\setminus (A \\cap B \\cap C)'],
 };
-const varsFor = (d: Difficulty) => (d === 1 ? AB : ABC);
+const varsFor = (d: Tier) => (d === 1 ? AB : ABC);
 
 /** Primera letra de conjunto que aparece en una expresión (para ordenar operandos). */
 const firstVar = (e: SetAst): string => setTex(e).match(/[A-Z]/)?.[0] ?? 'Z';
@@ -50,7 +50,7 @@ function tidy(e: SetAst): SetAst {
 }
 
 /** Expresión del nivel con los nombres de los conjuntos permutados al azar. */
-function pickTarget(r: Rng, d: Difficulty): SetAst {
+function pickTarget(r: Rng, d: Tier): SetAst {
   const vars = varsFor(d);
   const perm = r.shuffle(vars);
   return tidy(rename(parseSetExpr(r.pick(POOL[d])), Object.fromEntries(vars.map((v, i) => [v, perm[i]]))));
@@ -106,7 +106,7 @@ export const vennShade: Generator = {
   generate(r, d, seed) {
     const vars = varsFor(d);
     let target = pickTarget(r, d);
-    // En el nivel avanzado, la mitad de las veces una expresión aleatoria (más variada).
+    // En el nivel difícil, la mitad de las veces una expresión aleatoria (más variada).
     if (d === 3 && r.bool(0.5)) {
       for (let i = 0; i < 40; i++) {
         const e = randExpr(r, vars, 3, ['cup', 'cap', 'diff', 'sym', 'comp']);

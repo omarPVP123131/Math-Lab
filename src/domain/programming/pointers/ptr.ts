@@ -1,8 +1,8 @@
 // Apuntadores: un apuntador guarda la dirección de una variable (int *p = &a) y *p es esa variable. En Java
 // no hay apuntadores: la variable compartida es un arreglo de 1 elemento (int[] a = {5}) y el «apuntador»
 // otra referencia al mismo arreglo (int[] p = a), así que el programa hace lo mismo en los tres lenguajes.
-// Nivel 1: modificar a través de *p y cambiar a dónde apunta p. Nivel 2: dos apuntadores al mismo lugar,
-// compararlos (p == q) e intercambiar apuntadores frente a intercambiar valores. Nivel 3: un apuntador al
+// Nivel normal: modificar a través de *p y cambiar a dónde apunta p. Nivel intermedio: dos apuntadores al mismo lugar,
+// compararlos (p == q) e intercambiar apuntadores frente a intercambiar valores. Nivel difícil: un apuntador al
 // inicio de un arreglo con *(p + i).
 // Trampa: la salida si un apuntador guardara una copia del valor.
 import type { Generator, Step } from '../../types';
@@ -80,7 +80,7 @@ export const ppPointers: Generator = {
   id: 'pp-ptr',
   topic: 'pointers',
   title: 'Apuntadores',
-  description: 'Salida de programas con apuntadores (int *p = &a, *p) en C y C++; en Java, la variable compartida es un arreglo de un elemento y el apuntador otra referencia a él. Modificar a través de *p y cambiar a dónde apunta (básico); dos apuntadores al mismo lugar, compararlos e intercambiar apuntadores frente a valores (intermedio); apuntadores a arreglos con *(p + i) (avanzado).',
+  description: 'Salida de programas con apuntadores (int *p = &a, *p) en C y C++; en Java, la variable compartida es un arreglo de un elemento y el apuntador otra referencia a él. Modificar a través de *p y cambiar a dónde apunta (normal); dos apuntadores al mismo lugar, compararlos e intercambiar apuntadores frente a valores (intermedio); apuntadores a arreglos con *(p + i) (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

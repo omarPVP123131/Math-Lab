@@ -32,7 +32,7 @@ let exercises = 0;
 for (const g of GENERATORS) {
   const pool = [...entriesIn(g.topic), ...entriesIn('general')];
   const known = new Set(pool.flatMap(e => e.commands ?? []));
-  for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+  for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
     const ex = makeExercise(g.id, d, seed); exercises++;
     const src = exerciseSources(ex);
     for (const c of latexCommands(src.math)) {
@@ -67,20 +67,20 @@ const expectIds = (id: string, has: string[], not: string[] = []) => {
   for (const x of has) if (!got.includes(x)) fail(`${id}: falta ${x}`, got);
   for (const x of not) if (got.includes(x)) fail(`${id}: no debería incluir ${x}`, got);
 };
-expectIds('s-ops/2/5', ['union', 'difference', 'symdiff', 'complement', 'universe'], ['abs', 'imaginary']);
-expectIds('c-eq/1/77', ['complexes', 'imaginary', 'pm', 'discriminant'], ['union']);
-expectIds('s-simp/1/3', ['membership', 'complement'], ['abs']);
-expectIds('c-roots/2/11', ['root', 'thetak', 'argument', 'exponential']);
-expectIds('f-img/3/2', ['preimage', 'interval', 'interval-union', 'fn-abs', 'fn-value'], ['pair', 'imaginary']);
-expectIds('f-range/1/1', ['fn-arrow', 'fn-range'], ['reals', 'infty']);
-expectIds('f-range/3/1', ['fn-domain', 'reals', 'interval-minus', 'iff', 'infty']);
+expectIds('s-ops/3/5', ['union', 'difference', 'symdiff', 'complement', 'universe'], ['abs', 'imaginary']);
+expectIds('c-eq/2/77', ['complexes', 'imaginary', 'pm', 'discriminant'], ['union']);
+expectIds('s-simp/2/3', ['membership', 'complement'], ['abs']);
+expectIds('c-roots/3/11', ['root', 'thetak', 'argument', 'exponential']);
+expectIds('f-img/4/2', ['preimage', 'interval', 'interval-union', 'fn-abs', 'fn-value'], ['pair', 'imaginary']);
+expectIds('f-range/2/1', ['fn-arrow', 'fn-range'], ['reals', 'infty']);
+expectIds('f-range/4/1', ['fn-domain', 'reals', 'interval-minus', 'iff', 'infty']);
 // Cálculo: un límite por factorización y un dominio con logaritmo.
-expectIds('lim-fact/1/1', ['lim-lim', 'lim-indet', 'lim-ruffini'], ['reals', 'lim-dom']);
-expectIds('lim-def/3/1', ['lim-def', 'lim-lim'], ['lim-ruffini']);
-expectIds('r-props/1/1', ['rel-pair', 'notin'], ['interval', 'eq-class']);
-expectIds('r-props/2/4', ['rel-matrix', 'rel-pair']);
-expectIds('r-classes/3/1', ['quotient', 'eq-class', 'rel-matrix'], ['interval']);
-expectIds('r-close/3/1', ['rel-times', 'rel-union', 'rel-pair']);
+expectIds('lim-fact/2/1', ['lim-lim', 'lim-indet', 'lim-ruffini'], ['reals', 'lim-dom']);
+expectIds('lim-def/4/1', ['lim-def', 'lim-lim'], ['lim-ruffini']);
+expectIds('r-props/2/1', ['rel-pair', 'notin'], ['interval', 'eq-class']);
+expectIds('r-props/3/4', ['rel-matrix', 'rel-pair']);
+expectIds('r-classes/4/1', ['quotient', 'eq-class', 'rel-matrix'], ['interval']);
+expectIds('r-close/4/1', ['rel-times', 'rel-union', 'rel-pair']);
 
 // ── 2. Datos bien formados ──────────────────────────────────────────────────────────────────────
 const idsSeen = new Set<string>();
@@ -113,7 +113,7 @@ for (const e of GLOSSARY) for (const w of e.input?.editor ?? []) {
 
 // Formas en texto plano: el modo sin interfaz las acepta en una respuesta del tipo correspondiente.
 const sample = (pred: (a: AnswerSpec) => boolean): AnswerSpec => {
-  for (const d of [1, 2, 3] as Difficulty[]) for (const g of GENERATORS) for (let s = 1; s < 50; s++) { const a = makeExercise(g.id, d, s).answer; if (pred(a)) return a; }
+  for (const d of [1, 2, 3, 4] as Difficulty[]) for (const g of GENERATORS) for (let s = 1; s < 50; s++) { const a = makeExercise(g.id, d, s).answer; if (pred(a)) return a; }
   throw new Error('sin ejemplo');
 };
 const setExpr = sample(a => a.kind === 'setExpr' && a.vars.includes('A') && a.vars.includes('B'));
@@ -164,8 +164,8 @@ const full = glossary();
 if (full.sections.length !== SECTION_ORDER.length) fail('el glosario completo debe incluir todas las secciones');
 const sets = glossary({ topic: 'sets' });
 if (sets.sections.map(s => s.id).join() !== 'sets,general') fail('glosario de conjuntos: secciones', sets.sections.map(s => s.id));
-const one = glossary({ exercise: makeExercise('s-ops', 2, 5) });
-if (one.exercise !== 's-ops/2/5' || one.sections.flatMap(s => s.entries).some(e => e.name === 'Unidad imaginaria')) fail('glosario de un ejercicio', one);
+const one = glossary({ exercise: makeExercise('s-ops', 3, 5) });
+if (one.exercise !== 's-ops/3/5' || one.sections.flatMap(s => s.entries).some(e => e.name === 'Unidad imaginaria')) fail('glosario de un ejercicio', one);
 try { glossary({ topic: 'algebra' as never }); fail('un tema desconocido debe rechazarse'); } catch { /* esperado */ }
 const md = mdGlossary(full);
 for (const line of md.split('\n').filter(l => l.startsWith('|'))) {

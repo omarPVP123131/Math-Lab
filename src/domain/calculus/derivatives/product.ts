@@ -1,6 +1,6 @@
 // Regla del producto con exponenciales: f(x) = p(x)·e^{g(x)}, con p y g polinomios. La derivada es
-// e^{g}(p' + p·g'), que se factoriza y se reduce. Nivel 1: monomio por e^{kx}; nivel 2: cuadrático
-// por e^{kx} (k puede ser fraccionario); nivel 3: lineal por e^{cx² + dx} (cadena dentro del producto).
+// e^{g}(p' + p·g'), que se factoriza y se reduce. Nivel normal: monomio por e^{kx}; nivel intermedio: cuadrático
+// por e^{kx} (k puede ser fraccionario); nivel difícil: lineal por e^{cx² + dx} (cadena dentro del producto).
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';

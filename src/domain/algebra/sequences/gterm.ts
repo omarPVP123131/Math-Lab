@@ -25,7 +25,7 @@ export const geoTerm: Generator = {
 const JUMPS = 'entre $a_1$ y $a_n$ hay $n - 1$ multiplicaciones por $r$, no $n$';
 const NOT_ARITH = 'En una progresión geométrica cada término se **multiplica** por $r$; sumar $(n - 1)$ veces es propio de la aritmética.';
 
-/** Básico: aₙ a partir de los primeros términos, con razón entera (también negativa). */
+/** Normal: aₙ a partir de los primeros términos, con razón entera (también negativa). */
 function nthTerm(r: Rng, base: Base): Exercise {
   const ratio = q(r.pick([2, 3, -2, -3, 2, 4, -4, 5]));
   const a1 = q(r.nz(-7, 9)), n = ratio.abs().cmp(q(3)) > 0 ? r.int(5, 7) : r.int(6, 10);
@@ -50,7 +50,7 @@ function nthTerm(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Básico: qué lugar ocupa un valor. */
+/** Normal: qué lugar ocupa un valor. */
 function position(r: Rng, base: Base): Exercise {
   const ratio = q(r.pick([2, 3, -2, -3, 2]));
   const a1 = q(r.int(1, 6) * (r.bool(0.8) ? 1 : -1)), n = r.int(7, 11);
@@ -129,7 +129,7 @@ function fromTwo(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Avanzado: x + a, x + b, c·x + e en progresión geométrica (ecuación de segundo grado; todas las soluciones). */
+/** Difícil: x + a, x + b, c·x + e en progresión geométrica (ecuación de segundo grado; todas las soluciones). */
 function unknownX(r: Rng, base: Base): Exercise {
   for (;;) {
     const a = r.int(-9, 9), b = r.int(-9, 9), c = r.pick([2, 3, -1, 4]), e = r.int(-12, 12);
@@ -166,7 +166,7 @@ function unknownX(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Avanzado: primer término que supera una cota (crecimiento exponencial; logaritmos). */
+/** Difícil: primer término que supera una cota (crecimiento exponencial; logaritmos). */
 function firstAbove(r: Rng, base: Base): Exercise {
   for (;;) {
     const ratio = R(r.pick(['2', '3', '3/2', '5/4', '6/5', '4/3', '5/3']));

@@ -1,7 +1,7 @@
-// Integral definida con el teorema fundamental del cálculo: ∫ₐᵇ f = F(b) − F(a). Nivel 1: polinomios,
-// como ∫₋₁² (2x³ − 3x + 4) dx = 15. Nivel 2: potencias con exponente negativo o fraccionario (√x,
+// Integral definida con el teorema fundamental del cálculo: ∫ₐᵇ f = F(b) − F(a). Nivel normal: polinomios,
+// como ∫₋₁² (2x³ − 3x + 4) dx = 15. Nivel intermedio: potencias con exponente negativo o fraccionario (√x,
 // 1/x², ∛x²), que se reescriben como potencias de x, y productos o cocientes que hay que desarrollar
-// antes. Nivel 3: con 1/x (logaritmo), exponenciales (también entre 0 y ln 2) o un valor absoluto
+// antes. Nivel difícil: con 1/x (logaritmo), exponenciales (también entre 0 y ln 2) o un valor absoluto
 // que hay que partir en sus raíces.
 import type { Generator, ProofPart, Step, Trap } from '../../types';
 import type { Rng } from '../../rng';

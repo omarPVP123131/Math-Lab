@@ -39,7 +39,7 @@ function linearIneq(p: Poly, strict: boolean): { set: RealSet; step: Step } {
   };
 }
 
-/** Nivel 1: √(ax + b) / (x − c) y (x − k) / √(b − ax). */
+/** Nivel normal: √(ax + b) / (x − c) y (x − k) / √(b − ax). */
 function sqrtLinear(r: Rng, base: Base): Exercise {
   const a = r.pick([1, 2, 3, -1, -2, 2, 3]);
   const p = P(r.int(-9, 9), a);
@@ -79,7 +79,7 @@ function sqrtLinear(r: Rng, base: Base): Exercise {
 const facs = (rs: Q[]): Fac[] => rs.map(x => ({ p: lin(x), e: 1 }));
 const expand = (fs: readonly Fac[]) => fs.reduce((acc, f) => acc.mul(f.p.pow(f.e)), Poly.const(Q.ONE));
 
-/** Nivel 2: radicando cuadrático o denominador cuadrático; tabla de signos. */
+/** Nivel intermedio: radicando cuadrático o denominador cuadrático; tabla de signos. */
 function sqrtQuadratic(r: Rng, base: Base): Exercise {
   const kind = r.pick(['quadRad', 'quadDen', 'invQuad'] as const);
   const n1 = r.int(-6, 5);
@@ -138,7 +138,7 @@ function sqrtQuadratic(r: Rng, base: Base): Exercise {
   ]);
 }
 
-/** Nivel 3: logaritmos y raíces de cocientes. */
+/** Nivel difícil: logaritmos y raíces de cocientes. */
 function logs(r: Rng, base: Base): Exercise {
   const kind = r.pick(['lnSqrtSq', 'lnSqrtShift', 'lnRatio', 'sqrtRatio'] as const);
   if (kind === 'lnSqrtSq' || kind === 'lnSqrtShift') {

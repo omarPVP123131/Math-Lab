@@ -1,7 +1,7 @@
 // Arreglos y referencias en funciones: la función recibe un arreglo (que ya se comparte) y, además, una o
-// más variables por referencia donde deja resultados. Nivel 1: duplicar los elementos con *(x + i) y
-// acumular la suma en una referencia. Nivel 2: posición y valor del máximo en dos referencias, y usar la
-// posición en main. Nivel 3: quitar del arreglo los elementos que pasan de un límite (compactarlo) y
+// más variables por referencia donde deja resultados. Nivel normal: duplicar los elementos con *(x + i) y
+// acumular la suma en una referencia. Nivel intermedio: posición y valor del máximo en dos referencias, y usar la
+// posición en main. Nivel difícil: quitar del arreglo los elementos que pasan de un límite (compactarlo) y
 // actualizar su tamaño, que se pasa por referencia.
 // Trampa: la salida si las variables se pasaran por valor (el arreglo sí se modifica de todos modos).
 import type { Generator, Step } from '../../types';
@@ -60,7 +60,7 @@ export const ppFunctions: Generator = {
   id: 'pp-fn',
   topic: 'pointers',
   title: 'Arreglos y referencias en funciones',
-  description: 'Salida de programas cuyas funciones reciben un arreglo y además variables por referencia para sus resultados: modificar el arreglo con *(x + i) y devolver la suma (básico); posición y valor del máximo (intermedio); compactar un arreglo y actualizar su tamaño por referencia (avanzado).',
+  description: 'Salida de programas cuyas funciones reciben un arreglo y además variables por referencia para sus resultados: modificar el arreglo con *(x + i) y devolver la suma (normal); posición y valor del máximo (intermedio); compactar un arreglo y actualizar su tamaño por referencia (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

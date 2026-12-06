@@ -51,7 +51,7 @@ Opciones:
   -h, --help             Muestra esta ayuda.
   -v, --version          Muestra la versión.
 
-Temas: complex, sets. Dificultades: 1 (Básico), 2 (Intermedio), 3 (Avanzado).
+Temas: complex, sets. Dificultades: 1 (Básico), 2 (Normal), 3 (Intermedio), 4 (Difícil).
 Identificador de ejercicio: tipo/dificultad/semilla, por ejemplo c-eq/2/1234.
 Documentación completa: docs/headless.md`;
 

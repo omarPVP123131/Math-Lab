@@ -22,7 +22,7 @@ export const arithMeans: Generator = {
 
 const MEANS_WORD = (k: number) => (k === 1 ? 'un medio aritmético' : `${k} medios aritméticos`);
 
-/** Interpolar k medios entre a y b: diferencia entera (básico) o fraccionaria/negativa (intermedio). */
+/** Interpolar k medios entre a y b: diferencia entera (normal) o fraccionaria/negativa (intermedio). */
 function interpolate(r: Rng, base: Base, hard: boolean): Exercise {
   const k = hard ? r.int(2, 5) : r.int(2, 4);
   let dd: Q;

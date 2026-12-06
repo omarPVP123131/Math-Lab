@@ -1,9 +1,9 @@
 // Relaciones: propiedades y clausuras comparadas con las definiciones por fuerza bruta (exhaustivo en
 // tres elementos), clases, reglas con sus justificaciones, mensajes de calificación y variedad.
 import { Rng } from '../src/domain/rng';
-import { makeExercise } from '../src/domain/registry';
+import { makeTier } from '../src/domain/registry';
 import { check } from '../src/checking';
-import type { AnswerSpec, Difficulty } from '../src/domain/types';
+import type { AnswerSpec, Tier } from '../src/domain/types';
 import {
   classes, comboId, comboOptions, equivalenceClosure, isEquivalence, propsOf, reflexiveClosure, symmetricClosure,
   transitiveClosure, type Matrix,
@@ -95,14 +95,14 @@ const NEG: Record<string, RegExp> = {
 
 // ── 5. Mensajes de calificación ─────────────────────────────────────────────
 {
-  const ex = makeExercise('r-close', 2, 3);
+  const ex = makeTier('r-close', 2, 3);
   const a = ex.answer as Extract<AnswerSpec, { kind: 'setLiteral' }>;
   ok(check(a, { main: ex.answerTex }).status === 'correct', 'respuesta oficial');
   const known = a.known![0];
   const withKnown = ex.answerTex.replace(/\\\}$/, `, ${known}\\}`);
   const res = check(a, { main: withKnown });
   ok(res.status === 'wrong' && /sobra 1 par\b/.test(res.message) && /ya está en el enunciado/.test(res.message), 'mensaje de par ya dado', res.message);
-  const q = makeExercise('r-classes', 3, 1);
+  const q = makeTier('r-classes', 3, 1);
   const qa = q.answer as Extract<AnswerSpec, { kind: 'setLiteral' }>;
   const flat = q.answerTex.replace(/\\\{(?=\\\{)|\\\}(?=\\\})/g, '');
   const rq = check(qa, { main: q.answerTex.replace(/^\\\{\\\{[^}]*\\\},\s*/, '\\{') });
@@ -113,12 +113,12 @@ const NEG: Record<string, RegExp> = {
 // ── 6. Variedad ─────────────────────────────────────────────────────────────
 {
   const N = Number(process.env.N ?? 300);
-  const tally = (id: string, d: Difficulty, key: (ex: ReturnType<typeof makeExercise>) => string) => {
+  const tally = (id: string, d: Tier, key: (ex: ReturnType<typeof makeTier>) => string) => {
     const t = new Map<string, number>();
-    for (let s = 1; s <= N; s++) { const k = key(makeExercise(id, d, s)); t.set(k, (t.get(k) ?? 0) + 1); }
+    for (let s = 1; s <= N; s++) { const k = key(makeTier(id, d, s)); t.set(k, (t.get(k) ?? 0) + 1); }
     return t;
   };
-  for (const d of [1, 2, 3] as Difficulty[]) {
+  for (const d of [1, 2, 3] as Tier[]) {
     const t = tally('r-props', d, ex => (ex.answer as { correct: string }).correct);
     ok(t.size === 8 && Math.min(...t.values()) > N / 20, `r-props/${d}: las ocho combinaciones`, [...t]);
   }

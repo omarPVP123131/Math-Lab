@@ -1,7 +1,7 @@
 // Asignaciones e incrementos: el valor final de cada variable tras una secuencia de instrucciones.
-// Nivel 1: asignaciones compuestas (+=, -=, *=, /=, %=) e intercambio con una variable auxiliar.
-// Nivel 2: ++ y -- como instrucción y dentro de una expresión (int c = a++ * 2), y a *= b - 3, que
-// multiplica por todo el lado derecho. Nivel 3: tres variables y varias de estas trampas juntas.
+// Nivel normal: asignaciones compuestas (+=, -=, *=, /=, %=) e intercambio con una variable auxiliar.
+// Nivel intermedio: ++ y -- como instrucción y dentro de una expresión (int c = a++ * 2), y a *= b - 3, que
+// multiplica por todo el lado derecho. Nivel difícil: tres variables y varias de estas trampas juntas.
 import type { Generator, ProofPart, Step, Trap } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';

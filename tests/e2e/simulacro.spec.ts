@@ -7,7 +7,7 @@ import { encodeExam, planExam, type ExamConfig } from '../../src/domain/exam';
 import { makeExercise } from '../../src/domain/registry';
 
 /** Simulacro de Programación con preguntas de salida de programas (Apuntadores): sus respuestas se calculan aquí. */
-const PTR: ExamConfig = { area: 'programming', topics: ['pointers'], n: 2, level: 1, minutes: 30, seed: 7 };
+const PTR: ExamConfig = { area: 'programming', topics: ['pointers'], n: 2, level: 2, minutes: 30, seed: 7 };
 const expected = (c: ExamConfig) => planExam(c).map(it => {
   const a = makeExercise(it.type, it.difficulty, it.seed).answer;
   if (a.kind !== 'output') throw new Error(`se esperaba una pregunta de salida: ${it.type}`);
@@ -38,11 +38,11 @@ test('desde el inicio se configura un simulacro y se ven sus instrucciones', asy
   await page.getByRole('checkbox', { name: /Reglas de derivación/ }).check();
   await page.getByLabel('Preguntas').selectOption('5');
   await expect(page.locator('#exam-min')).toHaveValue('30');
-  await page.getByLabel('Nivel').selectOption('3');
-  await expect(page.locator('.exam-summary')).toContainText('5 preguntas de 2 temas de Cálculo, nivel avanzado, en 30 min');
+  await page.getByLabel('Nivel').selectOption('4');
+  await expect(page.locator('.exam-summary')).toContainText('5 preguntas de 2 temas de Cálculo, nivel difícil, en 30 min');
   await axe(page);
   await page.getByRole('button', { name: /Empezar el simulacro/ }).click();
-  await expect(page).toHaveURL(/#simulacro\/calculo\?temas=limits,derivatives&n=5&nivel=avanzado&min=30&semilla=\d+$/);
+  await expect(page).toHaveURL(/#simulacro\/calculo\?temas=limits,derivatives&n=5&nivel=dificil&min=30&semilla=\d+$/);
   await expect(title(page)).toHaveText('Simulacro de Cálculo');
   await expect(page.locator('.exam-facts')).toContainText('Dominio y límites');
   await expect(page.getByText('No hay pistas ni soluciones hasta entregar el examen.')).toBeVisible();
@@ -150,7 +150,7 @@ test('la versión para imprimir trae las preguntas y, en hoja aparte, la clave',
 });
 
 test('en las preguntas de código, el código inicial cuenta como sin responder y lo escrito se conserva', async ({ page }) => {
-  await start(page, { area: 'programming', topics: ['writing'], n: 1, level: 1, minutes: 0, seed: 3 });
+  await start(page, { area: 'programming', topics: ['writing'], n: 1, level: 2, minutes: 0, seed: 3 });
   const code = page.locator('.exam-q textarea.code-input');
   await expect(code).toBeVisible();
   // Sin límite de tiempo, el reloj cuenta el tiempo transcurrido.

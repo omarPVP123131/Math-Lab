@@ -72,7 +72,7 @@ function finiteClass(g: Generator, r: Rng, d: 1 | 2, seed: number): Exercise {
   };
 }
 
-// ── Nivel avanzado: funciones reales entre intervalos ─────────────────────────
+// ── Nivel difícil: funciones reales entre intervalos ─────────────────────────
 
 /** Un codominio estrictamente mayor que la imagen (para que no sea sobreyectiva). */
 function widen(r: Rng, img: RealSet): RealSet {

@@ -6,7 +6,7 @@ import { Poly } from '../../../core/numbers/poly';
 import { PolyExp } from '../../../core/numbers/polyexp';
 import { RatFn } from '../../../core/numbers/ratfn';
 import type { Rng } from '../../rng';
-import type { Difficulty, Exercise, Generator, NTarget, Step, Trap } from '../../types';
+import type { Tier, Exercise, Generator, NTarget, Step, Trap } from '../../types';
 import { meta } from '../../shared';
 import {
   type At, type Base, P, X, q, E, V, closedSum, conclPart, exprPart, factorAt, hypPart, numPart, plus, polyAt, polyFrac, proofExercise, shiftN,
@@ -190,7 +190,7 @@ function telescopingAny(r: Rng): SumFam {
   return telescoping(a, r.int(1 - a, 2));
 }
 
-export function pickSum(r: Rng, d: Difficulty): SumFam {
+export function pickSum(r: Rng, d: Tier): SumFam {
   const k = r.int(0, 2);
   if (d === 1) return k === 0 ? arith(r) : k === 1 ? squares() : geometric(r);
   if (d === 2) { const j = r.int(0, 4); return j === 0 ? consecutive(2) : j === 1 ? cubes() : j === 2 ? oddSquares() : j === 3 ? iPow(r, false) : telescoping(1, r.int(0, 3)); }

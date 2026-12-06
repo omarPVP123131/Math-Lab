@@ -1,7 +1,7 @@
 // Completar el algoritmo: elegir la condición o la instrucción que falta para que el programa imprima la
-// salida dada. Nivel 1: la comparación de la burbuja o de la selección (las opciones incorrectas ordenan al
-// revés, comparan con a[i] en lugar de a[m] o se salen del arreglo). Nivel 2: la condición del while de la
-// inserción (j > 0 nunca compara con a[0]; a[j] > t && j >= 0 lee a[-1]). Nivel 3: una línea de la búsqueda
+// salida dada. Nivel normal: la comparación de la burbuja o de la selección (las opciones incorrectas ordenan al
+// revés, comparan con a[i] en lugar de a[m] o se salen del arreglo). Nivel intermedio: la condición del while de la
+// inserción (j > 0 nunca compara con a[0]; a[j] > t && j >= 0 lee a[-1]). Nivel difícil: una línea de la búsqueda
 // binaria (lo = mid no avanza y el ciclo no termina; lo < hi no revisa el último elemento).
 // Cada opción se ejecuta con el intérprete; la tabla de la solución dice qué imprime cada una.
 import type { Generator, Step } from '../../types';
@@ -59,7 +59,7 @@ function variant(r: Rng, d: number): Variant {
       hint: 'Piensa qué pasa cuando t es menor que todos los de su izquierda: j llega a −1.',
     };
   }
-  // Nivel 3: búsqueda binaria de varios valores.
+  // Nivel difícil: búsqueda binaria de varios valores.
   const n = r.int(8, 11);
   const s = sortedDistinct((lo, hi) => r.int(lo, hi), n, 60);
   const qs = r.shuffle([s[0], s[n - 1], s[r.int(1, n - 2)], s[r.int(1, n - 2)] + 1].filter((x, q, all) => all.indexOf(x) === q && (q < 3 || !s.includes(x))));
@@ -107,7 +107,7 @@ export const poComplete: Generator = {
   id: 'po-complete',
   topic: 'sorting',
   title: 'Completar el algoritmo',
-  description: 'Elegir la condición o la instrucción que falta para que el programa imprima la salida dada: la comparación de la burbuja o de la selección (básico); la condición del while de la inserción, donde importa el orden de j >= 0 && a[j] > t (intermedio); una línea de la búsqueda binaria: lo <= hi, lo = mid + 1 o hi = mid - 1 (avanzado).',
+  description: 'Elegir la condición o la instrucción que falta para que el programa imprima la salida dada: la comparación de la burbuja o de la selección (normal); la condición del while de la inserción, donde importa el orden de j >= 0 && a[j] > t (intermedio); una línea de la búsqueda binaria: lo <= hi, lo = mid + 1 o hi = mid - 1 (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

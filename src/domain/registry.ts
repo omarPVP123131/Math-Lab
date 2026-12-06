@@ -3,8 +3,8 @@
 import { algebraGenerators } from './algebra';
 import { calculusGenerators } from './calculus';
 import { programmingGenerators } from './programming';
-import { Rng } from './rng';
-import { TOPIC_ORDER, type AnswerSpec, type Difficulty, type Exercise, type Generator, type Topic } from './types';
+import { TOPIC_ORDER, type AnswerSpec, type Difficulty, type Exercise, type Tier, type Generator, type Topic } from './types';
+import { generateAt } from './levels';
 
 /** Generadores de todas las áreas. */
 const ALL: readonly Generator[] = [...algebraGenerators, ...calculusGenerators, ...programmingGenerators];
@@ -18,12 +18,17 @@ export const byTopic = (t: Topic): Generator[] => GENERATORS.filter(g => g.topic
 export function makeExercise(id: string, d: Difficulty, seed: number): Exercise {
   const g = byId(id);
   if (!g) throw new Error('Tipo desconocido: ' + id);
-  return g.generate(new Rng(seed), d, seed);
+  return generateAt(g, d, seed);
+}
+
+/** Ejercicio del grado `t` del generador (1 = Normal, 2 = Intermedio, 3 = Difícil): el nivel t + 1. Para las pruebas. */
+export function makeTier(id: string, t: Tier, seed: number): Exercise {
+  return makeExercise(id, (t + 1) as Difficulty, seed);
 }
 
 /**
  * Tipos de respuesta de un tipo de ejercicio en todos sus niveles (por ejemplo, conjunto por extensión
- * en los niveles finitos e intervalo en el avanzado), en orden de aparición. Se muestrean varias semillas por nivel.
+ * en los niveles finitos e intervalo en el difícil), en orden de aparición. Se muestrean varias semillas por nivel.
  */
 const kindsCache = new Map<string, AnswerSpec['kind'][]>();
 /** Tipos de respuesta que puede pedir un generador (en orden de aparición), según una muestra fija de semillas. */
@@ -31,7 +36,7 @@ export function answerKindsOf(id: string): AnswerSpec['kind'][] {
   const hit = kindsCache.get(id);
   if (hit) return hit;
   const kinds: AnswerSpec['kind'][] = [];
-  for (const d of [1, 2, 3] as Difficulty[])
+  for (const d of [1, 2, 3, 4] as Difficulty[])
     for (let seed = 1; seed <= 20; seed++) {
       const k = makeExercise(id, d, seed).answer.kind;
       if (!kinds.includes(k)) kinds.push(k);

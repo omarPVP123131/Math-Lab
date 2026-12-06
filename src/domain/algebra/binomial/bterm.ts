@@ -44,7 +44,7 @@ function linear(r: Rng, nMin: number, nMax: number): { b: Bin; xFirst: boolean }
   return { b: xFirst ? { A, e1: 1, B, e2: 0, n } : { A: B, e1: 0, B: A, e2: 1, n }, xFirst };
 }
 
-/** Básico: coeficiente del término de lugar m. */
+/** Normal: coeficiente del término de lugar m. */
 function kthTerm(r: Rng, base: Base): Exercise {
   for (;;) {
     const { b } = linear(r, 5, 10), m = r.int(2, b.n);
@@ -67,7 +67,7 @@ function kthTerm(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Básico: coeficiente de x^r en (A x + B)^n o (A + B x)^n. */
+/** Normal: coeficiente de x^r en (A x + B)^n o (A + B x)^n. */
 function coefXr(r: Rng, base: Base): Exercise {
   for (;;) {
     const { b, xFirst } = linear(r, 5, 10), rr = r.int(1, b.n - 1);
@@ -192,7 +192,7 @@ function middle(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Avanzado: coeficiente de x^r, que puede no aparecer (respuesta 0). */
+/** Difícil: coeficiente de x^r, que puede no aparecer (respuesta 0). */
 function exists(r: Rng, base: Base): Exercise {
   for (;;) {
     const b = mixed(r, 6, 14);
@@ -221,7 +221,7 @@ function exists(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Avanzado: coeficiente en un producto de binomios. */
+/** Difícil: coeficiente en un producto de binomios. */
 function product(r: Rng, base: Base): Exercise {
   for (;;) {
     if (r.bool(0.5)) {
@@ -268,7 +268,7 @@ function product(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Avanzado: el mayor coeficiente de (1 + a x)^n con a > 0. */
+/** Difícil: el mayor coeficiente de (1 + a x)^n con a > 0. */
 function greatest(r: Rng, base: Base): Exercise {
   for (;;) {
     const a = r.pick([q(2), q(3), q(1, 2), q(2, 3), q(3, 2), q(4)]), n = r.int(6, 20);

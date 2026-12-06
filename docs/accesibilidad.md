@@ -13,7 +13,7 @@ Todas las funciones están disponibles sin ratón ni pantalla táctil.
 | Alt+H | Muestra la siguiente pista. |
 | Alt+S | Muestra la solución. |
 | Alt+N | Ejercicio siguiente. |
-| Alt+1, Alt+2, Alt+3 | Cambia la dificultad. |
+| Alt+1, Alt+2, Alt+3, Alt+4 | Cambia la dificultad (Básico, Normal, Intermedio, Difícil). |
 | Alt+K | Abre o cierra el teclado virtual. |
 | Alt+M | Activa o desactiva la práctica mixta. |
 | Alt+P | Abre el progreso y el historial. |
@@ -22,7 +22,7 @@ Todas las funciones están disponibles sin ratón ni pantalla táctil.
 | Escape | Cierra el diálogo o el panel lateral abierto. |
 
 - **Teclado virtual.** Las pestañas siguen el patrón de pestañas de WAI-ARIA: un único punto de tabulación y las flechas, Inicio y Fin para cambiar de pestaña. En pantallas estrechas la barra de pestañas se desplaza en horizontal y muestra siempre la seleccionada; el botón de cerrar queda fijo a la derecha. Las respuestas de Cálculo abren el grupo «Funciones (Cálculo)» (ln, eˣ, raíces, seno, coseno, tangente, secante y la constante C); las que piden números reales (puntos críticos, dimensiones óptimas) abren «Números reales» (fracción, raíces cuadrada, cúbica y n-ésima, π, e, ln, la coma para separar valores, ± y «Ninguno»). En un ejercicio por partes el grupo cambia al pasar el foco a cada campo. Cada tecla es un botón y se pulsa con Enter o con la barra espaciadora.
-- **Dificultad.** Los tres niveles son botones de alternancia (`aria-pressed`). No se usa un grupo de opciones con flechas, porque cambiar de nivel genera un ejercicio nuevo y no debe ocurrir al desplazarse.
+- **Dificultad.** Los cuatro niveles son botones de alternancia (`aria-pressed`). No se usa un grupo de opciones con flechas, porque cambiar de nivel genera un ejercicio nuevo y no debe ocurrir al desplazarse.
 - **Fórmulas anchas.** Las fórmulas que no caben en pantalla se desplazan horizontalmente. Cuando hay desbordamiento, la región recibe el foco para poder desplazarla con las flechas.
 - **Foco tras cada acción.** Al mostrar la solución, el foco pasa a ella. *Siguiente paso* lo mantiene en el botón y, en el último paso, lo lleva a la respuesta final. *Mostrar todo* lo lleva al primer paso nuevo. El foco nunca queda en un control que desaparece.
 - **Panel lateral en pantallas estrechas.** Se comporta como un diálogo modal: el resto de la página queda inerte (`inert`), el foco pasa al buscador (en pantallas táctiles, al ejercicio actual, para no abrir el teclado del sistema) y, al cerrarlo con Escape, vuelve al botón de menú. Solo queda desplegado el tema actual; los demás se ven como encabezados.
@@ -77,7 +77,7 @@ Las pruebas automáticas no sustituyen a la revisión manual. Antes de publicar 
 
 ### Revisión manual con lector de pantalla
 
-Combinaciones recomendadas: NVDA con Firefox o Chrome en Windows, y VoiceOver con Safari en macOS e iOS. En cada versión que cambie la interfaz, recorra la lista con un ejercicio de respuesta escrita (`#s-ops/1/5`), uno de opción múltiple (`#s-comp/2/1`) y uno de campos múltiples (`#c-roots/2/11`).
+Combinaciones recomendadas: NVDA con Firefox o Chrome en Windows, y VoiceOver con Safari en macOS e iOS. En cada versión que cambie la interfaz, recorra la lista con un ejercicio de respuesta escrita (`#s-ops/2/5`), uno de opción múltiple (`#s-comp/3/1`) y uno de campos múltiples (`#c-roots/3/11`).
 
 | # | Acción | Resultado esperado |
 |---|---|---|
@@ -91,8 +91,8 @@ Combinaciones recomendadas: NVDA con Firefox o Chrome en Windows, y VoiceOver co
 | 8 | Abrir el teclado virtual (Alt+K) | Las pestañas se anuncian por nombre («Números complejos») y se recorren con las flechas. |
 | 9 | Abrir *Notación* (Alt+G) | Se anuncia el diálogo; «En este ejercicio» lleva a cada entrada; Escape devuelve el foco al botón. |
 | 10 | Elegir una opción en una pregunta de opción múltiple | Se anuncia como botón de alternancia pulsado y después el resultado. |
-| 11 | Leer el diagrama de `#s-vcount/3/5` y marcar regiones en `#s-vshade/3/4` | El diagrama se describe por regiones; cada casilla se anuncia con su región («En A y B, fuera de C») y su estado. |
-| 12 | Leer el grafo de `#r-props/1/1` y responder `#r-close/1/1` | El grafo se lee como lista de flechas; un par sobrante se anuncia como «sobra 1 par». |
+| 11 | Leer el diagrama de `#s-vcount/4/5` y marcar regiones en `#s-vshade/4/4` | El diagrama se describe por regiones; cada casilla se anuncia con su región («En A y B, fuera de C») y su estado. |
+| 12 | Leer el grafo de `#r-props/2/1` y responder `#r-close/2/1` | El grafo se lee como lista de flechas; un par sobrante se anuncia como «sobra 1 par». |
 | 13 | En móvil, abrir el menú de temas | El resto de la página queda inerte; al cerrar, el foco vuelve al botón de menú. |
 
 Anote cualquier discrepancia en una incidencia con el lector, su versión, el navegador y el ejercicio (`#tipo/nivel/semilla`).

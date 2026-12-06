@@ -1,7 +1,7 @@
 // Sesión de práctica sin interfaz: ejercicio actual, intentos por ejercicio y estadísticas.
 // Es serializable para que la CLI conserve el progreso entre invocaciones.
 import type { Exercise } from '../domain/types';
-import { applyHint, applyReveal, applySubmit, emptyStats, freshAttempt, accuracy, type Attempt, type Stats } from '../domain/practice';
+import { LEVELS, applyHint, applyReveal, applySubmit, emptyStats, freshAttempt, fromLegacyHistory, fromLegacyId, accuracy, type Attempt, type Stats } from '../domain/practice';
 import { byId } from '../domain/registry';
 import { exportProgress, parseProgress, reviewCandidates, type ProgressFile } from '../domain/progress';
 import { VERSION } from './version';
@@ -12,6 +12,8 @@ import {
 
 export interface SessionSnapshot {
   version: 1;
+  /** niveles de dificultad; sin este campo, la sesión es anterior a la 0.35.0 (tres niveles) y se convierte al leerla */
+  levels?: typeof LEVELS;
   current: string | null;
   attempts: Record<string, Attempt>;
   stats: Stats;
@@ -40,6 +42,16 @@ export interface NewExerciseOptions extends NewExerciseParams {
 }
 export interface ImportView { imported: true; ignored: number; exportedAt: string | null; stats: StatsView }
 
+/** Sesión guardada con tres niveles, en la escala de cuatro. */
+function fromLegacySnapshot(s: Partial<SessionSnapshot>): Partial<SessionSnapshot> {
+  return {
+    ...s,
+    current: s.current ? (fromLegacyId(s.current) as string) : s.current,
+    attempts: s.attempts && typeof s.attempts === 'object' ? Object.fromEntries(Object.entries(s.attempts).map(([k, v]) => [fromLegacyId(k) as string, v])) : s.attempts,
+    stats: s.stats && typeof s.stats === 'object' ? { ...s.stats, history: fromLegacyHistory(s.stats.history) as Stats['history'] } : s.stats,
+  };
+}
+
 /** Tipos entre los que se elige al pedir un ejercicio de repaso. */
 const REVIEW_POOL = 5;
 
@@ -51,7 +63,7 @@ export class Session {
   private stats: Stats = emptyStats();
 
   constructor(private opts: SessionOptions = {}) {
-    const s = opts.snapshot;
+    const s = opts.snapshot && opts.snapshot.levels !== LEVELS ? fromLegacySnapshot(opts.snapshot) : opts.snapshot;
     if (s?.stats) this.stats = { ...emptyStats(), ...s.stats, history: Array.isArray(s.stats.history) ? s.stats.history : [] };
     if (s?.attempts) for (const [k, v] of Object.entries(s.attempts)) this.attempts.set(k, { ...freshAttempt(), ...v });
     if (s?.current) { try { this.current = exerciseFromId(s.current); } catch { this.current = null; } }
@@ -59,7 +71,7 @@ export class Session {
 
   snapshot(): SessionSnapshot {
     const entries = [...this.attempts.entries()].slice(-MAX_ATTEMPTS);
-    return { version: 1, current: this.current ? idOf(this.current) : null, attempts: Object.fromEntries(entries), stats: this.stats };
+    return { version: 1, levels: LEVELS, current: this.current ? idOf(this.current) : null, attempts: Object.fromEntries(entries), stats: this.stats };
   }
 
   private changed() { this.opts.onChange?.(this.snapshot()); }

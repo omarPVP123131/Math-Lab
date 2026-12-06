@@ -1,5 +1,5 @@
-// Integración por partes, ∫u dv = uv − ∫v du. Nivel 1: (ax + b)·e^{kx}, (ax + b)·sen(kx) o cos(kx) y
-// c·xⁿ·ln x. Nivel 2: polinomios de grado 2 (dos veces por partes), p(x)·ln x y ∫ln x dx. Nivel 3:
+// Integración por partes, ∫u dv = uv − ∫v du. Nivel normal: (ax + b)·e^{kx}, (ax + b)·sen(kx) o cos(kx) y
+// c·xⁿ·ln x. Nivel intermedio: polinomios de grado 2 (dos veces por partes), p(x)·ln x y ∫ln x dx. Nivel difícil:
 // grado 3 o 4 con el método tabular, como ∫x⁴e^{2x} dx; e^{ax}·sen(bx) y e^{ax}·cos(bx), donde la
 // integral reaparece y se despeja; e integrales definidas en [0, 1] o en [1, e].
 import type { Generator, ProofPart, Step, Trap } from '../../types';
@@ -249,7 +249,7 @@ function cyclicCase(r: Rng): Built {
   };
 }
 
-// ─── Nivel 3: integrales definidas ────────────────────────────────────────────────────────────
+// ─── Nivel difícil: integrales definidas ────────────────────────────────────────────────────────────
 /** Evalúa un polinomio en e como combinación de potencias de e. */
 function polyAtE(p: Poly, times: Q): Comb {
   const out = new Comb();

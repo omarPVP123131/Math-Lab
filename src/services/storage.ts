@@ -1,6 +1,6 @@
 // Persistencia local (localStorage) con valores por defecto, migración de versiones
 // anteriores y tolerancia a datos corruptos o a la falta de almacenamiento.
-import { emptyStats, type Stats } from '../domain/practice';
+import { LEVELS, emptyStats, fromLegacyHistory, fromLegacyLevel, type Stats } from '../domain/practice';
 import { EXAM_HISTORY_LIMIT, parseSession, type ExamRecord, type ExamSession } from '../domain/exam';
 import type { CodeLang, Difficulty, Topic } from '../domain/types';
 
@@ -24,6 +24,31 @@ const LEGACY = {
 
 const defaultPrefs = (): Prefs => ({ theme: 'auto', keyboard: false, difficulty: 1, mix: 'off', lang: 'c' });
 
+/** Marca de que los niveles guardados ya están en la escala de cuatro (desde 0.35.0). */
+export const LEVELS_KEY = 'math-lab:levels';
+
+/**
+ * Hasta 0.34.0 había tres niveles (Básico, Intermedio, Avanzado), que ahora son Normal, Intermedio y Difícil
+ * (2, 3 y 4): el nivel preferido y el historial suben uno, para seguir en los mismos ejercicios.
+ */
+export function migrateLevels() {
+  if (localStorage.getItem(LEVELS_KEY) === String(LEVELS)) return;
+  const prefsRaw = localStorage.getItem(STORAGE_KEYS.prefs);
+  if (prefsRaw) {
+    const p = JSON.parse(prefsRaw);
+    if (p && typeof p === 'object') localStorage.setItem(STORAGE_KEYS.prefs, JSON.stringify({ ...p, difficulty: fromLegacyLevel(p.difficulty) }));
+  }
+  const statsRaw = localStorage.getItem(STORAGE_KEYS.stats);
+  if (statsRaw) {
+    const s = JSON.parse(statsRaw);
+    if (s && typeof s === 'object' && Array.isArray(s.history)) {
+      s.history = fromLegacyHistory(s.history);
+      localStorage.setItem(STORAGE_KEYS.stats, JSON.stringify(s));
+    }
+  }
+  localStorage.setItem(LEVELS_KEY, String(LEVELS));
+}
+
 /** Copia los datos de claves antiguas a las actuales (una sola vez) y elimina las antiguas. */
 function migrate() {
   try {
@@ -35,6 +60,7 @@ function migrate() {
       }
     }
   } catch { /* sin acceso a localStorage */ }
+  try { migrateLevels(); } catch { /* sin acceso a localStorage o datos ilegibles */ }
 }
 
 function read<T extends object>(key: string, fallback: () => T): T {

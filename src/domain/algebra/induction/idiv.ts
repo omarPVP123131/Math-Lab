@@ -3,7 +3,7 @@
 import { Q } from '../../../core/numbers/rational';
 import { PolyExp } from '../../../core/numbers/polyexp';
 import type { Rng } from '../../rng';
-import type { Difficulty, Exercise, Generator, NTarget, Step, Trap } from '../../types';
+import type { Tier, Exercise, Generator, NTarget, Step, Trap } from '../../types';
 import { meta } from '../../shared';
 import { type At, type Base, P, X, q, V, conclPart, exprPart, hypPart, numPart, plus, polyAt, proofExercise } from './shared';
 
@@ -126,7 +126,7 @@ function square(r: Rng): DivFam {
   };
 }
 
-export function pickDiv(r: Rng, d: Difficulty): DivFam {
+export function pickDiv(r: Rng, d: Tier): DivFam {
   const k = r.int(0, 2);
   if (d === 1) return k === 0 ? powPlusC(r) : k === 1 ? cubic(r) : powPlusC(r);
   if (d === 2) return k === 0 ? linExp(r) : k === 1 ? diffPow(r) : oddPow(r);

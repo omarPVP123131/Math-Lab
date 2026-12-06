@@ -45,7 +45,7 @@ const cases: [string, unknown][] = [
   ['#materia/algebra', { kind: 'area', area: 'algebra' }], ['#materia/calculo', { kind: 'area', area: 'calculus' }],
   ['#materia/geometria/', { kind: 'area', area: 'geometry' }], ['#materia/programacion', { kind: 'area', area: 'programming' }],
   ['#materia/quimica', { kind: 'home' }], ['#materia', { kind: 'home' }],
-  ['#po-div/1/1', null], ['#po-div', null], ['#materias', null],
+  ['#po-div/2/1', null], ['#po-div', null], ['#materias', null],
 ];
 for (const [h, want] of cases) ok(same(parseView(h), want), `parseView(${JSON.stringify(h)})`, parseView(h));
 for (const a of AREA_ORDER) ok(same(parseView(viewHash({ kind: 'area', area: a })), { kind: 'area', area: a }), `ida y vuelta ${a}`);

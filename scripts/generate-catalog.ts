@@ -20,7 +20,7 @@ const KIND: Record<AnswerSpec['kind'], string> = {
 /** Nombre del tipo de respuesta en un generador: las respuestas por partes de polinomios no son demostraciones y sus listas son de raíces exactas. */
 function kindLabel(kind: AnswerSpec['kind'], id: string): string {
   const sample: AnswerSpec[] = [];
-  for (const d of [1, 2, 3] as Difficulty[]) for (let s = 1; s <= 12; s++) sample.push(makeExercise(id, d, s).answer);
+  for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= 12; s++) sample.push(makeExercise(id, d, s).answer);
   if (kind === 'proof' && sample.some(a => a.kind === 'proof' && a.multi)) return 'Varios resultados, por partes';
   if (kind === 'complexList' && sample.some(a => a.kind === 'complexList' && a.form === 'any')) return 'Lista de raíces exactas';
   return KIND[kind];
@@ -34,7 +34,9 @@ const out: string[] = [
   '',
   '> Documento generado automáticamente con `npm run docs:catalog` a partir de `src/domain`. No se edita a mano.',
   '',
-  'Cada tipo de ejercicio admite tres niveles de dificultad. Los ejemplos se identifican como `tipo/dificultad/semilla`;',
+  'Cada tipo de ejercicio admite cuatro niveles de dificultad: Básico (1), Normal (2), Intermedio (3) y Difícil (4). Las',
+  'descripciones nombran lo que hay en Normal, Intermedio y Difícil; Básico toma los casos más directos de Normal, con',
+  'números chicos y pocos pasos. Los ejemplos (de Básico y de Difícil) se identifican como `tipo/dificultad/semilla`;',
   'el mismo identificador produce siempre el mismo ejercicio en la web (`#tipo/dificultad/semilla`) y en el modo sin interfaz.',
   '',
 ];
@@ -46,7 +48,7 @@ for (const area of AREA_ORDER) for (const topic of AREA_TOPICS[area]) {
   out.push('');
   for (const g of byTopic(topic)) {
     out.push(`### ${g.title} (\`${g.id}\`)`, '', g.description, '');
-    for (const d of [1, 3] as Difficulty[]) {
+    for (const d of [1, 4] as Difficulty[]) {
       const ex = makeExercise(g.id, d, 7);
       out.push(`**Ejemplo, nivel ${DIFFICULTY_LABEL[d]}** — \`${g.id}/${d}/7\``, '');
       if (ex.given?.length) out.push(...ex.given.map(x => `> - ${x}`), '>');
@@ -57,7 +59,7 @@ for (const area of AREA_ORDER) for (const topic of AREA_TOPICS[area]) {
     const kinds = answerKindsOf(g.id);
     for (const kind of kinds) {
       let spec = null;
-      for (const d of [1, 2, 3] as Difficulty[]) for (let s = 1; s <= 6 && !spec; s++) { const a = makeExercise(g.id, d, s).answer; if (a.kind === kind) spec = a; }
+      for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= 6 && !spec; s++) { const a = makeExercise(g.id, d, s).answer; if (a.kind === kind) spec = a; }
       const fields = spec ? answerFields(spec) : [];
       if (!fields.length) continue;
       out.push(kinds.length > 1 ? `Campos de respuesta (${kindLabel(kind, g.id).toLowerCase()}):` : 'Campos de respuesta:', '');

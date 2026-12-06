@@ -1,6 +1,6 @@
-// Búsqueda lineal. Nivel 1: buscar x de izquierda a derecha contando comparaciones, con break (primera
-// aparición) o sin él (última). Nivel 2: funciones busca (devuelve la posición o -1) y cuenta; o la versión
-// con el error clásico de devolver -1 en el else dentro del ciclo. Nivel 3: búsqueda en un arreglo ordenado
+// Búsqueda lineal. Nivel normal: buscar x de izquierda a derecha contando comparaciones, con break (primera
+// aparición) o sin él (última). Nivel intermedio: funciones busca (devuelve la posición o -1) y cuenta; o la versión
+// con el error clásico de devolver -1 en el else dentro del ciclo. Nivel difícil: búsqueda en un arreglo ordenado
 // que se detiene en el primer elemento que no es menor que x, con el cortocircuito de i < n && a[i] < x.
 // Trampas: con o sin break, posiciones contadas desde 1, la función con o sin el error y < frente a <=.
 import type { Generator, Step } from '../../types';
@@ -131,7 +131,7 @@ export const poLinear: Generator = {
   id: 'po-linear',
   topic: 'sorting',
   title: 'Búsqueda lineal',
-  description: 'Salida de programas que buscan un valor recorriendo el arreglo: con break (primera aparición) o sin él (última), contando comparaciones (básico); funciones busca y cuenta, o la búsqueda con el error de devolver -1 dentro del ciclo (intermedio); búsqueda en un arreglo ordenado que se detiene en el primer elemento no menor, con el cortocircuito de i < n && a[i] < x (avanzado).',
+  description: 'Salida de programas que buscan un valor recorriendo el arreglo: con break (primera aparición) o sin él (última), contando comparaciones (normal); funciones busca y cuenta, o la búsqueda con el error de devolver -1 dentro del ciclo (intermedio); búsqueda en un arreglo ordenado que se detiene en el primer elemento no menor, con el cortocircuito de i < n && a[i] < x (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

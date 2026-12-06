@@ -1,13 +1,13 @@
-// Funciones con arreglos: escribir una función que recibe un arreglo de int y su tamaño. Nivel 1: un
-// recorrido que acumula (suma, máximo, mínimo, promedio, cuántos pares, cuántos mayores que x). Nivel 2:
+// Funciones con arreglos: escribir una función que recibe un arreglo de int y su tamaño. Nivel normal: un
+// recorrido que acumula (suma, máximo, mínimo, promedio, cuántos pares, cuántos mayores que x). Nivel intermedio:
 // posición del máximo, apariciones, ¿está ordenado?, e invertir o rotar el arreglo en su lugar (se compara
-// cómo queda). Nivel 3: ordenar, segundo mayor, el más frecuente, búsqueda binaria, la mayor suma de
+// cómo queda). Nivel difícil: ordenar, segundo mayor, el más frecuente, búsqueda binaria, la mayor suma de
 // elementos consecutivos y mover los ceros al final conservando el orden.
 import type { CodeParam, Generator } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { c } from '../shared';
-import { randArr, writingExercise, type Args, type Task } from './lib';
+import { randArr, writingExercise, type Args, type Task, basicFns } from './lib';
 
 const AN: CodeParam[] = [{ t: 'int[]', name: 'a' }, { t: 'int', name: 'n' }];
 const ANX: CodeParam[] = [...AN, { t: 'int', name: 'x' }];
@@ -176,7 +176,8 @@ export const pwArr: Generator = {
   id: 'pw-arr',
   topic: 'writing',
   title: 'Funciones con arreglos',
-  description: 'Escribir una función que recibe un arreglo de int y su tamaño, verificada con casos de prueba: un recorrido que acumula, como la suma, el máximo, el mínimo, el promedio o cuántos cumplen una condición (básico); posición del máximo, apariciones, si está ordenado, e invertir o rotar el arreglo en su lugar (intermedio); ordenar, segundo mayor, el más frecuente, búsqueda binaria, la mayor suma consecutiva y mover los ceros al final (avanzado).',
+  description: 'Escribir una función que recibe un arreglo de int y su tamaño, verificada con casos de prueba: un recorrido que acumula, como la suma, el máximo, el mínimo, el promedio o cuántos cumplen una condición (normal); posición del máximo, apariciones, si está ordenado, e invertir o rotar el arreglo en su lugar (intermedio); ordenar, segundo mayor, el más frecuente, búsqueda binaria, la mayor suma consecutiva y mover los ceros al final (difícil).',
+  basic: basicFns('suma', 'promedio', 'cuentaPares'),
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

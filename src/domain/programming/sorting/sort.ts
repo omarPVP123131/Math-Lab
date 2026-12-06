@@ -1,6 +1,6 @@
 // Ordenamiento paso a paso: el arreglo después de cada pasada de la burbuja, la selección o la inserción.
-// Nivel 1: burbuja o selección. Nivel 2: inserción, o la burbuja que termina cuando una pasada no intercambia
-// nada. Nivel 3: selección descendente sobre dos arreglos paralelos (identificador y nota), o selección
+// Nivel normal: burbuja o selección. Nivel intermedio: inserción, o la burbuja que termina cuando una pasada no intercambia
+// nada. Nivel difícil: selección descendente sobre dos arreglos paralelos (identificador y nota), o selección
 // que solo intercambia si hace falta y cuenta los intercambios.
 // Trampas: la salida de otro de los tres algoritmos con los mismos datos (confundir lo que hace cada pasada),
 // la burbuja sin la salida temprana, intercambiar solo las notas y contar un intercambio en cada pasada.
@@ -119,7 +119,7 @@ export const poSort: Generator = {
   id: 'po-sort',
   topic: 'sorting',
   title: 'Ordenamiento paso a paso',
-  description: 'Salida de programas que imprimen el arreglo después de cada pasada: burbuja o selección (básico); inserción, o la burbuja que termina cuando una pasada no intercambia nada (intermedio); selección descendente sobre arreglos paralelos, o selección que cuenta solo los intercambios necesarios (avanzado). Las trampas son las salidas de los otros algoritmos con los mismos datos.',
+  description: 'Salida de programas que imprimen el arreglo después de cada pasada: burbuja o selección (normal); inserción, o la burbuja que termina cuando una pasada no intercambia nada (intermedio); selección descendente sobre arreglos paralelos, o selección que cuenta solo los intercambios necesarios (difícil). Las trampas son las salidas de los otros algoritmos con los mismos datos.',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

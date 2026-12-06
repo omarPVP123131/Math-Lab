@@ -16,8 +16,23 @@ import type { SetAst } from '../core/parsing';
 import type { RealSet } from '../core/sets/intervals';
 import type { Rng } from './rng';
 
-export type Difficulty = 1 | 2 | 3;
-export const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: 'Básico', 2: 'Intermedio', 3: 'Avanzado' };
+/**
+ * Nivel de un ejercicio (desde 0.35.0, cuatro): Básico, Normal, Intermedio y Difícil. Los generadores trabajan
+ * con tres grados (`Tier`): Normal, Intermedio y Difícil son los grados 1, 2 y 3, y Básico toma los ejercicios
+ * más sencillos del grado 1 (ver `levels.ts`).
+ */
+export type Difficulty = 1 | 2 | 3 | 4;
+/** Grado interno de un generador: 1 (Normal), 2 (Intermedio) o 3 (Difícil). */
+export type Tier = 1 | 2 | 3;
+export const DIFFICULTIES: readonly Difficulty[] = [1, 2, 3, 4];
+export const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: 'Básico', 2: 'Normal', 3: 'Intermedio', 4: 'Difícil' };
+/** Qué tiene cada nivel, en una frase (para el título de los botones y la documentación). */
+export const DIFFICULTY_HINT: Record<Difficulty, string> = {
+  1: 'los casos más directos, con números chicos y pocos pasos',
+  2: 'ejercicios completos de un solo procedimiento',
+  3: 'casos que combinan ideas o tienen trampas',
+  4: 'problemas de examen exigentes',
+};
 /**
  * Materias (áreas de las matemáticas). Cada una agrupa temas y vive en su propia carpeta
  * (src/domain/<área>/), con sus generadores y su cargador por tema. Geometría está declarada, sin
@@ -269,5 +284,13 @@ export interface Generator {
   topic: Topic;
   title: string;
   description: string;
-  generate(rng: Rng, d: Difficulty, seed: number): Exercise;
+  /** Ejercicio del grado `d` (1 = Normal, 2 = Intermedio, 3 = Difícil). */
+  generate(rng: Rng, d: Tier, seed: number): Exercise;
+  /**
+   * Nivel Básico: qué ejercicios del grado 1 cuentan como básicos. Sin él, se elige el más sencillo de varios
+   * (ver `levels.ts`).
+   */
+  basic?: (ex: Exercise) => boolean;
+  /** Nivel Básico escrito a mano: los casos más directos del grado 1 (subtipos sencillos y datos chicos). */
+  generateBasic?: (rng: Rng, seed: number) => Exercise;
 }

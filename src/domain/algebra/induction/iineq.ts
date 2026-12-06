@@ -5,7 +5,7 @@ import { Q } from '../../../core/numbers/rational';
 import { Poly } from '../../../core/numbers/poly';
 import { shiftPoly } from '../../../core/numbers/polyexp';
 import type { Rng } from '../../rng';
-import type { Difficulty, Exercise, Generator, ProofPart, Step, Trap } from '../../types';
+import type { Tier, Exercise, Generator, ProofPart, Step, Trap } from '../../types';
 import { meta } from '../../shared';
 import { type At, type Base, P, q, E, V, conclPart, hypPart, plus, polyPart, proofExercise } from './shared';
 
@@ -125,7 +125,7 @@ function bernoulli(r: Rng): IneqFam {
   };
 }
 
-export function pickIneq(r: Rng, d: Difficulty): IneqFam {
+export function pickIneq(r: Rng, d: Tier): IneqFam {
   const k = r.int(0, 2);
   if (d === 1) return k === 2 ? bernoulli(r) : expVsPoly(r.int(2, 4), [[r.int(1, 7), 1], [r.int(-3, 9), 0]]);
   if (d === 2) return k === 0 ? factVsPow(r.int(2, 4)) : expVsPoly(r.pick([2, 3]), r.bool() ? [[1, 2], [r.int(-2, 6), 0]] : [[r.int(1, 3), 2], [r.int(0, 4), 1]]);

@@ -63,7 +63,7 @@ function expandTraps(b: Bin, p: Poly): Trap<Poly>[] {
   return traps;
 }
 
-/** Básico: (x + a)^n o (a x + b)^3 desarrollado. */
+/** Normal: (x + a)^n o (a x + b)^3 desarrollado. */
 function simple(r: Rng, base: Base): Exercise {
   for (;;) {
     const n = r.pick([3, 3, 3, 4, 4, 5, 6]), A = q(r.int(1, n === 3 ? 5 : n === 4 ? 3 : n === 5 ? 2 : 1)), B = q(n === 3 ? r.nz(-9, 9) : r.nz(-6, 6));
@@ -83,7 +83,7 @@ function simple(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Básico: coeficientes de (x + a)^n en orden (fila de Pascal con potencias). */
+/** Normal: coeficientes de (x + a)^n en orden (fila de Pascal con potencias). */
 function pascalRow(r: Rng, base: Base): Exercise {
   const n = r.int(4, 10), a = r.pick([1, -1, 2, -2, 3, -3, 1, -1, 4, -4]);
   const b: Bin = { A: Q.ONE, e1: 1, B: q(a), e2: 0, n };
@@ -186,7 +186,7 @@ const surdTex = (x: Surd, s: number) => {
   return b ? `${x.a.tex()} ${x.b.sign() < 0 ? '-' : '+'} ${b}` : x.a.tex();
 };
 
-/** Avanzado: (p + q√s)^n = A + B√s → A y B. */
+/** Difícil: (p + q√s)^n = A + B√s → A y B. */
 function surdPair(r: Rng, base: Base): Exercise {
   for (;;) {
     const s = r.pick([2, 3, 5, 2]), p = q(r.nz(-3, 3)), qq = q(r.pick([1, 1, 2, -1])), n = r.int(3, 6);
@@ -209,7 +209,7 @@ function surdPair(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Avanzado: (p + q√s)^n + (p − q√s)^n es un entero (los términos con raíz se cancelan). */
+/** Difícil: (p + q√s)^n + (p − q√s)^n es un entero (los términos con raíz se cancelan). */
 function surdSum(r: Rng, base: Base): Exercise {
   for (;;) {
     const s = r.pick([2, 3, 5, 6, 7]), p = q(r.int(1, 5)), qq = q(r.pick([1, 1, 2])), n = r.int(3, 7);
@@ -233,7 +233,7 @@ function surdSum(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Avanzado: trinomios que son un cuadrado (x² ± 2a x + a²)^m = (x ± a)^(2m), o (1 + x)^n(1 − x)^n. */
+/** Difícil: trinomios que son un cuadrado (x² ± 2a x + a²)^m = (x ± a)^(2m), o (1 + x)^n(1 − x)^n. */
 function squareTrick(r: Rng, base: Base): Exercise {
   if (r.bool(0.5)) {
     const m = r.pick([2, 3, 2]), a = q(r.nz(-4, 4)), A = q(m === 2 && a.n % 2n !== 0n && r.bool(0.4) ? r.pick([2, 3]) : 1);

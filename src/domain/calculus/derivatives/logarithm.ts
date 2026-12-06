@@ -70,7 +70,7 @@ function combined(terms: { f: F; c: Q }[]): string {
   return `${neg ? '-' : ''}\\frac{${pfNum(neg ? N.neg() : N)}}{${den}}`;
 }
 
-/** Nivel 1: ln( √(x² + k) / (x − c)^m ) y variantes con ∛ o con cubo. */
+/** Nivel normal: ln( √(x² + k) / (x − c)^m ) y variantes con ∛ o con cubo. */
 function evenDen(r: Rng): Case {
   const k = r.int(1, 9), c = r.nz(-5, 5), m = r.pick([2, 2, 4]);
   const form = r.pick(['sqrt', 'sqrt', 'cbrt', 'cube'] as const);
@@ -92,7 +92,7 @@ function evenDen(r: Rng): Case {
   };
 }
 
-/** Nivel 2: √(x − a)/(x − c)², (x − a)³/√(x² + k) y (x − c)²·∛(x − a). */
+/** Nivel intermedio: √(x − a)/(x − c)², (x − a)³/√(x² + k) y (x − c)²·∛(x − a). */
 function shifted(r: Rng): Case {
   const a = r.int(-5, 5);
   let c = a + r.nz(-4, 5); if (c === a) c = a + 1;
@@ -139,7 +139,7 @@ function shifted(r: Rng): Case {
   };
 }
 
-/** Nivel 3: (x² + k)^m √((x − a)/(x − b)) y (x − a)³ / ((x − b)(x² + k)²): tabla de signos. */
+/** Nivel difícil: (x² + k)^m √((x − a)/(x − b)) y (x − a)³ / ((x − b)(x² + k)²): tabla de signos. */
 function ratio(r: Rng): Case {
   const [a, b] = r.sample([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], 2);
   const k = r.int(1, 9), A = T(lin(q(a))), B = T(lin(q(b)));

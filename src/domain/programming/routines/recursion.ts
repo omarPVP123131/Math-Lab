@@ -1,8 +1,8 @@
-// Recursión. Nivel 1: el valor que devuelve una función recursiva (factorial, suma, potencia, cifras,
+// Recursión. Nivel normal: el valor que devuelve una función recursiva (factorial, suma, potencia, cifras,
 // mcd de Euclides, Fibonacci, mitades), con la tabla de llamadas que bajan hasta el caso base y los valores
-// que regresan; las trampas son el valor de la llamada vecina (un caso base corrido). Nivel 2: salida de
+// que regresan; las trampas son el valor de la llamada vecina (un caso base corrido). Nivel intermedio: salida de
 // funciones void que imprimen antes o después de la llamada recursiva (cuenta regresiva, cuenta
-// ascendente, ambas, cifras al revés, binario); la trampa es el orden invertido. Nivel 3: dos llamadas
+// ascendente, ambas, cifras al revés, binario); la trampa es el orden invertido. Nivel difícil: dos llamadas
 // recursivas (árbol de llamadas de Fibonacci, el patrón de Hanoi) y una función que imprime y devuelve.
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';

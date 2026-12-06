@@ -28,7 +28,7 @@ const sumTraps = (a1: Q, ratio: Q, n: number): Trap<Q>[] => [
   { value: a1.mul(ratio.pow(n).sub(Q.ONE)).div(Q.ONE.sub(ratio)), message: 'Revisa los signos: o bien $\\dfrac{a_1(1 - r^n)}{1 - r}$, o bien $\\dfrac{a_1(r^n - 1)}{r - 1}$; no se mezclan.' },
 ];
 
-/** Básico: Sₙ de una progresión dada por sus primeros términos (razón entera, también negativa). */
+/** Normal: Sₙ de una progresión dada por sus primeros términos (razón entera, también negativa). */
 function sumOfN(r: Rng, base: Base): Exercise {
   const ratio = q(r.pick([2, 3, -2, -3, 2, 4]));
   const a1 = q(r.nz(-6, 9)), n = ratio.abs().cmp(q(3)) > 0 ? r.int(5, 6) : r.int(6, 10);
@@ -48,7 +48,7 @@ function sumOfN(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Básico: suma escrita hasta un último término; primero hay que averiguar cuántos términos son. */
+/** Normal: suma escrita hasta un último término; primero hay que averiguar cuántos términos son. */
 function writtenOut(r: Rng, base: Base): Exercise {
   const ratio = q(r.pick([2, 3, -2, 2, 3]));
   const a1 = q(r.int(1, 7) * (r.bool(0.8) ? 1 : -1)), n = r.int(6, 10);
@@ -119,7 +119,7 @@ function howMany(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Avanzado: a₁ y r a partir de dos sumas parciales (S₃ y S₆, o a₁ + a₂ y a₃ + a₄ con el signo de r). */
+/** Difícil: a₁ y r a partir de dos sumas parciales (S₃ y S₆, o a₁ + a₂ y a₃ + a₄ con el signo de r). */
 function fromTwoSums(r: Rng, base: Base): Exercise {
   const ratio = R(r.pick(['2', '3', '-2', '1/2', '-3', '2/3', '-1/2', '3/2']));
   const a1 = niceStart(r, ratio, 6, [1, 4]);
@@ -161,7 +161,7 @@ function fromTwoSums(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Avanzado: menor número de términos cuya suma supera una cota (logaritmos). */
+/** Difícil: menor número de términos cuya suma supera una cota (logaritmos). */
 function sumAbove(r: Rng, base: Base): Exercise {
   for (;;) {
     const ratio = R(r.pick(['2', '3', '3/2', '5/4', '4/3']));

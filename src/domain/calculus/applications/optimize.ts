@@ -1,7 +1,7 @@
 // Optimización: tanque de acero de base cuadrada y volumen fijo con el menor peso posible (el peso es
-// proporcional al área de las placas). Nivel 1: abierto o cerrado con lado entero (V = 500 ft³ da una
-// base de 10 × 10 y altura 5). Nivel 2: el mismo problema con raíces cúbicas (V = 800 ft³ da
-// x = 2∛200, h = ∛200). Nivel 3: placas de distinto peso por pie cuadrado, o un tanque cilíndrico.
+// proporcional al área de las placas). Nivel normal: abierto o cerrado con lado entero (V = 500 ft³ da una
+// base de 10 × 10 y altura 5). Nivel intermedio: el mismo problema con raíces cúbicas (V = 800 ft³ da
+// x = 2∛200, h = ∛200). Nivel difícil: placas de distinto peso por pie cuadrado, o un tanque cilíndrico.
 import type { Generator, Step, Trap } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';

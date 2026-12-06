@@ -1,4 +1,4 @@
-// Funciones reales de los ejercicios avanzados: afines, cuadráticas y racionales simples.
+// Funciones reales de los ejercicios difíciles: afines, cuadráticas y racionales simples.
 // Todo se calcula de forma exacta con racionales: la imagen y la preimagen de un intervalo se
 // obtienen dividiendo el dominio en tramos monótonos (en el vértice o en la asíntota vertical).
 import { Q } from '../../../core/numbers/rational';

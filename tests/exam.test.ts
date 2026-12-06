@@ -22,9 +22,9 @@ const AREAS = (['algebra', 'calculus', 'programming', 'geometry'] as Area[]).fil
 
 // ── Dirección ─────────────────────────────────────────────────────────────────
 {
-  const c: ExamConfig = { area: 'calculus', topics: ['limits', 'derivatives'], n: 10, level: 3, minutes: 60, seed: 123 };
+  const c: ExamConfig = { area: 'calculus', topics: ['limits', 'derivatives'], n: 10, level: 4, minutes: 60, seed: 123 };
   const key = encodeExam(c);
-  ok(key === 'calculo?temas=limits,derivatives&n=10&nivel=avanzado&min=60&semilla=123', 'formato de la dirección', key);
+  ok(key === 'calculo?temas=limits,derivatives&n=10&nivel=dificil&min=60&semilla=123', 'formato de la dirección', key);
   const back = parseExam(key);
   ok(back && !back.fixed && JSON.stringify(back.config) === JSON.stringify(c), 'ida y vuelta', back);
   const all = defaultConfig('algebra', 9);
@@ -43,6 +43,10 @@ const AREAS = (['algebra', 'calculus', 'programming', 'geometry'] as Area[]).fil
   ok(parseView('#simulacro')?.kind === 'exam-setup', '#simulacro es la configuración');
   const s = parseView('#simulacro/calculo');
   ok(s?.kind === 'exam-setup' && s.area === 'calculus', '#simulacro/<materia> la preselecciona', s);
+  for (const [slug, lv] of [['normal', 2], ['intermedio', 3], ['dificil', 4], ['avanzado', 4]] as const) {
+    const v = parseView(`#simulacro/calculo?n=5&nivel=${slug}&min=30&semilla=4`);
+    ok(v?.kind === 'exam' && v.config.level === lv, `nivel ${slug}`, v);
+  }
   const e = parseView('#simulacro/calculo?n=5&nivel=basico&min=30&semilla=4');
   ok(e?.kind === 'exam' && e.config.n === 5 && e.config.level === 1 && !e.fixed, 'simulacro', e);
   const p = parseView('#simulacro/imprimir/programacion?n=3&nivel=mixto&min=0&semilla=4');
@@ -53,7 +57,7 @@ const AREAS = (['algebra', 'calculus', 'programming', 'geometry'] as Area[]).fil
 
 // ── Plan de preguntas ─────────────────────────────────────────────────────────
 for (const area of AREAS) {
-  for (const n of [1, 3, 5, 8, 12, 20, 30]) for (const level of [1, 2, 3, 'mix'] as const) for (const seed of [1, 42, 987654]) {
+  for (const n of [1, 3, 5, 8, 12, 20, 30]) for (const level of [1, 2, 3, 4, 'mix'] as const) for (const seed of [1, 42, 987654]) {
     const c: ExamConfig = { ...defaultConfig(area, seed), n, level };
     const plan = planExam(c);
     const tag = `${area} n=${n} ${level} ${seed}`;
@@ -75,8 +79,8 @@ for (const area of AREAS) {
     }
     if (level !== 'mix') ok(plan.every(it => it.difficulty === level), `${tag}: nivel fijo`);
     else {
-      const d = [1, 2, 3].map(x => plan.filter(it => it.difficulty === x).length);
-      ok(d[0] === Math.round(n * 0.3) && d[2] === Math.round(n * 0.3), `${tag}: mezcla 30/40/30`, d);
+      const d = [1, 2, 3, 4].map(x => plan.filter(it => it.difficulty === x).length);
+      ok(d[0] === Math.round(n * 0.15) && d[2] === Math.round(n * 0.3) && d[3] === Math.round(n * 0.2) && d[1] === n - d[0] - d[2] - d[3], `${tag}: mezcla 15/35/30/20`, d);
     }
   }
   // Otra semilla, otro examen.

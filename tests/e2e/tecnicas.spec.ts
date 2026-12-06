@@ -39,7 +39,7 @@ test('la página de Cálculo abre «Técnicas de integración»', async ({ page 
 });
 
 test('examen 3: sin el factor ⅓ de du tiene su mensaje; la respuesta del examen es correcta', async ({ page }) => {
-  const id = 'tec-sub/1/4746';
+  const id = 'tec-sub/2/4746';
   expect(exOf(id).display).toBe(String.raw`\int \frac{x^{2}}{\left(2 + x^{3}\right)^{3}}\,dx`);
   await openExercise(page, id);
   await fillAll(page, id, { u: '2+x^3', F: String.raw`-\frac{1}{2(2+x^3)^2}` });
@@ -52,7 +52,7 @@ test('examen 3: sin el factor ⅓ de du tiene su mensaje; la respuesta del exame
 });
 
 test('examen 7: los límites en x en lugar de u(a), u(b) se marcan; 9 − 5√5/3 es correcto', async ({ page }) => {
-  const id = 'tec-sub/3/385';
+  const id = 'tec-sub/4/385';
   expect(exOf(id).display).toBe(String.raw`\int_{0}^{2} x\sqrt{5 + x^{2}}\,dx`);
   await openExercise(page, id);
   await fillAll(page, id, { ulim: '0, 2', val: String.raw`9-\frac{5\sqrt{5}}{3}` });
@@ -66,7 +66,7 @@ test('examen 7: los límites en x en lugar de u(a), u(b) se marcan; 9 − 5√5/
 });
 
 test('examen 5: tabular; elegir u = e^{2x} es parcial y la forma del examen es correcta', async ({ page }) => {
-  const id = 'tec-parts/3/131';
+  const id = 'tec-parts/4/131';
   expect(exOf(id).display).toBe(String.raw`\int x^{4}e^{2x}\,dx`);
   const choice = partsOf(id).find(p => p.key === 'u')!.spec as Choice;
   const wrong = choice.options.find(o => o.label.includes('u = e^{2x}'))!.id;
@@ -84,7 +84,7 @@ test('examen 5: tabular; elegir u = e^{2x} es parcial y la forma del examen es c
 });
 
 test('examen 6 y 9: ∫tan⁴x dx necesita la identidad; ∫tan⁴x sec²x dx es una sustitución directa', async ({ page }) => {
-  const six = 'tec-trig/2/56', nine = 'tec-trig/1/8';
+  const six = 'tec-trig/3/56', nine = 'tec-trig/2/8';
   expect(exOf(six).display).toBe(String.raw`\int \tan^{4}x\,dx`);
   expect(exOf(nine).display).toBe(String.raw`\int \tan^{4}x\sec^{2}x\,dx`);
   // tan⁵x/5 (la respuesta del 9) no sirve para el 6.
@@ -101,7 +101,7 @@ test('examen 6 y 9: ∫tan⁴x dx necesita la identidad; ∫tan⁴x sec²x dx es
   await expect(feedback(page)).toHaveClass(/correct/);
 });
 
-for (const id of ['tec-sub/3/385', 'tec-parts/3/131', 'tec-parts/3/1', 'tec-trig/3/5']) {
+for (const id of ['tec-sub/4/385', 'tec-parts/4/131', 'tec-parts/4/1', 'tec-trig/4/5']) {
   test(`sin infracciones de axe con la solución abierta (${id})`, async ({ page }) => {
     test.setTimeout(90_000);
     await openExercise(page, id);

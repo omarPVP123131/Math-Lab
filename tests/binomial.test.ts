@@ -7,10 +7,10 @@ import { Poly } from '../src/core/numbers/poly';
 import { type Ast, parseExpr, parsePoly } from '../src/core/parsing';
 import { C, coefOf, expAt, fact, kFor, type Bin } from '../src/domain/algebra/binomial/binom';
 import { expand } from '../src/domain/algebra/binomial/bexpand';
-import { answerKindsOf, makeExercise } from '../src/domain/registry';
+import { answerKindsOf, makeTier } from '../src/domain/registry';
 import { check } from '../src/checking';
 import { hasGroupWith } from '../src/checking/check';
-import type { AnswerSpec, Difficulty, Exercise } from '../src/domain/types';
+import type { AnswerSpec, Tier, Exercise } from '../src/domain/types';
 import { Rng } from '../src/domain/rng';
 
 let fails = 0, checks = 0;
@@ -229,8 +229,8 @@ function verify(ex: Exercise): boolean {
   return false;
 }
 const ids = ['bn-coef', 'bn-term', 'bn-expand', 'bn-problems'];
-for (const id of ids) for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= 300; seed++) {
-  const ex = makeExercise(id, d, seed);
+for (const id of ids) for (const d of [1, 2, 3] as Tier[]) for (let seed = 1; seed <= 300; seed++) {
+  const ex = makeTier(id, d, seed);
   ok(check(ex.answer, { main: ex.answerTex }).status === 'correct', `${id}/${d}/${seed}: la respuesta oficial se califica correcta`);
   ok(!/x\^\{1\}/.test(ex.prompt + ex.hints.join('') + ex.steps.map(s => s.text + (s.math ?? '')).join('')), `${id}/${d}/${seed}: sin x^{1}`);
   let r = false;

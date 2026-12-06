@@ -6,12 +6,12 @@
 //  · Límites: media de f(a − h) y f(a + h) con h pequeño (error de orden h²).
 //  · Derivada por definición: diferencia centrada (f(a + h) − f(a − h)) / 2h.
 // Además: la respuesta oficial se acepta escrita de varias formas y las trampas dan su mensaje.
-import { makeExercise } from '../src/domain/registry';
+import { makeTier } from '../src/domain/registry';
 import { parseExpr, parseIntervals, type Ast } from '../src/core/parsing';
 import { contains, toPlain } from '../src/core/sets/intervals';
 import { Q } from '../src/core/numbers/rational';
 import { check, normalizeInput } from '../src/checking';
-import type { Difficulty, Exercise } from '../src/domain/types';
+import type { Tier, Exercise } from '../src/domain/types';
 
 let fails = 0, checks = 0;
 const ok = (c: boolean, msg: string, extra?: unknown) => { checks++; if (!c) { fails++; if (fails < 40) console.log('FALLO', msg, extra ?? ''); } };
@@ -40,10 +40,10 @@ const grid: Q[] = [];
 for (let k = -120; k <= 120; k++) grid.push(Q.of(k, 12));
 const kinds = new Map<string, number>();
 
-for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+for (const d of [1, 2, 3] as Tier[]) for (let seed = 1; seed <= N; seed++) {
   // ── Dominio ──
   {
-    const ex = makeExercise('lim-dom', d, seed), f = fOf(ex);
+    const ex = makeTier('lim-dom', d, seed), f = fOf(ex);
     ok(ex.answer.kind === 'interval', 'lim-dom: respuesta de intervalos');
     if (ex.answer.kind !== 'interval') continue;
     const target = ex.answer.target;
@@ -56,7 +56,7 @@ for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++)
   }
   // ── Límites 0/0 ──
   for (const id of ['lim-fact', 'lim-rad']) {
-    const ex = makeExercise(id, d, seed);
+    const ex = makeTier(id, d, seed);
     const m = ex.display!.match(/^\\lim_\{x \\to (-?\d+)\} (.*)$/);
     ok(!!m, `${id}/${d}/${seed}: enunciado con límite`, ex.display);
     if (!m) continue;
@@ -73,7 +73,7 @@ for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++)
   }
   // ── Derivada por definición ──
   {
-    const ex = makeExercise('lim-def', d, seed), f = fOf(ex);
+    const ex = makeTier('lim-def', d, seed), f = fOf(ex);
     const a = Number(ex.prompt.match(/f'\((-?\d+)\)/)![1]);
     const h = 1e-5, num = (ev(f, a + h) - ev(f, a - h)) / (2 * h), v = value(ex);
     ok(close(num, v.toNumber(), 1e-5), `lim-def/${d}/${seed}: f'(a)`, [v.toString(), num]);

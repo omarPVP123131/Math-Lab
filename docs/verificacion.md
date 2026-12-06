@@ -184,7 +184,7 @@ Los ejercicios de extensión y comprensión (`s-ext`, `s-comp`, `s-rel`) depende
 
 ## 5. Garantías y límites
 
-- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (28 350 ejercicios; 1 000 semillas en la integración continua), además de compilar con KaTeX todo el LaTeX producido.
+- Toda respuesta oficial generada se acepta como correcta: lo comprueba `tests/generators.test.ts` sobre 150 semillas por tipo y nivel (64 200 ejercicios: 107 tipos en 4 niveles; 1 000 semillas en la integración continua), además de compilar con KaTeX todo el LaTeX producido.
 - La comparación exacta no tiene error de redondeo. La comparación numérica puede, en teoría, aceptar valores distintos a menos de 10⁻⁹ de la respuesta; solo se usa cuando la expresión del usuario no admite evaluación exacta, y la interfaz lo señala.
 - La comprobación de forma binómica es estructural: no exige que las fracciones estén reducidas ni que los radicales estén simplificados, siempre que el valor sea exacto y la estructura sea a + bi.
 - La minimalidad de las expresiones de conjuntos se mide por número de apariciones de variables respecto a una forma de referencia; no se exige una forma concreta entre las equivalentes de igual tamaño.

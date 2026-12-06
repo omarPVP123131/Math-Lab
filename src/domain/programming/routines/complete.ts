@@ -1,6 +1,6 @@
 // Completar la función: elegir lo que va en el espacio en blanco para que el programa imprima una salida
-// dada. Nivel 1: la expresión que devuelve una función sin ciclos (lineal, cuadrática). Nivel 2: la
-// condición del caso base de una función recursiva. Nivel 3: el paso recursivo (la expresión del return).
+// dada. Nivel normal: la expresión que devuelve una función sin ciclos (lineal, cuadrática). Nivel intermedio: la
+// condición del caso base de una función recursiva. Nivel difícil: el paso recursivo (la expresión del return).
 // Las opciones incorrectas son errores típicos; solo se ofrecen las que producen una salida distinta (o una
 // recursión que no termina), así que la respuesta es única.
 import type { Generator, Step } from '../../types';
@@ -69,7 +69,7 @@ export const pfComplete: Generator = {
   id: 'pf-complete',
   topic: 'routines',
   title: 'Completar la función',
-  description: 'Elegir lo que va en el espacio en blanco de una función para que el programa imprima una salida dada: la expresión que devuelve (nivel básico), la condición del caso base de una función recursiva (intermedio) o el paso recursivo (avanzado), entre opciones con los errores típicos.',
+  description: 'Elegir lo que va en el espacio en blanco de una función para que el programa imprima una salida dada: la expresión que devuelve (nivel normal), la condición del caso base de una función recursiva (intermedio) o el paso recursivo (difícil), entre opciones con los errores típicos.',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

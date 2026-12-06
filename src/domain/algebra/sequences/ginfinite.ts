@@ -27,7 +27,7 @@ const SMALL = ['1/2', '-1/2', '1/3', '-1/3', '2/3', '-2/3', '3/4', '-3/4', '1/4'
 const sInf = (a1: Q, r: Q) => a1.div(Q.ONE.sub(r));
 const sInfMath = (a1: Q, r: Q) => `S_\\infty = \\frac{a_1}{1 - r} = \\frac{${a1.tex()}}{1 ${r.sign() < 0 ? '+' : '-'} ${r.abs().tex()}} = \\frac{${a1.tex()}}{${Q.ONE.sub(r).tex()}} = ${sInf(a1, r).tex()}`;
 
-/** Básico: suma de todos los términos a partir de los primeros. */
+/** Normal: suma de todos los términos a partir de los primeros. */
 function infiniteSum(r: Rng, base: Base): Exercise {
   const ratio = R(r.pick(SMALL)), a1 = niceStart(r, ratio, 4, [1, 9]);
   const xs = gterms(a1, ratio, 4), S = sInf(a1, ratio);
@@ -51,7 +51,7 @@ function infiniteSum(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Básico: problema inverso; con la suma infinita y un dato (a₁ o r) se halla el otro. */
+/** Normal: problema inverso; con la suma infinita y un dato (a₁ o r) se halla el otro. */
 function inverse(r: Rng, base: Base): Exercise {
   const ratio = R(r.pick(SMALL)), a1 = q(r.int(1, 12) * (r.bool(0.85) ? 1 : -1)).mul(q(ratio.d));
   const S = sInf(a1, ratio), askR = r.bool(0.5);
@@ -146,7 +146,7 @@ function sigma(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Avanzado: pelota que rebota (distancia total recorrida hasta detenerse). */
+/** Difícil: pelota que rebota (distancia total recorrida hasta detenerse). */
 function bounce(r: Rng, base: Base): Exercise {
   const ratio = R(r.pick(['1/2', '2/3', '3/4', '3/5', '4/5', '1/3', '2/5']));
   const H = q(r.int(1, 12) * Number(ratio.d) * r.pick([1, 2, 3, 5]));
@@ -172,7 +172,7 @@ function bounce(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Avanzado: la suma de los términos y la de sus cuadrados determinan a₁ y r. */
+/** Difícil: la suma de los términos y la de sus cuadrados determinan a₁ y r. */
 function squares(r: Rng, base: Base): Exercise {
   const ratio = R(r.pick(['1/2', '-1/2', '1/3', '2/3', '-1/3', '3/4', '1/4', '-2/3']));
   const a1 = q(r.int(1, 12) * (r.bool(0.8) ? 1 : -1)).mul(q(ratio.d));
@@ -194,7 +194,7 @@ function squares(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Avanzado: S∞ y a₂ dados; r(1 − r) = a₂/S∞ tiene dos soluciones, r y 1 − r, ambas válidas. */
+/** Difícil: S∞ y a₂ dados; r(1 − r) = a₂/S∞ tiene dos soluciones, r y 1 − r, ambas válidas. */
 function ratioFromSum(r: Rng, base: Base): Exercise {
   const ratio = R(r.pick(['1/3', '1/4', '1/5', '2/5', '3/4', '2/3', '1/6', '3/8']));
   const other = Q.ONE.sub(ratio);

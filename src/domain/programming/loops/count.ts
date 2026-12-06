@@ -1,6 +1,6 @@
 // Conteo de iteraciones: cuántas veces se ejecuta el cuerpo de un ciclo y con qué valor queda el
-// contador. Nivel 1: for con paso constante (i < b o i <= b). Nivel 2: ciclos que bajan, que
-// multiplican o dividen el contador. Nivel 3: ciclos anidados con límites que dependen del externo, o un
+// contador. Nivel normal: for con paso constante (i < b o i <= b). Nivel intermedio: ciclos que bajan, que
+// multiplican o dividen el contador. Nivel difícil: ciclos anidados con límites que dependen del externo, o un
 // while con dos variables que se acercan.
 import type { Generator, ProofPart, Step } from '../../types';
 import type { Rng } from '../../rng';

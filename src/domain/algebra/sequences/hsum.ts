@@ -54,7 +54,7 @@ function teleSteps(p: number, qq: number, n: number | null, m = 1): Step[] {
   return steps;
 }
 
-/** Básico: suma escrita con sus primeros sumandos y el último. */
+/** Normal: suma escrita con sus primeros sumandos y el último. */
 function written(r: Rng, base: Base): Exercise {
   const { p, q: qq } = ap(r), n = r.int(5, 30), m = r.bool(0.3) ? qq : 1;
   const S = tsum(p, qq, n, m);
@@ -78,7 +78,7 @@ function written(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Básico: la misma suma escrita con Σ hasta un número fijo de términos. */
+/** Normal: la misma suma escrita con Σ hasta un número fijo de términos. */
 function sigmaFinite(r: Rng, base: Base): Exercise {
   const { p, q: qq } = ap(r), n = r.pick([10, 12, 15, 20, 24, 25, 30, 40, 50, 99, 100]);
   const S = tsum(p, qq, n);
@@ -160,7 +160,7 @@ function hpProducts(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Avanzado: suma infinita Σ m/((qk + r)(qk + r + q)) = m/(p·q). */
+/** Difícil: suma infinita Σ m/((qk + r)(qk + r + q)) = m/(p·q). */
 function infinite(r: Rng, base: Base): Exercise {
   const { p, q: qq } = ap(r), m = r.pick([1, 1, 2, 3, qq]);
   const S = q(m, p * qq);
@@ -183,7 +183,7 @@ function infinite(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Avanzado: menor n con S − Sₙ < 1/N (el resto es 1/(q(p + nq))). */
+/** Difícil: menor n con S − Sₙ < 1/N (el resto es 1/(q(p + nq))). */
 function tolerance(r: Rng, base: Base): Exercise {
   for (;;) {
     const { p, q: qq } = ap(r), N = r.pick([100, 200, 500, 1000, 2000, 5000, 10000]);

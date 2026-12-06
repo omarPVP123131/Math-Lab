@@ -6,6 +6,25 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.35.0] — 2026-12-05
+
+**Cuatro niveles de dificultad en todos los tipos de ejercicio: Básico, Normal, Intermedio y Difícil.** Muchos ejercicios del antiguo Básico eran demasiado para empezar; ahora ese contenido es el nivel Normal y el nuevo Básico se queda con los casos más directos.
+
+### Añadido
+
+- **Nivel Básico nuevo** (1). Toma los ejercicios más directos del antiguo Básico, sin escribirlos aparte: se dejan fuera las clases de ejercicio más laboriosas de cada tipo (por ejemplo, en `bn-coef` quedan los números combinatorios y la regla de Pascal, y las ecuaciones con factoriales pasan a Normal; en `pw-st`, área, perímetro y horas en minutos) y los datos se eligen inclinados hacia números chicos y las variantes más sencillas (`SimpleRng`). En «Escritura de programas» cada tipo indica qué funciones son básicas: `signo`, `absoluto` y `mayor`; `linea`, `cuentaHasta` y `cuentaRegresiva`; `suma`, `promedio` y `cuentaPares`; `cuentaLetra`, `cuentaVocales` y `cuentaMayusculas`; `sumaTotal`, `sumaRenglon` y `sumaColumna`; `area`, `perimetro` y `aMinutos`; `sumaHasta`, `factorial` y `producto`. El resto empieza en Normal.
+- Los botones de nivel muestran al pasar el puntero qué hay en cada uno: casos más directos, un solo procedimiento, combinan ideas o tienen trampas, problemas de examen exigentes.
+- Atajo **Alt+4** para el nivel Difícil.
+- **Simulacro**: se puede elegir cualquiera de los cuatro niveles; el mixto reparte las preguntas 15 % Básico, 35 % Normal, 30 % Intermedio y 20 % Difícil (antes 30/40/30 con tres niveles). En la dirección, `nivel=basico`, `normal`, `intermedio`, `dificil` o `mixto`; las direcciones guardadas con `nivel=avanzado` abren el nivel Difícil.
+
+### Cambiado
+
+- **Los niveles anteriores se renombran y suben uno**: Básico pasa a ser Normal (2), Intermedio sigue siendo Intermedio (3) y Avanzado pasa a ser Difícil (4). Para una misma semilla, el nivel nuevo d da el mismo ejercicio que el anterior d − 1. Las descripciones del catálogo nombran Normal, Intermedio y Difícil.
+- **Progreso guardado**: al abrir la nueva versión, el historial y la dificultad preferida del navegador suben un nivel una sola vez, para que cada ejercicio resuelto siga siendo el mismo. Lo mismo al importar un archivo de progreso o una sesión de la terminal de una versión anterior (el archivo nuevo indica `"levels": 4`). Un simulacro a medias de la versión anterior se descarta, porque sus preguntas ya no coinciden.
+- **Enlaces compartidos**: un enlace `#tipo/d/semilla` de una versión anterior no se convierte; con `d = 2` o `3` abre ahora un ejercicio un nivel más fácil que antes (por ejemplo, el antiguo Avanzado `…/3/…` abre Intermedio). Para obtener el mismo ejercicio, sume 1 al nivel.
+- Modo sin interfaz: `difficulty` admite de 1 a 4 en la CLI (`--difficulty`, `-d`), en JSON-RPC y en MCP. Sin indicarla, sigue siendo 1 (ahora Básico).
+- El catálogo muestra un ejemplo de Básico y otro de Difícil de cada tipo.
+
 ## [0.34.0] — 2026-12-05
 
 **Funciones con estructuras** en «Escritura de programas»: el alumno escribe una función que recibe una estructura de campos enteros (o un arreglo de ellas), en cualquiera de los cinco lenguajes, verificada con casos de prueba. La definición de la estructura ya está en el código inicial.

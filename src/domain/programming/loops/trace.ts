@@ -1,6 +1,6 @@
-// Rastreo de ciclos: salida de algoritmos clásicos. Nivel 1: for que acumula e imprime (sumas parciales,
-// factorial, múltiplos). Nivel 2: while sobre los dígitos de un número (suma, inversión, dígitos pares),
-// máximo común divisor de Euclides, Collatz y potencias. Nivel 3: do-while (que siempre ejecuta al
+// Rastreo de ciclos: salida de algoritmos clásicos. Nivel normal: for que acumula e imprime (sumas parciales,
+// factorial, múltiplos). Nivel intermedio: while sobre los dígitos de un número (suma, inversión, dígitos pares),
+// máximo común divisor de Euclides, Collatz y potencias. Nivel difícil: do-while (que siempre ejecuta al
 // menos una vez) y ciclos con break y continue.
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';

@@ -1,5 +1,5 @@
-// Exponenciales de base a: (a^{u})' = a^{u}·ln a·u'. Nivel 1: 2^{x² + bx}; nivel 2: bases 3, 5, 7, 10
-// o fraccionarias (ln(1/2) = −ln 2) con exponentes cúbicos; nivel 3: a^{√(x² + k)} y x·a^{bx²}
+// Exponenciales de base a: (a^{u})' = a^{u}·ln a·u'. Nivel normal: 2^{x² + bx}; nivel intermedio: bases 3, 5, 7, 10
+// o fraccionarias (ln(1/2) = −ln 2) con exponentes cúbicos; nivel difícil: a^{√(x² + k)} y x·a^{bx²}
 // (cadena con raíz, o producto con exponencial).
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';

@@ -1,13 +1,13 @@
-// Funciones numéricas: escribir una función que recibe enteros y devuelve un entero. Nivel 1: decisiones
-// sin ciclos (mayor de tres, valor absoluto, signo, año bisiesto, días del mes, mediana de tres). Nivel 2:
+// Funciones numéricas: escribir una función que recibe enteros y devuelve un entero. Nivel normal: decisiones
+// sin ciclos (mayor de tres, valor absoluto, signo, año bisiesto, días del mes, mediana de tres). Nivel intermedio:
 // ciclos sobre los dígitos o un rango (suma y cantidad de dígitos, número invertido, factorial, potencia,
-// divisores, máximo común divisor, suma de un rango). Nivel 3: primos, perfectos, Fibonacci, Collatz,
+// divisores, máximo común divisor, suma de un rango). Nivel difícil: primos, perfectos, Fibonacci, Collatz,
 // palíndromos, combinaciones y la suma de los primos hasta n (con una función auxiliar).
 import type { Generator } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { c } from '../shared';
-import { examplesFirst, ints as I, writingExercise, type Task } from './lib';
+import { examplesFirst, ints as I, writingExercise, type Task, basicFns } from './lib';
 
 
 const L1: ((r: Rng) => Task)[] = [
@@ -201,7 +201,8 @@ export const pwNum: Generator = {
   id: 'pw-num',
   topic: 'writing',
   title: 'Funciones numéricas',
-  description: 'Escribir una función que recibe enteros y devuelve un entero, verificada con casos de prueba: decisiones sin ciclos como el mayor o la mediana de tres, el signo o el año bisiesto (básico); ciclos sobre dígitos o rangos: suma de dígitos, número invertido, factorial, potencia, divisores, máximo común divisor (intermedio); primos, números perfectos, Fibonacci, Collatz, capicúas, combinaciones y la suma de primos con una función auxiliar (avanzado).',
+  description: 'Escribir una función que recibe enteros y devuelve un entero, verificada con casos de prueba: decisiones sin ciclos como el mayor o la mediana de tres, el signo o el año bisiesto (normal); ciclos sobre dígitos o rangos: suma de dígitos, número invertido, factorial, potencia, divisores, máximo común divisor (intermedio); primos, números perfectos, Fibonacci, Collatz, capicúas, combinaciones y la suma de primos con una función auxiliar (difícil).',
+  basic: basicFns('absoluto', 'mayor', 'signo'),
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

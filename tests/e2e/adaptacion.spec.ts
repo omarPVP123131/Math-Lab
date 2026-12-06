@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { openExercise } from './helpers';
 
-const EXERCISES = ['s-comp/3/2', 'c-roots/2/11', 's-rel/3/1', 'c-polar/3/7', 's-cart/3/4', 's-vshade/3/4', 's-vcount/3/5', 'pl-trace/2/5', 'pc-switch/3/4', 'pl-complete/3/9', 'pf-rec/3/2', 'pf-complete/2/3', 'pa-param/2/1', 'pa-str/3/4', 'pm-trace/3/1', 'pm-cond/3/1', 'pp-alias/3/2', 'pp-fn/3/1', 'ps-array/3/1', 'ps-class/2/1', 'po-binary/3/1', 'po-complete/2/1'];
+const EXERCISES = ['s-comp/4/2', 'c-roots/3/11', 's-rel/4/1', 'c-polar/4/7', 's-cart/4/4', 's-vshade/4/4', 's-vcount/4/5', 'pl-trace/3/5', 'pc-switch/4/4', 'pl-complete/4/9', 'pf-rec/4/2', 'pf-complete/3/3', 'pa-param/3/1', 'pa-str/4/4', 'pm-trace/4/1', 'pm-cond/4/1', 'pp-alias/4/2', 'pp-fn/4/1', 'ps-array/4/1', 'ps-class/3/1', 'po-binary/4/1', 'po-complete/3/1'];
 
 test('sin desplazamiento horizontal de 320 a 1366 px', async ({ page }, info) => {
   test.skip(info.project.name !== 'escritorio', 'Los anchos se recorren en un solo proyecto.');
@@ -21,7 +21,7 @@ test('sin desplazamiento horizontal de 320 a 1366 px', async ({ page }, info) =>
 
 test('objetivos táctiles de al menos 44 px en móvil', async ({ page }, info) => {
   test.skip(info.project.name !== 'movil');
-  await openExercise(page, 's-ext/2/1');
+  await openExercise(page, 's-ext/3/1');
   await page.getByRole('button', { name: /^Teclado/ }).click();
   const small = await page.evaluate(() => {
     const sel = 'button, a[href], input, select, summary';
@@ -35,7 +35,7 @@ test('objetivos táctiles de al menos 44 px en móvil', async ({ page }, info) =
 
 test('el panel de temas cabe en la pantalla y se desplaza hasta el último tema', async ({ page }, info) => {
   test.skip(info.project.name !== 'movil');
-  await openExercise(page, 'r-props/1/2');
+  await openExercise(page, 'r-props/2/2');
   await page.locator('.menu-btn').click();
   const side = page.locator('.side');
   // Solo el tema actual queda desplegado; los demás se ven como encabezados.
@@ -55,7 +55,7 @@ test('el panel de temas cabe en la pantalla y se desplaza hasta el último tema'
 
 test('las listas de la solución se reparten en líneas en móvil', async ({ page }, info) => {
   test.skip(info.project.name !== 'movil');
-  await openExercise(page, 'r-close/2/3');
+  await openExercise(page, 'r-close/3/3');
   await page.getByRole('button', { name: /^Solución/ }).click();
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   const sm = page.locator('.steps .step').nth(1).locator('.sm');

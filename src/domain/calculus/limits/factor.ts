@@ -19,7 +19,7 @@ function noRootAt(r: Rng, deg: number, a: Q, lead: number[], m = 5): Poly {
   }
 }
 
-/** Nivel 1: cuadrática entre cuadrática (o entre x − a), con un factor común x − a. */
+/** Nivel normal: cuadrática entre cuadrática (o entre x − a), con un factor común x − a. */
 function level1(r: Rng): Setup {
   const a = q(r.nz(-5, 5));
   const A = noRootAt(r, 1, a, [1, 1, 2, 3]);
@@ -27,7 +27,7 @@ function level1(r: Rng): Setup {
   return { a, num: lin(a).mul(A), den: lin(a).mul(B), k: 1 };
 }
 
-/** Nivel 2: cúbica entre cuadrática (diferencias de cubos o cúbicas con Ruffini). */
+/** Nivel intermedio: cúbica entre cuadrática (diferencias de cubos o cúbicas con Ruffini). */
 function level2(r: Rng): Setup {
   const a = q(r.nz(-4, 4));
   if (r.bool(0.35)) {
@@ -41,7 +41,7 @@ function level2(r: Rng): Setup {
   return { a, num: lin(a).mul(A), den: lin(a).mul(B), k: 1 };
 }
 
-/** Nivel 3: raíz doble (dos divisiones de Ruffini) o x⁴ − a⁴ entre x³ − a³. */
+/** Nivel difícil: raíz doble (dos divisiones de Ruffini) o x⁴ − a⁴ entre x³ − a³. */
 function level3(r: Rng): Setup {
   const a = q(r.nz(-3, 3));
   if (r.bool(0.3)) return { a, num: P(a.pow(4).neg(), 0, 0, 0, 1), den: P(a.pow(3).neg(), 0, 0, 1), k: 1 };

@@ -17,3 +17,27 @@ export class Rng {
   shuffle<T>(xs: T[]): T[] { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.next() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   sample<T>(xs: readonly T[], k: number): T[] { return this.shuffle([...xs]).slice(0, k); }
 }
+
+/**
+ * Generador inclinado hacia lo sencillo (nivel Básico, desde 0.35.0): los enteros tienden al de menor valor
+ * absoluto del intervalo (a 0 si el intervalo lo contiene) y `pick` a las primeras opciones, que en los
+ * generadores son las más directas. Cualquier valor sigue siendo posible, así que los ejercicios siguen siendo
+ * válidos; `bool`, `shuffle` y `sample` no cambian.
+ */
+export class SimpleRng extends Rng {
+  /** Exponente de la inclinación: u^γ con u uniforme en [0, 1). */
+  static readonly GAMMA = 1.8;
+  private low(n: number): number { return Math.min(n - 1, Math.floor(Math.pow(this.next(), SimpleRng.GAMMA) * n)); }
+  override int(a: number, b: number): number {
+    if (b <= a) return a;
+    if (a >= 0) return a + this.low(b - a + 1);
+    if (b <= 0) return b - this.low(b - a + 1);
+    // El intervalo contiene el 0: se elige el valor absoluto inclinado y después el signo.
+    for (;;) {
+      const m = this.low(Math.max(-a, b) + 1), x = m === 0 || this.next() < 0.5 ? m : -m;
+      if (x >= a && x <= b) return x;
+    }
+  }
+  override pick<T>(xs: readonly T[]): T { return xs[this.low(xs.length)]; }
+}
+

@@ -1,6 +1,6 @@
-// Potencias de tangente y secante. Nivel 1: ∫c·tanⁿx·sec²x dx con u = tan x, como ∫tan⁴x sec²x dx,
-// y ∫c·secⁿx·tan x dx con u = sec x. Nivel 2: ∫tanⁿ(kx) dx con tan² = sec² − 1 (como ∫tan⁴x dx),
-// ∫tanᵐx·sec⁴x dx y tanⁿ(kx)·sec²(kx). Nivel 3: tan⁵ y tan⁶, tanᵐ·secⁿ con m impar (u = sec x),
+// Potencias de tangente y secante. Nivel normal: ∫c·tanⁿx·sec²x dx con u = tan x, como ∫tan⁴x sec²x dx,
+// y ∫c·secⁿx·tan x dx con u = sec x. Nivel intermedio: ∫tanⁿ(kx) dx con tan² = sec² − 1 (como ∫tan⁴x dx),
+// ∫tanᵐx·sec⁴x dx y tanⁿ(kx)·sec²(kx). Nivel difícil: tan⁵ y tan⁶, tanᵐ·secⁿ con m impar (u = sec x),
 // tanᵐ·sec⁶ e integrales definidas en [0, π/4] o [0, π/3], con π y ln 2 en el resultado.
 import type { Generator, ProofPart, Step, Trap } from '../../types';
 import type { Rng } from '../../rng';
@@ -164,7 +164,7 @@ function secOdd(r: Rng, m: number, n: number, c: Q): Built {
   };
 }
 
-// ─── Nivel 3: definidas en [0, π/4] (tanⁿ, tanᵐ·sec⁴) o [0, π/3] (tanᵐ·secⁿ, m impar) ─────────
+// ─── Nivel difícil: definidas en [0, π/4] (tanⁿ, tanᵐ·sec⁴) o [0, π/3] (tanᵐ·secⁿ, m impar) ─────────
 function definite(r: Rng): Built {
   const kind = r.pick(['tan', 'tan', 'even', 'odd']);
   if (kind === 'tan') {

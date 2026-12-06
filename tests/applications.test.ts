@@ -7,8 +7,8 @@
 //  · Optimización: se rehace el problema a partir del enunciado (volumen, forma, pesos) minimizando
 //    numéricamente la función objetivo, sin usar las fórmulas del generador.
 //  · Respuestas de tipo «lista de reales»: casos sueltos del corrector.
-import { makeExercise } from '../src/domain/registry';
-import type { Difficulty, ProofPart } from '../src/domain/types';
+import { makeTier } from '../src/domain/registry';
+import type { Tier, ProofPart } from '../src/domain/types';
 import { evalFx, parseFx } from '../src/core/real/fx';
 import { realValue } from '../src/core/real/reals';
 import { contains } from '../src/core/sets/intervals';
@@ -23,8 +23,8 @@ const close = (a: number, b: number, tol = 1e-6) => Math.abs(a - b) <= tol * Mat
 const part = (ps: ProofPart[], k: string) => ps.find(p => p.key === k);
 
 // ---------- recta tangente ----------
-for (const d of [1, 2, 3] as Difficulty[]) for (let s = 1; s <= N; s++) {
-  const ex = makeExercise('app-tan', d, s);
+for (const d of [1, 2, 3] as Tier[]) for (let s = 1; s <= N; s++) {
+  const ex = makeTier('app-tan', d, s);
   const w = `app-tan d${d} s${s}`;
   const f = parseFx(ex.display!.replace(/^f\(x\) = /, ''));
   const a = Number(ex.prompt.match(/\$x = (-?\d+)\$/)![1]);
@@ -43,8 +43,8 @@ for (const d of [1, 2, 3] as Difficulty[]) for (let s = 1; s <= N; s++) {
 }
 
 // ---------- puntos críticos y concavidad ----------
-for (const d of [1, 2, 3] as Difficulty[]) for (let s = 1; s <= N; s++) {
-  const ex = makeExercise('app-crit', d, s);
+for (const d of [1, 2, 3] as Tier[]) for (let s = 1; s <= N; s++) {
+  const ex = makeTier('app-crit', d, s);
   const w = `app-crit d${d} s${s}`;
   if (ex.answer.kind !== 'proof') { ok(false, w + ' tipo'); continue; }
   const ps = ex.answer.parts;
@@ -97,8 +97,8 @@ function argmin(g: (x: number) => number, lo = 1e-3, hi = 200): number {
   }
   return (a + b) / 2;
 }
-for (const d of [1, 2, 3] as Difficulty[]) for (let s = 1; s <= N; s++) {
-  const ex = makeExercise('app-opt', d, s);
+for (const d of [1, 2, 3] as Tier[]) for (let s = 1; s <= N; s++) {
+  const ex = makeTier('app-opt', d, s);
   const w = `app-opt d${d} s${s}`;
   if (ex.answer.kind !== 'proof') { ok(false, w + ' tipo'); continue; }
   const ps = ex.answer.parts;

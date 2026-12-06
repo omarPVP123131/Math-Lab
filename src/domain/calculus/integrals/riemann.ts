@@ -1,6 +1,6 @@
-// Sumas de Riemann de un polinomio en [a, b] con n subintervalos iguales. Nivel 1: extremos derechos,
-// como f(x) = 2x² + 1 en [0, 4] con n = 8 (Δx = 1/2, xᵢ = i/2, R₈ = 55). Nivel 2: extremos izquierdos
-// o puntos medios, también con cúbicas y con a < 0. Nivel 3: Rₙ para n cualquiera con las fórmulas de
+// Sumas de Riemann de un polinomio en [a, b] con n subintervalos iguales. Nivel normal: extremos derechos,
+// como f(x) = 2x² + 1 en [0, 4] con n = 8 (Δx = 1/2, xᵢ = i/2, R₈ = 55). Nivel intermedio: extremos izquierdos
+// o puntos medios, también con cúbicas y con a < 0. Nivel difícil: Rₙ para n cualquiera con las fórmulas de
 // Σ iʲ y su límite cuando n → ∞, que es la integral definida.
 import type { AnswerSpec, Generator, ProofPart, Step, Trap } from '../../types';
 import type { Rng } from '../../rng';

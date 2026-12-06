@@ -51,7 +51,7 @@ export const OPERATIONS: readonly Operation[] = [
     params: obj({
       type: { type: 'string', description: 'Id del tipo de ejercicio (ver catálogo), p. ej. "c-roots" o "s-simp".' },
       topic: { type: 'string', enum: [...TOPIC_ORDER], description: 'Tema para la elección aleatoria cuando no se indica "type".' },
-      difficulty: { type: 'integer', enum: [1, 2, 3], description: '1 = Básico, 2 = Intermedio, 3 = Avanzado. Por defecto 1.' },
+      difficulty: { type: 'integer', enum: [1, 2, 3, 4], description: '1 = Básico, 2 = Normal, 3 = Intermedio, 4 = Difícil. Por defecto 1.' },
       seed: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER, description: 'Semilla para reproducir un ejercicio concreto.' },
       review: { type: 'boolean', description: 'Elegir el tipo entre los que conviene repasar (ver "review" en las estadísticas). Incompatible con "type"; se puede combinar con "topic".' },
     }),

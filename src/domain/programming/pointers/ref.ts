@@ -1,8 +1,8 @@
 // Paso por referencia: la función recibe la variable misma y no una copia. Cada lenguaje lo escribe
 // distinto: en C, un apuntador (void f(int *x), *x = …, f(&a)); en C++, una referencia (void f(int &x),
 // x = …, f(a)); en Java no existe para un int, y se usa un arreglo de 1 elemento (void f(int[] x),
-// x[0] = …). Nivel 1: una función con un parámetro por referencia y otro por valor. Nivel 2: el intercambio
-// que sí intercambia y funciones con dos resultados (cociente y residuo, mínimo y máximo). Nivel 3: la
+// x[0] = …). Nivel normal: una función con un parámetro por referencia y otro por valor. Nivel intermedio: el intercambio
+// que sí intercambia y funciones con dos resultados (cociente y residuo, mínimo y máximo). Nivel difícil: la
 // misma variable pasada dos veces (alias) y contadores por referencia dentro de un ciclo.
 // Trampa: la salida si los parámetros fueran por valor (el error de olvidar el & o el *).
 import type { Generator, Step } from '../../types';
@@ -68,7 +68,7 @@ export const ppReference: Generator = {
   id: 'pp-ref',
   topic: 'pointers',
   title: 'Paso por referencia',
-  description: 'Salida de programas con parámetros por referencia: int *x en C, int &x en C++ y un arreglo de un elemento en Java. Un parámetro por referencia junto a uno por valor (básico); el intercambio que sí intercambia y funciones con dos resultados (intermedio); la misma variable en dos parámetros y contadores por referencia en un ciclo (avanzado).',
+  description: 'Salida de programas con parámetros por referencia: int *x en C, int &x en C++ y un arreglo de un elemento en Java. Un parámetro por referencia junto a uno por valor (normal); el intercambio que sí intercambia y funciones con dos resultados (intermedio); la misma variable en dos parámetros y contadores por referencia en un ciclo (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

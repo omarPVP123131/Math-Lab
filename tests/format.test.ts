@@ -26,7 +26,7 @@ let checks = 0;
 const fails: string[] = [];
 for (const g of GENERATORS) {
   if (/^p[eclfampsow]-/.test(g.id)) continue;
-  for (const d of [1, 2, 3] as const) for (let s = 1; s <= SEEDS; s++) {
+  for (const d of [1, 2, 3, 4] as const) for (let s = 1; s <= SEEDS; s++) {
     const ex = makeExercise(g.id, d, s);
     walk(ex, txt => {
       for (const r of RULES) {

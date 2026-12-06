@@ -21,7 +21,7 @@ async function fill(page: Page, id: string, override: Record<string, string> = {
 }
 
 test('división por partes: crédito parcial y «todas las partes» sin hablar de demostración', async ({ page }) => {
-  const id = 'po-div/1/3';
+  const id = 'po-div/2/3';
   await openExercise(page, id);
   await expect(page.locator('fieldset.proof-part')).toHaveCount(2);
   await fill(page, id, { r: '12345' });
@@ -38,8 +38,8 @@ test('división por partes: crédito parcial y «todas las partes» sin hablar d
 
 test('raíces: lista exacta con radicales, aviso si se repite una raíz', async ({ page }) => {
   let s = 1;
-  while (!exOf(`po-roots/2/${s}`).answerTex.includes('sqrt')) s++;
-  const id = `po-roots/2/${s}`, ex = exOf(id);
+  while (!exOf(`po-roots/3/${s}`).answerTex.includes('sqrt')) s++;
+  const id = `po-roots/3/${s}`, ex = exOf(id);
   await openExercise(page, id);
   const field = page.locator('math-field').first();
   const first = ex.answerTex.split(',\\ ')[0];
@@ -54,8 +54,8 @@ test('raíces: lista exacta con radicales, aviso si se repite una raíz', async 
 
 test('Cardano-Vieta con raíces en progresión: un número y una lista en la misma respuesta', async ({ page }) => {
   let s = 1;
-  while (!(exOf(`po-vieta/3/${s}`).answer.kind === 'proof' && partsOf(`po-vieta/3/${s}`).some(p => p.key === 'roots'))) s++;
-  const id = `po-vieta/3/${s}`;
+  while (!(exOf(`po-vieta/4/${s}`).answer.kind === 'proof' && partsOf(`po-vieta/4/${s}`).some(p => p.key === 'roots'))) s++;
+  const id = `po-vieta/4/${s}`;
   await openExercise(page, id);
   await fill(page, id);
   await checkButton(page).click();
@@ -63,7 +63,7 @@ test('Cardano-Vieta con raíces en progresión: un número y una lista en la mis
 });
 
 test('la tecla de variable escribe x en polinomios y en el desarrollo del binomio', async ({ page }) => {
-  for (const id of ['po-div/2/1', 'bn-expand/1/1']) {
+  for (const id of ['po-div/3/1', 'bn-expand/2/1']) {
     await openExercise(page, id);
     await page.getByRole('button', { name: /Teclado/ }).first().click();
     await expect(page.getByRole('button', { name: 'Variable x' })).toBeVisible();
@@ -73,18 +73,18 @@ test('la tecla de variable escribe x en polinomios y en el desarrollo del binomi
 
 test('cada parte muestra su enunciado solo si añade algo a la etiqueta', async ({ page }) => {
   // «El residuo $R$.» repite la etiqueta «Residuo $R$»; «El residuo $R(x)$, de grado menor que el divisor.» no.
-  await openExercise(page, 'po-div/1/3');
+  await openExercise(page, 'po-div/2/3');
   await expect(part(page, 'Residuo').locator('.pp-q')).toHaveCount(0);
   await expect(part(page, 'Cociente').locator('.pp-q')).toContainText('desarrollado');
-  await openExercise(page, 'po-div/2/1');
+  await openExercise(page, 'po-div/3/1');
   await expect(part(page, 'Residuo').locator('.pp-q')).toContainText('grado menor');
   // En las demostraciones el enunciado de cada parte se muestra siempre.
-  await openExercise(page, 'in-sum/2/3');
+  await openExercise(page, 'in-sum/3/3');
   await expect(page.locator('fieldset.proof-part .pp-q')).toHaveCount(4);
 });
 
 test('un residuo incorrecto sugiere comprobarlo con el teorema del residuo', async ({ page }) => {
-  const id = 'po-div/1/3';
+  const id = 'po-div/2/3';
   await openExercise(page, id);
   await fill(page, id, { r: '12345' });
   await checkButton(page).click();
@@ -93,18 +93,18 @@ test('un residuo incorrecto sugiere comprobarlo con el teorema del residuo', asy
 
 test('en escritorio, el panel lateral muestra el tipo actual aunque esté al final', async ({ page }, info) => {
   test.skip(info.project.name !== 'escritorio', 'En el móvil el panel es un cajón que ya se desplaza al tipo actual.');
-  await openExercise(page, 'po-fta/1/1');
+  await openExercise(page, 'po-fta/2/1');
   await expect(page.locator('.side .type.active')).toBeInViewport();
   expect(await page.evaluate(() => scrollY)).toBe(0); // solo se desplaza el panel, no la página
 });
 
 test('polinomios sin conexión', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'escritorio', 'El service worker se prueba una sola vez.');
-  await openExercise(page, 'c-ops/1/1');
+  await openExercise(page, 'c-ops/2/1');
   await page.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 30_000 });
   await context.setOffline(true);
   await page.reload();
-  const id = 'po-rem/3/2';
+  const id = 'po-rem/4/2';
   await openExercise(page, id);
   const ex = exOf(id);
   if (ex.answer.kind === 'proof') await fill(page, id);
@@ -118,7 +118,7 @@ for (const theme of ['light', 'dark'] as const) {
     // Varios ejercicios con la solución completa, cada uno con su análisis de axe: rozaba los 30 s por defecto.
     test.setTimeout(90_000);
     await page.addInitScript(t => localStorage.setItem('math-lab:prefs:v1', JSON.stringify({ theme: t })), theme);
-    for (const id of ['po-div/3/1', 'po-rem/3/1', 'po-roots/3/1', 'po-vieta/2/1', 'po-fta/3/1']) {
+    for (const id of ['po-div/4/1', 'po-rem/4/1', 'po-roots/4/1', 'po-vieta/3/1', 'po-fta/4/1']) {
       await openExercise(page, id);
       const ex = exOf(id);
       if (ex.answer.kind === 'proof') await fill(page, id, { [partsOf(id)[0].key]: '0' });

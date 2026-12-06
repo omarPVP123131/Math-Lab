@@ -40,7 +40,7 @@ test('una materia desconocida lleva al inicio', async ({ page }) => {
 });
 
 test('la ruta del ejercicio enlaza a su materia y la materia a cada tipo', async ({ page }) => {
-  await openExercise(page, 'po-div/1/1');
+  await openExercise(page, 'po-div/2/1');
   const crumbs = page.getByRole('navigation', { name: 'Ruta del ejercicio' });
   await expect(crumbs).toContainText('Polinomios');
   await crumbs.getByRole('link', { name: 'Álgebra superior' }).click();
@@ -49,13 +49,13 @@ test('la ruta del ejercicio enlaza a su materia y la materia a cada tipo', async
   await expect(page.locator('.exercise-panel')).toBeHidden();
   // Cada tema muestra sus tipos; elegir uno abre un ejercicio de ese tipo.
   await page.getByRole('list', { name: 'Tipos de ejercicio de Teorema del binomio' }).getByRole('button').first().click();
-  await expect(page).toHaveURL(/#bn-[a-z]+\/1\/\d+$/);
+  await expect(page).toHaveURL(/#bn-[a-z]+\/2\/\d+$/);
   await expect(page.locator('.exercise-panel')).toBeVisible();
   // Atrás vuelve a la página de la materia, y otra vez atrás, al ejercicio anterior.
   await page.goBack();
   await expect(page.locator('.home-title')).toHaveText('Álgebra superior');
   await page.goBack();
-  await expect(page).toHaveURL(/#po-div\/1\/1$/);
+  await expect(page).toHaveURL(/#po-div\/2\/1$/);
   await expect(page.locator('.exercise-panel')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'División de polinomios' })).toBeVisible();
 });
@@ -80,7 +80,7 @@ test('«Empezar» abre el primer tipo sin resolver del tema y «Continuar» reto
 
 test('las pestañas de materia de la barra superior marcan la materia actual', async ({ page, isMobile }) => {
   test.skip(isMobile, 'en pantallas estrechas las materias están en el panel lateral');
-  await openExercise(page, 'c-div/1/1');
+  await openExercise(page, 'c-div/2/1');
   const tabs = page.getByRole('navigation', { name: 'Materias' });
   await expect(tabs.getByRole('link', { name: 'Álgebra' })).toHaveAttribute('aria-current', 'true');
   await tabs.getByRole('link', { name: /Cálculo/ }).click();

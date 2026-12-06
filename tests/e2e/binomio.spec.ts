@@ -17,11 +17,11 @@ function seedWhere(id: string, d: Difficulty, pred: (e: ReturnType<typeof makeEx
 }
 
 test('desarrollo: sin desarrollar no vale, la trampa de signos se explica y el desarrollo sí', async ({ page }) => {
-  const s = seedWhere('bn-expand', 1, e => e.answer.kind === 'poly' && /Desarrolla \$\\left\(/.test(e.prompt) && !!e.answer.traps?.some(t => /signos/.test(t.message)));
-  const ex = makeExercise('bn-expand', 1, s);
+  const s = seedWhere('bn-expand', 2, e => e.answer.kind === 'poly' && /Desarrolla \$\\left\(/.test(e.prompt) && !!e.answer.traps?.some(t => /signos/.test(t.message)));
+  const ex = makeExercise('bn-expand', 2, s);
   if (ex.answer.kind !== 'poly') throw new Error('tipo');
   const bin = /\$([^$]+)\$/.exec(ex.prompt)![1];
-  await openExercise(page, `bn-expand/1/${s}`);
+  await openExercise(page, `bn-expand/2/${s}`);
   await setLatex(page, bin);
   await checkButton(page).click();
   await expect(feedback(page)).not.toHaveClass(/correct/);
@@ -36,9 +36,9 @@ test('desarrollo: sin desarrollar no vale, la trampa de signos se explica y el d
 });
 
 test('coeficiente de un término: la respuesta exacta se acepta', async ({ page }) => {
-  const s = seedWhere('bn-term', 2, e => /coeficiente de \$x/.test(e.prompt) && e.answer.kind === 'number');
-  const ex = makeExercise('bn-term', 2, s);
-  await openExercise(page, `bn-term/2/${s}`);
+  const s = seedWhere('bn-term', 3, e => /coeficiente de \$x/.test(e.prompt) && e.answer.kind === 'number');
+  const ex = makeExercise('bn-term', 3, s);
+  await openExercise(page, `bn-term/3/${s}`);
   await expect(page.locator('.statement .katex').first()).toBeVisible();
   await setLatex(page, ex.answerTex);
   await checkButton(page).click();
@@ -46,10 +46,10 @@ test('coeficiente de un término: la respuesta exacta se acepta', async ({ page 
 });
 
 test('valor exacto con el binomio: la suma de potencias es una trampa', async ({ page }) => {
-  const s = seedWhere('bn-expand', 2, e => /valor exacto de \$\d+\^/.test(e.prompt) && e.answer.kind === 'number' && !!e.answer.traps?.length);
-  const ex = makeExercise('bn-expand', 2, s);
+  const s = seedWhere('bn-expand', 3, e => /valor exacto de \$\d+\^/.test(e.prompt) && e.answer.kind === 'number' && !!e.answer.traps?.length);
+  const ex = makeExercise('bn-expand', 3, s);
   if (ex.answer.kind !== 'number') throw new Error('tipo');
-  await openExercise(page, `bn-expand/2/${s}`);
+  await openExercise(page, `bn-expand/3/${s}`);
   await setLatex(page, ex.answer.traps![0].value.tex());
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/wrong/);
@@ -59,19 +59,19 @@ test('valor exacto con el binomio: la suma de potencias es una trampa', async ({
 });
 
 test('razón de tres números combinatorios: el par n, k', async ({ page }) => {
-  const s = seedWhere('bn-coef', 3, e => /en la razón/.test(e.prompt));
-  const ex = makeExercise('bn-coef', 3, s);
+  const s = seedWhere('bn-coef', 4, e => /en la razón/.test(e.prompt));
+  const ex = makeExercise('bn-coef', 4, s);
   if (ex.answer.kind !== 'sequence') throw new Error('tipo');
-  await openExercise(page, `bn-coef/3/${s}`);
+  await openExercise(page, `bn-coef/4/${s}`);
   await setLatex(page, ex.answer.values.map(v => v.tex()).join(','));
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/);
 });
 
 test('resto con el binomio', async ({ page }) => {
-  const s = seedWhere('bn-problems', 1, e => /resto de dividir/.test(e.prompt));
-  const ex = makeExercise('bn-problems', 1, s);
-  await openExercise(page, `bn-problems/1/${s}`);
+  const s = seedWhere('bn-problems', 2, e => /resto de dividir/.test(e.prompt));
+  const ex = makeExercise('bn-problems', 2, s);
+  await openExercise(page, `bn-problems/2/${s}`);
   await setLatex(page, ex.answerTex);
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/);
@@ -80,7 +80,7 @@ test('resto con el binomio', async ({ page }) => {
 for (const theme of ['light', 'dark'] as const) {
   test(`sin infracciones de axe en el teorema del binomio (tema ${theme === 'light' ? 'claro' : 'oscuro'})`, async ({ page }) => {
     await page.addInitScript(t => localStorage.setItem('math-lab:prefs:v1', JSON.stringify({ theme: t })), theme);
-    for (const id of ['bn-coef/3/1', 'bn-term/3/1', 'bn-expand/2/1', 'bn-expand/3/1', 'bn-problems/3/1']) {
+    for (const id of ['bn-coef/4/1', 'bn-term/4/1', 'bn-expand/3/1', 'bn-expand/4/1', 'bn-problems/4/1']) {
       await openExercise(page, id);
       await page.getByRole('button', { name: /Solución/ }).click();
       await page.getByRole('button', { name: 'Mostrar todo' }).click();

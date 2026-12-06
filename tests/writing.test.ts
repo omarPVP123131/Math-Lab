@@ -314,7 +314,7 @@ const ids = GENERATORS.filter(g => g.topic === 'writing').map(g => g.id);
 ok(ids.join() === 'pw-num,pw-print,pw-arr,pw-str,pw-mat,pw-st,pw-rec', 'tipos de Escritura de programas', ids);
 const N = Number(process.env.N ?? 40);
 let pyCount = 0;
-for (const id of ids) for (const d of [1, 2, 3] as const) for (let seed = 1; seed <= N; seed++) {
+for (const id of ids) for (const d of [1, 2, 3, 4] as const) for (let seed = 1; seed <= N; seed++) {
   const ex = makeExercise(id, d, seed);
   const a = ex.answer;
   const name = `${id}/${d}/${seed}`;

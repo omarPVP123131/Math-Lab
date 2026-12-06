@@ -12,7 +12,7 @@ import {
   planExam, remainingMs, scoreExam, suggestedMinutes, timeIsUp,
   type ExamAnswer, type ExamConfig, type ExamLevel, type ExamMark, type ExamSession, type MarkStatus,
 } from '../../domain/exam';
-import { AREA_LABEL, AREA_ORDER, AREA_TOPICS, TOPIC_LABEL, areaAvailable, type Area, type CodeLang, type Exercise, type Topic } from '../../domain/types';
+import { AREA_LABEL, AREA_ORDER, AREA_TOPICS, DIFFICULTY_LABEL, TOPIC_LABEL, areaAvailable, type Area, type CodeLang, type Exercise, type Topic } from '../../domain/types';
 import { randomSeed, viewHash, type View } from '../../services/router';
 import { storage } from '../../services/storage';
 import { announce, focusableWhenScrollable } from '../a11y';
@@ -144,7 +144,7 @@ export function ExamPage(store: Store, ctl: Controller, runner: ExamRunner): HTM
     }
 
     const nSel = select('exam-n', 'Preguntas', EXAM_SIZES.map(k => [k, String(k)] as [number, string]), n, x => { n = Number(x); if (!minutesTouched) minutes = suggestedMinutes(area, n); sync(); });
-    const lvSel = select('exam-level', 'Nivel', (['mix', 1, 2, 3] as ExamLevel[]).map(l => [l, LEVEL_LABEL[l]] as [ExamLevel, string]), level, x => { level = x === 'mix' ? 'mix' : (Number(x) as ExamLevel); sync(); });
+    const lvSel = select('exam-level', 'Nivel', (['mix', 1, 2, 3, 4] as ExamLevel[]).map(l => [l, LEVEL_LABEL[l]] as [ExamLevel, string]), level, x => { level = x === 'mix' ? 'mix' : (Number(x) as ExamLevel); sync(); });
     const minSel = select('exam-min', 'Tiempo', [], minutes, x => { minutes = Number(x); minutesTouched = true; sync(); });
 
     const summary = h('p', { class: 'exam-summary', 'aria-live': 'polite' });
@@ -513,7 +513,7 @@ export function ExamPage(store: Store, ctl: Controller, runner: ExamRunner): HTM
         h('p', { class: 'exp-meta' }, `${plural(c.n, 'pregunta', 'preguntas')} · ${all ? 'todos los temas' : c.topics.map(t => TOPIC_LABEL[t]).join(', ')} · nivel ${LEVEL_LABEL[c.level].toLowerCase()} · ${c.minutes ? formatDuration(c.minutes * 60_000) : 'sin límite de tiempo'}`),
         h('div', { class: 'exp-blanks' }, h('span', {}, 'Nombre:'), h('span', {}, 'Fecha:'), h('span', {}, 'Calificación:'))),
       h('ol', { class: 'exp-list' }, ...exs.map((ex, i) => h('li', { class: 'exp-q' },
-        h('p', { class: 'exp-topic' }, `${TOPIC_LABEL[items[i].topic]} · ${items[i].difficulty === 1 ? 'básico' : items[i].difficulty === 2 ? 'intermedio' : 'avanzado'} · 1 punto`),
+        h('p', { class: 'exp-topic' }, `${TOPIC_LABEL[items[i].topic]} · ${DIFFICULTY_LABEL[items[i].difficulty].toLowerCase()} · 1 punto`),
         Statement(ex, lang(), onLang).el, space(ex)))),
       keyBox,
       h('footer', { class: 'exp-foot' }, `Math Lab · este enlace genera las mismas preguntas: ${shareLink(encodeExam(c))}`));

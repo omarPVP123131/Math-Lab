@@ -1,7 +1,7 @@
 // Cadenas y caracteres: char[] en C, string en C++ y String en Java, con su longitud (strlen(s) o
-// s.length()) y sus caracteres (s[i] o s.charAt(i)). Nivel 1: longitud, primer y último carácter, y
-// posiciones donde aparece una letra. Nivel 2: imprimir al revés y contar vocales, palíndromos con dos
-// índices, clasificar caracteres por rangos ('a' … 'z', '0' … '9'). Nivel 3: aritmética de caracteres
+// s.length()) y sus caracteres (s[i] o s.charAt(i)). Nivel normal: longitud, primer y último carácter, y
+// posiciones donde aparece una letra. Nivel intermedio: imprimir al revés y contar vocales, palíndromos con dos
+// índices, clasificar caracteres por rangos ('a' … 'z', '0' … '9'). Nivel difícil: aritmética de caracteres
 // (cifrado César, convertir "4096" en número, frecuencias con f[s[i] - 'a']) y contar palabras con
 // s[i - 1] protegido por el cortocircuito.
 import type { Generator, Step } from '../../types';
@@ -162,7 +162,7 @@ export const paStrings: Generator = {
   id: 'pa-str',
   topic: 'arrays',
   title: 'Cadenas y caracteres',
-  description: 'Salida de programas con cadenas (char[] en C, string en C++, String en Java): longitud, primer y último carácter y posiciones de una letra (básico); al revés con conteo de vocales, palíndromos con dos índices y clasificación por rangos de caracteres (intermedio); cifrado César, convertir dígitos en número, frecuencias con f[s[i] - \'a\'] y contar palabras con cortocircuito (avanzado).',
+  description: 'Salida de programas con cadenas (char[] en C, string en C++, String en Java): longitud, primer y último carácter y posiciones de una letra (normal); al revés con conteo de vocales, palíndromos con dos índices y clasificación por rangos de caracteres (intermedio); cifrado César, convertir dígitos en número, frecuencias con f[s[i] - \'a\'] y contar palabras con cortocircuito (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

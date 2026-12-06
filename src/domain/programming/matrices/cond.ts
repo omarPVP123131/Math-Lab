@@ -1,7 +1,7 @@
 // Condiciones sobre índices: el programa recorre una matriz n × n con los números 1 … n² e imprime cada
 // casilla que cumple una condición (y un punto en las demás). Hay que elegir la condición que produce la
-// figura dada. Nivel 1: diagonales, triángulos, una fila o columna. Nivel 2: triángulos respecto a la
-// diagonal secundaria, la X, filas pares, tablero. Nivel 3: borde, interior, banda alrededor de la
+// figura dada. Nivel normal: diagonales, triángulos, una fila o columna. Nivel intermedio: triángulos respecto a la
+// diagonal secundaria, la X, filas pares, tablero. Nivel difícil: borde, interior, banda alrededor de la
 // diagonal, cuartos de la matriz. Las opciones incorrectas son condiciones parecidas que dan otra figura.
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
@@ -48,7 +48,7 @@ export const pmCond: Generator = {
   id: 'pm-cond',
   topic: 'matrices',
   title: 'Condiciones sobre índices',
-  description: 'Elegir la condición sobre i y j que selecciona una figura dentro de una matriz: diagonales, triángulos, una fila o una columna (básico); respecto a la diagonal secundaria, la X, filas pares y tablero (intermedio); borde, interior, banda y cuartos (avanzado).',
+  description: 'Elegir la condición sobre i y j que selecciona una figura dentro de una matriz: diagonales, triángulos, una fila o una columna (normal); respecto a la diagonal secundaria, la X, filas pares y tablero (intermedio); borde, interior, banda y cuartos (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

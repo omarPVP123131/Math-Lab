@@ -1,6 +1,6 @@
-// Recta tangente (y normal) a la gráfica de f en x = a: y − f(a) = f′(a)(x − a). Nivel 1: polinomio,
-// como x³ − 2x en x = 1. Nivel 2: producto con e^{k(x−a)}, producto con ln x en x = 1, raíz
-// √(x² + k) o cociente de lineales, todos con valores exactos racionales. Nivel 3: tangente y normal.
+// Recta tangente (y normal) a la gráfica de f en x = a: y − f(a) = f′(a)(x − a). Nivel normal: polinomio,
+// como x³ − 2x en x = 1. Nivel intermedio: producto con e^{k(x−a)}, producto con ln x en x = 1, raíz
+// √(x² + k) o cociente de lineales, todos con valores exactos racionales. Nivel difícil: tangente y normal.
 import type { Generator, Step, Trap } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
@@ -151,7 +151,7 @@ const lineTex = (m: Q, a: Q, y0: Q) => T(P(y0.sub(m.mul(a)), m));
 
 export const appTangent: Generator = {
   id: 'app-tan', topic: 'applications', title: 'Recta tangente y normal',
-  description: 'Ecuación de la recta tangente (y, en el nivel 3, la normal) a la gráfica de f en x = a, con polinomios, exponenciales, logaritmos, raíces y cocientes.',
+  description: 'Ecuación de la recta tangente (y, en el nivel difícil, la normal) a la gráfica de f en x = a, con polinomios, exponenciales, logaritmos, raíces y cocientes.',
   generate(r, d, seed) {
     const base: Base = meta(this, seed, d);
     let c: Case;

@@ -1,5 +1,5 @@
-// Búsqueda binaria: el programa imprime lo, mid y hi en cada vuelta. Nivel 1: el valor está en el arreglo.
-// Nivel 2: no está; se imprime también dónde iría (lo al terminar). Nivel 3: una función que busca la
+// Búsqueda binaria: el programa imprime lo, mid y hi en cada vuelta. Nivel normal: el valor está en el arreglo.
+// Nivel intermedio: no está; se imprime también dónde iría (lo al terminar). Nivel difícil: una función que busca la
 // primera aparición en un arreglo con repetidos (al encontrarlo sigue buscando a la izquierda) e imprime los
 // mid que visita.
 // Trampas: redondear mid hacia arriba (la división entera trunca), while (lo < hi), que no revisa el último
@@ -118,7 +118,7 @@ export const poBinary: Generator = {
   id: 'po-binary',
   topic: 'sorting',
   title: 'Búsqueda binaria',
-  description: 'Salida de programas con búsqueda binaria en un arreglo ordenado, que imprimen lo, mid y hi en cada vuelta: un valor que está (básico); uno que no está, con la posición donde iría (intermedio); la primera aparición en un arreglo con repetidos, que sigue buscando a la izquierda al encontrarlo (avanzado). Trampas: redondear mid hacia arriba, while (lo < hi) y detenerse en la primera coincidencia.',
+  description: 'Salida de programas con búsqueda binaria en un arreglo ordenado, que imprimen lo, mid y hi en cada vuelta: un valor que está (normal); uno que no está, con la posición donde iría (intermedio); la primera aparición en un arreglo con repetidos, que sigue buscando a la izquierda al encontrarlo (difícil). Trampas: redondear mid hacia arriba, while (lo < hi) y detenerse en la primera coincidencia.',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

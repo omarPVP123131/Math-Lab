@@ -1,7 +1,7 @@
 // Recorridos de arreglos: salida de programas que recorren un arreglo de int con un for sobre los índices
-// 0 … n − 1. Nivel 1: suma, máximo y su posición, o elementos en posiciones pares y un valor usado como
-// índice (a[a[1]]). Nivel 2: modificaciones en el mismo arreglo (sumas acumuladas, la «copia hacia
-// adelante» que repite el primer elemento, un conteo por residuos en otro arreglo). Nivel 3: invertir en
+// 0 … n − 1. Nivel normal: suma, máximo y su posición, o elementos en posiciones pares y un valor usado como
+// índice (a[a[1]]). Nivel intermedio: modificaciones en el mismo arreglo (sumas acumuladas, la «copia hacia
+// adelante» que repite el primer elemento, un conteo por residuos en otro arreglo). Nivel difícil: invertir en
 // el lugar (hasta n / 2 o, con el error clásico, hasta n), una pasada de burbuja y los «récords».
 // Las trampas son los errores de concepto: posiciones contadas desde 1, usar los valores originales cuando
 // ya se modificaron, creer que una pasada de burbuja ordena todo.
@@ -184,7 +184,7 @@ export const paTrace: Generator = {
   id: 'pa-trace',
   topic: 'arrays',
   title: 'Recorridos de arreglos',
-  description: 'Salida de programas que recorren un arreglo con un for sobre los índices: suma, máximo y su posición, posiciones pares y a[a[1]] (básico); sumas acumuladas, la copia hacia adelante que repite el primer elemento y conteos en un arreglo de ceros (intermedio); invertir en el lugar, una pasada de burbuja y los récords (avanzado).',
+  description: 'Salida de programas que recorren un arreglo con un for sobre los índices: suma, máximo y su posición, posiciones pares y a[a[1]] (normal); sumas acumuladas, la copia hacia adelante que repite el primer elemento y conteos en un arreglo de ceros (intermedio); invertir en el lugar, una pasada de burbuja y los récords (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

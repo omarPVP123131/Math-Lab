@@ -13,7 +13,7 @@ export function installShortcuts(ctl: Controller, dialogs: Dialogs, getMix: () =
       const map: Record<string, () => void> = {
         KeyN: () => ctl.next(), KeyH: () => ctl.hint(), KeyS: () => ctl.reveal(), KeyK: () => ctl.toggleKeyboard(),
         KeyM: () => ctl.setMix(getMix() === 'off' ? 'all' : 'off'), KeyP: () => dialogs.progress(), KeyG: () => dialogs.notation(),
-        Digit1: () => ctl.selectDifficulty(1), Digit2: () => ctl.selectDifficulty(2), Digit3: () => ctl.selectDifficulty(3),
+        Digit1: () => ctl.selectDifficulty(1), Digit2: () => ctl.selectDifficulty(2), Digit3: () => ctl.selectDifficulty(3), Digit4: () => ctl.selectDifficulty(4),
       };
       if (map[k] && inExam() && !['KeyK', 'KeyP', 'KeyG'].includes(k)) { ev.preventDefault(); ev.stopPropagation(); return; }
       if (map[k]) { ev.preventDefault(); ev.stopPropagation(); map[k](); }

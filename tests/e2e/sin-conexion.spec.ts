@@ -4,13 +4,13 @@ import { checkButton, feedback, openExercise, typeAnswer } from './helpers';
 
 test('funciona sin conexión desde la primera visita', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'escritorio', 'El service worker se prueba una sola vez.');
-  await openExercise(page, 'c-ops/1/1');
+  await openExercise(page, 'c-ops/2/1');
   await page.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 30_000 });
   await expect(page.locator('.toast')).toContainText('disponible sin conexión');
 
   await context.setOffline(true);
   await page.reload();
-  await openExercise(page, 's-ext/2/1');
+  await openExercise(page, 's-ext/3/1');
   await typeAnswer(page, '{-5,0}');
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/);

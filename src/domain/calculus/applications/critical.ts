@@ -1,7 +1,7 @@
 // Puntos críticos, extremos locales y concavidad de un polinomio (criterios de la primera y de la
-// segunda derivada). Nivel 1: cúbica con puntos críticos enteros, como x³ − 6x² + 9x + 1. Nivel 2:
+// segunda derivada). Nivel normal: cúbica con puntos críticos enteros, como x³ − 6x² + 9x + 1. Nivel intermedio:
 // cuártica; simétrica como x⁴ − 4x² (puntos críticos ±√k, inflexión ±√(k/3)) o con tres puntos
-// críticos enteros e inflexión (s ± √D)/3. Nivel 3: cuártica con un factor doble en f′, que da un
+// críticos enteros e inflexión (s ± √D)/3. Nivel difícil: cuártica con un factor doble en f′, que da un
 // punto crítico que no es extremo (la derivada no cambia de signo) y donde la segunda derivada no decide.
 import type { Generator, Step, Trap } from '../../types';
 import type { Rng } from '../../rng';
@@ -40,7 +40,7 @@ const lfn = (r: number): Factor => ({ tex: lf(q(r)), f: x => x - r });
 const constF = (c: number): Factor[] => (c < 0 ? [{ tex: `${c}`, f: () => c }] : []);
 const asc = (a: number, b: number) => a - b;
 
-/** Nivel 1: f′ = 3a(x − p)(x − q). */
+/** Nivel normal: f′ = 3a(x − p)(x − q). */
 function cubic(r: Rng): Case {
   for (;;) {
     const a = r.pick([1, 1, 1, -1, -1, 2, -2]);
@@ -125,7 +125,7 @@ function threeRoots(r: Rng): Case {
   }
 }
 
-/** Nivel 3: f′ = 4a(x − p)²(x − q); en p no hay extremo. */
+/** Nivel difícil: f′ = 4a(x − p)²(x − q); en p no hay extremo. */
 function doubleRoot(r: Rng): Case {
   for (;;) {
     const p = r.int(-3, 3), s = r.int(-3, 3);

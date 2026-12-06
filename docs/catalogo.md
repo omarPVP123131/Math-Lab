@@ -2,7 +2,9 @@
 
 > Documento generado automáticamente con `npm run docs:catalog` a partir de `src/domain`. No se edita a mano.
 
-Cada tipo de ejercicio admite tres niveles de dificultad. Los ejemplos se identifican como `tipo/dificultad/semilla`;
+Cada tipo de ejercicio admite cuatro niveles de dificultad: Básico (1), Normal (2), Intermedio (3) y Difícil (4). Las
+descripciones nombran lo que hay en Normal, Intermedio y Difícil; Básico toma los casos más directos de Normal, con
+números chicos y pocos pasos. Los ejemplos (de Básico y de Difícil) se identifican como `tipo/dificultad/semilla`;
 el mismo identificador produce siempre el mismo ejercicio en la web (`#tipo/dificultad/semilla`) y en el modo sin interfaz.
 
 <!-- Área: Álgebra superior -->
@@ -35,11 +37,11 @@ Enumerar los elementos de un conjunto descrito por una propiedad.
 >
 > Escribe el conjunto por extensión:
 >
-> $$A = \{x \in \mathbb{N} \mid x \le 8\}$$
+> $$A = \{x \in \mathbb{N} \mid x \text{ es múltiplo de } 6,\ x \le 23\}$$
 
-Respuesta: $A = \{1, 2, 3, 4, 5, 6, 7, 8\}$ · 2 pasos de solución · 2 pistas
+Respuesta: $A = \{6, 12, 18\}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `s-ext/3/7`
+**Ejemplo, nivel Difícil** — `s-ext/4/7`
 
 > Escribe el conjunto por extensión:
 >
@@ -61,11 +63,11 @@ Reconocer la propiedad que define un conjunto dado por sus elementos.
 >
 > ¿Qué descripción por comprensión corresponde al conjunto $B$?
 >
-> $$B = \{1, 2, 3, 4, 5, 6, 7, 8\}$$
+> $$B = \{1, 2, 3, 4, 5, 6, 7\}$$
 
-Respuesta: $B = \{x \in \mathbb{N} \mid x \le 8\}$ · 6 pasos de solución · 2 pistas
+Respuesta: $B = \{x \in \mathbb{N} \mid x < 8\}$ · 6 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `s-comp/3/7`
+**Ejemplo, nivel Difícil** — `s-comp/4/7`
 
 > ¿Qué descripción por comprensión corresponde al conjunto $B$?
 >
@@ -79,14 +81,14 @@ Comparar conjuntos dados por extensión y por comprensión.
 
 **Ejemplo, nivel Básico** — `s-rel/1/7`
 
-> - $A = \{x \in \mathbb{Z} \mid -1 < x < 4\}$
-> - $B = \{0, 1, 2, 3\}$
+> - $A = \{x \in \mathbb{Z} \mid -3 < x < 0\}$
+> - $B = \{-2, -1\}$
 >
 > ¿Qué relación hay entre $A$ y $B$? ($\subsetneq$ indica inclusión estricta.)
 
 Respuesta: $A = B$ · 5 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `s-rel/3/7`
+**Ejemplo, nivel Difícil** — `s-rel/4/7`
 
 > - $A = \{x \in \mathbb{Z} \mid x^{2} - 8x + 12 \le 0\}$
 > - $B = \{2, 3, 4, 5, 6\}$
@@ -102,16 +104,16 @@ Unión, intersección, diferencia, complemento y diferencia simétrica.
 **Ejemplo, nivel Básico** — `s-ops/1/7`
 
 > - $U = \{1, 2, 3, 4, 5, 6, 7, 8, 9, 10\}$
-> - $A = \{2, 5, 7\}$
-> - $B = \{1, 4, 6, 8\}$
+> - $A = \{4, 5, 7\}$
+> - $B = \{3, 6, 8\}$
 >
 > Calcula:
 >
-> $$\left(A \cup B^{c}\right)^{c}$$
+> $$A^{c} \cap B$$
 
-Respuesta: $\{1, 4, 6, 8\}$ · 4 pasos de solución · 3 pistas
+Respuesta: $\{3, 6, 8\}$ · 3 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `s-ops/3/7`
+**Ejemplo, nivel Difícil** — `s-ops/4/7`
 
 > - $U = \{1, 2, \dots, 15\}$
 > - $A = \{4, 8, 9, 12, 15\}$
@@ -140,7 +142,7 @@ Reduce expresiones con De Morgan, absorción, distributiva…
 
 Respuesta: $A$ · 2 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `s-simp/3/7`
+**Ejemplo, nivel Difícil** — `s-simp/4/7`
 
 > Simplifica al máximo con las leyes del álgebra de conjuntos:
 >
@@ -164,7 +166,7 @@ Decide y justifica con tabla de pertenencia o contraejemplo.
 
 Respuesta: $\text{Verdadera}$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `s-ident/3/7`
+**Ejemplo, nivel Difícil** — `s-ident/4/7`
 
 > ¿La siguiente identidad es válida para cualesquiera conjuntos?
 >
@@ -182,7 +184,7 @@ Escribe la expresión de conjuntos que representa la región sombreada.
 
 Respuesta: $A \cap B$ · 2 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `s-vread/3/7`
+**Ejemplo, nivel Difícil** — `s-vread/4/7`
 
 > Escriba una expresión de conjuntos que represente la región sombreada del diagrama.
 
@@ -204,7 +206,7 @@ Selecciona en el diagrama las regiones que forman una expresión de conjuntos.
 
 Respuesta: $A \cap B$ · 2 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `s-vshade/3/7`
+**Ejemplo, nivel Difícil** — `s-vshade/4/7`
 
 > Sombree en el diagrama todas las regiones que forman el conjunto:
 >
@@ -222,11 +224,11 @@ Completa las regiones desconocidas a partir de los totales y cuenta los elemento
 
 **Ejemplo, nivel Básico** — `s-vcount/1/7`
 
-> El diagrama indica el número de elementos de cada región. ¿Cuántos elementos tiene $\left(A \cap B\right)^{c}$?
+> El diagrama indica el número de elementos de cada región. ¿Cuántos elementos tiene $A \,\triangle\, B$?
 
-Respuesta: $28$ · 1 pasos de solución · 3 pistas
+Respuesta: $17$ · 1 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `s-vcount/3/7`
+**Ejemplo, nivel Difícil** — `s-vcount/4/7`
 
 > - $|A| = 25$
 > - $|U| = 49$
@@ -245,16 +247,16 @@ Problemas de encuestas con diagramas de Venn.
 
 **Ejemplo, nivel Básico** — `s-card/1/7`
 
-> - Estudiantes encuestados: $57$
+> - Estudiantes encuestados: $35$
 > - Estudian Inglés: $29$
-> - Estudian Francés: $23$
+> - Estudian Francés: $8$
 > - Estudian Inglés y Francés: $4$
 >
 > ¿Cuántos no estudian **ninguna** de las dos?
 
-Respuesta: $9$ · 6 pasos de solución · 2 pistas
+Respuesta: $2$ · 6 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `s-card/3/7`
+**Ejemplo, nivel Difícil** — `s-card/4/7`
 
 > - Estudiantes encuestados: $102$
 > - Estudian Inglés: $60$
@@ -288,7 +290,7 @@ A×B, P(A) y combinaciones.
 
 Respuesta: $\{(x, 2), (x, 5), (y, 2), (y, 5)\}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `s-cart/3/7`
+**Ejemplo, nivel Difícil** — `s-cart/4/7`
 
 > - $A = \{2, 3, 5\}$
 > - $B = \{1, 4, 5\}$
@@ -327,7 +329,7 @@ Decidir qué propiedades cumple una relación dada por un grafo, sus pares, su m
 
 Respuesta: $\text{Reflexiva, simétrica y transitiva (de equivalencia)}$ · 4 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `r-props/3/7`
+**Ejemplo, nivel Difícil** — `r-props/4/7`
 
 > - $A = \{1, 4, 5, 9, 10, 14\}$
 >
@@ -347,7 +349,7 @@ Pares mínimos que hay que agregar para que una relación sea reflexiva, simétr
 
 Respuesta: $\{(1, 1), (2, 2), (3, 3)\}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `r-close/3/7`
+**Ejemplo, nivel Difícil** — `r-close/4/7`
 
 > La relación $R$ en $A = \{1, 2, 3, 4, 5\}$ está dada por sus pares. ¿Qué pares hay que agregar, como mínimo, para que sea una relación de equivalencia? Escriba el conjunto de los pares que faltan.
 >
@@ -365,11 +367,11 @@ Clase de equivalencia de un elemento y conjunto cociente, con relaciones dadas p
 
 **Ejemplo, nivel Básico** — `r-classes/1/7`
 
-> La relación de equivalencia $R$ en $A = \{1, 2, 3, 4\}$ está dada por el grafo. Escriba la clase de equivalencia $[4]$.
+> La relación de equivalencia $R$ en $A = \{1, 2, 3, 4\}$ está dada por el grafo. Escriba la clase de equivalencia $[3]$.
 
 Respuesta: $\{1, 3, 4\}$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `r-classes/3/7`
+**Ejemplo, nivel Difícil** — `r-classes/4/7`
 
 > - $A = \{1, 2, 4, 5, 9, 10, 11, 14\}$
 >
@@ -399,11 +401,11 @@ Dominio, codominio y rango de funciones dadas por diagramas sagitales, tablas, p
 
 **Ejemplo, nivel Básico** — `f-range/1/7`
 
-> La función $h\colon A\to B$ está dada por el diagrama sagital. ¿Qué elementos del **codominio** no son imagen de ningún elemento? (Escriba $\varnothing$ si no hay ninguno.)
+> La función $h\colon A\to B$ está dada por el diagrama sagital. Escriba su **rango** (conjunto imagen).
 
-Respuesta: $\{p, q, s, t\}$ · 4 pasos de solución · 2 pistas
+Respuesta: $\{p, r\}$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `f-range/3/7`
+**Ejemplo, nivel Difícil** — `f-range/4/7`
 
 > Determine el **dominio natural** de la función real $f$. Escríbalo con intervalos.
 >
@@ -425,11 +427,11 @@ Imagen de un subconjunto y preimagen de un conjunto, en funciones finitas y en f
 
 **Ejemplo, nivel Básico** — `f-img/1/7`
 
-> Para la función $h\colon A\to B$ del diagrama: calcule la **preimagen** $h^{-1}(T)$ del conjunto $T = \{p\}$. (Escriba $\varnothing$ si es vacía.)
+> Para la función $h\colon A\to B$ del diagrama: calcule la **preimagen** $h^{-1}(T)$ del conjunto $T = \{q\}$. (Escriba $\varnothing$ si es vacía.)
 
 Respuesta: $\varnothing$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `f-img/3/7`
+**Ejemplo, nivel Difícil** — `f-img/4/7`
 
 > Calcule la **imagen** $f(I)$ del intervalo $I = (-2,\ 2]$. Escríbala con intervalos.
 >
@@ -455,7 +457,7 @@ Clasificar funciones dadas por diagramas sagitales, pares, fórmulas en conjunto
 
 Respuesta: $\text{Biyectiva (inyectiva y sobreyectiva)}$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `f-class/3/7`
+**Ejemplo, nivel Difícil** — `f-class/4/7`
 
 > ¿Cómo se clasifica la función $f$?
 >
@@ -477,7 +479,7 @@ Notación del tema: [glosario](glosario.md#progresiones).
 | `pg-means` | Medios y problemas (geométrica) | Número exacto; lista ordenada de números |
 | `pg-infinite` | Suma infinita | Número exacto; lista ordenada de números |
 | `ph-term` | Término general (armónica) | Número exacto; expresión en n (potencias o fracciones); lista ordenada de números |
-| `ph-means` | Medios armónicos y problemas | Lista ordenada de números; número exacto |
+| `ph-means` | Medios armónicos y problemas | Número exacto; lista ordenada de números |
 | `ph-sum` | Sumas telescópicas | Número exacto; expresión en n (potencias o fracciones) |
 
 ### Término general (`pa-term`)
@@ -486,11 +488,11 @@ Términos, posiciones y la fórmula a_n = a_1 + (n − 1)d de una progresión ar
 
 **Ejemplo, nivel Básico** — `pa-term/1/7`
 
-> Halla el término $a_{46}$ de la progresión aritmética $-13,\ -4,\ 5,\ 14,\ \dots$
+> Halla el término $a_{27}$ de la progresión aritmética $0,\ -9,\ -18,\ -27,\ \dots$
 
-Respuesta: $392$ · 2 pasos de solución · 2 pistas
+Respuesta: $-234$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pa-term/3/7`
+**Ejemplo, nivel Difícil** — `pa-term/4/7`
 
 > En una progresión aritmética, $a_{3} = 0$ y $a_{7} = 18$. Halla su término general $a_n$.
 
@@ -506,11 +508,11 @@ Suma de los n primeros términos, sumas con puntos suspensivos, múltiplos en un
 
 **Ejemplo, nivel Básico** — `pa-sum/1/7`
 
-> Calcula la suma de los $40$ primeros términos de la progresión aritmética $-10,\ -17,\ -24,\ -31,\ \dots$
+> Calcula la suma de los $19$ primeros términos de la progresión aritmética $0,\ -8,\ -16,\ -24,\ \dots$
 
-Respuesta: $S_{40} = -5860$ · 3 pasos de solución · 2 pistas
+Respuesta: $S_{19} = -1368$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pa-sum/3/7`
+**Ejemplo, nivel Difícil** — `pa-sum/4/7`
 
 > ¿Cuántos términos de la progresión aritmética $1,\ 7,\ 13,\ 19,\ \dots$ hay que sumar, empezando por el primero, para obtener $1541$?
 
@@ -530,11 +532,11 @@ Interpolar medios aritméticos, hallar x para que tres expresiones estén en pro
 
 **Ejemplo, nivel Básico** — `pa-means/1/7`
 
-> Interpola 2 medios aritméticos entre $19$ y $13$, es decir, 2 números que, colocados entre ambos, formen con ellos una progresión aritmética. Escríbelos en orden.
+> Interpola 2 medios aritméticos entre $1$ y $-5$, es decir, 2 números que, colocados entre ambos, formen con ellos una progresión aritmética. Escríbelos en orden.
 
-Respuesta: $17,\ 15$ · 3 pasos de solución · 2 pistas
+Respuesta: $-1,\ -3$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pa-means/3/7`
+**Ejemplo, nivel Difícil** — `pa-means/4/7`
 
 > Halla $x$ para que los números $5x - 8$, $x + 4$ y $-2x - 2$ estén, en este orden, en progresión aritmética.
 
@@ -554,11 +556,11 @@ Términos y la fórmula a_n = a_1·r^(n−1) de una progresión geométrica, té
 
 **Ejemplo, nivel Básico** — `pg-term/1/7`
 
-> Halla el término $a_{9}$ de la progresión geométrica $9,\ 18,\ 36,\ 72,\ \dots$
+> Halla el término $a_{7}$ de la progresión geométrica $3,\ 6,\ 12,\ 24,\ \dots$
 
-Respuesta: $2304$ · 2 pasos de solución · 2 pistas
+Respuesta: $192$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pg-term/3/7`
+**Ejemplo, nivel Difícil** — `pg-term/4/7`
 
 > Halla todos los valores de $x$ para los que $x - 2$, $x$ y $-x - 3$ son, en este orden, tres términos consecutivos de una progresión geométrica. Escríbelos de menor a mayor.
 
@@ -574,11 +576,13 @@ La suma S_n de una progresión geométrica: con datos, su fórmula en n, el núm
 
 **Ejemplo, nivel Básico** — `pg-sum/1/7`
 
-> Calcula la suma de los 9 primeros términos de la progresión geométrica $9,\ 18,\ 36,\ 72,\ \dots$
+> Calcula la suma:
+>
+> $$-1 - 3 - 9 + \cdots - 243$$
 
-Respuesta: $4599$ · 3 pasos de solución · 2 pistas
+Respuesta: $-364$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pg-sum/3/7`
+**Ejemplo, nivel Difícil** — `pg-sum/4/7`
 
 > En una progresión geométrica, $S_3 = 28$ y $S_6 = 252$. Halla los cuatro primeros términos, en orden.
 
@@ -598,11 +602,11 @@ Interpolar medios geométricos, interés compuesto y depreciación, tres número
 
 **Ejemplo, nivel Básico** — `pg-means/1/7`
 
-> Interpola 2 medios geométricos entre $9$ y $-1125$, es decir, 2 números que, colocados entre ambos, formen con ellos una progresión geométrica. Escríbelos en orden.
+> Se invierten $4000$ pesos a un interés compuesto del $10\,\%$ anual (los intereses se suman al capital al final de cada año). ¿Cuánto dinero hay al cabo de 3 años? Da el valor exacto.
 
-Respuesta: $-45,\ 225$ · 4 pasos de solución · 2 pistas
+Respuesta: $5324$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pg-means/3/7`
+**Ejemplo, nivel Difícil** — `pg-means/4/7`
 
 > Tres números están en progresión geométrica. Su producto es $512$ y su suma es $28$. Halla los tres números y escríbelos de menor a mayor.
 
@@ -622,11 +626,11 @@ Suma de infinitos términos de una progresión geométrica con |r| < 1, decimale
 
 **Ejemplo, nivel Básico** — `pg-infinite/1/7`
 
-> Calcula la suma de todos los términos (infinitos) de la progresión geométrica $72,\ 36,\ 18,\ 9,\ \dots$
+> Calcula la suma de todos los términos (infinitos) de la progresión geométrica $-875,\ -350,\ -140,\ -56,\ \dots$
 
-Respuesta: $144$ · 2 pasos de solución · 2 pistas
+Respuesta: $-\frac{4375}{3}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pg-infinite/3/7`
+**Ejemplo, nivel Difícil** — `pg-infinite/4/7`
 
 > Se deja caer una pelota desde $72$ m de altura. Tras cada bote sube hasta $\frac{1}{2}$ de la altura desde la que cayó. Suponiendo que rebota indefinidamente, ¿qué distancia total (en metros) recorre?
 
@@ -646,11 +650,11 @@ Progresiones armónicas a través de los recíprocos: términos, posiciones, la 
 
 **Ejemplo, nivel Básico** — `ph-term/1/7`
 
-> Halla el término $a_{25}$ de la progresión armónica $\frac{1}{9},\ \frac{1}{14},\ \frac{1}{19},\ \frac{1}{24},\ \dots$
+> Halla el término $a_{30}$ de la progresión armónica $3,\ 2,\ \frac{3}{2},\ \frac{6}{5},\ \dots$
 
-Respuesta: $\frac{1}{129}$ · 4 pasos de solución · 2 pistas
+Respuesta: $\frac{6}{31}$ · 4 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `ph-term/3/7`
+**Ejemplo, nivel Difícil** — `ph-term/4/7`
 
 > Halla todos los valores de $x$ para los que $x + 3$, $x + 5$ y $3x + 9$ son, en este orden, tres términos consecutivos de una progresión armónica. Escríbelos de menor a mayor.
 
@@ -666,23 +670,23 @@ Media armónica, interpolar medios armónicos, la relación entre las medias ari
 
 **Ejemplo, nivel Básico** — `ph-means/1/7`
 
-> Calcula la media armónica de $\frac{3}{2}$ y $\frac{5}{4}$, es decir, el número $H$ tal que $\frac{3}{2}$, $H$, $\frac{5}{4}$ están en progresión armónica.
+> Calcula la media armónica de $\frac{9}{5}$ y $1$, es decir, el número $H$ tal que $\frac{9}{5}$, $H$, $1$ están en progresión armónica.
 
-Respuesta: $\frac{15}{11}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\frac{9}{7}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `ph-means/3/7`
+**Ejemplo, nivel Difícil** — `ph-means/4/7`
 
 > Un ciclista va de un pueblo a otro a $120$ km/h y regresa por el mismo camino a $35$ km/h. ¿Cuál es su velocidad media en el viaje de ida y vuelta, en km/h?
 
 Respuesta: $\frac{1680}{31}$ · 3 pasos de solución · 2 pistas
 
-Campos de respuesta (lista ordenada de números):
-
-- `main`: 2 números exactos en orden, separados por comas (o punto y coma). Fracciones como 3/2; decimales con punto. Ejemplos: `5, 9, 13`, `1/2, 1, 3/2`, `5; 9; 13`.
-
 Campos de respuesta (número exacto):
 
 - `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+Campos de respuesta (lista ordenada de números):
+
+- `main`: 2 números exactos en orden, separados por comas (o punto y coma). Fracciones como 3/2; decimales con punto. Ejemplos: `5, 9, 13`, `1/2, 1, 3/2`, `5; 9; 13`.
 
 ### Sumas telescópicas (`ph-sum`)
 
@@ -692,11 +696,11 @@ Sumas de inversos de productos de términos consecutivos de una progresión arit
 
 > Calcula la suma exacta:
 >
-> $$\frac{1}{7\cdot 8} + \frac{1}{8\cdot 9} + \frac{1}{9\cdot 10} + \cdots + \frac{1}{29\cdot 30}$$
+> $$\sum_{k=1}^{99} \frac{1}{(5k - 4)(5k + 1)}$$
 
-Respuesta: $\frac{23}{210}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\frac{99}{496}$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `ph-sum/3/7`
+**Ejemplo, nivel Difícil** — `ph-sum/4/7`
 
 > Calcula la suma de la serie:
 >
@@ -733,7 +737,7 @@ Valores de C(n, k) y regla de Pascal, ecuaciones con factoriales y con números 
 
 Respuesta: $21$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `bn-coef/3/7`
+**Ejemplo, nivel Difícil** — `bn-coef/4/7`
 
 > Halla todos los enteros $k \ge 0$ que cumplen $\binom{19}{k + 4} = \binom{19}{2k}$. Escríbelos de menor a mayor.
 
@@ -753,11 +757,11 @@ Coeficiente de un término o de una potencia de x en el desarrollo de un binomio
 
 **Ejemplo, nivel Básico** — `bn-term/1/7`
 
-> Halla el coeficiente del tercer término ($T_{3}$) del desarrollo de $\left(-1 + 3x\right)^{7}$, ordenado como está escrito el binomio.
+> Halla el coeficiente del tercer término ($T_{3}$) del desarrollo de $\left(1 + 2x\right)^{5}$, ordenado como está escrito el binomio.
 
-Respuesta: $-189$ · 4 pasos de solución · 2 pistas
+Respuesta: $40$ · 4 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `bn-term/3/7`
+**Ejemplo, nivel Difícil** — `bn-term/4/7`
 
 > Halla el coeficiente de $x^{-14}$ en el desarrollo de $\left(2x + \frac{2}{x^{3}}\right)^{10}$. Si ningún término tiene $x^{-14}$, responde $0$.
 
@@ -777,11 +781,11 @@ Desarrollos completos de un binomio, filas del triángulo de Pascal, sumas y dif
 
 **Ejemplo, nivel Básico** — `bn-expand/1/7`
 
-> Desarrolla $\left(x - 1\right)^{6}$.
+> Escribe, en orden, los coeficientes del desarrollo de $\left(x + 4\right)^{4}$ según las potencias decrecientes de $x$, desde $x^{4}$ hasta el término independiente.
 
-Respuesta: $x^{6} - 6x^{5} + 15x^{4} - 20x^{3} + 15x^{2} - 6x + 1$ · 4 pasos de solución · 2 pistas
+Respuesta: $1,\ 16,\ 96,\ 256,\ 256$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `bn-expand/3/7`
+**Ejemplo, nivel Difícil** — `bn-expand/4/7`
 
 > Escribe $\left(3 + 2\sqrt{2}\right)^{5}$ en la forma $A + B\sqrt{2}$ con $A$ y $B$ enteros. Responde $A$ y $B$, en este orden.
 
@@ -793,7 +797,7 @@ Campos de respuesta (expresión polinómica):
 
 Campos de respuesta (lista ordenada de números):
 
-- `main`: 6 números exactos en orden, separados por comas (o punto y coma). Fracciones como 3/2; decimales con punto. Ejemplos: `5, 9, 13`, `1/2, 1, 3/2`, `5; 9; 13`.
+- `main`: 7 números exactos en orden, separados por comas (o punto y coma). Fracciones como 3/2; decimales con punto. Ejemplos: `5, 9, 13`, `1/2, 1, 3/2`, `5; 9; 13`.
 
 Campos de respuesta (número exacto):
 
@@ -805,11 +809,11 @@ Suma de coeficientes, restos de potencias grandes y últimas cifras, n y a a par
 
 **Ejemplo, nivel Básico** — `bn-problems/1/7`
 
-> Halla la suma de todos los coeficientes del desarrollo de $\left(5x + 2\right)^{8}$.
+> Halla la suma de todos los coeficientes del desarrollo de $\left(5x - 3\right)^{4}$.
 
-Respuesta: $5764801$ · 1 pasos de solución · 2 pistas
+Respuesta: $16$ · 1 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `bn-problems/3/7`
+**Ejemplo, nivel Difícil** — `bn-problems/4/7`
 
 > En el desarrollo de $(x + 1)^{n}$, los coeficientes de los términos $T_{2}$, $T_{3}$ y $T_{4}$ están en progresión aritmética. Halla todos los valores posibles de $n$, de menor a mayor.
 
@@ -836,15 +840,15 @@ Demostrar por inducción fórmulas cerradas de sumas: aritméticas, de cuadrados
 
 **Ejemplo, nivel Básico** — `in-sum/1/7`
 
-> - Es decir: $7 + 8 + 9 + \cdots + \left(n + 6\right) = \frac{n\left(n + 13\right)}{2}$.
+> - Es decir: $3 + 4 + 5 + \cdots + \left(n + 2\right) = \frac{n\left(n + 5\right)}{2}$.
 >
 > Demuestra por inducción que, para todo entero $n \ge 1$, se cumple la fórmula:
 >
-> $$\sum_{i=1}^{n} \left(i + 6\right) = \frac{n\left(n + 13\right)}{2}$$
+> $$\sum_{i=1}^{n} \left(i + 2\right) = \frac{n\left(n + 5\right)}{2}$$
 
-Respuesta: $\begin{aligned}&\text{Caso base: } 7 \\ &\text{Paso inductivo: } \frac{\left(k + 1\right)\left(k + 14\right)}{2}\end{aligned}$ · 7 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\text{Caso base: } 3 \\ &\text{Paso inductivo: } \frac{\left(k + 1\right)\left(k + 6\right)}{2}\end{aligned}$ · 7 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `in-sum/3/7`
+**Ejemplo, nivel Difícil** — `in-sum/4/7`
 
 > - Es decir: $6 + 24 + 60 + \cdots + n\left(n + 1\right)\left(n + 2\right) = \frac{n\left(n + 1\right)\left(n + 2\right)\left(n + 3\right)}{4}$.
 >
@@ -857,9 +861,9 @@ Respuesta: $\begin{aligned}&\text{Caso base: } 6 \\ &\text{Paso inductivo: } \fr
 Campos de respuesta:
 
 - `base`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
-- `hyp`: Una de las opciones: "a" (Se supone que el enunciado es verdadero solo para $k = 1$.); "b" (Se supone que $\sum_{i=1}^{k+1} i^{2} = \frac{\left(k + 1\right)\left(k + 2\right)\left(2k + 3\right)}{6}$.); "c" (Se supone que $\sum_{i=1}^{k} i^{2} = \frac{k\left(k + 1\right)\left(2k + 1\right)}{6}$ para **todo** entero $k \ge 1$.); "d" (Para un entero $k \ge 1$ fijo, se supone que el enunciado es verdadero en $n = k$: $\sum_{i=1}^{k} i^{2} = \frac{k\left(k + 1\right)\left(2k + 1\right)}{6}$.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `hyp`: Una de las opciones: "a" (Se supone que el enunciado es verdadero solo para $k = 1$.); "b" (Se supone que $\sum_{i=1}^{k+1} \left(i + 4\right) = \frac{\left(k + 1\right)\left(k + 10\right)}{2}$.); "c" (Para un entero $k \ge 1$ fijo, se supone que el enunciado es verdadero en $n = k$: $\sum_{i=1}^{k} \left(i + 4\right) = \frac{k\left(k + 9\right)}{2}$.); "d" (Se supone que $\sum_{i=1}^{k} \left(i + 4\right) = \frac{k\left(k + 9\right)}{2}$ para **todo** entero $k \ge 1$.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
 - `step`: Una expresión en la variable k con números exactos, productos, fracciones y potencias cuyo exponente puede depender de k (p. ej. k(k+1)(2k+1)/6). Se acepta cualquier forma equivalente, factorizada o desarrollada. Se compara por sus valores exactos para k = 1, …, 10, 15 y 20. Ejemplos: `k(k+1)/2`, `(k+1)^2`, `k^2 + 3k + 2`.
-- `concl`: Una de las opciones: "a" (Basta probar $P(k) \Rightarrow P(k+1)$; el caso base no hace falta.); "b" (Basta haber comprobado $P(1)$, $P(2)$ y $P(3)$: si se cumple en varios casos, se cumple siempre.); "c" (Como $P(1)$ es verdadera y $P(k) \Rightarrow P(k+1)$ para todo $k \ge 1$, por el principio de inducción $P(n)$ es verdadera para todo entero $n \ge 1$.); "d" ($P(n)$ es verdadera solo para $n \ge 2$, porque el paso inductivo empieza en $k+1$.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `concl`: Una de las opciones: "a" (Basta haber comprobado $P(1)$, $P(2)$ y $P(3)$: si se cumple en varios casos, se cumple siempre.); "b" (Como $P(1)$ es verdadera y $P(k) \Rightarrow P(k+1)$ para todo $k \ge 1$, por el principio de inducción $P(n)$ es verdadera para todo entero $n \ge 1$.); "c" (Basta probar $P(k) \Rightarrow P(k+1)$; el caso base no hace falta.); "d" ($P(n)$ es verdadera solo para $n \ge 2$, porque el paso inductivo empieza en $k+1$.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
 
 ### Divisibilidad (`in-div`)
 
@@ -867,13 +871,13 @@ Demostrar por inducción que una expresión con potencias o polinomios en n es d
 
 **Ejemplo, nivel Básico** — `in-div/1/7`
 
-> Demuestra por inducción que $13^{n} + 5$ es divisible entre $6$ para todo entero $n \ge 1$.
+> Demuestra por inducción que $13^{n} - 1$ es divisible entre $3$ para todo entero $n \ge 1$.
 >
-> $$6 \mid 13^{n} + 5$$
+> $$3 \mid 13^{n} - 1$$
 
-Respuesta: $\begin{aligned}&\text{Caso base: } 18 \\ &\text{Paso inductivo: } -10\end{aligned}$ · 7 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\text{Caso base: } 12 \\ &\text{Paso inductivo: } 4\end{aligned}$ · 7 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `in-div/3/7`
+**Ejemplo, nivel Difícil** — `in-div/4/7`
 
 > Demuestra por inducción que $3^{2n + 2} + 6^{2n + 1}$ es divisible entre $27$ para todo entero $n \ge 1$.
 >
@@ -896,11 +900,11 @@ Encontrar desde qué entero se cumple una desigualdad (2ⁿ > n², n! > aⁿ, Be
 
 > Determina desde qué entero se cumple la desigualdad y demuéstrala por inducción:
 >
-> $$2^{n} > 7n + 6$$
+> $$2^{n} > 7n$$
 
-Respuesta: $\begin{aligned}&\text{Caso base: } 6 \\ &\text{Paso inductivo: } 7k - 1\end{aligned}$ · 6 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\text{Caso base: } 6 \\ &\text{Paso inductivo: } 7k - 7\end{aligned}$ · 6 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `in-ineq/3/7`
+**Ejemplo, nivel Difícil** — `in-ineq/4/7`
 
 > Determina desde qué entero se cumple la desigualdad y demuéstrala por inducción:
 >
@@ -911,9 +915,9 @@ Respuesta: $\begin{aligned}&\text{Caso base: } 12 \\ &\text{Paso inductivo: } 2k
 Campos de respuesta:
 
 - `base`: Un número entero. Ejemplos: `42`.
-- `hyp`: Una de las opciones: "a" (Se supone que $2^{k+1} > 4(k+1) + 9$.); "b" (Se supone que $2^{k} > 4k + 9$ para **todo** entero $k \ge 5$.); "c" (Para un entero $k \ge 5$ fijo, se supone que el enunciado es verdadero en $n = k$: $2^{k} > 4k + 9$.); "d" (Se supone que el enunciado es verdadero solo para $k = 5$.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `hyp`: Una de las opciones: "a" (Se supone que el enunciado es verdadero solo para $k = 5$.); "b" (Se supone que $2^{k+1} > 5(k+1)$.); "c" (Para un entero $k \ge 5$ fijo, se supone que el enunciado es verdadero en $n = k$: $2^{k} > 5k$.); "d" (Se supone que $2^{k} > 5k$ para **todo** entero $k \ge 5$.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
 - `step`: Una expresión polinómica en la variable k con coeficientes exactos (enteros o fracciones). Se acepta cualquier forma equivalente, desarrollada o no, y opcionalmente precedida de «f(k) =». Ejemplos: `4k - 1`, `(k + 5)/2`, `3(k - 1) + 7`, `a_k = 4k - 1`.
-- `concl`: Una de las opciones: "a" (Como $P(5)$ es verdadera y $P(k) \Rightarrow P(k+1)$ para todo $k \ge 5$, por el principio de inducción $P(n)$ es verdadera para todo entero $n \ge 5$.); "b" (Como el paso inductivo vale, $P(n)$ es verdadera para todo entero $n \ge 1$.); "c" (Basta haber comprobado $P(5)$, $P(6)$ y $P(7)$: si se cumple en varios casos, se cumple siempre.); "d" (Basta probar $P(k) \Rightarrow P(k+1)$; el caso base no hace falta.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `concl`: Una de las opciones: "a" (Basta haber comprobado $P(5)$, $P(6)$ y $P(7)$: si se cumple en varios casos, se cumple siempre.); "b" (Como $P(5)$ es verdadera y $P(k) \Rightarrow P(k+1)$ para todo $k \ge 5$, por el principio de inducción $P(n)$ es verdadera para todo entero $n \ge 5$.); "c" (Basta probar $P(k) \Rightarrow P(k+1)$; el caso base no hace falta.); "d" (Como el paso inductivo vale, $P(n)$ es verdadera para todo entero $n \ge 1$.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
 
 ### Sucesiones recurrentes (`in-rec`)
 
@@ -921,13 +925,13 @@ Demostrar por inducción la fórmula cerrada de una sucesión definida por recur
 
 **Ejemplo, nivel Básico** — `in-rec/1/7`
 
-> La sucesión $(a_n)$ está definida por $a_{1} = 6$ y $a_{n+1} = 2a_{n} - 2$ para $n \ge 1$. Demuestra por inducción que, para todo $n \ge 1$:
+> La sucesión $(a_n)$ está definida por $a_{1} = 2$ y $a_{n+1} = 2a_{n} - 1$ para $n \ge 1$. Demuestra por inducción que, para todo $n \ge 1$:
 >
-> $$a_{n} = 4\cdot 2^{n-1} + 2$$
+> $$a_{n} = 2^{n-1} + 1$$
 
-Respuesta: $\begin{aligned}&\text{Caso base: } 6 \\ &\text{Paso inductivo: } 4\cdot 2^{k} + 2\end{aligned}$ · 6 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\text{Caso base: } 2 \\ &\text{Paso inductivo: } 2^{k} + 1\end{aligned}$ · 6 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `in-rec/3/7`
+**Ejemplo, nivel Difícil** — `in-rec/4/7`
 
 > La sucesión $(a_n)$ está definida por $a_{1} = 6,\ a_{2} = 20$ y $a_{n+1} = 6a_{n} - 8a_{n-1}$ para $n \ge 2$. Demuestra por inducción que, para todo $n \ge 1$:
 >
@@ -938,9 +942,9 @@ Respuesta: $\begin{aligned}&\text{Caso base: } 20 \\ &\text{Paso inductivo: } 4^
 Campos de respuesta:
 
 - `base`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
-- `hyp`: Una de las opciones: "a" (Se supone que $a_{k+1} = 2^{k} + 5$.); "b" (Se supone que $a_{k} = 2^{k-1} + 5$ para **todo** entero $k \ge 1$.); "c" (Para un entero $k \ge 1$ fijo, se supone que el enunciado es verdadero en $n = k$: $a_{k} = 2^{k-1} + 5$.); "d" (Se supone que el enunciado es verdadero solo para $k = 1$.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `hyp`: Una de las opciones: "a" (Se supone que $a_{k} = -2^{k-1} + 5$ para **todo** entero $k \ge 1$.); "b" (Para un entero $k \ge 1$ fijo, se supone que el enunciado es verdadero en $n = k$: $a_{k} = -2^{k-1} + 5$.); "c" (Se supone que el enunciado es verdadero solo para $k = 1$.); "d" (Se supone que $a_{k+1} = -2^{k} + 5$.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
 - `step`: Una expresión en la variable k con números exactos, productos, fracciones y potencias cuyo exponente puede depender de k (p. ej. (k-1)*2^(k+1) + 2). Se acepta cualquier forma equivalente, factorizada o desarrollada. Se compara por sus valores exactos para k = 1, …, 10, 15 y 20. Ejemplos: `3*2^k - 1`, `(k-1)*2^(k+1) + 2`, `7*7^k - 1`.
-- `concl`: Una de las opciones: "a" (Como $P(1)$ es verdadera y $P(k) \Rightarrow P(k+1)$ para todo $k \ge 1$, por el principio de inducción $P(n)$ es verdadera para todo entero $n \ge 1$.); "b" ($P(n)$ es verdadera solo para $n \ge 2$, porque el paso inductivo empieza en $k+1$.); "c" (Basta haber comprobado $P(1)$, $P(2)$ y $P(3)$: si se cumple en varios casos, se cumple siempre.); "d" (Basta probar $P(k) \Rightarrow P(k+1)$; el caso base no hace falta.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `concl`: Una de las opciones: "a" (Basta probar $P(k) \Rightarrow P(k+1)$; el caso base no hace falta.); "b" (Como $P(1)$ es verdadera y $P(k) \Rightarrow P(k+1)$ para todo $k \ge 1$, por el principio de inducción $P(n)$ es verdadera para todo entero $n \ge 1$.); "c" (Basta haber comprobado $P(1)$, $P(2)$ y $P(3)$: si se cumple en varios casos, se cumple siempre.); "d" ($P(n)$ es verdadera solo para $n \ge 2$, porque el paso inductivo empieza en $k+1$.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
 
 ## Números complejos
 
@@ -964,11 +968,11 @@ Suma, resta, producto, conjugado y potencias pequeñas.
 
 > Calcula y expresa el resultado en forma binómica $a+bi$:
 >
-> $$-5 + 5i + \left(2 - i\right)$$
+> $$5i + i$$
 
-Respuesta: $-3 + 4i$ · 2 pasos de solución · 2 pistas
+Respuesta: $6i$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `c-ops/3/7`
+**Ejemplo, nivel Difícil** — `c-ops/4/7`
 
 > Calcula y expresa el resultado en forma binómica $a+bi$:
 >
@@ -988,11 +992,11 @@ Cocientes usando el conjugado del denominador.
 
 > Calcula y expresa el resultado en forma binómica $a+bi$:
 >
-> $$\dfrac{3 - i}{-3 - 3i}$$
+> $$\dfrac{-3 + 3i}{3i}$$
 
-Respuesta: $-\frac{1}{3} + \frac{2}{3}i$ · 2 pasos de solución · 2 pistas
+Respuesta: $1 + i$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `c-div/3/7`
+**Ejemplo, nivel Difícil** — `c-div/4/7`
 
 > Calcula y expresa el resultado en forma binómica $a+bi$:
 >
@@ -1012,11 +1016,11 @@ Ciclo de las potencias de la unidad imaginaria.
 
 > Simplifica:
 >
-> $$i^{11}$$
+> $$i^{21}$$
 
-Respuesta: $-i$ · 3 pasos de solución · 1 pistas
+Respuesta: $i$ · 3 pasos de solución · 1 pistas
 
-**Ejemplo, nivel Avanzado** — `c-powi/3/7`
+**Ejemplo, nivel Difícil** — `c-powi/4/7`
 
 > Simplifica:
 >
@@ -1036,11 +1040,11 @@ Módulo, argumento y conversión entre formas.
 
 > Escribe en forma polar: indica el **módulo** $r$ y un **argumento** $\theta$ de
 >
-> $$z = 5$$
+> $$z = 4$$
 
-Respuesta: $r = 5,\quad \theta = 0 \;(+2k\pi)$ · 3 pasos de solución · 2 pistas
+Respuesta: $r = 4,\quad \theta = 0 \;(+2k\pi)$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `c-polar/3/7`
+**Ejemplo, nivel Difícil** — `c-polar/4/7`
 
 > - $z_1 = 6e^{\pi i/6}$
 > - $z_2 = 4e^{-2\pi i/3}$
@@ -1072,7 +1076,7 @@ Potencias grandes vía forma polar.
 
 Respuesta: $-4$ · 7 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `c-moivre/3/7`
+**Ejemplo, nivel Difícil** — `c-moivre/4/7`
 
 > Calcula con el teorema de De Moivre y expresa el resultado en forma binómica $a+bi$:
 >
@@ -1096,7 +1100,7 @@ Todas las raíces de un complejo (fórmula de De Moivre).
 
 Respuesta: $r = 1,\quad \theta \in \left\{\frac{3\pi}{4},\ \frac{7\pi}{4}\right\}$ · 5 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `c-roots/3/7`
+**Ejemplo, nivel Difícil** — `c-roots/4/7`
 
 > Encuentra las 4 raíces de la ecuación: indica su **módulo común** y sus **4 argumentos**.
 >
@@ -1117,11 +1121,11 @@ Lineales y cuadráticas con soluciones complejas.
 
 > Resuelve en $\mathbb{C}$:
 >
-> $$z^2 + 10z + 26 = 0$$
+> $$z^2  + 1 = 0$$
 
-Respuesta: $z = -5 \pm i$ · 4 pasos de solución · 2 pistas
+Respuesta: $z =  \pm i$ · 4 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `c-eq/3/7`
+**Ejemplo, nivel Difícil** — `c-eq/4/7`
 
 > Resuelve en $\mathbb{C}$:
 >
@@ -1157,11 +1161,11 @@ Regla de Ruffini, división larga entre cuadráticos, divisores no mónicos y co
 
 > Divide con la regla de Ruffini (división sintética) y escribe el cociente y el residuo:
 >
-> $$\left(-x^{3} + 3x^{2} - 6\right) \div \left(x - 2\right)$$
+> $$\left(x^{3} + 1\right) \div \left(x - 1\right)$$
 
-Respuesta: $\begin{aligned}&\text{Cociente: } -x^{2} + x + 2 \\ &\text{Residuo: } -2\end{aligned}$ · 4 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Cociente: } x^{2} + x + 1 \\ &\text{Residuo: } 2\end{aligned}$ · 4 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `po-div/3/7`
+**Ejemplo, nivel Difícil** — `po-div/4/7`
 
 > Divide y escribe el cociente y el residuo (el divisor no es mónico):
 >
@@ -1182,11 +1186,11 @@ Residuos sin dividir (también con exponentes grandes), parámetros para que un 
 
 > Sin efectuar la división, halla el residuo:
 >
-> $$\left(x^{54} - 2x^{48} - 5x^{9} + 4\right) \div \left(x - 1\right)$$
+> $$\left(x^{7} - x^{6} + x^{4} - 6\right) \div \left(x + 2\right)$$
 
-Respuesta: $-2$ · 3 pasos de solución · 2 pistas
+Respuesta: $-182$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `po-rem/3/7`
+**Ejemplo, nivel Difícil** — `po-rem/4/7`
 
 > Sin efectuar la división, halla el residuo $R(x)$:
 >
@@ -1211,11 +1215,11 @@ Teorema de las raíces racionales, Ruffini y fórmula general: raíces enteras, 
 
 > Halla todas las raíces del polinomio (son enteras):
 >
-> $$P(x) = x^{3} - 3x^{2} - 36x + 108$$
+> $$P(x) = x^{3} - 3x^{2} - 6x + 8$$
 
-Respuesta: $3,\ -6,\ 6$ · 7 pasos de solución · 3 pistas
+Respuesta: $1,\ -2,\ 4$ · 7 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `po-roots/3/7`
+**Ejemplo, nivel Difícil** — `po-roots/4/7`
 
 > Halla todas las raíces del polinomio en $\mathbb{C}$:
 >
@@ -1235,11 +1239,11 @@ Suma, productos y producto de las raíces sin resolver, expresiones simétricas,
 
 > Sean $\alpha, \beta, \gamma$ las raíces de $P(x)$. Sin resolver la ecuación, calcula:
 >
-> $$P(x) = x^{3} - 8x^{2} + 9x - 2$$
+> $$P(x) = x^{3} - 9x + 1$$
 
-Respuesta: $\begin{aligned}&\text{Suma: } 8 \\ &\text{Productos dos a dos: } 9 \\ &\text{Producto: } 2\end{aligned}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\text{Suma: } 0 \\ &\text{Productos dos a dos: } -9 \\ &\text{Producto: } -1\end{aligned}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `po-vieta/3/7`
+**Ejemplo, nivel Difícil** — `po-vieta/4/7`
 
 > Las tres raíces de $P(x)$ están en progresión aritmética. Halla $k$ y las raíces:
 >
@@ -1263,13 +1267,13 @@ Teorema fundamental del álgebra: completar las raíces a partir de una raíz co
 
 **Ejemplo, nivel Básico** — `po-fta/1/7`
 
-> Sabiendo que $-3 + i$ es raíz de $P(x)$, halla todas sus raíces:
+> Sabiendo que $i$ es raíz de $P(x)$, halla todas sus raíces:
 >
-> $$P(x) = x^{3} + 4x^{2} - 2x - 20$$
+> $$P(x) = x^{3} + 3x^{2} + x + 3$$
 
-Respuesta: $-3 + i,\ -3 - i,\ 2$ · 7 pasos de solución · 3 pistas
+Respuesta: $i,\ -i,\ -3$ · 7 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `po-fta/3/7`
+**Ejemplo, nivel Difícil** — `po-fta/4/7`
 
 > Sabiendo que $-3 + i$ es raíz de $P(x)$, halla todas sus raíces en $\mathbb{C}$:
 >
@@ -1312,11 +1316,11 @@ Raíces cuadradas, denominadores y logaritmos: desigualdades lineales, tablas de
 
 > Determina el dominio natural de la función. Escríbelo como intervalo o unión de intervalos.
 >
-> $$f(x) = \dfrac{x + 1}{\sqrt{x - 8}}$$
+> $$f(x) = \dfrac{x - 1}{\sqrt{x}}$$
 
-Respuesta: $\operatorname{Dom} f = (8,\ \infty)$ · 3 pasos de solución · 3 pistas
+Respuesta: $\operatorname{Dom} f = (0,\ \infty)$ · 3 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `lim-dom/3/7`
+**Ejemplo, nivel Difícil** — `lim-dom/4/7`
 
 > Determina el dominio natural de la función. Escríbelo como intervalo o unión de intervalos.
 >
@@ -1336,11 +1340,11 @@ Cocientes de polinomios que dan 0/0: factor común con Ruffini, diferencias de p
 
 > Calcula el límite. Si al sustituir aparece $\frac{0}{0}$, factoriza y simplifica.
 >
-> $$\lim_{x \to -5} \dfrac{3x^{2} + 10x - 25}{x^{2} + 5x}$$
+> $$\lim_{x \to -5} \dfrac{x^{2} + 6x + 5}{x + 5}$$
 
-Respuesta: $\lim_{x \to -5} \dfrac{3x^{2} + 10x - 25}{x^{2} + 5x} = 4$ · 5 pasos de solución · 3 pistas
+Respuesta: $\lim_{x \to -5} \dfrac{x^{2} + 6x + 5}{x + 5} = -4$ · 5 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `lim-fact/3/7`
+**Ejemplo, nivel Difícil** — `lim-fact/4/7`
 
 > Calcula el límite. Si al sustituir aparece $\frac{0}{0}$, factoriza y simplifica.
 >
@@ -1360,11 +1364,11 @@ Racionalización con el conjugado: una o dos raíces, radicandos cuadráticos y 
 
 > Calcula el límite racionalizando: multiplica por el conjugado de la expresión con raíces.
 >
-> $$\lim_{x \to -4} \dfrac{\sqrt{-x - 3} - 1}{x + 4}$$
+> $$\lim_{x \to 0} \dfrac{\sqrt{-x + 1} - 1}{x}$$
 
-Respuesta: $\lim_{x \to -4} \dfrac{\sqrt{-x - 3} - 1}{x + 4} = -\frac{1}{2}$ · 6 pasos de solución · 3 pistas
+Respuesta: $\lim_{x \to 0} \dfrac{\sqrt{-x + 1} - 1}{x} = -\frac{1}{2}$ · 6 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `lim-rad/3/7`
+**Ejemplo, nivel Difícil** — `lim-rad/4/7`
 
 > Calcula el límite racionalizando: multiplica por el conjugado de la expresión con raíces.
 >
@@ -1382,13 +1386,13 @@ f'(a) como límite del cociente incremental: polinomios, funciones racionales y 
 
 **Ejemplo, nivel Básico** — `lim-def/1/7`
 
-> Calcula $f'(-3)$ usando la **definición** de derivada (límite del cociente incremental).
+> Calcula $f'(3)$ usando la **definición** de derivada (límite del cociente incremental).
 >
-> $$f(x) = -x^{2} + 6x - 6$$
+> $$f(x) = 2x^{2} + x$$
 
-Respuesta: $f'(-3) = 12$ · 6 pasos de solución · 3 pistas
+Respuesta: $f'(3) = 13$ · 6 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `lim-def/3/7`
+**Ejemplo, nivel Difícil** — `lim-def/4/7`
 
 > Calcula $f'(-3)$ usando la **definición** de derivada (límite del cociente incremental).
 >
@@ -1424,7 +1428,7 @@ f(x) = p(x)·eᵍ⁽ˣ⁾: regla del producto, regla de la cadena en la exponenc
 
 Respuesta: $f'(x) = -xe^{-3x}\left(3x - 2\right)$ · 6 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `der-prod/3/7`
+**Ejemplo, nivel Difícil** — `der-prod/4/7`
 
 > Deriva la función con la regla del producto. Factoriza la exponencial y simplifica.
 >
@@ -1448,7 +1452,7 @@ Campos de respuesta:
 
 Respuesta: $f'(x) = \frac{3\left(1 - \ln x\right)}{x^{2}}$ · 6 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `der-coc/3/7`
+**Ejemplo, nivel Difícil** — `der-coc/4/7`
 
 > Deriva la función con la regla del cociente y simplifica el resultado.
 >
@@ -1468,11 +1472,11 @@ Potencias de un polinomio con exponente entero, negativo o fraccionario (raíces
 
 > Deriva la función con la regla de la cadena. Simplifica (sin exponentes negativos ni fraccionarios en el resultado).
 >
-> $$f(x) = \left(5x^{2} - 8\right)^{5}$$
+> $$f(x) = \left(x^{2} + 9\right)^{4}$$
 
-Respuesta: $f'(x) = 50x\left(5x^{2} - 8\right)^{4}$ · 3 pasos de solución · 3 pistas
+Respuesta: $f'(x) = 8x\left(x^{2} + 9\right)^{3}$ · 3 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `der-cad/3/7`
+**Ejemplo, nivel Difícil** — `der-cad/4/7`
 
 > Deriva la función con la regla de la cadena. Simplifica (sin exponentes negativos ni fraccionarios en el resultado).
 >
@@ -1496,7 +1500,7 @@ Campos de respuesta:
 
 Respuesta: $f'(x) = \left(2x - 1\right)\cdot 5^{x^{2} - x}\ln 5$ · 4 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `der-exp/3/7`
+**Ejemplo, nivel Difícil** — `der-exp/4/7`
 
 > Deriva la función y simplifica el resultado.
 >
@@ -1516,11 +1520,11 @@ f(x) = ln(A(x)) con raíces, potencias y cocientes: dominio exacto (A > 0) y der
 
 > Para la función dada: (a) determina su dominio; (b) calcula su derivada, usando las propiedades de los logaritmos antes de derivar.
 >
-> $$f(x) = \ln\left(\frac{\sqrt[3]{x^{2} + 1}}{\left(x + 5\right)^{4}}\right)$$
+> $$f(x) = \ln\left(\frac{\sqrt{x^{2} + 1}}{\left(x - 5\right)^{2}}\right)$$
 
-Respuesta: $\begin{aligned}&\text{Dominio: } \mathbb{R}\setminus\{-5\} \\ &\text{Derivada: } f'(x) = \frac{2x}{3\left(x^{2} + 1\right)} - \frac{4}{x + 5}\end{aligned}$ · 9 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Dominio: } \mathbb{R}\setminus\{5\} \\ &\text{Derivada: } f'(x) = \frac{x}{x^{2} + 1} - \frac{2}{x - 5}\end{aligned}$ · 9 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `der-log/3/7`
+**Ejemplo, nivel Difícil** — `der-log/4/7`
 
 > Para la función dada: (a) determina su dominio; (b) calcula su derivada, usando las propiedades de los logaritmos antes de derivar.
 >
@@ -1545,17 +1549,17 @@ Notación del tema: [glosario](glosario.md#aplicaciones-de-la-derivada).
 
 ### Recta tangente y normal (`app-tan`)
 
-Ecuación de la recta tangente (y, en el nivel 3, la normal) a la gráfica de f en x = a, con polinomios, exponenciales, logaritmos, raíces y cocientes.
+Ecuación de la recta tangente (y, en el nivel difícil, la normal) a la gráfica de f en x = a, con polinomios, exponenciales, logaritmos, raíces y cocientes.
 
 **Ejemplo, nivel Básico** — `app-tan/1/7`
 
 > Halla la ecuación de la recta tangente a la gráfica de $f$ en $x = 0$. Escríbela en la forma $y = mx + b$.
 >
-> $$f(x) = -x^{3} + x^{2} + 5x - 4$$
+> $$f(x) = x^{3} + 5x$$
 
-Respuesta: $y = 5x - 4$ · 5 pasos de solución · 2 pistas
+Respuesta: $y = 5x$ · 5 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `app-tan/3/7`
+**Ejemplo, nivel Difícil** — `app-tan/4/7`
 
 > Halla las ecuaciones de la recta tangente y de la recta normal a la gráfica de $f$ en $x = 1$, en la forma $y = mx + b$.
 >
@@ -1580,11 +1584,11 @@ Puntos críticos, máximos y mínimos locales (criterios de la primera y segunda
 
 > Encuentra los puntos críticos de $f$ y clasifícalos (criterio de la primera derivada). Después estudia la concavidad y los puntos de inflexión. Da valores exactos.
 >
-> $$f(x) = 2x^{3} + 15x^{2} + 36x + 5$$
+> $$f(x) = x^{3} + 3x^{2}$$
 
-Respuesta: $\begin{aligned}&\text{Puntos críticos: } x = -3,\ x = -2 \\ &\text{Máximos locales: } x = -3 \\ &\text{Mínimos locales: } x = -2 \\ &\text{Crecimiento: } (-\infty,\ -3) \cup (-2,\ \infty) \\ &\text{Puntos de inflexión: } x = -\frac{5}{2} \\ &\text{Concavidad: } (-\frac{5}{2},\ \infty)\end{aligned}$ · 9 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Puntos críticos: } x = -2,\ x = 0 \\ &\text{Máximos locales: } x = -2 \\ &\text{Mínimos locales: } x = 0 \\ &\text{Crecimiento: } (-\infty,\ -2) \cup (0,\ \infty) \\ &\text{Puntos de inflexión: } x = -1 \\ &\text{Concavidad: } (-1,\ \infty)\end{aligned}$ · 9 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `app-crit/3/7`
+**Ejemplo, nivel Difícil** — `app-crit/4/7`
 
 > Encuentra los puntos críticos de $f$ y clasifícalos (criterio de la primera derivada). Después estudia la concavidad y los puntos de inflexión. Da valores exactos.
 >
@@ -1607,11 +1611,11 @@ Tanque de acero de volumen fijo (base cuadrada, abierto o cerrado; placas de dis
 
 **Ejemplo, nivel Básico** — `app-opt/1/7`
 
-> Se va a construir un tanque de acero **abierto** (sin tapa) de base rectangular, con el largo igual al doble del ancho, con un volumen de $2304\ \text{m}^{3}$. Todas las placas tienen el mismo espesor. ¿Qué dimensiones hacen que el tanque pese lo menos posible? Da valores exactos (con raíces si hace falta) y justifica que es un mínimo.
+> Se va a construir un tanque de acero **abierto** (sin tapa) de base rectangular, con el largo igual al doble del ancho, con un volumen de $288\ \text{ft}^{3}$. Todas las placas tienen el mismo espesor. ¿Qué dimensiones hacen que el tanque pese lo menos posible? Da valores exactos (con raíces si hace falta) y justifica que es un mínimo.
 
-Respuesta: $\begin{aligned}&\text{Ancho de la base: } 12\ \text{m} \\ &\text{Altura: } 8\ \text{m} \\ &\text{Área mínima: } 864\ \text{m}^{2}\end{aligned}$ · 8 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Ancho de la base: } 6\ \text{ft} \\ &\text{Altura: } 4\ \text{ft} \\ &\text{Área mínima: } 216\ \text{ft}^{2}\end{aligned}$ · 8 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `app-opt/3/7`
+**Ejemplo, nivel Difícil** — `app-opt/4/7`
 
 > Un tanque de acero **abierto** de base cuadrada debe contener $750\ \text{ft}^{3}$. La placa de la base es más gruesa y pesa $2\ \text{lb/ft}^{2}$; las paredes pesan $3\ \text{lb/ft}^{2}$. ¿Qué dimensiones dan el tanque más ligero? Da valores exactos (con raíces si hace falta) y justifica que es un mínimo.
 
@@ -1622,7 +1626,7 @@ Campos de respuesta:
 - `x`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
 - `h`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
 - `best`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
-- `why`: Una de las opciones: "a" (Se maximizó el área para que las paredes soporten el peso del agua.); "b" (Las placas tienen el mismo espesor, así que el peso es proporcional al área de acero: minimizar el peso equivale a minimizar el área.); "c" (Se minimizó el volumen del tanque, porque un tanque más pequeño pesa menos.); "d" (El peso es proporcional al volumen, que está fijo, así que no influye en el resultado.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `why`: Una de las opciones: "a" (Se minimizó el volumen del tanque, porque un tanque más pequeño pesa menos.); "b" (Se maximizó el área para que las paredes soporten el peso del agua.); "c" (El peso es proporcional al volumen, que está fijo, así que no influye en el resultado.); "d" (Las placas tienen el mismo espesor, así que el peso es proporcional al área de acero: minimizar el peso equivale a minimizar el área.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
 
 ## Integral definida
 
@@ -1641,13 +1645,13 @@ Suma de Riemann de un polinomio con extremos derechos, izquierdos o puntos medio
 
 **Ejemplo, nivel Básico** — `int-riem/1/7`
 
-> Aproxima el área bajo la gráfica de $f$ en el intervalo $[0,\ 2]$ con una suma de Riemann de $n = 8$ subintervalos iguales y extremos derechos. Escribe la suma con notación sigma y calcula su valor exacto.
+> Aproxima el área bajo la gráfica de $f$ en el intervalo $[0,\ 4]$ con una suma de Riemann de $n = 8$ subintervalos iguales y extremos derechos. Escribe la suma con notación sigma y calcula su valor exacto.
 >
-> $$f(x) = 2x^{2} - 4x - 2$$
+> $$f(x) = 2x^{2} + 1$$
 
-Respuesta: $\begin{aligned}&\text{Ancho de los subintervalos: } \Delta x = \frac{1}{4} \\ &\text{Puntos de evaluación: } x_i = \frac{1}{4}i \\ &\text{Término de la suma: } f(x_i)\,\Delta x = \frac{1}{32}i^{2} - \frac{1}{4}i - \frac{1}{2} \\ &\text{Valor de la suma: } R_{8} = -\frac{53}{8}\end{aligned}$ · 8 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Ancho de los subintervalos: } \Delta x = \frac{1}{2} \\ &\text{Puntos de evaluación: } x_i = \frac{1}{2}i \\ &\text{Término de la suma: } f(x_i)\,\Delta x = \frac{1}{4}i^{2} + \frac{1}{2} \\ &\text{Valor de la suma: } R_{8} = 55\end{aligned}$ · 8 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `int-riem/3/7`
+**Ejemplo, nivel Difícil** — `int-riem/4/7`
 
 > Para $f$ en el intervalo $[1,\ 4]$, halla la suma de Riemann $R_n$ con $n$ subintervalos iguales y extremos derechos, simplificada como función de $n$, y calcula el área exacta como $\lim_{n \to \infty} R_n$.
 >
@@ -1670,11 +1674,11 @@ Integrales definidas con el teorema fundamental del cálculo: polinomios, potenc
 
 > Calcula la integral definida. Escribe una primitiva del integrando y el valor exacto de la integral.
 >
-> $$\int_{-1}^{1} \left(3x^{3} + x^{2} + 4x - 5\right)dx$$
+> $$\int_{0}^{2} \left(2x^{3} + 4x\right)dx$$
 
-Respuesta: $\begin{aligned}&\text{Primitiva: } F(x) = \frac{3}{4}x^{4} + \frac{1}{3}x^{3} + 2x^{2} - 5x \\ &\text{Valor de la integral: } -\frac{28}{3}\end{aligned}$ · 4 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\text{Primitiva: } F(x) = \frac{1}{2}x^{4} + 2x^{2} \\ &\text{Valor de la integral: } 16\end{aligned}$ · 4 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `int-def/3/7`
+**Ejemplo, nivel Difícil** — `int-def/4/7`
 
 > Calcula la integral definida. Escribe una primitiva del integrando y el valor exacto de la integral (con logaritmos o potencias de $e$ si hace falta).
 >
@@ -1695,11 +1699,11 @@ Derivar funciones definidas por una integral con el teorema fundamental del cál
 
 > Halla $F'(x)$ usando el teorema fundamental del cálculo (no hace falta calcular la integral).
 >
-> $$F(x) = \int_{5}^{x} \sqrt{1 + t^{4}}\,dt$$
+> $$F(x) = \int_{0}^{x} t\,e^{t}\,dt$$
 
-Respuesta: $F'(x) = \sqrt{1 + x^{4}}$ · 1 pasos de solución · 1 pistas
+Respuesta: $F'(x) = x\,e^{x}$ · 1 pasos de solución · 1 pistas
 
-**Ejemplo, nivel Avanzado** — `int-ftc/3/7`
+**Ejemplo, nivel Difícil** — `int-ftc/4/7`
 
 > Halla $F'(x)$ usando el teorema fundamental del cálculo (no hace falta calcular la integral).
 >
@@ -1719,11 +1723,11 @@ Campos de respuesta:
 
 > Halla los puntos de corte de las dos curvas, indica cuál queda arriba entre ellos y calcula el área exacta de la región que limitan.
 >
-> $$y = -3x^{2} + 10x - 4 \qquad y = x - 4$$
+> $$y = -3x^{2} + 4x \qquad y = x$$
 
-Respuesta: $\begin{aligned}&\text{Puntos de corte: } x = 0,\ x = 3 \\ &\text{Área: } \frac{27}{2}\end{aligned}$ · 5 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Puntos de corte: } x = 0,\ x = 1 \\ &\text{Área: } \frac{1}{2}\end{aligned}$ · 5 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `int-area/3/7`
+**Ejemplo, nivel Difícil** — `int-area/4/7`
 
 > Halla los puntos de corte de las curvas, la integral con signo de la diferencia entre el primer y el último corte, y el área total de la región que encierran.
 >
@@ -1734,7 +1738,7 @@ Respuesta: $\begin{aligned}&\text{Puntos de corte: } x = 0,\ x = 3,\ x = 5 \\ &\
 Campos de respuesta:
 
 - `pts`: Números reales exactos separados por comas (o punto y coma), en cualquier orden: enteros, fracciones (3/2), raíces (sqrt(2), \sqrt[3]{4}), π o e; «±» escribe dos valores. Si no hay ninguno: «ninguno» o ∅. Se compara numéricamente (tolerancia relativa 1e-8). Ejemplos: `1, 3`, `-sqrt(2), 0, sqrt(2)`, `±sqrt(6)/3`, `ninguno`.
-- `top`: Una de las opciones: "a" ($y = x + 1$); "b" (Se cruzan entre los puntos de corte, así que ninguna queda siempre arriba.); "c" ($y = 2x^{2} - 17x + 29$). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`.
+- `top`: Una de las opciones: "a" ($y = -x^{2} + x + 1$); "b" ($y = 1$); "c" (Se cruzan entre los puntos de corte, así que ninguna queda siempre arriba.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`.
 - `area`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
 
 ## Técnicas de integración
@@ -1755,11 +1759,11 @@ Integrales por cambio de variable u = g(x): potencias (también negativas), raí
 
 > Calcula la integral indefinida por sustitución. Indica el cambio de variable $u$ y una primitiva.
 >
-> $$\int x^{2}\left(4 + 3x^{3}\right)^{5}\,dx$$
+> $$\int 3xe^{3x^{2}}\,dx$$
 
-Respuesta: $\begin{aligned}&\text{Sustitución: } u = 4 + 3x^{3} \\ &\text{Primitiva: } F(x) = \frac{1}{54}\left(4 + 3x^{3}\right)^{6} + C\end{aligned}$ · 4 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Sustitución: } u = 3x^{2} \\ &\text{Primitiva: } F(x) = \frac{1}{2}e^{3x^{2}} + C\end{aligned}$ · 4 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `tec-sub/3/7`
+**Ejemplo, nivel Difícil** — `tec-sub/4/7`
 
 > Calcula la integral definida con un cambio de variable. Da los nuevos límites de integración y el valor exacto.
 >
@@ -1780,11 +1784,11 @@ Integrales por partes: polinomio por exponencial, seno o coseno (repitiendo el m
 
 > Calcula la integral por partes. Elige $u$ y $dv$ y da una primitiva.
 >
-> $$\int \left(-2x - 4\right)e^{-x}\,dx$$
+> $$\int \left(x + 3\right)e^{-x}\,dx$$
 
-Respuesta: $\begin{aligned}&\text{Elección de u: } u = -2x - 4,\quad dv = e^{-x}\,dx \\ &\text{Primitiva: } F(x) = 2e^{-x}\left(x + 3\right) + C\end{aligned}$ · 4 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Elección de u: } u = x + 3,\quad dv = e^{-x}\,dx \\ &\text{Primitiva: } F(x) = -e^{-x}\left(x + 4\right) + C\end{aligned}$ · 4 pasos de solución · 3 pistas
 
-**Ejemplo, nivel Avanzado** — `tec-parts/3/7`
+**Ejemplo, nivel Difícil** — `tec-parts/4/7`
 
 > Calcula la integral por partes. Elige $u$ y $dv$ y da una primitiva.
 >
@@ -1794,7 +1798,7 @@ Respuesta: $\begin{aligned}&\text{Elección de u: } u = x^{3} - x^{2} + 2,\quad 
 
 Campos de respuesta:
 
-- `u`: Una de las opciones: "a" (No hace falta integrar por partes: basta con una sustitución.); "b" ($u = \cos x,\quad dv = 3x - 4\,dx$); "c" ($u = 3x - 4,\quad dv = \cos x\,dx$). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`.
+- `u`: Una de las opciones: "a" (No hace falta integrar por partes: basta con una sustitución.); "b" ($u = \cos x,\quad dv = 2x\,dx$); "c" ($u = 2x,\quad dv = \cos x\,dx$). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`.
 - `F`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =», y con «+ C» opcional al final. Se compara salvo una constante aditiva por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `x^3/3 + C`, `-1/(6(2+x^3)^2)`, `ln(x^2+1)/2`.
 
 ### Potencias de tangente y secante (`tec-trig`)
@@ -1805,11 +1809,11 @@ Integrales de potencias de tangente y secante: u = tan x con sec²x, u = sec x c
 
 > Calcula la integral. Indica la estrategia y da una primitiva.
 >
-> $$\int \tan^{8}x\sec^{2}x\,dx$$
+> $$\int 2\sec x\tan x\,dx$$
 
-Respuesta: $\begin{aligned}&\text{Sustitución: } u = \tan x \\ &\text{Primitiva: } F(x) = \frac{1}{9}\tan^{9}x + C\end{aligned}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\text{Sustitución: } u = \sec x \\ &\text{Primitiva: } F(x) = 2\sec x + C\end{aligned}$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `tec-trig/3/7`
+**Ejemplo, nivel Difícil** — `tec-trig/4/7`
 
 > Calcula la integral. Indica la estrategia y da una primitiva.
 >
@@ -1819,7 +1823,7 @@ Respuesta: $\begin{aligned}&\text{Primitiva: } F(x) = \frac{1}{10}\tan^{5}2x - \
 
 Campos de respuesta:
 
-- `met`: Una de las opciones: "a" ($u = \sec^{2}2x$); "b" ($u = \sec 2x$); "c" ($u = \tan 2x$); "d" (Ninguna: primero hay que usar $\tan^{2}x = \sec^{2}x - 1$). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `met`: Una de las opciones: "a" (Ninguna: primero hay que usar $\tan^{2}x = \sec^{2}x - 1$); "b" ($u = \sec^{2}x$); "c" ($u = \tan x$); "d" ($u = \sec x$). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
 - `F`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =», y con «+ C» opcional al final. Se compara salvo una constante aditiva por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `x^3/3 + C`, `-1/(6(2+x^3)^2)`, `ln(x^2+1)/2`.
 
 <!-- Área: Programación 1 -->
@@ -1836,15 +1840,15 @@ Notación del tema: [glosario](glosario.md#tipos-operadores-y-expresiones).
 
 ### Evaluar expresiones enteras (`pe-eval`)
 
-Valor de una expresión con +, -, *, / y % entre enteros: precedencia, asociatividad de izquierda a derecha, división entera y residuo con negativos; con variables y paréntesis en el nivel avanzado.
+Valor de una expresión con +, -, *, / y % entre enteros: precedencia, asociatividad de izquierda a derecha, división entera y residuo con negativos; con variables y paréntesis en el nivel difícil.
 
 **Ejemplo, nivel Básico** — `pe-eval/1/7`
 
 > ¿Qué valor queda guardado en `r` al ejecutar el programa?
 
-Respuesta: $\texttt{r} = 38$ · 3 pasos de solución · 2 pistas
+Respuesta: $\texttt{r} = 6$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pe-eval/3/7`
+**Ejemplo, nivel Difícil** — `pe-eval/4/7`
 
 > ¿Qué valor queda guardado en `r` al ejecutar el programa?
 
@@ -1860,11 +1864,11 @@ División entera guardada en un double, alcance de un cast ((double) a / b frent
 
 **Ejemplo, nivel Básico** — `pe-cast/1/7`
 
-> Al ejecutar el programa, ¿qué valor queda en `q`?
+> Al ejecutar el programa, ¿qué valor queda en `p`?
 
-Respuesta: $\texttt{q} = -4$ · 3 pasos de solución · 2 pistas
+Respuesta: $\texttt{p} = -3$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pe-cast/3/7`
+**Ejemplo, nivel Difícil** — `pe-cast/4/7`
 
 > Al ejecutar el programa, ¿qué valor queda en cada variable?
 
@@ -1887,9 +1891,9 @@ Valores finales tras una secuencia de asignaciones: asignación compuesta (+=, *
 
 > Al terminar el programa, ¿qué valor tiene cada variable?
 
-Respuesta: $\begin{aligned}&\texttt{a} = 0 \\ &\texttt{b} = 6\end{aligned}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\texttt{a} = 11 \\ &\texttt{b} = 5\end{aligned}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pe-assign/3/7`
+**Ejemplo, nivel Difícil** — `pe-assign/4/7`
 
 > Al terminar el programa, ¿qué valor tiene cada variable?
 
@@ -1920,7 +1924,7 @@ Salida de un programa con decisiones: cadenas if / else if / else (rangos y divi
 
 Respuesta: $\begin{array}{l}\texttt{C} \\ \texttt{fin}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pc-if/3/7`
+**Ejemplo, nivel Difícil** — `pc-if/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -1932,15 +1936,15 @@ Campos de respuesta:
 
 ### Operadores lógicos y cortocircuito (`pc-logic`)
 
-Valor de verdad de condiciones con &&, || y !, precedencia (&& antes que ||) y leyes de De Morgan; en el nivel avanzado, cortocircuito con ++ y -- dentro de la condición.
+Valor de verdad de condiciones con &&, || y !, precedencia (&& antes que ||) y leyes de De Morgan; en el nivel difícil, cortocircuito con ++ y -- dentro de la condición.
 
 **Ejemplo, nivel Básico** — `pc-logic/1/7`
 
 > Con los valores del programa, indica si cada condición es verdadera o falsa.
 
-Respuesta: $\begin{aligned}&\text{Condición 1: falsa} \\ &\text{Condición 2: verdadera} \\ &\text{Condición 3: verdadera}\end{aligned}$ · 4 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\text{Condición 1: falsa} \\ &\text{Condición 2: verdadera} \\ &\text{Condición 3: falsa}\end{aligned}$ · 4 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pc-logic/3/7`
+**Ejemplo, nivel Difícil** — `pc-logic/4/7`
 
 > Al terminar el programa, ¿qué valor tiene cada variable? Ten en cuenta qué partes de cada condición llegan a evaluarse.
 
@@ -1954,15 +1958,15 @@ Campos de respuesta:
 
 ### switch y break (`pc-switch`)
 
-Salida de un switch: a qué case salta la ejecución, default, etiquetas agrupadas y case sin break que continúan en los siguientes (fall-through); en el nivel avanzado, dentro de un ciclo for.
+Salida de un switch: a qué case salta la ejecución, default, etiquetas agrupadas y case sin break que continúan en los siguientes (fall-through); en el nivel difícil, dentro de un ciclo for.
 
 **Ejemplo, nivel Básico** — `pc-switch/1/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{viernes}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{julio}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pc-switch/3/7`
+**Ejemplo, nivel Difícil** — `pc-switch/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -1991,9 +1995,9 @@ Cuántas veces se ejecuta el cuerpo de un ciclo y con qué valor queda el contad
 
 > Al terminar el programa, ¿qué valor tiene cada variable?
 
-Respuesta: $\begin{aligned}&\texttt{cont} = 21 \\ &\texttt{i} = 21\end{aligned}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\texttt{cont} = 2 \\ &\texttt{i} = 10\end{aligned}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pl-count/3/7`
+**Ejemplo, nivel Difícil** — `pl-count/4/7`
 
 > Al terminar el programa, ¿qué valor tiene cada variable?
 
@@ -2012,9 +2016,9 @@ Salida de algoritmos con ciclos: sumas parciales y factoriales con for, dígitos
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{1~3~6~10~} \\ \texttt{total:~10}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{4~8~12~} \\ \texttt{cont~=~3}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pl-trace/3/7`
+**Ejemplo, nivel Difícil** — `pl-trace/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2032,9 +2036,9 @@ Patrones que imprimen dos ciclos anidados: rectángulos, triángulos y pirámide
 
 > ¿Qué imprime el programa? Respeta los espacios al inicio de cada línea (los del final no importan).
 
-Respuesta: $\begin{array}{l}\texttt{1} \\ \texttt{22} \\ \texttt{333}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{+++} \\ \texttt{+++} \\ \texttt{+++} \\ \texttt{+++}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pl-nested/3/7`
+**Ejemplo, nivel Difícil** — `pl-nested/4/7`
 
 > ¿Qué imprime el programa? Respeta los espacios al inicio de cada línea (los del final no importan).
 
@@ -2046,7 +2050,7 @@ Campos de respuesta:
 
 ### Completar el ciclo (`pl-complete`)
 
-Elegir el encabezado de un for que produce una salida dada, entre opciones con los errores típicos: < en lugar de <=, otro valor inicial, otro paso o la comparación al revés; en el nivel avanzado, el ciclo interno de un patrón.
+Elegir el encabezado de un for que produce una salida dada, entre opciones con los errores típicos: < en lugar de <=, otro valor inicial, otro paso o la comparación al revés; en el nivel difícil, el ciclo interno de un patrón.
 
 **Ejemplo, nivel Básico** — `pl-complete/1/7`
 
@@ -2056,7 +2060,7 @@ Elegir el encabezado de un for que produce una salida dada, entre opciones con l
 
 Respuesta: $\texttt{int~i~=~0;~i~<~7;~i++}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pl-complete/3/7`
+**Ejemplo, nivel Difícil** — `pl-complete/4/7`
 
 > ¿Qué encabezado debe ir en el espacio en blanco para que el programa imprima la salida de abajo?
 >
@@ -2083,9 +2087,9 @@ Salida de programas que llaman a funciones: argumentos que son expresiones, llam
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{9} \\ \texttt{36~81} \\ \texttt{r~=~228} \\ \texttt{1}\end{array}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{0} \\ \texttt{1} \\ \texttt{r~=~0}\end{array}$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pf-calls/3/7`
+**Ejemplo, nivel Difícil** — `pf-calls/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2103,9 +2107,9 @@ Funciones que modifican sus parámetros sin cambiar las variables de quien llama
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{valor~=~2} \\ \texttt{valor~=~4} \\ \texttt{valor~=~4,~y~=~7}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{valor~=~2} \\ \texttt{valor~=~4} \\ \texttt{valor~=~4,~y~=~10}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pf-value/3/7`
+**Ejemplo, nivel Difícil** — `pf-value/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2121,11 +2125,11 @@ Valor que devuelve una función recursiva (factorial, suma, potencia, cifras, mc
 
 **Ejemplo, nivel Básico** — `pf-rec/1/7`
 
-> ¿Qué valor devuelve `factorial(4)`?
+> ¿Qué valor devuelve `potencia(4, 3)`?
 
-Respuesta: $24$ · 3 pasos de solución · 2 pistas
+Respuesta: $64$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pf-rec/3/7`
+**Ejemplo, nivel Difícil** — `pf-rec/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2141,7 +2145,7 @@ Campos de respuesta (salida de un programa (texto, línea por línea)):
 
 ### Completar la función (`pf-complete`)
 
-Elegir lo que va en el espacio en blanco de una función para que el programa imprima una salida dada: la expresión que devuelve (nivel básico), la condición del caso base de una función recursiva (intermedio) o el paso recursivo (avanzado), entre opciones con los errores típicos.
+Elegir lo que va en el espacio en blanco de una función para que el programa imprima una salida dada: la expresión que devuelve (nivel normal), la condición del caso base de una función recursiva (intermedio) o el paso recursivo (difícil), entre opciones con los errores típicos.
 
 **Ejemplo, nivel Básico** — `pf-complete/1/7`
 
@@ -2151,7 +2155,7 @@ Elegir lo que va en el espacio en blanco de una función para que el programa im
 
 Respuesta: $\texttt{x~*~x~+~1}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pf-complete/3/7`
+**Ejemplo, nivel Difícil** — `pf-complete/4/7`
 
 > ¿Qué debe ir en el espacio en blanco para que el programa imprima la salida de abajo?
 >
@@ -2172,15 +2176,15 @@ Notación del tema: [glosario](glosario.md#arreglos-y-cadenas).
 
 ### Recorridos de arreglos (`pa-trace`)
 
-Salida de programas que recorren un arreglo con un for sobre los índices: suma, máximo y su posición, posiciones pares y a[a[1]] (básico); sumas acumuladas, la copia hacia adelante que repite el primer elemento y conteos en un arreglo de ceros (intermedio); invertir en el lugar, una pasada de burbuja y los récords (avanzado).
+Salida de programas que recorren un arreglo con un for sobre los índices: suma, máximo y su posición, posiciones pares y a[a[1]] (normal); sumas acumuladas, la copia hacia adelante que repite el primer elemento y conteos en un arreglo de ceros (intermedio); invertir en el lugar, una pasada de burbuja y los récords (difícil).
 
 **Ejemplo, nivel Básico** — `pa-trace/1/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{suma~=~62} \\ \texttt{mayor~=~28~en~la~posicion~1}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{13~3~0~} \\ \texttt{a[1]~=~2,~a[a[1]]~=~3} \\ \texttt{ultimo:~0}\end{array}$ · 1 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pa-trace/3/7`
+**Ejemplo, nivel Difícil** — `pa-trace/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2192,17 +2196,17 @@ Campos de respuesta:
 
 ### Índices válidos (`pa-bounds`)
 
-Elegir el encabezado del for que recorre un arreglo para producir una salida dada, entre opciones con los errores típicos (empezar en 1, i <= n, bajar desde n) y sus consecuencias en cada lenguaje: recorrido completo o de índices pares (básico), al revés (intermedio), vecinos y simétricos (avanzado).
+Elegir el encabezado del for que recorre un arreglo para producir una salida dada, entre opciones con los errores típicos (empezar en 1, i <= n, bajar desde n) y sus consecuencias en cada lenguaje: recorrido completo o de índices pares (normal), al revés (intermedio), vecinos y simétricos (difícil).
 
 **Ejemplo, nivel Básico** — `pa-bounds/1/7`
 
 > ¿Qué encabezado debe ir en el espacio en blanco para que el programa imprima la salida de abajo sin salirse del arreglo?
 >
-> $$\begin{array}{l}\texttt{19~39~4~15~7~1~}\end{array}$$
+> $$\begin{array}{l}\texttt{5~33~3~}\end{array}$$
 
-Respuesta: $\texttt{int~i~=~0;~i~<~n;~i++}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\texttt{int~i~=~0;~i~<~n;~i~+=~2}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pa-bounds/3/7`
+**Ejemplo, nivel Difícil** — `pa-bounds/4/7`
 
 > ¿Qué encabezado debe ir en el espacio en blanco para que el programa imprima la salida de abajo sin salirse del arreglo?
 >
@@ -2212,15 +2216,15 @@ Respuesta: $\texttt{int~i~=~0;~i~<~n~-~1;~i++}$ · 2 pasos de solución · 2 pis
 
 ### Arreglos como parámetros (`pa-param`)
 
-Salida de programas que pasan arreglos a funciones, que sí los modifican (a diferencia de los int, que se copian): una función void que cambia los elementos y su parámetro n (básico), intercambiar dos elementos frente a intercambiar dos int (intermedio), llamadas repetidas sobre el arreglo ya modificado (avanzado).
+Salida de programas que pasan arreglos a funciones, que sí los modifican (a diferencia de los int, que se copian): una función void que cambia los elementos y su parámetro n (normal), intercambiar dos elementos frente a intercambiar dos int (intermedio), llamadas repetidas sobre el arreglo ya modificado (difícil).
 
 **Ejemplo, nivel Básico** — `pa-param/1/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{1~9~7~5~} \\ \texttt{4~12~10~8~} \\ \texttt{n~=~4}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{1~9~1~1~} \\ \texttt{2~18~2~2~} \\ \texttt{n~=~4}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pa-param/3/7`
+**Ejemplo, nivel Difícil** — `pa-param/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2232,7 +2236,7 @@ Campos de respuesta:
 
 ### Cadenas y caracteres (`pa-str`)
 
-Salida de programas con cadenas (char[] en C, string en C++, String en Java): longitud, primer y último carácter y posiciones de una letra (básico); al revés con conteo de vocales, palíndromos con dos índices y clasificación por rangos de caracteres (intermedio); cifrado César, convertir dígitos en número, frecuencias con f[s[i] - 'a'] y contar palabras con cortocircuito (avanzado).
+Salida de programas con cadenas (char[] en C, string en C++, String en Java): longitud, primer y último carácter y posiciones de una letra (normal); al revés con conteo de vocales, palíndromos con dos índices y clasificación por rangos de caracteres (intermedio); cifrado César, convertir dígitos en número, frecuencias con f[s[i] - 'a'] y contar palabras con cortocircuito (difícil).
 
 **Ejemplo, nivel Básico** — `pa-str/1/7`
 
@@ -2240,7 +2244,7 @@ Salida de programas con cadenas (char[] en C, string en C++, String en Java): lo
 
 Respuesta: $\begin{array}{l}\texttt{longitud:~8} \\ \texttt{primero:~p,~ultimo:~a} \\ \texttt{s[6]~=~m}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pa-str/3/7`
+**Ejemplo, nivel Difícil** — `pa-str/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2263,15 +2267,15 @@ Notación del tema: [glosario](glosario.md#matrices).
 
 ### Llenar matrices (`pm-fill`)
 
-Salida de programas que llenan una matriz con dos for anidados y la imprimen: fórmulas en i y j (básico); identidad, tablero, triangulares, diagonal secundaria y borde (intermedio); triángulo de Pascal, caminos en una cuadrícula y serpentina (avanzado).
+Salida de programas que llenan una matriz con dos for anidados y la imprimen: fórmulas en i y j (normal); identidad, tablero, triangulares, diagonal secundaria y borde (intermedio); triángulo de Pascal, caminos en una cuadrícula y serpentina (difícil).
 
 **Ejemplo, nivel Básico** — `pm-fill/1/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{0~-1~-2~} \\ \texttt{4~3~2~}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{0~-1~-2~} \\ \texttt{3~2~1~}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pm-fill/3/7`
+**Ejemplo, nivel Difícil** — `pm-fill/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2283,15 +2287,15 @@ Campos de respuesta:
 
 ### Recorridos de matrices (`pm-trace`)
 
-Salida de programas que leen una matriz: suma de filas o de columnas y máximo con su posición (básico); diagonales, triángulos y recorrido por columnas (intermedio); transponer en el lugar, producto de matrices y rotar 90° (avanzado).
+Salida de programas que leen una matriz: suma de filas o de columnas y máximo con su posición (normal); diagonales, triángulos y recorrido por columnas (intermedio); transponer en el lugar, producto de matrices y rotar 90° (difícil).
 
 **Ejemplo, nivel Básico** — `pm-trace/1/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{mayor~=~6~en~m[0][0]}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{fila~0:~2} \\ \texttt{fila~1:~4}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pm-trace/3/7`
+**Ejemplo, nivel Difícil** — `pm-trace/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2303,7 +2307,7 @@ Campos de respuesta:
 
 ### Condiciones sobre índices (`pm-cond`)
 
-Elegir la condición sobre i y j que selecciona una figura dentro de una matriz: diagonales, triángulos, una fila o una columna (básico); respecto a la diagonal secundaria, la X, filas pares y tablero (intermedio); borde, interior, banda y cuartos (avanzado).
+Elegir la condición sobre i y j que selecciona una figura dentro de una matriz: diagonales, triángulos, una fila o una columna (normal); respecto a la diagonal secundaria, la X, filas pares y tablero (intermedio); borde, interior, banda y cuartos (difícil).
 
 **Ejemplo, nivel Básico** — `pm-cond/1/7`
 
@@ -2313,7 +2317,7 @@ Elegir la condición sobre i y j que selecciona una figura dentro de una matriz:
 
 Respuesta: $\texttt{j~==~0}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pm-cond/3/7`
+**Ejemplo, nivel Difícil** — `pm-cond/4/7`
 
 > ¿Qué condición debe ir en el espacio en blanco para que el programa imprima la figura de abajo?
 >
@@ -2323,15 +2327,15 @@ Respuesta: $\texttt{i~<=~j~\&\&~i~+~j~<=~n~-~1}$ · 2 pasos de solución · 2 pi
 
 ### Matrices y funciones (`pm-param`)
 
-Salida de programas que pasan matrices a funciones (int m[][3] en C y C++, int[][] m en Java), que las modifican a diferencia de los int: escalar la matriz (básico), sumar una fila e intercambiar filas (intermedio), sumas acumuladas por fila seguidas de sumas por columna o de otra llamada (avanzado).
+Salida de programas que pasan matrices a funciones (int m[][3] en C y C++, int[][] m en Java), que las modifican a diferencia de los int: escalar la matriz (normal), sumar una fila e intercambiar filas (intermedio), sumas acumuladas por fila seguidas de sumas por columna o de otra llamada (difícil).
 
 **Ejemplo, nivel Básico** — `pm-param/1/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{6~4~2~} \\ \texttt{1~2~0~} \\ \texttt{q~=~3,~filas~=~2}\end{array}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{7~3~1~} \\ \texttt{0~1~-1~} \\ \texttt{q~=~2,~filas~=~2}\end{array}$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pm-param/3/7`
+**Ejemplo, nivel Difícil** — `pm-param/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2354,15 +2358,15 @@ Notación del tema: [glosario](glosario.md#apuntadores-y-referencias).
 
 ### Apuntadores (`pp-ptr`)
 
-Salida de programas con apuntadores (int *p = &a, *p) en C y C++; en Java, la variable compartida es un arreglo de un elemento y el apuntador otra referencia a él. Modificar a través de *p y cambiar a dónde apunta (básico); dos apuntadores al mismo lugar, compararlos e intercambiar apuntadores frente a valores (intermedio); apuntadores a arreglos con *(p + i) (avanzado).
+Salida de programas con apuntadores (int *p = &a, *p) en C y C++; en Java, la variable compartida es un arreglo de un elemento y el apuntador otra referencia a él. Modificar a través de *p y cambiar a dónde apunta (normal); dos apuntadores al mismo lugar, compararlos e intercambiar apuntadores frente a valores (intermedio); apuntadores a arreglos con *(p + i) (difícil).
 
 **Ejemplo, nivel Básico** — `pp-ptr/1/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{a~=~8,~x~=~6,~*p~=~8}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{a~=~6,~x~=~8,~*p~=~6}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pp-ptr/3/7`
+**Ejemplo, nivel Difícil** — `pp-ptr/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2374,15 +2378,15 @@ Campos de respuesta:
 
 ### Paso por referencia (`pp-ref`)
 
-Salida de programas con parámetros por referencia: int *x en C, int &x en C++ y un arreglo de un elemento en Java. Un parámetro por referencia junto a uno por valor (básico); el intercambio que sí intercambia y funciones con dos resultados (intermedio); la misma variable en dos parámetros y contadores por referencia en un ciclo (avanzado).
+Salida de programas con parámetros por referencia: int *x en C, int &x en C++ y un arreglo de un elemento en Java. Un parámetro por referencia junto a uno por valor (normal); el intercambio que sí intercambia y funciones con dos resultados (intermedio); la misma variable en dos parámetros y contadores por referencia en un ciclo (difícil).
 
 **Ejemplo, nivel Básico** — `pp-ref/1/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{a~=~3,~y~=~9} \\ \texttt{a~=~4,~y~=~12}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{a~=~3,~y~=~6} \\ \texttt{a~=~4,~y~=~8}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pp-ref/3/7`
+**Ejemplo, nivel Difícil** — `pp-ref/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2394,15 +2398,15 @@ Campos de respuesta:
 
 ### Arreglos y alias (`pp-alias`)
 
-Salida de programas donde dos nombres se refieren al mismo arreglo (int *b = a en C y C++, int[] b = a en Java): alias frente a copia (básico); una función que reasigna su parámetro a un arreglo local (intermedio); intercambiar apuntadores a arreglos, en main o dentro de una función (avanzado).
+Salida de programas donde dos nombres se refieren al mismo arreglo (int *b = a en C y C++, int[] b = a en Java): alias frente a copia (normal); una función que reasigna su parámetro a un arreglo local (intermedio); intercambiar apuntadores a arreglos, en main o dentro de una función (difícil).
 
 **Ejemplo, nivel Básico** — `pp-alias/1/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{a:~1~100~7~5~} \\ \texttt{c:~1~200~7~5~}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{a:~100~9~5~3~} \\ \texttt{c:~1~200~5~3~}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pp-alias/3/7`
+**Ejemplo, nivel Difícil** — `pp-alias/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2414,15 +2418,15 @@ Campos de respuesta:
 
 ### Arreglos y referencias en funciones (`pp-fn`)
 
-Salida de programas cuyas funciones reciben un arreglo y además variables por referencia para sus resultados: modificar el arreglo con *(x + i) y devolver la suma (básico); posición y valor del máximo (intermedio); compactar un arreglo y actualizar su tamaño por referencia (avanzado).
+Salida de programas cuyas funciones reciben un arreglo y además variables por referencia para sus resultados: modificar el arreglo con *(x + i) y devolver la suma (normal); posición y valor del máximo (intermedio); compactar un arreglo y actualizar su tamaño por referencia (difícil).
 
 **Ejemplo, nivel Básico** — `pp-fn/1/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{s~=~42} \\ \texttt{18~14~10~}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{s~=~22} \\ \texttt{18~2~2~}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pp-fn/3/7`
+**Ejemplo, nivel Difícil** — `pp-fn/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2445,15 +2449,15 @@ Notación del tema: [glosario](glosario.md#estructuras-y-clases).
 
 ### Campos, copias y referencias (`ps-copy`)
 
-Salida de programas con estructuras: en C y C++ asignar una estructura copia sus campos, mientras que un apuntador (struct Punto *r = &a) o una referencia (Punto &r = a) dan otro nombre al mismo objeto; en Java los objetos siempre se manejan por referencia y la copia se hace con new. Copiar y modificar la copia (básico); una copia y una referencia al mismo objeto (intermedio); copias y referencias a elementos de un arreglo de estructuras (avanzado).
+Salida de programas con estructuras: en C y C++ asignar una estructura copia sus campos, mientras que un apuntador (struct Punto *r = &a) o una referencia (Punto &r = a) dan otro nombre al mismo objeto; en Java los objetos siempre se manejan por referencia y la copia se hace con new. Copiar y modificar la copia (normal); una copia y una referencia al mismo objeto (intermedio); copias y referencias a elementos de un arreglo de estructuras (difícil).
 
 **Ejemplo, nivel Básico** — `ps-copy/1/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{a:~x~=~5,~y~=~9} \\ \texttt{b:~x~=~1,~y~=~18}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{a:~ancho~=~9,~alto~=~2} \\ \texttt{b:~ancho~=~7,~alto~=~4}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `ps-copy/3/7`
+**Ejemplo, nivel Difícil** — `ps-copy/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2465,15 +2469,15 @@ Campos de respuesta:
 
 ### Arreglos de estructuras (`ps-array`)
 
-Salida de programas que recorren un arreglo de registros con g[i].campo: filtrar, contar y promediar alumnos (básico); el producto de mayor o menor valor, con un empate (intermedio); ordenar por un campo con la burbuja, intercambiando registros completos (avanzado).
+Salida de programas que recorren un arreglo de registros con g[i].campo: filtrar, contar y promediar alumnos (normal); el producto de mayor o menor valor, con un empate (intermedio); ordenar por un campo con la burbuja, intercambiando registros completos (difícil).
 
 **Ejemplo, nivel Básico** — `ps-array/1/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{101~102~} \\ \texttt{aprobados:~2} \\ \texttt{promedio:~55}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{103~104~} \\ \texttt{aprobados:~2} \\ \texttt{promedio:~62}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `ps-array/3/7`
+**Ejemplo, nivel Difícil** — `ps-array/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2485,15 +2489,15 @@ Campos de respuesta:
 
 ### Estructuras y funciones (`ps-func`)
 
-Salida de programas que pasan estructuras a funciones: por valor (una copia: struct Punto p, Punto p) o por referencia (struct Punto *p con p->x en C, Punto &p en C++); en Java la función recibe siempre una referencia y la copia se hace con new. La misma operación por valor y por referencia (básico); funciones que calculan y que modifican, con una copia (intermedio); un arreglo de estructuras compartido y un elemento por valor (avanzado).
+Salida de programas que pasan estructuras a funciones: por valor (una copia: struct Punto p, Punto p) o por referencia (struct Punto *p con p->x en C, Punto &p en C++); en Java la función recibe siempre una referencia y la copia se hace con new. La misma operación por valor y por referencia (normal); funciones que calculan y que modifican, con una copia (intermedio); un arreglo de estructuras compartido y un elemento por valor (difícil).
 
 **Ejemplo, nivel Básico** — `ps-func/1/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{dentro:~x~=~4,~y~=~36} \\ \texttt{a:~x~=~1,~y~=~9} \\ \texttt{a:~x~=~4,~y~=~36} \\ \texttt{dentro:~x~=~14,~y~=~72} \\ \texttt{a:~x~=~7,~y~=~36}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{dentro:~x~=~2,~y~=~18} \\ \texttt{a:~x~=~1,~y~=~9} \\ \texttt{a:~x~=~2,~y~=~18} \\ \texttt{dentro:~x~=~6,~y~=~36} \\ \texttt{a:~x~=~3,~y~=~18}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `ps-func/3/7`
+**Ejemplo, nivel Difícil** — `ps-func/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2505,7 +2509,7 @@ Campos de respuesta:
 
 ### Clases y métodos (`ps-class`)
 
-Salida de programas con objetos y métodos: c.deposita(50) en C++ y Java; en C, una estructura y funciones que reciben su dirección, deposita(&c, 50). Una cuenta o un contador con una secuencia de llamadas (básico); dos cuentas, una referencia, una copia y transferencias (intermedio); un arreglo de cuentas con transferencias en cadena (avanzado).
+Salida de programas con objetos y métodos: c.deposita(50) en C++ y Java; en C, una estructura y funciones que reciben su dirección, deposita(&c, 50). Una cuenta o un contador con una secuencia de llamadas (normal); dos cuentas, una referencia, una copia y transferencias (intermedio); un arreglo de cuentas con transferencias en cadena (difícil).
 
 **Ejemplo, nivel Básico** — `ps-class/1/7`
 
@@ -2513,7 +2517,7 @@ Salida de programas con objetos y métodos: c.deposita(50) en C++ y Java; en C, 
 
 Respuesta: $\begin{array}{l}\texttt{valor~=~0,~vueltas~=~3} \\ \texttt{valor~=~1,~vueltas~=~3}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `ps-class/3/7`
+**Ejemplo, nivel Difícil** — `ps-class/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2536,15 +2540,15 @@ Notación del tema: [glosario](glosario.md#búsqueda-y-ordenamiento).
 
 ### Búsqueda lineal (`po-linear`)
 
-Salida de programas que buscan un valor recorriendo el arreglo: con break (primera aparición) o sin él (última), contando comparaciones (básico); funciones busca y cuenta, o la búsqueda con el error de devolver -1 dentro del ciclo (intermedio); búsqueda en un arreglo ordenado que se detiene en el primer elemento no menor, con el cortocircuito de i < n && a[i] < x (avanzado).
+Salida de programas que buscan un valor recorriendo el arreglo: con break (primera aparición) o sin él (última), contando comparaciones (normal); funciones busca y cuenta, o la búsqueda con el error de devolver -1 dentro del ciclo (intermedio); búsqueda en un arreglo ordenado que se detiene en el primer elemento no menor, con el cortocircuito de i < n && a[i] < x (difícil).
 
 **Ejemplo, nivel Básico** — `po-linear/1/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{pos~=~3} \\ \texttt{comparaciones~=~4}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{pos~=~4} \\ \texttt{comparaciones~=~8}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `po-linear/3/7`
+**Ejemplo, nivel Difícil** — `po-linear/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2556,15 +2560,15 @@ Campos de respuesta:
 
 ### Búsqueda binaria (`po-binary`)
 
-Salida de programas con búsqueda binaria en un arreglo ordenado, que imprimen lo, mid y hi en cada vuelta: un valor que está (básico); uno que no está, con la posición donde iría (intermedio); la primera aparición en un arreglo con repetidos, que sigue buscando a la izquierda al encontrarlo (avanzado). Trampas: redondear mid hacia arriba, while (lo < hi) y detenerse en la primera coincidencia.
+Salida de programas con búsqueda binaria en un arreglo ordenado, que imprimen lo, mid y hi en cada vuelta: un valor que está (normal); uno que no está, con la posición donde iría (intermedio); la primera aparición en un arreglo con repetidos, que sigue buscando a la izquierda al encontrarlo (difícil). Trampas: redondear mid hacia arriba, while (lo < hi) y detenerse en la primera coincidencia.
 
 **Ejemplo, nivel Básico** — `po-binary/1/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{lo~=~0,~mid~=~3,~hi~=~7} \\ \texttt{lo~=~0,~mid~=~1,~hi~=~2} \\ \texttt{lo~=~2,~mid~=~2,~hi~=~2} \\ \texttt{pos~=~2}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{lo~=~0,~mid~=~3,~hi~=~7} \\ \texttt{lo~=~4,~mid~=~5,~hi~=~7} \\ \texttt{lo~=~4,~mid~=~4,~hi~=~4} \\ \texttt{pos~=~4}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `po-binary/3/7`
+**Ejemplo, nivel Difícil** — `po-binary/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2576,7 +2580,7 @@ Campos de respuesta:
 
 ### Ordenamiento paso a paso (`po-sort`)
 
-Salida de programas que imprimen el arreglo después de cada pasada: burbuja o selección (básico); inserción, o la burbuja que termina cuando una pasada no intercambia nada (intermedio); selección descendente sobre arreglos paralelos, o selección que cuenta solo los intercambios necesarios (avanzado). Las trampas son las salidas de los otros algoritmos con los mismos datos.
+Salida de programas que imprimen el arreglo después de cada pasada: burbuja o selección (normal); inserción, o la burbuja que termina cuando una pasada no intercambia nada (intermedio); selección descendente sobre arreglos paralelos, o selección que cuenta solo los intercambios necesarios (difícil). Las trampas son las salidas de los otros algoritmos con los mismos datos.
 
 **Ejemplo, nivel Básico** — `po-sort/1/7`
 
@@ -2584,7 +2588,7 @@ Salida de programas que imprimen el arreglo después de cada pasada: burbuja o s
 
 Respuesta: $\begin{array}{l}\texttt{2~34~12~27~35~} \\ \texttt{2~12~27~34~35~} \\ \texttt{2~12~27~34~35~} \\ \texttt{2~12~27~34~35~} \\ \texttt{2~12~27~34~35~}\end{array}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `po-sort/3/7`
+**Ejemplo, nivel Difícil** — `po-sort/4/7`
 
 > ¿Qué imprime el programa?
 
@@ -2596,7 +2600,7 @@ Campos de respuesta:
 
 ### Completar el algoritmo (`po-complete`)
 
-Elegir la condición o la instrucción que falta para que el programa imprima la salida dada: la comparación de la burbuja o de la selección (básico); la condición del while de la inserción, donde importa el orden de j >= 0 && a[j] > t (intermedio); una línea de la búsqueda binaria: lo <= hi, lo = mid + 1 o hi = mid - 1 (avanzado).
+Elegir la condición o la instrucción que falta para que el programa imprima la salida dada: la comparación de la burbuja o de la selección (normal); la condición del while de la inserción, donde importa el orden de j >= 0 && a[j] > t (intermedio); una línea de la búsqueda binaria: lo <= hi, lo = mid + 1 o hi = mid - 1 (difícil).
 
 **Ejemplo, nivel Básico** — `po-complete/1/7`
 
@@ -2606,7 +2610,7 @@ Elegir la condición o la instrucción que falta para que el programa imprima la
 
 Respuesta: $\texttt{a[j]~>~a[j~+~1]}$ · 2 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `po-complete/3/7`
+**Ejemplo, nivel Difícil** — `po-complete/4/7`
 
 > ¿Qué va en el espacio en blanco para que el programa imprima la salida de abajo?
 >
@@ -2630,21 +2634,21 @@ Notación del tema: [glosario](glosario.md#escritura-de-programas).
 
 ### Funciones numéricas (`pw-num`)
 
-Escribir una función que recibe enteros y devuelve un entero, verificada con casos de prueba: decisiones sin ciclos como el mayor o la mediana de tres, el signo o el año bisiesto (básico); ciclos sobre dígitos o rangos: suma de dígitos, número invertido, factorial, potencia, divisores, máximo común divisor (intermedio); primos, números perfectos, Fibonacci, Collatz, capicúas, combinaciones y la suma de primos con una función auxiliar (avanzado).
+Escribir una función que recibe enteros y devuelve un entero, verificada con casos de prueba: decisiones sin ciclos como el mayor o la mediana de tres, el signo o el año bisiesto (normal); ciclos sobre dígitos o rangos: suma de dígitos, número invertido, factorial, potencia, divisores, máximo común divisor (intermedio); primos, números perfectos, Fibonacci, Collatz, capicúas, combinaciones y la suma de primos con una función auxiliar (difícil).
 
 **Ejemplo, nivel Básico** — `pw-num/1/7`
 
 > - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
-> - Ejemplo: `mayor(13, 33, 6)` devuelve `33`.
-> - Ejemplo: `mayor(-5, -16, -26)` devuelve `-5`.
+> - Ejemplo: `mayor(10, 30, 5)` devuelve `30`.
+> - Ejemplo: `mayor(-3, -12, -23)` devuelve `-3`.
 > - Ejemplo: `mayor(-4, 0, -8)` devuelve `0`.
 > - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
 >
 > Escribe la función `mayor`, que devuelve el mayor de los tres enteros `a`, `b` y `c`.
 
-Respuesta: $\begin{array}{l}\texttt{mayor(13,~33,~6)}\;\to\;\texttt{33} \\[2pt] \texttt{mayor(-5,~-16,~-26)}\;\to\;\texttt{-5} \\[2pt] \texttt{mayor(-4,~0,~-8)}\;\to\;\texttt{0} \\[2pt] \texttt{mayor(5,~9,~9)}\;\to\;\texttt{9} \\[2pt] \texttt{mayor(32,~11,~7)}\;\to\;\texttt{32} \\[2pt] \texttt{mayor(3,~16,~35)}\;\to\;\texttt{35} \\[2pt] \texttt{mayor(7,~7,~7)}\;\to\;\texttt{7}\end{array}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{mayor(10,~30,~5)}\;\to\;\texttt{30} \\[2pt] \texttt{mayor(-3,~-12,~-23)}\;\to\;\texttt{-3} \\[2pt] \texttt{mayor(-4,~0,~-8)}\;\to\;\texttt{0} \\[2pt] \texttt{mayor(5,~9,~9)}\;\to\;\texttt{9} \\[2pt] \texttt{mayor(30,~10,~6)}\;\to\;\texttt{30} \\[2pt] \texttt{mayor(1,~13,~32)}\;\to\;\texttt{32} \\[2pt] \texttt{mayor(7,~7,~7)}\;\to\;\texttt{7}\end{array}$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pw-num/3/7`
+**Ejemplo, nivel Difícil** — `pw-num/4/7`
 
 > - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
 > - Ejemplo: `esPrimo(13)` devuelve `1`.
@@ -2658,9 +2662,9 @@ Respuesta: $\begin{array}{l}\texttt{esPrimo(13)}\;\to\;\texttt{1} \\[2pt] \textt
 
 Campos de respuesta:
 
-- `main`: El código de la función bisiesto en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 8 casos de prueba. Ejemplos: `#include <stdio.h>
+- `main`: El código de la función signo en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 6 casos de prueba. Ejemplos: `#include <stdio.h>
 
-int bisiesto(int anio) {
+int signo(int x) {
     
 }
 `.
@@ -2668,7 +2672,7 @@ int bisiesto(int anio) {
 
 ### Patrones e impresión (`pw-print`)
 
-Escribir una función void que imprime, verificada con su salida exacta: una línea o una lista como contar hasta n, los pares, una cuenta regresiva o la tabla de multiplicar (básico); ciclos anidados: triángulos, rectángulos, filas de números y divisores (intermedio); patrones con espacios y condiciones: pirámide centrada, cuadrado hueco, tablero, equis y triángulo de Floyd (avanzado).
+Escribir una función void que imprime, verificada con su salida exacta: una línea o una lista como contar hasta n, los pares, una cuenta regresiva o la tabla de multiplicar (normal); ciclos anidados: triángulos, rectángulos, filas de números y divisores (intermedio); patrones con espacios y condiciones: pirámide centrada, cuadrado hueco, tablero, equis y triángulo de Floyd (difícil).
 
 **Ejemplo, nivel Básico** — `pw-print/1/7`
 
@@ -2681,7 +2685,7 @@ Escribir una función void que imprime, verificada con su salida exacta: una lí
 
 Respuesta: $\begin{array}{l}\texttt{cuentaHasta(4)}\;\to\;\texttt{1~2~3~4} \\[2pt] \texttt{cuentaHasta(12)}\;\to\;\texttt{1~2~3~4~5~6~7~8~9~10~11~12} \\[2pt] \texttt{cuentaHasta(20)}\;\to\;\texttt{1~2~3~4~5~6~7~8~9~10~11~12~13~14~15~16~17~18~19~20} \\[2pt] \texttt{cuentaHasta(1)}\;\to\;\texttt{1} \\[2pt] \texttt{cuentaHasta(2)}\;\to\;\texttt{1~2} \\[2pt] \texttt{cuentaHasta(3)}\;\to\;\texttt{1~2~3} \\[2pt] \texttt{cuentaHasta(15)}\;\to\;\texttt{1~2~3~4~5~6~7~8~9~10~11~12~13~14~15}\end{array}$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pw-print/3/7`
+**Ejemplo, nivel Difícil** — `pw-print/4/7`
 
 > - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
 > - Ejemplo: `piramide(3)` imprime $\begin{array}{l}\texttt{~~*} \\ \texttt{~***} \\ \texttt{*****}\end{array}$.
@@ -2694,9 +2698,9 @@ Respuesta: $\begin{array}{l}\texttt{piramide(3)}\;\to\;\begin{array}{l}\texttt{~
 
 Campos de respuesta:
 
-- `main`: El código de la función tabla en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 7 casos de prueba. Ejemplos: `#include <stdio.h>
+- `main`: El código de la función cuentaRegresiva en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 6 casos de prueba. Ejemplos: `#include <stdio.h>
 
-void tabla(int n) {
+void cuentaRegresiva(int n) {
     
 }
 `.
@@ -2704,21 +2708,21 @@ void tabla(int n) {
 
 ### Funciones con arreglos (`pw-arr`)
 
-Escribir una función que recibe un arreglo de int y su tamaño, verificada con casos de prueba: un recorrido que acumula, como la suma, el máximo, el mínimo, el promedio o cuántos cumplen una condición (básico); posición del máximo, apariciones, si está ordenado, e invertir o rotar el arreglo en su lugar (intermedio); ordenar, segundo mayor, el más frecuente, búsqueda binaria, la mayor suma consecutiva y mover los ceros al final (avanzado).
+Escribir una función que recibe un arreglo de int y su tamaño, verificada con casos de prueba: un recorrido que acumula, como la suma, el máximo, el mínimo, el promedio o cuántos cumplen una condición (normal); posición del máximo, apariciones, si está ordenado, e invertir o rotar el arreglo en su lugar (intermedio); ordenar, segundo mayor, el más frecuente, búsqueda binaria, la mayor suma consecutiva y mover los ceros al final (difícil).
 
 **Ejemplo, nivel Básico** — `pw-arr/1/7`
 
 > - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
-> - Ejemplo: `suma({2, 20, 14, 11, 9}, 5)` devuelve `56`.
-> - Ejemplo: `suma({-1, -5, 1, 5, -5, -7}, 6)` devuelve `-12`.
-> - Ejemplo: `suma({0, 0, 0}, 3)` devuelve `0`.
+> - Ejemplo: `suma({1, 20, 11, 7, 4}, 5)` devuelve `43`.
+> - Ejemplo: `suma({2, -3, 0, 0, -6, 0}, 6)` devuelve `-7`.
+> - Ejemplo: `suma({66, 55, 98, 54, 89, 52, 51, 51, 55, 66}, 10)` devuelve `637`.
 > - Además de los ejemplos, se prueba con otros casos (6 en total), incluidos los extremos.
 >
 > Escribe la función `suma`, que devuelve la suma de los `n` elementos del arreglo `a`.
 
-Respuesta: $\begin{array}{l}\texttt{suma(\{2,~20,~14,~11,~9\},~5)}\;\to\;\texttt{56} \\[2pt] \texttt{suma(\{-1,~-5,~1,~5,~-5,~-7\},~6)}\;\to\;\texttt{-12} \\[2pt] \texttt{suma(\{0,~0,~0\},~3)}\;\to\;\texttt{0} \\[2pt] \texttt{suma(\{75,~59,~68,~64,~76,~64,~98,~62,~93,~59\},~10)}\;\to\;\texttt{718} \\[2pt] \texttt{suma(\{-5,~-5,~-5,~-5\},~4)}\;\to\;\texttt{-20} \\[2pt] \texttt{suma(\{5\},~1)}\;\to\;\texttt{5}\end{array}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{suma(\{1,~20,~11,~7,~4\},~5)}\;\to\;\texttt{43} \\[2pt] \texttt{suma(\{2,~-3,~0,~0,~-6,~0\},~6)}\;\to\;\texttt{-7} \\[2pt] \texttt{suma(\{66,~55,~98,~54,~89,~52,~51,~51,~55,~66\},~10)}\;\to\;\texttt{637} \\[2pt] \texttt{suma(\{0,~0,~0\},~3)}\;\to\;\texttt{0} \\[2pt] \texttt{suma(\{1\},~1)}\;\to\;\texttt{1} \\[2pt] \texttt{suma(\{-5,~-5,~-5,~-5\},~4)}\;\to\;\texttt{-20}\end{array}$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pw-arr/3/7`
+**Ejemplo, nivel Difícil** — `pw-arr/4/7`
 
 > - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
 > - Ejemplo: `ordena({4, 49, 35, 27, 21, 24}, 6)` deja el arreglo en `{4, 21, 24, 27, 35, 49}`.
@@ -2742,21 +2746,21 @@ int promedio(int a[], int n) {
 
 ### Funciones con cadenas (`pw-str`)
 
-Escribir una función que recibe una cadena (char s[] en C, string en C++, String en Java, &str en Rust) y la recorre carácter por carácter, verificada con casos de prueba: contar una letra, las vocales, los dígitos o las mayúsculas (básico); primera y última posición de una letra, palíndromo, suma de los dígitos y número de palabras (intermedio); convertir a entero como atoi, la palabra más larga, la racha más larga, anagramas, comparar dos cadenas como strcmp y cuántas letras distintas (avanzado).
+Escribir una función que recibe una cadena (char s[] en C, string en C++, String en Java, &str en Rust) y la recorre carácter por carácter, verificada con casos de prueba: contar una letra, las vocales, los dígitos o las mayúsculas (normal); primera y última posición de una letra, palíndromo, suma de los dígitos y número de palabras (intermedio); convertir a entero como atoi, la palabra más larga, la racha más larga, anagramas, comparar dos cadenas como strcmp y cuántas letras distintas (difícil).
 
 **Ejemplo, nivel Básico** — `pw-str/1/7`
 
 > - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
-> - Ejemplo: `cuentaLetra("examen codigo ciudad nube")` devuelve `2`.
-> - Ejemplo: `cuentaLetra("camino arbol")` devuelve `2`.
+> - Ejemplo: `cuentaLetra("dia ciudad silla mar")` devuelve `4`.
+> - Ejemplo: `cuentaLetra("arbol gato")` devuelve `2`.
 > - Ejemplo: `cuentaLetra("AaA")` devuelve `1`.
 > - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
 >
 > Escribe la función `cuentaLetra`, que devuelve cuántas veces aparece la letra `'a'` (minúscula) en la cadena `s`.
 
-Respuesta: $\begin{array}{l}\texttt{cuentaLetra("examen~codigo~ciudad~nube")}\;\to\;\texttt{2} \\[2pt] \texttt{cuentaLetra("camino~arbol")}\;\to\;\texttt{2} \\[2pt] \texttt{cuentaLetra("AaA")}\;\to\;\texttt{1} \\[2pt] \texttt{cuentaLetra("libro~luna~lista~ciudad~mar~fuego")}\;\to\;\texttt{4} \\[2pt] \texttt{cuentaLetra("")}\;\to\;\texttt{0} \\[2pt] \texttt{cuentaLetra("aaaaa")}\;\to\;\texttt{5} \\[2pt] \texttt{cuentaLetra("verde")}\;\to\;\texttt{0}\end{array}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{cuentaLetra("dia~ciudad~silla~mar")}\;\to\;\texttt{4} \\[2pt] \texttt{cuentaLetra("arbol~gato")}\;\to\;\texttt{2} \\[2pt] \texttt{cuentaLetra("AaA")}\;\to\;\texttt{1} \\[2pt] \texttt{cuentaLetra("gato~perro~azul~silla~perro~luna")}\;\to\;\texttt{4} \\[2pt] \texttt{cuentaLetra("")}\;\to\;\texttt{0} \\[2pt] \texttt{cuentaLetra("aaaaa")}\;\to\;\texttt{5} \\[2pt] \texttt{cuentaLetra("fuego")}\;\to\;\texttt{0}\end{array}$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pw-str/3/7`
+**Ejemplo, nivel Difícil** — `pw-str/4/7`
 
 > - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
 > - Ejemplo: `aEntero("6289")` devuelve `6289`.
@@ -2770,10 +2774,10 @@ Respuesta: $\begin{array}{l}\texttt{aEntero("6289")}\;\to\;\texttt{6289} \\[2pt]
 
 Campos de respuesta:
 
-- `main`: El código de la función cuentaDigitos en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 7 casos de prueba. Ejemplos: `#include <stdio.h>
+- `main`: El código de la función cuentaVocales en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 7 casos de prueba. Ejemplos: `#include <stdio.h>
 #include <string.h>
 
-int cuentaDigitos(char s[]) {
+int cuentaVocales(char s[]) {
     
 }
 `.
@@ -2781,22 +2785,22 @@ int cuentaDigitos(char s[]) {
 
 ### Funciones con matrices (`pw-mat`)
 
-Escribir una función que recibe una matriz de enteros (int m[][C] en C y C++, int[][] en Java, lista de listas en Python, &[[i32; C]] en Rust) y la recorre con dos índices, verificada con casos de prueba: suma total, cuántos pares, suma de un renglón o de una columna (básico); máximo, traza, diagonal secundaria, renglón de mayor suma, multiplicar por un número y suma del borde (intermedio); simétrica, triangular superior, cuadrado mágico, transponer en su lugar y puntos silla (avanzado).
+Escribir una función que recibe una matriz de enteros (int m[][C] en C y C++, int[][] en Java, lista de listas en Python, &[[i32; C]] en Rust) y la recorre con dos índices, verificada con casos de prueba: suma total, cuántos pares, suma de un renglón o de una columna (normal); máximo, traza, diagonal secundaria, renglón de mayor suma, multiplicar por un número y suma del borde (intermedio); simétrica, triangular superior, cuadrado mágico, transponer en su lugar y puntos silla (difícil).
 
 **Ejemplo, nivel Básico** — `pw-mat/1/7`
 
 > - La matriz tiene 3 columnas: en C y C++ se recibe como `int m[][3]` (el número de columnas va en la firma), en Java como `int[][] m`, en Python como una lista de listas y en Rust como `&[[i32; 3]]`.
 > - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
-> - Ejemplo: `sumaTotal({{9, 6, 5}, {4, 4, 2}}, 2, 3)` devuelve `30`.
-> - Ejemplo: `sumaTotal({{1, 4, -5}, {-7, 5, 0}, {-6, -3, -4}}, 3, 3)` devuelve `-15`.
-> - Ejemplo: `sumaTotal({{5, 3, 9}}, 1, 3)` devuelve `17`.
+> - Ejemplo: `sumaTotal({{9, 5, 3}, {1, 2, 0}}, 2, 3)` devuelve `20`.
+> - Ejemplo: `sumaTotal({{-3, 0, 0}, {-6, 0, 1}, {3, 9, 7}}, 3, 3)` devuelve `11`.
+> - Ejemplo: `sumaTotal({{1, 1, 1}}, 1, 3)` devuelve `3`.
 > - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
 >
 > Escribe la función `sumaTotal`, que devuelve la suma de todos los elementos de la matriz `m`, de `f` renglones y `c` columnas.
 
-Respuesta: $\begin{array}{l}\texttt{sumaTotal(\{\{9,~6,~5\},~\{4,~4,~2\}\},~2,~3)}\;\to\;\texttt{30} \\[2pt] \texttt{sumaTotal(\{\{1,~4,~-5\},~\{-7,~5,~0\},~\{-6,~-3,~-4\}\},~3,~3)}\;\to\;\texttt{-15} \\[2pt] \texttt{sumaTotal(\{\{5,~3,~9\}\},~1,~3)}\;\to\;\texttt{17} \\[2pt] \texttt{sumaTotal(\{\{-16,~-3,~-17\},~\{-18,~-17,~-15\},~\{-10,~-5,~-19\},~\{-2,~-9,~-8\}\},~4,~3)}\;\to\;\texttt{-139} \\[2pt] \texttt{sumaTotal(\{\{18,~47,~13\},~\{43,~33,~-46\},~\{-33,~-14,~-8\},~\{-48,~-42,~27\}\},~4,~3)}\;\to\;\texttt{-10} \\[2pt] \texttt{sumaTotal(\{\{7,~7,~7\},~\{7,~7,~7\},~\{7,~7,~7\}\},~3,~3)}\;\to\;\texttt{63} \\[2pt] \texttt{sumaTotal(\{\{0,~0,~0\},~\{0,~0,~0\}\},~2,~3)}\;\to\;\texttt{0}\end{array}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{sumaTotal(\{\{9,~5,~3\},~\{1,~2,~0\}\},~2,~3)}\;\to\;\texttt{20} \\[2pt] \texttt{sumaTotal(\{\{-3,~0,~0\},~\{-6,~0,~1\},~\{3,~9,~7\}\},~3,~3)}\;\to\;\texttt{11} \\[2pt] \texttt{sumaTotal(\{\{1,~1,~1\}\},~1,~3)}\;\to\;\texttt{3} \\[2pt] \texttt{sumaTotal(\{\{-7,~-13,~-1\},~\{-17,~-7,~-9\},~\{-10,~-19,~-9\},~\{-18,~-15,~-1\}\},~4,~3)}\;\to\;\texttt{-126} \\[2pt] \texttt{sumaTotal(\{\{0,~0,~0\},~\{0,~0,~0\}\},~2,~3)}\;\to\;\texttt{0} \\[2pt] \texttt{sumaTotal(\{\{7,~7,~7\},~\{7,~7,~7\},~\{7,~7,~7\}\},~3,~3)}\;\to\;\texttt{63} \\[2pt] \texttt{sumaTotal(\{\{2,~10,~0\},~\{31,~11,~-46\},~\{26,~7,~-1\},~\{6,~22,~0\}\},~4,~3)}\;\to\;\texttt{68}\end{array}$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pw-mat/3/7`
+**Ejemplo, nivel Difícil** — `pw-mat/4/7`
 
 > - La matriz tiene 3 columnas: en C y C++ se recibe como `int m[][3]` (el número de columnas va en la firma), en Java como `int[][] m`, en Python como una lista de listas y en Rust como `&[[i32; 3]]`.
 > - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
@@ -2813,7 +2817,7 @@ Campos de respuesta:
 
 - `main`: El código de la función sumaTotal en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 7 casos de prueba. Ejemplos: `#include <stdio.h>
 
-int sumaTotal(int m[][4], int f, int c) {
+int sumaTotal(int m[][3], int f, int c) {
     
 }
 `.
@@ -2821,23 +2825,23 @@ int sumaTotal(int m[][4], int f, int c) {
 
 ### Funciones con estructuras (`pw-st`)
 
-Escribir una función que recibe una estructura de campos enteros (struct en C y C++, una clase en Java y Python, struct en Rust) o un arreglo de ellas, verificada con casos de prueba: área y perímetro de un rectángulo, una hora en minutos, el cuadrante de un punto, el valor de un producto y la distancia entre dos puntos (básico); mover un punto, avanzar una hora, escalar un rectángulo y vender un producto por referencia, y aprobados, promedio, valor del inventario y subir notas en un arreglo (intermedio); el mejor alumno, buscar un producto, ordenar por nota, aplicar un descuento, el punto más cercano al origen y la hora más temprana (avanzado).
+Escribir una función que recibe una estructura de campos enteros (struct en C y C++, una clase en Java y Python, struct en Rust) o un arreglo de ellas, verificada con casos de prueba: área y perímetro de un rectángulo, una hora en minutos, el cuadrante de un punto, el valor de un producto y la distancia entre dos puntos (normal); mover un punto, avanzar una hora, escalar un rectángulo y vender un producto por referencia, y aprobados, promedio, valor del inventario y subir notas en un arreglo (intermedio); el mejor alumno, buscar un producto, ordenar por nota, aplicar un descuento, el punto más cercano al origen y la hora más temprana (difícil).
 
 **Ejemplo, nivel Básico** — `pw-st/1/7`
 
 > - La estructura `Rect` tiene los campos `ancho` y `alto` (enteros, en ese orden) y ya está definida en el código inicial (en Java y Python, como una clase con su constructor). En las llamadas de ejemplo, `{4, 7}` es un Rect con `ancho` = 4, `alto` = 7.
 > - Se recibe por valor (una copia): `struct Rect r` en C, `Rect r` en C++ y Java, y `r: Rect` en Rust; los campos se leen con `r.ancho`.
 > - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
-> - Ejemplo: `area({2, 30})` devuelve `60`.
-> - Ejemplo: `area({21, 16})` devuelve `336`.
+> - Ejemplo: `area({1, 29})` devuelve `29`.
+> - Ejemplo: `area({16, 10})` devuelve `160`.
 > - Ejemplo: `area({1, 30})` devuelve `30`.
 > - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
 >
 > Escribe la función `area`, que devuelve el área del rectángulo `r` (su `ancho` por su `alto`).
 
-Respuesta: $\begin{array}{l}\texttt{area(\{2,~30\})}\;\to\;\texttt{60} \\[2pt] \texttt{area(\{21,~16\})}\;\to\;\texttt{336} \\[2pt] \texttt{area(\{1,~30\})}\;\to\;\texttt{30} \\[2pt] \texttt{area(\{13,~14\})}\;\to\;\texttt{182} \\[2pt] \texttt{area(\{250,~100\})}\;\to\;\texttt{25000} \\[2pt] \texttt{area(\{7,~7\})}\;\to\;\texttt{49} \\[2pt] \texttt{area(\{1,~1\})}\;\to\;\texttt{1}\end{array}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{area(\{1,~29\})}\;\to\;\texttt{29} \\[2pt] \texttt{area(\{16,~10\})}\;\to\;\texttt{160} \\[2pt] \texttt{area(\{1,~30\})}\;\to\;\texttt{30} \\[2pt] \texttt{area(\{6,~8\})}\;\to\;\texttt{48} \\[2pt] \texttt{area(\{250,~100\})}\;\to\;\texttt{25000} \\[2pt] \texttt{area(\{7,~7\})}\;\to\;\texttt{49} \\[2pt] \texttt{area(\{1,~1\})}\;\to\;\texttt{1}\end{array}$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pw-st/3/7`
+**Ejemplo, nivel Difícil** — `pw-st/4/7`
 
 > - La estructura `Alumno` tiene los campos `id` y `nota` (enteros, en ese orden) y ya está definida en el código inicial (en Java y Python, como una clase con su constructor). En las llamadas de ejemplo, `{12, 85}` es un Alumno con `id` = 12, `nota` = 85, y `{{…}, {…}}` un arreglo de ellos.
 > - El arreglo se recibe como `struct Alumno g[]` en C, `Alumno g[]` en C++, `Alumno[] g` en Java, una lista de objetos en Python y `&[Alumno]` en Rust; el campo de un elemento se lee con `g[i].nota`.
@@ -2853,14 +2857,14 @@ Respuesta: $\begin{array}{l}\texttt{mejorAlumno(\{\{4,~86\},~\{26,~19\},~\{2,~56
 
 Campos de respuesta:
 
-- `main`: El código de la función cuadrante en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 8 casos de prueba. Ejemplos: `#include <stdio.h>
+- `main`: El código de la función aMinutos en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 7 casos de prueba. Ejemplos: `#include <stdio.h>
 
-struct Punto {
-    int x;
-    int y;
+struct Hora {
+    int h;
+    int m;
 };
 
-int cuadrante(struct Punto p) {
+int aMinutos(struct Hora t) {
     
 }
 `.
@@ -2868,7 +2872,7 @@ int cuadrante(struct Punto p) {
 
 ### Funciones recursivas (`pw-rec`)
 
-Escribir una función recursiva, sin ciclos, verificada con casos de prueba y revisando que se llame a sí misma: factorial, suma de 1 a n, potencia y producto por sumas (básico); suma y cantidad de dígitos, máximo común divisor, Fibonacci y la representación binaria (intermedio); suma, máximo y apariciones en un arreglo, palíndromo entre dos índices, combinaciones con el triángulo de Pascal y las torres de Hanoi (avanzado).
+Escribir una función recursiva, sin ciclos, verificada con casos de prueba y revisando que se llame a sí misma: factorial, suma de 1 a n, potencia y producto por sumas (normal); suma y cantidad de dígitos, máximo común divisor, Fibonacci y la representación binaria (intermedio); suma, máximo y apariciones en un arreglo, palíndromo entre dos índices, combinaciones con el triángulo de Pascal y las torres de Hanoi (difícil).
 
 **Ejemplo, nivel Básico** — `pw-rec/1/7`
 
@@ -2882,7 +2886,7 @@ Escribir una función recursiva, sin ciclos, verificada con casos de prueba y re
 
 Respuesta: $\begin{array}{l}\texttt{factorial(4)}\;\to\;\texttt{24} \\[2pt] \texttt{factorial(9)}\;\to\;\texttt{362880} \\[2pt] \texttt{factorial(10)}\;\to\;\texttt{3628800} \\[2pt] \texttt{factorial(0)}\;\to\;\texttt{1} \\[2pt] \texttt{factorial(1)}\;\to\;\texttt{1} \\[2pt] \texttt{factorial(2)}\;\to\;\texttt{2} \\[2pt] \texttt{factorial(12)}\;\to\;\texttt{479001600}\end{array}$ · 3 pasos de solución · 2 pistas
 
-**Ejemplo, nivel Avanzado** — `pw-rec/3/7`
+**Ejemplo, nivel Difícil** — `pw-rec/4/7`
 
 > - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
 > - Ejemplo: `sumaArreglo({2, 20, 14, 11, 9}, 5)` devuelve `56`.
@@ -2896,9 +2900,9 @@ Respuesta: $\begin{array}{l}\texttt{sumaArreglo(\{2,~20,~14,~11,~9\},~5)}\;\to\;
 
 Campos de respuesta:
 
-- `main`: El código de la función potencia en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 8 casos de prueba. Ejemplos: `#include <stdio.h>
+- `main`: El código de la función sumaHasta en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 6 casos de prueba. Ejemplos: `#include <stdio.h>
 
-int potencia(int b, int e) {
+int sumaHasta(int n) {
     
 }
 `.

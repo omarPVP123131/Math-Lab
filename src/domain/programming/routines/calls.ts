@@ -1,7 +1,7 @@
-// Llamadas y valor de retorno: salida de un programa que llama a funciones. Nivel 1: una función sin
+// Llamadas y valor de retorno: salida de un programa que llama a funciones. Nivel normal: una función sin
 // ciclos (cuadrado, mayor, valor absoluto, lineal, signo) llamada con literales, variables, expresiones y
-// llamadas anidadas. Nivel 2: una función con un ciclo (suma, factorial, potencia, cifras, divisores,
-// primo, mcd) llamada dentro de un for. Nivel 3: una función que llama a otra (mcm con mcd, contar primos,
+// llamadas anidadas. Nivel intermedio: una función con un ciclo (suma, factorial, potencia, cifras, divisores,
+// primo, mcd) llamada dentro de un for. Nivel difícil: una función que llama a otra (mcm con mcd, contar primos,
 // raíz digital, combinaciones) y una función void que imprime.
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';

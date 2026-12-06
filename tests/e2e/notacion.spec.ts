@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 import { axe, openExercise } from './helpers';
 
 test('muestra la notación del ejercicio y del tema', async ({ page }) => {
-  await openExercise(page, 's-ops/2/5');
+  await openExercise(page, 's-ops/3/5');
   const open = page.getByRole('button', { name: 'Notación y abreviaturas' });
   await open.click();
   const dialog = page.getByRole('dialog', { name: 'Notación' });
@@ -32,7 +32,7 @@ test('muestra la notación del ejercicio y del tema', async ({ page }) => {
 
 test('se abre con Alt+G en el tema del ejercicio', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Atajo de teclado físico');
-  await openExercise(page, 'c-eq/1/77');
+  await openExercise(page, 'c-eq/2/77');
   await page.keyboard.press('Alt+KeyG');
   const dialog = page.getByRole('dialog', { name: 'Notación' });
   await expect(dialog.getByRole('group', { name: 'Tema' }).getByRole('button', { name: 'Números complejos' })).toHaveAttribute('aria-pressed', 'true');
@@ -42,7 +42,7 @@ test('se abre con Alt+G en el tema del ejercicio', async ({ page, isMobile }) =>
 for (const theme of ['light', 'dark'] as const) {
   test(`sin infracciones de axe (tema ${theme === 'light' ? 'claro' : 'oscuro'})`, async ({ page }) => {
     await page.addInitScript(t => localStorage.setItem('math-lab:prefs:v1', JSON.stringify({ theme: t })), theme);
-    await openExercise(page, 'c-roots/2/11');
+    await openExercise(page, 'c-roots/3/11');
     await page.getByRole('button', { name: 'Notación y abreviaturas' }).click();
     await expect(page.getByRole('dialog', { name: 'Notación' })).toBeVisible();
     const v = await axe(page);

@@ -1,8 +1,8 @@
 // Matrices y funciones: en C y C++ el parámetro matriz debe decir cuántas columnas tiene (int m[][3]),
 // porque para encontrar m[i][j] hay que saltar i filas completas; en Java basta int[][] m. Como con los
-// arreglos, la función trabaja sobre la matriz de quien llama. Nivel 1: una función void que multiplica la
-// matriz y otra que la imprime. Nivel 2: funciones que devuelven un valor (suma de una fila, traza) y una
-// que intercambia dos filas. Nivel 3: sumas acumuladas por fila seguidas de sumas por columna sobre la
+// arreglos, la función trabaja sobre la matriz de quien llama. Nivel normal: una función void que multiplica la
+// matriz y otra que la imprime. Nivel intermedio: funciones que devuelven un valor (suma de una fila, traza) y una
+// que intercambia dos filas. Nivel difícil: sumas acumuladas por fila seguidas de sumas por columna sobre la
 // matriz ya modificada, y una función llamada dos veces.
 // Trampa: la salida si la matriz se copiara al pasarla.
 import type { Generator, Step } from '../../types';
@@ -73,7 +73,7 @@ export const pmParams: Generator = {
   id: 'pm-param',
   topic: 'matrices',
   title: 'Matrices y funciones',
-  description: 'Salida de programas que pasan matrices a funciones (int m[][3] en C y C++, int[][] m en Java), que las modifican a diferencia de los int: escalar la matriz (básico), sumar una fila e intercambiar filas (intermedio), sumas acumuladas por fila seguidas de sumas por columna o de otra llamada (avanzado).',
+  description: 'Salida de programas que pasan matrices a funciones (int m[][3] en C y C++, int[][] m en Java), que las modifican a diferencia de los int: escalar la matriz (normal), sumar una fila e intercambiar filas (intermedio), sumas acumuladas por fila seguidas de sumas por columna o de otra llamada (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

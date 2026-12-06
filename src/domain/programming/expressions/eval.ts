@@ -1,6 +1,6 @@
-// Valor de una expresión entera. Nivel 1: tres o cuatro operaciones sin paréntesis, como
-// 7 + 12 / 5 * 2 (precedencia y división entera). Nivel 2: más operaciones, un grupo entre paréntesis y
-// operandos negativos (-17 / 5 trunca hacia cero; -17 % 5 lleva el signo del dividendo). Nivel 3:
+// Valor de una expresión entera. Nivel normal: tres o cuatro operaciones sin paréntesis, como
+// 7 + 12 / 5 * 2 (precedencia y división entera). Nivel intermedio: más operaciones, un grupo entre paréntesis y
+// operandos negativos (-17 / 5 trunca hacia cero; -17 % 5 lleva el signo del dividendo). Nivel difícil:
 // variables, signo menos y dos grupos entre paréntesis.
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
@@ -126,7 +126,7 @@ export const peEval: Generator = {
   id: 'pe-eval',
   topic: 'expressions',
   title: 'Evaluar expresiones enteras',
-  description: 'Valor de una expresión con +, -, *, / y % entre enteros: precedencia, asociatividad de izquierda a derecha, división entera y residuo con negativos; con variables y paréntesis en el nivel avanzado.',
+  description: 'Valor de una expresión con +, -, *, / y % entre enteros: precedencia, asociatividad de izquierda a derecha, división entera y residuo con negativos; con variables y paréntesis en el nivel difícil.',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

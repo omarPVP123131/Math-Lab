@@ -1,8 +1,8 @@
 // Clases y métodos: un objeto agrupa datos y las operaciones sobre ellos. En C++ y Java son métodos
 // (c.deposita(50), y dentro del método el campo se usa solo: saldo += m); C no tiene clases, y lo mismo se
-// escribe con una estructura y funciones que reciben un apuntador (deposita(&c, 50), con c->saldo). Nivel 1:
+// escribe con una estructura y funciones que reciben un apuntador (deposita(&c, 50), con c->saldo). Nivel normal:
 // una cuenta (depositar y retirar con saldo suficiente) o un contador circular, con una secuencia de llamadas.
-// Nivel 2: dos cuentas, una referencia a una de ellas, un respaldo (copia) y una transferencia. Nivel 3: un
+// Nivel intermedio: dos cuentas, una referencia a una de ellas, un respaldo (copia) y una transferencia. Nivel difícil: un
 // arreglo de cuentas recorrido con un ciclo, con transferencias en cadena.
 // Trampas: retirar sin revisar el saldo, el contador que no se reinicia, la referencia tomada por copia y la
 // copia tomada por objeto compartido.
@@ -118,7 +118,7 @@ export const psClass: Generator = {
   id: 'ps-class',
   topic: 'structs',
   title: 'Clases y métodos',
-  description: 'Salida de programas con objetos y métodos: c.deposita(50) en C++ y Java; en C, una estructura y funciones que reciben su dirección, deposita(&c, 50). Una cuenta o un contador con una secuencia de llamadas (básico); dos cuentas, una referencia, una copia y transferencias (intermedio); un arreglo de cuentas con transferencias en cadena (avanzado).',
+  description: 'Salida de programas con objetos y métodos: c.deposita(50) en C++ y Java; en C, una estructura y funciones que reciben su dirección, deposita(&c, 50). Una cuenta o un contador con una secuencia de llamadas (normal); dos cuentas, una referencia, una copia y transferencias (intermedio); un arreglo de cuentas con transferencias en cadena (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

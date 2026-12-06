@@ -34,7 +34,7 @@ test('la página de Cálculo abre «Aplicaciones de la derivada»', async ({ pag
 });
 
 test('puntos críticos: orden indiferente, falta un valor → parcial, y todo correcto', async ({ page }) => {
-  const id = 'app-crit/1/1';
+  const id = 'app-crit/2/1';
   expect(exOf(id).display).toBe('f(x) = -2x^{3} + 6x^{2} + 48x + 3');
   await openExercise(page, id);
   // Solo uno de los dos puntos críticos (−2 y 4).
@@ -49,7 +49,7 @@ test('puntos críticos: orden indiferente, falta un valor → parcial, y todo co
 });
 
 test('un punto crítico que no es extremo: «ninguno» es la respuesta', async ({ page }) => {
-  const id = 'app-crit/3/1';
+  const id = 'app-crit/4/1';
   const min = partsOf(id).find(p => p.key === 'min')!;
   expect(min.answerTex).toBe('\\text{ninguno}');
   await openExercise(page, id);
@@ -61,7 +61,7 @@ test('un punto crítico que no es extremo: «ninguno» es la respuesta', async (
 });
 
 test('optimización: el decimal aproximado pide el valor exacto; con unidades es correcto', async ({ page }) => {
-  const id = 'app-opt/2/1';
+  const id = 'app-opt/3/1';
   const x = partsOf(id).find(p => p.key === 'x')!;
   await openExercise(page, id);
   const approx = parseReals(x.answerTex)[0].value.toFixed(3);
@@ -74,7 +74,7 @@ test('optimización: el decimal aproximado pide el valor exacto; con unidades es
 });
 
 test('el teclado abre «Números reales» y cambia a intervalos en el campo de intervalo', async ({ page }) => {
-  await openExercise(page, 'app-crit/1/1');
+  await openExercise(page, 'app-crit/2/1');
   await page.locator('math-field[data-key="crit"]').focus();
   await page.getByRole('button', { name: /Teclado/ }).first().click();
   const kb = page.getByRole('region', { name: 'Teclado matemático' });
@@ -89,7 +89,7 @@ test('el teclado abre «Números reales» y cambia a intervalos en el campo de i
 });
 
 test('recta tangente y normal: la tangente en lugar de la normal se marca como error', async ({ page }) => {
-  const id = 'app-tan/3/1';
+  const id = 'app-tan/4/1';
   const [tan] = partsOf(id);
   await openExercise(page, id);
   await fillAll(page, id, { norm: tan.answerTex });
@@ -100,7 +100,7 @@ test('recta tangente y normal: la tangente en lugar de la normal se marca como e
   await expect(feedback(page)).toHaveClass(/correct/);
 });
 
-for (const id of ['app-crit/3/1', 'app-opt/3/2', 'app-tan/2/1']) {
+for (const id of ['app-crit/4/1', 'app-opt/4/2', 'app-tan/3/1']) {
   test(`sin infracciones de axe con la solución abierta (${id})`, async ({ page }) => {
     test.setTimeout(90_000);
     await openExercise(page, id);

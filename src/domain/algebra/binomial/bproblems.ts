@@ -24,7 +24,7 @@ export const binomProblems: Generator = {
 
 const mod = (a: bigint, m: bigint) => ((a % m) + m) % m;
 
-/** Básico: suma de los coeficientes de (A x^e + B)^n (o con dos variables). */
+/** Normal: suma de los coeficientes de (A x^e + B)^n (o con dos variables). */
 function sumCoef(r: Rng, base: Base): Exercise {
   for (;;) {
     const A = q(r.int(1, 5)), B = q(r.nz(-5, 5)), n = r.int(3, 12), two = r.bool(0.4), e = r.pick([1, 1, 2]);
@@ -44,7 +44,7 @@ function sumCoef(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Básico: resto de a^N entre m con a = m t ± 1. */
+/** Normal: resto de a^N entre m con a = m t ± 1. */
 function remainder(r: Rng, base: Base): Exercise {
   const m = r.int(3, 12), t = r.int(1, 4), plus = r.bool(0.5), N = r.int(10, 99);
   const a = m * t + (plus ? 1 : -1), res = plus ? 1 : N % 2 === 0 ? 1 : m - 1;
@@ -155,7 +155,7 @@ function evenSum(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Avanzado: n para que tres coeficientes consecutivos de (1 + x)^n estén en progresión aritmética. */
+/** Difícil: n para que tres coeficientes consecutivos de (1 + x)^n estén en progresión aritmética. */
 function apCoef(r: Rng, base: Base): Exercise {
   // términos T_j, T_{j+1}, T_{j+2}: C(n, j−1), C(n, j), C(n, j+1); n² − (4j + 1)n + 4j² − 2 = 0, Δ = 8j + 9
   const j = r.pick([2, 5, 9, 14, 20, 27, 35, 44]), s = Math.round(Math.sqrt(8 * j + 9));
@@ -181,7 +181,7 @@ function apCoef(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Avanzado: primero n (a partir de un dato), después el término independiente. */
+/** Difícil: primero n (a partir de un dato), después el término independiente. */
 function twoStep(r: Rng, base: Base): Exercise {
   for (;;) {
     const e1 = r.pick([1, 2, 1, 3]), e2 = -r.pick([1, 2, 1]), n = r.int(5, 15);
@@ -214,7 +214,7 @@ function twoStep(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Avanzado: el parámetro a > 0 a partir de un coeficiente. */
+/** Difícil: el parámetro a > 0 a partir de un coeficiente. */
 function findA(r: Rng, base: Base): Exercise {
   for (;;) {
     const a = r.pick([q(2), q(3), q(1, 2), q(4), q(3, 2), q(5), q(2, 3)]), n = r.int(4, 10);

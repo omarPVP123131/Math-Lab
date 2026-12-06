@@ -87,7 +87,7 @@ function finiteRange(g: Generator, r: Rng, d: 1 | 2, seed: number): Exercise {
   };
 }
 
-// ── Nivel avanzado: dominio natural y rango de funciones reales ───────────────
+// ── Nivel difícil: dominio natural y rango de funciones reales ───────────────
 
 function realRange(g: Generator, r: Rng, seed: number): Exercise {
   const fname = r.pick(FN_NAMES);

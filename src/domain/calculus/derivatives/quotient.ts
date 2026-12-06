@@ -1,5 +1,5 @@
-// Regla del cociente con logaritmos: (u/v)' = (u'v − uv')/v². Nivel 1: ln x / xⁿ y xⁿ / ln x;
-// nivel 2: ln x / (ax + b), (ln x)² / x y ln x / √x; nivel 3: (p + q ln x)/(r + s ln x), donde los
+// Regla del cociente con logaritmos: (u/v)' = (u'v − uv')/v². Nivel normal: ln x / xⁿ y xⁿ / ln x;
+// nivel intermedio: ln x / (ax + b), (ln x)² / x y ln x / √x; nivel difícil: (p + q ln x)/(r + s ln x), donde los
 // logaritmos se cancelan en el numerador, y ln x / (x² + c).
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';

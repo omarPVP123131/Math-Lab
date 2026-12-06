@@ -8,8 +8,8 @@
 //  · Área entre curvas: cortes por bisección, la curva de arriba en un punto intermedio, el área como
 //    ∫|f − g| y la integral con signo.
 //  · Cada trampa, escrita como respuesta, recibe su propio mensaje.
-import { makeExercise } from '../src/domain/registry';
-import type { AnswerSpec, Difficulty, ProofPart } from '../src/domain/types';
+import { makeExercise, makeTier } from '../src/domain/registry';
+import type { AnswerSpec, Difficulty, Tier, ProofPart } from '../src/domain/types';
 import { evalFx, parseFx } from '../src/core/real/fx';
 type Ast = ReturnType<typeof parseFx>;
 import { realValue } from '../src/core/real/reals';
@@ -22,7 +22,7 @@ const ok = (c: boolean, msg: string, extra?: unknown) => { checks++; if (!c) { f
 const N = Number(process.env.N ?? 100);
 const close = (a: number, b: number, tol = 1e-7) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
 const part = (ps: ProofPart[], k: string) => ps.find(p => p.key === k)!;
-const LEVELS: Difficulty[] = [1, 2, 3];
+const LEVELS: Tier[] = [1, 2, 3];
 
 function simpson(f: (x: number) => number, a: number, b: number, n = 4000): number {
   if (n % 2) n++;
@@ -95,7 +95,7 @@ const sameList = (a: number[], b: number[], tol = 1e-7) => a.length === b.length
 
 // ─── Sumas de Riemann ─────────────────────────────────────────────────────────────────────────
 for (const d of LEVELS) for (let s = 1; s <= N; s++) {
-  const ex = makeExercise('int-riem', d, s), w = `int-riem d${d} s${s}`;
+  const ex = makeTier('int-riem', d, s), w = `int-riem d${d} s${s}`;
   if (ex.answer.kind !== 'proof') { ok(false, w + ' tipo'); continue; }
   const ps = ex.answer.parts;
   const f = parseFx(ex.display!.replace(/^f\(x\) = /, ''));
@@ -136,7 +136,7 @@ for (const d of LEVELS) for (let s = 1; s <= N; s++) {
 
 // ─── Integral definida ────────────────────────────────────────────────────────────────────────
 for (const d of LEVELS) for (let s = 1; s <= N; s++) {
-  const ex = makeExercise('int-def', d, s), w = `int-def d${d} s${s}`;
+  const ex = makeTier('int-def', d, s), w = `int-def d${d} s${s}`;
   if (ex.answer.kind !== 'proof') { ok(false, w + ' tipo'); continue; }
   const ps = ex.answer.parts;
   const [L, U, body] = parseIntegral(ex.display!);
@@ -169,7 +169,7 @@ for (const d of LEVELS) for (let s = 1; s <= N; s++) {
 
 // ─── Teorema fundamental ──────────────────────────────────────────────────────────────────────
 for (const d of LEVELS) for (let s = 1; s <= N; s++) {
-  const ex = makeExercise('int-ftc', d, s), w = `int-ftc d${d} s${s}`;
+  const ex = makeTier('int-ftc', d, s), w = `int-ftc d${d} s${s}`;
   const spec = ex.answer;
   if (spec.kind !== 'fx') { ok(false, w + ' tipo'); continue; }
   const [Ls, Us, body] = parseIntegral(ex.display!.replace(/^F\(x\) = /, ''));
@@ -188,7 +188,7 @@ for (const d of LEVELS) for (let s = 1; s <= N; s++) {
 
 // ─── Área entre curvas ────────────────────────────────────────────────────────────────────────
 for (const d of LEVELS) for (let s = 1; s <= N; s++) {
-  const ex = makeExercise('int-area', d, s), w = `int-area d${d} s${s}`;
+  const ex = makeTier('int-area', d, s), w = `int-area d${d} s${s}`;
   if (ex.answer.kind !== 'proof') { ok(false, w + ' tipo'); continue; }
   const ps = ex.answer.parts;
   const curves = ex.display!.split('\\qquad').map(c => parseFx(c.trim().replace(/^y = /, '')));
@@ -246,17 +246,17 @@ for (const d of LEVELS) for (let s = 1; s <= N; s++) {
     }
   };
   // 1. ∫₋₁² (2x³ − 3x + 4) dx = 15.
-  exam('int-def/1/74821', String.raw`\int_{-1}^{2} \left(2x^{3} - 3x + 4\right)dx`, { F: String.raw`\frac{x^4}{2} - \frac{3x^2}{2} + 4x`, val: '15' });
+  exam('int-def/2/74821', String.raw`\int_{-1}^{2} \left(2x^{3} - 3x + 4\right)dx`, { F: String.raw`\frac{x^4}{2} - \frac{3x^2}{2} + 4x`, val: '15' });
   // 2. F(x) = ∫₀^{x²+1} √(1 + t⁴) dt ⇒ F′(x) = 2x√(1 + (x² + 1)⁴).
-  exam('int-ftc/2/1329', String.raw`F(x) = \int_{0}^{x^{2} + 1} \sqrt{1 + t^{4}}\,dt`, { main: String.raw`2x\sqrt{1+(x^2+1)^4}` });
+  exam('int-ftc/3/1329', String.raw`F(x) = \int_{0}^{x^{2} + 1} \sqrt{1 + t^{4}}\,dt`, { main: String.raw`2x\sqrt{1+(x^2+1)^4}` });
   // 4. Área entre y = 4 − x² y y = x + 2: cortes x = −2 y x = 1, área 9/2.
-  exam('int-area/1/2722', String.raw`y = -x^{2} + 4 \qquad y = x + 2`, { pts: '-2, 1', top: '4', area: String.raw`\frac{9}{2}` });
+  exam('int-area/2/2722', String.raw`y = -x^{2} + 4 \qquad y = x + 2`, { pts: '-2, 1', top: '4', area: String.raw`\frac{9}{2}` });
   // 8. Área total entre y = x³ y y = x en [−1, 1]: 1/2 (la integral con signo vale 0).
-  exam('int-area/3/42445', String.raw`y = x^{3} \qquad y = x`, { pts: '-1, 0, 1', net: '0', area: String.raw`\frac{1}{2}` });
+  exam('int-area/4/42445', String.raw`y = x^{3} \qquad y = x`, { pts: '-1, 0, 1', net: '0', area: String.raw`\frac{1}{2}` });
   // 10. R₈ de f(x) = 2x² + 1 en [0, 4] con extremos derechos: Δx = 1/2, xᵢ = i/2, R₈ = 55.
-  const riem = makeExercise('int-riem', 1, 181);
+  const riem = makeTier('int-riem', 1, 181);
   ok(riem.display === 'f(x) = 2x^{2} + 1' && riem.prompt.includes(String.raw`[0,\ 4]`) && /n = 8\b/.test(riem.prompt), 'examen int-riem/1/181: enunciado', riem.prompt);
-  exam('int-riem/1/181', 'f(x) = 2x^{2} + 1', { dx: String.raw`\frac{1}{2}`, xi: String.raw`\frac{i}{2}`, term: String.raw`\left(2\cdot\frac{i^2}{4}+1\right)\cdot\frac{1}{2}`, sum: '55' });
+  exam('int-riem/2/181', 'f(x) = 2x^{2} + 1', { dx: String.raw`\frac{1}{2}`, xi: String.raw`\frac{i}{2}`, term: String.raw`\left(2\cdot\frac{i^2}{4}+1\right)\cdot\frac{1}{2}`, sum: '55' });
   // Valores de referencia, calculados aquí de forma independiente.
   ok(close(simpson(x => 2 * x ** 3 - 3 * x + 4, -1, 2), 15), 'examen: integral polinómica');
   let r8 = 0; for (let i = 1; i <= 8; i++) r8 += (2 * (i / 2) ** 2 + 1) * 0.5;

@@ -3,7 +3,7 @@
 //  s-comp — de extensión a comprensión (opción múltiple)
 //  s-rel  — igualdad e inclusión entre conjuntos descritos de distinta forma (opción múltiple)
 import { canon } from '../../../core/parsing';
-import type { Difficulty, Generator, Step } from '../../types';
+import type { Tier, Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { describe, FAMILIES, FAMILY, listTex, N_NOTE, sameSet, type Described } from './comprehension';
@@ -40,7 +40,7 @@ export const toExtension: Generator = {
 const OPTION_IDS = ['a', 'b', 'c', 'd'];
 
 /** Tres distractores con extensión distinta a la correcta y entre sí; preferentemente de la misma familia. */
-function distractors(r: Rng, d: Difficulty, target: Described): Described[] {
+function distractors(r: Rng, d: Tier, target: Described): Described[] {
   const out: Described[] = [];
   const same = [FAMILY[target.family]];
   for (let i = 0; i < 400 && out.length < 3; i++) {
@@ -113,7 +113,7 @@ export const setRelation: Generator = {
   generate(r, d, seed) {
     const target = r.pick<Rel>(['eq', 'sub', 'sup', 'none']);
     const A = describe(r, d, 2, 10);
-    // En el nivel avanzado, B también se describe por comprensión cuando se encuentra una con la relación buscada.
+    // En el nivel difícil, B también se describe por comprensión cuando se encuentra una con la relación buscada.
     let B: Described | null = null;
     if (d === 3) {
       for (let i = 0; i < 300 && !B; i++) {

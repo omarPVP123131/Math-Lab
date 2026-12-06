@@ -4,12 +4,12 @@
 // y la extensión está ordenada y sin repetidos.
 import { Rng } from '../src/domain/rng';
 import { FAMILIES, SEARCH } from '../src/domain/algebra/sets/comprehension';
-import type { Difficulty } from '../src/domain/types';
+import type { Tier } from '../src/domain/types';
 
 const WIDE = 20 * SEARCH;
 const N = Number(process.env.N ?? 300);
 let failed = 0, checked = 0;
-for (const d of [1, 2, 3] as Difficulty[]) {
+for (const d of [1, 2, 3] as Tier[]) {
   for (const fam of FAMILIES[d]) {
     for (let seed = 1; seed <= N; seed++) {
       const x = fam(new Rng(seed * 7919 + d), d);

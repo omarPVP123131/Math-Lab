@@ -3,7 +3,7 @@
 // (a_{n+1} = s·a_n − t·a_{n−1}) con inducción fuerte y dos casos base.
 import { PolyExp } from '../../../core/numbers/polyexp';
 import type { Rng } from '../../rng';
-import type { Difficulty, Exercise, Generator, NTarget, Step, Trap } from '../../types';
+import type { Tier, Exercise, Generator, NTarget, Step, Trap } from '../../types';
 import { meta } from '../../shared';
 import { type At, type Base, P, q, E, conclPart, exprPart, factorAt, hypPart, numPart, plus, polyVTex, powTex, proofExercise } from './shared';
 
@@ -116,7 +116,7 @@ function secondDouble(r: Rng): RecFam {
   };
 }
 
-export function pickRec(r: Rng, d: Difficulty): RecFam {
+export function pickRec(r: Rng, d: Tier): RecFam {
   const k = r.int(0, 2);
   if (d === 1) return k === 2 ? arithSum(r) : affine(r);
   if (d === 2) return k === 2 ? polyTimesExp(r) : affineLinear(r);

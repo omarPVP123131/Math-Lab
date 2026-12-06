@@ -3,7 +3,7 @@ import { announce, focusableWhenScrollable, speechFromHtml } from '../a11y';
 import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
 import { infoById } from '../../domain/catalog';
-import { AREA_LABEL, DIFFICULTY_LABEL, TOPIC_LABEL, areaOf, type CodeLang, type Difficulty } from '../../domain/types';
+import { AREA_LABEL, DIFFICULTIES, DIFFICULTY_HINT, DIFFICULTY_LABEL, TOPIC_LABEL, areaOf, type CodeLang } from '../../domain/types';
 import type { CheckResult } from '../../checking';
 import { clear, h } from '../dom';
 import { rich, tex } from '../adapters/katex';
@@ -36,8 +36,8 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
   // Botones conmutables (no radio): elegir una dificultad genera un ejercicio nuevo, por lo que no
   // debe ocurrir al recorrer las opciones con las flechas.
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Dificultad' });
-  ([1, 2, 3] as Difficulty[]).forEach(d => seg.appendChild(
-    h('button', { type: 'button', 'aria-pressed': 'false', 'data-d': d, title: `${DIFFICULTY_LABEL[d]} (Alt+${d})`, onclick: () => ctl.selectDifficulty(d) }, DIFFICULTY_LABEL[d])));
+  DIFFICULTIES.forEach(d => seg.appendChild(
+    h('button', { type: 'button', 'aria-pressed': 'false', 'data-d': d, title: `${DIFFICULTY_LABEL[d]}: ${DIFFICULTY_HINT[d]} (Alt+${d})`, onclick: () => ctl.selectDifficulty(d) }, DIFFICULTY_LABEL[d])));
   const notation = h('button', { class: 'icon-btn', type: 'button', title: 'Notación y abreviaturas (Alt+G)', 'aria-label': 'Notación y abreviaturas', 'aria-haspopup': 'dialog', onclick: openNotation, html: icon('book') });
   const share = h('button', { class: 'icon-btn', type: 'button', html: icon('share') });
   share.addEventListener('click', async () => {

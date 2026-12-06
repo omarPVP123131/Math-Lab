@@ -16,7 +16,7 @@ Los ejercicios se organizan por materias: **Álgebra superior**, **Cálculo** y 
 ### Práctica
 
 1. **Elegir un tipo de ejercicio** en una tarjeta de tema o en la barra lateral, donde los tipos se agrupan por materia y por tema en secciones plegables y pueden buscarse por nombre (sin distinguir tildes; Enter abre el primer resultado). También puede activarse la **práctica mixta** para recibir tipos aleatorios.
-2. **Elegir la dificultad** junto al título del ejercicio: Básico, Intermedio o Avanzado.
+2. **Elegir la dificultad** junto al título del ejercicio: Básico, Normal, Intermedio o Difícil. Básico tiene los casos más directos (números chicos, pocos pasos); Normal, un solo procedimiento; Intermedio combina ideas o tiene trampas; Difícil, problemas de examen exigentes. Al pasar el puntero por un nivel se ve esta descripción.
 3. **Leer el enunciado.** Los datos (conjuntos, valores, condiciones) aparecen agrupados en un recuadro, uno por línea; debajo figuran la pregunta y, si la hay, la expresión principal destacada. Si algún símbolo no resulta familiar, el botón **Notación y abreviaturas** (icono de libro, junto al selector de dificultad, o Alt+G) explica su significado; véase [Notación](#notación).
 4. **Escribir la respuesta** en el editor matemático. Bajo cada campo se indican el formato esperado, ejemplos válidos y, en tiempo real, si la escritura es correcta.
 5. **Verificar** con el botón correspondiente o con la tecla Enter. La retroalimentación explica el resultado e indica si la comparación fue exacta o numérica.
@@ -122,7 +122,7 @@ Reglas de las estadísticas:
 | Alt+M | Activar o desactivar la práctica mixta |
 | Alt+P | Progreso e historial |
 | Alt+G | Notación y abreviaturas del tema |
-| Alt+1, Alt+2, Alt+3 | Cambiar la dificultad |
+| Alt+1, Alt+2, Alt+3, Alt+4 | Cambiar la dificultad |
 | Flechas, Inicio, Fin | Cambiar de pestaña en el teclado matemático (con el foco en una pestaña) |
 | ? | Ayuda |
 | Esc | Cerrar diálogos y el menú lateral |

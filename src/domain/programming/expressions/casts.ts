@@ -1,7 +1,7 @@
 // Tipos y conversiones: división entera guardada en un double, el alcance de un cast ((double) a / b
 // frente a (double) (a / b)), el orden de izquierda a derecha (a / b * 2.0 frente a 2.0 * a / b) y la
-// conversión a int, que trunca hacia cero. Nivel 1: una declaración. Nivel 2: dos declaraciones que se
-// contrastan. Nivel 3: tres, la última depende de las anteriores.
+// conversión a int, que trunca hacia cero. Nivel normal: una declaración. Nivel intermedio: dos declaraciones que se
+// contrastan. Nivel difícil: tres, la última depende de las anteriores.
 import type { Generator, ProofPart, Step, Trap } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
@@ -54,7 +54,7 @@ const T: Record<string, Make> = {
       trap: () => ({ value: Q.of(Q.of(-m, 4).floor()), message: `La conversión a ${c('int')} trunca hacia cero: con negativos el resultado sube (${c('(int) -2.75')} es ${c('-2')}).` }) };
   },
 };
-/** Declaraciones del nivel 3 que usan una variable double anterior. */
+/** Declaraciones del nivel difícil que usan una variable double anterior. */
 const DEP: Record<string, (k: Ctx, n: string, x: string) => Tpl> = {
   mix: (k, n, x) => ({ name: n, t: 'double', stmt: decl('double', [n, bin('+', v(x), bin('/', A(), B()))]),
     trap: vals => ({ value: vals.get(x)!.add(exact(k)), message: `En ${c(`${x} + a / b`)} la división ${c('a / b')} se hace primero y entre enteros.` }) }),

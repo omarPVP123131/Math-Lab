@@ -1,6 +1,6 @@
-// switch y break: a qué case salta la ejecución y por dónde sigue. Nivel 1: todos los case terminan en
-// break (o el valor cae en default). Nivel 2: case sin break, de modo que la ejecución continúa en los
-// siguientes (fall-through), y etiquetas agrupadas (case 2: case 3:). Nivel 3: un switch dentro de un
+// switch y break: a qué case salta la ejecución y por dónde sigue. Nivel normal: todos los case terminan en
+// break (o el valor cae en default). Nivel intermedio: case sin break, de modo que la ejecución continúa en los
+// siguientes (fall-through), y etiquetas agrupadas (case 2: case 3:). Nivel difícil: un switch dentro de un
 // for que acumula valores con fall-through.
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
@@ -75,7 +75,7 @@ export const pcSwitch: Generator = {
   id: 'pc-switch',
   topic: 'conditionals',
   title: 'switch y break',
-  description: 'Salida de un switch: a qué case salta la ejecución, default, etiquetas agrupadas y case sin break que continúan en los siguientes (fall-through); en el nivel avanzado, dentro de un ciclo for.',
+  description: 'Salida de un switch: a qué case salta la ejecución, default, etiquetas agrupadas y case sin break que continúan en los siguientes (fall-through); en el nivel difícil, dentro de un ciclo for.',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

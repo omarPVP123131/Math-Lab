@@ -4,7 +4,7 @@ import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers'
 import { makeExercise } from '../../src/domain/registry';
 
 test('preimagen con intervalos: cierres mal, después correcta, y solución', async ({ page }) => {
-  await openExercise(page, 'f-img/3/2'); // h⁻¹([-3, 0)) = [1, 2) ∪ (4, 5]
+  await openExercise(page, 'f-img/4/2'); // h⁻¹([-3, 0)) = [1, 2) ∪ (4, 5]
   await typeAnswer(page, '[1,2]\\cup [4,5]');
   await expect(page.locator('.field-status')).toContainText('Escritura correcta');
   await checkButton(page).click();
@@ -22,13 +22,13 @@ test('preimagen con intervalos: cierres mal, después correcta, y solución', as
 });
 
 test('un intervalo mal escrito se señala antes de verificar', async ({ page }) => {
-  await openExercise(page, 'f-range/3/1');
+  await openExercise(page, 'f-range/4/1');
   await typeAnswer(page, '[4,\\infty ]');
   await expect(page.locator('.field-status')).toContainText('paréntesis');
 });
 
 test('clasificar con el diagrama sagital', async ({ page }) => {
-  await openExercise(page, 'f-class/1/1');
+  await openExercise(page, 'f-class/2/1');
   const fig = page.locator('.ex-figure svg.sagittal');
   await expect(fig).toHaveAttribute('aria-label', /Diagrama sagital de la función h, de A = \{1, 2, 3, 4\} en B = \{p, q\}\. Flechas: 1 a q; 2 a p/);
   await page.getByRole('button', { name: 'Inyectiva, pero no sobreyectiva' }).click();
@@ -41,7 +41,7 @@ test('clasificar con el diagrama sagital', async ({ page }) => {
 });
 
 test('rango con letras y teclado de letras', async ({ page }) => {
-  await openExercise(page, 'f-range/1/1');
+  await openExercise(page, 'f-range/2/1');
   await page.getByRole('button', { name: /Teclado/ }).click();
   await expect(page.getByRole('tab', { name: 'Letras' })).toHaveAttribute('aria-selected', 'true');
   await typeAnswer(page, '{s,q,r}');
@@ -50,8 +50,8 @@ test('rango con letras y teclado de letras', async ({ page }) => {
 });
 
 test('el teclado propio escribe intervalos', async ({ page }) => {
-  await openExercise(page, 'f-range/3/2'); // rango ℝ ∖ {3}
-  const ex = makeExercise('f-range', 3, 2);
+  await openExercise(page, 'f-range/4/2'); // rango ℝ ∖ {3}
+  const ex = makeExercise('f-range', 4, 2);
   expect(ex.answerTex).toBe('\\mathbb{R}\\setminus\\{3\\}');
   await page.getByRole('button', { name: /Teclado/ }).click();
   await expect(page.getByRole('tab', { name: 'Intervalos' })).toHaveAttribute('aria-selected', 'true');
@@ -68,7 +68,7 @@ test('el teclado propio escribe intervalos', async ({ page }) => {
 for (const theme of ['light', 'dark'] as const) {
   test(`sin infracciones de axe en funciones (tema ${theme === 'light' ? 'claro' : 'oscuro'})`, async ({ page }) => {
     await page.addInitScript(t => localStorage.setItem('math-lab:prefs:v1', JSON.stringify({ theme: t })), theme);
-    for (const id of ['f-class/1/1', 'f-range/2/3', 'f-img/3/2']) {
+    for (const id of ['f-class/2/1', 'f-range/3/3', 'f-img/4/2']) {
       await openExercise(page, id);
       await page.getByRole('button', { name: /Solución/ }).click();
       await page.getByRole('button', { name: 'Mostrar todo' }).click();
@@ -83,14 +83,14 @@ for (const theme of ['light', 'dark'] as const) {
 
 test('funciones sin conexión', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'escritorio', 'El service worker se prueba una sola vez.');
-  await openExercise(page, 'f-class/2/1');
+  await openExercise(page, 'f-class/3/1');
   await page.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 30_000 });
   await context.setOffline(true);
   await page.reload();
-  await openExercise(page, 'f-img/3/3'); // h⁻¹([-1, ∞)) = [-4, ∞)
+  await openExercise(page, 'f-img/4/3'); // h⁻¹([-1, ∞)) = [-4, ∞)
   await typeAnswer(page, '[-4,\\infty )');
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/);
-  await openExercise(page, 'f-class/1/1');
+  await openExercise(page, 'f-class/2/1');
   await expect(page.locator('.ex-figure svg.sagittal')).toBeVisible();
 });

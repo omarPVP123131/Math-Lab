@@ -3,7 +3,7 @@
 // Todas las condiciones definen conjuntos finitos: las familias con predicado acotan
 // explícitamente los valores posibles, y tests/comprehension.test.ts lo comprueba.
 import type { Rng } from '../../rng';
-import type { Difficulty, Step } from '../../types';
+import type { Tier, Step } from '../../types';
 
 export type Domain = 'N' | 'Z';
 
@@ -58,7 +58,7 @@ const lt = (strict: boolean) => (strict ? '<' : '\\le');
 
 // ─────────────────────────── familias ───────────────────────────
 
-export type Family = (r: Rng, d: Difficulty) => Described;
+export type Family = (r: Rng, d: Tier) => Described;
 
 const interval: Family = r => {
   if (r.bool(0.35)) {
@@ -217,14 +217,14 @@ const image: Family = (r, d) => {
 export const FAMILY: Record<string, Family> = { interval, multiples, divisors, parity, primes, squares, absval, quadEq, quadIneq, cubic, combo, image };
 
 /** Familias por nivel de dificultad. */
-export const FAMILIES: Record<Difficulty, Family[]> = {
+export const FAMILIES: Record<Tier, Family[]> = {
   1: [interval, multiples, divisors, parity],
   2: [primes, squares, absval, quadEq, image],
   3: [quadIneq, cubic, combo, quadEq, image, squares],
 };
 
 /** Genera una descripción con entre `min` y `max` elementos. */
-export function describe(r: Rng, d: Difficulty, min = 1, max = 12, pool = FAMILIES[d]): Described {
+export function describe(r: Rng, d: Tier, min = 1, max = 12, pool = FAMILIES[d]): Described {
   let last: Described | null = null;
   for (let i = 0; i < 100; i++) {
     const x = r.pick(pool)(r, d);

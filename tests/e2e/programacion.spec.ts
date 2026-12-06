@@ -19,7 +19,7 @@ test('la página de Programación 1 muestra sus diez temas y abre un ejercicio',
 });
 
 test('las pestañas cambian de lenguaje y la elección se recuerda en el siguiente ejercicio', async ({ page }) => {
-  await openExercise(page, 'pl-trace/2/5');
+  await openExercise(page, 'pl-trace/3/5');
   const panel = page.getByRole('tabpanel');
   await expect(page.getByRole('tab', { name: 'C', exact: true })).toHaveAttribute('aria-selected', 'true');
   await expect(panel).toContainText('printf(');
@@ -39,7 +39,7 @@ test('las pestañas cambian de lenguaje y la elección se recuerda en el siguien
 });
 
 test('salida: saltos de línea de menos es parcial; la salida exacta, con espacios finales, es correcta', async ({ page }) => {
-  const id = 'pl-trace/2/5';
+  const id = 'pl-trace/3/5';
   const want = expected(id);
   expect(want.split('\n').length).toBe(2);
   await openExercise(page, id);
@@ -64,7 +64,7 @@ test('salida: saltos de línea de menos es parcial; la salida exacta, con espaci
 });
 
 test('valores finales: partes numéricas y la trampa de contar una vuelta de más', async ({ page }) => {
-  const id = 'pl-count/1/6';
+  const id = 'pl-count/2/6';
   const ex = exOf(id);
   if (ex.answer.kind !== 'proof') throw new Error('se esperaba respuesta por partes');
   const [cont, i] = ex.answer.parts;
@@ -83,14 +83,14 @@ test('valores finales: partes numéricas y la trampa de contar una vuelta de má
 });
 
 test('verdadera o falsa por condición y solución con tabla de rastreo accesible', async ({ page }) => {
-  const id = 'pc-logic/2/4';
+  const id = 'pc-logic/3/4';
   const a = exOf(id).answer;
   if (a.kind !== 'proof') throw new Error('se esperaba respuesta por partes');
   await openExercise(page, id);
   for (const p of a.parts) if (p.spec.kind === 'choice') await page.locator(`button.choice[data-part="${p.key}"][data-choice="${p.spec.correct}"]`).click();
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/);
-  await openExercise(page, 'pl-trace/1/8');
+  await openExercise(page, 'pl-trace/2/8');
   await page.getByRole('button', { name: /Solución/ }).click();
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   const table = page.locator('.st-table table').first();
@@ -102,7 +102,7 @@ test('verdadera o falsa por condición y solución con tabla de rastreo accesibl
 });
 
 test('completar el ciclo: el encabezado correcto entre errores típicos', async ({ page }) => {
-  const id = 'pl-complete/1/9';
+  const id = 'pl-complete/2/9';
   const a = exOf(id).answer;
   if (a.kind !== 'choice') throw new Error('se esperaba opción múltiple');
   await openExercise(page, id);
@@ -116,7 +116,7 @@ test('completar el ciclo: el encabezado correcto entre errores típicos', async 
 });
 
 test('los ejercicios de expresiones también cambian de lenguaje: programa completo en cada pestaña', async ({ page }) => {
-  await openExercise(page, 'pe-eval/1/1');
+  await openExercise(page, 'pe-eval/2/1');
   const panel = page.getByRole('tabpanel');
   await expect(panel).toContainText('int main(void)');
   await page.getByRole('tab', { name: 'Java' }).click();
@@ -126,7 +126,7 @@ test('los ejercicios de expresiones también cambian de lenguaje: programa compl
 });
 
 test('paso por valor: la salida «por referencia» es una trampa explicada', async ({ page }) => {
-  const id = 'pf-value/2/4';
+  const id = 'pf-value/3/4';
   const a = exOf(id).answer;
   if (a.kind !== 'output' || !a.traps?.length) throw new Error('se esperaba salida con trampa');
   await openExercise(page, id);
@@ -143,7 +143,7 @@ test('paso por valor: la salida «por referencia» es una trampa explicada', asy
 
 test('recursión: tabla de llamadas accesible en la solución y completar la función', async ({ page }) => {
   test.setTimeout(90_000);
-  await openExercise(page, 'pf-rec/3/2');
+  await openExercise(page, 'pf-rec/4/2');
   await page.getByRole('button', { name: /Solución/ }).click();
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   const table = page.locator('.st-table table').first();
@@ -151,7 +151,7 @@ test('recursión: tabla de llamadas accesible en la solución y completar la fun
   await expect(table.locator('th').nth(1)).toHaveText('Llamada');
   await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
-  const id = 'pf-complete/2/3';
+  const id = 'pf-complete/3/3';
   const a = exOf(id).answer;
   if (a.kind !== 'choice') throw new Error('se esperaba opción múltiple');
   await openExercise(page, id);
@@ -166,7 +166,7 @@ test('recursión: tabla de llamadas accesible en la solución y completar la fun
 
 test('arreglos: el arreglo copiado es una trampa y el índice fuera de rango se explica', async ({ page }) => {
   test.setTimeout(90_000);
-  const id = 'pa-param/2/1';
+  const id = 'pa-param/3/1';
   const a = exOf(id).answer;
   if (a.kind !== 'output' || !a.traps?.length) throw new Error('se esperaba salida con trampa');
   await openExercise(page, id);
@@ -183,7 +183,7 @@ test('arreglos: el arreglo copiado es una trampa y el índice fuera de rango se 
   await ta.fill(a.expected);
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/);
-  const bid = 'pa-bounds/2/1';
+  const bid = 'pa-bounds/3/1';
   const b = exOf(bid).answer;
   if (b.kind !== 'choice') throw new Error('se esperaba opción múltiple');
   await openExercise(page, bid);
@@ -198,7 +198,7 @@ test('arreglos: el arreglo copiado es una trampa y el índice fuera de rango se 
 
 test('matrices: el parámetro lleva las columnas en C y la figura se elige por su condición', async ({ page }) => {
   test.setTimeout(90_000);
-  const id = 'pm-param/1/1';
+  const id = 'pm-param/2/1';
   const a = exOf(id).answer;
   if (a.kind !== 'output' || !a.traps?.length) throw new Error('se esperaba salida con trampa');
   await openExercise(page, id);
@@ -214,7 +214,7 @@ test('matrices: el parámetro lleva las columnas en C y la figura se elige por s
   await ta.fill(a.expected);
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/);
-  const cid = 'pm-cond/2/1';
+  const cid = 'pm-cond/3/1';
   const b = exOf(cid).answer;
   if (b.kind !== 'choice') throw new Error('se esperaba opción múltiple');
   await openExercise(page, cid);
@@ -230,7 +230,7 @@ test('matrices: el parámetro lleva las columnas en C y la figura se elige por s
 
 test('apuntadores: el mismo paso por referencia en cada lenguaje, la trampa del & olvidado y la tabla de memoria', async ({ page }) => {
   test.setTimeout(90_000);
-  const id = 'pp-ref/1/1';
+  const id = 'pp-ref/2/1';
   const a = exOf(id).answer;
   if (a.kind !== 'output' || !a.traps?.length) throw new Error('se esperaba salida con trampa');
   await openExercise(page, id);
@@ -250,7 +250,7 @@ test('apuntadores: el mismo paso por referencia en cada lenguaje, la trampa del 
   await ta.fill(a.expected);
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/);
-  await openExercise(page, 'pp-ptr/1/1');
+  await openExercise(page, 'pp-ptr/2/1');
   await page.getByRole('button', { name: /Solución/ }).click();
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   await expect(page.locator('.st-table table').first()).toContainText('apunta a');
@@ -261,7 +261,7 @@ test('apuntadores: el mismo paso por referencia en cada lenguaje, la trampa del 
 
 test('estructuras: la copia en cada lenguaje, la trampa de la copia compartida y la tabla de objetos', async ({ page }) => {
   test.setTimeout(90_000);
-  const id = 'ps-copy/1/1';
+  const id = 'ps-copy/2/1';
   const a = exOf(id).answer;
   if (a.kind !== 'output' || !a.traps?.length) throw new Error('se esperaba salida con trampa');
   await openExercise(page, id);
@@ -279,7 +279,7 @@ test('estructuras: la copia en cada lenguaje, la trampa de la copia compartida y
   await ta.fill(a.expected);
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/);
-  await openExercise(page, 'ps-class/2/1');
+  await openExercise(page, 'ps-class/3/1');
   await expect(page.getByRole('tabpanel')).toContainText('transfiere');
   await page.getByRole('button', { name: /Solución/ }).click();
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
@@ -290,7 +290,7 @@ test('estructuras: la copia en cada lenguaje, la trampa de la copia compartida y
 
 test('ordenamiento: la salida de otro algoritmo es una trampa explicada y completar la inserción con su tabla de opciones', async ({ page }) => {
   test.setTimeout(90_000);
-  const id = 'po-sort/1/1';
+  const id = 'po-sort/2/1';
   const a = exOf(id).answer;
   if (a.kind !== 'output' || !a.traps?.length) throw new Error('se esperaba salida con trampa');
   await openExercise(page, id);
@@ -302,7 +302,7 @@ test('ordenamiento: la salida de otro algoritmo es una trampa explicada y comple
   await ta.fill(a.expected);
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/);
-  const cid = 'po-complete/2/2';
+  const cid = 'po-complete/3/2';
   const ch = exOf(cid).answer;
   if (ch.kind !== 'choice') throw new Error('se esperaba opción múltiple');
   await openExercise(page, cid);
@@ -318,7 +318,7 @@ test('ordenamiento: la salida de otro algoritmo es una trampa explicada y comple
 
 test('escritura de programas: el editor con su código inicial por lenguaje, sangría automática y la verificación con pruebas', async ({ page }) => {
   test.setTimeout(90_000);
-  const id = 'pw-arr/2/3';
+  const id = 'pw-arr/3/3';
   const ex = exOf(id), a = ex.answer;
   if (a.kind !== 'code' || a.fn !== 'invierte') throw new Error('se esperaba la función invierte');
   await openExercise(page, id);
@@ -357,19 +357,19 @@ test('escritura de programas: el editor con su código inicial por lenguaje, san
 
 test('Python: pestaña en los listados (o la razón de que no haya versión) y funciones escritas en Python', async ({ page }) => {
   test.setTimeout(90_000);
-  await openExercise(page, 'pl-trace/2/5');
+  await openExercise(page, 'pl-trace/3/5');
   const panel = page.getByRole('tabpanel');
   await page.getByRole('tab', { name: 'Python' }).click();
   await expect(panel).toContainText('while n != 1:');
   await expect(panel).toContainText('n //= 2');
   await expect(panel).not.toContainText('printf');
   // Un ejercicio sin versión en Python lo explica y muestra el programa en C.
-  await openExercise(page, 'pl-complete/1/1');
+  await openExercise(page, 'pl-complete/2/1');
   await expect(page.getByRole('tab', { name: 'Python' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.code-note')).toContainText('no tiene versión en Python');
   await expect(page.getByRole('tabpanel')).toContainText('printf');
   // Escritura en Python: el código inicial es def, Enter sangra después de «:» y se verifica con las pruebas.
-  const id = 'pw-arr/2/3';
+  const id = 'pw-arr/3/3';
   const a = exOf(id).answer;
   if (a.kind !== 'code') throw new Error('se esperaba código');
   await openExercise(page, id);
@@ -395,19 +395,19 @@ test('Python: pestaña en los listados (o la razón de que no haya versión) y f
 
 test('Rust: pestaña en los listados (o la razón de que no haya versión) y funciones escritas en Rust', async ({ page }) => {
   test.setTimeout(90_000);
-  await openExercise(page, 'pl-trace/2/5');
+  await openExercise(page, 'pl-trace/3/5');
   const panel = page.getByRole('tabpanel');
   await page.getByRole('tab', { name: 'Rust' }).click();
   await expect(panel).toContainText('let mut pasos = 0;');
   await expect(panel).toContainText('print!("{} ", n);');
   await expect(panel).not.toContainText('printf');
   // Un ejercicio sin versión en Rust (el verificador de préstamos no lo permitiría) lo explica y muestra el programa en C.
-  await openExercise(page, 'pp-alias/1/1');
+  await openExercise(page, 'pp-alias/2/1');
   await expect(page.getByRole('tab', { name: 'Rust' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.code-note')).toContainText('no tiene versión en Rust');
   await expect(page.getByRole('tabpanel')).toContainText('printf');
   // Escritura en Rust: el código inicial es la firma con &mut [i32], Enter sangra después de «{» y se verifica con las pruebas.
-  const id = 'pw-arr/2/3';
+  const id = 'pw-arr/3/3';
   const a = exOf(id).answer;
   if (a.kind !== 'code') throw new Error('se esperaba código');
   await openExercise(page, id);
@@ -429,7 +429,7 @@ test('Rust: pestaña en los listados (o la razón de que no haya versión) y fun
 
 test('funciones con cadenas: la firma de cada lenguaje, la cadena entre comillas en las pruebas y los errores propios de cada uno', async ({ page }) => {
   test.setTimeout(120_000);
-  const id = 'pw-str/2/6';
+  const id = 'pw-str/3/6';
   const ex = exOf(id), a = ex.answer;
   if (a.kind !== 'code' || a.fn !== 'esPalindromo') throw new Error('se esperaba la función esPalindromo');
   await openExercise(page, id);
@@ -483,7 +483,7 @@ test('funciones con cadenas: la firma de cada lenguaje, la cadena entre comillas
 
 test('funciones con matrices: las columnas en la firma, la matriz que queda renglón por renglón y los errores de cada lenguaje', async ({ page }) => {
   test.setTimeout(120_000);
-  const id = 'pw-mat/2/5';
+  const id = 'pw-mat/3/5';
   const a = exOf(id).answer;
   if (a.kind !== 'code' || a.fn !== 'multiplica') throw new Error('se esperaba la función multiplica');
   await openExercise(page, id);
@@ -537,7 +537,7 @@ test('funciones con matrices: las columnas en la firma, la matriz que queda reng
 
 test('funciones con estructuras: la definición en el código inicial, el arreglo que queda y los errores de cada lenguaje', async ({ page }) => {
   test.setTimeout(120_000);
-  const id = 'pw-st/3/14';
+  const id = 'pw-st/4/14';
   const a = exOf(id).answer;
   if (a.kind !== 'code' || a.fn !== 'ordena') throw new Error('se esperaba la función ordena');
   const cond = 'g[j].nota < g[j + 1].nota || (g[j].nota == g[j + 1].nota && g[j].id > g[j + 1].id)';

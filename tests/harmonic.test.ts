@@ -8,9 +8,9 @@ import { RatFn } from '../src/core/numbers/ratfn';
 import { parseNExpr, ParseError, UndefinedAt } from '../src/core/parsing';
 import { hGeneral, hGeneralTex, hnth, hvalid } from '../src/domain/algebra/sequences/hp';
 import { sqrtQ } from '../src/domain/algebra/sequences/geo';
-import { answerKindsOf, makeExercise } from '../src/domain/registry';
+import { answerKindsOf, makeTier } from '../src/domain/registry';
 import { check, normalizeInput } from '../src/checking';
-import type { AnswerSpec, Difficulty, Exercise } from '../src/domain/types';
+import type { AnswerSpec, Tier, Exercise } from '../src/domain/types';
 import { Rng } from '../src/domain/rng';
 
 let fails = 0, checks = 0;
@@ -71,8 +71,8 @@ const hpAt = (x1: Q, x2: Q, k: number) => { const r1 = Q.ONE.div(x1), d = Q.ONE.
 const summand = (display: string) => { const m = /^(?:S_n = )?\\sum_\{k=1\}\^\{([^}]*)\} (.*)$/.exec(display)!; return { top: m[1], f: parseNExpr(m[2], 'k') }; };
 const partial = (g: { at(k: number): Q }, n: number) => { let s = Q.ZERO; for (let k = 1; k <= n; k++) s = s.add(g.at(k)); return s; };
 
-for (let s = 1; s <= N; s++) for (const d of [1, 2, 3] as Difficulty[]) for (const id of ['ph-term', 'ph-means', 'ph-sum']) {
-  const ex = makeExercise(id, d, s), a = ex.answer, w = `${id}/${d}/${s}`, P = ex.prompt;
+for (let s = 1; s <= N; s++) for (const d of [1, 2, 3] as Tier[]) for (const id of ['ph-term', 'ph-means', 'ph-sum']) {
+  const ex = makeTier(id, d, s), a = ex.answer, w = `${id}/${d}/${s}`, P = ex.prompt;
   const shown = a.kind === 'sequence' ? a.values.map(v => v.tex()).join(', ') : ex.answerTex;
   ok(grade(a, shown).status === 'correct', `${w}: la respuesta oficial «${shown}» no se califica como correcta`);
   if (a.kind === 'number' && a.traps) for (const t of a.traps) ok(!t.value.eq(a.value) && grade(a, t.value.tex()).message.includes(t.message.slice(0, 20)), `${w}: trampa ${t.value}`);
@@ -177,10 +177,10 @@ for (let s = 1; s <= N; s++) for (const d of [1, 2, 3] as Difficulty[]) for (con
 
 // ── 6. Variedad ───────────────────────────────────────────────────────────────
 const variant = (e: Exercise) => `${e.answer.kind}:${e.prompt.replace(/\$[^$]*\$/g, '#').replace(/\d+/g, '#').slice(0, 30)}`;
-for (const id of ['ph-term', 'ph-means', 'ph-sum']) for (const d of [1, 2, 3] as Difficulty[]) {
+for (const id of ['ph-term', 'ph-means', 'ph-sum']) for (const d of [1, 2, 3] as Tier[]) {
   const m = new Map<string, number>(), answers = new Set<string>(), prompts = new Set<string>();
   for (let s = 1; s <= N; s++) {
-    const e = makeExercise(id, d, s), k = variant(e);
+    const e = makeTier(id, d, s), k = variant(e);
     m.set(k, (m.get(k) ?? 0) + 1); answers.add(e.answerTex); prompts.add(e.prompt + (e.display ?? ''));
   }
   ok(prompts.size > Math.min(N * 0.6, 180), `${id} d${d}: enunciados repetidos (${prompts.size} distintos de ${N})`);

@@ -6,7 +6,7 @@ import { TOPIC_ORDER } from '../../src/domain/types';
 test.use({ storageState: { cookies: [], origins: [] } });
 
 test('acceso: error con contraseña incorrecta, entrada, ruta conservada y cierre de sesión', async ({ page }) => {
-  await page.goto('/#pa-term/1/1');
+  await page.goto('/#pa-term/2/1');
   await expect(page.getByRole('heading', { name: 'Math Lab', level: 1 })).toBeVisible();
   await expect(page.getByLabel('Usuario')).toBeFocused();
   await page.getByLabel('Usuario').fill('OI');
@@ -27,7 +27,7 @@ test('acceso: error con contraseña incorrecta, entrada, ruta conservada y cierr
   await page.getByLabel('Contraseña').fill('cux');
   await page.getByLabel('Contraseña').press('Enter');
   await expect(page.locator('math-field').first()).toBeVisible({ timeout: 20_000 });
-  await expect(page).toHaveURL(/#pa-term\/1\/1/);
+  await expect(page).toHaveURL(/#pa-term\/2\/1/);
   await page.reload(); // la sesión se conserva
   await expect(page.locator('math-field').first()).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();

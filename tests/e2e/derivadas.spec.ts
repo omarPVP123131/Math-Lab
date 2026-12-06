@@ -25,7 +25,7 @@ test('la página de Cálculo abre «Reglas de derivación»', async ({ page }) =
 });
 
 test('regla del producto: (uv)\' = u\'v\' tiene su mensaje; una forma equivalente es correcta', async ({ page }) => {
-  const id = 'der-prod/1/2';
+  const id = 'der-prod/2/2';
   const spec = exOf(id).answer as Fx;
   const trap = spec.traps!.find(t => t.message.includes('producto de las derivadas'))!;
   await openExercise(page, id);
@@ -41,7 +41,7 @@ test('regla del producto: (uv)\' = u\'v\' tiene su mensaje; una forma equivalent
 });
 
 test('una respuesta incorrecta recibe un contraejemplo concreto', async ({ page }) => {
-  await openExercise(page, 'der-cad/1/2');
+  await openExercise(page, 'der-cad/2/2');
   await setField(page, '20x(2x^2-3)^3');
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/wrong/);
@@ -49,7 +49,7 @@ test('una respuesta incorrecta recibe un contraejemplo concreto', async ({ page 
 });
 
 test('el teclado abre el grupo de funciones con ln, e y raíz n-ésima', async ({ page }) => {
-  await openExercise(page, 'der-coc/1/1');
+  await openExercise(page, 'der-coc/2/1');
   await page.getByRole('button', { name: /Teclado/ }).first().click();
   const kb = page.getByRole('region', { name: 'Teclado matemático' });
   await expect(kb).toBeVisible();
@@ -61,7 +61,7 @@ test('el teclado abre el grupo de funciones con ln, e y raíz n-ésima', async (
 });
 
 test('logaritmo: dominio y derivada se califican por separado', async ({ page }) => {
-  const id = 'der-log/3/1';
+  const id = 'der-log/4/1';
   const ex = exOf(id);
   if (ex.answer.kind !== 'proof') throw new Error('se esperaba respuesta por partes');
   const [dom, der] = ex.answer.parts;
@@ -78,7 +78,7 @@ test('logaritmo: dominio y derivada se califican por separado', async ({ page })
   await expect(page.locator('.solution-slot')).toContainText('propiedades del logaritmo');
 });
 
-for (const id of ['der-log/3/1', 'der-coc/3/1']) {
+for (const id of ['der-log/4/1', 'der-coc/4/1']) {
   test(`sin infracciones de axe con la solución abierta (${id})`, async ({ page }) => {
     test.setTimeout(90_000);
     await openExercise(page, id);

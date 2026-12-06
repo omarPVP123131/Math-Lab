@@ -1,6 +1,6 @@
-// Área entre curvas. Nivel 1: parábola y recta con puntos de corte enteros, como y = 4 − x² e
-// y = x + 2 (cortes en x = −2 y x = 1, área 9/2). Nivel 2: dos parábolas, o cortes irracionales
-// h ± √k. Nivel 3: área total cuando las curvas se cruzan dentro de la región (y = x³ e y = x en
+// Área entre curvas. Nivel normal: parábola y recta con puntos de corte enteros, como y = 4 − x² e
+// y = x + 2 (cortes en x = −2 y x = 1, área 9/2). Nivel intermedio: dos parábolas, o cortes irracionales
+// h ± √k. Nivel difícil: área total cuando las curvas se cruzan dentro de la región (y = x³ e y = x en
 // [−1, 1], área 1/2 aunque la integral sin valor absoluto dé 0) o en un intervalo dado.
 import type { Generator, ProofPart, Step } from '../../types';
 import type { Rng } from '../../rng';

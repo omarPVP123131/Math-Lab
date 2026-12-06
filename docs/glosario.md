@@ -583,7 +583,7 @@ Con un solo elemento dentro es una clase de equivalencia; con dos extremos separ
 | Abreviatura | Significado | Uso |
 |---|---|---|
 | c-…, s-…, r-…, f-…, pa-… | números complejos, álgebra de conjuntos, relaciones, funciones, progresiones aritméticas | Prefijo del tipo de ejercicio en los identificadores `tipo/dificultad/semilla` (por ejemplo, `s-ext/2/1`: tipo `s-ext`, dificultad 2, semilla 1). El catálogo describe todos los tipos. |
-| 1, 2, 3 | Básico, Intermedio, Avanzado | Nivel de dificultad en los identificadores y en el modo sin interfaz. |
+| 1, 2, 3, 4 | Básico, Normal, Intermedio, Difícil | Nivel de dificultad en los identificadores y en el modo sin interfaz. |
 | U | universo | Conjunto respecto del cual se calcula el complemento. |
 | c (en $A^{c}$) | complemento | $A^{c}$, $A'$ y $\overline{A}$ significan lo mismo y se aceptan en las respuestas. |
 | $\mathcal{P}$ | conjunto potencia (conjunto de las partes) | $\mathcal{P}(A)$ reúne todos los subconjuntos de $A$. |

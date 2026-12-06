@@ -1,13 +1,13 @@
-// Recursión: escribir una función recursiva, sin ciclos (el verificador revisa ambas cosas). Nivel 1:
-// factorial, suma de 1 a n, potencia y producto por sumas. Nivel 2: suma y cantidad de dígitos, máximo
-// común divisor, Fibonacci y la representación binaria (impresa). Nivel 3: con arreglos (suma, máximo,
+// Recursión: escribir una función recursiva, sin ciclos (el verificador revisa ambas cosas). Nivel normal:
+// factorial, suma de 1 a n, potencia y producto por sumas. Nivel intermedio: suma y cantidad de dígitos, máximo
+// común divisor, Fibonacci y la representación binaria (impresa). Nivel difícil: con arreglos (suma, máximo,
 // apariciones, palíndromo entre dos índices), combinaciones con el triángulo de Pascal y las torres de Hanoi
 // (impresas).
 import type { CodeParam, Generator } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { c } from '../shared';
-import { ints, randArr, writingExercise, type Args, type Task } from './lib';
+import { ints, randArr, writingExercise, type Args, type Task, basicFns } from './lib';
 
 const REC = { recursion: true };
 const one = (r: Rng, ex: [number, number], pool: number[]): Args[] => [[ex[0]], [ex[1]], ...r.shuffle(pool.filter(x => x !== ex[0] && x !== ex[1]).map(x => [x]))];
@@ -158,7 +158,8 @@ export const pwRec: Generator = {
   id: 'pw-rec',
   topic: 'writing',
   title: 'Funciones recursivas',
-  description: 'Escribir una función recursiva, sin ciclos, verificada con casos de prueba y revisando que se llame a sí misma: factorial, suma de 1 a n, potencia y producto por sumas (básico); suma y cantidad de dígitos, máximo común divisor, Fibonacci y la representación binaria (intermedio); suma, máximo y apariciones en un arreglo, palíndromo entre dos índices, combinaciones con el triángulo de Pascal y las torres de Hanoi (avanzado).',
+  description: 'Escribir una función recursiva, sin ciclos, verificada con casos de prueba y revisando que se llame a sí misma: factorial, suma de 1 a n, potencia y producto por sumas (normal); suma y cantidad de dígitos, máximo común divisor, Fibonacci y la representación binaria (intermedio); suma, máximo y apariciones en un arreglo, palíndromo entre dos índices, combinaciones con el triángulo de Pascal y las torres de Hanoi (difícil).',
+  basic: basicFns('sumaHasta', 'factorial', 'producto'),
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

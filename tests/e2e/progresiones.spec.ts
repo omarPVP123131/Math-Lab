@@ -4,7 +4,7 @@ import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers'
 import { makeExercise } from '../../src/domain/registry';
 
 test('el tema aparece en el menú y la búsqueda lleva a sus ejercicios', async ({ page }, info) => {
-  await openExercise(page, 'pa-term/1/1');
+  await openExercise(page, 'pa-term/2/1');
   if (info.project.name === 'movil') await page.locator('.menu-btn').click();
   const group = page.locator('.grp').filter({ has: page.locator('summary', { hasText: 'Progresiones' }) });
   await expect(group.locator('.type')).toHaveCount(10);
@@ -15,8 +15,8 @@ test('el tema aparece en el menú y la búsqueda lleva a sus ejercicios', async 
 });
 
 test('suma: la trampa de no dividir entre 2 tiene su mensaje; después correcta', async ({ page }) => {
-  expect(makeExercise('pa-sum', 1, 1).answerTex).toBe('S_{26} = -2288');
-  await openExercise(page, 'pa-sum/1/1');
+  expect(makeExercise('pa-sum', 2, 1).answerTex).toBe('S_{26} = -2288');
+  await openExercise(page, 'pa-sum/2/1');
   await typeAnswer(page, '-4576');
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/wrong/);
@@ -30,8 +30,8 @@ test('suma: la trampa de no dividir entre 2 tiene su mensaje; después correcta'
 });
 
 test('término general: trampa, contraejemplo y forma equivalente con el teclado propio', async ({ page }) => {
-  expect(makeExercise('pa-term', 2, 7).answerTex).toBe('a_n = 9n - 19');
-  await openExercise(page, 'pa-term/2/7');
+  expect(makeExercise('pa-term', 3, 7).answerTex).toBe('a_n = 9n - 19');
+  await openExercise(page, 'pa-term/3/7');
   await typeAnswer(page, '9n-10');
   await checkButton(page).click();
   await expect(feedback(page)).toContainText('saltos de');
@@ -51,8 +51,8 @@ test('término general: trampa, contraejemplo y forma equivalente con el teclado
 });
 
 test('medios: en otro orden es parcial; en orden, correcto', async ({ page }) => {
-  expect(makeExercise('pa-means', 1, 1).answerTex).toBe('41,\\ 43,\\ 45');
-  await openExercise(page, 'pa-means/1/1');
+  expect(makeExercise('pa-means', 2, 1).answerTex).toBe('41,\\ 43,\\ 45');
+  await openExercise(page, 'pa-means/2/1');
   await typeAnswer(page, '45,43,41');
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/partial/);
@@ -66,7 +66,7 @@ for (const theme of ['light', 'dark'] as const) {
   test(`sin infracciones de axe en progresiones (tema ${theme === 'light' ? 'claro' : 'oscuro'})`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.addInitScript(t => localStorage.setItem('math-lab:prefs:v1', JSON.stringify({ theme: t })), theme);
-    for (const id of ['pa-term/3/1', 'pa-sum/2/6', 'pa-sum/3/1', 'pa-means/3/1']) {
+    for (const id of ['pa-term/4/1', 'pa-sum/3/6', 'pa-sum/4/1', 'pa-means/4/1']) {
       await openExercise(page, id);
       await page.getByRole('button', { name: /Solución/ }).click();
       await page.getByRole('button', { name: 'Mostrar todo' }).click();
@@ -79,12 +79,12 @@ for (const theme of ['light', 'dark'] as const) {
 
 test('progresiones sin conexión', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'escritorio', 'El service worker se prueba una sola vez.');
-  await openExercise(page, 'pa-term/1/1');
+  await openExercise(page, 'pa-term/2/1');
   await page.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 30_000 });
   await context.setOffline(true);
   await page.reload();
-  expect(makeExercise('pa-sum', 3, 1).answerTex).toBe('S_n = \\frac{7}{2}n^{2} - \\frac{23}{2}n');
-  await openExercise(page, 'pa-sum/3/1');
+  expect(makeExercise('pa-sum', 4, 1).answerTex).toBe('S_n = \\frac{7}{2}n^{2} - \\frac{23}{2}n');
+  await openExercise(page, 'pa-sum/4/1');
   await typeAnswer(page, 'n(7n-23)/2');
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/);

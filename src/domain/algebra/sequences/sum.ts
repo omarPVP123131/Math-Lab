@@ -27,7 +27,7 @@ const SUM = 'S_n = \\frac{n\\,(a_1 + a_n)}{2}';
 const sumMath = (n: number, a1: Q, an: Q) => `S_{${n}} = \\frac{${n}\\,(${a1.tex()} ${plus(an)})}{2} = \\frac{${n}\\cdot ${par(a1.add(an))}}{2} = ${q(n).mul(a1.add(an)).div(q(2)).tex()}`;
 const halfTrap = (n: number, a1: Q, an: Q): Trap<Q> => ({ value: q(n).mul(a1.add(an)), message: 'Falta dividir entre 2: cada pareja $a_1 + a_n$ se cuenta una sola vez.' });
 
-/** Básico: suma de los n primeros términos. */
+/** Normal: suma de los n primeros términos. */
 function firstN(r: Rng, base: Base): Exercise {
   const a1 = q(r.int(-10, 25)), dd = diff(r, 8), n = r.int(10, 40);
   const xs = terms(a1, dd, 4), an = nth(a1, dd, n), s = sumN(a1, dd, n);
@@ -102,7 +102,7 @@ function multiples(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Avanzado: cuántos términos hay que sumar para obtener una suma dada (ecuación de segundo grado). */
+/** Difícil: cuántos términos hay que sumar para obtener una suma dada (ecuación de segundo grado). */
 function howMany(r: Rng, base: Base): Exercise {
   // a_1 > 0 y d > 0: la otra raíz es negativa (véase la solución).
   const a1 = q(r.int(1, 15)), dd = q(r.int(1, 6)), n = r.int(6, 30);
@@ -131,7 +131,7 @@ function howMany(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Avanzado: fórmula de S_n en función de n (polinomio de grado 2, a veces con fracciones). */
+/** Difícil: fórmula de S_n en función de n (polinomio de grado 2, a veces con fracciones). */
 function formula(r: Rng, base: Base): Exercise {
   const a1 = q(r.int(-8, 15)), dd = diff(r, 7);
   const xs = terms(a1, dd, 4), target = sumPoly(a1, dd);

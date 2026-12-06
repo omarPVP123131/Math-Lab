@@ -1,8 +1,8 @@
 // Campos, copias y referencias: en C y C++ asignar una estructura copia sus campos (struct Punto b = a); un
 // apuntador (struct Punto *r = &a, con r->x) o una referencia de C++ (Punto &r = a) son otro nombre para el
 // mismo objeto. En Java todo objeto se maneja por referencia: Punto r = a no copia, y la copia se escribe
-// new Punto(a.x, a.y). Nivel 1: copiar y modificar la copia (declarada o asignada después). Nivel 2: una
-// copia y un apuntador o referencia al mismo objeto. Nivel 3: lo mismo con elementos de un arreglo de
+// new Punto(a.x, a.y). Nivel normal: copiar y modificar la copia (declarada o asignada después). Nivel intermedio: una
+// copia y un apuntador o referencia al mismo objeto. Nivel difícil: lo mismo con elementos de un arreglo de
 // estructuras.
 // Trampas: la copia tomada por objeto compartido y el apuntador o referencia tomado por copia.
 import type { Generator, Step } from '../../types';
@@ -80,7 +80,7 @@ export const psCopy: Generator = {
   id: 'ps-copy',
   topic: 'structs',
   title: 'Campos, copias y referencias',
-  description: 'Salida de programas con estructuras: en C y C++ asignar una estructura copia sus campos, mientras que un apuntador (struct Punto *r = &a) o una referencia (Punto &r = a) dan otro nombre al mismo objeto; en Java los objetos siempre se manejan por referencia y la copia se hace con new. Copiar y modificar la copia (básico); una copia y una referencia al mismo objeto (intermedio); copias y referencias a elementos de un arreglo de estructuras (avanzado).',
+  description: 'Salida de programas con estructuras: en C y C++ asignar una estructura copia sus campos, mientras que un apuntador (struct Punto *r = &a) o una referencia (Punto &r = a) dan otro nombre al mismo objeto; en Java los objetos siempre se manejan por referencia y la copia se hace con new. Copiar y modificar la copia (normal); una copia y una referencia al mismo objeto (intermedio); copias y referencias a elementos de un arreglo de estructuras (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

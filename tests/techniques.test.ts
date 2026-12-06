@@ -8,8 +8,8 @@
 //  · Cada trampa, escrita como respuesta, recibe su propio mensaje; ninguna se acepta.
 //  · Ejercicios 3, 5, 6, 7 y 9 del examen: salen tal cual con una semilla y se aceptan las respuestas
 //    escritas como en el examen (con otras formas equivalentes y otra constante).
-import { makeExercise } from '../src/domain/registry';
-import type { AnswerSpec, Difficulty, ProofPart } from '../src/domain/types';
+import { makeExercise, makeTier } from '../src/domain/registry';
+import type { AnswerSpec, Difficulty, Tier, ProofPart } from '../src/domain/types';
 import { evalFx, parseFx } from '../src/core/real/fx';
 import { realValue } from '../src/core/real/reals';
 import { check } from '../src/checking/check';
@@ -19,7 +19,7 @@ let fails = 0, checks = 0;
 const ok = (c: boolean, msg: string, extra?: unknown) => { checks++; if (!c) { fails++; if (fails < 40) console.log('FALLO', msg, extra ?? ''); } };
 const N = Number(process.env.N ?? 150);
 const close = (a: number, b: number, tol = 1e-7) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
-const LEVELS: Difficulty[] = [1, 2, 3];
+const LEVELS: Tier[] = [1, 2, 3];
 const IDS = ['tec-sub', 'tec-parts', 'tec-trig'];
 
 function simpson(f: (x: number) => number, a: number, b: number, n = 4000): number {
@@ -70,7 +70,7 @@ const part = (ps: ProofPart[], k: string) => ps.find(p => p.key === k);
 const seen: Record<string, Set<string>> = {};
 for (const id of IDS) for (const d of LEVELS) for (let s = 1; s <= N; s++) {
   const w = `${id} d${d} s${s}`;
-  const ex = makeExercise(id, d, s);
+  const ex = makeTier(id, d, s);
   (seen[`${id}/${d}`] ??= new Set()).add(ex.display ?? '');
   if (ex.answer.kind !== 'proof') { ok(false, w + ' tipo'); continue; }
   const ps = ex.answer.parts;
@@ -142,27 +142,27 @@ for (const [k, set] of Object.entries(seen)) ok(set.size >= Math.min(N, 150) * 0
   };
   const R = String.raw;
   // 3. ∫x²/(2 + x³)³ dx = −1/(6(2 + x³)²) + C.
-  exam('tec-sub/1/4746', R`\int \frac{x^{2}}{\left(2 + x^{3}\right)^{3}}\,dx`, {
+  exam('tec-sub/2/4746', R`\int \frac{x^{2}}{\left(2 + x^{3}\right)^{3}}\,dx`, {
     u: ['2+x^3', 'x^3+2'],
     F: [R`-\frac{1}{6(2+x^3)^2}+C`, R`-\frac{1}{6}(2+x^3)^{-2}`, R`\frac{-1}{6\left(x^3+2\right)^2} + 5`],
   });
   // 5. ∫x⁴e^{2x} dx = e^{2x}(x⁴/2 − x³ + 3x²/2 − 3x/2 + 3/4) + C.
-  exam('tec-parts/3/131', R`\int x^{4}e^{2x}\,dx`, {
+  exam('tec-parts/4/131', R`\int x^{4}e^{2x}\,dx`, {
     u: [R`u = x^{4}`],
     F: [R`e^{2x}\left(\frac{x^4}{2}-x^3+\frac{3x^2}{2}-\frac{3x}{2}+\frac{3}{4}\right)+C`, R`\frac{1}{2}x^4e^{2x}-x^3e^{2x}+\frac{3}{2}x^2e^{2x}-\frac{3}{2}xe^{2x}+\frac{3}{4}e^{2x}`],
   });
   // 6. ∫tan⁴x dx = tan³x/3 − tan x + x + C.
-  exam('tec-trig/2/56', R`\int \tan^{4}x\,dx`, {
+  exam('tec-trig/3/56', R`\int \tan^{4}x\,dx`, {
     met: [R`\tan^{2}x = \sec^{2}x - 1`],
     F: [R`\frac{\tan^3x}{3}-\tan x+x+C`, R`\frac{1}{3}\tan^{3}x-\tan x+x`],
   });
   // 7. ∫₀² x√(5 + x²) dx = 9 − 5√5/3 (u de 5 a 9).
-  exam('tec-sub/3/385', R`\int_{0}^{2} x\sqrt{5 + x^{2}}\,dx`, {
+  exam('tec-sub/4/385', R`\int_{0}^{2} x\sqrt{5 + x^{2}}\,dx`, {
     ulim: ['5, 9'],
     val: [R`9-\frac{5\sqrt{5}}{3}`, R`\frac{27-5\sqrt5}{3}`, R`\frac{1}{3}\left(27-5\sqrt{5}\right)`],
   });
   // 9. ∫tan⁴x sec²x dx = tan⁵x/5 + C.
-  exam('tec-trig/1/8', R`\int \tan^{4}x\sec^{2}x\,dx`, {
+  exam('tec-trig/2/8', R`\int \tan^{4}x\sec^{2}x\,dx`, {
     met: [R`u = \tan x`],
     F: [R`\frac{\tan^5x}{5}+C`, R`\frac{1}{5}\tan^{5}x`],
   });
@@ -173,13 +173,13 @@ for (const [k, set] of Object.entries(seen)) ok(set.size >= Math.min(N, 150) * 0
   const F6 = (x: number) => Math.tan(x) ** 3 / 3 - Math.tan(x) + x;
   ok(close(F6(0.7) - F6(-0.2), simpson(x => Math.tan(x) ** 4, -0.2, 0.7)), 'examen: primitiva del ejercicio 6');
   // Formas incorrectas típicas del examen, rechazadas.
-  const sub = makeExercise('tec-sub', 1, 4746);
+  const sub = makeTier('tec-sub', 1, 4746);
   if (sub.answer.kind === 'proof') {
     const F = part(sub.answer.parts, 'F')!.spec;
     ok(check(F, { main: R`-\frac{1}{2(2+x^3)^2}` }).status !== 'correct', 'examen 3: sin el factor 1/3 se rechaza');
     ok(check(F, { main: R`\frac{1}{6(2+x^3)^2}` }).status !== 'correct', 'examen 3: con el signo cambiado se rechaza');
   }
-  const t6 = makeExercise('tec-trig', 2, 56);
+  const t6 = makeTier('tec-trig', 2, 56);
   if (t6.answer.kind === 'proof') ok(check(part(t6.answer.parts, 'F')!.spec, { main: R`\frac{\tan^5 x}{5}` }).status !== 'correct', 'examen 6: tan⁵x/5 se rechaza');
 }
 

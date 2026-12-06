@@ -12,7 +12,7 @@ test.describe('axe', () => {
   for (const theme of ['light', 'dark'] as const) {
     test(`ejercicio, verificación, teclado y solución (tema ${theme === 'light' ? 'claro' : 'oscuro'})`, async ({ page }) => {
       await page.addInitScript(t => localStorage.setItem('math-lab:prefs:v1', JSON.stringify({ theme: t })), theme);
-      await openExercise(page, 's-ext/2/1');
+      await openExercise(page, 's-ext/3/1');
       await expectNoViolations(page, 'inicial');
       await typeAnswer(page, '{-5,0}');
       await checkButton(page).click();
@@ -28,9 +28,9 @@ test.describe('axe', () => {
   }
 
   test('opción múltiple, raíces y diálogos', async ({ page }) => {
-    await openExercise(page, 's-comp/3/2');
+    await openExercise(page, 's-comp/4/2');
     await expectNoViolations(page, 'opción múltiple');
-    await openExercise(page, 'c-roots/2/11');
+    await openExercise(page, 'c-roots/3/11');
     await expectNoViolations(page, 'raíces');
     await page.getByRole('button', { name: 'Ayuda y atajos' }).click();
     await expect(page.locator('dialog.help[open]').first()).toBeVisible();
@@ -42,7 +42,7 @@ test.describe('axe', () => {
 
   test('panel lateral en móvil', async ({ page }, info) => {
     test.skip(info.project.name !== 'movil');
-    await openExercise(page, 's-ops/1/5');
+    await openExercise(page, 's-ops/2/5');
     await page.getByRole('button', { name: 'Temas y ejercicios' }).click();
     await expect(page.getByRole('dialog', { name: 'Temas y ejercicios' })).toBeVisible();
     await expectNoViolations(page, 'panel lateral');
@@ -53,7 +53,7 @@ test.describe('teclado', () => {
   test.skip(({ isMobile }) => isMobile, 'Uso con teclado físico');
 
   test('el enlace de salto lleva al ejercicio', async ({ page }) => {
-    await openExercise(page, 's-ext/1/1');
+    await openExercise(page, 's-ext/2/1');
     // Es el primer elemento de la secuencia de tabulación del documento.
     const first = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, math-field, [tabindex]')]
@@ -68,7 +68,7 @@ test.describe('teclado', () => {
   });
 
   test('responder, pedir pista y ver la solución solo con el teclado', async ({ page }) => {
-    await openExercise(page, 's-ext/2/1');
+    await openExercise(page, 's-ext/3/1');
     await expect(page.locator('math-field')).toBeFocused();
     await page.keyboard.type('{-5,0}');
     await page.keyboard.press('Enter');
@@ -88,7 +88,7 @@ test.describe('teclado', () => {
   });
 
   test('el teclado virtual se maneja con el teclado físico', async ({ page }) => {
-    await openExercise(page, 's-ext/1/1');
+    await openExercise(page, 's-ext/2/1');
     await page.keyboard.press('Alt+KeyK');
     const tabs = page.getByRole('tab');
     await expect(tabs.first()).toHaveAccessibleName('Números y operaciones');
@@ -108,7 +108,7 @@ test.describe('teclado', () => {
 
 test.describe('lector de pantalla', () => {
   test('los campos tienen nombres legibles, sin LaTeX ni SSML', async ({ page }) => {
-    await openExercise(page, 'c-roots/2/11');
+    await openExercise(page, 'c-roots/3/11');
     // El cuadro de texto real es el receptor de teclado de MathLive (ancho cero, dentro del campo).
     await expect(page.getByRole('textbox', { name: 'Módulo común r', exact: true })).toHaveCount(1);
     await expect(page.getByRole('textbox', { name: 'Argumentos theta sub k', exact: true })).toHaveCount(1);
@@ -118,7 +118,7 @@ test.describe('lector de pantalla', () => {
 
   test('el panel lateral móvil es modal y devuelve el foco al cerrarse', async ({ page }, info) => {
     test.skip(info.project.name !== 'movil');
-    await openExercise(page, 's-ops/1/5');
+    await openExercise(page, 's-ops/2/5');
     const menu = page.getByRole('button', { name: 'Temas y ejercicios' });
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect(menu).toHaveAttribute('aria-controls', 'side');

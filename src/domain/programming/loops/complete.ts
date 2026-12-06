@@ -1,6 +1,6 @@
 // Completar un ciclo: elegir el encabezado que produce una salida dada. Las opciones incorrectas son los
-// errores típicos: < en lugar de <=, empezar en otro valor, otro paso o la comparación al revés. Nivel 1:
-// secuencias aritméticas crecientes. Nivel 2: secuencias que bajan o que se multiplican. Nivel 3: el
+// errores típicos: < en lugar de <=, empezar en otro valor, otro paso o la comparación al revés. Nivel normal:
+// secuencias aritméticas crecientes. Nivel intermedio: secuencias que bajan o que se multiplican. Nivel difícil: el
 // ciclo interno de un patrón de dos ciclos anidados.
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
@@ -40,7 +40,7 @@ function variants(r: Rng, d: number): { correct: Head; wrong: Head[]; nested: bo
     const mul = set('i', int(m), '*=');
     return { correct: mk(a, '<=', last, mul), nested: false, wrong: [mk(a, '<', last, mul), mk(a * m, '<=', last, mul), mk(a, '<=', last * m, mul), mk(a, '<=', last, set('i', int(m), '+='))] };
   }
-  // Nivel 3: encabezado del ciclo interno (j) de un triángulo.
+  // Nivel difícil: encabezado del ciclo interno (j) de un triángulo.
   const n = r.int(4, 5), J = v('j');
   const hj = (from: Expr, op: BinOp, to: Expr): Head => ({ init: set('j', from), cond: bin(op, J, to), upd: step('j') });
   const opts = [
@@ -61,7 +61,7 @@ export const plComplete: Generator = {
   id: 'pl-complete',
   topic: 'loops',
   title: 'Completar el ciclo',
-  description: 'Elegir el encabezado de un for que produce una salida dada, entre opciones con los errores típicos: < en lugar de <=, otro valor inicial, otro paso o la comparación al revés; en el nivel avanzado, el ciclo interno de un patrón.',
+  description: 'Elegir el encabezado de un for que produce una salida dada, entre opciones con los errores típicos: < en lugar de <=, otro valor inicial, otro paso o la comparación al revés; en el nivel difícil, el ciclo interno de un patrón.',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

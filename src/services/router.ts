@@ -19,7 +19,7 @@ export function parseHash(hash: string): ParsedRoute {
   const out: ParsedRoute = {};
   const invalid: NonNullable<ParsedRoute['invalid']> = [];
   if (type) out.type = type;
-  if (['1', '2', '3'].includes(d)) out.difficulty = Number(d) as Difficulty;
+  if (['1', '2', '3', '4'].includes(d)) out.difficulty = Number(d) as Difficulty;
   else if (d) invalid.push('dificultad');
   if (s && /^\d{1,15}$/.test(s)) out.seed = Number(s);
   else if (s) invalid.push('semilla');

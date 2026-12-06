@@ -31,7 +31,7 @@ test('la página de Cálculo muestra «Dominio y límites» y abre sus ejercicio
 test('dominio: unión de intervalos, aviso si falta quitar el cero del denominador', async ({ page }) => {
   // Un ejercicio de nivel 1 con el cero del denominador dentro de la región del radicando.
   let id = '';
-  for (let s = 1; s < 80 && !id; s++) { const ex = exOf(`lim-dom/1/${s}`); if (ex.answerTex.includes('\\cup') && ex.display!.includes('\\sqrt{') && ex.display!.indexOf('sqrt') < ex.display!.indexOf('}{')) id = `lim-dom/1/${s}`; }
+  for (let s = 1; s < 80 && !id; s++) { const ex = exOf(`lim-dom/2/${s}`); if (ex.answerTex.includes('\\cup') && ex.display!.includes('\\sqrt{') && ex.display!.indexOf('sqrt') < ex.display!.indexOf('}{')) id = `lim-dom/2/${s}`; }
   expect(id).not.toBe('');
   const ex = exOf(id);
   await openExercise(page, id);
@@ -47,7 +47,7 @@ test('dominio: unión de intervalos, aviso si falta quitar el cero del denominad
 });
 
 test('límite 0/0: responder 0 explica la indeterminación; la solución muestra Ruffini', async ({ page }) => {
-  const id = 'lim-fact/1/4';
+  const id = 'lim-fact/2/4';
   await openExercise(page, id);
   await setField(page, '0');
   await checkButton(page).click();
@@ -62,7 +62,7 @@ test('límite 0/0: responder 0 explica la indeterminación; la solución muestra
 });
 
 test('radicales: el error del conjugado (s en lugar de 2s) tiene su propio mensaje', async ({ page }) => {
-  const id = 'lim-rad/1/2';
+  const id = 'lim-rad/2/2';
   const ex = exOf(id);
   const trap = ex.answer.kind === 'number' ? ex.answer.traps!.find(t => t.message.includes('Revisa el conjugado'))! : null;
   expect(trap).toBeTruthy();
@@ -72,7 +72,7 @@ test('radicales: el error del conjugado (s en lugar de 2s) tiene su propio mensa
   await expect(feedback(page)).toContainText('Revisa el conjugado');
 });
 
-for (const id of ['lim-dom/2/5', 'lim-def/3/1']) {
+for (const id of ['lim-dom/3/5', 'lim-def/4/1']) {
   test(`sin infracciones de axe con la solución abierta (${id})`, async ({ page }) => {
     await openExercise(page, id);
     await page.getByRole('button', { name: /^Solución/ }).click();

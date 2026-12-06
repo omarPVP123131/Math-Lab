@@ -62,7 +62,7 @@ function finiteImage(g: Generator, r: Rng, d: 1 | 2, seed: number): Exercise {
   };
 }
 
-// ── Nivel avanzado: imagen y preimagen de intervalos ───────────────────────────
+// ── Nivel difícil: imagen y preimagen de intervalos ───────────────────────────
 
 /** Intervalo con extremos dados y tipo de cierre aleatorio; a veces no acotado. */
 function randomInterval(r: Rng, a: number, b: number, allowUnbounded = true): Interval {

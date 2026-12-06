@@ -63,7 +63,7 @@ const specPlain = (a: ProofPartSpec): string => a.kind === 'number' ? q(a.value)
   : a.kind === 'interval' ? toPlain(a.target)
   : a.kind === 'reals' ? (a.targets.length ? a.targets.map(t => fxPlain(parseExpr(t))).join(', ') : 'ninguno') : '';
 const N = Number(process.env.N ?? 150);
-for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+for (const g of GENERATORS) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   total++;
   const w = `${g.id} d${d} s${seed}`;
   let ex;
@@ -197,7 +197,7 @@ const sig = (g: { id: string; topic: string; title: string; description: string 
 if (CATALOG.map(sig).join('\n') !== GENERATORS.map(sig).join('\n')) { fails++; console.log('FALLO el catálogo de la web no coincide con el registro: ejecuta npm run docs:catalog'); }
 if (new Set(GENERATORS.map(g => g.id)).size !== GENERATORS.length) { fails++; console.log('FALLO identificadores repetidos'); }
 for (const t of TOPIC_ORDER) if (AREA_ORDER.filter(a => AREA_TOPICS[a].includes(t)).length !== 1 || !areaOf(t)) { fails++; console.log('FALLO tema sin área o en varias:', t); }
-for (const g of GENERATORS) for (const d of [1, 2, 3] as Difficulty[]) {
+for (const g of GENERATORS) for (const d of [1, 2, 3, 4] as Difficulty[]) {
   const ser = (x: unknown) => JSON.stringify(x, (_, v) => (typeof v === 'bigint' ? `${v}n` : v));
   const a = ser(makeExercise(g.id, d, 11)), b = ser(await createExercise(g.id, d, 11));
   if (a !== b) { fails++; console.log('FALLO la carga por tema da otro ejercicio:', g.id, d); }

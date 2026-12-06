@@ -38,7 +38,7 @@ function recSteps(h: HP, n: number): Step[] {
   ];
 }
 
-/** Básico: aₙ a partir de los primeros términos. */
+/** Normal: aₙ a partir de los primeros términos. */
 function nthTerm(r: Rng, base: Base): Exercise {
   for (;;) {
     const h = niceHP(r, true), n = r.int(9, 40);
@@ -60,7 +60,7 @@ function nthTerm(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Básico: qué lugar ocupa un valor. */
+/** Normal: qué lugar ocupa un valor. */
 function position(r: Rng, base: Base): Exercise {
   const h = niceHP(r, true), n = r.int(8, 45);
   const xs = hterms(h, 4), x = hnth(h, n), dd = hdiff(h), b1 = hrec(h, 1);
@@ -130,7 +130,7 @@ function fromTwo(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Avanzado: x + a, x + b, c·x + e en progresión armónica (todas las soluciones válidas). */
+/** Difícil: x + a, x + b, c·x + e en progresión armónica (todas las soluciones válidas). */
 function unknownX(r: Rng, base: Base): Exercise {
   for (;;) {
     const a = r.int(-8, 8), b = r.int(-8, 8), c = r.pick([2, 3, -1, -2, 4]), e = r.int(-10, 10);
@@ -173,7 +173,7 @@ function unknownX(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Avanzado: la propiedad clásica aₚ = q y a_q = p; se pide a_{p+q} (y se comenta a_{pq} = 1). */
+/** Difícil: la propiedad clásica aₚ = q y a_q = p; se pide a_{p+q} (y se comenta a_{pq} = 1). */
 function classic(r: Rng, base: Base): Exercise {
   const p = r.int(2, 9); let qq = r.int(3, 14); while (qq === p) qq = r.int(3, 14);
   const dd = Q.ONE.div(q(p * qq)), target = q(p * qq).div(q(p + qq));
@@ -198,7 +198,7 @@ function classic(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Avanzado: primer término menor que una cota (progresión armónica positiva y decreciente). */
+/** Difícil: primer término menor que una cota (progresión armónica positiva y decreciente). */
 function firstBelow(r: Rng, base: Base): Exercise {
   for (;;) {
     const h = niceHP(r, true), N = r.pick([10, 20, 25, 50, 100, 200, 500, 1000]);

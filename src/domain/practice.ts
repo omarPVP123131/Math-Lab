@@ -52,9 +52,25 @@ export interface ExerciseRef { type: string; difficulty: Difficulty; seed: numbe
 
 export const exerciseId = (r: ExerciseRef): string => `${r.type}/${r.difficulty}/${r.seed}`;
 
+/**
+ * Datos anteriores a la versión 0.35.0 (tres niveles: 1 Básico, 2 Intermedio, 3 Avanzado): esos niveles son hoy
+ * Normal, Intermedio y Difícil, así que su dificultad sube uno. `LEVELS` marca los datos ya convertidos.
+ */
+export const LEVELS = 4;
+/** Dificultad de un dato de tres niveles en la escala de cuatro. */
+export const fromLegacyLevel = (d: unknown): unknown => (d === 1 || d === 2 || d === 3 ? d + 1 : d);
+/** Identificador `tipo/d/semilla` de tres niveles en la escala de cuatro (otros textos no cambian). */
+export const fromLegacyId = (id: unknown): unknown =>
+  typeof id === 'string' ? id.replace(/^(#?[a-z][a-z0-9-]*)\/([123])\//, (_, t: string, d: string) => `${t}/${Number(d) + 1}/`) : id;
+/** Historial de tres niveles en la escala de cuatro (entradas desconocidas se dejan igual). */
+export function fromLegacyHistory(history: unknown): unknown {
+  if (!Array.isArray(history)) return history;
+  return history.map(e => (e && typeof e === 'object' ? { ...e, id: fromLegacyId(e.id), difficulty: fromLegacyLevel(e.difficulty) } : e));
+}
+
 /** Interpreta `tipo/dificultad/semilla` (admite un `#` inicial). Devuelve null si no es válido. */
 export function parseExerciseId(id: string): ExerciseRef | null {
-  const m = /^#?([a-z][a-z0-9-]*)\/([123])\/(\d{1,15})$/.exec(id.trim());
+  const m = /^#?([a-z][a-z0-9-]*)\/([1-4])\/(\d{1,15})$/.exec(id.trim());
   return m ? { type: m[1], difficulty: Number(m[2]) as Difficulty, seed: Number(m[3]) } : null;
 }
 

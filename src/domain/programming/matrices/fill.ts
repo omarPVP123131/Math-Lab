@@ -1,6 +1,6 @@
-// Llenar matrices: dos for anidados asignan m[i][j] y después se imprime la matriz. Nivel 1: fórmulas en
-// i y j (i * cols + j, i + j, tabla de multiplicar, i − j). Nivel 2: condiciones sobre los índices
-// (identidad, tablero, triangulares, diagonal secundaria, borde). Nivel 3: cada casilla depende de otras
+// Llenar matrices: dos for anidados asignan m[i][j] y después se imprime la matriz. Nivel normal: fórmulas en
+// i y j (i * cols + j, i + j, tabla de multiplicar, i − j). Nivel intermedio: condiciones sobre los índices
+// (identidad, tablero, triangulares, diagonal secundaria, borde). Nivel difícil: cada casilla depende de otras
 // ya calculadas (triángulo de Pascal, caminos en una cuadrícula) o una serpentina.
 // Trampa principal: confundir fila y columna (la matriz transpuesta).
 import type { Generator, Step } from '../../types';
@@ -84,7 +84,7 @@ export const pmFill: Generator = {
   id: 'pm-fill',
   topic: 'matrices',
   title: 'Llenar matrices',
-  description: 'Salida de programas que llenan una matriz con dos for anidados y la imprimen: fórmulas en i y j (básico); identidad, tablero, triangulares, diagonal secundaria y borde (intermedio); triángulo de Pascal, caminos en una cuadrícula y serpentina (avanzado).',
+  description: 'Salida de programas que llenan una matriz con dos for anidados y la imprimen: fórmulas en i y j (normal); identidad, tablero, triangulares, diagonal secundaria y borde (intermedio); triángulo de Pascal, caminos en una cuadrícula y serpentina (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

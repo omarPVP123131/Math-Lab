@@ -32,7 +32,7 @@ export const geoMeans: Generator = {
 const MEANS_WORD = (k: number) => (k === 1 ? 'un medio geométrico' : `${k} medios geométricos`);
 
 /**
- * Interpolar k medios entre a y b. Básico: k + 1 impar (razón real única, entera).
+ * Interpolar k medios entre a y b. Normal: k + 1 impar (razón real única, entera).
  * Intermedio: k + 1 par, razón fraccionaria; hay dos progresiones reales y el enunciado fija el signo.
  */
 function interpolate(r: Rng, base: Base, hard: boolean): Exercise {
@@ -62,7 +62,7 @@ function interpolate(r: Rng, base: Base, hard: boolean): Exercise {
   };
 }
 
-/** Básico: interés compuesto o depreciación (términos de una progresión geométrica); resultado exacto. */
+/** Normal: interés compuesto o depreciación (términos de una progresión geométrica); resultado exacto. */
 function compound(r: Rng, base: Base): Exercise {
   const grow = r.bool(0.6);
   const [pct, years] = grow ? r.pick([[5, 3], [10, 3], [10, 4], [20, 3], [20, 4], [25, 3], [4, 2], [8, 2]] as const) : r.pick([[10, 3], [20, 3], [20, 4], [25, 3], [15, 2], [30, 2]] as const);
@@ -123,7 +123,7 @@ function annuity(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Avanzado: tres números en progresión geométrica con producto y suma dados. */
+/** Difícil: tres números en progresión geométrica con producto y suma dados. */
 function productSum(r: Rng, base: Base): Exercise {
   for (;;) {
     const ratio = R(r.pick(['2', '3', '-2', '-3', '3/2', '4', '-1/2', '2/3', '5', '-4']));
@@ -154,7 +154,7 @@ function productSum(r: Rng, base: Base): Exercise {
 }
 
 /**
- * Avanzado: tres números en progresión aritmética con suma conocida; al sumarles ciertas cantidades
+ * Difícil: tres números en progresión aritmética con suma conocida; al sumarles ciertas cantidades
  * quedan en progresión geométrica. La diferencia sale de una ecuación de segundo grado; el enunciado
  * dice si es positiva o negativa para que la solución sea única.
  */

@@ -4,9 +4,9 @@ import { Q } from '../src/core/numbers/rational';
 import { parseIntervals, ParseError } from '../src/core/parsing';
 import { closed, complement, contains, equals, intersection, iv, normalize, open, point, REALS, toPlain, toTex, union, type RealSet } from '../src/core/sets/intervals';
 import { affine, evalAt, image, injectiveOn, naturalDomain, preimage, quad, rat, type RealFn } from '../src/domain/algebra/functions/real';
-import { makeExercise } from '../src/domain/registry';
+import { makeTier } from '../src/domain/registry';
 import { check, normalizeInput, validateField } from '../src/checking';
-import type { AnswerSpec, Difficulty } from '../src/domain/types';
+import type { AnswerSpec, Tier } from '../src/domain/types';
 import { Rng } from '../src/domain/rng';
 
 let fails = 0, checks = 0;
@@ -102,16 +102,16 @@ ok(validateField(spec, 'main', '[1, \\infty)').ok === true && validateField(spec
 
 // ── 5. Variedad de los ejercicios ─────────────────────────────────────────────
 const N = Number(process.env.N ?? 400);
-const tally = (id: string, d: Difficulty, key: (e: ReturnType<typeof makeExercise>) => string) => {
+const tally = (id: string, d: Tier, key: (e: ReturnType<typeof makeTier>) => string) => {
   const m = new Map<string, number>();
-  for (let s = 1; s <= N; s++) { const k = key(makeExercise(id, d, s)); m.set(k, (m.get(k) ?? 0) + 1); }
+  for (let s = 1; s <= N; s++) { const k = key(makeTier(id, d, s)); m.set(k, (m.get(k) ?? 0) + 1); }
   return m;
 };
-for (const d of [1, 2, 3] as Difficulty[]) {
+for (const d of [1, 2, 3] as Tier[]) {
   const m = tally('f-class', d, e => (e.answer.kind === 'choice' ? e.answer.correct : '?'));
   for (const c of ['bij', 'iny', 'sob', 'nin']) ok((m.get(c) ?? 0) > N * 0.12, `f-class d${d}: la clase ${c} aparece poco (${m.get(c) ?? 0}/${N})`);
 }
-for (const id of ['f-range', 'f-img']) for (const d of [1, 2, 3] as Difficulty[]) {
+for (const id of ['f-range', 'f-img']) for (const d of [1, 2, 3] as Tier[]) {
   const m = tally(id, d, e => e.answerTex);
   ok(m.size > N * 0.05, `${id} d${d}: respuestas poco variadas (${m.size} distintas)`);
   const empties = (m.get('\\varnothing') ?? 0) / N;

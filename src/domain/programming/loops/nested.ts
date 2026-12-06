@@ -1,5 +1,5 @@
-// Ciclos anidados que dibujan patrones. Nivel 1: rectángulos y triángulos de asteriscos o de números.
-// Nivel 2: triángulos invertidos, pirámides con espacios a la izquierda y tablas de productos. Nivel 3:
+// Ciclos anidados que dibujan patrones. Nivel normal: rectángulos y triángulos de asteriscos o de números.
+// Nivel intermedio: triángulos invertidos, pirámides con espacios a la izquierda y tablas de productos. Nivel difícil:
 // patrones con condiciones dentro del ciclo interno (tablero, diagonales) o con break y continue.
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';

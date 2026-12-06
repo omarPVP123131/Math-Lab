@@ -2,8 +2,8 @@
 // índices válidos de un arreglo de n elementos son 0 … n − 1; las opciones incorrectas son los errores
 // típicos: empezar en 1, llegar hasta n (i <= n), bajar desde n, detenerse uno antes. Las que se salen
 // del arreglo se explican según el lenguaje: Java lanza ArrayIndexOutOfBoundsException; en C y C++ no hay
-// revisión y el comportamiento no está definido. Nivel 1: recorrido completo o de posiciones pares.
-// Nivel 2: recorrido al revés. Nivel 3: pares de vecinos (a[i + 1] − a[i]) o simétricos (a[i] + a[n − 1 − i]).
+// revisión y el comportamiento no está definido. Nivel normal: recorrido completo o de posiciones pares.
+// Nivel intermedio: recorrido al revés. Nivel difícil: pares de vecinos (a[i + 1] − a[i]) o simétricos (a[i] + a[n − 1 − i]).
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
@@ -48,7 +48,7 @@ export const paBounds: Generator = {
   id: 'pa-bounds',
   topic: 'arrays',
   title: 'Índices válidos',
-  description: 'Elegir el encabezado del for que recorre un arreglo para producir una salida dada, entre opciones con los errores típicos (empezar en 1, i <= n, bajar desde n) y sus consecuencias en cada lenguaje: recorrido completo o de índices pares (básico), al revés (intermedio), vecinos y simétricos (avanzado).',
+  description: 'Elegir el encabezado del for que recorre un arreglo para producir una salida dada, entre opciones con los errores típicos (empezar en 1, i <= n, bajar desde n) y sus consecuencias en cada lenguaje: recorrido completo o de índices pares (normal), al revés (intermedio), vecinos y simétricos (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

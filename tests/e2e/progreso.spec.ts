@@ -11,12 +11,12 @@ const STATS = {
     'c-eq': { a: 3, s: 1 },          // 33 %
     'c-ops': { a: 2, s: 1 },         // 50 %
   },
-  history: [{ id: 's-ops/1/5', type: 's-ops', difficulty: 1, result: 'attempted', tries: 2, hints: 3, at: now - 60_000 }],
+  history: [{ id: 's-ops/2/5', type: 's-ops', difficulty: 2, result: 'attempted', tries: 2, hints: 3, at: now - 60_000 }],
 };
 
 async function seed(page: Page, stats: unknown = STATS) {
   await page.addInitScript(s => {
-    if (!sessionStorage.getItem('seeded')) { localStorage.setItem('math-lab:stats:v1', s); sessionStorage.setItem('seeded', '1'); }
+    if (!sessionStorage.getItem('seeded')) { localStorage.setItem('math-lab:stats:v1', s); localStorage.setItem('math-lab:levels', '4'); sessionStorage.setItem('seeded', '1'); }
   }, JSON.stringify(stats));
 }
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Progreso' });
@@ -27,7 +27,7 @@ async function openProgress(page: Page) {
 
 test('muestra los tipos para repasar y abre uno', async ({ page }) => {
   await seed(page);
-  await openExercise(page, 's-card/1/1');
+  await openExercise(page, 's-card/2/1');
   await openProgress(page);
   const review = dialog(page).getByRole('region', { name: 'Para repasar' });
   const items = review.getByRole('listitem');
@@ -37,23 +37,23 @@ test('muestra los tipos para repasar y abre uno', async ({ page }) => {
   expect(await axe(page)).toEqual([]);
   await items.first().getByRole('button', { name: /^Practicar / }).click();
   await expect(dialog(page)).toBeHidden();
-  await expect(page).toHaveURL(/#s-ops\/1\/\d+$/);
+  await expect(page).toHaveURL(/#s-ops\/2\/\d+$/);
 });
 
 test('el repaso mixto propone solo tipos con fallos', async ({ page }) => {
   await seed(page);
-  await openExercise(page, 's-card/1/1');
+  await openExercise(page, 's-card/2/1');
   await openProgress(page);
   await dialog(page).getByRole('button', { name: 'Repaso mixto' }).click();
   await expect(page.locator('#mix-select')).toHaveValue('review');
   for (let i = 0; i < 4; i++) {
-    await expect(page).toHaveURL(/#(s-ops|c-eq|c-ops)\/1\/\d+$/);
+    await expect(page).toHaveURL(/#(s-ops|c-eq|c-ops)\/2\/\d+$/);
     await page.getByRole('button', { name: /Nuevo|Siguiente/ }).first().click();
   }
 });
 
 test('sin tipos para repasar, el repaso no se activa', async ({ page }, info) => {
-  await openExercise(page, 's-card/1/1');
+  await openExercise(page, 's-card/2/1');
   // En móvil el selector está en el panel lateral, cerrado al cargar.
   if (info.project.name === 'movil') await page.locator('.menu-btn').click();
   await page.locator('#mix-select').selectOption('review');
@@ -63,7 +63,7 @@ test('sin tipos para repasar, el repaso no se activa', async ({ page }, info) =>
 
 test('exporta e importa el progreso', async ({ page }) => {
   await seed(page);
-  await openExercise(page, 's-card/1/1');
+  await openExercise(page, 's-card/2/1');
   await openProgress(page);
 
   const [download] = await Promise.all([page.waitForEvent('download'), dialog(page).getByRole('button', { name: 'Exportar' }).click()]);
@@ -96,8 +96,28 @@ test('exporta e importa el progreso', async ({ page }) => {
 });
 
 test('las pistas se registran en las estadísticas', async ({ page }) => {
-  await openExercise(page, 's-ops/1/5');
+  await openExercise(page, 's-ops/2/5');
   await page.getByRole('button', { name: /Pista/ }).first().click();
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('math-lab:stats:v1') ?? '{}'));
   expect(stored.perType?.['s-ops']).toMatchObject({ a: 0, s: 0, h: 1 });
 });
+
+test('el progreso y las preferencias de la versión de tres niveles pasan a la escala de cuatro', async ({ page }) => {
+  // Datos de la 0.34: 1 Básico, 2 Intermedio, 3 Avanzado (hoy Normal, Intermedio y Difícil).
+  const old = { ...STATS, history: [{ id: 's-ops/3/5', type: 's-ops', difficulty: 3, result: 'attempted', tries: 2, hints: 3, at: now - 60_000 }] };
+  await page.addInitScript(([s, p]) => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem('math-lab:stats:v1', s); localStorage.setItem('math-lab:prefs:v1', p); sessionStorage.setItem('seeded', '1');
+    }
+  }, [JSON.stringify(old), JSON.stringify({ difficulty: 1 })]);
+  await openExercise(page, 's-card/2/1');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('math-lab:levels'))).toBe('4');
+  const stored = await page.evaluate(() => ({ stats: JSON.parse(localStorage.getItem('math-lab:stats:v1')!), prefs: JSON.parse(localStorage.getItem('math-lab:prefs:v1')!) }));
+  expect(stored.stats.history[0]).toMatchObject({ id: 's-ops/4/5', difficulty: 4 });
+  expect(stored.prefs.difficulty).toBe(2);
+  // Una segunda carga no vuelve a subir los niveles.
+  await page.reload();
+  await expect(page.locator('math-field').first()).toBeVisible({ timeout: 20_000 });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('math-lab:stats:v1')!).history[0].id)).toBe('s-ops/4/5');
+});
+

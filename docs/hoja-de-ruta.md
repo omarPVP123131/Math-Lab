@@ -91,6 +91,7 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.32.0 (publicada) | Escritura con cadenas | Funciones que reciben una cadena (`char s[]`, `string`, `String`, `str`, `&str`) y la recorren: contar, buscar, palíndromos, palabras, convertir a entero, anagramas y comparar como `strcmp` |
 | 0.33.0 (publicada) | Escritura con matrices | Funciones que reciben una matriz de enteros (`int m[][C]`, `int[][]`, lista de listas, `&[[i32; C]]`) y sus dimensiones: sumas por renglón y columna, máximo, diagonales, borde, simétrica, triangular, cuadrado mágico, transponer y puntos silla |
 | 0.34.0 (publicada) | Escritura con estructuras | Funciones que reciben una estructura (por valor o por referencia) o un arreglo de estructuras con campos enteros: área, horas, cuadrantes, mover y actualizar campos, aprobados, promedio, inventario, el mejor alumno, buscar por código, ordenar por nota y desempatar, descuentos y el más cercano |
+| 0.35.0 (publicada) | Cuatro niveles | Básico, Normal, Intermedio y Difícil en todos los tipos: el antiguo Básico pasa a Normal y el nuevo Básico toma los casos más directos (números chicos, subtipos sencillos); en el simulacro, el nivel mixto reparte 15/35/30/20 % |
 
 ### Geometría
 
@@ -206,7 +207,7 @@ Decisiones:
 
 ## Criterios de cada versión de tema
 
-1. Al menos tres tipos de ejercicio por tema, con tres niveles de dificultad.
+1. Al menos tres tipos de ejercicio por tema, con cuatro niveles de dificultad (Básico, Normal, Intermedio y Difícil).
 2. Respuestas verificadas con aritmética exacta; cualquier comparación aproximada se indica explícitamente.
 3. Pistas graduales y solución paso a paso.
 4. Disponible por igual en la web y en el modo sin interfaz (CLI, JSON-RPC y MCP).

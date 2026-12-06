@@ -133,7 +133,7 @@ const fail = (...m: unknown[]) => { fails++; console.log('FALLO', ...m); };
 // SOLO=pa- verifica solo los tipos cuyo id empieza así (para revisar un tema nuevo rápido).
 const SOLO = process.env.SOLO ?? '';
 for (const g of GENERATORS.filter(g => AREA_TOPICS.programming.includes(g.topic) && g.id.startsWith(SOLO))) {
-  for (const d of [1, 2, 3] as Difficulty[]) for (let s = 1; s <= N; s++) {
+  for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= N; s++) {
     const id = `${g.id}/${d}/${s}`;
     const ex = makeExercise(g.id, d, s);
     // Solo ASCII en los programas: los acentos en las cadenas se ven mal en muchas consolas (Windows).

@@ -1,7 +1,7 @@
 // Arreglos y alias: un apuntador a un arreglo (int *b = a en C y C++; int[] b = a en Java) no es una copia,
-// es otro nombre para el mismo arreglo. Nivel 1: alias frente a copia elemento por elemento. Nivel 2: una
+// es otro nombre para el mismo arreglo. Nivel normal: alias frente a copia elemento por elemento. Nivel intermedio: una
 // función que reasigna su parámetro arreglo a un arreglo local (desde ahí sus cambios ya no llegan a main),
-// el error clásico de Java. Nivel 3: intercambiar dos apuntadores a arreglos (los arreglos no cambian) y
+// el error clásico de Java. Nivel difícil: intercambiar dos apuntadores a arreglos (los arreglos no cambian) y
 // una función que intercambia sus parámetros.
 // Trampas: el alias tomado por copia, la reasignación tomada por copia del contenido, el intercambio de
 // apuntadores tomado por intercambio de contenidos.
@@ -91,7 +91,7 @@ export const ppAlias: Generator = {
   id: 'pp-alias',
   topic: 'pointers',
   title: 'Arreglos y alias',
-  description: 'Salida de programas donde dos nombres se refieren al mismo arreglo (int *b = a en C y C++, int[] b = a en Java): alias frente a copia (básico); una función que reasigna su parámetro a un arreglo local (intermedio); intercambiar apuntadores a arreglos, en main o dentro de una función (avanzado).',
+  description: 'Salida de programas donde dos nombres se refieren al mismo arreglo (int *b = a en C y C++, int[] b = a en Java): alias frente a copia (normal); una función que reasigna su parámetro a un arreglo local (intermedio); intercambiar apuntadores a arreglos, en main o dentro de una función (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

@@ -1,6 +1,6 @@
 // Arreglos de estructuras: un arreglo de registros (alumnos con id y nota, productos con código, precio y
-// cantidad) que se recorre con g[i].campo. Nivel 1: filtrar y contar (los que aprueban), con una nota igual
-// al límite. Nivel 2: el registro con el mayor (o menor) valor de un cálculo, con un empate. Nivel 3: ordenar
+// cantidad) que se recorre con g[i].campo. Nivel normal: filtrar y contar (los que aprueban), con una nota igual
+// al límite. Nivel intermedio: el registro con el mayor (o menor) valor de un cálculo, con un empate. Nivel difícil: ordenar
 // el arreglo por un campo con el método de la burbuja, intercambiando registros completos.
 // Trampas: > en lugar de >= (la nota igual al límite), el último del empate en vez del primero, y ordenar
 // solo el campo (intercambiar las notas sin los id).
@@ -103,7 +103,7 @@ export const psArray: Generator = {
   id: 'ps-array',
   topic: 'structs',
   title: 'Arreglos de estructuras',
-  description: 'Salida de programas que recorren un arreglo de registros con g[i].campo: filtrar, contar y promediar alumnos (básico); el producto de mayor o menor valor, con un empate (intermedio); ordenar por un campo con la burbuja, intercambiando registros completos (avanzado).',
+  description: 'Salida de programas que recorren un arreglo de registros con g[i].campo: filtrar, contar y promediar alumnos (normal); el producto de mayor o menor valor, con un empate (intermedio); ordenar por un campo con la burbuja, intercambiando registros completos (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

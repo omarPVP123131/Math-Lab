@@ -11,7 +11,7 @@ const N = v('n');
 /** Función de un parámetro con un valor de retorno, más una descripción para la solución. */
 export interface Lib { f: Func; what: string }
 
-/** Funciones sin ciclos (nivel básico). */
+/** Funciones sin ciclos (nivel normal). */
 export const simple = {
   cuadrado: (): Lib => ({ f: fn('cuadrado', 'int', [['int', 'x']], [ret(bin('*', v('x'), v('x')))]), what: 'devuelve el cuadrado de su argumento' }),
   mayor: (): Lib => ({ f: fn('mayor', 'int', [['int', 'a'], ['int', 'b']], [iff(bin('>', v('a'), v('b')), [ret(v('a'))]), ret(v('b'))]), what: 'devuelve el mayor de sus dos argumentos' }),

@@ -1,6 +1,6 @@
-// Operadores lógicos: valor de verdad de condiciones con &&, || y !. Nivel 1: dos comparaciones unidas
-// con && o ||, o negadas. Nivel 2: precedencia (&& antes que ||: a || b && c es a || (b && c)) y leyes de
-// De Morgan (!(p && q) no es !p && !q). Nivel 3: cortocircuito con efectos: en p && ++j > 5, si p es
+// Operadores lógicos: valor de verdad de condiciones con &&, || y !. Nivel normal: dos comparaciones unidas
+// con && o ||, o negadas. Nivel intermedio: precedencia (&& antes que ||: a || b && c es a || (b && c)) y leyes de
+// De Morgan (!(p && q) no es !p && !q). Nivel difícil: cortocircuito con efectos: en p && ++j > 5, si p es
 // falsa, j no se incrementa; se piden los valores finales.
 import type { Exercise, Generator, ProofPart, Step } from '../../types';
 import type { Rng } from '../../rng';
@@ -41,7 +41,7 @@ function truthExercise(r: Rng, base: Base, d: number): Exercise | null {
   for (let i = 0; i < n; i++) {
     for (let tries = 0; tries < 40; tries++) {
       const sh = d === 1 ? r.pick(shapes1)() : r.pick(shapes2)();
-      // En el nivel 2, la lectura equivocada (sin precedencia o sin De Morgan) da otro resultado.
+      // En el nivel intermedio, la lectura equivocada (sin precedencia o sin De Morgan) da otro resultado.
       const alt = (sh as { alt?: Expr }).alt;
       if (alt && truth(alt) === truth(sh.e)) continue;
       if (conds.some(x => code(x.e) === code(sh.e))) continue;
@@ -77,7 +77,7 @@ function truthExercise(r: Rng, base: Base, d: number): Exercise | null {
   };
 }
 
-/** Nivel 3: if cuyas condiciones incrementan variables a la derecha de && o ||. */
+/** Nivel difícil: if cuyas condiciones incrementan variables a la derecha de && o ||. */
 function shortCircuit(r: Rng, base: Base): Exercise | null {
   const vals = { i: r.int(1, 8), j: r.int(1, 8), k: 0 };
   const side = (x: 'i' | 'j') => bin(r.pick(['>', '<', '>='] as BinOp[]), inc(x, r.pick(['++', '--']), r.bool()), int(r.int(1, 9)));
@@ -119,7 +119,7 @@ export const pcLogic: Generator = {
   id: 'pc-logic',
   topic: 'conditionals',
   title: 'Operadores lógicos y cortocircuito',
-  description: 'Valor de verdad de condiciones con &&, || y !, precedencia (&& antes que ||) y leyes de De Morgan; en el nivel avanzado, cortocircuito con ++ y -- dentro de la condición.',
+  description: 'Valor de verdad de condiciones con &&, || y !, precedencia (&& antes que ||) y leyes de De Morgan; en el nivel difícil, cortocircuito con ++ y -- dentro de la condición.',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

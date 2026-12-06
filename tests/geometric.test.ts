@@ -5,9 +5,9 @@ import { Q } from '../src/core/numbers/rational';
 import { ExpSum } from '../src/core/numbers/expsum';
 import { parseNExpr, ParseError } from '../src/core/parsing';
 import { gnth, gsum } from '../src/domain/algebra/sequences/geo';
-import { answerKindsOf, makeExercise } from '../src/domain/registry';
+import { answerKindsOf, makeTier } from '../src/domain/registry';
 import { check, normalizeInput, validateField } from '../src/checking';
-import type { AnswerSpec, Difficulty, Exercise } from '../src/domain/types';
+import type { AnswerSpec, Tier, Exercise } from '../src/domain/types';
 import { Rng } from '../src/domain/rng';
 
 let fails = 0, checks = 0;
@@ -68,8 +68,8 @@ const firstList = (s: string) => { const m = /\$([^$]*\\dots)\$/.exec(s); return
 const isGP = (xs: Q[]) => xs.every(x => !x.isZero()) && xs.every((x, i) => i < 2 || x.div(xs[i - 1]).eq(xs[1].div(xs[0])));
 const at = (e: Exercise, k: number) => { const a = e.answer; return a.kind === 'nexpr' ? a.target.eval(k) : null; };
 
-for (let s = 1; s <= N; s++) for (const d of [1, 2, 3] as Difficulty[]) for (const id of ['pg-term', 'pg-sum', 'pg-means', 'pg-infinite']) {
-  const ex = makeExercise(id, d, s), a = ex.answer, w = `${id}/${d}/${s}`, P = ex.prompt;
+for (let s = 1; s <= N; s++) for (const d of [1, 2, 3] as Tier[]) for (const id of ['pg-term', 'pg-sum', 'pg-means', 'pg-infinite']) {
+  const ex = makeTier(id, d, s), a = ex.answer, w = `${id}/${d}/${s}`, P = ex.prompt;
   // La respuesta oficial se califica como correcta escrita tal como se muestra.
   if (a.kind !== 'choice') {
     const shown = a.kind === 'sequence' ? a.values.map(v => v.tex()).join(', ') : ex.answerTex.replace(/\\ \\text\{m\}$/, '');
@@ -189,10 +189,10 @@ for (let s = 1; s <= N; s++) for (const d of [1, 2, 3] as Difficulty[]) for (con
 
 // ── 6. Variedad ───────────────────────────────────────────────────────────────
 const variant = (e: Exercise) => `${e.answer.kind}:${e.prompt.replace(/\$[^$]*\$/g, '#').replace(/\d+/g, '#').slice(0, 30)}`;
-for (const id of ['pg-term', 'pg-sum', 'pg-means', 'pg-infinite']) for (const d of [1, 2, 3] as Difficulty[]) {
+for (const id of ['pg-term', 'pg-sum', 'pg-means', 'pg-infinite']) for (const d of [1, 2, 3] as Tier[]) {
   const m = new Map<string, number>(), answers = new Set<string>(), prompts = new Set<string>();
   for (let s = 1; s <= N; s++) {
-    const e = makeExercise(id, d, s), k = variant(e);
+    const e = makeTier(id, d, s), k = variant(e);
     m.set(k, (m.get(k) ?? 0) + 1); answers.add(e.answerTex); prompts.add(e.prompt + (e.display ?? ''));
   }
   ok(prompts.size > Math.min(N * 0.6, 180), `${id} d${d}: enunciados repetidos (${prompts.size} distintos de ${N})`);

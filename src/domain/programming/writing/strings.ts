@@ -1,7 +1,7 @@
 // Funciones con cadenas (desde 0.32.0): escribir una función que recibe una cadena (char s[] en C, string
-// en C++, String en Java, &str en Rust; en Python, un str) y la recorre carácter por carácter. Nivel 1:
-// contar (una letra, vocales, dígitos, mayúsculas). Nivel 2: primera y última posición de una letra,
-// palíndromo, suma de los dígitos y número de palabras. Nivel 3: convertir a entero (como atoi), la palabra
+// en C++, String en Java, &str en Rust; en Python, un str) y la recorre carácter por carácter. Nivel normal:
+// contar (una letra, vocales, dígitos, mayúsculas). Nivel intermedio: primera y última posición de una letra,
+// palíndromo, suma de los dígitos y número de palabras. Nivel difícil: convertir a entero (como atoi), la palabra
 // más larga, la racha más larga, anagramas, comparar dos cadenas (como strcmp) y cuántas letras distintas.
 // Las soluciones guardan la longitud en un int antes del ciclo (strlen y length() no son int) y no leen el
 // '\0' del final, para que el mismo código sirva en los cinco lenguajes.
@@ -9,7 +9,7 @@ import type { CodeParam, Generator } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { c } from '../shared';
-import { writingExercise, type Args, type Task } from './lib';
+import { writingExercise, type Args, type Task, basicFns } from './lib';
 
 const S: CodeParam[] = [{ t: 'string', name: 's' }];
 const ST: CodeParam[] = [{ t: 'string', name: 's' }, { t: 'string', name: 't' }];
@@ -185,7 +185,8 @@ export const pwStr: Generator = {
   id: 'pw-str',
   topic: 'writing',
   title: 'Funciones con cadenas',
-  description: 'Escribir una función que recibe una cadena (char s[] en C, string en C++, String en Java, &str en Rust) y la recorre carácter por carácter, verificada con casos de prueba: contar una letra, las vocales, los dígitos o las mayúsculas (básico); primera y última posición de una letra, palíndromo, suma de los dígitos y número de palabras (intermedio); convertir a entero como atoi, la palabra más larga, la racha más larga, anagramas, comparar dos cadenas como strcmp y cuántas letras distintas (avanzado).',
+  description: 'Escribir una función que recibe una cadena (char s[] en C, string en C++, String en Java, &str en Rust) y la recorre carácter por carácter, verificada con casos de prueba: contar una letra, las vocales, los dígitos o las mayúsculas (normal); primera y última posición de una letra, palíndromo, suma de los dígitos y número de palabras (intermedio); convertir a entero como atoi, la palabra más larga, la racha más larga, anagramas, comparar dos cadenas como strcmp y cuántas letras distintas (difícil).',
+  basic: basicFns('cuentaLetra', 'cuentaVocales', 'cuentaMayusculas'),
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

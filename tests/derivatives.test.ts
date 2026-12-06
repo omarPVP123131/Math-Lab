@@ -6,12 +6,12 @@
 //  · en «Logaritmo: dominio y derivada», la función está definida en un punto de la rejilla si y solo
 //    si el punto pertenece al dominio de la respuesta;
 //  · las trampas reciben su mensaje y la respuesta se acepta con prefijos «y =» o «f'(x) =».
-import { makeExercise } from '../src/domain/registry';
+import { makeTier } from '../src/domain/registry';
 import { parseExpr, type Ast } from '../src/core/parsing';
 import { contains } from '../src/core/sets/intervals';
 import { Q } from '../src/core/numbers/rational';
 import { check } from '../src/checking';
-import type { AnswerSpec, Difficulty, Exercise } from '../src/domain/types';
+import type { AnswerSpec, Tier, Exercise } from '../src/domain/types';
 
 let fails = 0, checks = 0;
 const ok = (c: boolean, msg: string, extra?: unknown) => { checks++; if (!c) { fails++; if (fails < 40) console.log('FALLO', msg, extra ?? ''); } };
@@ -50,9 +50,9 @@ const grid: Q[] = [];
 for (let k = -120; k <= 120; k++) grid.push(Q.of(k, 12));
 let minTraps = 99;
 
-for (const id of ['der-prod', 'der-coc', 'der-cad', 'der-exp', 'der-log']) for (const d of [1, 2, 3] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+for (const id of ['der-prod', 'der-coc', 'der-cad', 'der-exp', 'der-log']) for (const d of [1, 2, 3] as Tier[]) for (let seed = 1; seed <= N; seed++) {
   const w = `${id} d${d} s${seed}`;
-  const ex = makeExercise(id, d, seed);
+  const ex = makeTier(id, d, seed);
   const f = fOf(ex);
   const a = ex.answer;
   const part = a.kind === 'proof' ? a.parts.find(p => p.key === 'der')! : null;

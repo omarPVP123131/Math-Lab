@@ -64,7 +64,7 @@ En el resto del documento se escribe `math-lab` para referirse a cualquiera de e
 
 **Tipos.** Veintisiete tipos en cinco temas (`sets`, `relations`, `functions`, `sequences` y `complex`). La lista completa está en el [catálogo](catalogo.md) y se obtiene con `math-lab types`.
 
-**Dificultad.** `1` (Básico), `2` (Intermedio) o `3` (Avanzado).
+**Dificultad.** `1` (Básico), `2` (Normal), `3` (Intermedio) o `4` (Difícil). Desde la versión 0.35.0 hay cuatro niveles: los identificadores anteriores con `2` y `3` (entonces Intermedio y Avanzado) hoy corresponden a Normal e Intermedio; para obtener el mismo ejercicio que antes, sume 1 a la dificultad.
 
 **Sesión.** Conserva el ejercicio actual, el progreso de cada ejercicio (respuestas enviadas, pistas mostradas, si se resolvió o se consultó la solución) y las estadísticas (intentos, resueltos, racha e historial). Las operaciones que aceptan un `id` opcional utilizan el ejercicio actual cuando se omite; al indicar un `id`, ese ejercicio pasa a ser el actual.
 
@@ -134,11 +134,11 @@ Por defecto la salida es Markdown con las fórmulas en LaTeX entre `$...$`, legi
 ### 3.4 Ejemplo de sesión
 
 ```console
-$ math-lab new --type c-eq --difficulty 1 --seed 77
+$ math-lab new --type c-eq --difficulty 2 --seed 77
 # Ecuaciones en ℂ
 
-- Id: `c-eq/1/77`
-- Tema: Números complejos · Dificultad: Básico
+- Id: `c-eq/2/77`
+- Tema: Números complejos · Dificultad: Normal
 
 ## Enunciado
 
@@ -148,7 +148,7 @@ $$z^2 + 2z + 2 = 0$$
 ...
 
 $ math-lab hint
-**Pista 1 de 2** (`c-eq/1/77`)
+**Pista 1 de 2** (`c-eq/2/77`)
 
 Usa la fórmula general $z = \frac{-b \pm \sqrt{\Delta}}{2a}$.
 
@@ -158,7 +158,7 @@ $ math-lab check "-1 + i"
 $ math-lab check "-1 ± i"
 **Correcto.** Encontraste todas las soluciones.
 
-$ math-lab check c-roots/2/11 --field r=2 --field t="pi/6, 2pi/3, 7pi/6, 5pi/3"
+$ math-lab check c-roots/3/11 --field r=2 --field t="pi/6, 2pi/3, 7pi/6, 5pi/3"
 **Correcto.** ¡Correcto! Tienes las 4 raíces.
 ```
 
@@ -232,10 +232,10 @@ Parámetros:
 
 ```console
 $ math-lab rpc
-→ {"jsonrpc":"2.0","id":1,"method":"exercise.new","params":{"type":"s-simp","difficulty":1,"seed":3}}
-← {"jsonrpc":"2.0","id":1,"result":{"id":"s-simp/1/3","type":"s-simp","topic":"sets", ... }}
+→ {"jsonrpc":"2.0","id":1,"method":"exercise.new","params":{"type":"s-simp","difficulty":2,"seed":3}}
+← {"jsonrpc":"2.0","id":1,"result":{"id":"s-simp/2/3","type":"s-simp","topic":"sets", ... }}
 → {"jsonrpc":"2.0","id":2,"method":"answer.submit","params":{"answers":"A'"}}
-← {"jsonrpc":"2.0","id":2,"result":{"id":"s-simp/1/3","status":"correct","correct":true,"exact":true,
+← {"jsonrpc":"2.0","id":2,"result":{"id":"s-simp/2/3","status":"correct","correct":true,"exact":true,
     "message":"¡Correcto! $A^{c}$ es equivalente y está simplificada.","normalized":{"main":"A^{c}"},
     "progress":{"tries":1,"solved":true,"revealed":false},"stats":{"attempted":1,"solved":1,"accuracy":100,"streak":1,"best":1}}}
 → {"jsonrpc":"2.0","id":3,"method":"nope"}
@@ -349,7 +349,7 @@ Todos los textos están en español. Las fórmulas se expresan en LaTeX: en lín
 
 ```ts
 {
-  id: string;                    // "c-roots/2/11"
+  id: string;                    // "c-roots/3/11"
   type: string;                  // "c-roots"
   topic: "complex" | "sets";
   topicLabel: string;            // "Números complejos"
@@ -537,7 +537,7 @@ El [glosario de notación](glosario.md) indica, para cada símbolo, su significa
 - **Tutoría:** para acompañar a una persona, envíe sus respuestas con `submit_answer` sin corregirlas antes; ofrezca `get_hint` tras un error y `get_solution` solo cuando se solicite. El prompt `practice-session` implementa este comportamiento.
 - **Notación:** `answer.fields` explica cómo escribir; `notation` lista los símbolos del enunciado. Si un símbolo es ambiguo para la persona (por ejemplo, $|A|$ frente a $|z|$), `get_notation_glossary` con el `id` del ejercicio devuelve su significado y un ejemplo.
 - **Pares y clases** (`r-close`, `r-classes`): las respuestas son conjuntos por extensión, `{(1, 3), (2, 3)}` para los pares que faltan y `{{1, 3}, {2}}` para un conjunto cociente. El orden no importa. El mensaje cuenta los pares o las clases que faltan o sobran, y avisa si se repiten pares que ya estaban en la relación.
-- **Intervalos** (`kind: "interval"`, en `f-range` y `f-img` de nivel avanzado): `[a, b]`, `(a, b)`, `[a, b)`; `inf` o `∞` siempre con paréntesis; uniones con `∪` o `U`; puntos aislados entre llaves (`{3}`); `R`, `R \ {1, 2}` (o `R menos {1, 2}`) y `∅`. Los extremos son exactos (enteros o fracciones como `3/2`). Cualquier escritura del mismo conjunto es correcta.
+- **Intervalos** (`kind: "interval"`, en `f-range` y `f-img` de nivel difícil): `[a, b]`, `(a, b)`, `[a, b)`; `inf` o `∞` siempre con paréntesis; uniones con `∪` o `U`; puntos aislados entre llaves (`{3}`); `R`, `R \ {1, 2}` (o `R menos {1, 2}`) y `∅`. Los extremos son exactos (enteros o fracciones como `3/2`). Cualquier escritura del mismo conjunto es correcta.
 - **Progresiones** (`pa-term`, `pa-sum`, `pa-means`): `kind: "number"` admite enteros, fracciones (`-7/2`) y decimales finitos; un decimal que aproxima una fracción periódica no se acepta y el mensaje pide la fracción. `kind: "poly"` es una expresión en `n` (`4n - 1`, `(n + 5)/2`, `a_n = 3(n - 1) + 7`): cualquier forma equivalente es correcta y, si no lo es, el mensaje da un valor de `n` en el que difiere. `kind: "sequence"` es una lista ordenada separada por comas (`5, 9, 13`); `partial` indica que algunos números son correctos o que están todos pero en otro orden.
 - **Diagramas de Venn:** en `s-vread` y `s-vcount` el diagrama está en `figure`. En `s-vshade` la respuesta es la lista de regiones (`kind: "regions"`); copiar la expresión del enunciado no se acepta, porque cada elemento debe ser una sola región.
 - **Repaso:** `get_stats` devuelve en `review` los tipos con menor precisión; `new_exercise` con `review: true` genera un ejercicio de uno de ellos. Para continuar en la web el progreso de una sesión, `export_progress` devuelve el archivo que se importa en el diálogo *Progreso*.

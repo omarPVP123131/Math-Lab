@@ -22,7 +22,7 @@ export const arithTerm: Generator = {
 
 type Base = Pick<Exercise, 'type' | 'seed' | 'difficulty'>;
 
-/** Básico: a_n a partir de los primeros términos. */
+/** Normal: a_n a partir de los primeros términos. */
 function nthTerm(r: Rng, base: Base): Exercise {
   const a1 = q(r.int(-15, 30)), dd = diff(r, 9), n = r.int(12, 60);
   const xs = terms(a1, dd, 4), an = nth(a1, dd, n);
@@ -44,7 +44,7 @@ function nthTerm(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Básico: qué lugar ocupa un valor. */
+/** Normal: qué lugar ocupa un valor. */
 function position(r: Rng, base: Base): Exercise {
   const a1 = q(r.int(-20, 25)), dd = diff(r, 8), n = r.int(15, 80);
   const xs = terms(a1, dd, 4), x = nth(a1, dd, n);
@@ -65,7 +65,7 @@ function position(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Intermedio y avanzado: fórmula del término general (con fracciones en el avanzado). */
+/** Intermedio y difícil: fórmula del término general (con fracciones en el difícil). */
 function formula(r: Rng, base: Base, hard: boolean): Exercise {
   let a1: Q, dd: Q, given: string, steps: Step[];
   let checks: number[] = [1, 2];
@@ -134,7 +134,7 @@ function fromTwo(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Avanzado: lugar del primer término que supera (o queda por debajo de) una cota. */
+/** Difícil: lugar del primer término que supera (o queda por debajo de) una cota. */
 function firstAbove(r: Rng, base: Base): Exercise {
   const up = r.bool();
   const a1 = q(up ? r.int(-20, 15) : r.int(150, 400));

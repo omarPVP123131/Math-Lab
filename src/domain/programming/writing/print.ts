@@ -1,13 +1,13 @@
-// Patrones e impresión: escribir una función void que imprime. Nivel 1: una línea o una lista (contar
-// hasta n, pares, cuenta regresiva, tabla de multiplicar, una línea de símbolos). Nivel 2: ciclos anidados
-// (triángulos, rectángulo, filas de números, divisores). Nivel 3: patrones con espacios y condiciones
+// Patrones e impresión: escribir una función void que imprime. Nivel normal: una línea o una lista (contar
+// hasta n, pares, cuenta regresiva, tabla de multiplicar, una línea de símbolos). Nivel intermedio: ciclos anidados
+// (triángulos, rectángulo, filas de números, divisores). Nivel difícil: patrones con espacios y condiciones
 // (pirámide centrada, cuadrado hueco, tablero, equis, triángulo de Floyd). Se compara la salida exacta:
 // cuentan los espacios entre valores y al inicio de una línea, no los del final.
 import type { Generator } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { c } from '../shared';
-import { ints, writingExercise, type Args, type Task } from './lib';
+import { ints, writingExercise, type Args, type Task, basicFns } from './lib';
 
 const SYMS = ['*', '#', '+', '@', 'o'];
 const sym = (r: Rng) => r.pick(SYMS);
@@ -175,7 +175,8 @@ export const pwPrint: Generator = {
   id: 'pw-print',
   topic: 'writing',
   title: 'Patrones e impresión',
-  description: 'Escribir una función void que imprime, verificada con su salida exacta: una línea o una lista como contar hasta n, los pares, una cuenta regresiva o la tabla de multiplicar (básico); ciclos anidados: triángulos, rectángulos, filas de números y divisores (intermedio); patrones con espacios y condiciones: pirámide centrada, cuadrado hueco, tablero, equis y triángulo de Floyd (avanzado).',
+  description: 'Escribir una función void que imprime, verificada con su salida exacta: una línea o una lista como contar hasta n, los pares, una cuenta regresiva o la tabla de multiplicar (normal); ciclos anidados: triángulos, rectángulos, filas de números y divisores (intermedio); patrones con espacios y condiciones: pirámide centrada, cuadrado hueco, tablero, equis y triángulo de Floyd (difícil).',
+  basic: basicFns('linea', 'cuentaHasta', 'cuentaRegresiva'),
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

@@ -1,8 +1,8 @@
 // Estructuras y funciones: una estructura se pasa por valor (la función recibe una copia: struct Punto p en C,
 // Punto p en C++) o por referencia (struct Punto *p con p->x en C, Punto &p en C++). En Java la función siempre
-// recibe una referencia al objeto, así que para pasar una copia el listado la crea con new. Nivel 1: la misma
-// operación por valor y por referencia. Nivel 2: funciones que calculan con una estructura y otras que la
-// modifican, con una copia de por medio. Nivel 3: funciones que reciben un arreglo de estructuras (se
+// recibe una referencia al objeto, así que para pasar una copia el listado la crea con new. Nivel normal: la misma
+// operación por valor y por referencia. Nivel intermedio: funciones que calculan con una estructura y otras que la
+// modifican, con una copia de por medio. Nivel difícil: funciones que reciben un arreglo de estructuras (se
 // comparte) y un elemento por valor.
 // Trampas: el paso por valor tomado por referencia, la referencia tomada por copia y el arreglo copiado.
 import type { Generator, Step } from '../../types';
@@ -86,7 +86,7 @@ export const psFunc: Generator = {
   id: 'ps-func',
   topic: 'structs',
   title: 'Estructuras y funciones',
-  description: 'Salida de programas que pasan estructuras a funciones: por valor (una copia: struct Punto p, Punto p) o por referencia (struct Punto *p con p->x en C, Punto &p en C++); en Java la función recibe siempre una referencia y la copia se hace con new. La misma operación por valor y por referencia (básico); funciones que calculan y que modifican, con una copia (intermedio); un arreglo de estructuras compartido y un elemento por valor (avanzado).',
+  description: 'Salida de programas que pasan estructuras a funciones: por valor (una copia: struct Punto p, Punto p) o por referencia (struct Punto *p con p->x en C, Punto &p en C++); en Java la función recibe siempre una referencia y la copia se hace con new. La misma operación por valor y por referencia (normal); funciones que calculan y que modifican, con una copia (intermedio); un arreglo de estructuras compartido y un elemento por valor (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

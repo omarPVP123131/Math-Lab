@@ -1,6 +1,6 @@
-// Recorridos de matrices: salida de programas que leen una matriz dada. Nivel 1: suma de cada fila o de
-// cada columna, máximo con su fila y columna. Nivel 2: diagonales, triángulo superior o inferior,
-// recorrido por columnas. Nivel 3: transponer en el lugar (desde j = i + 1 o, con el error clásico, desde
+// Recorridos de matrices: salida de programas que leen una matriz dada. Nivel normal: suma de cada fila o de
+// cada columna, máximo con su fila y columna. Nivel intermedio: diagonales, triángulo superior o inferior,
+// recorrido por columnas. Nivel difícil: transponer en el lugar (desde j = i + 1 o, con el error clásico, desde
 // j = 0), producto de matrices y rotar 90° en otra matriz.
 // Las trampas son los errores de concepto: filas por columnas, índices desde 1, el otro triángulo, el
 // orden por filas, la transposición doble, el giro al revés.
@@ -102,7 +102,7 @@ export const pmTrace: Generator = {
   id: 'pm-trace',
   topic: 'matrices',
   title: 'Recorridos de matrices',
-  description: 'Salida de programas que leen una matriz: suma de filas o de columnas y máximo con su posición (básico); diagonales, triángulos y recorrido por columnas (intermedio); transponer en el lugar, producto de matrices y rotar 90° (avanzado).',
+  description: 'Salida de programas que leen una matriz: suma de filas o de columnas y máximo con su posición (normal); diagonales, triángulos y recorrido por columnas (intermedio); transponer en el lugar, producto de matrices y rotar 90° (difícil).',
   generate(r, dd, seed) {
     const base = meta(this, seed, dd);
     for (;;) {

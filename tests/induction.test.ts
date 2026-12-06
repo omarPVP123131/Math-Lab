@@ -4,9 +4,9 @@
 import { Q } from '../src/core/numbers/rational';
 import { parseNExpr, parsePoly } from '../src/core/parsing';
 import { Rng } from '../src/domain/rng';
-import { makeExercise } from '../src/domain/registry';
+import { makeTier } from '../src/domain/registry';
 import { check } from '../src/checking';
-import type { Difficulty, ProofPart } from '../src/domain/types';
+import type { Tier, ProofPart } from '../src/domain/types';
 import { pickSum } from '../src/domain/algebra/induction/isum';
 import { pickDiv } from '../src/domain/algebra/induction/idiv';
 import { pickIneq } from '../src/domain/algebra/induction/iineq';
@@ -16,7 +16,7 @@ let fails = 0, checks = 0;
 const fail = (...m: unknown[]) => { fails++; if (fails < 40) console.log('FALLO', ...m); };
 const ok = (c: boolean, ...m: unknown[]) => { checks++; if (!c) fail(...m); };
 const N = Number(process.env.N ?? 150);
-const D: Difficulty[] = [1, 2, 3];
+const D: Tier[] = [1, 2, 3];
 /** f(n) a partir de su LaTeX en la variable v. */
 const fn = (tex: string, v: string) => { const e = parseNExpr(tex, v); return (n: number): Q => e.at(n); };
 const fact = (n: number) => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return Q.of(r); };
@@ -43,7 +43,7 @@ for (const d of D) for (let s = 1; s <= N; s++) {
 
 // 2. Divisibilidad: m | g(n) para n = 1…30, y g(k+1) = b·g(k) + m·h(k) con h la respuesta oficial.
 for (const d of D) for (let s = 1; s <= N; s++) {
-  const ex = makeExercise('in-div', d, s), parts = (ex.answer as { parts: ProofPart[] }).parts;
+  const ex = makeTier('in-div', d, s), parts = (ex.answer as { parts: ProofPart[] }).parts;
   const [m, gt] = ex.display!.split(' \\mid ');
   const M = BigInt(m), g = fn(gt, 'n');
   for (let n = 1; n <= 30; n++) { const v = g(n); ok(v.isInt() && v.n % M === 0n, 'no es divisible', ex.display, n); }
@@ -56,7 +56,7 @@ for (const d of D) for (let s = 1; s <= N; s++) pickDiv(new Rng(s), d); // las f
 
 // 3. Desigualdades: n₀ por fuerza bruta y la diferencia del paso (≥ 0 desde n₀).
 for (const d of D) for (let s = 1; s <= N; s++) {
-  const ex = makeExercise('in-ineq', d, s), parts = (ex.answer as { parts: ProofPart[] }).parts;
+  const ex = makeTier('in-ineq', d, s), parts = (ex.answer as { parts: ProofPart[] }).parts;
   const [lt, rt] = ex.display!.split(' > ');
   const L = lt === 'n!' ? fact : fn(lt, 'n'), R = fn(rt, 'n');
   const n0 = Number(parts.find(p => p.key === 'base')!.answerTex);
@@ -91,7 +91,7 @@ for (const d of D) for (let s = 1; s <= N; s++) {
 
 // 5. Calificación por partes: todo bien ⇒ correcto; una parte mal ⇒ parcial; todo mal ⇒ incorrecto.
 for (const id of ['in-sum', 'in-div', 'in-ineq', 'in-rec']) for (const d of D) for (let s = 1; s <= 40; s++) {
-  const ex = makeExercise(id, d, s), a = ex.answer as { kind: 'proof'; parts: ProofPart[] };
+  const ex = makeTier(id, d, s), a = ex.answer as { kind: 'proof'; parts: ProofPart[] };
   const good = Object.fromEntries(a.parts.map(p => [p.key, p.spec.kind === 'choice' ? p.spec.correct : p.answerTex]));
   const bad = (p: ProofPart) => (p.spec.kind === 'choice' ? p.spec.options.find(o => o.id !== (p.spec as { correct: string }).correct)!.id : '123456789');
   ok(check(a, good).status === 'correct', 'oficial no es correcta', id, d, s);
@@ -102,7 +102,7 @@ for (const id of ['in-sum', 'in-div', 'in-ineq', 'in-rec']) for (const d of D) f
 // 6. Variedad: ejercicios distintos entre semillas.
 for (const id of ['in-sum', 'in-div', 'in-ineq', 'in-rec']) for (const d of D) {
   const seen = new Set<string>();
-  for (let s = 1; s <= 100; s++) seen.add(makeExercise(id, d, s).display ?? '');
+  for (let s = 1; s <= 100; s++) seen.add(makeTier(id, d, s).display ?? '');
   ok(seen.size >= (id === 'in-sum' && d < 3 ? 6 : 15), 'poca variedad', id, d, seen.size);
 }
 

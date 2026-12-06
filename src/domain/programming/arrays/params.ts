@@ -1,10 +1,10 @@
 // Arreglos como parámetros: una función que recibe un arreglo trabaja sobre el mismo arreglo de quien la
 // llama (C y C++ reciben la dirección del primer elemento y Java una copia de la referencia), así que sus
-// cambios se ven al regresar; un int, en cambio, se copia. Nivel 1: una función void que modifica los
-// elementos y su parámetro n. Nivel 2: intercambiar dos elementos del arreglo (funciona) frente a
-// intercambiar dos int (no funciona). Nivel 3: llamadas repetidas sobre el arreglo ya modificado (sumas
+// cambios se ven al regresar; un int, en cambio, se copia. Nivel normal: una función void que modifica los
+// elementos y su parámetro n. Nivel intermedio: intercambiar dos elementos del arreglo (funciona) frente a
+// intercambiar dos int (no funciona). Nivel difícil: llamadas repetidas sobre el arreglo ya modificado (sumas
 // acumuladas dos veces, rotar en un ciclo, contar y borrar).
-// Trampas: la salida si el arreglo se copiara (como un int) y, en el nivel 2, si los int también se
+// Trampas: la salida si el arreglo se copiara (como un int) y, en el nivel intermedio, si los int también se
 // modificaran.
 import type { Generator, Step } from '../../types';
 import type { Rng } from '../../rng';
@@ -106,7 +106,7 @@ export const paParams: Generator = {
   id: 'pa-param',
   topic: 'arrays',
   title: 'Arreglos como parámetros',
-  description: 'Salida de programas que pasan arreglos a funciones, que sí los modifican (a diferencia de los int, que se copian): una función void que cambia los elementos y su parámetro n (básico), intercambiar dos elementos frente a intercambiar dos int (intermedio), llamadas repetidas sobre el arreglo ya modificado (avanzado).',
+  description: 'Salida de programas que pasan arreglos a funciones, que sí los modifican (a diferencia de los int, que se copian): una función void que cambia los elementos y su parámetro n (normal), intercambiar dos elementos frente a intercambiar dos int (intermedio), llamadas repetidas sobre el arreglo ya modificado (difícil).',
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

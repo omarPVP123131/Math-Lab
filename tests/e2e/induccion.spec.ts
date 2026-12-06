@@ -28,7 +28,7 @@ async function fill(page: Page, id: string, override: Record<string, string> = {
 }
 
 test('demostración por partes: crédito parcial, explicación por parte y demostración completa', async ({ page }) => {
-  const id = 'in-sum/2/3';
+  const id = 'in-sum/3/3';
   await openExercise(page, id);
   await expect(page.locator('fieldset.proof-part')).toHaveCount(4);
   await fill(page, id, { step: '0' });
@@ -43,7 +43,7 @@ test('demostración por partes: crédito parcial, explicación por parte y demos
 });
 
 test('elegir una opción no envía; una parte vacía se pide sin calificar', async ({ page }) => {
-  const id = 'in-div/1/2';
+  const id = 'in-div/2/2';
   await openExercise(page, id);
   const hyp = partsOf(id).find(p => p.key === 'hyp')!;
   const btn = part(page, hyp.title).locator('.choice').first();
@@ -56,7 +56,7 @@ test('elegir una opción no envía; una parte vacía se pide sin calificar', asy
 });
 
 test('desigualdad: n0 y la diferencia del paso; el teclado escribe en k', async ({ page }) => {
-  const id = 'in-ineq/2/5';
+  const id = 'in-ineq/3/5';
   await openExercise(page, id);
   await page.getByRole('button', { name: /Teclado/ }).first().click();
   await expect(page.getByRole('button', { name: 'Variable k' })).toBeVisible();
@@ -68,8 +68,8 @@ test('desigualdad: n0 y la diferencia del paso; el teclado escribe en k', async 
 
 test('recurrencia de segundo orden: inducción fuerte', async ({ page }) => {
   let s = 1;
-  while (!/fuerte/.test(JSON.stringify(makeExercise('in-rec', 3, s).steps))) s++;
-  const id = `in-rec/3/${s}`;
+  while (!/fuerte/.test(JSON.stringify(makeExercise('in-rec', 4, s).steps))) s++;
+  const id = `in-rec/4/${s}`;
   await openExercise(page, id);
   await expect(part(page, 'Hipótesis de inducción')).toContainText('para todos los enteros');
   await fill(page, id);
@@ -79,11 +79,11 @@ test('recurrencia de segundo orden: inducción fuerte', async ({ page }) => {
 
 test('inducción sin conexión', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'escritorio', 'El service worker se prueba una sola vez.');
-  await openExercise(page, 'c-ops/1/1');
+  await openExercise(page, 'c-ops/2/1');
   await page.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 30_000 });
   await context.setOffline(true);
   await page.reload();
-  const id = 'in-rec/1/4';
+  const id = 'in-rec/2/4';
   await openExercise(page, id);
   await fill(page, id);
   await checkButton(page).click();
@@ -95,7 +95,7 @@ for (const theme of ['light', 'dark'] as const) {
     // Varios ejercicios con la solución completa, cada uno con su análisis de axe: rozaba los 30 s por defecto.
     test.setTimeout(90_000);
     await page.addInitScript(t => localStorage.setItem('math-lab:prefs:v1', JSON.stringify({ theme: t })), theme);
-    for (const id of ['in-sum/3/1', 'in-div/3/1', 'in-ineq/3/1', 'in-rec/3/2']) {
+    for (const id of ['in-sum/4/1', 'in-div/4/1', 'in-ineq/4/1', 'in-rec/4/2']) {
       await openExercise(page, id);
       await fill(page, id, { step: '1' });
       await checkButton(page).click();

@@ -2,15 +2,15 @@
 // en C y C++, con el número de columnas en la firma; int[][] en Java; una lista de listas en Python;
 // &[[i32; C]] en Rust) y la recorre con dos índices. Cada ejercicio fija el número de columnas (3 o 4) y
 // las pruebas usan matrices con ese número de columnas (y distintos renglones, salvo las cuadradas).
-// Nivel 1: suma de todos los elementos, cuántos son pares, suma de un renglón y de una columna.
-// Nivel 2: el máximo, la traza, la diagonal secundaria, el renglón de mayor suma, multiplicar por un número
-// (la función modifica la matriz) y la suma del borde. Nivel 3: simétrica, triangular superior, cuadrado
+// Nivel normal: suma de todos los elementos, cuántos son pares, suma de un renglón y de una columna.
+// Nivel intermedio: el máximo, la traza, la diagonal secundaria, el renglón de mayor suma, multiplicar por un número
+// (la función modifica la matriz) y la suma del borde. Nivel difícil: simétrica, triangular superior, cuadrado
 // mágico, transponer en su lugar y puntos silla.
 import type { CodeParam, Generator } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { c } from '../shared';
-import { writingExercise, type Args, type Task } from './lib';
+import { writingExercise, type Args, type Task, basicFns } from './lib';
 
 type M = number[][];
 /** Matriz de f × cols con valores en [lo, hi]. */
@@ -203,7 +203,8 @@ export const pwMat: Generator = {
   id: 'pw-mat',
   topic: 'writing',
   title: 'Funciones con matrices',
-  description: 'Escribir una función que recibe una matriz de enteros (int m[][C] en C y C++, int[][] en Java, lista de listas en Python, &[[i32; C]] en Rust) y la recorre con dos índices, verificada con casos de prueba: suma total, cuántos pares, suma de un renglón o de una columna (básico); máximo, traza, diagonal secundaria, renglón de mayor suma, multiplicar por un número y suma del borde (intermedio); simétrica, triangular superior, cuadrado mágico, transponer en su lugar y puntos silla (avanzado).',
+  description: 'Escribir una función que recibe una matriz de enteros (int m[][C] en C y C++, int[][] en Java, lista de listas en Python, &[[i32; C]] en Rust) y la recorre con dos índices, verificada con casos de prueba: suma total, cuántos pares, suma de un renglón o de una columna (normal); máximo, traza, diagonal secundaria, renglón de mayor suma, multiplicar por un número y suma del borde (intermedio); simétrica, triangular superior, cuadrado mágico, transponer en su lugar y puntos silla (difícil).',
+  basic: basicFns('sumaTotal', 'sumaRenglon', 'sumaColumna'),
   generate(r, d, seed) {
     const base = meta(this, seed, d);
     for (;;) {

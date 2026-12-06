@@ -1,7 +1,7 @@
 // Paso por valor y alcance: una función recibe copias de los argumentos, así que modificar un parámetro no
-// cambia la variable de quien llama (en C, C++ y Java, para int). Nivel 1: una función que modifica su
-// parámetro y lo devuelve; main la llama descartando el resultado y después asignándolo. Nivel 2: el
-// intercambio que no intercambia, con los mismos nombres en main o al revés. Nivel 3: variables locales
+// cambia la variable de quien llama (en C, C++ y Java, para int). Nivel normal: una función que modifica su
+// parámetro y lo devuelve; main la llama descartando el resultado y después asignándolo. Nivel intermedio: el
+// intercambio que no intercambia, con los mismos nombres en main o al revés. Nivel difícil: variables locales
 // con el mismo nombre que las de main, una función que llama a otra y parámetros que cambian en un ciclo.
 // La trampa es la salida que resultaría si los argumentos se pasaran por referencia.
 import type { Generator, Step } from '../../types';

@@ -6,7 +6,7 @@ import { Rng } from './rng';
 import { AREA_SLUG, AREA_TOPICS, areaAvailable, areaBySlug, type Area, type Difficulty, type GeneratorInfo, type Topic } from './types';
 import type { Outcome } from './practice';
 
-/** Nivel del simulacro: una dificultad fija o mixto (30 % básico, 40 % intermedio, 30 % avanzado). */
+/** Nivel del simulacro: una dificultad fija o mixto (15 % Básico, 35 % Normal, 30 % Intermedio, 20 % Difícil). */
 export type ExamLevel = Difficulty | 'mix';
 
 export interface ExamConfig {
@@ -28,9 +28,10 @@ export const EXAM_MAX_N = 30;
 /** Calificación mínima aprobatoria (escala de 0 a 10). */
 export const PASSING_GRADE = 6;
 
-const LEVEL_SLUG: Record<string, ExamLevel> = { basico: 1, intermedio: 2, avanzado: 3, mixto: 'mix' };
-const levelSlug = (l: ExamLevel) => (l === 'mix' ? 'mixto' : l === 1 ? 'basico' : l === 2 ? 'intermedio' : 'avanzado');
-export const LEVEL_LABEL: Record<string, string> = { 1: 'Básico', 2: 'Intermedio', 3: 'Avanzado', mix: 'Mixto' };
+// «avanzado» es el nombre anterior (hasta 0.34.0) de «dificil», para que los enlaces viejos sigan sirviendo.
+const LEVEL_SLUG: Record<string, ExamLevel> = { basico: 1, normal: 2, intermedio: 3, dificil: 4, avanzado: 4, mixto: 'mix' };
+const levelSlug = (l: ExamLevel) => (l === 'mix' ? 'mixto' : (['', 'basico', 'normal', 'intermedio', 'dificil'] as const)[l]);
+export const LEVEL_LABEL: Record<string, string> = { 1: 'Básico', 2: 'Normal', 3: 'Intermedio', 4: 'Difícil', mix: 'Mixto' };
 
 /** Minutos sugeridos: unos 6 por pregunta (8 en Programación, donde hay que leer o escribir código), redondeados a 15. */
 export function suggestedMinutes(area: Area, n: number): number {
@@ -96,11 +97,15 @@ export function parseExam(path: string): { config: ExamConfig; fixed: boolean } 
 
 export interface ExamItem { type: string; topic: Topic; difficulty: Difficulty; seed: number }
 
-/** Dificultades de un simulacro mixto: 30 % básico, 40 % intermedio, 30 % avanzado (al menos una intermedia). */
+/**
+ * Dificultades de un simulacro mixto, como en un examen real: 15 % básico, 35 % normal, 30 % intermedio y 20 %
+ * difícil (redondeados; al menos una normal).
+ */
 function mixedLevels(n: number, r: Rng): Difficulty[] {
-  const d1 = Math.round(n * 0.3), d3 = Math.round(n * 0.3);
-  const d2 = n - d1 - d3;
-  return r.shuffle([...Array<Difficulty>(d1).fill(1), ...Array<Difficulty>(d2).fill(2), ...Array<Difficulty>(d3).fill(3)]);
+  const d1 = Math.round(n * 0.15), d3 = Math.round(n * 0.3), d4 = Math.round(n * 0.2);
+  const d2 = Math.max(0, n - d1 - d3 - d4);
+  const all = [...Array<Difficulty>(d1).fill(1), ...Array<Difficulty>(d2).fill(2), ...Array<Difficulty>(d3).fill(3), ...Array<Difficulty>(d4).fill(4)].slice(0, n);
+  return r.shuffle(all);
 }
 
 /**

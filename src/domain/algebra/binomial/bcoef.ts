@@ -26,7 +26,7 @@ const FORMULA = `\\binom{n}{k} = \\frac{n!}{k!\\,(n-k)!} = \\frac{n\\,(n-1)\\cdo
 /** n(n−1)…(n−k+1) como producto en LaTeX. */
 const falling = (n: number, k: number) => Array.from({ length: k }, (_, i) => n - i).join('\\cdot ');
 
-/** Básico: valor de C(n, k), con simetría cuando k es grande. */
+/** Normal: valor de C(n, k), con simetría cuando k es grande. */
 function value(r: Rng, base: Base): Exercise {
   for (;;) {
     const n = r.int(7, 18), k = r.int(2, n - 2), kk = Math.min(k, n - k), v = C(n, k);
@@ -51,7 +51,7 @@ function value(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Básico: regla de Pascal (una o dos veces). */
+/** Normal: regla de Pascal (una o dos veces). */
 function pascal(r: Rng, base: Base): Exercise {
   for (;;) {
     const twice = r.bool(0.35), n = r.int(8, 16), k = r.int(twice ? 2 : 1, n - (twice ? 3 : 2));
@@ -97,7 +97,7 @@ function pascal(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Básico: ecuación con un cociente de factoriales que se reduce a una de segundo grado. */
+/** Normal: ecuación con un cociente de factoriales que se reduce a una de segundo grado. */
 function factorialEq(r: Rng, base: Base): Exercise {
   const n = r.int(4, 30), form = r.int(0, 2);
   // forma 0: (n+2)!/n! = (n+1)(n+2); 1: n!/(n−2)! = n(n−1); 2: (n+1)!/(n−1)! = (n+1)n
@@ -221,7 +221,7 @@ function rowSums(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Avanzado: todos los k con C(N, ak + b) = C(N, ck + d). */
+/** Difícil: todos los k con C(N, ak + b) = C(N, ck + d). */
 function allK(r: Rng, base: Base): Exercise {
   for (;;) {
     const N = r.int(10, 30), a = r.pick([1, 2, 3]), c = r.pick([1, 2, 3]), b = r.int(-2, 6), d = r.int(-2, 6);
@@ -257,7 +257,7 @@ function allK(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Avanzado: identidades clásicas aplicadas a una fila concreta. */
+/** Difícil: identidades clásicas aplicadas a una fila concreta. */
 function identity(r: Rng, base: Base): Exercise {
   const form = r.int(0, 3);
   if (form === 0) {
@@ -325,7 +325,7 @@ function identity(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Avanzado: tres números combinatorios consecutivos en una razón dada → n y k. */
+/** Difícil: tres números combinatorios consecutivos en una razón dada → n y k. */
 function ratio3(r: Rng, base: Base): Exercise {
   for (;;) {
     const n = r.int(8, 60), k = r.int(2, n - 2);

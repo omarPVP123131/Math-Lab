@@ -4,8 +4,8 @@ import { algebraLoaders } from './algebra/loaders';
 import { calculusLoaders } from './calculus/loaders';
 import { programmingLoaders } from './programming/loaders';
 import { infoById } from './catalog';
-import { Rng } from './rng';
 import { type Difficulty, type Exercise, type Generator, type Topic } from './types';
+import { generateAt } from './levels';
 
 const LOADERS: Record<Topic, () => Promise<readonly Generator[]>> = { ...algebraLoaders, ...calculusLoaders, ...programmingLoaders };
 const loaded = new Map<Topic, Promise<readonly Generator[]>>();
@@ -32,5 +32,5 @@ export async function loadGenerator(id: string): Promise<Generator> {
 /** Crea un ejercicio de forma determinista a partir de (tipo, dificultad, semilla). */
 export async function createExercise(id: string, d: Difficulty, seed: number): Promise<Exercise> {
   const g = await loadGenerator(id);
-  return g.generate(new Rng(seed), d, seed);
+  return generateAt(g, d, seed);
 }

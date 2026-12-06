@@ -24,7 +24,7 @@ export const harmMeans: Generator = {
 
 const hm = (a: Q, b: Q) => q(2).mul(a).mul(b).div(a.add(b));
 
-/** Básico: media armónica de dos números (enteros o fracciones). */
+/** Normal: media armónica de dos números (enteros o fracciones). */
 function harmonicMean(r: Rng, base: Base): Exercise {
   for (;;) {
     const frac = r.bool(0.35);
@@ -129,7 +129,7 @@ function fromAG(r: Rng, base: Base): Exercise {
   }
 }
 
-/** Avanzado: velocidad media en tramos de igual longitud (media armónica de las velocidades). */
+/** Difícil: velocidad media en tramos de igual longitud (media armónica de las velocidades). */
 function speed(r: Rng, base: Base): Exercise {
   const legs = r.bool(0.6) ? 2 : 3;
   let vs: Q[];
@@ -154,7 +154,7 @@ function speed(r: Rng, base: Base): Exercise {
   };
 }
 
-/** Avanzado: a, b, c en progresión aritmética; b, c, d en geométrica; c, d, e en armónica. Hallar e. */
+/** Difícil: a, b, c en progresión aritmética; b, c, d en geométrica; c, d, e en armónica. Hallar e. */
 function chain(r: Rng, base: Base): Exercise {
   for (;;) {
     const a = q(r.nz(-6, 12)), b = q(r.nz(-6, 15));

@@ -17,7 +17,7 @@ function throws(fn: () => unknown, re: RegExp, name: string) {
 
 // ── Pistas ──────────────────────────────────────────────────────────────────
 {
-  const ex = makeExercise('s-card', 1, 1);
+  const ex = makeExercise('s-card', 2, 1);
   let st = { stats: emptyStats(), attempt: freshAttempt() };
   st = applyHint(st, ex, 1000);
   ok(st.attempt.hintsShown === 1, 'la pista avanza el intento');
@@ -55,7 +55,7 @@ function throws(fn: () => unknown, re: RegExp, name: string) {
 
 // ── Exportar e importar ─────────────────────────────────────────────────────
 {
-  const ex = makeExercise('c-eq', 2, 7);
+  const ex = makeExercise('c-eq', 3, 7);
   let st = { stats: emptyStats(), attempt: freshAttempt() };
   st = applyHint(st, ex, 10);
   st = applySubmit(st, ex, 'correct', 20);
@@ -67,10 +67,29 @@ function throws(fn: () => unknown, re: RegExp, name: string) {
   ok(/^math-lab-progreso-\d{4}-\d{2}-\d{2}\.json$/.test(progressFileName()), 'nombre de archivo', progressFileName());
 
   // Archivo de sesión de la terminal y estadísticas sin envoltorio.
-  const session = parseProgress({ version: 1, current: null, attempts: {}, stats: st.stats });
-  ok(session.ok && session.stats.solved === 1, 'acepta session.json');
+  const session = parseProgress({ version: 1, levels: 4, current: null, attempts: {}, stats: st.stats });
+  ok(session.ok && session.stats.solved === 1 && JSON.stringify(session.stats.history) === JSON.stringify(st.stats.history), 'acepta session.json');
   const bare = parseProgress(st.stats);
   ok(bare.ok && bare.stats.history.length === 1, 'acepta estadísticas sin envoltorio');
+
+  // Archivos y sesiones de antes de la 0.35.0 (tres niveles, sin «levels»): el historial sube un nivel.
+  const h0 = { id: 'c-eq/1/77', type: 'c-eq', difficulty: 1, result: 'solved', tries: 1, hints: 0, at: 10 };
+  const h1 = { id: 's-ops/3/5', type: 's-ops', difficulty: 3, result: 'attempted', tries: 2, hints: 1, at: 20 };
+  const oldStats = { ...emptyStats(), attempted: 2, solved: 1, history: [h1, h0] };
+  const oldFile = parseProgress({ app: 'math-lab', format: 1, version: '0.34.0', exportedAt: '2026-11-01T00:00:00.000Z', stats: oldStats });
+  ok(oldFile.ok && oldFile.stats.history.map(e => `${e.id}:${e.difficulty}`).join() === 's-ops/4/5:4,c-eq/2/77:2', 'archivo de la 0.34: niveles convertidos', oldFile);
+  const oldSession = parseProgress({ version: 1, current: null, attempts: {}, stats: oldStats });
+  ok(oldSession.ok && oldSession.stats.history[1].id === 'c-eq/2/77', 'sesión de la 0.34: niveles convertidos', oldSession);
+  const bareOld = parseProgress(oldStats);
+  ok(bareOld.ok && bareOld.stats.history[1].id === 'c-eq/1/77', 'estadísticas sin envoltorio: sin conversión', bareOld);
+  ok(exportProgress(emptyStats(), '0.35.0').levels === 4, 'el archivo nuevo indica los cuatro niveles');
+  {
+    const old = new Session({ snapshot: { version: 1, current: 'c-eq/1/77', attempts: { 'c-eq/1/77': { tries: 1, hints: 0, solved: true, revealed: false } as never }, stats: oldStats as unknown as Stats } });
+    const snap = old.snapshot();
+    ok(snap.levels === 4 && snap.current === 'c-eq/2/77' && 'c-eq/2/77' in snap.attempts && snap.stats.history[1].id === 'c-eq/2/77', 'session.json de la 0.34 se convierte', snap);
+    const again = new Session({ snapshot: snap }).snapshot();
+    ok(again.current === 'c-eq/2/77' && again.stats.history[0].id === 's-ops/4/5', 'una sesión ya convertida no se vuelve a convertir', again);
+  }
 
   // Errores.
   const bad = (input: unknown, re: RegExp, name: string) => { const r = parseProgress(input); ok(!r.ok && re.test(r.error), name, r); };
@@ -91,10 +110,10 @@ function throws(fn: () => unknown, re: RegExp, name: string) {
   messy.stats.perType['MAL ID'] = { a: 1, s: 1 };
   messy.stats.perType['s-card'] = { a: 'x', s: 0 };
   messy.stats.history.push(
-    { id: 'c-eq/2/7', result: 'attempted', tries: 1, hints: 0, at: 5 },     // duplicado más antiguo
+    { id: 'c-eq/3/7', result: 'attempted', tries: 1, hints: 0, at: 5 },     // duplicado más antiguo
     { id: 'zz/9/1', result: 'solved', tries: 1, hints: 0, at: 30 },        // dificultad no válida
-    { id: 's-ops/1/3', result: 'ganado', tries: 1, hints: 0, at: 40 },      // resultado desconocido
-    { id: 's-ops/1/4', result: 'solved', tries: 1, hints: 0, at: 50, type: 'c-eq', difficulty: 3 }, // tipo derivado del id
+    { id: 's-ops/2/3', result: 'ganado', tries: 1, hints: 0, at: 40 },      // resultado desconocido
+    { id: 's-ops/2/4', result: 'solved', tries: 1, hints: 0, at: 50, type: 'c-eq', difficulty: 4 }, // tipo derivado del id
   );
   const m = parseProgress(messy);
   ok(m.ok, 'el archivo con entradas dañadas se importa');
@@ -103,12 +122,12 @@ function throws(fn: () => unknown, re: RegExp, name: string) {
     ok(m.stats.best === 3, 'mejor racha ≥ racha actual', m.stats);
     ok(m.stats.perType['s-ops'].s === 2, 'resueltos por tipo ≤ intentos', m.stats.perType);
     ok(!('MAL ID' in m.stats.perType) && !('s-card' in m.stats.perType), 'tipos dañados descartados', m.stats.perType);
-    ok(m.stats.history.length === 2 && m.stats.history[0].id === 's-ops/1/4' && m.stats.history[0].type === 's-ops' && m.stats.history[0].difficulty === 1, 'historial saneado y ordenado', m.stats.history);
+    ok(m.stats.history.length === 2 && m.stats.history[0].id === 's-ops/2/4' && m.stats.history[0].type === 's-ops' && m.stats.history[0].difficulty === 2, 'historial saneado y ordenado', m.stats.history);
     ok(m.ignored === 4, 'cuenta de entradas descartadas', m.ignored);
   }
-  const long = { ...st.stats, history: Array.from({ length: 80 }, (_, i) => ({ id: `s-ops/1/${i}`, type: 's-ops', difficulty: 1, result: 'solved', tries: 1, hints: 0, at: 100 + i })) };
+  const long = { ...st.stats, history: Array.from({ length: 80 }, (_, i) => ({ id: `s-ops/2/${i}`, type: 's-ops', difficulty: 2, result: 'solved', tries: 1, hints: 0, at: 100 + i })) };
   const lr = parseProgress(long);
-  ok(lr.ok && lr.stats.history.length === HISTORY_LIMIT && lr.stats.history[0].id === 's-ops/1/79', 'historial recortado al límite, lo más reciente primero');
+  ok(lr.ok && lr.stats.history.length === HISTORY_LIMIT && lr.stats.history[0].id === 's-ops/2/79', 'historial recortado al límite, lo más reciente primero');
   const proto = parseProgress('{"attempted":1,"solved":0,"streak":0,"best":0,"perType":{"__proto__":{"a":1,"s":1}},"history":[]}');
   ok(proto.ok && Object.keys(proto.stats.perType).length === 0 && ({} as Record<string, unknown>).a === undefined, '__proto__ no contamina');
 }

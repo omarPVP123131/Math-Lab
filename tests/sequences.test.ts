@@ -5,9 +5,9 @@ import { Q } from '../src/core/numbers/rational';
 import { Poly } from '../src/core/numbers/poly';
 import { parseNumberList, parsePoly, ParseError } from '../src/core/parsing';
 import { generalTerm, nth, sumN, sumPoly, distinctTraps } from '../src/domain/algebra/sequences/shared';
-import { answerKindsOf, makeExercise } from '../src/domain/registry';
+import { answerKindsOf, makeTier } from '../src/domain/registry';
 import { check, normalizeInput, validateField } from '../src/checking';
-import type { AnswerSpec, Difficulty, Exercise } from '../src/domain/types';
+import type { AnswerSpec, Tier, Exercise } from '../src/domain/types';
 import { Rng } from '../src/domain/rng';
 
 let fails = 0, checks = 0;
@@ -90,9 +90,9 @@ ok(/3 números.*2/.test(grade(seq, '22, 24').message) && /5/.test(grade(seq, '20
 // ── 5. Respuestas oficiales coherentes ────────────────────────────────────────
 const N = Number(process.env.N ?? 300);
 const isAP = (xs: Q[]) => xs.every((x, i) => i < 2 || x.sub(xs[i - 1]).eq(xs[1].sub(xs[0])));
-for (let s = 1; s <= N; s++) for (const d of [1, 2, 3] as Difficulty[]) {
+for (let s = 1; s <= N; s++) for (const d of [1, 2, 3] as Tier[]) {
   for (const id of ['pa-term', 'pa-sum', 'pa-means']) {
-    const ex = makeExercise(id, d, s), a = ex.answer, w = `${id}/${d}/${s}`;
+    const ex = makeTier(id, d, s), a = ex.answer, w = `${id}/${d}/${s}`;
     if (a.kind === 'poly') {
       const t = a.target;
       if (a.seq === 'a') ok(t.degree === 1, `${w}: a_n es de grado 1`);
@@ -110,10 +110,10 @@ for (let s = 1; s <= N; s++) for (const d of [1, 2, 3] as Difficulty[]) {
 
 // ── 6. Variedad ───────────────────────────────────────────────────────────────
 const variant = (e: Exercise) => `${e.answer.kind}:${e.prompt.replace(/\$[^$]*\$/g, '#').replace(/\d+/g, '#').slice(0, 30)}`;
-for (const id of ['pa-term', 'pa-sum', 'pa-means']) for (const d of [1, 2, 3] as Difficulty[]) {
+for (const id of ['pa-term', 'pa-sum', 'pa-means']) for (const d of [1, 2, 3] as Tier[]) {
   const m = new Map<string, number>(), answers = new Set<string>(), prompts = new Set<string>();
   for (let s = 1; s <= N; s++) {
-    const e = makeExercise(id, d, s), k = variant(e);
+    const e = makeTier(id, d, s), k = variant(e);
     m.set(k, (m.get(k) ?? 0) + 1); answers.add(e.answerTex); prompts.add(e.prompt + (e.display ?? ''));
   }
   // Cotas absolutas (el número de ejercicios posibles es finito): con N = 300 equivalen al 80 % y al 30 %.
