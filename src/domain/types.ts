@@ -40,20 +40,21 @@ export const DIFFICULTY_HINT: Record<Difficulty, string> = {
  * una materia: su tipo de temas, sus etiquetas, su entrada en AREA_TOPICS y su carpeta
  * (véase docs/arquitectura.md).
  */
-export type Area = 'algebra' | 'calculus' | 'geometry' | 'programming';
-export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior', calculus: 'Cálculo', geometry: 'Geometría', programming: 'Programación 1' };
+export type Area = 'algebra' | 'calculus' | 'geometry' | 'programming' | 'music';
+export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior', calculus: 'Cálculo', geometry: 'Geometría', programming: 'Programación 1', music: 'Teoría musical' };
 /** Nombre corto, para el selector de materia. */
-export const AREA_SHORT: Record<Area, string> = { algebra: 'Álgebra', calculus: 'Cálculo', geometry: 'Geometría', programming: 'Programación' };
+export const AREA_SHORT: Record<Area, string> = { algebra: 'Álgebra', calculus: 'Cálculo', geometry: 'Geometría', programming: 'Programación', music: 'Música' };
 /** Segmento de la dirección de la página de cada materia (#materia/<segmento>). */
-export const AREA_SLUG: Record<Area, string> = { algebra: 'algebra', calculus: 'calculo', geometry: 'geometria', programming: 'programacion' };
+export const AREA_SLUG: Record<Area, string> = { algebra: 'algebra', calculus: 'calculo', geometry: 'geometria', programming: 'programacion', music: 'teoria-musical' };
 /** Resumen de cada materia, para su página. */
 export const AREA_BLURB: Record<Area, string> = {
   algebra: 'Conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios.',
   calculus: 'Dominio y límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (sustitución, por partes y trigonométricas).',
   geometry: 'Los temas de Geometría se añadirán en próximas versiones.',
-  programming: 'Programas en C, C++, Java y Python: lectura y rastreo (expresiones, decisiones, ciclos, funciones, arreglos, apuntadores, estructuras, búsqueda y ordenamiento) y escritura de funciones verificadas con casos de prueba.',
+  programming: 'Programas en C, C++, Java, Python y Rust: lectura y rastreo (expresiones, decisiones, ciclos, funciones, arreglos, apuntadores, estructuras, búsqueda y ordenamiento) y escritura de funciones verificadas con casos de prueba.',
+  music: 'Del pentagrama a la armonía: lectura en todas las claves, ritmo y compases, intervalos, escalas, armaduras, acordes y entrenamiento auditivo, con el nivel que piden los exámenes de ingreso a la Facultad de Música y a los conservatorios.',
 };
-export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'programming', 'geometry'];
+export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'programming', 'music', 'geometry'];
 export const areaBySlug = (slug: string): Area | undefined => AREA_ORDER.find(a => AREA_SLUG[a] === slug);
 
 export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial' | 'induction' | 'polynomials';
@@ -61,14 +62,44 @@ export type CalculusTopic = 'limits' | 'derivatives' | 'applications' | 'integra
 /** Temas de Geometría: ninguno todavía. */
 export type GeometryTopic = never;
 export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops' | 'routines' | 'arrays' | 'matrices' | 'pointers' | 'structs' | 'sorting' | 'writing';
-export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | ProgrammingTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas' };
+export type MusicTopic = 'reading' | 'rhythm' | 'intervals' | 'scales' | 'keys' | 'chords' | 'ear';
+export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | ProgrammingTopic | MusicTopic;
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', ear: 'Entrenamiento auditivo' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
   calculus: ['limits', 'derivatives', 'applications', 'integrals', 'techniques'],
   geometry: [],
   programming: ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting', 'writing'],
+  music: ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'ear'],
+};
+/**
+ * Unidades de cada materia: bloques de temas con un título, para ordenar la página de la materia y el
+ * panel lateral. Cubren todos los temas de AREA_TOPICS, en el mismo orden.
+ */
+export interface Unit { title: string; topics: readonly Topic[] }
+export const AREA_UNITS: Record<Area, readonly Unit[]> = {
+  algebra: [
+    { title: 'Conjuntos, relaciones y funciones', topics: ['sets', 'relations', 'functions'] },
+    { title: 'Sucesiones e inducción', topics: ['sequences', 'binomial', 'induction'] },
+    { title: 'Números complejos y polinomios', topics: ['complex', 'polynomials'] },
+  ],
+  calculus: [
+    { title: 'Límites y derivadas', topics: ['limits', 'derivatives', 'applications'] },
+    { title: 'Integración', topics: ['integrals', 'techniques'] },
+  ],
+  geometry: [],
+  programming: [
+    { title: 'Fundamentos', topics: ['expressions', 'conditionals', 'loops', 'routines'] },
+    { title: 'Datos en memoria', topics: ['arrays', 'matrices', 'pointers', 'structs'] },
+    { title: 'Algoritmos y escritura', topics: ['sorting', 'writing'] },
+  ],
+  music: [
+    { title: 'Lectura y ritmo', topics: ['reading', 'rhythm'] },
+    { title: 'Intervalos, escalas y tonalidades', topics: ['intervals', 'scales', 'keys'] },
+    { title: 'Acordes', topics: ['chords'] },
+    { title: 'Oído', topics: ['ear'] },
+  ],
 };
 /** Una materia está disponible si tiene al menos un tema. */
 export const areaAvailable = (a: Area): boolean => AREA_TOPICS[a].length > 0;
@@ -91,6 +122,10 @@ export interface Step {
   table?: TableSpec;
   /** Programa en cada lenguaje (p. ej. la solución de un ejercicio de escritura de programas) */
   code?: CodeListing;
+  /** Pentagrama (Teoría musical) */
+  staff?: StaffSpec;
+  /** Fragmento que se puede escuchar (Teoría musical) */
+  audio?: AudioSpec;
   /**
    * Texto y tabla del paso cuando el listado se ve en Python o en Rust (desde 0.36.0; p. ej. las opciones de un
    * ejercicio de completar el hueco escritas en ese lenguaje). Sin esto, el paso es el mismo en todos.
@@ -105,6 +140,9 @@ export interface Step {
 export interface ChoiceOption { id: string; label: string; langLabel?: Partial<Record<CodeLang, string>> }
 
 export interface TableSpec { head: string[]; rows: string[][]; caption?: string }
+
+/** Nombres de las notas en Teoría musical: latinos (Do, Re, Mi…) o con letras (C, D, E…). */
+export type NoteStyle = 'latin' | 'letter';
 
 /** Lenguajes de los listados de Programación. */
 export type CodeLang = 'c' | 'cpp' | 'java' | 'py' | 'rs';
@@ -154,6 +192,25 @@ export interface VennSpec {
   labels?: string[][];
   caption?: string;
 }
+
+/**
+ * Claves (Teoría musical): sol en 2.ª línea (`treble`) o en 1.ª (`french`); fa en 4.ª (`bass`) o en 3.ª
+ * (`baritone`); do en 1.ª (`soprano`), 2.ª (`mezzo`), 3.ª (`alto`) o 4.ª línea (`tenor`).
+ */
+export type Clef = 'treble' | 'french' | 'bass' | 'baritone' | 'soprano' | 'mezzo' | 'alto' | 'tenor';
+/** Figuras: redonda, blanca, negra, corchea, semicorchea y fusa. */
+export type Dur = 'w' | 'h' | 'q' | '8' | '16' | '32';
+/** Nota de un pentagrama: altura con octava («F#4»), pentagrama (0 = el de arriba) y si va resaltada. */
+export interface StaffNote { p: string; s?: number; mark?: boolean }
+/**
+ * Columna de un pentagrama: notas que suenan juntas (acorde), un silencio o una barra de compás.
+ * `label` es un texto bajo la columna (con marcas de nota ⟪…⟫); `tuplet`, el número del grupo irregular que empieza ahí.
+ */
+export interface StaffCol { n?: StaffNote[]; dur?: Dur; dots?: number; rest?: boolean; label?: string; bar?: 'single' | 'double' | 'final'; tuplet?: number }
+/** Pentagrama o sistema de pentagramas: una clave por pentagrama, armadura (+ sostenidos, − bemoles) y compás. */
+export interface StaffSpec { clefs: Clef[]; key?: number; time?: [number, number]; cols: StaffCol[]; caption?: string }
+/** Fragmento que se puede escuchar: eventos con alturas («C4»), inicio y duración en tiempos. */
+export interface AudioSpec { events: { p: string[]; t: number; d: number }[]; bpm?: number; label?: string }
 
 export type AnswerSpec =
   | { kind: 'complex'; target: CS; form: 'binomial' | 'any' }
@@ -205,6 +262,12 @@ export type AnswerSpec =
    * solución oficial). Se envía con las claves `main` (el código) y `lang` ('c', 'cpp', 'java', 'py' o 'rs').
    */
   | CodeSpec
+  /**
+   * Notas (Teoría musical): `target` son códigos («C#4» con `octave`; si no, «C#»). `mode`: `seq` en orden (escalas,
+   * armaduras), `set` sin orden, `chord` sin orden pero con el bajo (la primera nota, o la más grave) fijo. Con
+   * `input`, la interfaz ofrece un pentagrama en esa clave para escribirlas con el ratón.
+   */
+  | { kind: 'notes'; target: string[]; mode: 'seq' | 'set' | 'chord'; octave: boolean; input?: { clef: Clef; key?: number }; label?: string }
   // Respuesta por partes: demostración estructurada (inducción) o, con `multi`, varios resultados
   // (cociente y residuo, parámetros y raíces…), cada uno con su propia respuesta y calificación.
   | { kind: 'proof'; parts: ProofPart[]; multi?: boolean };
@@ -280,6 +343,10 @@ export interface Exercise {
   graph?: GraphSpec;
   /** listado de código que forma parte del enunciado (Programación), en cada lenguaje */
   code?: CodeListing;
+  /** pentagrama del enunciado (Teoría musical) */
+  staff?: StaffSpec;
+  /** fragmento que se escucha (Teoría musical) */
+  audio?: AudioSpec;
   answer: AnswerSpec;
   /** LaTeX de la respuesta final */
   answerTex: string;

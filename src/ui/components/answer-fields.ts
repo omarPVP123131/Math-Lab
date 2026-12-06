@@ -15,6 +15,7 @@ import { rich, tex } from '../adapters/katex';
 import { clearField, createMathField, editorState, whenEditor } from '../adapters/mathfield';
 import { VennInput } from './venn-input';
 import { CodeEditor } from './code-editor';
+import { NotesInput } from './notes-input';
 import { nextTask } from '../../services/schedule';
 
 export interface AnswerFields {
@@ -156,7 +157,13 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
 
     let field: Field;
     const state = editorState();
-    if (s.kind === 'output') field = outputField();
+    let extraEl: HTMLElement | null = null;
+    if (s.kind === 'notes') {
+      const ni = NotesInput(s, { id, describedBy, label, onSubmit, onInput: v => onInput(v) });
+      field = { key, el: ni.input, value: () => normalizeInput(s, d.key, ni.input.value), clear: ni.clear, raw: () => ni.input.value, write: ni.write };
+      extraEl = ni.el;
+    }
+    else if (s.kind === 'output') field = outputField();
     else if (state === 'ready') field = mathField();
     else if (state === 'failed') field = plainField();
     else {
@@ -185,8 +192,8 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
       h('div', { class: 'field-head' },
         h('label', { for: id, html: rich(d.label) }),
         i === 0 && extra ? extra : null),
-      field.el,
-      state === 'failed' && s.kind !== 'output' ? plainNote(id) : null,
+      extraEl ?? field.el,
+      state === 'failed' && s.kind !== 'output' && s.kind !== 'notes' ? plainNote(id) : null,
       status,
       h('div', { class: 'field-help', id: `${id}-help` },
         h('span', { class: 'fh-text', html: rich(d.help) + (s.kind === 'output' ? ' Enter agrega una línea; <kbd>Ctrl</kbd> + <kbd>Enter</kbd> verifica.' : '') }),

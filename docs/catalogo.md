@@ -2907,3 +2907,504 @@ int sumaHasta(int n) {
 }
 `.
 - `lang`: El lenguaje del código: "c", "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`, `rs`.
+
+<!-- Área: Teoría musical -->
+
+## Lectura en claves
+
+Notación del tema: [glosario](glosario.md#lectura-en-claves).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `ml-name` | Nombrar notas en el pentagrama | Notas musicales (Do Re Mi… o C D E…, con alteraciones y, si se pide, octava) |
+| `ml-pos` | Ubicar una nota en el pentagrama | Opción múltiple |
+| `ml-clefs` | Cambio de clave | Notas musicales (Do Re Mi… o C D E…, con alteraciones y, si se pide, octava); opción múltiple |
+| `ml-index` | Índices acústicos (octavas) | Número entero; opción múltiple |
+
+### Nombrar notas en el pentagrama (`ml-name`)
+
+Leer las notas escritas en clave de sol, de fa o de do (con líneas adicionales y alteraciones).
+
+**Ejemplo, nivel Básico** — `ml-name/1/7`
+
+> ¿Qué nota está escrita en este pentagrama, en clave de sol?
+
+Respuesta: $⟪E⟫$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ml-name/4/7`
+
+> ¿Qué notas están escritas en este pentagrama, en clave de sol? Escríbelas en orden, de izquierda a derecha. Indica también la octava de cada una (índice científico: el do central es Do4).
+
+Respuesta: $⟪E#6⟫,\ ⟪A4⟫,\ ⟪C#5⟫,\ ⟪A5⟫$ · 6 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Una nota, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+
+### Ubicar una nota en el pentagrama (`ml-pos`)
+
+Decidir en qué línea o espacio se escribe una nota en una clave dada.
+
+**Ejemplo, nivel Básico** — `ml-pos/1/7`
+
+> ¿Dónde se escribe ⟪E4⟫ en clave de sol?
+
+Respuesta: $\text{b) primera línea}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ml-pos/4/7`
+
+> ¿Dónde se escribe ⟪E6⟫ en clave de sol? (El do central es Do4.)
+
+Respuesta: $\text{b) tercera línea adicional superior}$ · 3 pasos de solución · 2 pistas
+
+### Cambio de clave (`ml-clefs`)
+
+Leer la misma posición en otra clave, o escribir el mismo sonido en otra clave.
+
+**Ejemplo, nivel Básico** — `ml-clefs/1/7`
+
+> Esta nota está escrita en clave de sol. Si en el mismo lugar del pentagrama se pone la clave de fa, ¿qué nota se lee?
+
+Respuesta: $⟪A⟫$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ml-clefs/4/7`
+
+> Estas notas están escritas en clave de sol. Si en el mismo lugar del pentagrama se pone la clave de fa, ¿qué notas se leen? Indica la octava (do central = Do4).
+
+Respuesta: $⟪C4⟫,\ ⟪G3⟫,\ ⟪D3⟫$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava)):
+
+- `main`: Una nota, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+
+### Índices acústicos (octavas) (`ml-index`)
+
+Decir en qué octava está una nota: índice científico, franco-belga y de Helmholtz.
+
+**Ejemplo, nivel Básico** — `ml-index/1/7`
+
+> ¿En qué octava está esta nota (clave de sol)? Responde con el índice científico, en el que el do central es Do4.
+
+Respuesta: $4$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ml-index/4/7`
+
+> ¿Cómo se escribe esta nota en el índice de Helmholtz (con letras: la octava del do central es c′)? Está en clave de sol.
+
+Respuesta: $\text{c) b}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta (número entero):
+
+- `main`: Un número entero. Ejemplos: `42`.
+
+## Figuras, compases y ritmo
+
+Notación del tema: [glosario](glosario.md#figuras-compases-y-ritmo).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `mr-value` | Valor de las figuras | Número entero; número exacto |
+| `mr-meter` | Clasificar el compás | Varios resultados, por partes |
+| `mr-complete` | Completar el compás | Opción múltiple |
+
+### Valor de las figuras (`mr-value`)
+
+Equivalencias entre figuras con puntillo, doble puntillo, ligaduras y grupos irregulares (tresillos, quintillos).
+
+**Ejemplo, nivel Básico** — `mr-value/1/7`
+
+> ¿Cuántas blancas duran lo mismo que una redonda?
+
+Respuesta: $2$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mr-value/4/7`
+
+> En un tresillo de negras se tocan 3 negras en el tiempo de 2. ¿Cuántas corcheas dura cada nota del tresillo? (Puede ser una fracción.)
+
+Respuesta: $\frac{4}{3}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (número entero):
+
+- `main`: Un número entero. Ejemplos: `42`.
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Clasificar el compás (`mr-meter`)
+
+Compases binarios, ternarios y cuaternarios, simples y compuestos; unidad de tiempo y unidad de compás.
+
+**Ejemplo, nivel Básico** — `mr-meter/1/7`
+
+> Clasifica el compás de $2/4$.
+
+Respuesta: $\begin{aligned}&\text{binario} \\ &\text{unidad de tiempo: negra}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mr-meter/4/7`
+
+> Clasifica el compás de $6/4$.
+
+Respuesta: $\begin{aligned}&\text{binario compuesto} \\ &\text{unidad de tiempo: blanca con puntillo} \\ &\text{unidad de compás: redonda con puntillo}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `beats`: Una de las opciones: "a" (cuaternario); "b" (binario); "c" (ternario). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`.
+- `unit`: Una de las opciones: "a" (corchea); "b" (negra); "c" (negra con puntillo); "d" (blanca); "e" (corchea con puntillo). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`, `e`.
+
+### Completar el compás (`mr-complete`)
+
+Elegir la figura que falta para completar un compás simple o compuesto.
+
+**Ejemplo, nivel Básico** — `mr-complete/1/7`
+
+> En este compás de $4/4$ falta una figura (el signo de interrogación). ¿Cuál es, si debe ser una sola nota?
+
+Respuesta: $\text{b) blanca}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mr-complete/4/7`
+
+> En este compás de $6/8$ falta una figura (el signo de interrogación). ¿Cuál es, si debe ser una sola nota?
+
+Respuesta: $\text{e) corchea con puntillo}$ · 3 pasos de solución · 2 pistas
+
+## Intervalos
+
+Notación del tema: [glosario](glosario.md#intervalos).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `mi-name` | Clasificar intervalos | Opción múltiple |
+| `mi-build` | Construir intervalos | Notas musicales (Do Re Mi… o C D E…, con alteraciones y, si se pide, octava) |
+| `mi-invert` | Inversión, semitonos y consonancia | Varios resultados, por partes |
+
+### Clasificar intervalos (`mi-name`)
+
+Número y cualidad (mayor, menor, justo, aumentado, disminuido) de un intervalo escrito, simple o compuesto.
+
+**Ejemplo, nivel Básico** — `mi-name/1/7`
+
+> ¿Qué intervalo forman estas notas (intervalo melódico)?
+
+Respuesta: $\text{c) segunda menor (2m)}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mi-name/4/7`
+
+> ¿Qué intervalo forman estas notas (intervalo armónico)?
+
+Respuesta: $\text{e) quinta justa (5J)}$ · 2 pasos de solución · 2 pistas
+
+### Construir intervalos (`mi-build`)
+
+Escribir la nota que forma un intervalo dado, ascendente o descendente, desde una nota.
+
+**Ejemplo, nivel Básico** — `mi-build/1/7`
+
+> Escribe la nota que está una **segunda menor** por encima de ⟪E4⟫.
+
+Respuesta: $⟪F4⟫$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mi-build/4/7`
+
+> Escribe la nota que está una **quinta justa** por encima de ⟪B3⟫.
+
+Respuesta: $⟪F#4⟫$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Una nota, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Cada nota lleva su octava en índice científico: el do central es Do4 (C4). La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do#4`, `F#4 A4 C#5`, `Sib3`.
+
+### Inversión, semitonos y consonancia (`mi-invert`)
+
+Inversión de un intervalo, semitonos, consonancias perfectas e imperfectas, intervalos compuestos y enarmónicos.
+
+**Ejemplo, nivel Básico** — `mi-invert/1/7`
+
+> Este intervalo es una **segunda menor**. Responde sobre él.
+
+Respuesta: $\begin{aligned}&\text{Inversión: séptima mayor (7M)} \\ &\text{Semitonos: 11}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mi-invert/4/7`
+
+> Responde sobre este intervalo armónico.
+
+Respuesta: $\begin{aligned}&\text{Intervalo simple: sexta menor (6m)} \\ &\text{Semitonos: 20} \\ &\text{Enarmonía: quinta aumentada (5A)}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `inv`: Una de las opciones: "a" (sexta mayor (6M)); "b" (séptima menor (7m)); "c" (séptima disminuida (7d)); "d" (séptima mayor (7M)). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `semi`: Un número entero. Ejemplos: `42`.
+
+## Escalas y grados
+
+Notación del tema: [glosario](glosario.md#escalas-y-grados).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `me-build` | Escribir escalas | Notas musicales (Do Re Mi… o C D E…, con alteraciones y, si se pide, octava) |
+| `me-identify` | Reconocer escalas | Opción múltiple |
+| `me-degree` | Grados de la escala | Opción múltiple; notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava) |
+
+### Escribir escalas (`me-build`)
+
+Escribir escalas mayores, menores natural, armónica y melódica (ascendente y descendente) y modos.
+
+**Ejemplo, nivel Básico** — `me-build/1/7`
+
+> Escribe la escala de **⟪C⟫ mayor**, ascendente, de la tónica a la séptima nota. Usa sostenidos y bemoles; no armadura.
+
+Respuesta: $⟪C⟫,\ ⟪D⟫,\ ⟪E⟫,\ ⟪F⟫,\ ⟪G⟫,\ ⟪A⟫,\ ⟪B⟫$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `me-build/4/7`
+
+> Escribe la escala de **⟪Eb⟫ menor armónica**, ascendente, de la tónica a la séptima nota. Usa sostenidos y bemoles; no armadura.
+
+Respuesta: $⟪Eb⟫,\ ⟪F⟫,\ ⟪Gb⟫,\ ⟪Ab⟫,\ ⟪Bb⟫,\ ⟪Cb⟫,\ ⟪D⟫$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las notas separadas por espacios o comas, en orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+
+### Reconocer escalas (`me-identify`)
+
+Decir qué escala (tónica y tipo) está escrita en el pentagrama.
+
+**Ejemplo, nivel Básico** — `me-identify/1/7`
+
+> ¿Qué escala está escrita? (La primera nota es la tónica.)
+
+Respuesta: $\text{c) }⟪C⟫\ \text{mayor}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `me-identify/4/7`
+
+> ¿Qué escala está escrita? (La primera nota es la tónica.)
+
+Respuesta: $\text{c) }⟪Eb⟫\ \text{menor armónica}$ · 2 pasos de solución · 2 pistas
+
+### Grados de la escala (`me-degree`)
+
+Nombres de los grados (tónica, dominante, sensible…) y la nota de cada grado en una tonalidad.
+
+**Ejemplo, nivel Básico** — `me-degree/1/7`
+
+> En ⟪C⟫ mayor, ¿qué grado es ⟪C⟫?
+
+Respuesta: $\text{a) I (tónica)}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `me-degree/4/7`
+
+> En ⟪Eb⟫ menor (armónica), ¿qué grado es ⟪Bb⟫?
+
+Respuesta: $\text{d) V (dominante)}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava)):
+
+- `main`: Una nota, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+
+## Armaduras y tonalidades
+
+Notación del tema: [glosario](glosario.md#armaduras-y-tonalidades).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `mk-read` | Leer la armadura | Opción múltiple |
+| `mk-write` | Escribir la armadura | Notas musicales (Do Re Mi… o C D E…, con alteraciones y, si se pide, octava) |
+| `mk-related` | Tonalidades relativas, homónimas y vecinas | Opción múltiple |
+
+### Leer la armadura (`mk-read`)
+
+Reconocer la tonalidad mayor y su relativa menor a partir de la armadura.
+
+**Ejemplo, nivel Básico** — `mk-read/1/7`
+
+> ¿Qué tonalidades (la mayor y su relativa menor) tienen esta armadura?
+
+Respuesta: $\text{b) }⟪C⟫\ \text{mayor},\ ⟪A⟫\ \text{menor}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mk-read/4/7`
+
+> ¿Qué tonalidades (la mayor y su relativa menor) tienen esta armadura?
+
+Respuesta: $\text{b) }⟪Cb⟫\ \text{mayor},\ ⟪Ab⟫\ \text{menor}$ · 3 pasos de solución · 2 pistas
+
+### Escribir la armadura (`mk-write`)
+
+Escribir en orden los sostenidos o bemoles de la armadura de una tonalidad mayor o menor.
+
+**Ejemplo, nivel Básico** — `mk-write/1/7`
+
+> Escribe, en orden, las alteraciones de la armadura de **⟪C⟫ mayor**. Si no tiene, escribe «ninguna».
+
+Respuesta: $\text{ninguna}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mk-write/4/7`
+
+> Escribe, en orden, las alteraciones de la armadura de **⟪Ab⟫ menor**. Si no tiene, escribe «ninguna».
+
+Respuesta: $⟪Bb⟫,\ ⟪Eb⟫,\ ⟪Ab⟫,\ ⟪Db⟫,\ ⟪Gb⟫,\ ⟪Cb⟫,\ ⟪Fb⟫$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Una nota, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+
+### Tonalidades relativas, homónimas y vecinas (`mk-related`)
+
+Relativa, homónima, tonalidades vecinas (de la dominante y la subdominante) y tonalidades enarmónicas.
+
+**Ejemplo, nivel Básico** — `mk-related/1/7`
+
+> ¿Cuál es la tonalidad relativa de ⟪C⟫ mayor?
+
+Respuesta: $\text{b) }⟪A⟫\ \text{menor}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mk-related/4/7`
+
+> ¿Cuál es la tonalidad homónima de ⟪A⟫ menor?
+
+Respuesta: $\text{d) }⟪A⟫\ \text{mayor}$ · 2 pasos de solución · 2 pistas
+
+## Acordes
+
+Notación del tema: [glosario](glosario.md#acordes).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `ma-quality` | Clasificar acordes | Opción múltiple |
+| `ma-build` | Construir acordes | Notas musicales (Do Re Mi… o C D E…, con alteraciones y, si se pide, octava) |
+| `ma-inv` | Estado, inversión y cifrado | Varios resultados, por partes |
+| `ma-degree` | Acordes de la tonalidad | Opción múltiple; notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava) |
+
+### Clasificar acordes (`ma-quality`)
+
+Tipo de una tríada o de un acorde de séptima escrito, en estado fundamental o invertido.
+
+**Ejemplo, nivel Básico** — `ma-quality/1/7`
+
+> ¿De qué tipo es este acorde?
+
+Respuesta: $\text{a) mayor}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ma-quality/4/7`
+
+> ¿De qué tipo es este acorde (puede estar invertido)?
+
+Respuesta: $\text{c) séptima de dominante}$ · 2 pasos de solución · 2 pistas
+
+### Construir acordes (`ma-build`)
+
+Escribir las notas de un acorde (tríada o séptima) en estado fundamental o en una inversión.
+
+**Ejemplo, nivel Básico** — `ma-build/1/7`
+
+> Escribe el acorde de **⟪C⟫ mayor** en estado fundamental.
+
+Respuesta: $⟪C⟫,\ ⟪E⟫,\ ⟪G⟫$ · 2 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `ma-build/4/7`
+
+> Escribe el acorde de **⟪Gb⟫ séptima de dominante** en segunda inversión (escribe primero la nota del bajo).
+
+Respuesta: $⟪Db⟫,\ ⟪Fb⟫,\ ⟪Gb⟫,\ ⟪Bb⟫$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las notas separadas por espacios o comas, en cualquier orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+
+### Estado, inversión y cifrado (`ma-inv`)
+
+Fundamental, estado (fundamental o inversión) y cifrado del bajo (6, 6/4, 7, 6/5, 4/3, 4/2) de un acorde escrito.
+
+**Ejemplo, nivel Básico** — `ma-inv/1/7`
+
+> Responde sobre este acorde.
+
+Respuesta: $\begin{aligned}&\text{Fundamental: }⟪C⟫ \\ &\text{Estado: segunda inversión}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ma-inv/4/7`
+
+> Responde sobre este acorde.
+
+Respuesta: $\begin{aligned}&\text{Fundamental: }⟪Gb⟫ \\ &\text{Estado: segunda inversión} \\ &\text{Cifrado: 4/3}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `root`: Una de las opciones: "a" (⟪C⟫); "b" (⟪Eb⟫); "c" (⟪G⟫). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`.
+- `state`: Una de las opciones: "a" (segunda inversión); "b" (primera inversión); "c" (estado fundamental). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`.
+
+### Acordes de la tonalidad (`ma-degree`)
+
+Escribir o reconocer el acorde de cada grado (I, ii, V7, vii°…) en tonalidades mayores y menores.
+
+**Ejemplo, nivel Básico** — `ma-degree/1/7`
+
+> En ⟪C⟫ mayor, ¿qué grado es este acorde?
+
+Respuesta: $\text{b) I}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ma-degree/4/7`
+
+> En ⟪Bb⟫ menor, ¿qué grado es este acorde?
+
+Respuesta: $\text{e) V}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta (notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava)):
+
+- `main`: Las notas separadas por espacios o comas, en cualquier orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+
+## Entrenamiento auditivo
+
+Notación del tema: [glosario](glosario.md#entrenamiento-auditivo).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `mo-int` | Intervalos al oído | Opción múltiple |
+| `mo-chord` | Acordes al oído | Opción múltiple |
+| `mo-scale` | Escalas al oído | Opción múltiple |
+
+### Intervalos al oído (`mo-int`)
+
+Reconocer de oído intervalos melódicos (ascendentes y descendentes) y armónicos.
+
+**Ejemplo, nivel Básico** — `mo-int/1/7`
+
+> Escucha el intervalo melódico ascendente y di cuál es. Puedes escucharlo las veces que quieras.
+
+Respuesta: $\text{a) 2.}^{\text{a}}\text{ mayor}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mo-int/4/7`
+
+> Escucha el intervalo armónico (las dos notas a la vez) y di cuál es. Puedes escucharlo las veces que quieras.
+
+Respuesta: $\text{b) 2.}^{\text{a}}\text{ menor}$ · 2 pasos de solución · 2 pistas
+
+### Acordes al oído (`mo-chord`)
+
+Reconocer de oído acordes mayores, menores, aumentados, disminuidos y de séptima.
+
+**Ejemplo, nivel Básico** — `mo-chord/1/7`
+
+> Escucha el acorde (primero arpegiado y después las notas juntas) y di de qué tipo es.
+
+Respuesta: $\text{a) mayor}$ · 2 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `mo-chord/4/7`
+
+> Escucha el acorde y di de qué tipo es.
+
+Respuesta: $\text{e) mayor}$ · 2 pasos de solución · 2 pistas
+
+### Escalas al oído (`mo-scale`)
+
+Reconocer de oído escalas mayores, menores (natural, armónica, melódica) y modos.
+
+**Ejemplo, nivel Básico** — `mo-scale/1/7`
+
+> Escucha la escala ascendente y di de qué tipo es.
+
+Respuesta: $\text{a) mayor}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mo-scale/4/7`
+
+> Escucha la escala ascendente y di de qué tipo es.
+
+Respuesta: $\text{c) mayor}$ · 2 pasos de solución · 2 pistas

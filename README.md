@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.36.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.37.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -13,19 +13,20 @@
   <img src="docs/img/captura-movil.png" alt="Math Lab en un teléfono, con tema oscuro: ejercicio de raíces n-ésimas" width="24%" />
 </p>
 
-Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Programación 1** cubre la lectura y el rastreo de programas en C, C++, Java, Python y Rust (expresiones, estructuras de decisión, ciclos, funciones y recursión, arreglos, matrices, apuntadores, estructuras, búsqueda y ordenamiento) y la escritura de funciones (con números, arreglos, cadenas y matrices) calificadas con casos de prueba; **Geometría** ya tiene su espacio y recibirá sus temas en próximas versiones.
+Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Programación 1** cubre la lectura y el rastreo de programas en C, C++, Java, Python y Rust (expresiones, estructuras de decisión, ciclos, funciones y recursión, arreglos, matrices, apuntadores, estructuras, búsqueda y ordenamiento) y la escritura de funciones (con números, arreglos, cadenas y matrices) calificadas con casos de prueba; **Teoría musical** cubre la lectura en las claves, el ritmo, los intervalos, las escalas, las armaduras, los acordes y el entrenamiento auditivo, con pentagrama dibujado y sonido en el navegador; **Geometría** ya tiene su espacio y recibirá sus temas en próximas versiones.
 
 Funciona por completo en el cliente: la versión web es un sitio estático, sin servidor ni cuentas reales (el inicio de sesión es una demostración, véase más abajo), y el modo sin interfaz permite que personas, scripts y agentes de inteligencia artificial utilicen todas sus funciones desde la terminal, mediante JSON-RPC o a través del Model Context Protocol.
 
 ## Características
 
-- **Organizada por materias**, con una página de inicio (materias, temas con su progreso y «Continuar donde te quedaste»), una página por materia y la ruta de cada ejercicio.
+- **Organizada por materias**, con una página de inicio breve (materias con su progreso, «Continuar donde te quedaste» y el simulacro), una página por materia con sus temas agrupados por unidad, un panel lateral con la materia actual (y búsqueda en todas) y la ruta de cada ejercicio.
 - **Simulacro de examen:** preguntas de varios temas con tiempo límite, sin pistas ni soluciones hasta entregar, calificación de 0 a 10 con la revisión de cada pregunta, historial y versión para imprimir o guardar en PDF con su clave de respuestas. El enlace determina el examen, así que se puede compartir.
 - **Ejercicios ilimitados y reproducibles.** Cada ejercicio se determina por la terna `tipo/dificultad/semilla`, que forma parte de la dirección y puede compartirse.
 - **Verificación exacta.** Racionales de precisión arbitraria, radicales y ángulos notables. La comparación numérica solo se utiliza cuando no existe forma exacta, y la interfaz lo indica.
 - **Retroalimentación precisa.** Distingue entre respuestas correctas, correctas en una forma no pedida, incompletas e incorrectas, y explica el motivo.
 - **Glosario de notación** por tema, con los símbolos del ejercicio actual destacados, los símbolos que cambian de significado según el tema y las abreviaturas; también en el modo sin interfaz y en [docs/glosario.md](docs/glosario.md).
 - **Programación en C, C++, Java, Python y Rust:** el mismo programa en cada lenguaje, con pestañas y resaltado de sintaxis (Python y Rust, cuando significan lo mismo); la salida se escribe tal cual y se califica línea por línea, la solución incluye tablas de rastreo, y las funciones que escribe el alumno se califican con casos de prueba. Las respuestas se comprueban compilando y ejecutando los programas con gcc, g++, Java, python3 y rustc.
+- **Teoría musical con pentagrama y sonido:** pentagramas dibujados en SVG (las ocho claves, armaduras, compases, figuras, acordes y líneas adicionales), un campo de notas con botonera y clic en el pentagrama que dibuja lo escrito, audio sintetizado en el navegador para el entrenamiento auditivo y los nombres de las notas a elección: Do, Re, Mi… o C, D, E…
 - **Diagramas de Venn interactivos:** leer la región sombreada, sombrear una expresión con clic o con casillas accesibles y contar elementos por regiones.
 - **Relaciones de equivalencia** con grafos dirigidos: propiedades con contraejemplos, clausuras explicadas paso a paso, clases y conjunto cociente.
 - **Funciones** con diagramas sagitales y respuestas en forma de intervalo, comparadas de forma exacta: (−∞, 1) ∪ (1, ∞) y ℝ ∖ {1} valen lo mismo.
@@ -86,6 +87,20 @@ Cada ejercicio muestra el mismo programa en C, C++ y Java (con pestañas; la ele
 Las respuestas son la salida exacta del programa (los espacios al final de una línea no cuentan; si solo fallan espacios o saltos de línea, la respuesta es parcial), los valores finales de las variables o una opción, con tablas de rastreo y de llamadas en la solución.
 
 En **Escritura de programas** la respuesta es código: un editor con la firma ya escrita en cada lenguaje (Tab sangra, Enter conserva la sangría y Ctrl + Enter verifica). El código se analiza y se ejecuta con todos los casos de prueba; un error de compilación se indica con su línea y columna, y una prueba que falla muestra la llamada, el resultado esperado y el obtenido (también para los ciclos que no terminan, los índices fuera del arreglo y la recursión sin caso base). Se admite el subconjunto común de los lenguajes: `int` y `boolean`/`bool`, arreglos y matrices de `int` (`int m[][C]`, `int[][]`, listas de listas, `&[[i32; C]]`), cadenas que se leen carácter por carácter (`char s[]`, `string`, `String`, `str`, `&str`) y variables `char`, `if`, `while`, `do-while`, `for`, funciones auxiliares, recursión e impresión con `printf`, `cout` o `System.out`.
+
+### Teoría musical
+
+Del pentagrama a la armonía, con el nivel de los exámenes de ingreso a la Facultad de Música (UNAM) y a los conservatorios. Los nombres de las notas se eligen con el botón «Do / C» del ejercicio; las respuestas se escriben en cualquiera de los dos sistemas (`Fa#4`, `F#4`, `Sib`, `Bb`), con la botonera o haciendo clic en el pentagrama. La ortografía cuenta: una nota enarmónica (Re♭ en lugar de Do♯) es parcial y se explica por qué.
+
+| Tema | Tipos de ejercicio |
+|---|---|
+| Lectura en claves | Nombrar notas en el pentagrama (clave de sol en Básico; fa, do en 3.ª línea y, en Difícil, las ocho claves, con líneas adicionales y alteraciones), ubicar una nota (línea o espacio), cambio de clave e índices acústicos (científico y de Helmholtz) |
+| Figuras, compases y ritmo | Valor de las figuras (puntillo, doble puntillo, ligaduras, tresillos), clasificar el compás (binario, ternario o cuaternario; simple o compuesto; unidad de tiempo y de compás) y completar un compás con la figura que falta |
+| Intervalos | Clasificar intervalos melódicos y armónicos (número y especie, ascendentes y descendentes, compuestos en Difícil), construirlos desde cualquier nota e invertirlos con sus semitonos, consonancia y enarmonía |
+| Escalas y grados | Escribir escalas mayores y menores natural, armónica y melódica (modos y la melódica descendente en Difícil), reconocerlas y nombrar o encontrar los grados (tónica, dominante, sensible…) |
+| Armaduras y tonalidades | Leer una armadura (mayor y relativa menor), escribirla y tonalidades relativas, homónimas, vecinas, de la dominante y la subdominante y enarmónicas |
+| Acordes | Clasificar tríadas y séptimas (de dominante, semidisminuido, disminuido…), construirlas, estado, inversión y cifrado del bajo (6, 6/4, 6/5, 4/3, 4/2) y acordes de la tonalidad con su número romano |
+| Entrenamiento auditivo | Intervalos, acordes (M, m, aum, dim, V7 y más) y escalas al oído, con el pentagrama en la solución |
 
 ### Geometría
 
@@ -168,7 +183,7 @@ src/
   domain/      Contratos, generadores, campos de respuesta y reglas de práctica
   checking/    Calificación, validación y normalización de respuestas
   services/    bibliotecas (KaTeX, MathLive), almacenamiento local, enrutado y service worker
-  ui/          Componentes, adaptadores de KaTeX y MathLive, iconos y estilos
+  ui/          Componentes (también el pentagrama y el sintetizador), adaptadores de KaTeX y MathLive, iconos y estilos
   app/         Composición, estado, controlador y atajos
   headless/    API, sesión, JSON-RPC, MCP y CLI
 tests/         Pruebas de capas, parser, generadores y modo sin interfaz

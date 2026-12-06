@@ -13,10 +13,12 @@ import { PolyExp } from '../src/core/numbers/polyexp';
 import { RatFn } from '../src/core/numbers/ratfn';
 import { angleTex } from '../src/core/complex/complex';
 import { splitTexList } from '../src/core/tex-list';
+import { FP, freq, localizeRich, notesToTex } from '../src/core/music/theory';
 import { parseExpr, type Ast } from '../src/core/parsing';
 
 let fails = 0, total = 0;
 function tex(s: string, where: string) {
+  s = notesToTex(s, 'both');
   try { katex.renderToString(s, { throwOnError: true, displayMode: true, trust: true }); }
   catch (e) { fails++; console.log('KATEX FAIL', where, '\n  ', s, '\n  ', (e as Error).message); }
 }
@@ -24,7 +26,7 @@ function inline(text: string, where: string) {
   // El `código` en línea no lleva LaTeX; las comillas invertidas deben ir en pares.
   const ticks = text.split('`');
   if (ticks.length % 2 === 0) { fails++; console.log('BACKTICK FAIL', where, text.slice(0, 120)); }
-  const parts = ticks.filter((_, i) => i % 2 === 0).join(' ').split('$');
+  const parts = localizeRich(ticks.filter((_, i) => i % 2 === 0).join(' '), 'both').split('$');
   parts.forEach((p, i) => { if (i % 2 === 1) tex(p, where + ' inline'); });
 }
 const q = (x: { n: bigint; d: bigint }) => (x.d === 1n ? `${x.n}` : `${x.n}/${x.d}`);
@@ -78,6 +80,13 @@ for (const g of GENERATORS) for (const d of [1, 2, 3, 4] as Difficulty[]) for (l
   (ex.given ?? []).forEach((g, i) => inline(g, `${w} given[${i}]`));
   tex(ex.answerTex, w + ' answerTex');
   ex.hints.forEach(h => inline(h, w + ' hint'));
+  // Pentagramas y audio (Teoría musical): notas válidas y figuras con duración.
+  for (const [k, x] of [['ejercicio', ex] as const, ...ex.steps.map((st, i) => [`paso ${i}`, st] as const)]) {
+    try {
+      if (x.staff) { if (!x.staff.clefs.length) throw new Error('sin clave'); for (const c of x.staff.cols) for (const n of c.n ?? []) { if (FP(n.p).oct === undefined) throw new Error(`nota sin octava ${n.p}`); if ((n.s ?? 0) >= x.staff.clefs.length) throw new Error('pentagrama inexistente'); } }
+      if (x.audio) { if (!x.audio.events.length) throw new Error('audio vacío'); for (const e of x.audio.events) for (const c of e.p) { const f = freq(FP(c)); if (!(f > 30 && f < 4200)) throw new Error(`frecuencia ${f}`); } }
+    } catch (e) { fails++; console.log('MUSIC FAIL', w, k, (e as Error).message); }
+  }
   ex.steps.forEach((s, i) => { inline(s.text, w + ' step' + i); if (s.math) { tex(s.math, w + " step" + i); const parts = splitTexList(s.math); if (parts.length > 1) parts.forEach((p, k) => tex(p, `${w} step${i} pieza ${k}`)); } (s.venn ?? []).forEach(v => { if (v.shade.length !== 2 ** v.vars.length) { fails++; console.log("VENN FAIL", w); } }); });
   // auto-check: answerTex must be accepted
   const a = ex.answer;
@@ -89,6 +98,7 @@ for (const g of GENERATORS) for (const d of [1, 2, 3, 4] as Difficulty[]) for (l
   else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer' || a.kind === 'regions' || a.kind === 'interval' || a.kind === 'number' || a.kind === 'poly' || a.kind === 'nexpr' || a.kind === 'sequence' || a.kind === 'fx' || a.kind === 'reals') inputs = { main: ex.answerTex };
   else if (a.kind === 'choice') inputs = { choice: a.correct };
   else if (a.kind === 'output') inputs = { main: a.expected };
+  else if (a.kind === 'notes') inputs = { main: a.target.length ? a.target.join(' ') : 'ninguna' };
   // Escritura de programas: la solución oficial (en el listado de la solución), en un lenguaje según la semilla.
   else if (a.kind === 'code') { const lang = (['c', 'cpp', 'java'] as const)[seed % 3]; inputs = { main: ex.steps.find(st => st.code)!.code![lang], lang }; }
   else if (a.kind === 'proof') for (const p of a.parts) inputs[p.key] = p.spec.kind === 'choice' ? p.spec.correct : p.answerTex;

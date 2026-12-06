@@ -1,10 +1,12 @@
-// Navegación por temas: inicio, búsqueda, práctica mixta y tipos de ejercicio agrupados por materia
-// (encabezado, enlace a su página) y tema (sección plegable). Las materias sin temas aparecen como
-// «Próximamente». En pantallas estrechas funciona como cajón lateral.
+// Navegación por temas: inicio, búsqueda, práctica mixta, selector de materia y los tipos de ejercicio
+// de la materia actual, agrupados por unidad y tema (sección plegable). Las demás materias se eligen en
+// el selector (o en las pestañas del encabezado); al buscar se muestran las coincidencias de todas.
+// En pantallas estrechas funciona como cajón lateral.
 import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
 import { infoById, infoByTopic } from '../../domain/catalog';
-import { AREA_LABEL, AREA_ORDER, AREA_TOPICS, TOPIC_LABEL, areaAvailable, type Area, type Topic } from '../../domain/types';
+import { AREA_LABEL, AREA_ORDER, AREA_SHORT, AREA_TOPICS, AREA_UNITS, TOPIC_LABEL, areaAvailable, areaOf, type Area, type Topic } from '../../domain/types';
+import { currentArea } from './header';
 import { viewHash } from '../../services/router';
 import { TOPIC_ICON } from '../topic-icons';
 import { h } from '../dom';
@@ -50,23 +52,49 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
     mix,
     mixHelp));
 
-  // ---- áreas y temas ----
+  // ---- selector de materia ----
+  const areaLinks = new Map<Area, HTMLAnchorElement>();
+  const areaNav = h('nav', { class: 'side-areas', 'aria-label': 'Materia de la lista' });
+  for (const a of AREA_ORDER) {
+    const link = h('a', { href: viewHash({ kind: 'area', area: a }), class: areaAvailable(a) ? '' : 'soon', title: AREA_LABEL[a] }, AREA_SHORT[a]) as HTMLAnchorElement;
+    areaLinks.set(a, link);
+    areaNav.appendChild(link);
+  }
+  nav.appendChild(areaNav);
+
+  // ---- áreas, unidades y temas ----
+  const areaBlocks = new Map<Area, HTMLElement>();
+  const unitHeads: { area: Area; topics: readonly Topic[]; el: HTMLElement }[] = [];
   const groups = new Map<Topic, HTMLDetailsElement>();
   const counts = new Map<Topic, HTMLElement>();
   const areaHeads = new Map<Area, HTMLElement>();
   const soonNotes: HTMLElement[] = [];
   for (const area of AREA_ORDER) {
+    const block = h('div', { class: 'side-block', 'data-area': area });
+    areaBlocks.set(area, block);
+    nav.appendChild(block);
     const head = h('h2', { class: 'side-area' }, h('a', { href: viewHash({ kind: 'area', area }) }, AREA_LABEL[area]));
     areaHeads.set(area, head);
-    nav.appendChild(head);
+    block.appendChild(head);
     if (!areaAvailable(area)) {
       head.classList.add('soon');
       const note = h('p', { class: 'side-soon' }, h('span', { class: 'soon-pill' }, 'Próximamente'), ' Sus temas se añadirán pronto.');
       soonNotes.push(note);
-      nav.appendChild(note);
+      block.appendChild(note);
       continue;
     }
+    const unitOf = new Map<Topic, number>();
+    AREA_UNITS[area].forEach((u, i) => u.topics.forEach(t => unitOf.set(t, i)));
+    let lastUnit = -1;
     for (const topic of AREA_TOPICS[area]) {
+      const ui = unitOf.get(topic) ?? -1;
+      if (ui >= 0 && ui !== lastUnit) {
+        const u = AREA_UNITS[area][ui];
+        const uh = h('h3', { class: 'side-unit' }, u.title);
+        unitHeads.push({ area, topics: u.topics, el: uh });
+        block.appendChild(uh);
+      }
+      lastUnit = ui;
       const gens = infoByTopic(topic);
       if (!gens.length) continue;
       const count = h('span', { class: 'grp-count' });
@@ -85,7 +113,7 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
           h('span', { class: 'grp-chev', html: icon('chevronDown', 16) })),
         list) as HTMLDetailsElement;
       groups.set(topic, det); counts.set(topic, count);
-      nav.appendChild(det);
+      block.appendChild(det);
     }
   }
   const empty = h('p', { class: 'side-empty', hidden: true }, 'No hay ejercicios que coincidan.');
@@ -102,9 +130,30 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
       any ||= n > 0;
     }
     for (const [area, head] of areaHeads) head.hidden = areaAvailable(area) ? AREA_TOPICS[area].every(t => groups.get(t)?.hidden ?? true) : !!q;
+    for (const u of unitHeads) u.el.hidden = u.topics.every(t => groups.get(t)?.hidden ?? true);
     for (const n of soonNotes) n.hidden = !!q;
     empty.hidden = any;
+    showAreas();
   });
+
+  /** Materia cuya lista se muestra: la de la página o del ejercicio; en el inicio, la del último ejercicio. */
+  const listArea = (): Area => {
+    const s = store.get();
+    const last = s.stats.history[0] && infoById(s.stats.history[0].type)?.topic;
+    return currentArea(s) ?? (last ? areaOf(last) : 'algebra');
+  };
+  /** Sin búsqueda, solo la materia actual (con su encabezado oculto: lo indica el selector); al buscar, todas. */
+  function showAreas() {
+    const searching = !!search.value.trim();
+    const cur = listArea();
+    nav.classList.toggle('searching', searching);
+    for (const [a, block] of areaBlocks) block.hidden = !searching && a !== cur;
+    for (const [a, link] of areaLinks) {
+      const on = a === cur;
+      link.classList.toggle('active', on);
+      if (on) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
+    }
+  }
   search.addEventListener('keydown', ev => {
     if (ev.key === 'Enter') { nav.querySelector<HTMLButtonElement>('li:not([hidden]) .type')?.click(); }
     if (ev.key === 'Escape' && search.value) { ev.stopPropagation(); search.value = ''; search.dispatchEvent(new Event('input')); }
@@ -149,6 +198,7 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
       if (t) { const det = groups.get(t); if (det) det.open = true; }
       revealActive();
     }
+    showAreas();
     nav.classList.toggle('open', drawerOpen);
     backdrop.classList.toggle('open', drawerOpen);
     document.body.classList.toggle('drawer-open', drawerOpen);

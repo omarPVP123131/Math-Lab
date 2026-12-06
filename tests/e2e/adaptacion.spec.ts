@@ -47,10 +47,11 @@ test('el panel de temas cabe en la pantalla y se desplaza hasta el último tema'
   expect(m.sh).toBeGreaterThan(m.ch);
   await side.hover();
   await page.mouse.wheel(0, 9000);
-  const last = page.locator('.side .type').last();
+  // El panel muestra solo la materia actual (Álgebra superior).
+  const last = page.locator('.side .type:visible').last();
   await expect(last).toBeInViewport();
   await last.click();
-  await expect(page).toHaveURL(/#pw-/); // «Escritura de programas» (Programación 1) es el último tema
+  await expect(page).toHaveURL(/#po-fta\//); // «Polinomios» es el último tema de Álgebra superior
 });
 
 test('las listas de la solución se reparten en líneas en móvil', async ({ page }, info) => {

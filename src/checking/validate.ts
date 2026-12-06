@@ -5,6 +5,7 @@ import { evaluate } from '../core/complex/evaluate';
 import { parseRegions } from './regions';
 import { parseFx } from '../core/real/fx';
 import { parseReals } from '../core/real/reals';
+import { parseNotes } from '../core/music/theory';
 
 export type Validation = { ok: true } | { ok: false; message: string } | { ok: null };
 
@@ -30,6 +31,9 @@ export function validateField(spec: AnswerSpec, field: string, latex: string): V
       case 'choice': return { ok: null };
       // Cualquier texto es una salida posible: solo se califica al enviarla.
       case 'output': return { ok: true };
+      case 'notes': {
+        try { parseNotes(latex); return { ok: true }; } catch (e) { return { ok: false, message: (e as Error).message }; }
+      }
       // El código se lee al verificar (los errores llevan línea y columna).
       case 'code': return { ok: null };
       case 'proof': {

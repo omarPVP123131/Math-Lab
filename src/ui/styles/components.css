@@ -580,3 +580,81 @@ textarea.code-input:focus { outline: 2px solid var(--focus); outline-offset: -2p
 .display.out .katex-display > .katex { text-align: left; }
 .display.out .katex { font-size: 1.15em; }
 @media (pointer: coarse) { .code-tabs button { min-height: 44px; min-width: 56px; } }
+
+/* ── Teoría musical: pentagrama, audio y campo de notas ─────────────────── */
+.music-fig { display: flex; flex-direction: column; align-items: center; gap: .75rem; width: 100%; }
+.ex-figure:has(.music-fig) { display: block; }
+.staff { margin: 0; max-width: 100%; display: flex; flex-direction: column; align-items: center; }
+.staff-scroll { max-width: 100%; overflow-x: auto; padding: .25rem .5rem; }
+.staff-svg { display: block; color: var(--ink); height: auto; max-width: none; }
+.staff-svg .ts { font: 700 19px/1 Georgia, "Times New Roman", serif; fill: currentColor; }
+.staff-svg .lbl { font: 600 12px/1 var(--font); fill: var(--muted); }
+.staff-svg .tup { font: italic 600 12px/1 Georgia, serif; fill: currentColor; }
+.staff-svg .q { font: 700 22px/1 var(--font); fill: var(--accent); }
+.staff-svg .nh.mk { fill: var(--accent); color: var(--accent); }
+.staff-svg .ghost { color: var(--accent); opacity: .5; }
+.staff figcaption { font-size: .85rem; color: var(--muted); margin-top: .25rem; text-align: center; }
+.step .music-fig { align-items: flex-start; margin-top: .5rem; }
+.step .staff { align-items: flex-start; }
+.audio-player { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; justify-content: center; }
+.audio-player .audio-btn { min-width: 9.5rem; justify-content: center; }
+.audio-player.compact .audio-btn { min-width: 0; }
+.audio-lbl { color: var(--muted); font-size: .9rem; }
+.audio-none { color: var(--warn-ink); background: var(--warn-bg); padding: .5rem .75rem; border-radius: var(--radius-sm); }
+.notes-input { display: flex; flex-direction: column; gap: .6rem; }
+.notes-field { font: 500 1.05rem/1.4 var(--font); padding: .6rem .8rem; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: var(--field-bg); color: var(--ink); width: 100%; box-sizing: border-box; }
+.notes-field:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.notes-pad { display: flex; flex-direction: column; gap: .4rem; }
+.np-row { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.np-note, .np-acc, .np-del { cursor: pointer; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); border-radius: 9px; min-height: 36px; min-width: 44px; padding: .25rem .6rem; font: 600 .95rem/1 var(--font); touch-action: manipulation; }
+.np-acc { font-size: 1.1rem; min-width: 38px; }
+.np-note:hover, .np-acc:hover, .np-del:hover { border-color: var(--accent); }
+.np-acc.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.np-del { margin-left: auto; font-weight: 500; color: var(--muted); }
+.np-oct { display: inline-flex; align-items: center; gap: .3rem; margin-left: .5rem; }
+.oct-lbl { font-size: .85rem; color: var(--muted); min-width: 4.8rem; text-align: center; }
+.notes-staff { overflow-x: auto; border: 1px dashed var(--line-2); border-radius: var(--radius-sm); padding: .25rem .5rem; background: var(--panel-2); }
+.notes-preview svg { cursor: crosshair; display: block; }
+.np-tip { margin: 0 0 .25rem; font-size: .8rem; color: var(--muted); }
+.exr-notes .staff-scroll { padding: 0; }
+.note-seg button { min-width: 2.6rem; }
+@media print { .audio-player, .notes-pad { display: none; } }
+
+/* ── Panel lateral: selector de materia y unidades ───────────────────────── */
+.side-areas { display: flex; flex-wrap: wrap; gap: .3rem; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); }
+.side-areas a { flex: 1 1 auto; text-align: center; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; padding: 0 .55rem; border-radius: 9px; color: var(--muted); font-size: .82rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.side-areas a:hover { color: var(--ink); background: var(--panel); }
+.side-areas a.active { background: var(--panel); color: var(--accent); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+.side-areas a.soon { opacity: .6; }
+.side-block { display: flex; flex-direction: column; gap: .9rem; }
+.side-block[hidden] { display: none; }
+.side:not(.searching) .side-block .side-area:not(.soon) { display: none; }
+.side-unit { margin: .35rem 0 -.55rem; padding: 0 .5rem; font-size: .7rem; font-weight: 600; letter-spacing: .04em; color: var(--muted); border-top: 1px solid var(--line); padding-top: .65rem; }
+.side-block .side-unit:first-of-type { border-top: none; padding-top: 0; }
+.side-unit[hidden] { display: none; }
+
+/* ── Página de materia: unidades ─────────────────────────────────────────── */
+.unit { margin-top: 1.4rem; }
+.unit-head { display: flex; align-items: baseline; gap: .6rem; margin: 0 0 .7rem; }
+.unit-n { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.unit-title { margin: 0; font-size: 1.05rem; }
+.unit-meta { color: var(--muted); font-size: .85rem; margin-left: auto; }
+.sp-card .sp-bar { display: block; height: 4px; border-radius: 99px; background: var(--line); margin-top: .45rem; overflow: hidden; }
+.sp-card .sp-bar > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.sp-blurb { display: block; color: var(--muted); font-size: .82rem; margin-top: .2rem; line-height: 1.35; }
+.subject-picker { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.sp-card { align-items: flex-start; }
+.sp-card .sp-go { align-self: center; }
+.sp-blurb { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.note-seg[hidden] { display: none; }
+.side-areas a.soon { opacity: 1; font-weight: 500; }
+.music-fig, .music-fig > *, .staff { min-width: 0; max-width: 100%; }
+.staff { width: 100%; }
+.step .music-fig { width: 100%; }
+/* Con el selector de nombres de notas (Teoría musical), la dificultad va en su línea y debajo lo demás. */
+@media (max-width: 640px) {
+  .ex-tools:has(.note-seg:not([hidden])) { flex-wrap: wrap; }
+  .ex-tools:has(.note-seg:not([hidden])) .seg:not(.note-seg) { flex-basis: 100%; }
+  .ex-tools .note-seg { flex: none; margin-right: auto; }
+  .ex-tools .note-seg button { flex: none; padding: .35rem .8rem; }
+}

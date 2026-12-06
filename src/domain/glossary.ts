@@ -1465,6 +1465,121 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'El caso que se resuelve sin llamarse a sí misma. Cada llamada recursiva debe acercarse a él (por ejemplo, con `n - 1`); sin caso base, o si las llamadas no lo alcanzan, la recursión no termina.',
     textPattern: /\bcaso base\b/i,
   },
+  // ── Teoría musical ──────────────────────────────────────────────────────────
+  {
+    id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',
+    meaning: 'El sostenido sube la nota un semitono y el bemol la baja un semitono; el doble sostenido y el doble bemol, dos. El becuadro anula la alteración. Escrita junto a una nota, la alteración vale hasta la barra de compás.',
+    example: 'Fa♯ está un semitono arriba de Fa; Si♭, uno abajo de Si.',
+    commands: [R`\sharp`, R`\flat`, R`\natural`], textPattern: /[♯♭]|⟪[A-G](#|b)/,
+  },
+  {
+    id: 'mu-names', section: 'reading', tex: R`\text{Do Re Mi Fa Sol La Si} = \text{C D E F G A B}`, name: 'Nombres de las notas',
+    meaning: 'Las siete notas tienen nombre silábico (Do, Re, Mi, Fa, Sol, La, Si) y nombre con letra (C, D, E, F, G, A, B; en alemán, B es Si♭ y H es Si). En Math Lab se elige cuál mostrar con el botón «Do / C».',
+    textPattern: /⟪[A-G]/,
+  },
+  {
+    id: 'mu-index', section: 'reading', tex: R`\text{Do}4`, name: 'Índice acústico (octava)',
+    meaning: 'El número tras el nombre indica la octava (índice científico): el do central del piano es Do4 (C4) y cada octava empieza en Do. El La4 vibra a 440 Hz.',
+    example: 'Si3 y Do4 están a un semitono: la octava cambia de Si a Do.',
+    textPattern: /índice|do central/i,
+  },
+  {
+    id: 'mu-clefs', section: 'reading', tex: R`\text{clave de sol, de fa, de do}`, name: 'Claves',
+    meaning: 'La clave fija el nombre de una línea del pentagrama: la de sol en 2.ª línea indica que esa línea es Sol4; la de fa en 4.ª línea, Fa3; la de do (en 1.ª, 2.ª, 3.ª o 4.ª línea), Do4. Las demás notas se cuentan desde ahí por líneas y espacios.',
+    textPattern: /\bclave de (sol|fa|do)\b/,
+  },
+  {
+    id: 'mu-ledger', section: 'reading', tex: R`\text{línea adicional}`, name: 'Líneas adicionales',
+    meaning: 'Líneas cortas arriba o abajo del pentagrama para escribir notas fuera de sus cinco líneas; se cuentan igual que las líneas del pentagrama.',
+    textPattern: /línea adicional/,
+  },
+  {
+    id: 'mu-figures', section: 'rhythm', tex: R`\text{redonda} = 2\ \text{blancas} = 4\ \text{negras}`, name: 'Figuras y su valor',
+    meaning: 'Redonda, blanca, negra, corchea, semicorchea y fusa: cada una dura la mitad de la anterior. El puntillo aumenta la mitad de su valor (negra con puntillo = negra + corchea).',
+    textPattern: /\bpuntillo\b|\bredonda\b|\bcorchea/,
+  },
+  {
+    id: 'mu-meter', section: 'rhythm', tex: R`\tfrac{3}{4}\ \ \tfrac{6}{8}`, name: 'Compás (cifra indicadora)',
+    meaning: 'El numerador dice cuántas unidades hay en cada compás y el denominador cuál es la unidad (4 = negra, 8 = corchea). En los compases simples cada tiempo se divide en dos; en los compuestos (numerador 6, 9 o 12), en tres, y el tiempo es una figura con puntillo.',
+    example: '6/8 es binario compuesto: 2 tiempos de negra con puntillo.',
+    textPattern: /\bcompás\b/, commands: [R`\frac`],
+  },
+  {
+    id: 'mu-tuplet', section: 'rhythm', tex: R`\text{tresillo}`, name: 'Tresillo',
+    meaning: 'Tres figuras iguales en el tiempo de dos de la misma clase (tres corcheas en el tiempo de una negra).',
+    textPattern: /\btresillo/,
+  },
+  {
+    id: 'mu-interval', section: 'intervals', tex: R`\text{3M, 3m, 5J, 4A, 5d}`, name: 'Intervalo: número y especie',
+    meaning: 'El número cuenta las notas de nombre entre las dos (ambas incluidas): de Do a Mi, 3.ª. La especie se fija por los semitonos: mayor (M), menor (m), justa (J; solo 1.ª, 4.ª, 5.ª y 8.ª), aumentada (A) y disminuida (d).',
+    example: 'Do–Mi: 3.ª mayor (4 semitonos); Do–Mi♭: 3.ª menor (3).',
+    textPattern: /\b\d+(M|m|J|A|d)\b|\b(tercera|quinta|cuarta|sexta|séptima|segunda|octava) (mayor|menor|justa|aumentada|disminuida)/,
+  },
+  {
+    id: 'mu-semitone', section: 'intervals', tex: R`\text{semitono}`, name: 'Semitono y tono',
+    meaning: 'El semitono es la distancia más pequeña entre dos teclas vecinas del piano (Mi–Fa, Si–Do, Do–Do♯); un tono son dos semitonos.',
+    textPattern: /\bsemitono/,
+  },
+  {
+    id: 'mu-inversion', section: 'intervals', tex: R`3\text{M} \leftrightarrow 6\text{m}`, name: 'Inversión de un intervalo',
+    meaning: 'Se obtiene subiendo la nota grave una octava. Los números suman 9 y la especie cambia: mayor ↔ menor, aumentada ↔ disminuida; la justa sigue justa. Un intervalo y su inversión completan la octava (12 semitonos).',
+    textPattern: /\binver(sión|tido)\b|complementario/,
+  },
+  {
+    id: 'mu-enharmonic', section: 'intervals', tex: R`\text{Do}\sharp = \text{Re}\flat`, name: 'Enarmonía',
+    meaning: 'Dos notas (o intervalos, o tonalidades) son enarmónicas si suenan igual con distinto nombre: Do♯ y Re♭; 4.ª aumentada y 5.ª disminuida. En la escritura el nombre importa.',
+    textPattern: /enarm[oó]ni/,
+  },
+  {
+    id: 'mu-consonance', section: 'intervals', tex: R`\text{consonancia}`, name: 'Consonancia y disonancia',
+    meaning: 'Consonancias perfectas: unísono, 5.ª y 8.ª justas; imperfectas: 3.ª y 6.ª mayores y menores. La 4.ª justa es consonante salvo sobre el bajo. Son disonantes las 2.ª y 7.ª y los intervalos aumentados y disminuidos.',
+    textPattern: /\bconsonan|\bdisonan/,
+  },
+  {
+    id: 'mu-steps', section: 'scales', tex: R`\text{T–T–S–T–T–T–S}`, name: 'Patrón de tonos y semitonos',
+    meaning: 'La escala mayor sigue T–T–S–T–T–T–S. La menor natural, T–S–T–T–S–T–T; la armónica sube el 7.º grado (sensible) y la melódica sube el 6.º y el 7.º al subir y baja como la natural.',
+    textPattern: /T–S|T–T/,
+  },
+  {
+    id: 'mu-degrees', section: 'scales', tex: R`\text{I II III IV V VI VII}`, name: 'Grados de la escala',
+    meaning: 'Tónica (I), supertónica (II), mediante (III), subdominante (IV), dominante (V), superdominante (VI) y sensible (VII, a un semitono de la tónica; si está a un tono, subtónica).',
+    textPattern: /\b(tónica|dominante|sensible|subdominante|mediante|supertónica|superdominante|subtónica)\b/,
+  },
+  {
+    id: 'mu-modes', section: 'scales', tex: R`\text{jónico, dórico, frigio, lidio, mixolidio, eolio, locrio}`, name: 'Modos',
+    meaning: 'Las siete escalas que usan las notas de una escala mayor empezando en cada grado: jónico (I, = mayor), dórico (II), frigio (III), lidio (IV), mixolidio (V), eolio (VI, = menor natural) y locrio (VII).',
+    textPattern: /\b(dórico|frigio|lidio|mixolidio|locrio|eolio|jónico)\b/,
+  },
+  {
+    id: 'mu-signature', section: 'keys', tex: R`\text{Fa}\sharp\ \text{Do}\sharp\ \text{Sol}\sharp \ldots`, name: 'Armadura',
+    meaning: 'Alteraciones al inicio de cada pentagrama que valen para toda la pieza. Orden de los sostenidos: Fa Do Sol Re La Mi Si; el de los bemoles es el inverso: Si Mi La Re Sol Do Fa. Con sostenidos, la tónica mayor está medio tono arriba del último; con bemoles, es el penúltimo.',
+    textPattern: /\barmadura/,
+  },
+  {
+    id: 'mu-related', section: 'keys', tex: R`\text{Do mayor} \sim \text{La menor}`, name: 'Tonalidades relativas, homónimas y vecinas',
+    meaning: 'Relativas: misma armadura, tónicas a una 3.ª menor (Do mayor y La menor). Homónimas: misma tónica, distinto modo (Do mayor y Do menor). Vecinas: las que difieren en una alteración (la de la dominante, la de la subdominante y sus relativas). El círculo de quintas las ordena por su armadura.',
+    textPattern: /\brelativa|\bhomónima|\bvecinas?\b|círculo de quintas/,
+  },
+  {
+    id: 'mu-triads', section: 'chords', tex: R`\text{M, m, aum, dim}`, name: 'Tríadas',
+    meaning: 'Tres notas por terceras. Mayor: 3M + 5J; menor: 3m + 5J; aumentada: 3M + 5A; disminuida: 3m + 5d. Con una 7.ª más se obtienen los acordes de séptima: de dominante (mayor + 7m), mayor con 7.ª mayor, menor con 7.ª menor, semidisminuido (ø) y disminuido (°7).',
+    textPattern: /\b(tríada|acorde)\b/,
+  },
+  {
+    id: 'mu-figured', section: 'chords', tex: R`6 \quad \tfrac{6}{4} \quad 7 \quad \tfrac{6}{5} \quad \tfrac{4}{3} \quad 2`, name: 'Cifrado del bajo (estado del acorde)',
+    meaning: 'Intervalos sobre la nota del bajo. Tríada: estado fundamental (5/3, sin cifra), 1.ª inversión (6) y 2.ª inversión (6/4). Séptima: fundamental (7), 1.ª (6/5), 2.ª (4/3) y 3.ª inversión (4/2 o 2).',
+    textPattern: /\bcifrado|\binversión\b/,
+  },
+  {
+    id: 'mu-roman', section: 'chords', tex: R`\text{I, ii, V}^{7}, \text{vii}^{\circ}`, name: 'Grados del acorde (números romanos)',
+    meaning: 'El número romano indica sobre qué grado se forma el acorde: mayúscula si es mayor (I, IV, V), minúscula si es menor (ii, iii, vi), con ° si es disminuido y + si es aumentado. V7 es la séptima de dominante.',
+    textPattern: /\b(V7|vii°|ii|IV)\b|séptima de dominante/,
+  },
+  {
+    id: 'mu-ear', section: 'ear', tex: R`\text{melódico / armónico}`, name: 'Intervalo melódico y armónico',
+    meaning: 'Melódico: las notas suenan una después de otra; armónico: suenan juntas. Para reconocerlos de oído conviene cantarlos o asociarlos a melodías conocidas, y en los acordes, escuchar primero el arpegio.',
+    textPattern: /\bescucha|\barpegiado|\bsonó\b/i,
+  },
 ];
 
 /** Símbolos que cambian de significado según el tema. */

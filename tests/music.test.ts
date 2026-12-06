@@ -1,0 +1,110 @@
+// Teoría musical: núcleo de teoría (intervalos, escalas, armaduras, acordes), lectura de notas escritas
+// por el estudiante y verificación de respuestas con notas.
+import {
+  FP, P, chord, chordKind, consonance, diatonicChord, figures, freq, intervalAbbr, intervalBetween, invert, keyOfFifths,
+  localizeNotes, localizeRich, melodicDown, midi, noteName, notesToTex, parallel, parseNotes, pcode, relative, roman,
+  scale, semitones, signature, transpose, type Pitch,
+} from '../src/core/music/theory';
+import { checkNotes } from '../src/checking/notes';
+import { normalizeInput } from '../src/checking';
+import { describeStaff } from '../src/domain/music/describe';
+import { CLEF_BOTTOM, staffPos } from '../src/domain/music/shared';
+import type { AnswerSpec } from '../src/domain/types';
+
+let fails = 0, total = 0;
+function ok(c: boolean, what: string, extra?: unknown) { total++; if (!c) { fails++; console.log('FAIL', what, extra ?? ''); } }
+const codes = (ps: Pitch[]) => ps.map(pcode).join(' ');
+
+// ── Alturas ──
+ok(midi(FP('C4')) === 60 && midi(FP('A4')) === 69 && midi(FP('B#3')) === 60 && midi(FP('Cb4')) === 59, 'MIDI del do central y enarmonías');
+ok(Math.abs(freq(FP('A4')) - 440) < 1e-9 && Math.abs(freq(FP('A3')) - 220) < 1e-9, 'La4 = 440 Hz');
+ok(noteName(P('F#4'), 'latin') === 'Fa♯4' && noteName(P('Bb'), 'letter') === 'B♭' && noteName(P('Ebb3'), 'latin') === 'Mi♭♭3', 'nombres en los dos sistemas');
+ok(localizeNotes('Es ⟪C#4⟫.', 'both') === 'Es Do♯4 (C♯4).', 'marcas con los dos nombres', localizeNotes('Es ⟪C#4⟫.', 'both'));
+ok(localizeRich('Nota ⟪G⟫ y $⟪G⟫$', 'latin') === 'Nota Sol y $\\text{Sol}$', 'marcas dentro y fuera de fórmulas', localizeRich('Nota ⟪G⟫ y $⟪G⟫$', 'latin'));
+ok(notesToTex('⟪Bb3⟫', 'letter') === '\\text{B}\\flat3', 'notas en LaTeX');
+
+// ── Intervalos ──
+const iv = (a: string, b: string) => { const x = intervalBetween(P(a), P(b)); return x ? intervalAbbr(x) : null; };
+ok(iv('C4', 'E4') === '3M' && iv('C4', 'Eb4') === '3m' && iv('C4', 'G4') === '5J' && iv('C4', 'F#4') === '4A' && iv('B3', 'F4') === '5d', 'intervalos simples');
+ok(iv('E4', 'C5') === '6m' && iv('C4', 'C5') === '8J' && iv('C4', 'D5') === '9M' && iv('D4', 'C#5') === '7M' && iv('C#4', 'Bb4') === '7d', 'sextas, séptimas, octava y compuestos');
+ok(iv('C', 'E') === '3M' && iv('A', 'C') === '3m', 'intervalos sin octava (ascendentes)');
+ok(semitones({ num: 3, q: 'M' }) === 4 && semitones({ num: 5, q: 'd' }) === 6 && semitones({ num: 4, q: 'A' }) === 6 && semitones({ num: 7, q: 'd' }) === 9, 'semitonos');
+ok(intervalAbbr(invert({ num: 3, q: 'M' })) === '6m' && intervalAbbr(invert({ num: 4, q: 'A' })) === '5d' && intervalAbbr(invert({ num: 5, q: 'J' })) === '4J', 'inversión: suman 9');
+ok(pcode(transpose(P('E4'), { num: 3, q: 'M' })) === 'G#4' && pcode(transpose(P('F4'), { num: 4, q: 'A' })) === 'B4' && pcode(transpose(P('D4'), { num: 6, q: 'm' }, true)) === 'F#3', 'transportar hacia arriba y hacia abajo');
+ok(pcode(transpose(P('B3'), { num: 2, q: 'm' })) === 'C4', 'la octava cambia en Do');
+ok(consonance({ num: 5, q: 'J' }) === 'perfecta' && consonance({ num: 6, q: 'm' }) === 'imperfecta' && consonance({ num: 7, q: 'M' }) === 'disonante' && consonance({ num: 4, q: 'J' }) === 'cuarta', 'consonancias');
+// Para todo intervalo válido: transportar y medir es la identidad, y la inversión completa la octava.
+for (const q of ['dd', 'd', 'm', 'M', 'J', 'A'] as const) for (let num = 1; num <= 8; num++) {
+  const perfect = [1, 4, 5, 8].includes(num);
+  if (perfect ? q === 'm' || q === 'M' : q === 'J') continue;
+  if (num === 1 && (q === 'd' || q === 'dd')) continue;
+  for (const root of ['C4', 'F#4', 'Bb3', 'E4', 'Ab4']) {
+    const top = transpose(P(root), { num, q });
+    if (Math.abs(top.alt) > 2) continue;
+    const back = intervalBetween(P(root), top);
+    ok(!!back && back.num === num && back.q === q, `medir ${root} + ${num}${q}`, back);
+    if (num < 8 && num > 1) ok(semitones({ num, q }) + semitones(invert({ num, q })) === 12, `${num}${q} + inversión = 12 semitonos`);
+  }
+}
+
+// ── Escalas y tonalidades ──
+ok(codes(scale(P('D'), 'major')) === 'D E F# G A B C#', 'Re mayor');
+ok(codes(scale(P('F'), 'major')) === 'F G A Bb C D E', 'Fa mayor');
+ok(codes(scale(P('A'), 'natural')) === 'A B C D E F G' && codes(scale(P('A'), 'harmonic')) === 'A B C D E F G#' && codes(scale(P('A'), 'melodic')) === 'A B C D E F# G#', 'menores de La');
+ok(codes(scale(P('C#'), 'harmonic')) === 'C# D# E F# G# A B#', 'Do♯ menor armónica (sensible Si♯)');
+ok(codes(scale(P('D'), 'dorian')) === 'D E F G A B C' && codes(scale(P('E'), 'phrygian')) === 'E F G A B C D' && codes(scale(P('F'), 'lydian')) === 'F G A B C D E', 'modos');
+ok(codes(melodicDown(P('A4')).map(p => ({ step: p.step, alt: p.alt }))) === 'A G F E D C B A', 'melódica descendente = natural', codes(melodicDown(P('A4'))));
+ok(codes(signature(3)) === 'F# C# G#' && codes(signature(-4)) === 'Bb Eb Ab Db' && signature(0).length === 0, 'armaduras');
+ok(pcode(keyOfFifths(2).tonic) === 'D' && pcode(keyOfFifths(-3, true).tonic) === 'C' && pcode(keyOfFifths(6).tonic) === 'F#' && pcode(keyOfFifths(-6).tonic) === 'Gb', 'tonalidad por número de alteraciones');
+ok(pcode(relative(keyOfFifths(0)).tonic) === 'A' && relative(keyOfFifths(0)).minor && pcode(relative(keyOfFifths(-1, true)).tonic) === 'F', 'relativas');
+ok(pcode(parallel(keyOfFifths(1)).tonic) === 'G' && parallel(keyOfFifths(1)).minor, 'homónimas');
+// La armadura de cada tonalidad mayor es la de su escala.
+for (let k = -7; k <= 7; k++) {
+  const sc = scale(keyOfFifths(k).tonic, 'major');
+  ok(sc.filter(p => p.alt !== 0).length === Math.abs(k) && sc.every(p => p.alt === 0 || Math.sign(p.alt) === Math.sign(k)), `armadura de ${pcode(keyOfFifths(k).tonic)} mayor`);
+  const mi = scale(keyOfFifths(k, true).tonic, 'natural');
+  ok(mi.filter(p => p.alt !== 0).length === Math.abs(k), `armadura de ${pcode(keyOfFifths(k, true).tonic)} menor`);
+}
+
+// ── Acordes ──
+ok(codes(chord(P('C'), 'M')) === 'C E G' && codes(chord(P('D'), 'm')) === 'D F A' && codes(chord(P('B'), 'dim')) === 'B D F' && codes(chord(P('Eb'), 'aug')) === 'Eb G B', 'tríadas');
+ok(codes(chord(P('G'), 'V7')) === 'G B D F' && codes(chord(P('B'), 'hdim7')) === 'B D F A' && codes(chord(P('G#'), 'dim7')) === 'G# B D F', 'séptimas');
+ok(chordKind(chord(P('F#'), 'm')) === 'm' && chordKind(chord(P('Ab'), 'V7')) === 'V7' && chordKind([P('E'), P('G'), P('C')]) === null, 'reconocer acordes en estado fundamental (invertido: null)');
+ok(figures(0, false) === '5/3' && figures(1, false) === '6' && figures(2, false) === '6/4' && figures(1, true) === '6/5' && figures(2, true) === '4/3' && figures(3, true) === '4/2', 'cifrado del bajo', [0, 1, 2].map(i => figures(i, false)).concat([1, 2, 3].map(i => figures(i, true))));
+const cM = scale(P('C'), 'major'), aH = scale(P('A'), 'harmonic');
+ok(codes(diatonicChord(cM, 4, true)) === 'G B D F' && chordKind(diatonicChord(cM, 6, false)) === 'dim' && chordKind(diatonicChord(aH, 4, false)) === 'M' && chordKind(diatonicChord(aH, 2, false)) === 'aug', 'acordes de la tonalidad');
+ok(roman(4, 'V7') === 'V7' && roman(1, 'm') === 'ii' && roman(6, 'dim') === 'vii°', 'números romanos', [roman(4, 'V7'), roman(1, 'm'), roman(6, 'dim')]);
+
+// ── Lectura de lo que escribe el estudiante ──
+ok(codes(parseNotes('Do# Mib Sol')) === 'C# Eb G', 'sílabas con símbolos');
+ok(codes(parseNotes('C#4, Eb4; G4')) === 'C#4 Eb4 G4', 'letras con octava y separadores');
+ok(codes(parseNotes('fa sostenido 3 si bemol')) === 'F#3 Bb', 'alteraciones en palabras y octava separada', codes(parseNotes('fa sostenido 3 si bemol')));
+ok(codes(parseNotes('Re♯ Solx Labb')) === 'D# G## Abb', 'símbolos ♯ y doble sostenido x', codes(parseNotes('Re♯ Solx Labb')));
+ok(parseNotes('ninguna').length === 0, '«ninguna»');
+let threw = false; try { parseNotes('Do H Mi'); } catch { threw = true; }
+ok(threw, 'nombre desconocido');
+
+// ── Verificación ──
+const spec = (target: string[], mode: 'seq' | 'set' | 'chord', octave: boolean): Extract<AnswerSpec, { kind: 'notes' }> => ({ kind: 'notes', target, mode, octave });
+const st = (s: ReturnType<typeof spec>, t: string) => checkNotes(s, normalizeInput(s, 'main', t)).status;
+const sc = spec(['D', 'E', 'F#', 'G', 'A', 'B', 'C#'], 'seq', false);
+ok(st(sc, 'Re Mi Fa# Sol La Si Do#') === 'correct' && st(sc, 'D E F# G A B C# D') === 'correct', 'escala (con o sin la octava)');
+ok(st(sc, 'Re Mi Solb Sol La Si Reb') === 'partial', 'enarmonía: parcial');
+ok(st(sc, 'Re Mi Fa Sol La Si Do') === 'partial', 'casi: parcial');
+const set = spec(['F#', 'C#', 'G#'], 'set', false);
+ok(st(set, 'Sol# Fa# Do#') === 'correct' && st(set, 'Fa# Do#') !== 'correct', 'conjunto: sin orden, completo');
+const ch = spec(['E4', 'G4', 'C5'], 'chord', true);
+ok(st(ch, 'Mi4 Do5 Sol4') === 'correct' && st(ch, 'Do4 Mi4 Sol4') === 'partial', 'acorde: cuenta el bajo');
+const one = spec(['G#2'], 'seq', true);
+ok(st(one, 'Sol#2') === 'correct' && st(one, 'Sol#3') === 'partial' && st(one, 'Lab2') === 'partial' && st(one, 'Sol#') === 'error', 'una nota con octava');
+ok(st(spec([], 'seq', false), 'ninguna') === 'correct', 'sin alteraciones');
+ok(st(sc, '⟪D⟫,\\ ⟪E⟫,\\ ⟪F#⟫,\\ ⟪G⟫,\\ ⟪A⟫,\\ ⟪B⟫,\\ ⟪C#⟫') === 'correct', 'acepta la respuesta oficial (LaTeX con marcas)');
+
+// ── Pentagrama ──
+ok(staffPos(P('G4') as never, 'treble') === 2 && staffPos(P('F3') as never, 'bass') === 6 && staffPos(P('C4') as never, 'alto') === 4 && staffPos(P('C4') as never, 'tenor') === 6, 'posición en el pentagrama según la clave');
+ok(CLEF_BOTTOM.treble === 4 * 7 + 2 && CLEF_BOTTOM.bass === 2 * 7 + 4, 'primera línea: Mi4 en sol, Sol2 en fa');
+const d = describeStaff({ clefs: ['treble'], key: -2, cols: [{ n: [{ p: 'Bb4' }] }, { n: [{ p: 'E4' }] }] });
+ok(d.includes('2 bemoles') && d.includes('tercera línea') && d.includes('primera línea con becuadro') && !d.includes('Si'), 'descripción sin nombres (alteración frente a la armadura)', d);
+
+console.log(fails ? `música: ${fails} de ${total} comprobaciones fallaron` : `música: ${total} comprobaciones correctas`);
+if (fails) process.exit(1);

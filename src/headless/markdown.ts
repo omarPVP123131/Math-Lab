@@ -48,6 +48,8 @@ export function mdExercise(v: ExerciseView, ctx: MdContext = {}): string {
   if (v.figure) out.push('', ...vennLines(v.figure, ''));
   if (v.arrows) out.push('', ...arrowLines(v.arrows, ''));
   if (v.graph) out.push('', ...graphLines(v.graph, ''));
+  if (v.staff) out.push('', `- Pentagrama: ${v.staff}`);
+  if (v.audio) out.push('', `- Audio (en la web se escucha; aquí, sus notas): ${v.audio}`);
   out.push('', '## Cómo responder', '');
   if (v.answer.options) {
     out.push('Opciones:', ...v.answer.options.map(o => `- \`${o.id}\`: ${o.label}${o.langLabel ? ` (${Object.entries(o.langLabel).map(([l, x]) => `${l === 'py' ? 'Python' : 'Rust'}: ${x}`).join('; ')})` : ''}`));
@@ -142,6 +144,8 @@ export function mdSolution(s: SolutionView): string {
     if (st.arrows) out.push('', ...arrowLines(st.arrows, '   '));
     if (st.graph) out.push('', ...graphLines(st.graph, '   '));
     if (st.table) out.push('', ...tableLines(st.table, '   '));
+    if (st.staff) out.push('', `   - Pentagrama: ${st.staff}`);
+    if (st.audio) out.push('', `   - Audio: ${st.audio}`);
     out.push('');
   }
   out.push('## Respuesta', '', `$$${s.answer}$$`);

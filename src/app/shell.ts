@@ -2,6 +2,7 @@
 // pantalla de acceso se pinte sin esperar a este código ni a KaTeX.
 import { loadKatex, preloadMathLive } from '../services/vendor';
 import { loadEditor } from '../ui/adapters/mathfield';
+import { setNoteStyle } from '../ui/adapters/katex';
 import { storage, type Prefs } from '../services/storage';
 import { onRoute } from '../services/router';
 import { createStore, freshAttempt } from './store';
@@ -53,6 +54,7 @@ export async function startApp(root: HTMLElement, prefs: Prefs): Promise<void> {
   preloadMathLive();
   await nextTask(); // la evaluación de KaTeX ocupó la tarea actual
 
+  setNoteStyle(prefs.notes === 'letter' ? 'letter' : 'latin');
   const store = createStore({ exercise: null, attempt: freshAttempt(), stats: storage.loadStats(), prefs, drawerOpen: false, view: null });
   const ctl = createController(store, msg => toast(msg, 5000));
   const help = lazyDialog(root, () => import('../ui/components/help').then(m => m.HelpDialog));

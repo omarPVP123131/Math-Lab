@@ -6,22 +6,30 @@ Este documento describe el funcionamiento de la interfaz web de Math Lab. Para e
 
 ### Materias y página de inicio
 
-Los ejercicios se organizan por materias: **Álgebra superior**, **Cálculo** y **Geometría**. Cálculo tiene por ahora el tema «Dominio y límites»; Geometría aún no tiene temas y se muestra como «Próximamente».
+Los ejercicios se organizan por materias: **Álgebra superior**, **Cálculo**, **Programación 1**, **Teoría musical** y **Geometría**. Geometría aún no tiene temas y se muestra como «Próximamente».
 
-- La **página de inicio** (la dirección principal, el logotipo o «Inicio» en la barra lateral) presenta las tres materias, las tarjetas de los temas con su progreso y, si ya se ha practicado, **Continuar donde te quedaste**, que abre un ejercicio nuevo del último tipo.
+- La **página de inicio** (la dirección principal, el logotipo o «Inicio» en la barra lateral) presenta las materias con su progreso, el acceso al simulacro y, si ya se ha practicado, **Continuar donde te quedaste**, que abre un ejercicio nuevo del último tipo.
 - En cada tarjeta de tema, **Empezar** (o **Seguir practicando**) abre el primer tipo del tema que aún no tiene ningún ejercicio resuelto, y **Mezclar** activa la práctica mixta de ese tema.
-- La **página de una materia** (`#materia/algebra`, `#materia/calculo`, `#materia/geometria`) muestra sus temas con todos sus tipos de ejercicio. Se abre desde las pestañas de la barra superior (en pantallas anchas), desde el encabezado de la materia en la barra lateral o desde la ruta que aparece sobre el título de cada ejercicio («Álgebra superior › Polinomios»).
+- La **página de una materia** (`#materia/algebra`, `#materia/calculo`, `#materia/programacion`, `#materia/teoria-musical`, `#materia/geometria`) muestra sus temas, agrupados por unidad, con todos sus tipos de ejercicio. Se abre desde las pestañas de la barra superior (en pantallas anchas), desde el selector de materia de la barra lateral o desde la ruta que aparece sobre el título de cada ejercicio («Álgebra superior › Polinomios»).
 - El botón **Atrás** del navegador recorre las páginas y los ejercicios visitados.
 
 ### Práctica
 
-1. **Elegir un tipo de ejercicio** en una tarjeta de tema o en la barra lateral, donde los tipos se agrupan por materia y por tema en secciones plegables y pueden buscarse por nombre (sin distinguir tildes; Enter abre el primer resultado). También puede activarse la **práctica mixta** para recibir tipos aleatorios.
+1. **Elegir un tipo de ejercicio** en una tarjeta de tema o en la barra lateral, que muestra la materia actual (se cambia con el selector de arriba) con sus tipos agrupados por unidad y por tema en secciones plegables. La búsqueda por nombre abarca todas las materias (sin distinguir tildes; Enter abre el primer resultado). También puede activarse la **práctica mixta** para recibir tipos aleatorios.
 2. **Elegir la dificultad** junto al título del ejercicio: Básico, Normal, Intermedio o Difícil. Básico tiene los casos más directos (números chicos, pocos pasos); Normal, un solo procedimiento; Intermedio combina ideas o tiene trampas; Difícil, problemas de examen exigentes. Al pasar el puntero por un nivel se ve esta descripción.
 3. **Leer el enunciado.** Los datos (conjuntos, valores, condiciones) aparecen agrupados en un recuadro, uno por línea; debajo figuran la pregunta y, si la hay, la expresión principal destacada. Si algún símbolo no resulta familiar, el botón **Notación y abreviaturas** (icono de libro, junto al selector de dificultad, o Alt+G) explica su significado; véase [Notación](#notación).
 4. **Escribir la respuesta** en el editor matemático. Bajo cada campo se indican el formato esperado, ejemplos válidos y, en tiempo real, si la escritura es correcta.
 5. **Verificar** con el botón correspondiente o con la tecla Enter. La retroalimentación explica el resultado e indica si la comparación fue exacta o numérica.
 6. Si es necesario, **solicitar pistas**, que son graduales (el botón indica cuántas quedan), o **consultar la solución** paso a paso.
 7. Pasar al **siguiente ejercicio**.
+
+### Teoría musical
+
+- El **pentagrama** del enunciado se dibuja con su clave, armadura y compás. Si es más ancho que la pantalla, se desplaza de lado (también con las flechas del teclado).
+- Las **notas** se escriben separadas por espacios, con nombres latinos o con letras: `Do# Mi Sol#`, `C# E G#`, `Fa sostenido`, `Sib`. Si se pide la octava, va pegada al nombre: el do central es `Do4` (`C4`). También pueden tocarse en la **botonera** (primero la alteración, luego la nota; con − y + se cambia la octava) o con un **clic en el pentagrama** de la respuesta, que además dibuja lo escrito para revisarlo antes de verificar.
+- La ortografía cuenta: `Reb` no es lo mismo que `Do#` aunque suenen igual. Una nota enarmónica, la octava equivocada o el orden cambiado cuentan como parcialmente correctos, con la explicación.
+- El botón **Do / C**, junto a la dificultad, cambia los nombres de las notas en todo el ejercicio y la solución; la elección se recuerda.
+- En el **entrenamiento auditivo**, el botón **Escuchar** reproduce el fragmento las veces que haga falta (Detener lo corta). El pentagrama aparece en la solución.
 
 Cada ejercicio queda identificado en la dirección de la página (`#tipo/dificultad/semilla`). El botón **Compartir**, junto al selector de dificultad, copia un enlace (en dispositivos táctiles abre el menú de compartir del sistema) que reproduce exactamente el mismo ejercicio en cualquier dispositivo.
 

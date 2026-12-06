@@ -7,6 +7,7 @@ import { vennSvg } from './venn';
 import { sagittalSvg } from './sagittal';
 import { digraphSvg } from './digraph';
 import { CodeView } from './code-view';
+import { MusicFigure } from './staff';
 
 /** Tabla de un paso (rastreo de un programa, decisiones de un if): celdas con `código` y $LaTeX$. */
 function tableHtml(t: TableSpec): string {
@@ -41,6 +42,7 @@ export function Solution(ex: Exercise, lang: CodeLang = 'c', onLang: (l: CodeLan
       s.venn?.length ? h('div', { class: 'sv', html: s.venn.map(v => vennSvg(v)).join('') }) : null,
       s.arrows ? h('div', { class: 'sv', html: sagittalSvg(s.arrows) }) : null,
       s.graph ? h('div', { class: 'sv', html: digraphSvg(s.graph) }) : null,
+      MusicFigure(s, true),
       s.code ? (() => { const v = CodeView(s.code, lang, onLang); views.push(v); return h('div', { class: 'st-code' }, v.el); })() : null,
       tableBox ? focusableWhenScrollable(tableBox, 'Tabla (desplazable con las flechas)') : null);
     list.appendChild(li);

@@ -15,6 +15,7 @@ const KIND: Record<AnswerSpec['kind'], string> = {
   integer: 'Número entero', choice: 'Opción múltiple', regions: 'Regiones de un diagrama de Venn',
   interval: 'Intervalo o unión de intervalos', number: 'Número exacto', poly: 'Expresión polinómica', nexpr: 'Expresión en n (potencias o fracciones)', fx: 'Función de x (comparada en puntos del dominio)', reals: 'Lista de números reales exactos (raíces, fracciones, π)',
   sequence: 'Lista ordenada de números', output: 'Salida de un programa (texto, línea por línea)', code: 'Función en C, C++ o Java (verificada con casos de prueba)', proof: 'Demostración por inducción, por partes',
+  notes: 'Notas musicales (Do Re Mi… o C D E…, con alteraciones y, si se pide, octava)',
 };
 
 /** Nombre del tipo de respuesta en un generador: las respuestas por partes de polinomios no son demostraciones y sus listas son de raíces exactas. */

@@ -1,11 +1,10 @@
-// Páginas de inicio y de materia. El inicio presenta las materias (Álgebra superior, Cálculo y
-// Geometría) con sus temas y el acceso para continuar el último ejercicio; la página de una materia
-// muestra solo esa materia y, en cada tema, sus tipos de ejercicio. Una materia sin temas se muestra
-// como «Próximamente».
+// Páginas de inicio y de materia. El inicio es breve: las materias (con su progreso), continuar el
+// último ejercicio y el simulacro. La página de una materia agrupa sus temas por unidad y, en cada
+// tema, sus tipos de ejercicio. Una materia sin temas se muestra como «Próximamente».
 import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
 import { infoById, infoByTopic } from '../../domain/catalog';
-import { AREA_BLURB, AREA_LABEL, AREA_ORDER, AREA_TOPICS, DIFFICULTY_LABEL, TOPIC_LABEL, areaAvailable, areaOf, type Area, type Topic } from '../../domain/types';
+import { AREA_BLURB, AREA_LABEL, AREA_ORDER, AREA_TOPICS, AREA_UNITS, DIFFICULTY_LABEL, TOPIC_LABEL, areaAvailable, areaOf, type Area, type Topic } from '../../domain/types';
 import type { View } from '../../services/router';
 import { viewHash } from '../../services/router';
 import { storage } from '../../services/storage';
@@ -16,7 +15,7 @@ import { icon } from '../icons';
 import { TOPIC_ICON } from '../topic-icons';
 
 /** Símbolo de cada materia (LaTeX). */
-const AREA_ICON: Record<Area, string> = { algebra: 'x^n', calculus: '\\int', geometry: '\\triangle', programming: '\\texttt{\\{\\,\\}}' };
+const AREA_ICON: Record<Area, string> = { algebra: 'x^n', calculus: '\\int', geometry: '\\triangle', programming: '\\texttt{\\{\\,\\}}', music: '\\sharp' };
 
 export function HomeView(store: Store, ctl: Controller): HTMLElement {
   const el = h('div', { class: 'home', hidden: true });
@@ -71,9 +70,23 @@ export function HomeView(store: Store, ctl: Controller): HTMLElement {
         // En la página de una materia sin temas, el resumen ya es el texto de entrada.
         single && !areaAvailable(area) ? null : h('p', { class: 'subj-blurb' }, AREA_BLURB[area])));
     if (areaAvailable(area)) {
-      const grid = h('ul', { class: 'topic-grid' });
-      for (const t of topics) grid.appendChild(topicCard(t, single));
-      sec.appendChild(grid);
+      // Por unidades (si la materia las define); los temas fuera de toda unidad, al final.
+      const units = AREA_UNITS[area].length ? [...AREA_UNITS[area]] : [{ title: '', topics }];
+      const rest = topics.filter(t => !units.some(u => u.topics.includes(t)));
+      if (rest.length) units.push({ title: 'Otros temas', topics: rest });
+      units.forEach((u, i) => {
+        const grid = h('ul', { class: 'topic-grid' });
+        for (const t of u.topics) grid.appendChild(topicCard(t, single));
+        if (!u.title || units.length === 1) { sec.appendChild(grid); return; }
+        const n = u.topics.reduce((k, t) => k + infoByTopic(t).length, 0);
+        const uid = `unit-${area}-${i}`;
+        sec.appendChild(h('section', { class: 'unit', 'aria-labelledby': uid },
+          h('div', { class: 'unit-head' },
+            h('span', { class: 'unit-n' }, `Unidad ${i + 1}`),
+            h(single ? 'h3' : 'h4', { class: 'unit-title', id: uid }, u.title),
+            h('span', { class: 'unit-meta' }, `${u.topics.length} ${u.topics.length === 1 ? 'tema' : 'temas'} · ${n} tipos`)),
+          grid));
+      });
     } else {
       sec.appendChild(h('div', { class: 'soon-box' },
         h('p', {}, `Esta materia ya tiene su espacio en Math Lab. Sus temas se publicarán aquí, con ejercicios generados y verificados como los de Álgebra superior.`),
@@ -94,7 +107,9 @@ export function HomeView(store: Store, ctl: Controller): HTMLElement {
           h('span', { class: 'sp-ic', 'aria-hidden': 'true', html: tex(AREA_ICON[a]) }),
           h('span', { class: 'sp-txt' },
             h('span', { class: 'sp-name' }, AREA_LABEL[a]),
-            h('span', { class: 'sp-meta' }, areaAvailable(a) ? `${AREA_TOPICS[a].length} temas · ${done} de ${gens.length} tipos resueltos` : 'Próximamente')),
+            h('span', { class: 'sp-meta' }, areaAvailable(a) ? `${AREA_TOPICS[a].length} temas · ${done} de ${gens.length} tipos resueltos` : 'Próximamente'),
+            h('span', { class: 'sp-blurb' }, AREA_BLURB[a]),
+            areaAvailable(a) ? h('span', { class: 'sp-bar', 'aria-hidden': 'true' }, h('span', { style: `width:${gens.length ? Math.round((100 * done) / gens.length) : 0}%` })) : null),
           h('span', { class: 'sp-go', 'aria-hidden': 'true', html: icon('arrowRight', 16) }))));
     }
     return list;
@@ -142,7 +157,7 @@ export function HomeView(store: Store, ctl: Controller): HTMLElement {
     el.appendChild(head);
     if (!single) { el.appendChild(picker()); const c = continueCard(); if (c) el.appendChild(c); el.appendChild(examCard()); }
     else if (areaAvailable(v.area)) el.appendChild(examCard(v.area));
-    for (const a of single ? [v.area] : AREA_ORDER) el.appendChild(subject(a, single));
+    if (single) el.appendChild(subject(v.area, true));
     document.title = single ? `${AREA_LABEL[v.area]} · Math Lab` : 'Math Lab · Ejercicios de matemáticas';
     return heading;
   }

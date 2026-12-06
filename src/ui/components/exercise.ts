@@ -6,13 +6,14 @@ import { infoById } from '../../domain/catalog';
 import { AREA_LABEL, DIFFICULTIES, DIFFICULTY_HINT, DIFFICULTY_LABEL, TOPIC_LABEL, areaOf, type CodeLang } from '../../domain/types';
 import type { CheckResult } from '../../checking';
 import { clear, h } from '../dom';
-import { rich, tex } from '../adapters/katex';
+import { getNoteStyle, rich, setNoteStyle, tex } from '../adapters/katex';
 import { AnswerFields } from './answer-fields';
 import { vennSvg } from './venn';
 import { sagittalSvg } from './sagittal';
 import { digraphSvg } from './digraph';
 import { Solution } from './solution';
 import { CodeView } from './code-view';
+import { MusicFigure } from './staff';
 import { toast } from './toast';
 import { icon, iconLabel, type IconName } from '../icons';
 import { shareUrl, viewHash } from '../../services/router';
@@ -48,9 +49,12 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
       else { await navigator.clipboard.writeText(url); toast('Enlace al ejercicio copiado'); }
     } catch (e) { if ((e as Error)?.name !== 'AbortError') toast('Copie el enlace de la barra de direcciones'); }
   });
+  // Nombres de las notas (solo en Teoría musical): Do, Re, Mi… o C, D, E…
+  const noteBtns = (['latin', 'letter'] as const).map(st => h('button', { type: 'button', 'aria-pressed': 'false', 'data-st': st, title: st === 'latin' ? 'Nombres latinos: Do, Re, Mi…' : 'Nombres con letras: C, D, E…', onclick: () => ctl.setNotes(st) }, st === 'latin' ? 'Do' : 'C'));
+  const noteSeg = h('div', { class: 'seg note-seg', role: 'group', 'aria-label': 'Nombres de las notas', hidden: true }, ...noteBtns);
   const head = h('div', { class: 'ex-head' },
     h('div', { class: 'ex-heading' }, topicLbl, title, desc),
-    h('div', { class: 'ex-tools' }, seg, notation, share));
+    h('div', { class: 'ex-tools' }, seg, noteSeg, notation, share));
 
   // ---- tarjeta ----
   const given = h('ul', { class: 'given', 'aria-label': 'Datos' });
@@ -96,6 +100,8 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
     desc.textContent = g.description;
     share.title = `Compartir este ejercicio (semilla ${ex.seed})`;
     share.setAttribute('aria-label', `Compartir este ejercicio, semilla ${ex.seed}`);
+    noteSeg.hidden = area !== 'music';
+    noteBtns.forEach(b => { const on = b.dataset.st === prefs.notes; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
   };
   const renderKb = () => {
     const on = store.get().prefs.keyboard;
@@ -114,8 +120,10 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
     (ex.given ?? []).forEach(item => given.appendChild(focusableWhenScrollable(h('li', { class: isMathOnly(item) ? 'm' : '', html: rich(item) }), 'Dato (desplazable con las flechas)')));
     given.hidden = !ex.given?.length;
     prompt.innerHTML = rich(ex.prompt);
-    figure.hidden = !ex.figure && !ex.arrows && !ex.graph;
+    figure.hidden = !ex.figure && !ex.arrows && !ex.graph && !ex.staff && !ex.audio;
     figure.innerHTML = ex.figure ? vennSvg(ex.figure) : ex.arrows ? sagittalSvg(ex.arrows) : ex.graph ? digraphSvg(ex.graph) : '';
+    const music = MusicFigure(ex);
+    if (music) figure.appendChild(music);
     display.hidden = !ex.display;
     display.classList.toggle('out', !!ex.code);
     display.innerHTML = ex.display ? tex(ex.display, true) : '';
@@ -126,7 +134,7 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
     codeSlot.hidden = !codeView;
     clear(answerBox);
     // El teclado matemático no sirve para escribir la salida de un programa.
-    fields = AnswerFields(ex.answer, submit, ex.answer.kind === 'output' || ex.answer.kind === 'code' ? undefined : kbBtn, { lang: store.get().prefs.lang, onLang: l => ctl.setLang(l) });
+    fields = AnswerFields(ex.answer, submit, ex.answer.kind === 'output' || ex.answer.kind === 'code' || ex.answer.kind === 'notes' ? undefined : kbBtn, { lang: store.get().prefs.lang, onLang: l => ctl.setLang(l) });
     answerBox.appendChild(fields.el);
     clear(solutionSlot);
     solutionCode = null;
@@ -193,6 +201,20 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
 
   store.on(['exercise'], () => { lastHints = 0; renderExercise(); renderAttempt(); });
   store.on(['attempt'], renderAttempt);
+  // Al cambiar los nombres de las notas se repinta el ejercicio conservando lo escrito y la solución abierta.
+  let noteStyle = getNoteStyle();
+  store.on(['prefs'], () => {
+    const st = store.get().prefs.notes;
+    if (st === noteStyle) return;
+    noteStyle = st; setNoteStyle(st);
+    const ex = store.get().exercise;
+    if (!ex || areaOf(infoById(ex.type)!.topic) !== 'music') return;
+    const snap = fields?.snapshot();
+    renderExercise();
+    if (snap) fields?.restore(snap);
+    lastResult = null; lastHints = store.get().attempt.hintsShown;
+    renderAttempt();
+  });
   store.on(['prefs'], () => { renderHead(); renderKb(); codeView?.setLang(store.get().prefs.lang); fields?.setLang(store.get().prefs.lang); solutionCode?.(store.get().prefs.lang); });
   renderExercise(); renderAttempt(); renderKb();
 

@@ -7,6 +7,25 @@ import { exerciseId, parseExerciseId, type Attempt } from '../domain/practice';
 import { check, normalizeInputs, validateField, type CheckResult } from '../checking';
 import '../checking/code'; // registra el verificador de código (Escritura de programas)
 import { rows } from '../core/sets/sets';
+import { localizeRich, notesToTex } from '../core/music/theory';
+import { describeAudio, describeStaff } from '../domain/music/describe';
+
+/** Claves cuyo valor es LaTeX puro (sin $): las notas se escriben con \\text y \\sharp. */
+const TEX_KEYS = new Set(['answer', 'answerTex', 'math', 'display', 'notation', 'latex', 'tex']);
+/**
+ * Teoría musical: las notas de los textos (marcas ⟪C#4⟫) con sus dos nombres, «Do♯4 (C♯4)», porque
+ * quien usa el modo sin interfaz puede preferir cualquiera de los dos sistemas.
+ */
+export function withNoteNames<T>(x: T, key = ''): T {
+  if (typeof x === 'string') return (x.includes('⟪') ? (TEX_KEYS.has(key) ? notesToTex(x, 'both') : localizeRich(x, 'both')) : x) as T;
+  if (Array.isArray(x)) return x.map(v => withNoteNames(v, key)) as T;
+  if (x && typeof x === 'object' && Object.getPrototypeOf(x) === Object.prototype) {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(x)) out[k] = withNoteNames(v, k);
+    return out as T;
+  }
+  return x;
+}
 import {
   abbreviationsIn, AMBIGUOUS, ambiguousIn, entriesIn, notationIn, SECTION_LABEL, SECTION_ORDER,
   type GlossaryEntry, type GlossarySection,
@@ -98,6 +117,10 @@ export interface ExerciseView {
   arrows?: ArrowsView;
   /** grafo dirigido de una relación que forma parte del enunciado (relaciones en conjuntos finitos) */
   graph?: GraphView;
+  /** pentagrama del enunciado (Teoría musical), descrito en palabras: claves, armadura, compás y posición de cada nota */
+  staff?: string;
+  /** fragmento para escuchar (Teoría musical): el modo sin interfaz no reproduce sonido, así que se dan sus notas */
+  audio?: string;
   /** programa del enunciado (Programación 1): el mismo en C, C++ y Java, y en Python y Rust si tienen versión (py y rs; si no, noPy y noRs dicen por qué) */
   code?: CodeListing;
   answer: {
@@ -123,6 +146,7 @@ export function answerInstructions(a: AnswerSpec): string {
   if (a.kind === 'choice') return `Envíe answers = { "choice": "<id>" } con uno de: ${a.options.map(o => `"${o.id}" (${o.label})`).join(', ')}. También se acepta la etiqueta.`;
   if (a.kind === 'output') return 'Envíe answers = { "main": "..." } con la salida exacta del programa: un salto de línea (o \\n) entre líneas. No cuentan los espacios al final de cada línea ni los saltos de línea del final; los espacios entre valores sí.';
   if (a.kind === 'code') return `Envíe answers = { "main": "<código>", "lang": "c" | "cpp" | "java" | "py" | "rs" } con la función ${a.fn} completa (su firma está en starter, el código inicial de cada lenguaje). Se lee el código, se revisa la firma${a.recursion ? ', que sea recursiva sin ciclos' : ''} y se ejecuta con ${a.tests.length} casos de prueba; los errores de escritura indican línea y columna.`;
+  if (a.kind === 'notes') return `Envíe answers = { "main": "..." } con ${a.target.length === 1 ? 'la nota' : 'las notas separadas por espacios'}${a.octave ? ' y su octava (Do4 = do central)' : ''}: Do Re Mi… o C D E…, con # y b (Fa#, Sib, F#4, Bb3). La ortografía cuenta (Do# no es Reb).`;
   if (a.kind === 'proof') return `${a.multi ? 'Respuesta por partes' : 'Demostración por partes'}: envíe answers = { ${a.parts.map(p => `"${p.key}": ${p.spec.kind === 'choice' ? '"<id>"' : '"..."'}`).join(', ')} } con una respuesta por parte (${a.parts.map(p => `${p.key} = ${p.title.toLowerCase()}`).join('; ')}). Cada parte se califica por separado; el formato de cada una está en fields.`;
   const keys = answerFields(a).map(f => `"${f.key}": "..."`).join(', ');
   return `Envíe answers = { ${keys} }. Se acepta LaTeX o texto plano (sqrt(3), pi, ±, ∪, ∩, A', {1,2}); se normaliza antes de calificar.`;
@@ -149,9 +173,11 @@ export function exerciseView(ex: Exercise, attempt?: Attempt, webBase?: string):
   if (ex.figure) view.figure = vennView(ex.figure);
   if (ex.arrows) view.arrows = arrowsView(ex.arrows);
   if (ex.graph) view.graph = graphView(ex.graph);
+  if (ex.staff) view.staff = describeStaff(ex.staff);
+  if (ex.audio) view.audio = describeAudio(ex.audio);
   if (ex.code) view.code = ex.code;
   if (webBase) view.webUrl = `${webBase.replace(/#.*$/, '').replace(/\/?$/, '/')}#${id}`;
-  return view;
+  return withNoteNames(view);
 }
 
 // ── Glosario de notación ──────────────────────────────────────────────────────
@@ -245,7 +271,7 @@ export interface GraphView {
   caption?: string;
 }
 /** `table`: tabla del paso (rastreo de un programa); las celdas son texto con `código` y $LaTeX$. */
-export interface StepView { n: number; text: string; math?: string; venn?: VennView[]; arrows?: ArrowsView; graph?: GraphView; table?: TableSpec }
+export interface StepView { n: number; text: string; math?: string; venn?: VennView[]; arrows?: ArrowsView; graph?: GraphView; table?: TableSpec; staff?: string; audio?: string }
 export interface SolutionView { id: string; answer: string; steps: StepView[] }
 
 function regionName(vars: string[], row: Record<string, boolean>): string {
@@ -282,7 +308,7 @@ export function graphView(g: GraphSpec): GraphView {
 }
 
 export function solutionView(ex: Exercise): SolutionView {
-  return {
+  return withNoteNames({
     id: idOf(ex),
     answer: ex.answerTex,
     steps: ex.steps.map((s, i) => ({
@@ -292,8 +318,10 @@ export function solutionView(ex: Exercise): SolutionView {
       ...(s.arrows ? { arrows: arrowsView(s.arrows) } : {}),
       ...(s.graph ? { graph: graphView(s.graph) } : {}),
       ...(s.table ? { table: s.table } : {}),
+      ...(s.staff ? { staff: describeStaff(s.staff, true) } : {}),
+      ...(s.audio ? { audio: describeAudio(s.audio) } : {}),
     })),
-  };
+  });
 }
 
 // ── Calificación ──────────────────────────────────────────────────────────────
@@ -332,7 +360,7 @@ export function grade(ex: Exercise, answers: unknown): GradeView {
   const r: CheckResult = missing.length
     ? { status: 'error', message: `Falta completar: ${missing.join(', ')}.` }
     : check(ex.answer, normalized);
-  return { id: idOf(ex), ...r, correct: r.status === 'correct', normalized };
+  return withNoteNames({ id: idOf(ex), ...r, correct: r.status === 'correct', normalized });
 }
 
 export interface ValidationView { id: string; field: string; valid: boolean | null; message?: string; normalized: string }

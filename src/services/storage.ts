@@ -2,7 +2,7 @@
 // anteriores y tolerancia a datos corruptos o a la falta de almacenamiento.
 import { LEVELS, emptyStats, fromLegacyHistory, fromLegacyLevel, type Stats } from '../domain/practice';
 import { EXAM_HISTORY_LIMIT, parseSession, type ExamRecord, type ExamSession } from '../domain/exam';
-import type { CodeLang, Difficulty, Topic } from '../domain/types';
+import type { CodeLang, Difficulty, NoteStyle, Topic } from '../domain/types';
 
 export type { Stats } from '../domain/practice';
 export type Theme = 'auto' | 'light' | 'dark';
@@ -12,7 +12,8 @@ export type Theme = 'auto' | 'light' | 'dark';
  */
 export type MixMode = 'off' | 'all' | 'review' | Topic;
 /** `lang`: lenguaje en que se muestran los programas de Programación 1. */
-export interface Prefs { theme: Theme; keyboard: boolean; difficulty: Difficulty; mix: MixMode; lang: CodeLang }
+/** `notes`: nombres de las notas en Teoría musical (Do, Re, Mi… o C, D, E…). */
+export interface Prefs { theme: Theme; keyboard: boolean; difficulty: Difficulty; mix: MixMode; lang: CodeLang; notes: NoteStyle }
 
 export const STORAGE_KEYS = { stats: 'math-lab:stats:v1', prefs: 'math-lab:prefs:v1', exam: 'math-lab:exam:v1', exams: 'math-lab:exams:v1' } as const;
 
@@ -22,7 +23,7 @@ const LEGACY = {
   prefs: ['algebra-lab:prefs:v1'],
 } as const;
 
-const defaultPrefs = (): Prefs => ({ theme: 'auto', keyboard: false, difficulty: 1, mix: 'off', lang: 'c' });
+const defaultPrefs = (): Prefs => ({ theme: 'auto', keyboard: false, difficulty: 1, mix: 'off', lang: 'c', notes: 'latin' });
 
 /** Marca de que los niveles guardados ya están en la escala de cuatro (desde 0.35.0). */
 export const LEVELS_KEY = 'math-lab:levels';

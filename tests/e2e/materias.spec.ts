@@ -5,14 +5,15 @@ import { axe, openExercise } from './helpers';
 
 const home = (page: import('@playwright/test').Page) => page.getByRole('heading', { name: 'Elige una materia' });
 
-test('el inicio presenta las cuatro materias y los temas de Álgebra superior, Cálculo y Programación 1', async ({ page }) => {
+test('el inicio presenta las cinco materias, sin la lista de todos los temas', async ({ page }) => {
   await page.goto('/');
   await expect(home(page)).toBeVisible({ timeout: 20_000 });
   const picker = page.getByRole('list', { name: 'Materias' });
-  await expect(picker.getByRole('link')).toHaveText([/Álgebra superior/, /Cálculo/, /Programación 1/, /Geometría.*Próximamente/]);
+  await expect(picker.getByRole('link')).toHaveText([/Álgebra superior/, /Cálculo/, /Programación 1/, /Teoría musical/, /Geometría.*Próximamente/]);
   await expect(picker.getByRole('link', { name: /Cálculo/ })).not.toContainText('Próximamente');
-  await expect(page.locator('.topic-card')).toHaveCount(23);
-  await expect(page.locator('.subject.soon')).toHaveCount(1);
+  await expect(picker.getByRole('link', { name: /Teoría musical/ })).toContainText('7 temas');
+  // Los temas están en la página de cada materia, no en el inicio.
+  await expect(page.locator('.topic-card')).toHaveCount(0);
   // Sin ejercicio a la vista: ni panel, ni teclado, ni tipo activo en el panel lateral.
   await expect(page.locator('.exercise-panel')).toBeHidden();
   await expect(page.locator('.type.active')).toHaveCount(0);
@@ -64,6 +65,7 @@ test('«Empezar» abre el primer tipo sin resolver del tema y «Continuar» reto
   await page.goto('/');
   await expect(home(page)).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('Continuar donde te quedaste')).toHaveCount(0);
+  await page.goto('/#materia/algebra');
   await page.locator('.btn.primary[aria-describedby="tc-polynomials"]').click();
   await expect(page).toHaveURL(/#po-div\//);
   await expect(page.locator('math-field').first()).toBeVisible({ timeout: 20_000 });
@@ -99,3 +101,25 @@ for (const theme of ['light', 'dark'] as const) {
     });
   }
 }
+
+test('el panel lateral muestra solo la materia actual, por unidades, y busca en todas', async ({ page }, info) => {
+  await openExercise(page, 'mi-name/2/1');
+  if (info.project.name === 'movil') await page.locator('.menu-btn').click();
+  const side = page.locator('.side');
+  await expect(side.getByRole('navigation', { name: 'Materia de la lista' }).locator('a.active')).toHaveText('Música');
+  await expect(side.locator('.side-unit:visible')).toHaveText(['Lectura y ritmo', 'Intervalos, escalas y tonalidades', 'Acordes', 'Oído']);
+  await expect(side.locator('.grp:visible')).toHaveCount(7);
+  // La búsqueda incluye las demás materias.
+  await side.getByRole('searchbox', { name: 'Buscar tipo de ejercicio' }).fill('derivada por definición');
+  await expect(side.locator('.type:visible')).toHaveCount(1);
+  await side.getByRole('searchbox', { name: 'Buscar tipo de ejercicio' }).fill('');
+  await expect(side.locator('.grp:visible')).toHaveCount(7);
+});
+
+test('la página de una materia agrupa sus temas por unidad', async ({ page }) => {
+  await page.goto('/#materia/teoria-musical');
+  await expect(page.locator('.home-title')).toHaveText('Teoría musical', { timeout: 20_000 });
+  await expect(page.locator('.unit-title')).toHaveText(['Lectura y ritmo', 'Intervalos, escalas y tonalidades', 'Acordes', 'Oído']);
+  await expect(page.locator('.topic-card')).toHaveCount(7);
+  await axe(page);
+});

@@ -14,8 +14,9 @@
 .subjects a:hover { color: var(--ink); }
 .subjects a.active { background: var(--panel); color: var(--accent); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
 .soon-dot { font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: .05rem .35rem; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
-@media (max-width: 1100px) { .soon-dot { display: none; } }
-@media (max-width: 860px) { .subjects { display: none; } }
+/* Con cinco materias las pestañas no caben por debajo de ~1100 px; ahí basta el selector de materia del panel lateral. */
+@media (max-width: 1240px) { .soon-dot { display: none; } .subjects a { padding: 0 .75rem; } }
+@media (max-width: 1100px) { .subjects { display: none; } }
 
 .progress-chip { cursor: pointer; display: inline-flex; align-items: center; gap: .5rem; height: 40px; padding: 0 .85rem; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); color: var(--ink); font-size: .88rem; white-space: nowrap; touch-action: manipulation; }
 .progress-chip:hover { border-color: var(--line-2); background: var(--panel-2); }

@@ -127,6 +127,9 @@ export function normalizeInput(spec: AnswerSpec, field: string, text: string): s
     const l = text.trim().toLowerCase();
     return l === 'c++' || l === 'cpp' ? 'cpp' : l === 'java' ? 'java' : l === 'py' || l === 'python' ? 'py' : l === 'rs' || l === 'rust' ? 'rs' : 'c';
   }
+  // Notas (Teoría musical): el verificador entiende los dos sistemas de nombres. Se quitan las marcas
+  // de las respuestas oficiales (⟪C#⟫), los espacios de LaTeX y los $ que añaden algunos modelos.
+  if (spec.kind === 'notes') return text.replace(/⟪([^⟫]*)⟫/g, '$1').replace(/\\[ ,;!]/g, ' ').replace(/\\(sharp|flat)/g, (_, a) => (a === 'sharp' ? '#' : 'b')).replace(/\\text\{([^}]*)\}/g, '$1').replace(/\$/g, '').trim();
   if (spec.kind === 'output') return (/\n/.test(text) ? text : text.replace(/\\n/g, '\n')).replace(/\r\n?/g, '\n');
   let s = text.trim();
   // Quitar delimitadores matemáticos que suelen añadir los modelos de lenguaje.
@@ -167,7 +170,8 @@ function normalizeChoice(spec: AnswerSpec, text: string): string {
   // Las opciones con código van entre comillas invertidas: se aceptan con o sin ellas.
   const plain = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^`(.*)`$/, '$1').trim().toLowerCase();
   const t = plain(text);
-  const hit = spec.options.find(o => plain(o.id) === t || plain(o.label) === t || Object.values(o.langLabel ?? {}).some(x => x !== undefined && plain(x) === t))
+  // El identificador tiene prioridad: una etiqueta puede coincidir con el identificador de otra opción («d»).
+  const hit = spec.options.find(o => plain(o.id) === t) ?? spec.options.find(o => plain(o.label) === t || Object.values(o.langLabel ?? {}).some(x => x !== undefined && plain(x) === t))
     ?? (/^(true|v|si|yes|cierto|verdad)/.test(t) ? spec.options.find(o => plain(o.label).startsWith('verdad'))
       : /^(false|f$|no$|fals)/.test(t) ? spec.options.find(o => plain(o.label).startsWith('fals')) : undefined);
   return hit ? hit.id : text;

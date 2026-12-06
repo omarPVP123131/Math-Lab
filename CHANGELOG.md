@@ -6,6 +6,29 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.37.0] — 2026-12-05
+
+**Teoría musical, primera parte, y una interfaz más ordenada.** Materia nueva con pentagrama dibujado, respuestas con notas y sonido en el navegador, desde lo básico hasta el nivel de los exámenes de ingreso a la Facultad de Música (UNAM) y a los conservatorios. Programación 2 se pospone. El panel lateral muestra ahora solo la materia actual, agrupada por unidades.
+
+### Añadido
+
+- **Materia Teoría musical**, con 7 temas, 23 tipos de ejercicio y los cuatro niveles: lectura en claves, figuras y compases, intervalos, escalas y grados, armaduras y tonalidades, acordes y entrenamiento auditivo (detalle en el README y en el [catálogo](docs/catalogo.md)). Básico usa notas naturales en clave de sol e intervalos mayores, menores y justos; Normal añade la clave de fa y los intervalos descendentes; Intermedio, alteraciones e intervalos aumentados y disminuidos; Difícil, las ocho claves, dobles alteraciones, intervalos compuestos, acordes de séptima y modos.
+- **Pentagrama en SVG**, sin fuentes musicales ni archivos externos: claves de sol, fa y do en cualquier línea, armaduras, compases, figuras con plica, corchetes y puntillo, silencios, tresillos, acordes (con las segundas desplazadas), líneas adicionales, barras y textos bajo las notas. Las alteraciones se escriben solo cuando cambian respecto a la armadura o a una alteración anterior del compás. Para los lectores de pantalla se describe por posiciones (línea o espacio), sin revelar los nombres de las notas.
+- **Respuestas con notas.** Un campo nuevo acepta `Do# Mi Sol#`, `C#4 E4 G#4`, `fa sostenido`, `Sib3` o `Bb3`; una botonera escribe notas, alteraciones y octavas, y un clic en el pentagrama agrega la nota de esa línea o espacio. Lo escrito se dibuja debajo antes de verificar. La ortografía cuenta: una nota enarmónica, la octava equivocada, el orden cambiado o el bajo equivocado en un acorde son parcialmente correctos, con su explicación.
+- **Sonido en el navegador** (Web Audio, sin archivos de audio) para el entrenamiento auditivo: intervalos melódicos y armónicos, acordes arpegiados y juntos y escalas, con el pentagrama en la solución. Funciona sin conexión.
+- **Nombres de las notas a elección:** el botón «Do / C» de los ejercicios de música cambia todos los textos, opciones, pentagramas y soluciones entre Do, Re, Mi… y C, D, E…, y se recuerda. El modo sin interfaz muestra los dos («Fa♯4 (F♯4)»), describe el pentagrama en palabras y da las notas del audio.
+- Glosario de Teoría musical (alteraciones, nombres, índice acústico, claves, figuras, compás, intervalos, inversión, enarmonía, consonancia, escalas, grados, modos, armadura, tonalidades vecinas, tríadas, cifrado y números romanos).
+- Pruebas: `npm run test:music` (teoría, lectura de notas y verificación), comprobación de pentagramas y audio en `test:generators` y prueba de interfaz `musica.spec.ts`.
+
+### Cambiado
+
+- **Panel lateral:** muestra solo la materia actual (la de la página o el ejercicio; en el inicio, la del último ejercicio), con sus temas agrupados por unidad y un selector de materia arriba, también en el móvil. La búsqueda sigue abarcando todas las materias.
+- **Inicio más breve:** las tarjetas de las materias, con su descripción y progreso, «Continuar donde te quedaste» y el simulacro. Los temas están en la página de cada materia.
+- **Página de materia por unidades** (por ejemplo, en Cálculo, «Límites y derivadas» e «Integración»), con el número de temas y tipos de cada una.
+- **Pestañas de materia de la barra superior:** con cinco materias se muestran desde 1100 px de ancho (antes, desde 860 px); por debajo se usa el selector del panel lateral.
+- Guía de uso, arquitectura y metadatos de la página (título, descripción) incluyen Teoría musical.
+- Al responder una opción múltiple con texto, el identificador de una opción tiene prioridad sobre la etiqueta de otra que sea igual.
+
 ## [0.36.0] — 2026-12-05
 
 **Completar el hueco en Python y Rust.** Los ejercicios de elegir lo que falta en un programa (el encabezado de un ciclo, el caso base de una recursión, la comparación de un ordenamiento, los índices válidos de un arreglo, la condición sobre una matriz) estaban solo en C, C++ y Java, porque sus opciones se escribían con la sintaxis de C. Ahora cada opción se escribe también en Python y en Rust.
@@ -1080,7 +1103,14 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.30.1...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.37.0...HEAD
+[0.37.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.36.0...v0.37.0
+[0.36.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.35.0...v0.36.0
+[0.35.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.34.0...v0.35.0
+[0.34.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.33.0...v0.34.0
+[0.33.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.32.0...v0.33.0
+[0.32.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.31.0...v0.32.0
+[0.31.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.30.1...v0.31.0
 [0.30.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.30.0...v0.30.1
 [0.30.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.28.0...v0.29.0

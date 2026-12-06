@@ -93,11 +93,23 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.34.0 (publicada) | Escritura con estructuras | Funciones que reciben una estructura (por valor o por referencia) o un arreglo de estructuras con campos enteros: área, horas, cuadrantes, mover y actualizar campos, aprobados, promedio, inventario, el mejor alumno, buscar por código, ordenar por nota y desempatar, descuentos y el más cercano |
 | 0.35.0 (publicada) | Cuatro niveles | Básico, Normal, Intermedio y Difícil en todos los tipos: el antiguo Básico pasa a Normal y el nuevo Básico toma los casos más directos (números chicos, subtipos sencillos); en el simulacro, el nivel mixto reparte 15/35/30/20 % |
 | 0.36.0 (publicada) | Completar el hueco en Python y Rust | Las opciones, el listado y la solución de los ejercicios de completar (encabezado de un ciclo, caso base, comparación de un ordenamiento, índices válidos, condición sobre una matriz) en el lenguaje de la pestaña, con las reglas de cada uno (`a[-1]` en Python, `panic` en Rust) |
-| Siguiente | Programación 2 | Clases (constructores, encapsulamiento, métodos), listas ligadas, pilas y colas, en los cinco lenguajes |
+| 0.37.0 (publicada) | Teoría musical (primera parte) e interfaz por materias | Materia nueva con 7 temas y 23 tipos: lectura en las 8 claves, figuras y compases, intervalos, escalas y grados, armaduras y tonalidades, acordes y entrenamiento auditivo; pentagrama dibujado, campo de notas con botonera y audio en el navegador. El panel lateral muestra solo la materia actual, por unidades; el inicio es más corto y cada materia agrupa sus temas por unidad |
+| Siguiente | Teoría musical (segunda parte) | Armonía: grados y funciones, cadencias, notas de adorno, conducción de voces, dominantes secundarias, napolitano, sexta aumentada y modulación; forma y análisis; dictado y lectura rítmica |
+| Después | Programación 2 | Clases (constructores, encapsulamiento, métodos), listas ligadas, pilas y colas, en los cinco lenguajes (pospuesta a petición del usuario) |
 
 ### Teoría musical
 
-Materia nueva, después de Programación 2. Alcance decidido con el usuario (30 de noviembre de 2026): desde lo básico hasta lo que pide el examen de admisión a la Facultad de Música (FaM, UNAM) y a los conservatorios, incluida la armonía de nivel universitario. Las notas se nombran a elección del alumno: Do, Re, Mi… o C, D, E… Habrá ejercicios con pentagrama dibujado (claves de sol y de fa) y con audio en el navegador (identificar de oído intervalos, acordes y escalas).
+Materia adelantada a Programación 2 a petición del usuario. Alcance decidido con él (5 de diciembre de 2026): desde lo básico hasta lo que pide el examen de admisión a la Facultad de Música (FaM, UNAM) y a los conservatorios, incluida la armonía de nivel universitario. Las notas se nombran a elección del alumno: Do, Re, Mi… o C, D, E… Los ejercicios tienen pentagrama dibujado y audio en el navegador. El temario sigue la guía del examen de Conocimientos Musicales Generales de la UNAM (teoría, solfeo y armonía).
+
+| Unidad | Temas | Estado |
+|---|---|---|
+| Lectura y ritmo | Lectura en las claves de sol, fa y do; índices acústicos; figuras, puntillo, tresillo, compases simples y compuestos | 0.37.0 |
+| Intervalos, escalas y tonalidades | Intervalos (clasificar, construir, invertir, compuestos, enarmonía, consonancia); escalas mayor y menores, modos, grados; armaduras, círculo de quintas, tonalidades relativas, homónimas, vecinas y enarmónicas | 0.37.0 |
+| Acordes | Tríadas y séptimas, estado e inversiones con su cifrado, acordes de la tonalidad | 0.37.0 |
+| Oído | Intervalos, acordes y escalas al oído | 0.37.0 |
+| Armonía | Funciones, cadencias, notas de adorno, conducción de voces, posición melódica y disposición, dominantes secundarias, napolitano, sexta aumentada, modulación | Siguiente |
+| Forma y análisis | Frase y periodo, formas binaria y ternaria, recursos (inversión, retrogradación, ostinato, transposición) | Siguiente |
+| Oído (más) | Compás, grados, dictado y comparación melódica y rítmica | Siguiente |
 
 ### Geometría
 
@@ -105,7 +117,7 @@ Sus temas se definirán a partir del programa que se proporcione.
 
 ## Decisiones de orden y alcance
 
-Revisión del 30 de noviembre de 2026.
+Revisión del 5 de diciembre de 2026.
 
 - **Rango e imagen forman parte de Funciones.** Como versiones separadas habrían dado ejercicios casi idénticos. La versión 0.7.0 incluye dominio, codominio, rango (conjunto imagen) e imagen y preimagen de elementos y subconjuntos, junto con la clasificación en inyectiva, sobreyectiva y biyectiva.
 - **Progresiones y binomio antes que inducción.** Los ejercicios habituales de inducción demuestran fórmulas de sumas y propiedades de los coeficientes binomiales, que se presentan antes en las progresiones y en el teorema del binomio.

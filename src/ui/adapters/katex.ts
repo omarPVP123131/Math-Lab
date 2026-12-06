@@ -1,7 +1,16 @@
 // Adaptador de KaTeX (servido desde el propio sitio). Toda la interfaz renderiza LaTeX a través de aquí.
 import { splitTexList } from '../../core/tex-list';
+import { localizeNotes, localizeRich, notesToTex, type NoteStyle } from '../../core/music/theory';
+
+/** Nombres de las notas (Teoría musical) con los que se muestran las marcas ⟪…⟫ de los textos. */
+let noteStyle: NoteStyle = 'latin';
+export const setNoteStyle = (s: NoteStyle) => { noteStyle = s; };
+export const getNoteStyle = () => noteStyle;
+/** Texto llano con las marcas de nota en el sistema elegido. */
+export const notes = (s: string) => localizeNotes(s, noteStyle);
 
 export function tex(s: string, display = false): string {
+  s = notesToTex(s, noteStyle);
   const k = window.katex;
   if (!k) return `<code>${esc(s)}</code>`;
   try {
@@ -40,6 +49,7 @@ function inlineMath(text: string): string {
 
 /** Texto con $LaTeX$ en línea y **negritas**; las líneas en blanco separan párrafos. */
 export function rich(text: string): string {
+  text = localizeRich(text, noteStyle);
   const paras = text.split(/\n\s*\n/);
   return paras.length === 1 ? inline(text) : paras.map(p => `<p>${inline(p)}</p>`).join('');
 }

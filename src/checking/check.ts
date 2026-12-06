@@ -14,6 +14,7 @@ import { checkFx } from './fx';
 import { checkReals } from './reals';
 import { binomialIssue } from './binomial';
 import { checkOutput } from './output';
+import { checkNotes } from './notes';
 
 /** Valores de n en los que se comparan las expresiones con potencias de n. */
 export const NEXPR_SAMPLE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20];
@@ -209,6 +210,7 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
       case 'choice':
         return inputs.choice === spec.correct ? { status: 'correct', message: '¡Correcto!' } : { status: 'wrong', message: 'No es correcto. Mira la solución para ver por qué.' };
       case 'output': return checkOutput(spec, inputs.main ?? '');
+      case 'notes': return checkNotes(spec, inputs.main ?? '');
       case 'code': return codeChecker ? codeChecker(spec, inputs.main ?? '', inputs.lang) : { status: 'error', message: 'El verificador de código todavía se está descargando. Inténtalo de nuevo en un momento.' };
       case 'proof': return checkProof(spec.parts, inputs, spec.multi);
     }

@@ -1,0 +1,99 @@
+// Utilidades de los generadores de Teoría musical: claves, posiciones en el pentagrama, pentagramas del
+// enunciado, opciones múltiples y el envoltorio de niveles (Básico = nivel 0 escrito a mano).
+import type { AnswerSpec, AudioSpec, Clef, Dur, Exercise, Generator, StaffCol, StaffSpec, Step, Tier, Topic } from '../types';
+import type { Rng } from '../rng';
+import { N, dia, fromDia, keyAlt, pcode, type FullPitch, type Pitch } from '../../core/music/theory';
+
+/** Nivel interno: 0 = Básico, 1 = Normal, 2 = Intermedio, 3 = Difícil. */
+export type Level = 0 | 1 | 2 | 3;
+export type Body = Omit<Exercise, 'type' | 'seed' | 'difficulty'>;
+
+/** Generador de música: `make` recibe el nivel (0–3) y puede devolver null para reintentar. */
+export function musicGen(o: { id: string; topic: Topic; title: string; description: string; make(r: Rng, lv: Level): Body | null }): Generator {
+  const run = (r: Rng, lv: Level, seed: number, d: Tier): Exercise => {
+    for (let i = 0; i < 80; i++) { const b = o.make(r, lv); if (b) return { type: o.id, seed, difficulty: d, ...b }; }
+    throw new Error(`${o.id}: no se pudo generar el ejercicio (nivel ${lv})`);
+  };
+  return {
+    id: o.id, topic: o.topic, title: o.title, description: o.description,
+    generate: (r, d, seed) => run(r, d as Level, seed, d),
+    generateBasic: (r, seed) => run(r, 0, seed, 1),
+  };
+}
+
+// ── Claves ───────────────────────────────────────────────────────────────────
+
+/** Posición diatónica de la 1.ª línea (la de abajo) en cada clave (C4 = 28). */
+export const CLEF_BOTTOM: Record<Clef, number> = { treble: 30, french: 32, bass: 18, baritone: 20, soprano: 28, mezzo: 26, alto: 24, tenor: 22 };
+export const CLEF_NAME: Record<Clef, string> = {
+  treble: 'clave de sol', french: 'clave de sol en primera línea', bass: 'clave de fa', baritone: 'clave de fa en tercera línea',
+  soprano: 'clave de do en primera línea', mezzo: 'clave de do en segunda línea', alto: 'clave de do en tercera línea', tenor: 'clave de do en cuarta línea',
+};
+/** Línea de la clave (en la que se apoya su nota) y la nota que nombra. */
+export const CLEF_LINE: Record<Clef, { line: number; note: string }> = {
+  treble: { line: 2, note: 'G4' }, french: { line: 1, note: 'G4' }, bass: { line: 4, note: 'F3' }, baritone: { line: 3, note: 'F3' },
+  soprano: { line: 1, note: 'C4' }, mezzo: { line: 2, note: 'C4' }, alto: { line: 3, note: 'C4' }, tenor: { line: 4, note: 'C4' },
+};
+/** Nombre completo, con la línea: «clave de sol en segunda línea». */
+export const clefFull = (c: Clef) => c === 'treble' ? 'clave de sol en segunda línea' : c === 'bass' ? 'clave de fa en cuarta línea' : CLEF_NAME[c];
+
+/** Posición en el pentagrama: 0 = 1.ª línea, 1 = 1.er espacio, …, 8 = 5.ª línea; negativas, debajo. */
+export const staffPos = (p: FullPitch, clef: Clef) => dia(p) - CLEF_BOTTOM[clef];
+export const atPos = (pos: number, clef: Clef, alt = 0): FullPitch => fromDia(pos + CLEF_BOTTOM[clef], alt);
+const ORD_F = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta'];
+const ORD_M = ['primer', 'segundo', 'tercer', 'cuarto'];
+/** «segunda línea», «tercer espacio», «primera línea adicional inferior», «espacio sobre la quinta línea». */
+export function posName(pos: number): string {
+  if (pos >= 0 && pos <= 8) return pos % 2 === 0 ? `${ORD_F[pos / 2]} línea` : `${ORD_M[(pos - 1) / 2]} espacio`;
+  if (pos === -1) return 'espacio bajo la primera línea';
+  if (pos === 9) return 'espacio sobre la quinta línea';
+  if (pos < 0) { const k = Math.floor(-pos / 2); return -pos % 2 === 0 ? `${ORD_F[k - 1]} línea adicional inferior` : `espacio bajo la ${ORD_F[k - 1]} línea adicional inferior`; }
+  const k = Math.floor((pos - 8) / 2);
+  return (pos - 8) % 2 === 0 ? `${ORD_F[k - 1]} línea adicional superior` : `espacio sobre la ${ORD_F[k - 1]} línea adicional superior`;
+}
+/** «en la segunda línea», «en el primer espacio», «en el espacio bajo la primera línea». */
+export const enPos = (pos: number) => { const n = posName(pos); return /^(primer|segundo|tercer|cuarto) espacio|^espacio/.test(n) ? `en el ${n}` : `en la ${n}`; };
+/** Intervalo de posiciones razonable según el nivel (líneas adicionales en Normal y más allá). */
+export const RANGE: Record<Level, [number, number]> = { 0: [0, 8], 1: [-3, 11], 2: [-4, 12], 3: [-6, 14] };
+
+// ── Pentagramas del enunciado ────────────────────────────────────────────────
+
+/** Notas sucesivas (o un acorde con `chord`) en una clave. */
+export function staffOf(clef: Clef, notes: (FullPitch | string)[], o: { key?: number; dur?: Dur; chord?: boolean; labels?: string[]; caption?: string; marks?: number[] } = {}): StaffSpec {
+  const codes = notes.map(p => typeof p === 'string' ? p : pcode(p));
+  const cols: StaffCol[] = o.chord
+    ? [{ n: codes.map((p, i) => ({ p, ...(o.marks?.includes(i) ? { mark: true } : {}) })), dur: o.dur ?? 'w', ...(o.labels?.[0] ? { label: o.labels[0] } : {}) }]
+    : codes.map((p, i) => ({ n: [{ p, ...(o.marks?.includes(i) ? { mark: true } : {}) }], dur: o.dur ?? 'w', ...(o.labels?.[i] ? { label: o.labels[i] } : {}) }));
+  return { clefs: [clef], ...(o.key ? { key: o.key } : {}), cols, ...(o.caption ? { caption: o.caption } : {}) };
+}
+/** Audio de notas sucesivas (melódico) o simultáneas (armónico). */
+export function audioOf(notes: FullPitch[], harmonic: boolean, label?: string, beats = 1.2): AudioSpec {
+  const ps = notes.map(p => pcode(p));
+  return { events: harmonic ? [{ p: ps, t: 0, d: beats * 2.5 }] : ps.map((p, i) => ({ p: [p], t: i * beats, d: beats * 0.95 })), bpm: 80, ...(label ? { label } : {}) };
+}
+
+/** Altura con la alteración que pide la armadura (sin armadura, natural). */
+export const inKey = (pos: number, clef: Clef, key = 0): FullPitch => { const p = atPos(pos, clef); return { ...p, alt: keyAlt(key, p.step) }; };
+
+// ── Respuestas ───────────────────────────────────────────────────────────────
+
+/** Opción múltiple: la correcta y hasta `max − 1` distractores distintos, barajados (a, b, c…). */
+export function choice(r: Rng, correct: string, wrong: string[], max = 5): { answer: Extract<AnswerSpec, { kind: 'choice' }>; id: string } {
+  const ws = [...new Set(wrong.filter(w => w !== correct))];
+  const pickW = ws.length > max - 1 ? r.sample(ws, max - 1) : ws;
+  const all = r.shuffle([correct, ...pickW]);
+  const options = all.map((label, i) => ({ id: 'abcdefgh'[i], label }));
+  const id = options[all.indexOf(correct)].id;
+  return { answer: { kind: 'choice', options, correct: id }, id };
+}
+/** Texto en una fórmula (la respuesta final): sin caracteres especiales de LaTeX. */
+export const txt = (s: string) => s.replace(/[#$%&_{}]/g, '').split('ª').map(x => `\\text{${x}}`).join('^{\\text{a}}');
+/** Notas para la respuesta final (fórmula): «⟪C#4⟫,\ ⟪E4⟫». */
+export const notesTex = (ps: Pitch[]) => ps.length ? ps.map(p => N(p)).join(',\\ ') : txt('ninguna');
+export const notesList = (ps: Pitch[]) => ps.map(p => N(p)).join(', ');
+/** Respuesta con notas. */
+export function notesAnswer(ps: Pitch[], mode: 'seq' | 'set' | 'chord', octave: boolean, input?: { clef: Clef; key?: number }, label?: string): Extract<AnswerSpec, { kind: 'notes' }> {
+  return { kind: 'notes', target: ps.map(p => pcode(octave ? p : { step: p.step, alt: p.alt })), mode, octave, ...(input ? { input } : {}), ...(label ? { label } : {}) };
+}
+export const step = (text: string, extra: Partial<Step> = {}): Step => ({ text, ...extra });
+export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

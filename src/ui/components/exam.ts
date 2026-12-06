@@ -24,6 +24,7 @@ import { Statement } from './statement';
 import { Solution } from './solution';
 import { regionLabels } from './venn';
 import { toast } from './toast';
+import { notesAnswerView } from './notes-input';
 
 type ExamView = Extract<View, { kind: 'exam-setup' | 'exam' | 'exam-print' }>;
 export const isExamView = (v: View | null | undefined): v is ExamView => !!v && (v.kind === 'exam-setup' || v.kind === 'exam' || v.kind === 'exam-print');
@@ -71,6 +72,7 @@ function answerView(ex: Exercise, a: ExamAnswer | null, lang: CodeLang): HTMLEle
     const lang = a.inputs.lang ?? raw.lang ?? 'c';
     return h('div', {}, h('p', { class: 'exr-lbl' }, `En ${LANG_NAME[lang] ?? lang}:`), focusableWhenScrollable(h('pre', { class: 'code' }, raw[`code:${lang}`] ?? a.inputs.main ?? ''), 'Código (desplazable con las flechas)'));
   }
+  if (spec.kind === 'notes') return notesAnswerView(spec, raw.main ?? a.inputs.main ?? '');
   if (spec.kind === 'output') return focusableWhenScrollable(h('pre', { class: 'exr-out' }, raw.main ?? a.inputs.main ?? ''), 'Salida (desplazable con las flechas)');
   if (spec.kind === 'regions') {
     const on = new Set((a.inputs.main ?? '').split(',').filter(Boolean));

@@ -171,6 +171,15 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
       format: 'El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \\n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final.',
       plainExamples: ['1 3 6 10', 'A\\nfin'],
     }];
+    case 'notes': {
+      const what = a.mode === 'seq' ? 'en orden' : a.mode === 'chord' ? 'la del bajo primero' : 'en cualquier orden';
+      return [{
+        key: 'main', label: a.label ?? (a.target.length === 1 ? 'Nota' : 'Notas'), placeholder: '', examples: [],
+        help: `${a.target.length === 1 ? 'Una nota' : `Notas separadas por espacios, ${what}`}${a.octave ? ', con su octava (do central = Do4)' : ''}. Se admiten Do, Re, Mi… o C, D, E…, con # (sostenido) y b (bemol).${a.input ? ' También puedes escribirlas en el pentagrama.' : ''}`,
+        format: `${a.target.length === 1 ? 'Una nota' : `Las notas separadas por espacios o comas, ${what}`}, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras.${a.octave ? ' Cada nota lleva su octava en índice científico: el do central es Do4 (C4).' : ' Sin octava.'} La ortografía cuenta: Do# y Reb no son la misma nota.${a.target.length === 0 || a.mode === 'seq' ? ' Si no hay ninguna, escriba «ninguna».' : ''}`,
+        plainExamples: a.octave ? ['Do#4', 'F#4 A4 C#5', 'Sib3'] : ['Do# Mi Sol#', 'Bb D F', 'Fa sostenido'],
+      }];
+    }
     case 'code': return [{
       key: 'main', label: a.label ?? 'Tu función', placeholder: '', examples: [],
       help: 'Escribe la función completa en el lenguaje elegido; puedes agregar funciones auxiliares. No hace falta main: las pruebas llaman a tu función.',
