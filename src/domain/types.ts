@@ -62,16 +62,16 @@ export type CalculusTopic = 'limits' | 'derivatives' | 'applications' | 'integra
 /** Temas de Geometría: ninguno todavía. */
 export type GeometryTopic = never;
 export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops' | 'routines' | 'arrays' | 'matrices' | 'pointers' | 'structs' | 'sorting' | 'writing';
-export type MusicTopic = 'reading' | 'rhythm' | 'intervals' | 'scales' | 'keys' | 'chords' | 'ear';
+export type MusicTopic = 'reading' | 'rhythm' | 'intervals' | 'scales' | 'keys' | 'chords' | 'harmony' | 'chromatic' | 'form' | 'ear';
 export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | ProgrammingTopic | MusicTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', ear: 'Entrenamiento auditivo' };
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', form: 'Forma y análisis', ear: 'Entrenamiento auditivo' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
   calculus: ['limits', 'derivatives', 'applications', 'integrals', 'techniques'],
   geometry: [],
   programming: ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting', 'writing'],
-  music: ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'ear'],
+  music: ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'harmony', 'chromatic', 'form', 'ear'],
 };
 /**
  * Unidades de cada materia: bloques de temas con un título, para ordenar la página de la materia y el
@@ -97,8 +97,8 @@ export const AREA_UNITS: Record<Area, readonly Unit[]> = {
   music: [
     { title: 'Lectura y ritmo', topics: ['reading', 'rhythm'] },
     { title: 'Intervalos, escalas y tonalidades', topics: ['intervals', 'scales', 'keys'] },
-    { title: 'Acordes', topics: ['chords'] },
-    { title: 'Oído', topics: ['ear'] },
+    { title: 'Acordes y armonía', topics: ['chords', 'harmony', 'chromatic'] },
+    { title: 'Forma y oído', topics: ['form', 'ear'] },
   ],
 };
 /** Una materia está disponible si tiene al menos un tema. */
@@ -209,8 +209,8 @@ export interface StaffNote { p: string; s?: number; mark?: boolean }
 export interface StaffCol { n?: StaffNote[]; dur?: Dur; dots?: number; rest?: boolean; label?: string; bar?: 'single' | 'double' | 'final'; tuplet?: number }
 /** Pentagrama o sistema de pentagramas: una clave por pentagrama, armadura (+ sostenidos, − bemoles) y compás. */
 export interface StaffSpec { clefs: Clef[]; key?: number; time?: [number, number]; cols: StaffCol[]; caption?: string }
-/** Fragmento que se puede escuchar: eventos con alturas («C4»), inicio y duración en tiempos. */
-export interface AudioSpec { events: { p: string[]; t: number; d: number }[]; bpm?: number; label?: string }
+/** Fragmento que se puede escuchar: eventos con alturas («C4»), inicio y duración en tiempos y, opcional, intensidad `v` (0–1; acentos). */
+export interface AudioSpec { events: { p: string[]; t: number; d: number; v?: number }[]; bpm?: number; label?: string }
 
 export type AnswerSpec =
   | { kind: 'complex'; target: CS; form: 'binomial' | 'any' }

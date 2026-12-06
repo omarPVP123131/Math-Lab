@@ -1576,6 +1576,59 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     textPattern: /\b(V7|vii°|ii|IV)\b|séptima de dominante/,
   },
   {
+    id: 'mu-functions', section: 'harmony', tex: R`\text{T} \to \text{S} \to \text{D} \to \text{T}`, name: 'Funciones tonales',
+    meaning: 'Cada grado cumple una función. Tónica (T): reposo, I y su sustituto vi (y iii). Subdominante o predominante (S): alejamiento, IV y ii. Dominante (D): tensión que pide resolver en la tónica, V, V7 y vii°. La frase típica va T – S – D – T.',
+    example: 'En Do mayor, Re menor (ii) es subdominante y Si disminuido (vii°) es dominante.',
+    textPattern: /\bfunción|\btónica\b|\bsubdominante\b|\bdominante\b/,
+  },
+  {
+    id: 'mu-cadences', section: 'harmony', tex: R`\text{V} \to \text{I} \quad \text{IV} \to \text{I} \quad \to \text{V} \quad \text{V} \to \text{vi}`, name: 'Cadencias',
+    meaning: 'Fórmulas de final de frase. Auténtica perfecta: V → I con ambos acordes en estado fundamental y la tónica en la soprano; imperfecta: V → I con otra nota arriba o con un acorde invertido. Plagal: IV → I. Semicadencia: termina en V. Rota (deceptiva): V → vi. Frigia: iv6 → V en menor.',
+    example: 'ii6 – V termina en semicadencia; V7 – vi es una cadencia rota.',
+    textPattern: /\bcadencia|\bsemicadencia/,
+  },
+  {
+    id: 'mu-nct', section: 'harmony', tex: R`\text{nota de paso, bordadura, apoyatura, retardo}`, name: 'Notas de adorno (notas extrañas al acorde)',
+    meaning: 'Notas que no pertenecen al acorde que suena. De paso: une dos notas del acorde por grado conjunto. Bordadura: sale y vuelve a la misma nota. Apoyatura: llega por salto en tiempo fuerte y resuelve por grado. Retardo: se prepara, se mantiene y resuelve bajando. Anticipación: adelanta una nota del acorde siguiente. Escapada: sale por grado y resuelve por salto.',
+    textPattern: /nota de adorno|\bnota de paso\b|\bbordadura\b|\bapoyatura\b|\bretardo\b/,
+  },
+  {
+    id: 'mu-voice-leading', section: 'harmony', tex: R`\text{S A T B}`, name: 'Conducción de voces (cuatro voces)',
+    meaning: 'Soprano, contralto, tenor y bajo. Reglas básicas: sin quintas ni octavas paralelas, sin cruzar voces, a lo más una octava entre voces superiores vecinas, la sensible no se duplica y sube a la tónica, la 7.ª del acorde baja por grado conjunto; en estado fundamental se suele duplicar la fundamental.',
+    textPattern: /\bsoprano\b|\bcontralto\b|\btenor\b|conducción de voces/,
+  },
+  {
+    id: 'mu-secondary', section: 'chromatic', tex: R`\text{V/V} \quad \text{V}^{7}\text{/ii} \quad \text{vii}^{\circ 7}\text{/V}`, name: 'Dominantes secundarias',
+    meaning: 'V/x es la dominante del grado x, tratado por un momento como tónica (tonicización): su fundamental está una 5.ª justa arriba de la de x. vii°7/x se forma sobre la sensible de x. Las alteraciones ajenas a la tonalidad (la sensible de x) las delatan.',
+    example: 'En Do mayor, V/V es Re mayor (Re, Fa♯, La) y resuelve en Sol mayor.',
+    textPattern: /dominante secundaria|\bV7?\/|vii°7\/|tonicizaci/,
+  },
+  {
+    id: 'mu-aug6', section: 'chromatic', tex: R`\text{N}^{6} \quad \text{It}^{+6} \quad \text{Fr}^{+6} \quad \text{Al}^{+6}`, name: 'Napolitana y sextas aumentadas',
+    meaning: 'Acordes cromáticos de función subdominante que van a V. Sexta napolitana: acorde mayor sobre el 2.º grado rebajado, en 1.ª inversión. Sextas aumentadas: 6.º grado rebajado en el bajo y 4.º elevado arriba (forman una 6.ª aumentada que se abre a la octava de la dominante), con la tónica (italiana), más el 2.º grado (francesa) o más el 3.º grado rebajado (alemana).',
+    textPattern: /\bnapolitana\b|sexta aumentada/,
+  },
+  {
+    id: 'mu-modulation', section: 'chromatic', tex: R`\text{I} - \text{vi} = \text{ii} - \text{V}^{7} - \text{I}`, name: 'Modulación',
+    meaning: 'Cambio de tonalidad. Con acorde pivote (común): un acorde que pertenece a las dos tonalidades se reinterpreta (vi en Do mayor = ii en Sol mayor) y lleva a la dominante de la nueva. Por el séptimo disminuido: vii°7 se reescribe enarmónicamente y resuelve en otra tonalidad. Las más cercanas son las vecinas.',
+    textPattern: /\bmodula|\bpivote\b/,
+  },
+  {
+    id: 'mu-motif', section: 'form', tex: R`\text{motivo, inversión, retrogradación}`, name: 'Transformaciones del motivo',
+    meaning: 'Transposición: el motivo en otra altura. Inversión: los intervalos cambian de dirección (tonal, por grados; real, con los intervalos exactos). Retrogradación: de la última nota a la primera. Aumentación y disminución: las mismas notas con duraciones el doble o la mitad.',
+    textPattern: /\bmotivo\b|\bretrogradación\b|\baumentación\b|\bdisminución\b/,
+  },
+  {
+    id: 'mu-forms', section: 'form', tex: R`\text{A B} \quad \text{A B A} \quad \text{A B A C A}`, name: 'Formas musicales',
+    meaning: 'Binaria (A B): dos partes que suelen repetirse; redondeada si B retoma al final el comienzo de A. Ternaria (A B A): la primera sección vuelve completa tras un contraste. Rondó: un estribillo A alterna con episodios (A B A C A). Tema con variaciones: el tema se repite transformado.',
+    textPattern: /\bforma\b|\bbinaria\b|\bternaria\b|\brondó\b/,
+  },
+  {
+    id: 'mu-period', section: 'form', tex: R`\text{antecedente} + \text{consecuente}`, name: 'Frase, periodo y procedimientos',
+    meaning: 'Periodo: una frase antecedente con cadencia débil (semicadencia o auténtica imperfecta) y un consecuente con cadencia conclusiva; paralelo si ambos empiezan igual, contrastante si no. Procedimientos: repetición, secuencia (el mismo diseño en otras alturas), ostinato (una figura repetida sin cesar) y nota pedal (una nota sostenida en el bajo).',
+    textPattern: /\bperiodo\b|\bsecuencia\b|\bostinato\b|\bpedal\b|\brepetición\b/,
+  },
+  {
     id: 'mu-ear', section: 'ear', tex: R`\text{melódico / armónico}`, name: 'Intervalo melódico y armónico',
     meaning: 'Melódico: las notas suenan una después de otra; armónico: suenan juntas. Para reconocerlos de oído conviene cantarlos o asociarlos a melodías conocidas, y en los acordes, escuchar primero el arpegio.',
     textPattern: /\bescucha|\barpegiado|\bsonó\b/i,

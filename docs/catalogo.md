@@ -3351,6 +3351,197 @@ Campos de respuesta (notas musicales (do re mi… o c d e…, con alteraciones y
 
 - `main`: Las notas separadas por espacios o comas, en cualquier orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
 
+## Armonía diatónica
+
+Notación del tema: [glosario](glosario.md#armonía-diatónica).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `mh-func` | Grado, cifrado y función | Varios resultados, por partes |
+| `mh-cad` | Cadencias | Opción múltiple |
+| `mh-nct` | Notas de adorno | Opción múltiple |
+| `mh-voice` | Conducción de voces | Opción múltiple |
+
+### Grado, cifrado y función (`mh-func`)
+
+Analizar un acorde a cuatro voces en una tonalidad: grado con su cifrado de inversión (I, ii6, V6/5…) y función tonal (tónica, subdominante, dominante).
+
+**Ejemplo, nivel Básico** — `mh-func/1/7`
+
+> En ⟪C⟫ mayor, analiza el acorde: grado con su cifrado y función tonal.
+
+Respuesta: $\begin{aligned}&\text{Grado y cifrado: V} \\ &\text{Función: dominante}\end{aligned}$ · 4 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Difícil** — `mh-func/4/7`
+
+> En ⟪Eb⟫ menor, analiza el acorde: grado con su cifrado y función tonal.
+
+Respuesta: $\begin{aligned}&\text{Grado y cifrado: vii°6} \\ &\text{Función: dominante}\end{aligned}$ · 4 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `rn`: Una de las opciones: "a" (ii); "b" (I); "c" (I6). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`.
+- `fn`: Una de las opciones: "a" (subdominante); "b" (dominante); "c" (tónica). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`.
+
+### Cadencias (`mh-cad`)
+
+Reconocer la cadencia con la que termina un fragmento a cuatro voces: auténtica perfecta o imperfecta, plagal, semicadencia, rota y frigia.
+
+**Ejemplo, nivel Básico** — `mh-cad/1/7`
+
+> Fragmento en ⟪C⟫ mayor. ¿Con qué cadencia termina?
+
+Respuesta: $\text{b) cadencia auténtica perfecta}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mh-cad/4/7`
+
+> Fragmento en ⟪D#⟫ menor. ¿Con qué cadencia termina?
+
+Respuesta: $\text{b) cadencia auténtica perfecta}$ · 3 pasos de solución · 2 pistas
+
+### Notas de adorno (`mh-nct`)
+
+Reconocer notas de adorno (extrañas a la armonía) en una melodía con su cifrado: de paso, bordadura, apoyatura, retardo, anticipación y escapada.
+
+**Ejemplo, nivel Básico** — `mh-nct/1/7`
+
+> Melodía en ⟪C⟫ mayor con su cifrado. ¿Qué tipo de nota de adorno es la nota resaltada (la 2.ª)?
+
+Respuesta: $\text{a) nota de paso}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mh-nct/4/7`
+
+> Melodía en ⟪Gb⟫ mayor con su cifrado. ¿Qué tipo de nota de adorno es la nota resaltada (la 6.ª)?
+
+Respuesta: $\text{c) escapada}$ · 3 pasos de solución · 2 pistas
+
+### Conducción de voces (`mh-voice`)
+
+Encontrar el error de un enlace de dos acordes a cuatro voces: quintas u octavas paralelas, directas, cruzamiento, separación, sensible y séptima mal resueltas, o ninguno.
+
+**Ejemplo, nivel Básico** — `mh-voice/1/7`
+
+> Enlace I → IV en ⟪C⟫ mayor. ¿Qué error de conducción de voces tiene?
+
+Respuesta: $\text{b) ninguno: el enlace es correcto}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mh-voice/4/7`
+
+> Enlace VI → ii° en ⟪D#⟫ menor. ¿Qué error de conducción de voces tiene?
+
+Respuesta: $\text{d) octavas (o unísonos) paralelas}$ · 2 pasos de solución · 2 pistas
+
+## Armonía cromática y modulación
+
+Notación del tema: [glosario](glosario.md#armonía-cromática-y-modulación).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `mh-sec` | Dominantes secundarias | Opción múltiple; notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava) |
+| `mh-chrom` | Napolitana y sextas aumentadas | Notas musicales (Do Re Mi… o C D E…, con alteraciones y, si se pide, octava); opción múltiple |
+| `mh-mod` | Modulación | Opción múltiple |
+
+### Dominantes secundarias (`mh-sec`)
+
+Escribir, reconocer y resolver dominantes secundarias: V/x, V7/x y, en Intermedio y Difícil, vii°7/x y viiø7/x.
+
+**Ejemplo, nivel Básico** — `mh-sec/1/7`
+
+> En ⟪C⟫ mayor, ¿qué dominante secundaria es este acorde?
+
+Respuesta: $\text{a) V/V}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mh-sec/4/7`
+
+> En ⟪Eb⟫ menor, ¿qué dominante secundaria es este acorde?
+
+Respuesta: $\text{c) vii°/VI}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava)):
+
+- `main`: Las notas separadas por espacios o comas, en cualquier orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+
+### Napolitana y sextas aumentadas (`mh-chrom`)
+
+Escribir y reconocer la sexta napolitana y las sextas aumentadas italiana, francesa y alemana, y su resolución.
+
+**Ejemplo, nivel Básico** — `mh-chrom/1/7`
+
+> En ⟪A⟫ menor, escribe las notas de la **sexta napolitana (N6)** (las tres notas del acorde).
+
+Respuesta: $⟪D⟫,\ ⟪F⟫,\ ⟪Bb⟫$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mh-chrom/4/7`
+
+> En ⟪D#⟫ menor, escribe las notas de la **sexta napolitana (N6)** (las tres notas del acorde).
+
+Respuesta: $⟪G#⟫,\ ⟪B⟫,\ ⟪E⟫$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava)):
+
+- `main`: Las notas separadas por espacios o comas, en cualquier orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Sin octava. La ortografía cuenta: Do# y Reb no son la misma nota. Ejemplos: `Do# Mi Sol#`, `Bb D F`, `Fa sostenido`.
+
+### Modulación (`mh-mod`)
+
+Reconocer a qué tonalidad vecina modula un fragmento, encontrar el acorde pivote y reinterpretar el acorde de séptima disminuida.
+
+**Ejemplo, nivel Básico** — `mh-mod/1/7`
+
+> El fragmento empieza en ⟪C⟫ mayor. ¿A qué tonalidad modula?
+
+Respuesta: $\text{d) }⟪G⟫\text{ mayor}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mh-mod/4/7`
+
+> En ⟪Bb⟫ menor, el acorde ⟪A⟫, ⟪C⟫, ⟪Eb⟫, ⟪Gb⟫ es el vii°7. Si ⟪Gb⟫ se reescribe como ⟪F#⟫, ¿hacia qué tonalidad lleva el acorde reinterpretado?
+
+Respuesta: $\text{b) }⟪G⟫\text{ menor (o mayor)}$ · 3 pasos de solución · 2 pistas
+
+## Forma y análisis
+
+Notación del tema: [glosario](glosario.md#forma-y-análisis).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `mf-motif` | Transformaciones de un motivo | Opción múltiple; notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava) |
+| `mf-form` | Forma, frase y procedimientos | Opción múltiple |
+
+### Transformaciones de un motivo (`mf-motif`)
+
+Reconocer y escribir la transposición, inversión, retrogradación, retrogradación de la inversión, aumentación y disminución de un motivo.
+
+**Ejemplo, nivel Básico** — `mf-motif/1/7`
+
+> ¿Qué transformación del motivo aparece después de la doble barra?
+
+Respuesta: $\text{b) transposición}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mf-motif/4/7`
+
+> ¿Qué transformación del motivo aparece después de la doble barra?
+
+Respuesta: $\text{b) inversión}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta (notas musicales (do re mi… o c d e…, con alteraciones y, si se pide, octava)):
+
+- `main`: Las notas separadas por espacios o comas, en orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Cada nota lleva su octava en índice científico: el do central es Do4 (C4). La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do#4`, `F#4 A4 C#5`, `Sib3`.
+
+### Forma, frase y procedimientos (`mf-form`)
+
+Reconocer la forma (binaria, ternaria, rondó, variaciones, binaria redondeada), el tipo de periodo y procedimientos como la secuencia, el ostinato y la nota pedal.
+
+**Ejemplo, nivel Básico** — `mf-form/1/7`
+
+> Esquema de una obra: A (⟪C⟫ mayor, 8 compases) – B (⟪G⟫ mayor, 8 compases, otro carácter) – A (⟪C⟫ mayor, 8 compases, igual que al principio). ¿Qué forma tiene?
+
+Respuesta: $\text{b) forma ternaria (A B A)}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mf-form/4/7`
+
+> Esquema de una obra: A (tema) (⟪Eb⟫ mayor, 8 compases) – A′ (adornada con corcheas) (⟪Eb⟫ mayor, 8 compases) – A″ (en el bajo) (⟪Eb⟫ mayor, 8 compases) – A‴ (en modo menor) (⟪Eb⟫ menor, 8 compases). ¿Qué forma tiene?
+
+Respuesta: $\text{b) forma tema con variaciones}$ · 2 pasos de solución · 2 pistas
+
 ## Entrenamiento auditivo
 
 Notación del tema: [glosario](glosario.md#entrenamiento-auditivo).
@@ -3360,6 +3551,10 @@ Notación del tema: [glosario](glosario.md#entrenamiento-auditivo).
 | `mo-int` | Intervalos al oído | Opción múltiple |
 | `mo-chord` | Acordes al oído | Opción múltiple |
 | `mo-scale` | Escalas al oído | Opción múltiple |
+| `mo-cad` | Cadencias al oído | Opción múltiple |
+| `mo-degree` | Grados al oído | Opción múltiple |
+| `mo-melody` | Comparar melodía | Número entero |
+| `mo-meter` | Compás al oído | Opción múltiple |
 
 ### Intervalos al oído (`mo-int`)
 
@@ -3408,3 +3603,71 @@ Respuesta: $\text{a) mayor}$ · 2 pasos de solución · 2 pistas
 > Escucha la escala ascendente y di de qué tipo es.
 
 Respuesta: $\text{c) mayor}$ · 2 pasos de solución · 2 pistas
+
+### Cadencias al oído (`mo-cad`)
+
+Reconocer de oído la cadencia final de un fragmento a cuatro voces: auténtica, plagal, semicadencia, rota y, en Difícil, frigia.
+
+**Ejemplo, nivel Básico** — `mo-cad/1/7`
+
+> Escucha el fragmento (en ⟪C⟫ mayor) y di con qué cadencia termina.
+
+Respuesta: $\text{b) auténtica (V-I)}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mo-cad/4/7`
+
+> Escucha el fragmento (en ⟪B⟫ menor) y di con qué cadencia termina.
+
+Respuesta: $\text{e) auténtica perfecta}$ · 2 pasos de solución · 2 pistas
+
+### Grados al oído (`mo-degree`)
+
+Después de una cadencia que establece la tonalidad, reconocer de oído el grado de una nota (o de tres, en Difícil).
+
+**Ejemplo, nivel Básico** — `mo-degree/1/7`
+
+> Escucha la cadencia (I – IV – V – I en ⟪C⟫ mayor) y después una nota. ¿Qué grado es?
+
+Respuesta: $\text{c) grado 1 (tónica)}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mo-degree/4/7`
+
+> Escucha la cadencia (I – IV – V – I en ⟪G⟫ menor) y después tres notas. ¿Qué grados son?
+
+Respuesta: $\text{b) grados 7 – 2 – 3}$ · 2 pasos de solución · 2 pistas
+
+### Comparar melodía (`mo-melody`)
+
+Escuchar una melodía y encontrar la nota que suena distinta de la escrita en el pentagrama.
+
+**Ejemplo, nivel Básico** — `mo-melody/1/7`
+
+> Escucha la melodía y compárala con la escrita: una nota suena distinta. ¿Cuál es (1–5)?
+
+Respuesta: $3$ · 2 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `mo-melody/4/7`
+
+> Escucha la melodía y compárala con la escrita: una nota suena distinta. ¿Cuál es (1–8)?
+
+Respuesta: $8$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un número entero. Ejemplos: `42`.
+
+### Compás al oído (`mo-meter`)
+
+Reconocer de oído el compás de un fragmento rítmico por sus acentos: binario, ternario o cuaternario; simple o compuesto.
+
+**Ejemplo, nivel Básico** — `mo-meter/1/7`
+
+> Escucha el fragmento y fíjate en los acentos. ¿En qué compás está?
+
+Respuesta: $\text{b) 2/4}$ · 2 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `mo-meter/4/7`
+
+> Escucha el fragmento y fíjate en los acentos. ¿En qué compás está?
+
+Respuesta: $\text{d) 2/4}$ · 2 pasos de solución · 2 pistas

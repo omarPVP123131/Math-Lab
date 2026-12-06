@@ -1,7 +1,7 @@
 // Teoría musical: pentagrama, campo de notas (texto, botonera y clic en el pentagrama), nombres de
 // las notas a elección y audio para el entrenamiento auditivo.
 import { test, expect } from '@playwright/test';
-import { axe, checkButton, feedback, openExercise } from './helpers';
+import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
 
 const target = (id: string) => {
@@ -67,4 +67,28 @@ test('entrenamiento auditivo: botón para escuchar y pentagrama en la solución'
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   await expect(page.locator('.solution-slot .staff-svg').first()).toBeVisible();
   await axe(page);
+});
+
+test('armonía: acorde a cuatro voces en dos pentagramas, con grado y función en partes', async ({ page }) => {
+  const id = 'mh-func/2/2';
+  await openExercise(page, id);
+  await expect(page.locator('.ex-figure .staff-svg')).toHaveAttribute('aria-label', /clave de sol.*clave de fa|clave de fa.*clave de sol/);
+  const ex = makeExercise('mh-func', 2, 2);
+  if (ex.answer.kind !== 'proof') throw new Error('no es por partes');
+  await expect(page.locator('fieldset.proof-part')).toHaveCount(ex.answer.parts.length);
+  for (const p of ex.answer.parts) if (p.spec.kind === 'choice') await page.locator(`button.choice[data-part="${p.key}"][data-choice="${p.spec.correct}"]`).click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await axe(page);
+});
+
+test('forma y oído: comparar la melodía escrita con la que suena', async ({ page }) => {
+  const id = 'mo-melody/2/1';
+  await openExercise(page, id);
+  await expect(page.locator('.ex-figure .staff-svg')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Escuchar/ })).toBeVisible();
+  const ex = makeExercise('mo-melody', 2, 1);
+  await typeAnswer(page, ex.answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
 });

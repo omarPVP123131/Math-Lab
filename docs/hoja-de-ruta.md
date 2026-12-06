@@ -94,7 +94,8 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.35.0 (publicada) | Cuatro niveles | Básico, Normal, Intermedio y Difícil en todos los tipos: el antiguo Básico pasa a Normal y el nuevo Básico toma los casos más directos (números chicos, subtipos sencillos); en el simulacro, el nivel mixto reparte 15/35/30/20 % |
 | 0.36.0 (publicada) | Completar el hueco en Python y Rust | Las opciones, el listado y la solución de los ejercicios de completar (encabezado de un ciclo, caso base, comparación de un ordenamiento, índices válidos, condición sobre una matriz) en el lenguaje de la pestaña, con las reglas de cada uno (`a[-1]` en Python, `panic` en Rust) |
 | 0.37.0 (publicada) | Teoría musical (primera parte) e interfaz por materias | Materia nueva con 7 temas y 23 tipos: lectura en las 8 claves, figuras y compases, intervalos, escalas y grados, armaduras y tonalidades, acordes y entrenamiento auditivo; pentagrama dibujado, campo de notas con botonera y audio en el navegador. El panel lateral muestra solo la materia actual, por unidades; el inicio es más corto y cada materia agrupa sus temas por unidad |
-| Siguiente | Teoría musical (segunda parte) | Armonía: grados y funciones, cadencias, notas de adorno, conducción de voces, dominantes secundarias, napolitano, sexta aumentada y modulación; forma y análisis; dictado y lectura rítmica |
+| 0.38.0 (publicada) | Teoría musical (segunda parte) | 3 temas y 13 tipos nuevos: armonía diatónica (funciones, cadencias, notas de adorno, conducción de voces), armonía cromática (dominantes secundarias, napolitana, sextas aumentadas, modulación), forma y análisis (motivo, formas, periodo, procedimientos) y oído (cadencias, grados, compás, comparar melodía) |
+| Siguiente | Programación 2 o contrapunto | Programación 2 (pospuesta) o, en Teoría musical, contrapunto por especies y dictado melódico escrito |
 | Después | Programación 2 | Clases (constructores, encapsulamiento, métodos), listas ligadas, pilas y colas, en los cinco lenguajes (pospuesta a petición del usuario) |
 
 ### Teoría musical
@@ -105,11 +106,13 @@ Materia adelantada a Programación 2 a petición del usuario. Alcance decidido c
 |---|---|---|
 | Lectura y ritmo | Lectura en las claves de sol, fa y do; índices acústicos; figuras, puntillo, tresillo, compases simples y compuestos | 0.37.0 |
 | Intervalos, escalas y tonalidades | Intervalos (clasificar, construir, invertir, compuestos, enarmonía, consonancia); escalas mayor y menores, modos, grados; armaduras, círculo de quintas, tonalidades relativas, homónimas, vecinas y enarmónicas | 0.37.0 |
-| Acordes | Tríadas y séptimas, estado e inversiones con su cifrado, acordes de la tonalidad | 0.37.0 |
-| Oído | Intervalos, acordes y escalas al oído | 0.37.0 |
-| Armonía | Funciones, cadencias, notas de adorno, conducción de voces, posición melódica y disposición, dominantes secundarias, napolitano, sexta aumentada, modulación | Siguiente |
-| Forma y análisis | Frase y periodo, formas binaria y ternaria, recursos (inversión, retrogradación, ostinato, transposición) | Siguiente |
-| Oído (más) | Compás, grados, dictado y comparación melódica y rítmica | Siguiente |
+| Acordes y armonía | Tríadas y séptimas, estado e inversiones con su cifrado, acordes de la tonalidad | 0.37.0 |
+| Acordes y armonía | Armonía diatónica: grados y funciones, cifrado, cadencias, notas de adorno, conducción de voces a cuatro voces | 0.38.0 |
+| Acordes y armonía | Armonía cromática: dominantes secundarias, sexta napolitana, sextas aumentadas, modulación por acorde pivote y por el séptimo disminuido enarmónico | 0.38.0 |
+| Forma y oído | Forma y análisis: transformaciones del motivo, formas binaria, ternaria, rondó y variaciones, frase y periodo, secuencia, ostinato y pedal | 0.38.0 |
+| Forma y oído | Intervalos, acordes y escalas al oído | 0.37.0 |
+| Forma y oído | Cadencias, grados, compás y comparación melódica al oído | 0.38.0 |
+| Pendiente | Contrapunto por especies, realizar un bajo cifrado, dictado melódico escrito | Opcional |
 
 ### Geometría
 

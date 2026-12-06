@@ -18,7 +18,7 @@ ok(AREA_LABEL.algebra === 'Álgebra superior' && AREA_LABEL.calculus === 'Cálcu
 ok(areaAvailable('algebra') && areaAvailable('calculus') && areaAvailable('programming') && areaAvailable('music') && !areaAvailable('geometry'), 'Álgebra superior, Cálculo, Programación 1 y Teoría musical tienen temas; Geometría todavía no');
 ok(same(AREA_ORDER.flatMap(a => AREA_TOPICS[a]), [...TOPIC_ORDER]), 'el orden de los temas sigue al de las materias');
 ok(GENERATORS.every(g => AREA_TOPICS.algebra.includes(g.topic) || AREA_TOPICS.calculus.includes(g.topic) || AREA_TOPICS.programming.includes(g.topic) || AREA_TOPICS.music.includes(g.topic)), 'todos los generadores pertenecen a una materia con temas');
-ok(same(AREA_TOPICS.music, ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'ear']), 'temas de Teoría musical');
+ok(same(AREA_TOPICS.music, ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'harmony', 'chromatic', 'form', 'ear']), 'temas de Teoría musical');
 ok(same(AREA_TOPICS.programming, ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting', 'writing']), 'temas de Programación 1');
 ok(GENERATORS.filter(g => g.topic === 'sorting').map(g => g.id).join() === 'po-linear,po-binary,po-sort,po-complete', 'tipos de «Búsqueda y ordenamiento» en orden');
 ok(GENERATORS.filter(g => g.topic === 'writing').map(g => g.id).join() === 'pw-num,pw-print,pw-arr,pw-str,pw-mat,pw-st,pw-rec', 'tipos de «Escritura de programas» en orden');

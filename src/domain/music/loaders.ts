@@ -8,5 +8,8 @@ export const musicLoaders: Record<MusicTopic, () => Promise<readonly Generator[]
   scales: () => import('./scales').then(m => m.scaleGenerators),
   keys: () => import('./keys').then(m => m.keyGenerators),
   chords: () => import('./chords').then(m => m.chordGenerators),
+  harmony: () => import('./harmony').then(m => m.harmonyGenerators),
+  chromatic: () => import('./chromatic').then(m => m.chromaticGenerators),
+  form: () => import('./form').then(m => m.formGenerators),
   ear: () => import('./ear').then(m => m.earGenerators),
 };

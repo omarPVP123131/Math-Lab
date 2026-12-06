@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.37.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.38.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -13,7 +13,7 @@
   <img src="docs/img/captura-movil.png" alt="Math Lab en un teléfono, con tema oscuro: ejercicio de raíces n-ésimas" width="24%" />
 </p>
 
-Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Programación 1** cubre la lectura y el rastreo de programas en C, C++, Java, Python y Rust (expresiones, estructuras de decisión, ciclos, funciones y recursión, arreglos, matrices, apuntadores, estructuras, búsqueda y ordenamiento) y la escritura de funciones (con números, arreglos, cadenas y matrices) calificadas con casos de prueba; **Teoría musical** cubre la lectura en las claves, el ritmo, los intervalos, las escalas, las armaduras, los acordes y el entrenamiento auditivo, con pentagrama dibujado y sonido en el navegador; **Geometría** ya tiene su espacio y recibirá sus temas en próximas versiones.
+Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Programación 1** cubre la lectura y el rastreo de programas en C, C++, Java, Python y Rust (expresiones, estructuras de decisión, ciclos, funciones y recursión, arreglos, matrices, apuntadores, estructuras, búsqueda y ordenamiento) y la escritura de funciones (con números, arreglos, cadenas y matrices) calificadas con casos de prueba; **Teoría musical** cubre la lectura en las claves, el ritmo, los intervalos, las escalas, las armaduras, los acordes, la armonía diatónica y cromática, la forma y el entrenamiento auditivo, con pentagrama dibujado y sonido en el navegador; **Geometría** ya tiene su espacio y recibirá sus temas en próximas versiones.
 
 Funciona por completo en el cliente: la versión web es un sitio estático, sin servidor ni cuentas reales (el inicio de sesión es una demostración, véase más abajo), y el modo sin interfaz permite que personas, scripts y agentes de inteligencia artificial utilicen todas sus funciones desde la terminal, mediante JSON-RPC o a través del Model Context Protocol.
 
@@ -100,7 +100,10 @@ Del pentagrama a la armonía, con el nivel de los exámenes de ingreso a la Facu
 | Escalas y grados | Escribir escalas mayores y menores natural, armónica y melódica (modos y la melódica descendente en Difícil), reconocerlas y nombrar o encontrar los grados (tónica, dominante, sensible…) |
 | Armaduras y tonalidades | Leer una armadura (mayor y relativa menor), escribirla y tonalidades relativas, homónimas, vecinas, de la dominante y la subdominante y enarmónicas |
 | Acordes | Clasificar tríadas y séptimas (de dominante, semidisminuido, disminuido…), construirlas, estado, inversión y cifrado del bajo (6, 6/4, 6/5, 4/3, 4/2) y acordes de la tonalidad con su número romano |
-| Entrenamiento auditivo | Intervalos, acordes (M, m, aum, dim, V7 y más) y escalas al oído, con el pentagrama en la solución |
+| Armonía diatónica | Grado, cifrado y función tonal de un acorde a cuatro voces, cadencias (auténtica perfecta e imperfecta, plagal, semicadencia, rota y frigia), notas de adorno (de paso, bordadura, apoyatura, retardo, anticipación, escapada) y errores de conducción de voces (quintas y octavas paralelas, directas, cruzamiento, separación, sensible y 7.ª sin resolver) |
+| Armonía cromática y modulación | Dominantes secundarias (V/x, V7/x, vii°7/x: escribirlas, reconocerlas y resolverlas), sexta napolitana y sextas aumentadas italiana, francesa y alemana, y modulación (reconocer la tonalidad nueva en un fragmento a cuatro voces, encontrar el acorde pivote y modular por el séptimo disminuido enarmónico) |
+| Forma y análisis | Transformaciones de un motivo (transposición tonal y real, inversión, retrogradación, aumentación y disminución; reconocerlas y escribirlas), formas (binaria, ternaria, rondó, variaciones, binaria redondeada), frase y periodo, y procedimientos (repetición, secuencia, ostinato, nota pedal) |
+| Entrenamiento auditivo | Intervalos, acordes (M, m, aum, dim, V7 y más) y escalas al oído; cadencias, grados después de una cadencia, compás por sus acentos y comparar una melodía escrita con la que suena |
 
 ### Geometría
 

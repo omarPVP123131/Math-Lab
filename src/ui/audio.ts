@@ -39,7 +39,7 @@ export function play(spec: AudioSpec, onEnd?: () => void): number {
   let end = 0;
   for (const ev of spec.events) {
     const start = t0 + ev.t * beat, dur = Math.max(0.25, ev.d * beat);
-    const level = 0.32 / Math.sqrt(ev.p.length);
+    const level = (0.32 / Math.sqrt(ev.p.length)) * (ev.v ?? 1);
     for (const code of ev.p) {
       const f = freq(FP(code));
       const osc = ac.createOscillator();

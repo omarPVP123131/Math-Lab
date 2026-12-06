@@ -1,9 +1,11 @@
 // Entrenamiento auditivo: reconocer de oído intervalos (melódicos y armónicos), acordes y escalas. El audio
 // se sintetiza en el navegador; la solución muestra lo que sonó en el pentagrama.
-import type { AudioSpec, Generator } from '../types';
-import { CHORD_SHORT, N, SCALE_NAME, chord, midi, pcode, scale, transpose, type ChordKind, type FullPitch, type Interval, type Quality, type ScaleKind } from '../../core/music/theory';
-import { audioOf, choice, musicGen, notesList, staffOf, step, txt } from './shared';
+import type { AudioSpec, Dur, Generator, StaffCol, StaffSpec } from '../types';
+import { CHORD_SHORT, N, SCALE_NAME, chord, degreeName, keyOfFifths, keyName, midi, pcode, scale, transpose, type ChordKind, type FullPitch, type Interval, type Pitch, type Quality, type ScaleKind } from '../../core/music/theory';
+import { degreeChord, keyScale, leadingTone } from '../../core/music/harmony';
+import { audioOf, choice, musicGen, notesList, staffOf, step, txt, type Level } from './shared';
 import { voice } from './chords';
+import { CADENCE_EXPLAIN, CADENCE_NAME, cadenceProgression, rn, satbAudio, satbStaff, type Cadence } from './harmony';
 
 const BY_SEMI = ['unísono', '2.ª menor', '2.ª mayor', '3.ª menor', '3.ª mayor', '4.ª justa', 'tritono (4.ª aumentada o 5.ª disminuida)', '5.ª justa', '6.ª menor', '6.ª mayor', '7.ª menor', '7.ª mayor', 'octava', '9.ª menor', '9.ª mayor', '10.ª menor', '10.ª mayor'];
 const SPELL: Record<number, Interval> = { 1: iv('2m'), 2: iv('2M'), 3: iv('3m'), 4: iv('3M'), 5: iv('4J'), 6: iv('4A'), 7: iv('5J'), 8: iv('6m'), 9: iv('6M'), 10: iv('7m'), 11: iv('7M'), 12: iv('8J'), 13: iv('9m'), 14: iv('9M'), 15: iv('10m'), 16: iv('10M') };
@@ -98,4 +100,175 @@ const scaleEar: Generator = musicGen({
   },
 });
 
-export const earGenerators: readonly Generator[] = [interval, chordEar, scaleEar];
+// ── Cadencias al oído ────────────────────────────────────────────────────────
+
+const EAR_CAD: Record<Level, Cadence[]> = { 0: ['pac', 'plagal', 'half'], 1: ['pac', 'plagal', 'half', 'deceptive'], 2: ['pac', 'iac', 'plagal', 'half', 'deceptive'], 3: ['pac', 'iac', 'plagal', 'half', 'deceptive', 'phrygian'] };
+/** En Básico y Normal no se distingue la auténtica perfecta de la imperfecta. */
+const earCadName = (c: Cadence, lv: Level) => lv <= 1 && c === 'pac' ? 'auténtica (V-I)' : CADENCE_NAME[c];
+
+const cadEar: Generator = musicGen({
+  id: 'mo-cad', topic: 'ear', title: 'Cadencias al oído',
+  description: 'Reconocer de oído la cadencia final de un fragmento a cuatro voces: auténtica, plagal, semicadencia, rota y, en Difícil, frigia.',
+  make(r, lv) {
+    const cad = r.pick(EAR_CAD[lv]);
+    const minor = cad === 'phrygian' || (lv >= 2 && r.bool(0.3));
+    const k = r.int(-2, 2);
+    const key = keyOfFifths(k, minor);
+    const pr = cadenceProgression(r, Math.min(lv, 2) as Level, cad, key);
+    if (!pr) return null;
+    const labels = pr.cs.map((c, i) => rn(c, pr.ds[i].d));
+    const audio = satbAudio(pr.vs, 'Fragmento');
+    const ch = choice(r, earCadName(cad, lv), EAR_CAD[lv].filter(x => x !== cad).map(x => earCadName(x, lv)), lv === 0 ? 3 : 5);
+    return {
+      prompt: `Escucha el fragmento (en ${keyName(key)}) y di con qué cadencia termina.`,
+      audio,
+      answer: ch.answer, answerTex: txt(`${ch.id}) ${earCadName(cad, lv)}`),
+      hints: ['¿El final suena conclusivo (auténtica o plagal) o suspensivo (semicadencia)? ¿O la música va a un acorde inesperado (rota)?', 'La plagal suena como un «amén»; la auténtica tiene la sensible subiendo a la tónica.'],
+      steps: [
+        step(`Sonó: ${labels.join(' – ')}.`, { staff: satbStaff(pr.vs, k, labels), audio }),
+        step(`Cadencia **${earCadName(cad, lv)}**: ${CADENCE_EXPLAIN[cad]}.`),
+      ],
+    };
+  },
+});
+
+// ── Grados de la escala al oído ──────────────────────────────────────────────
+
+const ORDN = ['1.º', '2.º', '3.º', '4.º', '5.º', '6.º', '7.º'];
+const degLabel = (d: number) => `${ORDN[d]} (${degreeName(d, true)})`;
+
+const degreeEar: Generator = musicGen({
+  id: 'mo-degree', topic: 'ear', title: 'Grados al oído',
+  description: 'Después de una cadencia que establece la tonalidad, reconocer de oído el grado de una nota (o de tres, en Difícil).',
+  make(r, lv) {
+    const minor = lv >= 2 && r.bool(0.4);
+    const k = lv === 0 ? 0 : lv === 1 ? r.int(-1, 1) : r.int(-2, 2);
+    const key = keyOfFifths(k, minor);
+    const sc = keyScale(key).map((p, i) => minor && i === 6 ? leadingTone(key) : p);
+    const at4 = (p: Pitch, d: number): FullPitch => { let q: FullPitch = { step: p.step, alt: p.alt, oct: 4 }; if (d > 0 && midi(q) < midi({ ...key.tonic, oct: 4 } as FullPitch)) q = { ...q, oct: 5 }; return q; };
+    const pool = lv === 0 ? [0, 2, 4] : [0, 1, 2, 3, 4, 5, 6];
+    const n = lv === 3 ? 3 : 1;
+    const degs: number[] = [r.pick(pool)];
+    while (degs.length < n) { const d = (degs[degs.length - 1] + r.pick([-2, -1, 1, 2, 3]) + 7) % 7; degs.push(d); }
+    const notes = degs.map(d => at4(sc[d], d));
+    if (notes.some((p, i) => i && Math.abs(midi(p) - midi(notes[i - 1])) > 9)) return null;
+    // Cadencia I – IV – V – I (acordes cerrados) y después la nota.
+    const cad = [0, 3, 4, 0].map(d => voice(degreeChord(key, d), 3).map(p => midi(p) > 64 ? { ...p, oct: p.oct - 1 } : p));
+    const audio: AudioSpec = { events: [...cad.map((c, i) => ({ p: c.map(p => pcode(p)), t: i, d: 0.95, v: 0.8 })), ...notes.map((p, i) => ({ p: [pcode(p)], t: 5 + i * 1.1, d: 1 }))], bpm: 84, label: 'Cadencia y nota' };
+    const ok = n === 1 ? degLabel(degs[0]) : degs.map(d => d + 1).join(' – ');
+    const wrong = n === 1 ? pool.filter(d => d !== degs[0]).map(d => degLabel(d)) : Array.from({ length: 8 }, () => degs.map((d, i) => i === 0 ? d + 1 : ((d + r.pick([-1, 1, 2]) + 7) % 7) + 1).join(' – '));
+    const ch = choice(r, ok, wrong, lv === 0 ? 3 : 5);
+    return {
+      prompt: `Escucha la cadencia (I – IV – V – I en ${keyName(key)}) y después ${n === 1 ? 'una nota' : 'tres notas'}. ¿Qué ${n === 1 ? 'grado es' : 'grados son'}?`,
+      audio,
+      answer: ch.answer, answerTex: txt(`${ch.id}) ${n === 1 ? `grado ${degs[0] + 1} (${degreeName(degs[0], true)})` : `grados ${ok}`}`),
+      hints: ['Canta la tónica (la última nota grave de la cadencia) y sube o baja por la escala hasta la nota.', 'El 7.º grado (sensible) «pide» subir a la tónica; el 4.º tiende a bajar al 3.º; el 5.º suena estable.'],
+      steps: [
+        step(`${n === 1 ? 'La nota' : 'Las notas'}: ${notesList(notes)}.`, { staff: staffOf(notes.some(p => midi(p) < 60) ? 'bass' : 'treble', notes, { key: k, labels: degs.map(d => ORDN[d]) }), audio }),
+        step(`En ${keyName(key)}: ${degs.map(d => `${N(sc[d])} es el ${ORDN[d]} grado (${degreeName(d, true)})`).join('; ')}.`),
+      ],
+    };
+  },
+});
+
+// ── Comparar lo escrito con lo que suena ─────────────────────────────────────
+
+const melodyEar: Generator = musicGen({
+  id: 'mo-melody', topic: 'ear', title: 'Comparar melodía',
+  description: 'Escuchar una melodía y encontrar la nota que suena distinta de la escrita en el pentagrama.',
+  make(r, lv) {
+    const len = [5, 6, 8, 8][lv];
+    const k = [0, r.int(-1, 1), r.int(-2, 2), r.int(-3, 3)][lv];
+    const key = keyOfFifths(k, false);
+    const sc = keyScale(key);
+    const dia = (p: FullPitch) => p.oct * 7 + p.step;
+    const mv = (p: FullPitch, s: number): FullPitch => { const d = dia(p) + s, st = ((d % 7) + 7) % 7; return { step: st, alt: sc.find(x => x.step === st)!.alt, oct: Math.floor(d / 7) }; };
+    const mel: FullPitch[] = [mv({ step: sc[0].step, alt: sc[0].alt, oct: 4 }, r.pick([0, 2, 4]))];
+    while (mel.length < len) { const q = mv(mel[mel.length - 1], r.pick([-2, -1, -1, 1, 1, 2, 3, -3])); if (midi(q) >= 62 && midi(q) <= 79) mel.push(q); }
+    const pos = r.int(1, len - 1);
+    const ranges: [number, number][] = [[2, 4], [1, 3], [1, 2], [1, 1]];
+    const chrom = lv === 3 && r.bool(0.4);
+    const played = [...mel];
+    if (chrom) { const p = mel[pos]; if (Math.abs(p.alt) > 0) return null; played[pos] = { ...p, alt: r.pick([-1, 1]) }; }
+    else played[pos] = mv(mel[pos], r.pick([-1, 1]) * r.int(...ranges[lv]));
+    if (midi(played[pos]) < 60 || midi(played[pos]) > 81 || midi(played[pos]) === midi(mel[pos]) || (pos + 1 < len && midi(played[pos]) === midi(mel[pos + 1])) || midi(played[pos]) === midi(mel[pos - 1])) return null;
+    const cols = (ps: FullPitch[], mark?: number): StaffCol[] => [...ps.flatMap((p, i) => [...(i && i % 4 === 0 ? [{ bar: 'single' as const }] : []), { n: [{ p: pcode(p), ...(i === mark ? { mark: true } : {}) }], dur: 'q' as Dur, label: String(i + 1) }]), { bar: 'final' }];
+    const written: StaffSpec = { clefs: ['treble'], ...(k ? { key: k } : {}), cols: cols(mel) };
+    const audio = audioOf(played, false, 'Melodía', 0.75);
+    return {
+      prompt: `Escucha la melodía y compárala con la escrita: una nota suena distinta. ¿Cuál es (1–${len})?`,
+      staff: written, audio,
+      answer: { kind: 'integer', value: BigInt(pos + 1), label: 'Número de la nota' },
+      answerTex: String(pos + 1),
+      hints: ['Sigue las notas con la vista mientras escuchas; fíjate en la dirección de cada paso (sube o baja) y en si es un paso o un salto.', ...(lv === 3 ? ['La diferencia puede ser de solo medio tono (una alteración).'] : [])],
+      steps: [
+        step(`Escrito: ${notesList(mel)}. Sonó: ${notesList(played)}.`, { staff: { ...written, cols: cols(played, pos) }, audio }),
+        step(`La nota ${pos + 1} debía ser ${N(mel[pos])} y sonó ${N(played[pos])}: la respuesta es **${pos + 1}**.`),
+      ],
+    };
+  },
+});
+
+// ── Compás al oído ───────────────────────────────────────────────────────────
+
+type Meter = '2/4' | '3/4' | '4/4' | '6/8' | '9/8';
+const METERS: Record<Level, Meter[]> = { 0: ['2/4', '3/4'], 1: ['2/4', '3/4', '4/4'], 2: ['2/4', '3/4', '4/4', '6/8'], 3: ['2/4', '3/4', '4/4', '6/8', '9/8'] };
+const METER_EXPLAIN: Record<Meter, string> = {
+  '2/4': 'binario simple: un acento cada dos tiempos (FUERTE – débil)', '3/4': 'ternario simple: un acento cada tres tiempos (FUERTE – débil – débil), como un vals',
+  '4/4': 'cuaternario simple: FUERTE – débil – semifuerte – débil', '6/8': 'binario compuesto: dos tiempos, cada uno dividido en tres corcheas',
+  '9/8': 'ternario compuesto: tres tiempos, cada uno dividido en tres corcheas',
+};
+/** Duración (en negras) a figura con puntillo. */
+const FIGS: [number, Dur, number][] = [[4, 'w', 0], [3, 'h', 1], [2, 'h', 0], [1.5, 'q', 1], [1, 'q', 0], [0.75, '8', 1], [0.5, '8', 0], [0.25, '16', 0]];
+
+const meterEar: Generator = musicGen({
+  id: 'mo-meter', topic: 'ear', title: 'Compás al oído',
+  description: 'Reconocer de oído el compás de un fragmento rítmico por sus acentos: binario, ternario o cuaternario; simple o compuesto.',
+  make(r, lv) {
+    const meter = r.pick(METERS[lv]);
+    const compound = meter.endsWith('/8');
+    const beats = compound ? Number(meter[0]) / 3 : Number(meter[0]);
+    const beatLen = compound ? 1.5 : 1;
+    const simplePats = lv <= 1 ? [[1], [1], [0.5, 0.5]] : [[1], [0.5, 0.5], [0.75, 0.25], [0.25, 0.25, 0.25, 0.25], [0.5, 0.25, 0.25]];
+    const compPats = [[1.5], [1, 0.5], [0.5, 0.5, 0.5], [0.5, 1]];
+    const sc = scale({ step: 0, alt: 0 }, 'major');
+    const notes: { d: number; t: number; v: number; bar: number }[] = [];
+    let t = 0;
+    for (let bar = 0; bar < 4; bar++) {
+      for (let b = 0; b < beats; b++) {
+        if (!compound && lv >= 1 && b + 1 < beats && b % 2 === 0 && r.bool(0.2)) { notes.push({ d: 2, t, v: b === 0 ? 1 : 0.7, bar }); t += 2; b++; continue; }
+        const pat = r.pick(compound ? compPats : simplePats);
+        pat.forEach((d, i) => { notes.push({ d, t, v: i === 0 ? (b === 0 ? 1 : beats === 4 && b === 2 ? 0.62 : 0.45) : 0.32, bar }); t += d; });
+      }
+    }
+    const total = beats * beatLen * 4;
+    if (Math.abs(t - total) > 1e-9) return null;
+    let p: FullPitch = { step: 0, alt: 0, oct: 5 };
+    const pitches = notes.map((_, i) => { if (i) { const d = p.oct * 7 + p.step + r.pick([-1, 1, -2, 2]); const st = ((d % 7) + 7) % 7; const q = { step: st, alt: sc[st].alt, oct: Math.floor(d / 7) }; if (midi(q) >= 64 && midi(q) <= 79) p = q; } return p; });
+    const audio: AudioSpec = {
+      events: [...notes.map((n, i) => ({ p: [pcode(pitches[i])], t: n.t, d: n.d * 0.9, v: n.v })), ...(lv <= 1 ? [0, 1, 2, 3].map(b => ({ p: ['C3'], t: b * beats * beatLen, d: beatLen * 0.9, v: 0.7 })) : [])],
+      bpm: compound ? 66 : 92, label: 'Fragmento rítmico',
+    };
+    const cols: StaffCol[] = [];
+    notes.forEach((n, i) => {
+      if (i && notes[i - 1].bar !== n.bar) cols.push({ bar: 'single' });
+      const f = FIGS.find(x => Math.abs(x[0] - n.d) < 1e-9);
+      cols.push({ n: [{ p: pcode(pitches[i]) }], dur: f ? f[1] : 'q', ...(f && f[2] ? { dots: f[2] } : {}) });
+    });
+    cols.push({ bar: 'final' });
+    const [num, den] = meter.split('/').map(Number) as [number, number];
+    const ch = choice(r, meter, METERS[Math.max(lv, 1) as Level].filter(x => x !== meter), lv === 0 ? 3 : 5);
+    return {
+      prompt: 'Escucha el fragmento y fíjate en los acentos. ¿En qué compás está?',
+      audio,
+      answer: ch.answer, answerTex: txt(`${ch.id}) ${meter}`),
+      hints: ['Marca el pulso con la mano y cuenta cuántos pulsos hay entre dos acentos fuertes.', ...(lv >= 2 ? ['Si cada pulso se divide naturalmente en tres (ta-ta-ta), el compás es compuesto (6/8, 9/8).'] : [])],
+      steps: [
+        step(`El fragmento escrito en ${meter}:`, { staff: { clefs: ['treble'], time: [num, den], cols }, audio }),
+        step(`Compás de **${meter}**: ${METER_EXPLAIN[meter]}.`),
+      ],
+    };
+  },
+});
+
+export const earGenerators: readonly Generator[] = [interval, chordEar, scaleEar, cadEar, degreeEar, melodyEar, meterEar];

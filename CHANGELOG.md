@@ -6,6 +6,24 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.38.0] — 2026-12-06
+
+**Teoría musical, segunda parte: armonía, forma y más oído.** Tres temas nuevos y 13 tipos de ejercicio que completan el temario de armonía del examen de ingreso a la Facultad de Música (UNAM) y a los conservatorios: armonía diatónica a cuatro voces, armonía cromática con modulación, forma y análisis, y cuatro tipos nuevos de entrenamiento auditivo.
+
+### Añadido
+
+- **Armonía diatónica** (4 tipos): grado, cifrado (con inversiones de tríadas y de séptimas) y función tonal de un acorde a cuatro voces; cadencias dentro de una progresión (auténtica perfecta e imperfecta, plagal, semicadencia, rota y, en Difícil, frigia y con el 6/4 cadencial); notas de adorno en una melodía cifrada (de paso, bordadura, apoyatura, retardo, anticipación y escapada); y el error de conducción de voces de un enlace (quintas y octavas paralelas, quinta u octava directa, cruzamiento, separación, sensible duplicada o sin resolver, 7.ª que no baja) o «ninguno».
+- **Armonía cromática y modulación** (3 tipos): dominantes secundarias V/x, V7/x, vii°7/x y viiø7/x (escribirlas, reconocerlas y decir a qué acorde resuelven); sexta napolitana y sextas aumentadas italiana, francesa y alemana (escribirlas y reconocerlas en el pentagrama); y modulación a tonalidades vecinas: reconocer la tonalidad nueva en un fragmento a cuatro voces (acorde pivote, V7 y tónica nueva), encontrar el acorde común de dos tonalidades y, en Difícil, modular por el séptimo disminuido enarmónico.
+- **Forma y análisis** (2 tipos): transformaciones de un motivo (transposición tonal y real, inversión tonal y real, retrogradación, retrogradación de la inversión, aumentación y disminución), para reconocerlas o escribirlas; formas (binaria, ternaria, rondó, tema con variaciones, binaria redondeada), frase y periodo (paralelo, contrastante, doble) y procedimientos en el pentagrama (repetición, secuencia, ostinato, nota pedal).
+- **Entrenamiento auditivo** (4 tipos nuevos): cadencias al oído, grados de la escala después de una cadencia I – IV – V – I (tres notas en Difícil), compás por sus acentos (binario, ternario, cuaternario; simple o compuesto) y comparar una melodía escrita con la que suena para encontrar la nota distinta.
+- Motor de armonía a cuatro voces (`src/core/music/harmony.ts`): acordes de cada grado con la sensible en menor, disposiciones que respetan tesituras y duplicaciones, detección de errores de conducción y búsqueda de una realización correcta para cada progresión.
+- El audio admite intensidad por nota, para marcar los acentos del compás.
+- Glosario: funciones tonales, cadencias, notas de adorno, conducción de voces, dominantes secundarias, napolitana y sextas aumentadas, modulación, transformaciones del motivo, formas y periodo.
+
+### Cambiado
+
+- Unidades de Teoría musical: «Lectura y ritmo», «Intervalos, escalas y tonalidades», «Acordes y armonía» y «Forma y oído».
+
 ## [0.37.0] — 2026-12-05
 
 **Teoría musical, primera parte, y una interfaz más ordenada.** Materia nueva con pentagrama dibujado, respuestas con notas y sonido en el navegador, desde lo básico hasta el nivel de los exámenes de ingreso a la Facultad de Música (UNAM) y a los conservatorios. Programación 2 se pospone. El panel lateral muestra ahora solo la materia actual, agrupada por unidades.

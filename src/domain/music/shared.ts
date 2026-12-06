@@ -88,6 +88,8 @@ export function choice(r: Rng, correct: string, wrong: string[], max = 5): { ans
 }
 /** Texto en una fórmula (la respuesta final): sin caracteres especiales de LaTeX. */
 export const txt = (s: string) => s.replace(/[#$%&_{}]/g, '').split('ª').map(x => `\\text{${x}}`).join('^{\\text{a}}');
+/** Texto con marcas de nota (⟪C#⟫) para una fórmula: el texto va en \\text y las notas quedan como marcas. */
+export const mixTex = (s: string) => s.split(/(⟪[^⟫]*⟫)/).map(part => part.startsWith('⟪') ? part : part ? txt(part) : '').join('');
 /** Notas para la respuesta final (fórmula): «⟪C#4⟫,\ ⟪E4⟫». */
 export const notesTex = (ps: Pitch[]) => ps.length ? ps.map(p => N(p)).join(',\\ ') : txt('ninguna');
 export const notesList = (ps: Pitch[]) => ps.map(p => N(p)).join(', ');
