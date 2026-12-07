@@ -26,7 +26,7 @@ El objetivo es que un agente de IA sin acceso a un navegador pueda practicar, re
 
 ## 1. Requisitos e instalación
 
-El modo sin interfaz es un único archivo JavaScript (`math-lab.mjs`, unos 165 KB) sin dependencias. Requiere **Node.js 20 o posterior**. No realiza peticiones de red.
+El modo sin interfaz es un único archivo JavaScript (`math-lab.mjs`, unos 2 MB) sin dependencias. Requiere **Node.js 20 o posterior**. No realiza peticiones de red.
 
 Existen tres formas de obtenerlo:
 
@@ -39,7 +39,7 @@ node math-lab.mjs --version
 
 La descarga también está disponible en la aplicación web, en el diálogo de ayuda.
 
-**b) Compilación desde el repositorio** (requiere acceso al repositorio privado).
+**b) Compilación desde el repositorio.**
 
 ```bash
 git clone https://github.com/omarPVP123131/Math-Lab.git
@@ -62,7 +62,7 @@ En el resto del documento se escribe `math-lab` para referirse a cualquiera de e
 
 **Ejercicio.** Se identifica por la terna `tipo/dificultad/semilla`, por ejemplo `c-roots/2/1234`. La generación es determinista: el mismo identificador produce exactamente el mismo enunciado, la misma respuesta y la misma solución en la CLI, en el protocolo y en la web (`https://<su-dominio>/#c-roots/2/1234`).
 
-**Tipos.** Veintisiete tipos en cinco temas (`sets`, `relations`, `functions`, `sequences` y `complex`). La lista completa está en el [catálogo](catalogo.md) y se obtiene con `math-lab types`.
+**Tipos.** 143 tipos en 33 temas de álgebra superior, cálculo, programación y teoría musical (versión 0.39.3). La lista completa está en el [catálogo](catalogo.md) y se obtiene con `math-lab types`.
 
 **Dificultad.** `1` (Básico), `2` (Normal), `3` (Intermedio) o `4` (Difícil). Desde la versión 0.35.0 hay cuatro niveles: los identificadores anteriores con `2` y `3` (entonces Intermedio y Avanzado) hoy corresponden a Normal e Intermedio; para obtener el mismo ejercicio que antes, sume 1 a la dificultad.
 
@@ -207,9 +207,9 @@ Los parámetros se validan contra el esquema publicado por `rpc.describe`; los p
 
 Parámetros:
 
-- `type`: identificador de tipo (`c-ops`, `c-div`, `c-powi`, `c-polar`, `c-moivre`, `c-roots`, `c-eq`, `s-ext`, `s-comp`, `s-rel`, `s-ops`, `s-simp`, `s-ident`, `s-vread`, `s-vshade`, `s-vcount`, `s-card`, `s-cart`).
-- `topic`: `complex` o `sets`. En `glossary` también se admite `general` (notación común a todos los temas).
-- `difficulty`: `1`, `2` o `3`. Por defecto, `1`.
+- `type`: identificador de tipo, por ejemplo `c-roots`, `s-simp`, `pw-num` o `mi-build` (lista completa en el [catálogo](catalogo.md) o con `catalog`).
+- `topic`: id de un tema (`sets`, `relations`, `functions`, `sequences`, `binomial`, `induction`, `complex`, `polynomials`, `limits`, `derivatives`, `applications`, `integrals`, `techniques`, `expressions`, `conditionals`, `loops`, `routines`, `arrays`, `matrices`, `pointers`, `structs`, `sorting`, `writing`, `reading`, `rhythm`, `intervals`, `scales`, `keys`, `chords`, `harmony`, `chromatic`, `form` o `ear`). En `glossary` también se admite `general` (notación común a todos los temas).
+- `difficulty`: `1` (Básico), `2` (Normal), `3` (Intermedio) o `4` (Difícil). Por defecto, `1`.
 - `seed`: entero no negativo.
 - `id`: `tipo/dificultad/semilla`. En `glossary` limita el resultado a la notación que aparece en ese ejercicio; si se omite, el glosario no depende del ejercicio actual.
 - `index`: número de pista, empezando en 1.
@@ -431,6 +431,13 @@ El enunciado nunca incluye la respuesta. La respuesta solo se obtiene con `exerc
     }[];
     arrows?: ArrowsView;         // diagrama sagital, con los elementos resaltados en highlighted
     graph?: GraphView;           // grafo de una relación, con pares o elementos resaltados
+    table?: TableSpec;           // tabla del paso (rastreo de un programa)
+    code?: CodeListing;          // programa del paso en c, cpp, java y, si tienen versión, py y rs
+                                 // (p. ej. la solución de Escritura de programas)
+    byLang?: { py?: { text?: string; table?: TableSpec }; rs?: { text?: string; table?: TableSpec } };
+                                 // texto o tabla del paso cuando el listado se lee en Python o Rust
+    staff?: string;              // pentagrama descrito en palabras (Teoría musical)
+    audio?: string;              // notas del fragmento para escuchar (Teoría musical)
   }[];
 }
 ```

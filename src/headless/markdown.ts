@@ -24,7 +24,7 @@ export function mdCatalog(c: Catalog, ctx: MdContext = {}): string {
   }
   out.push(`Dificultades: ${c.difficulties.map(d => `${d.value} = ${d.label}`).join(', ')}.`);
   out.push(`Formato de identificador: ${c.idFormat}.`);
-  if (ctx.cli) out.push('', 'Siguiente paso: `math-lab new --type <id> --difficulty <1-3>`');
+  if (ctx.cli) out.push('', 'Siguiente paso: `math-lab new --type <id> --difficulty <1-4>`');
   return out.join('\n');
 }
 
@@ -121,13 +121,14 @@ function graphLines(g: GraphView, indent: string): string[] {
 }
 
 /** Programa en cada lenguaje, como bloques de código (Python y Rust, si tienen versión; si no, la razón). */
-function codeLines(code: CodeListing): string[] {
-  const out = (['c', 'cpp', 'java'] as const).flatMap(l => [`**${{ c: 'C', cpp: 'C++', java: 'Java' }[l]}**`, '', '```' + l, code[l], '```', '']);
-  if (code.py !== undefined) out.push('**Python**', '', '```python', code.py, '```', '');
+function codeLines(code: CodeListing, indent = ''): string[] {
+  const block = (title: string, lang: string, src: string) => [`**${title}**`, '', '```' + lang, ...src.split('\n'), '```', ''];
+  const out = (['c', 'cpp', 'java'] as const).flatMap(l => block({ c: 'C', cpp: 'C++', java: 'Java' }[l], l, code[l]));
+  if (code.py !== undefined) out.push(...block('Python', 'python', code.py));
   else if (code.noPy) out.push(`**Python**: ${code.noPy}`, '');
-  if (code.rs !== undefined) out.push('**Rust**', '', '```rust', code.rs, '```', '');
+  if (code.rs !== undefined) out.push(...block('Rust', 'rust', code.rs));
   else if (code.noRs) out.push(`**Rust**: ${code.noRs}`, '');
-  return out.slice(0, -1);
+  return out.slice(0, -1).map(l => (l ? indent + l : l));
 }
 /** Tabla Markdown (las barras dentro de una celda se escapan). */
 function tableLines(t: TableSpec, indent: string): string[] {
@@ -144,6 +145,12 @@ export function mdSolution(s: SolutionView): string {
     if (st.arrows) out.push('', ...arrowLines(st.arrows, '   '));
     if (st.graph) out.push('', ...graphLines(st.graph, '   '));
     if (st.table) out.push('', ...tableLines(st.table, '   '));
+    if (st.code) out.push('', ...codeLines(st.code, '   '));
+    for (const [l, v] of Object.entries(st.byLang ?? {})) {
+      const name = l === 'py' ? 'Python' : 'Rust';
+      if (v.text) out.push('', `   - En ${name}: ${v.text}`);
+      if (v.table) out.push('', ...(v.text ? [] : [`   - En ${name}:`, '']), ...tableLines(v.table, '   '));
+    }
     if (st.staff) out.push('', `   - Pentagrama: ${st.staff}`);
     if (st.audio) out.push('', `   - Audio: ${st.audio}`);
     out.push('');

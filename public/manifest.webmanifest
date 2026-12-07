@@ -1,7 +1,7 @@
 {
   "name": "Math Lab",
   "short_name": "Math Lab",
-  "description": "Ejercicios procedurales de álgebra superior, cálculo y programación en C, C++ y Java, con verificación exacta, pistas y soluciones paso a paso.",
+  "description": "Ejercicios procedurales de álgebra superior, cálculo, programación (C, C++, Java, Python y Rust) y teoría musical, con verificación exacta, pistas y soluciones paso a paso.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

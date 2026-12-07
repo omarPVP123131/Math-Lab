@@ -51,7 +51,7 @@ Opciones:
   -h, --help             Muestra esta ayuda.
   -v, --version          Muestra la versión.
 
-Temas: complex, sets. Dificultades: 1 (Básico), 2 (Normal), 3 (Intermedio), 4 (Difícil).
+Temas: ver math-lab types (álgebra superior, cálculo, programación y teoría musical). Dificultades: 1 (Básico), 2 (Normal), 3 (Intermedio), 4 (Difícil).
 Identificador de ejercicio: tipo/dificultad/semilla, por ejemplo c-eq/2/1234.
 Documentación completa: docs/headless.md`;
 
@@ -148,7 +148,10 @@ function serveLines(onLine: (line: string) => unknown) {
     const res = onLine(line);
     if (res !== null && res !== undefined) process.stdout.write(JSON.stringify(res) + '\n');
   });
-  rl.on('close', () => process.exit(0));
+  // Al cerrarse stdin, salir solo cuando stdout haya entregado todo: una respuesta de más de 64 KB
+  // no cabe en el búfer del pipe y process.exit() inmediato la cortaría (y perdería las siguientes).
+  // El callback de write() se llama cuando se vació todo lo escrito antes, en orden.
+  rl.on('close', () => { process.stdout.write('', () => process.exit(0)); });
 }
 
 function serveMcp(session: Session) {

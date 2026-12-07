@@ -1,7 +1,8 @@
 // Pruebas del modo sin interfaz: normalización, API, sesión, JSON-RPC, MCP y CLI por stdio.
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { GENERATORS, makeExercise } from '../src/domain/registry';
+import { GENERATORS, makeExercise, sampleAnswerKinds } from '../src/domain/registry';
+import { ANSWER_KINDS_DATA } from '../src/domain/answer-kinds.gen';
 import type { Difficulty, Exercise } from '../src/domain/types';
 import { answerFields } from '../src/domain/answer-fields';
 import { applyReveal, applySubmit, emptyStats, freshAttempt } from '../src/domain/practice';
@@ -13,8 +14,8 @@ import { Session } from '../src/headless/session';
 import { call, handle, OPERATIONS, RPC_ERRORS, RpcError } from '../src/headless/protocol';
 import { createMcpServer } from '../src/headless/mcp';
 import { VERSION } from '../src/headless/version';
-import { mdExercise } from '../src/headless/markdown';
-import { exerciseView } from '../src/headless/api';
+import { mdExercise, mdSolution } from '../src/headless/markdown';
+import { catalog, exerciseView, solutionView } from '../src/headless/api';
 
 let failed = 0, passed = 0;
 function ok(cond: unknown, name: string, detail?: unknown) {
@@ -273,6 +274,45 @@ for (const [id, answers] of plain) {
   ok(gt.status === 0 && JSON.parse(gt.stdout).sections[0].id === 'sets', 'cli glossary por tema en JSON', gt.stderr);
   const bad = run(['show', 'x/y']);
   ok(bad.status === 2, 'cli: argumento no válido → código 2');
+  // Entrada canalizada y stdin cerrado de inmediato: una respuesta de más de 64 KB llega completa y la siguiente no se pierde.
+  const big = run(['rpc', '--no-state'], '{"jsonrpc":"2.0","id":1,"method":"glossary","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"syntax.guide","params":{}}\n');
+  const bigLines = big.stdout.split('\n').filter(Boolean);
+  let parsed: { id: number }[] = [];
+  try { parsed = bigLines.map(l => JSON.parse(l)); } catch { /* JSON truncado */ }
+  ok(big.stdout.length > 70000 && parsed.length === 2 && parsed[0].id === 1 && parsed[1].id === 2, 'cli rpc: respuesta grande completa al cerrar stdin', `${big.stdout.length} bytes, ${bigLines.length} líneas`);
+}
+
+// ── Tabla precalculada de tipos de respuesta y catálogo rápido ───────────────
+{
+  const stale = GENERATORS.filter(g => (ANSWER_KINDS_DATA[g.id] ?? []).join() !== sampleAnswerKinds(g.id).join()).map(g => g.id);
+  ok(stale.length === 0, 'answer-kinds.gen.ts al día (npm run docs:catalog)', stale.join(', '));
+  const extra = Object.keys(ANSWER_KINDS_DATA).filter(id => !GENERATORS.some(g => g.id === id));
+  ok(extra.length === 0, 'answer-kinds.gen.ts sin tipos de más', extra.join(', '));
+  const t0 = Date.now(); catalog(); const ms = Date.now() - t0;
+  ok(ms < 1500, `catálogo en frío sin muestrear ejercicios (${ms} ms)`);
+}
+
+// ── Escritura de programas: la solución trae el código ───────────────────────
+{
+  const pw = GENERATORS.filter(g => g.id.startsWith('pw-'));
+  ok(pw.length === 7, 'siete tipos de Escritura de programas');
+  for (const g of pw) for (const d of [1, 4] as Difficulty[]) {
+    const ex = makeExercise(g.id, d, 3);
+    const sv = solutionView(ex);
+    const st = sv.steps.find(s => s.code);
+    ok(!!st && /\w+\s*\(/.test(st.code!.c) && !!st.code!.java && !!st.code!.cpp, `${g.id}/${d}: la solución trae el código`);
+    const md = mdSolution(sv);
+    ok(md.includes('```c\n') && md.includes('```java\n') && md.includes('```cpp\n'), `${g.id}/${d}: el código de la solución aparece en Markdown`);
+  }
+}
+
+// ── MCP: herramienta desconocida como resultado con isError ──────────────────
+{
+  const mcp = createMcpServer(new Session(), { name: 'math-lab', title: 'Math Lab', version: VERSION });
+  const r = mcp.handle({ jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name: 'no_existe', arguments: {} } }) as { result?: { isError: boolean; content: { text: string }[] } };
+  ok(r.result?.isError === true && r.result.content[0].text.includes('new_exercise'), 'mcp: herramienta desconocida → isError con la lista de herramientas');
+  const init = mcp.handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } }) as { result: { instructions: string } };
+  ok(/cálculo/.test(init.result.instructions) && /teoría musical/.test(init.result.instructions) && /4 Difícil/.test(init.result.instructions), 'mcp: las instrucciones describen todas las materias y los 4 niveles');
 }
 
 console.log(`headless: ${failed ? `${failed} fallos, ` : ''}${passed} comprobaciones correctas`);

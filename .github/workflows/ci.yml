@@ -73,7 +73,7 @@ jobs:
       - name: Compilación
         run: npm run build
       - name: Catálogo actualizado
-        run: npm run docs:catalog && git diff --exit-code docs/catalogo.md docs/glosario.md
+        run: npm run docs:catalog && git diff --exit-code docs/catalogo.md docs/glosario.md src/domain/catalog.gen.ts src/domain/answer-kinds.gen.ts src/domain/shortcuts.gen.ts
       - uses: actions/upload-artifact@v4
         if: matrix.node == 20
         with:

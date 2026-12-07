@@ -5,12 +5,13 @@ import { OPERATIONS, operationByTool, call, RpcError, RPC_ERRORS, type JsonSchem
 import { mdGlossary, toMarkdown } from './markdown';
 import { SYNTAX_GUIDE, catalog, glossary } from './api';
 import type { Session } from './session';
+import { TOPIC_ORDER } from '../domain/types';
 
 export const MCP_PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'] as const;
 
 export interface ServerInfo { name: string; title: string; version: string }
 
-const INSTRUCTIONS = `Math Lab genera ejercicios de álgebra superior (conjuntos, relaciones, funciones, progresiones aritméticas y números complejos), califica respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso.
+const INSTRUCTIONS = `Math Lab genera ejercicios de álgebra superior (conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios), cálculo (límites, derivadas e integrales), programación (rastreo y escritura de programas en C, C++, Java, Python y Rust) y teoría musical (lectura, intervalos, escalas, acordes, armonía, forma y entrenamiento auditivo), en cuatro niveles: 1 Básico, 2 Normal, 3 Intermedio y 4 Difícil. Califica respuestas con aritmética exacta (y el código con casos de prueba) y ofrece pistas graduales y soluciones paso a paso.
 
 Flujo recomendado:
 1. list_exercise_types para conocer los tipos (opcional).
@@ -32,8 +33,8 @@ const PROMPTS = [{
   title: 'Sesión de práctica',
   description: 'Guía una sesión de práctica: plantea ejercicios, espera la respuesta del usuario, la califica y explica.',
   arguments: [
-    { name: 'topic', description: 'sets, relations, functions, sequences, binomial, induction, complex o polynomials (opcional)', required: false },
-    { name: 'difficulty', description: '1, 2 o 3 (opcional)', required: false },
+    { name: 'topic', description: `Id de un tema (opcional): ${TOPIC_ORDER.join(', ')}`, required: false },
+    { name: 'difficulty', description: '1 (Básico), 2 (Normal), 3 (Intermedio) o 4 (Difícil) (opcional)', required: false },
     { name: 'count', description: 'Número de ejercicios (opcional, por defecto 5)', required: false },
   ],
 }];
@@ -58,7 +59,8 @@ export function createMcpServer(session: Session, info: ServerInfo) {
 
   function callTool(name: string, args: unknown) {
     const op = operationByTool.get(name);
-    if (!op) throw new RpcError(RPC_ERRORS.invalidParams, `Herramienta desconocida "${name}".`);
+    // Herramienta desconocida: resultado con isError (no error de protocolo) para que el modelo pueda corregirse.
+    if (!op) return { content: [{ type: 'text', text: `Error: herramienta desconocida "${name}". Herramientas: ${OPERATIONS.map(o => o.tool).join(', ')}.` }], isError: true };
     try {
       const result = call(session, op.method, args ?? {});
       return { content: [{ type: 'text', text: toMarkdown(op.method, result) }], structuredContent: result as Record<string, unknown>, isError: false };

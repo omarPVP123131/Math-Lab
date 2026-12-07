@@ -76,7 +76,7 @@ export const randomSeed = (): number => Math.floor(Math.random() * 1e9);
 export function createExercise(p: NewExerciseParams = {}, random: () => number = Math.random): Exercise {
   if (p.topic !== undefined && !TOPICS.includes(p.topic)) throw new ApiError('invalid_params', `Tema desconocido "${p.topic}". Valores: ${TOPICS.join(', ')}.`);
   if (p.type !== undefined && !byId(p.type)) throw new ApiError('not_found', `Tipo de ejercicio desconocido "${p.type}". Consulte el catálogo.`);
-  if (p.difficulty !== undefined && !DIFFICULTIES.includes(p.difficulty)) throw new ApiError('invalid_params', 'La dificultad debe ser 1, 2 o 3.');
+  if (p.difficulty !== undefined && !DIFFICULTIES.includes(p.difficulty)) throw new ApiError('invalid_params', 'La dificultad debe ser 1, 2, 3 o 4.');
   if (p.seed !== undefined && (!Number.isSafeInteger(p.seed) || p.seed < 0)) throw new ApiError('invalid_params', 'La semilla debe ser un entero no negativo.');
   const pool = p.topic ? byTopic(p.topic) : GENERATORS;
   const type = p.type ?? pool[Math.floor(random() * pool.length)].id;
@@ -270,8 +270,15 @@ export interface GraphView {
   highlightedElements?: string[];
   caption?: string;
 }
-/** `table`: tabla del paso (rastreo de un programa); las celdas son texto con `código` y $LaTeX$. */
-export interface StepView { n: number; text: string; math?: string; venn?: VennView[]; arrows?: ArrowsView; graph?: GraphView; table?: TableSpec; staff?: string; audio?: string }
+/**
+ * `table`: tabla del paso (rastreo de un programa); las celdas son texto con `código` y $LaTeX$.
+ * `code`: programa del paso en cada lenguaje (p. ej. la solución de Escritura de programas).
+ * `byLang`: texto y tabla del paso cuando el listado se lee en Python o en Rust, si difieren.
+ */
+export interface StepView {
+  n: number; text: string; math?: string; venn?: VennView[]; arrows?: ArrowsView; graph?: GraphView; table?: TableSpec;
+  code?: CodeListing; byLang?: Partial<Record<'py' | 'rs', { text?: string; table?: TableSpec }>>; staff?: string; audio?: string;
+}
 export interface SolutionView { id: string; answer: string; steps: StepView[] }
 
 function regionName(vars: string[], row: Record<string, boolean>): string {
@@ -318,6 +325,8 @@ export function solutionView(ex: Exercise): SolutionView {
       ...(s.arrows ? { arrows: arrowsView(s.arrows) } : {}),
       ...(s.graph ? { graph: graphView(s.graph) } : {}),
       ...(s.table ? { table: s.table } : {}),
+      ...(s.code ? { code: s.code } : {}),
+      ...(s.byLang && Object.keys(s.byLang).length ? { byLang: s.byLang } : {}),
       ...(s.staff ? { staff: describeStaff(s.staff, true) } : {}),
       ...(s.audio ? { audio: describeAudio(s.audio) } : {}),
     })),

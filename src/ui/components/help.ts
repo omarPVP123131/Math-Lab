@@ -42,7 +42,9 @@ export function HelpDialog(): { el: HTMLDialogElement; open(): void } {
       h('div', { class: 'help-cli-actions' },
         h('a', { class: 'btn sm', href: './math-lab.mjs', download: 'math-lab.mjs', html: iconLabel('download', 'Descargar math-lab.mjs') }),
         copy)),
-    h('p', { class: 'help-foot muted' }, `Las respuestas se verifican con aritmética exacta en el navegador. Bibliotecas: KaTeX ${VENDOR.katex.version} y MathLive ${VENDOR.mathlive.version}, servidas desde este mismo sitio.`));
+    h('p', { class: 'help-foot muted' }, `Las respuestas se verifican con aritmética exacta en el navegador. Bibliotecas: KaTeX ${VENDOR.katex.version} y MathLive ${VENDOR.mathlive.version}, servidas desde este mismo sitio.`),
+    h('p', { class: 'help-foot muted' }, 'Math Lab © 2026 omarPVP123131. Software libre con licencia AGPL-3.0: puede usarlo, estudiarlo y compartirlo, conservando este crédito. ',
+      h('a', { href: 'https://github.com/omarPVP123131/Math-Lab', target: '_blank', rel: 'noopener' }, 'Código fuente')));
   el.addEventListener('click', ev => { if (ev.target === el) el.close(); });
   return { el, open: () => el.showModal() };
 }

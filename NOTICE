@@ -1,0 +1,28 @@
+Math Lab
+Copyright (C) 2026 omarPVP123131 <https://github.com/omarPVP123131>
+
+Este programa es software libre: puede redistribuirlo y/o modificarlo bajo los
+términos de la Licencia Pública General Affero de GNU (GNU AGPL), versión 3 o
+(a su elección) cualquier versión posterior, publicada por la Free Software
+Foundation. El texto completo está en el archivo LICENSE.
+
+Este programa se distribuye con la esperanza de que sea útil, pero SIN NINGUNA
+GARANTÍA; ni siquiera la garantía implícita de COMERCIABILIDAD o IDONEIDAD PARA
+UN PROPÓSITO PARTICULAR. Consulte la GNU AGPL para más detalles.
+
+Términos adicionales (sección 7, inciso b, de la GNU AGPL versión 3)
+--------------------------------------------------------------------
+Toda copia, versión modificada u obra que contenga este programa, incluida la
+que se ofrezca a usuarios a través de una red, debe conservar el siguiente aviso
+de atribución en sus Avisos Legales Apropiados y en un lugar visible de su
+interfaz (por ejemplo, el pie de página o el diálogo de ayuda):
+
+    Basado en Math Lab, © 2026 omarPVP123131
+    https://github.com/omarPVP123131/Math-Lab
+
+Historial de licencias
+----------------------
+- Versiones 0.2.0 a 0.39.1: licencia MIT.
+- Versión 0.39.2: todos los derechos reservados.
+- Desde la versión 0.39.3: GNU AGPL versión 3 o posterior, con los términos
+  adicionales anteriores.

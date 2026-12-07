@@ -6,6 +6,25 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.39.3] — 2026-12-07
+
+**Math Lab vuelve a ser gratuito y de código abierto, ahora con la GNU AGPL versión 3 o posterior** y un término adicional de atribución (sección 7 b): toda copia o versión modificada, incluida la que se publique como sitio web, debe conservar el crédito «Basado en Math Lab, © 2026 omarPVP123131» y publicar su código con la misma licencia. Además se corrigen los hallazgos del informe del modo sin interfaz sobre la versión 0.39.1.
+
+### Cambiado
+
+- `LICENSE` contiene el texto oficial de la GNU AGPL 3.0; el aviso de copyright, el término de atribución y el historial de licencias están en `NOTICE`. `package.json` declara `AGPL-3.0-or-later`.
+- La guía de contribución explica que lo aportado se publica con esa licencia y que el titular puede distribuirlo también con otras.
+- Vuelven los enlaces al código fuente en la pantalla de carga y en la descripción del modo sin interfaz; el diálogo de ayuda muestra el crédito y la licencia. La imagen para compartir dice «Software libre».
+
+### Corregido
+
+- **RPC y MCP por stdio** (H-01): al cerrarse stdin justo después de enviar las peticiones, el proceso salía antes de vaciar stdout; las respuestas de más de 64 KB llegaban cortadas en 65 536 bytes y las siguientes se perdían, con código de salida 0. Ahora sale cuando stdout entregó todo.
+- **Escritura de programas** (H-02): la solución del modo sin interfaz anunciaba el código y no lo traía. Cada paso incluye ahora su programa (`code`, en C, C++, Java y, si tiene versión, Python y Rust) y, cuando difieren, el texto y la tabla en Python o Rust (`byLang`); el Markdown los muestra en bloques de código.
+- **Catálogo en frío** (H-03): tardaba entre 11 y 17 s en cada proceso nuevo porque generaba 80 ejercicios por tipo para conocer sus tipos de respuesta. Ahora se leen de `src/domain/answer-kinds.gen.ts`, que `npm run docs:catalog` regenera y las pruebas comparan con la muestra: `math-lab types` responde en menos de 0,1 s.
+- **Textos desactualizados** (H-04): la ayuda de la CLI, la sugerencia de `types` (`--difficulty <1-4>`), las instrucciones y el prompt de MCP, el mensaje de dificultad no válida, la descripción del manifiesto y `docs/headless.md` (tipos, temas, dificultades, tamaño del archivo y campos de cada paso de la solución) describen ya las cuatro materias y los cuatro niveles.
+- MCP: una herramienta desconocida devuelve un resultado con `isError` y la lista de herramientas, en lugar de un error de protocolo.
+- El sitio sirve `/favicon.ico`.
+
 ## [0.39.2] — 2026-12-06
 
 **Cambio de licencia: Math Lab pasa a ser software propietario.** Desde esta versión el código, los generadores procedurales y los algoritmos de verificación son © 2026 omarPVP123131, con todos los derechos reservados (véase [LICENSE](LICENSE)). Las versiones 0.39.1 y anteriores se publicaron bajo la licencia MIT, que sigue rigiendo solo las copias de esas versiones.
@@ -1197,7 +1216,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.2...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.3...HEAD
+[0.39.3]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.2...v0.39.3
 [0.39.2]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.1...v0.39.2
 [0.39.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.0...v0.39.1
 [0.39.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.38.1...v0.39.0

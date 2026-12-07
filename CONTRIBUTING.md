@@ -1,6 +1,8 @@
 # Guía de contribución
 
-Math Lab es software propietario (véase [LICENSE](LICENSE)). Este documento describe el entorno de desarrollo, las convenciones del proyecto y los procedimientos para los cambios más habituales. Solo se aceptan contribuciones de personas autorizadas por el titular y que le cedan los derechos de autor de lo aportado.
+Gracias por su interés en contribuir a Math Lab. Este documento describe el entorno de desarrollo, las convenciones del proyecto y los procedimientos para los cambios más habituales.
+
+**Licencia de las contribuciones.** Math Lab se distribuye bajo la GNU AGPL versión 3 o posterior (véanse [LICENSE](LICENSE) y [NOTICE](NOTICE)). Al abrir un pull request, usted declara que es autor de lo que aporta y acepta que se publique bajo esa licencia; además, otorga a omarPVP123131, titular del proyecto, permiso para distribuirlo también bajo otras licencias. Así el proyecto conserva un único titular y puede seguir decidiendo su licencia.
 
 ## Entorno de desarrollo
 

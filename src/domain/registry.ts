@@ -1,5 +1,6 @@
 // Registro central de generadores (carga síncrona de todas las áreas): modo sin interfaz, pruebas y
 // documentación. La web usa catalog.ts (metadatos) y loader.ts (código de cada tema bajo demanda).
+import { ANSWER_KINDS_DATA } from './answer-kinds.gen';
 import { algebraGenerators } from './algebra';
 import { calculusGenerators } from './calculus';
 import { programmingGenerators } from './programming';
@@ -32,16 +33,25 @@ export function makeTier(id: string, t: Tier, seed: number): Exercise {
  * en los niveles finitos e intervalo en el difícil), en orden de aparición. Se muestrean varias semillas por nivel.
  */
 const kindsCache = new Map<string, AnswerSpec['kind'][]>();
-/** Tipos de respuesta que puede pedir un generador (en orden de aparición), según una muestra fija de semillas. */
-export function answerKindsOf(id: string): AnswerSpec['kind'][] {
-  const hit = kindsCache.get(id);
-  if (hit) return hit;
+/** Tipos de respuesta de un generador calculados con la muestra fija de semillas (lento: 80 ejercicios). */
+export function sampleAnswerKinds(id: string): AnswerSpec['kind'][] {
   const kinds: AnswerSpec['kind'][] = [];
   for (const d of [1, 2, 3, 4] as Difficulty[])
     for (let seed = 1; seed <= 20; seed++) {
       const k = makeExercise(id, d, seed).answer.kind;
       if (!kinds.includes(k)) kinds.push(k);
     }
+  return kinds;
+}
+/**
+ * Tipos de respuesta que puede pedir un generador (en orden de aparición). Se leen de la tabla precalculada
+ * (answer-kinds.gen.ts, que `npm run docs:catalog` regenera y las pruebas comparan con la muestra); un tipo
+ * que no esté en la tabla se muestrea al vuelo.
+ */
+export function answerKindsOf(id: string): AnswerSpec['kind'][] {
+  const hit = kindsCache.get(id);
+  if (hit) return hit;
+  const kinds = ANSWER_KINDS_DATA[id] ? [...ANSWER_KINDS_DATA[id]] : sampleAnswerKinds(id);
   kindsCache.set(id, kinds);
   return kinds;
 }

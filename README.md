@@ -1,8 +1,8 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.39.2-4f46e5)
-![Licencia](https://img.shields.io/badge/licencia-propietaria-red)
+![Versión](https://img.shields.io/badge/versión-0.39.3-4f46e5)
+![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
 **Abrir la aplicación: [math-lab-iota.vercel.app](https://math-lab-iota.vercel.app)**
@@ -197,4 +197,9 @@ public/        Service worker, manifiesto e iconos
 
 ## Licencia
 
-Software propietario: © 2026 omarPVP123131, todos los derechos reservados. Consulte [LICENSE](LICENSE). Las versiones 0.39.1 y anteriores se publicaron bajo la licencia MIT.
+Math Lab © 2026 omarPVP123131. Es software libre bajo la [GNU AGPL versión 3 o posterior](LICENSE), con un término adicional de atribución (véase [NOTICE](NOTICE)):
+
+- Puede usarlo, estudiarlo, modificarlo y compartirlo, también con fines comerciales.
+- Toda copia o versión modificada, **incluida una publicada como sitio web**, debe conservar el crédito «Basado en Math Lab, © 2026 omarPVP123131» y publicar su código fuente completo bajo la misma licencia.
+
+Las versiones 0.39.1 y anteriores se publicaron bajo la licencia MIT y la 0.39.2 con todos los derechos reservados.

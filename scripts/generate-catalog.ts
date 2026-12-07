@@ -2,7 +2,7 @@
 // glosario de notación y src/domain/catalog.gen.ts, los metadatos que la web usa sin cargar los
 // generadores (npm run docs:catalog). Cada ejemplo es reproducible con su identificador.
 import { writeFileSync } from 'node:fs';
-import { answerKindsOf, byTopic, GENERATORS, makeExercise } from '../src/domain/registry';
+import { answerKindsOf, byTopic, GENERATORS, makeExercise, sampleAnswerKinds } from '../src/domain/registry';
 import { AREA_LABEL, AREA_ORDER, AREA_TOPICS, TOPIC_LABEL, TOPIC_ORDER, DIFFICULTY_LABEL, type AnswerSpec, type Difficulty } from '../src/domain/types';
 import { answerFields } from '../src/domain/answer-fields';
 import { glossary } from '../src/headless/api';
@@ -100,6 +100,16 @@ writeFileSync('src/domain/catalog.gen.ts', [
   'export const CATALOG_DATA: readonly GeneratorInfo[] = [',
   ...GENERATORS.map(g => `  ${JSON.stringify({ id: g.id, topic: g.topic, title: g.title, description: g.description })},`),
   '];',
+  '',
+].join('\n'));
+writeFileSync('src/domain/answer-kinds.gen.ts', [
+  '// Generado por `npm run docs:catalog` a partir del registro de generadores. No se edita a mano:',
+  '// el catálogo del modo sin interfaz lo usa para no generar 80 ejercicios por tipo al arrancar.',
+  "import type { AnswerSpec } from './types';",
+  '',
+  "export const ANSWER_KINDS_DATA: Readonly<Record<string, readonly AnswerSpec['kind'][]>> = {",
+  ...GENERATORS.map(g => `  ${JSON.stringify(g.id)}: ${JSON.stringify(sampleAnswerKinds(g.id))},`),
+  '};',
   '',
 ].join('\n'));
 writeFileSync('src/domain/shortcuts.gen.ts', [
