@@ -71,6 +71,8 @@ La prueba `tests/e2e/accesibilidad.spec.ts` se ejecuta en la integración contin
 
 `tests/e2e/calculo.spec.ts` comprueba la página de Cálculo, los dominios escritos como unión de intervalos, los mensajes de los errores habituales en los límites y la ausencia de infracciones de axe con la solución abierta (tabla de signos y derivada por definición).
 
+`tests/e2e/geometria.spec.ts` comprueba la página de Geometría analítica, respuestas de tipo vector, ecuación y paramétricas escritas en formas equivalentes, que el teclado en pantalla abra la capa «xyz» en esos campos y la ausencia de infracciones de axe con la solución abierta. Cada gráfica es un `svg` con `role="img"` y un `aria-label` que nombra sus elementos y las coordenadas de los puntos rotulados.
+
 `tests/e2e/adaptacion.spec.ts` comprueba la ausencia de desplazamiento horizontal entre 320 y 1366 px y el tamaño de los objetivos táctiles.
 
 Las pruebas automáticas no sustituyen a la revisión manual. Antes de publicar cambios en la interfaz conviene recorrer el flujo con NVDA o VoiceOver.

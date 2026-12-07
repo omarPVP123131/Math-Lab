@@ -202,6 +202,24 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .dg-edge.on { stroke: var(--accent); stroke-width: 2.4; }
 .dg-head { fill: var(--muted); }
 .dg-head.on { fill: var(--accent); }
+/* Gráficas de Geometría analítica */
+.plot { max-width: 100%; height: auto; }
+.gp-grid { fill: none; stroke: var(--line); stroke-width: 1; }
+.gp-axis { stroke: var(--muted); stroke-width: 1.4; }
+.gp-axname { font: italic 600 14px Georgia, serif; fill: var(--muted); }
+.gp-tick { font: 10px var(--font); fill: var(--muted); }
+.gp-path { fill: none; stroke: var(--v-line); stroke-width: 2; stroke-linejoin: round; }
+.gp-path.dash { stroke-dasharray: 6 4; stroke-width: 1.5; }
+.gp-path.fill { fill: var(--v-fill); fill-opacity: .28; }
+.gp-path.on { stroke: var(--accent); stroke-width: 2.6; }
+.gp-vec { stroke: var(--v-line); stroke-width: 2; }
+.gp-vec.on { stroke: var(--accent); stroke-width: 2.6; }
+.gp-head { fill: var(--muted); }
+.gp-head.on { fill: var(--accent); }
+.gp-pt { fill: var(--v-line); stroke: var(--panel); stroke-width: 1.2; }
+.gp-pt.on { fill: var(--accent); }
+.gp-label { font: 600 13px var(--font); fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
+.gp-label.on { fill: var(--accent); }
 
 /* ---- Ayuda ---- */
 .help { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); padding: 1.4rem 1.6rem; width: min(820px, 94vw); box-shadow: var(--shadow); }

@@ -35,13 +35,13 @@ export const DIFFICULTY_HINT: Record<Difficulty, string> = {
 };
 /**
  * Materias (áreas de las matemáticas). Cada una agrupa temas y vive en su propia carpeta
- * (src/domain/<área>/), con sus generadores y su cargador por tema. Geometría está declarada, sin
- * temas todavía: la interfaz la muestra como «Próximamente». Para añadir un tema a
+ * (src/domain/<área>/), con sus generadores y su cargador por tema. Una materia sin temas se muestra como
+ * «Próximamente». Para añadir un tema a
  * una materia: su tipo de temas, sus etiquetas, su entrada en AREA_TOPICS y su carpeta
  * (véase docs/arquitectura.md).
  */
 export type Area = 'algebra' | 'calculus' | 'geometry' | 'programming' | 'music';
-export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior', calculus: 'Cálculo', geometry: 'Geometría', programming: 'Programación 1', music: 'Teoría musical' };
+export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior', calculus: 'Cálculo', geometry: 'Geometría analítica', programming: 'Programación 1', music: 'Teoría musical' };
 /** Nombre corto, para el selector de materia. */
 export const AREA_SHORT: Record<Area, string> = { algebra: 'Álgebra', calculus: 'Cálculo', geometry: 'Geometría', programming: 'Programación', music: 'Música' };
 /** Segmento de la dirección de la página de cada materia (#materia/<segmento>). */
@@ -50,26 +50,25 @@ export const AREA_SLUG: Record<Area, string> = { algebra: 'algebra', calculus: '
 export const AREA_BLURB: Record<Area, string> = {
   algebra: 'Conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios.',
   calculus: 'Dominio y límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (sustitución, por partes y trigonométricas).',
-  geometry: 'Los temas de Geometría se añadirán en próximas versiones.',
+  geometry: 'Recta, circunferencia, parábola, elipse e hipérbola; vectores, producto punto y cruz; ecuaciones paramétricas; recta y plano en el espacio, con sus distancias e intersecciones. Cada solución trae su gráfica.',
   programming: 'Programas en C, C++, Java, Python y Rust: lectura y rastreo (expresiones, decisiones, ciclos, funciones, arreglos, apuntadores, estructuras, búsqueda y ordenamiento) y escritura de funciones verificadas con casos de prueba.',
   music: 'Del pentagrama a la armonía: lectura en todas las claves, ritmo y compases, intervalos, escalas, armaduras, acordes y entrenamiento auditivo, con el nivel que piden los exámenes de ingreso a la Facultad de Música y a los conservatorios.',
 };
-export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'programming', 'music', 'geometry'];
+export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'geometry', 'programming', 'music'];
 export const areaBySlug = (slug: string): Area | undefined => AREA_ORDER.find(a => AREA_SLUG[a] === slug);
 
 export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial' | 'induction' | 'polynomials';
 export type CalculusTopic = 'limits' | 'derivatives' | 'applications' | 'integrals' | 'techniques';
-/** Temas de Geometría: ninguno todavía. */
-export type GeometryTopic = never;
+export type GeometryTopic = 'line' | 'circle' | 'parabola' | 'conics' | 'vectors' | 'parametric' | 'line3d' | 'plane';
 export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops' | 'routines' | 'arrays' | 'matrices' | 'pointers' | 'structs' | 'sorting' | 'writing';
 export type MusicTopic = 'reading' | 'rhythm' | 'intervals' | 'scales' | 'keys' | 'chords' | 'harmony' | 'chromatic' | 'form' | 'ear';
 export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | ProgrammingTopic | MusicTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', form: 'Forma y análisis', ear: 'Entrenamiento auditivo' };
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
   calculus: ['limits', 'derivatives', 'applications', 'integrals', 'techniques'],
-  geometry: [],
+  geometry: ['line', 'circle', 'parabola', 'conics', 'vectors', 'parametric', 'line3d', 'plane'],
   programming: ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting', 'writing'],
   music: ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'harmony', 'chromatic', 'form', 'ear'],
 };
@@ -88,7 +87,11 @@ export const AREA_UNITS: Record<Area, readonly Unit[]> = {
     { title: 'Límites y derivadas', topics: ['limits', 'derivatives', 'applications'] },
     { title: 'Integración', topics: ['integrals', 'techniques'] },
   ],
-  geometry: [],
+  geometry: [
+    { title: 'Geometría analítica plana', topics: ['line', 'circle', 'parabola', 'conics'] },
+    { title: 'Vectores y ecuaciones paramétricas', topics: ['vectors', 'parametric'] },
+    { title: 'Recta y plano en el espacio', topics: ['line3d', 'plane'] },
+  ],
   programming: [
     { title: 'Fundamentos', topics: ['expressions', 'conditionals', 'loops', 'routines'] },
     { title: 'Datos en memoria', topics: ['arrays', 'matrices', 'pointers', 'structs'] },
@@ -126,6 +129,8 @@ export interface Step {
   staff?: StaffSpec;
   /** Fragmento que se puede escuchar (Teoría musical) */
   audio?: AudioSpec;
+  /** Gráfica en el plano o en el espacio (Geometría analítica) */
+  plot?: PlotSpec;
   /**
    * Texto y tabla del paso cuando el listado se ve en Python o en Rust (desde 0.36.0; p. ej. las opciones de un
    * ejercicio de completar el hueco escritas en ese lenguaje). Sin esto, el paso es el mismo en todos.
@@ -212,6 +217,17 @@ export interface StaffSpec { clefs: Clef[]; key?: number; time?: [number, number
 /** Fragmento que se puede escuchar: eventos con alturas («C4»), inicio y duración en tiempos y, opcional, intensidad `v` (0–1; acentos). */
 export interface AudioSpec { events: { p: string[]; t: number; d: number; v?: number }[]; bpm?: number; label?: string }
 
+/**
+ * Gráfica de Geometría analítica, con los elementos ya calculados (curvas como poligonales): en el plano (`dim` 2,
+ * `box` = [xmin, xmax, ymin, ymax], misma escala en los dos ejes) o en el espacio (`dim` 3, `box` = largo de los ejes
+ * [x, y, z], en perspectiva caballera). `mark` resalta un elemento (el de la respuesta).
+ */
+export interface PlotSpec { dim: 2 | 3; box: number[]; items: PlotItem[]; caption?: string }
+export type PlotItem =
+  | { t: 'pt'; p: number[]; label?: string; mark?: boolean }
+  | { t: 'path'; pts: number[][]; closed?: boolean; dash?: boolean; fill?: boolean; mark?: boolean; label?: string }
+  | { t: 'vec'; from: number[]; to: number[]; label?: string; mark?: boolean };
+
 export type AnswerSpec =
   | { kind: 'complex'; target: CS; form: 'binomial' | 'any' }
   | { kind: 'complexList'; targets: CS[]; form: 'binomial' | 'any'; label?: string }
@@ -249,7 +265,25 @@ export type AnswerSpec =
    * coma flotante sin importar el orden; lista vacía = «ninguno». Con `single`, se espera un solo número.
    * `noun`: cómo llamar a los valores en los mensajes (singular, plural).
    */
-  | { kind: 'reals'; targets: string[]; label?: string; single?: boolean; noun?: [string, string]; traps?: Trap<string[]>[] }
+  | { kind: 'reals'; targets: string[]; label?: string; single?: boolean; noun?: [string, string]; traps?: Trap<string[]>[]; /** Geometría: se acepta también una aproximación decimal con este error absoluto (p. ej. 0.01 = dos decimales). */ approx?: number }
+  /**
+   * Geometría analítica: punto o vector, componentes en orden (LaTeX exacto). Con `parallel`, vale cualquier múltiplo
+   * no nulo (vector director, vector normal); con `approx`, una aproximación decimal con ese error absoluto.
+   */
+  | { kind: 'vector'; target: string[]; label?: string; parallel?: boolean; approx?: number; noun?: 'punto' | 'vector'; traps?: Trap<string[]>[] }
+  /**
+   * Geometría analítica: ecuación en `vars` (x, y; x, y, z). Con `target` (LaTeX «F = G»), una sola ecuación que se compara
+   * salvo un factor constante (cualquier forma equivalente: general, ordinaria, punto-pendiente…). Con `affine`, el
+   * conjunto de puntos `point` + combinaciones de `dirs` (p. ej. una recta del espacio, en forma simétrica o como dos
+   * ecuaciones). `form` nombra la forma pedida (solo para la ayuda). Con `plane` (curva en el plano `v = value`, p. ej.
+   * $z = 2$), el alumno puede añadir esa ecuación del plano, separada por una coma.
+   */
+  | { kind: 'eq'; vars: string[]; target?: string; affine?: { point: number[]; dirs: number[][] }; label?: string; form?: string; traps?: Trap<string>[]; plane?: { v: string; value: number } }
+  /**
+   * Geometría analítica: parametrización de una curva (1 parámetro) o superficie (2) en `vars`. Es correcta si todos
+   * sus puntos cumplen las ecuaciones `on` (LaTeX «F = G») y no es degenerada.
+   */
+  | { kind: 'param'; vars: string[]; params: 1 | 2; on: string[]; label?: string }
   | { kind: 'choice'; options: ChoiceOption[]; correct: string }
   /**
    * salida de un programa, como texto: se compara línea por línea sin tener en cuenta los espacios al
@@ -273,7 +307,7 @@ export type AnswerSpec =
   | { kind: 'proof'; parts: ProofPart[]; multi?: boolean };
 
 /** Tipos de respuesta que puede tener una parte de una demostración. */
-export type ProofPartSpec = Extract<AnswerSpec, { kind: 'number' | 'integer' | 'poly' | 'nexpr' | 'choice' | 'complexList' | 'fx' | 'interval' | 'reals' }>;
+export type ProofPartSpec = Extract<AnswerSpec, { kind: 'number' | 'integer' | 'poly' | 'nexpr' | 'choice' | 'complexList' | 'fx' | 'interval' | 'reals' | 'vector' | 'eq' | 'param' }>;
 /** Una parte calificable de una demostración: caso base, hipótesis, paso inductivo, conclusión… */
 export interface ProofPart {
   /** clave con la que se envía su respuesta ('base', 'hyp', 'step', 'concl'…) */
@@ -347,6 +381,8 @@ export interface Exercise {
   staff?: StaffSpec;
   /** fragmento que se escucha (Teoría musical) */
   audio?: AudioSpec;
+  /** gráfica del enunciado (Geometría analítica) */
+  plot?: PlotSpec;
   answer: AnswerSpec;
   /** LaTeX de la respuesta final */
   answerTex: string;

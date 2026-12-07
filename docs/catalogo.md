@@ -1163,7 +1163,7 @@ Regla de Ruffini, división larga entre cuadráticos, divisores no mónicos y co
 >
 > $$\left(x^{3} + 1\right) \div \left(x - 1\right)$$
 
-Respuesta: $\begin{aligned}&\text{Cociente: } x^{2} + x + 1 \\ &\text{Residuo: } 2\end{aligned}$ · 4 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Cociente: } {x^{2} + x + 1} \\ &\text{Residuo: } {2}\end{aligned}$ · 4 pasos de solución · 3 pistas
 
 **Ejemplo, nivel Difícil** — `po-div/4/7`
 
@@ -1171,7 +1171,7 @@ Respuesta: $\begin{aligned}&\text{Cociente: } x^{2} + x + 1 \\ &\text{Residuo: }
 >
 > $$\left(-4x^{4} - 10x^{3} - 2x^{2} - 5x + 1\right) \div \left(2x + 5\right)$$
 
-Respuesta: $\begin{aligned}&\text{Cociente: } -2x^{3} - x \\ &\text{Residuo: } 1\end{aligned}$ · 4 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Cociente: } {-2x^{3} - x} \\ &\text{Residuo: } {1}\end{aligned}$ · 4 pasos de solución · 3 pistas
 
 Campos de respuesta:
 
@@ -1241,7 +1241,7 @@ Suma, productos y producto de las raíces sin resolver, expresiones simétricas,
 >
 > $$P(x) = x^{3} - 9x + 1$$
 
-Respuesta: $\begin{aligned}&\text{Suma: } 0 \\ &\text{Productos dos a dos: } -9 \\ &\text{Producto: } -1\end{aligned}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\text{Suma: } {0} \\ &\text{Productos dos a dos: } {-9} \\ &\text{Producto: } {-1}\end{aligned}$ · 2 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `po-vieta/4/7`
 
@@ -1249,7 +1249,7 @@ Respuesta: $\begin{aligned}&\text{Suma: } 0 \\ &\text{Productos dos a dos: } -9 
 >
 > $$P(x) = x^{3} - 12x^{2} + kx - 28$$
 
-Respuesta: $\begin{aligned}&\text{Valor de k: } 39 \\ &\text{Raíces: } 1,\ 4,\ 7\end{aligned}$ · 4 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Valor de k: } {39} \\ &\text{Raíces: } {1,\ 4,\ 7}\end{aligned}$ · 4 pasos de solución · 3 pistas
 
 Campos de respuesta (varios resultados, por partes):
 
@@ -1522,7 +1522,7 @@ f(x) = ln(A(x)) con raíces, potencias y cocientes: dominio exacto (A > 0) y der
 >
 > $$f(x) = \ln\left(\frac{\sqrt{x^{2} + 1}}{\left(x - 5\right)^{2}}\right)$$
 
-Respuesta: $\begin{aligned}&\text{Dominio: } \mathbb{R}\setminus\{5\} \\ &\text{Derivada: } f'(x) = \frac{x}{x^{2} + 1} - \frac{2}{x - 5}\end{aligned}$ · 9 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Dominio: } {\mathbb{R}\setminus\{5\}} \\ &\text{Derivada: } {f'(x) = \frac{x}{x^{2} + 1} - \frac{2}{x - 5}}\end{aligned}$ · 9 pasos de solución · 3 pistas
 
 **Ejemplo, nivel Difícil** — `der-log/4/7`
 
@@ -1530,7 +1530,7 @@ Respuesta: $\begin{aligned}&\text{Dominio: } \mathbb{R}\setminus\{5\} \\ &\text{
 >
 > $$f(x) = \ln\left(\left(x^{2} + 3\right)^{3}\sqrt{\frac{x - 1}{x + 1}}\right)$$
 
-Respuesta: $\begin{aligned}&\text{Dominio: } (-\infty,\ -1) \cup (1,\ \infty) \\ &\text{Derivada: } f'(x) = \frac{6x}{x^{2} + 3} + \frac{1}{2\left(x - 1\right)} - \frac{1}{2\left(x + 1\right)}\end{aligned}$ · 8 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Dominio: } {(-\infty,\ -1) \cup (1,\ \infty)} \\ &\text{Derivada: } {f'(x) = \frac{6x}{x^{2} + 3} + \frac{1}{2\left(x - 1\right)} - \frac{1}{2\left(x + 1\right)}}\end{aligned}$ · 8 pasos de solución · 3 pistas
 
 Campos de respuesta:
 
@@ -1565,7 +1565,7 @@ Respuesta: $y = 5x$ · 5 pasos de solución · 2 pistas
 >
 > $$f(x) = \left(-x + 3\right)e^{-x + 1}$$
 
-Respuesta: $\begin{aligned}&\text{Recta tangente: } y = -3x + 5 \\ &\text{Recta normal: } y = \frac{1}{3}x + \frac{5}{3}\end{aligned}$ · 6 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\text{Recta tangente: } {y = -3x + 5} \\ &\text{Recta normal: } {y = \frac{1}{3}x + \frac{5}{3}}\end{aligned}$ · 6 pasos de solución · 2 pistas
 
 Campos de respuesta (función de x (comparada en puntos del dominio)):
 
@@ -1586,7 +1586,7 @@ Puntos críticos, máximos y mínimos locales (criterios de la primera y segunda
 >
 > $$f(x) = x^{3} + 3x^{2}$$
 
-Respuesta: $\begin{aligned}&\text{Puntos críticos: } x = -2,\ x = 0 \\ &\text{Máximos locales: } x = -2 \\ &\text{Mínimos locales: } x = 0 \\ &\text{Crecimiento: } (-\infty,\ -2) \cup (0,\ \infty) \\ &\text{Puntos de inflexión: } x = -1 \\ &\text{Concavidad: } (-1,\ \infty)\end{aligned}$ · 9 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Puntos críticos: } {x = -2,\ x = 0} \\ &\text{Máximos locales: } {x = -2} \\ &\text{Mínimos locales: } {x = 0} \\ &\text{Crecimiento: } {(-\infty,\ -2) \cup (0,\ \infty)} \\ &\text{Puntos de inflexión: } {x = -1} \\ &\text{Concavidad: } {(-1,\ \infty)}\end{aligned}$ · 9 pasos de solución · 3 pistas
 
 **Ejemplo, nivel Difícil** — `app-crit/4/7`
 
@@ -1594,7 +1594,7 @@ Respuesta: $\begin{aligned}&\text{Puntos críticos: } x = -2,\ x = 0 \\ &\text{M
 >
 > $$f(x) = -3x^{4} + 28x^{3} - 90x^{2} + 108x + 1$$
 
-Respuesta: $\begin{aligned}&\text{Puntos críticos: } x = 1,\ x = 3 \\ &\text{Máximos locales: } x = 1 \\ &\text{Mínimos locales: } \text{ninguno} \\ &\text{Crecimiento: } (-\infty,\ 1) \\ &\text{Puntos de inflexión: } x = \frac{5}{3},\ x = 3 \\ &\text{Concavidad: } (\frac{5}{3},\ 3)\end{aligned}$ · 10 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Puntos críticos: } {x = 1,\ x = 3} \\ &\text{Máximos locales: } {x = 1} \\ &\text{Mínimos locales: } {\text{ninguno}} \\ &\text{Crecimiento: } {(-\infty,\ 1)} \\ &\text{Puntos de inflexión: } {x = \frac{5}{3},\ x = 3} \\ &\text{Concavidad: } {(\frac{5}{3},\ 3)}\end{aligned}$ · 10 pasos de solución · 3 pistas
 
 Campos de respuesta:
 
@@ -1649,7 +1649,7 @@ Suma de Riemann de un polinomio con extremos derechos, izquierdos o puntos medio
 >
 > $$f(x) = 2x^{2} + 1$$
 
-Respuesta: $\begin{aligned}&\text{Ancho de los subintervalos: } \Delta x = \frac{1}{2} \\ &\text{Puntos de evaluación: } x_i = \frac{1}{2}i \\ &\text{Término de la suma: } f(x_i)\,\Delta x = \frac{1}{4}i^{2} + \frac{1}{2} \\ &\text{Valor de la suma: } R_{8} = 55\end{aligned}$ · 8 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Ancho de los subintervalos: } {\Delta x = \frac{1}{2}} \\ &\text{Puntos de evaluación: } {x_i = \frac{1}{2}i} \\ &\text{Término de la suma: } {f(x_i)\,\Delta x = \frac{1}{4}i^{2} + \frac{1}{2}} \\ &\text{Valor de la suma: } {R_{8} = 55}\end{aligned}$ · 8 pasos de solución · 3 pistas
 
 **Ejemplo, nivel Difícil** — `int-riem/4/7`
 
@@ -1657,7 +1657,7 @@ Respuesta: $\begin{aligned}&\text{Ancho de los subintervalos: } \Delta x = \frac
 >
 > $$f(x) = -x^{3} + x^{2} + 3x - 3$$
 
-Respuesta: $\begin{aligned}&\text{Ancho de los subintervalos: } \Delta x = \frac{3}{n} \\ &\text{Suma de Riemann: } R_n = -\frac{117}{4} - \frac{117}{2n} - \frac{117}{4n^{2}} \\ &\text{Límite de la suma: } \lim_{n \to \infty} R_n = -\frac{117}{4}\end{aligned}$ · 8 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Ancho de los subintervalos: } {\Delta x = \frac{3}{n}} \\ &\text{Suma de Riemann: } {R_n = -\frac{117}{4} - \frac{117}{2n} - \frac{117}{4n^{2}}} \\ &\text{Límite de la suma: } {\lim_{n \to \infty} R_n = -\frac{117}{4}}\end{aligned}$ · 8 pasos de solución · 3 pistas
 
 Campos de respuesta:
 
@@ -1676,7 +1676,7 @@ Integrales definidas con el teorema fundamental del cálculo: polinomios, potenc
 >
 > $$\int_{0}^{2} \left(2x^{3} + 4x\right)dx$$
 
-Respuesta: $\begin{aligned}&\text{Primitiva: } F(x) = \frac{1}{2}x^{4} + 2x^{2} \\ &\text{Valor de la integral: } 16\end{aligned}$ · 4 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\text{Primitiva: } {F(x) = \frac{1}{2}x^{4} + 2x^{2}} \\ &\text{Valor de la integral: } {16}\end{aligned}$ · 4 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `int-def/4/7`
 
@@ -1684,7 +1684,7 @@ Respuesta: $\begin{aligned}&\text{Primitiva: } F(x) = \frac{1}{2}x^{4} + 2x^{2} 
 >
 > $$\int_{1}^{3} \left(4x - 2 + \frac{1}{x}\right)dx$$
 
-Respuesta: $\begin{aligned}&\text{Primitiva: } F(x) = 2x^{2} - 2x + \ln x \\ &\text{Valor de la integral: } \ln 3 + 12\end{aligned}$ · 4 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\text{Primitiva: } {F(x) = 2x^{2} - 2x + \ln x} \\ &\text{Valor de la integral: } {\ln 3 + 12}\end{aligned}$ · 4 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -1761,7 +1761,7 @@ Integrales por cambio de variable u = g(x): potencias (también negativas), raí
 >
 > $$\int 3xe^{3x^{2}}\,dx$$
 
-Respuesta: $\begin{aligned}&\text{Sustitución: } u = 3x^{2} \\ &\text{Primitiva: } F(x) = \frac{1}{2}e^{3x^{2}} + C\end{aligned}$ · 4 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Sustitución: } {u = 3x^{2}} \\ &\text{Primitiva: } {F(x) = \frac{1}{2}e^{3x^{2}} + C}\end{aligned}$ · 4 pasos de solución · 3 pistas
 
 **Ejemplo, nivel Difícil** — `tec-sub/4/7`
 
@@ -1769,7 +1769,7 @@ Respuesta: $\begin{aligned}&\text{Sustitución: } u = 3x^{2} \\ &\text{Primitiva
 >
 > $$\int_{0}^{1} -x\sqrt{5 + 2x^{2}}\,dx$$
 
-Respuesta: $\begin{aligned}&\text{Nuevos límites: } u(0) = 5,\quad u(1) = 7 \\ &\text{Valor de la integral: } \frac{5\sqrt{5}}{6} - \frac{7\sqrt{7}}{6}\end{aligned}$ · 5 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\text{Nuevos límites: } {u(0) = 5,\quad u(1) = 7} \\ &\text{Valor de la integral: } {\frac{5\sqrt{5}}{6} - \frac{7\sqrt{7}}{6}}\end{aligned}$ · 5 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -1786,7 +1786,7 @@ Integrales por partes: polinomio por exponencial, seno o coseno (repitiendo el m
 >
 > $$\int \left(x + 3\right)e^{-x}\,dx$$
 
-Respuesta: $\begin{aligned}&\text{Elección de u: } u = x + 3,\quad dv = e^{-x}\,dx \\ &\text{Primitiva: } F(x) = -e^{-x}\left(x + 4\right) + C\end{aligned}$ · 4 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Elección de u: } {u = x + 3,\quad dv = e^{-x}\,dx} \\ &\text{Primitiva: } {F(x) = -e^{-x}\left(x + 4\right) + C}\end{aligned}$ · 4 pasos de solución · 3 pistas
 
 **Ejemplo, nivel Difícil** — `tec-parts/4/7`
 
@@ -1794,7 +1794,7 @@ Respuesta: $\begin{aligned}&\text{Elección de u: } u = x + 3,\quad dv = e^{-x}\
 >
 > $$\int \left(x^{3} - x^{2} + 2\right)e^{2x}\,dx$$
 
-Respuesta: $\begin{aligned}&\text{Elección de u: } u = x^{3} - x^{2} + 2,\quad dv = e^{2x}\,dx \\ &\text{Primitiva: } F(x) = \frac{1}{8}e^{2x}\left(4x^{3} - 10x^{2} + 10x + 3\right) + C\end{aligned}$ · 5 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Elección de u: } {u = x^{3} - x^{2} + 2,\quad dv = e^{2x}\,dx} \\ &\text{Primitiva: } {F(x) = \frac{1}{8}e^{2x}\left(4x^{3} - 10x^{2} + 10x + 3\right) + C}\end{aligned}$ · 5 pasos de solución · 3 pistas
 
 Campos de respuesta:
 
@@ -1811,7 +1811,7 @@ Integrales de potencias de tangente y secante: u = tan x con sec²x, u = sec x c
 >
 > $$\int 2\sec x\tan x\,dx$$
 
-Respuesta: $\begin{aligned}&\text{Sustitución: } u = \sec x \\ &\text{Primitiva: } F(x) = 2\sec x + C\end{aligned}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\text{Sustitución: } {u = \sec x} \\ &\text{Primitiva: } {F(x) = 2\sec x + C}\end{aligned}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `tec-trig/4/7`
 
@@ -1819,12 +1819,706 @@ Respuesta: $\begin{aligned}&\text{Sustitución: } u = \sec x \\ &\text{Primitiva
 >
 > $$\int \tan^{6}2x\,dx$$
 
-Respuesta: $\begin{aligned}&\text{Primitiva: } F(x) = \frac{1}{10}\tan^{5}2x - \frac{1}{6}\tan^{3}2x + \frac{1}{2}\tan 2x - x + C\end{aligned}$ · 3 pasos de solución · 3 pistas
+Respuesta: $\begin{aligned}&\text{Primitiva: } {F(x) = \frac{1}{10}\tan^{5}2x - \frac{1}{6}\tan^{3}2x + \frac{1}{2}\tan 2x - x + C}\end{aligned}$ · 3 pasos de solución · 3 pistas
 
 Campos de respuesta:
 
 - `met`: Una de las opciones: "a" (Ninguna: primero hay que usar $\tan^{2}x = \sec^{2}x - 1$); "b" ($u = \sec^{2}x$); "c" ($u = \tan x$); "d" ($u = \sec x$). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
 - `F`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =», y con «+ C» opcional al final. Se compara salvo una constante aditiva por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `x^3/3 + C`, `-1/(6(2+x^3)^2)`, `ln(x^2+1)/2`.
+
+<!-- Área: Geometría analítica -->
+
+## La recta
+
+Notación del tema: [glosario](glosario.md#la-recta).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `gr-basic` | Distancia, punto medio y pendiente | Lista de números reales exactos (raíces, fracciones, π); punto o vector (coordenadas exactas o con decimales); varios resultados, por partes |
+| `gr-eq` | Ecuación de la recta | Ecuación en x, y (o x, y, z), en cualquier forma equivalente |
+| `gr-tri` | Triángulo con vértices dados | Varios resultados, por partes |
+| `gr-rel` | Intersección, distancia y ángulo entre rectas | Punto o vector (coordenadas exactas o con decimales); varios resultados, por partes; lista de números reales exactos (raíces, fracciones, π) |
+
+### Distancia, punto medio y pendiente (`gr-basic`)
+
+Distancia entre dos puntos, punto medio, punto que divide un segmento en una razón dada, pendiente y ángulo de inclinación.
+
+**Ejemplo, nivel Básico** — `gr-basic/1/7`
+
+> - $A\left(-2,\ 0\right)$ y $B\left(5,\ 0\right)$
+>
+> Calcula la pendiente de la recta que pasa por $A$ y $B$.
+
+Respuesta: $m = 0$ · 2 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `gr-basic/4/7`
+
+> - $A\left(-9,\ -8\right)$ y $B\left(9,\ 4\right)$
+>
+> Halla el punto $P$ del segmento $\overline{AB}$ tal que $\frac{AP}{PB} = \frac{3}{1}$, la longitud del segmento y el ángulo de inclinación de la recta $AB$ (en grados).
+
+Respuesta: $\begin{aligned}&\text{Punto $P$: } {\left(\frac{9}{2},\ 1\right)} \\ &\text{Longitud: } {6\sqrt{13} \approx 21.63} \\ &\text{Ángulo de inclinación: } {33.69^{\circ}}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta (lista de números reales exactos (raíces, fracciones, π)):
+
+- `main`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+
+Campos de respuesta (punto o vector (coordenadas exactas o con decimales)):
+
+- `main`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+
+Campos de respuesta (varios resultados, por partes):
+
+- `d`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+- `m`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+- `t`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+
+### Ecuación de la recta (`gr-eq`)
+
+Ecuación general de la recta por dos puntos, por un punto con pendiente dada, paralela o perpendicular a otra recta, mediatriz de un segmento y altura de un triángulo.
+
+**Ejemplo, nivel Básico** — `gr-eq/1/7`
+
+> - $P\left(0,\ 1\right)$
+>
+> Halla la ecuación general de la recta que pasa por $P$ y tiene pendiente $m = -1$.
+
+Respuesta: $x + y - 1 = 0$ · 3 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `gr-eq/4/7`
+
+> - $A\left(-8,\ 9\right)$, $B\left(4,\ 0\right)$
+>
+> Halla la ecuación general de la mediatriz del segmento $\overline{AB}$ (la perpendicular que pasa por su punto medio).
+
+Respuesta: $8x - 6y + 43 = 0$ · 4 pasos de solución · 1 pistas
+
+Campos de respuesta:
+
+- `main`: Una ecuación en las variables x, y con un signo = (se pide la forma general, pero se acepta cualquier forma equivalente). Se compara salvo un factor constante, por sus valores en varios puntos. Ejemplos: `2x + y - 13 = 0`, `(x-5)^2 + (y-3)^2 = 5`, `y = x/2 + 3`.
+
+### Triángulo con vértices dados (`gr-tri`)
+
+Lados, perímetro, área (con el determinante) y ángulos interiores de un triángulo dado por sus vértices, como en el examen.
+
+**Ejemplo, nivel Básico** — `gr-tri/1/7`
+
+> - $A\left(0,\ 0\right)$, $B\left(-6,\ 2\right)$, $C\left(1,\ -2\right)$
+>
+> Calcula el perímetro y el área del triángulo con vértices $A$, $B$ y $C$ (valores exactos o con dos decimales).
+
+Respuesta: $\begin{aligned}&\text{Perímetro: } {16.62} \\ &\text{Área: } {5}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gr-tri/4/7`
+
+> - $A\left(-1,\ -5\right)$, $B\left(1,\ 4\right)$, $C\left(-5,\ -7\right)$
+>
+> Analiza el triángulo con vértices $A$, $B$ y $C$: halla su perímetro, su área, sus tres ángulos interiores (en grados) y la longitud de la altura trazada desde $C$.
+
+Respuesta: $\begin{aligned}&\text{Perímetro: } {26.22} \\ &\text{Área: } {16} \\ &\text{Ángulos interiores: } {129.09^{\circ},\ 16.08^{\circ},\ 34.82^{\circ}} \\ &\text{Altura desde $C$: } {\frac{32\sqrt{85}}{85} \approx 3.47}\end{aligned}$ · 6 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `p`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+- `a`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+
+### Intersección, distancia y ángulo entre rectas (`gr-rel`)
+
+Punto de intersección de dos rectas, distancia de un punto a una recta, distancia entre rectas paralelas y ángulo entre dos rectas.
+
+**Ejemplo, nivel Básico** — `gr-rel/1/7`
+
+> - $\ell_1:\ x = 0$
+> - $\ell_2:\ x + y = 0$
+>
+> Halla el punto de intersección de las rectas $\ell_1$ y $\ell_2$.
+
+Respuesta: $\left(0,\ 0\right)$ · 3 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `gr-rel/4/7`
+
+> - $\ell_1:\ 5x - 5y - 4 = 0$
+> - $\ell_2:\ y + 1 = 0$
+>
+> Para las rectas $\ell_1$ y $\ell_2$, halla su punto de intersección y el ángulo agudo que forman (en grados).
+
+Respuesta: $\begin{aligned}&\text{Intersección: } {\left(-\frac{1}{5},\ -1\right)} \\ &\text{Ángulo: } {45^{\circ}}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (punto o vector (coordenadas exactas o con decimales)):
+
+- `main`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+
+Campos de respuesta (varios resultados, por partes):
+
+- `p`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+- `t`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+
+Campos de respuesta (lista de números reales exactos (raíces, fracciones, π)):
+
+- `main`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+
+## La circunferencia
+
+Notación del tema: [glosario](glosario.md#la-circunferencia).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `gc-eq` | Ecuación de la circunferencia | Ecuación en x, y (o x, y, z), en cualquier forma equivalente; varios resultados, por partes |
+| `gc-gen` | Centro y radio desde la ecuación general | Varios resultados, por partes |
+| `gc-three` | Circunferencia por tres puntos e intersección con una recta | Ecuación en x, y (o x, y, z), en cualquier forma equivalente; varios resultados, por partes |
+
+### Ecuación de la circunferencia (`gc-eq`)
+
+Ecuación ordinaria y general de la circunferencia dados el centro y el radio, el centro y un punto, los extremos de un diámetro o el centro y una recta tangente; área y perímetro.
+
+**Ejemplo, nivel Básico** — `gc-eq/1/7`
+
+> Halla la ecuación de la circunferencia con centro $C\left(0,\ 0\right)$ y radio $r = 7$. Escríbela en forma ordinaria o general.
+
+Respuesta: $x^{2} + y^{2} = 49 \quad\text{o}\quad x^{2} + y^{2} - 49 = 0$ · 3 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `gc-eq/4/7`
+
+> - $C\left(-6,\ -6\right)$
+>
+> Halla el radio, la ecuación y el área de la circunferencia con centro $C$ que es tangente a la recta $\ell:\ 4x + 2y + 1 = 0$, y el punto de tangencia.
+
+Respuesta: $\begin{aligned}&\text{Radio: } {\frac{7\sqrt{5}}{2} \approx 7.83} \\ &\text{Ecuación: } {\left(x + 6\right)^{2} + \left(y + 6\right)^{2} = \frac{245}{4}} \\ &\text{Área: } {\frac{245}{4}\pi \approx 192.42} \\ &\text{Punto de tangencia: } {\left(1,\ -\frac{5}{2}\right)}\end{aligned}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta (ecuación en x, y (o x, y, z), en cualquier forma equivalente):
+
+- `main`: Una ecuación en las variables x, y con un signo =. Se compara salvo un factor constante, por sus valores en varios puntos. Ejemplos: `2x + y - 13 = 0`, `(x-5)^2 + (y-3)^2 = 5`, `y = x/2 + 3`.
+
+Campos de respuesta (varios resultados, por partes):
+
+- `c`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+- `e`: Una ecuación en las variables x, y con un signo =. Se compara salvo un factor constante, por sus valores en varios puntos. Ejemplos: `2x + y - 13 = 0`, `(x-5)^2 + (y-3)^2 = 5`, `y = x/2 + 3`.
+- `a`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+
+### Centro y radio desde la ecuación general (`gc-gen`)
+
+Centro, radio, área y perímetro de una circunferencia dada en forma general (completando cuadrados), y qué representa la ecuación cuando no es una circunferencia real.
+
+**Ejemplo, nivel Básico** — `gc-gen/1/7`
+
+> Halla el centro y el radio de la circunferencia.
+>
+> $$x^{2} + y^{2} - 49 = 0$$
+
+Respuesta: $\begin{aligned}&\text{Centro: } {\left(0,\ 0\right)} \\ &\text{Radio: } {7}\end{aligned}$ · 4 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `gc-gen/4/7`
+
+> Halla el centro, el radio, el área y el perímetro de la circunferencia.
+>
+> $$2x^{2} + 2y^{2} - 14x - 6y - 13 = 0$$
+
+Respuesta: $\begin{aligned}&\text{Centro: } {\left(\frac{7}{2},\ \frac{3}{2}\right)} \\ &\text{Radio: } {\sqrt{21} \approx 4.58} \\ &\text{Área: } {21\pi \approx 65.97} \\ &\text{Perímetro: } {28.79}\end{aligned}$ · 6 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `c`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+- `r`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+
+### Circunferencia por tres puntos e intersección con una recta (`gc-three`)
+
+Ecuación de la circunferencia que pasa por tres puntos (sistema de ecuaciones con la forma general) y puntos de intersección de una circunferencia con una recta.
+
+**Ejemplo, nivel Básico** — `gc-three/1/7`
+
+> - $P\left(0,\ 5\right)$, $Q\left(4,\ 3\right)$, $R\left(-4,\ 3\right)$
+>
+> Halla la ecuación de la circunferencia que pasa por los puntos $P$, $Q$ y $R$.
+
+Respuesta: $x^{2} + y^{2} - 25 = 0 \quad\text{o}\quad x^{2} + y^{2} = 25$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gc-three/4/7`
+
+> Halla los puntos de intersección de la circunferencia $x^{2} + y^{2} + 10x + 10y - 15 = 0$ con la recta $\ell:\ x - 3y - 35 = 0$.
+
+Respuesta: $\begin{aligned}&\text{Primer punto: } {\left(-4,\ -13\right)} \\ &\text{Segundo punto: } {\left(-1,\ -12\right)}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta (ecuación en x, y (o x, y, z), en cualquier forma equivalente):
+
+- `main`: Una ecuación en las variables x, y con un signo =. Se compara salvo un factor constante, por sus valores en varios puntos. Ejemplos: `2x + y - 13 = 0`, `(x-5)^2 + (y-3)^2 = 5`, `y = x/2 + 3`.
+
+Campos de respuesta (varios resultados, por partes):
+
+- `e`: Una ecuación en las variables x, y con un signo =. Se compara salvo un factor constante, por sus valores en varios puntos. Ejemplos: `2x + y - 13 = 0`, `(x-5)^2 + (y-3)^2 = 5`, `y = x/2 + 3`.
+- `c`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+- `r`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+
+## La parábola
+
+Notación del tema: [glosario](glosario.md#la-parábola).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `gp-elem` | Elementos de la parábola | Varios resultados, por partes |
+| `gp-eq` | Ecuación de la parábola | Ecuación en x, y (o x, y, z), en cualquier forma equivalente; varios resultados, por partes |
+
+### Elementos de la parábola (`gp-elem`)
+
+Vértice, foco, directriz y lado recto de una parábola dada en forma ordinaria o general (completando el cuadrado).
+
+**Ejemplo, nivel Básico** — `gp-elem/1/7`
+
+> Para la parábola, halla el foco, la ecuación de la directriz y la longitud del lado recto.
+>
+> $$x^{2} = 4y$$
+
+Respuesta: $\begin{aligned}&\text{Foco: } {\left(0,\ 1\right)} \\ &\text{Directriz: } {y = -1} \\ &\text{Lado recto: } {4}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gp-elem/4/7`
+
+> Para la parábola, halla el vértice, el foco, la ecuación de la directriz y la longitud del lado recto.
+>
+> $$x^{2} - 6x - 20y + 9 = 0$$
+
+Respuesta: $\begin{aligned}&\text{Vértice: } {\left(3,\ 0\right)} \\ &\text{Foco: } {\left(3,\ 5\right)} \\ &\text{Directriz: } {y = -5} \\ &\text{Lado recto: } {20}\end{aligned}$ · 6 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `f`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+- `d`: Una ecuación en las variables x, y con un signo =. Se compara salvo un factor constante, por sus valores en varios puntos. Ejemplos: `2x + y - 13 = 0`, `(x-5)^2 + (y-3)^2 = 5`, `y = x/2 + 3`.
+- `l`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+
+### Ecuación de la parábola (`gp-eq`)
+
+Ecuación ordinaria y general de la parábola a partir del vértice y el foco, del foco y la directriz, o del vértice, la dirección del eje y un punto.
+
+**Ejemplo, nivel Básico** — `gp-eq/1/7`
+
+> - Vértice $V\left(0,\ 0\right)$
+> - Foco $F\left(0,\ 1\right)$
+>
+> Halla la ecuación de la parábola (en forma ordinaria o general).
+
+Respuesta: $x^{2} = 4y \quad\text{o}\quad x^{2} - 4y = 0$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gp-eq/4/7`
+
+> - $V\left(3,\ 0\right)$, $P\left(-2,\ -1\right)$
+>
+> Una parábola tiene vértice $V$, su eje es paralelo al eje $y$ y pasa por el punto $P$. Halla su ecuación y su foco.
+
+Respuesta: $\begin{aligned}&\text{Ecuación: } {x^{2} - 6x + 25y + 9 = 0} \\ &\text{Foco: } {\left(3,\ -\frac{25}{4}\right)}\end{aligned}$ · 4 pasos de solución · 1 pistas
+
+Campos de respuesta (ecuación en x, y (o x, y, z), en cualquier forma equivalente):
+
+- `main`: Una ecuación en las variables x, y con un signo =. Se compara salvo un factor constante, por sus valores en varios puntos. Ejemplos: `2x + y - 13 = 0`, `(x-5)^2 + (y-3)^2 = 5`, `y = x/2 + 3`.
+
+Campos de respuesta (varios resultados, por partes):
+
+- `e`: Una ecuación en las variables x, y con un signo =. Se compara salvo un factor constante, por sus valores en varios puntos. Ejemplos: `2x + y - 13 = 0`, `(x-5)^2 + (y-3)^2 = 5`, `y = x/2 + 3`.
+- `f`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+
+## Elipse, hipérbola y ecuación general
+
+Notación del tema: [glosario](glosario.md#elipse-hipérbola-y-ecuación-general).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `ge-ell` | La elipse | Varios resultados, por partes |
+| `ge-hyp` | La hipérbola | Varios resultados, por partes |
+| `ge-gen` | Ecuación general de segundo grado | Opción múltiple; varios resultados, por partes |
+
+### La elipse (`ge-ell`)
+
+Centro, vértices, focos, ejes, excentricidad y lado recto de una elipse en forma ordinaria o general, y su ecuación a partir de sus elementos.
+
+**Ejemplo, nivel Básico** — `ge-ell/1/7`
+
+> Para la elipse, halla los vértices y los focos y la excentricidad. Los valores pueden ser exactos o con dos decimales.
+>
+> $$\frac{x^{2}}{25} + \frac{y^{2}}{16} = 1$$
+
+Respuesta: $\begin{aligned}&\text{Vértice $V_1$: } {\left(-5,\ 0\right)} \\ &\text{Vértice $V_2$: } {\left(5,\ 0\right)} \\ &\text{Foco $F_1$: } {\left(-3,\ 0\right)} \\ &\text{Foco $F_2$: } {\left(3,\ 0\right)} \\ &\text{Excentricidad: } {\frac{3}{5} \approx 0.6}\end{aligned}$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ge-ell/4/7`
+
+> Para la elipse, halla el centro, los vértices y los focos y la excentricidad. Los valores pueden ser exactos o con dos decimales.
+>
+> $$13x^{2} + 20y^{2} + 156x - 240y + 928 = 0$$
+
+Respuesta: $\begin{aligned}&\text{Centro: } {\left(-6,\ 6\right)} \\ &\text{Vértice $V_1$: } {\left(-6 - 2\sqrt{5},\ 6\right)} \\ &\text{Vértice $V_2$: } {\left(-6 + 2\sqrt{5},\ 6\right)} \\ &\text{Foco $F_1$: } {\left(-6 - \sqrt{7},\ 6\right)} \\ &\text{Foco $F_2$: } {\left(-6 + \sqrt{7},\ 6\right)} \\ &\text{Excentricidad: } {\frac{\sqrt{7}}{2\sqrt{5}} \approx 0.592}\end{aligned}$ · 8 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `v1`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Se aceptan aproximaciones decimales con error menor que 0.01. Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+- `v2`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Se aceptan aproximaciones decimales con error menor que 0.01. Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+- `f1`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Se aceptan aproximaciones decimales con error menor que 0.01. Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+- `f2`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Se aceptan aproximaciones decimales con error menor que 0.01. Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+- `e`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+
+### La hipérbola (`ge-hyp`)
+
+Centro, vértices, focos, excentricidad y asíntotas de una hipérbola en forma ordinaria o general, y su ecuación a partir de sus elementos.
+
+**Ejemplo, nivel Básico** — `ge-hyp/1/7`
+
+> Para la hipérbola, halla los vértices y los focos. Los valores pueden ser exactos o con dos decimales.
+>
+> $$\frac{x^{2}}{16} - \frac{y^{2}}{9} = 1$$
+
+Respuesta: $\begin{aligned}&\text{Vértice $V_1$: } {\left(-4,\ 0\right)} \\ &\text{Vértice $V_2$: } {\left(4,\ 0\right)} \\ &\text{Foco $F_1$: } {\left(-5,\ 0\right)} \\ &\text{Foco $F_2$: } {\left(5,\ 0\right)}\end{aligned}$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ge-hyp/4/7`
+
+> Para la hipérbola, halla el centro, los vértices y los focos y las ecuaciones de sus asíntotas. Los valores pueden ser exactos o con dos decimales.
+>
+> $$13x^{2} - 20y^{2} + 156x + 240y - 512 = 0$$
+
+Respuesta: $\begin{aligned}&\text{Centro: } {\left(-6,\ 6\right)} \\ &\text{Vértice $V_1$: } {\left(-6 - 2\sqrt{5},\ 6\right)} \\ &\text{Vértice $V_2$: } {\left(-6 + 2\sqrt{5},\ 6\right)} \\ &\text{Foco $F_1$: } {\left(-6 - \sqrt{33},\ 6\right)} \\ &\text{Foco $F_2$: } {\left(-6 + \sqrt{33},\ 6\right)} \\ &\text{Asíntota de pendiente positiva: } {y - 6 = \frac{\sqrt{13}}{2\sqrt{5}}\left(x + 6\right)} \\ &\text{Asíntota de pendiente negativa: } {y - 6 = -\frac{\sqrt{13}}{2\sqrt{5}}\left(x + 6\right)}\end{aligned}$ · 8 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `v1`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Se aceptan aproximaciones decimales con error menor que 0.01. Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+- `v2`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Se aceptan aproximaciones decimales con error menor que 0.01. Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+- `f1`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Se aceptan aproximaciones decimales con error menor que 0.01. Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+- `f2`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Se aceptan aproximaciones decimales con error menor que 0.01. Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+
+### Ecuación general de segundo grado (`ge-gen`)
+
+Tipo de cónica de $Ax^2 + Bxy + Cy^2 + Dx + Ey + F = 0$ por sus coeficientes y por el discriminante $B^2 - 4AC$, y ángulo de rotación que elimina el término $xy$.
+
+**Ejemplo, nivel Básico** — `ge-gen/1/7`
+
+> Sin completar cuadrados, indica qué cónica representa la ecuación (suponiendo que no es degenerada).
+>
+> $$x^{2} + y^{2} + 10y + 21 = 0$$
+
+Respuesta: $\text{Circunferencia}$ · 2 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `ge-gen/4/7`
+
+> Para la ecuación, calcula el discriminante, indica qué cónica representa (suponiendo que no es degenerada) y halla el ángulo de rotación $\theta$ (entre $0^{\circ}$ y $90^{\circ}$) que elimina el término $xy$.
+>
+> $$3x^{2} - xy + 3y^{2} - 9x + 5y - 9 = 0$$
+
+Respuesta: $\begin{aligned}&\text{Discriminante: } {-35} \\ &\text{Tipo de cónica: } {\text{Elipse}} \\ &\text{Ángulo de rotación: } {45^{\circ}}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (varios resultados, por partes):
+
+- `d`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+- `t`: Una de las opciones: "circ" (Circunferencia); "ell" (Elipse); "par" (Parábola); "hyp" (Hipérbola). También se acepta el texto de la opción. Ejemplos: `circ`, `ell`, `par`, `hyp`.
+
+## Vectores
+
+Notación del tema: [glosario](glosario.md#vectores).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `gv-ops` | Operaciones, producto punto y ángulos | Lista de números reales exactos (raíces, fracciones, π); punto o vector (coordenadas exactas o con decimales); varios resultados, por partes |
+| `gv-proj` | Proyección ortogonal y componente | Varios resultados, por partes |
+| `gv-cross` | Producto cruz, áreas y volúmenes | Punto o vector (coordenadas exactas o con decimales); varios resultados, por partes |
+
+### Operaciones, producto punto y ángulos (`gv-ops`)
+
+Combinaciones lineales, magnitud, vector unitario, producto punto, ángulo entre dos vectores, ángulos directores y condición de perpendicularidad.
+
+**Ejemplo, nivel Básico** — `gv-ops/1/7`
+
+> - $\vec{u} = \left(0,\ -5\right)$
+>
+> Calcula la magnitud (norma) del vector $\vec{u}$ (valor exacto o con dos decimales).
+
+Respuesta: $5$ · 2 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `gv-ops/4/7`
+
+> - $\vec{u} = \left(-5,\ -5,\ 5\right)$
+>
+> Para $\vec{u}$, halla sus ángulos directores $\alpha$, $\beta$, $\gamma$ (en grados) y el valor de $k$ para que $\vec{u}$ sea perpendicular a $\vec{w} = \left(-3,\ 1,\ k\right)$.
+
+Respuesta: $\begin{aligned}&\text{Ángulo $\alpha$: } {125.26^{\circ}} \\ &\text{Ángulo $\beta$: } {125.26^{\circ}} \\ &\text{Ángulo $\gamma$: } {54.74^{\circ}} \\ &\text{Valor de $k$: } {-2}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (lista de números reales exactos (raíces, fracciones, π)):
+
+- `main`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+
+Campos de respuesta (punto o vector (coordenadas exactas o con decimales)):
+
+- `main`: Un vector de 3 componentes en orden, entre paréntesis y separadas por comas: (3, -1, 2); se admiten fracciones (3/2) y raíces (sqrt(2)), y también la forma 3i - j + 2k. Ejemplos: `(3, -1, 2)`, `(0, 1/2, -4)`, `3i - j + 2k`.
+
+Campos de respuesta (varios resultados, por partes):
+
+- `d`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+- `a`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+- `u`: Un vector de 3 componentes en orden, entre paréntesis y separadas por comas: (3, -1, 2); se admiten fracciones (3/2) y raíces (sqrt(2)), y también la forma 3i - j + 2k. Se aceptan aproximaciones decimales con error menor que 0.01. Ejemplos: `(3, -1, 2)`, `(0, 1/2, -4)`, `3i - j + 2k`.
+
+### Proyección ortogonal y componente (`gv-proj`)
+
+Proyección ortogonal de un vector sobre otro, componente escalar y descomposición en una parte paralela y otra perpendicular.
+
+**Ejemplo, nivel Básico** — `gv-proj/1/7`
+
+> - $\vec{u} = \left(-2,\ 0\right)$
+> - $\vec{v} = \left(4,\ 0\right)$
+>
+> Halla la proyección ortogonal de $\vec{u}$ sobre $\vec{v}$ y la componente escalar de $\vec{u}$ en la dirección de $\vec{v}$.
+
+Respuesta: $\begin{aligned}&\text{Proyección: } {\left(-2,\ 0\right)} \\ &\text{Componente: } {-2}\end{aligned}$ · 4 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `gv-proj/4/7`
+
+> - $\vec{u} = \left(-5,\ -5,\ 5\right)$
+> - $\vec{v} = \left(2,\ 0,\ -1\right)$
+>
+> Descompón $\vec{u}$ como $\vec{u} = \vec{u}_{\parallel} + \vec{u}_{\perp}$, con $\vec{u}_{\parallel}$ paralelo a $\vec{v}$ y $\vec{u}_{\perp}$ perpendicular a $\vec{v}$, y da la componente escalar de $\vec{u}$ sobre $\vec{v}$.
+
+Respuesta: $\begin{aligned}&\text{Parte paralela: } {\left(-6,\ 0,\ 3\right)} \\ &\text{Parte perpendicular: } {\left(1,\ -5,\ 2\right)} \\ &\text{Componente: } {-3\sqrt{5}}\end{aligned}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `p`: Un vector de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)), y también la forma 3i - j. Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+- `c`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+
+### Producto cruz, áreas y volúmenes (`gv-cross`)
+
+Producto cruz, área del triángulo y del paralelogramo con la magnitud del producto cruz (como en el examen) y volumen del paralelepípedo con el triple producto escalar.
+
+**Ejemplo, nivel Básico** — `gv-cross/1/7`
+
+> - $\vec{u} = \left(0,\ 0,\ -4\right)$
+> - $\vec{v} = \left(1,\ 1,\ -1\right)$
+>
+> Calcula el producto cruz $\vec{u} \times \vec{v}$.
+
+Respuesta: $\left(4,\ -4,\ 0\right)$ · 3 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `gv-cross/4/7`
+
+> - $\vec{u} = \left(-4,\ -4,\ 4\right)$
+> - $\vec{v} = \left(2,\ 0,\ -1\right)$
+> - $\vec{w} = \left(0,\ -2,\ 0\right)$
+>
+> Calcula $\vec{v} \times \vec{w}$, el triple producto escalar $\vec{u} \cdot (\vec{v} \times \vec{w})$, el volumen del paralelepípedo determinado por los tres vectores y el área del paralelogramo determinado por $\vec{u}$ y $\vec{v}$.
+
+Respuesta: $\begin{aligned}&\text{$\vec{v} \times \vec{w}$: } {\left(-2,\ 0,\ -4\right)} \\ &\text{Triple producto: } {-8} \\ &\text{Volumen: } {8} \\ &\text{Área del paralelogramo: } {4\sqrt{6} \approx 9.8}\end{aligned}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta (punto o vector (coordenadas exactas o con decimales)):
+
+- `main`: Un vector de 3 componentes en orden, entre paréntesis y separadas por comas: (3, -1, 2); se admiten fracciones (3/2) y raíces (sqrt(2)), y también la forma 3i - j + 2k. Ejemplos: `(3, -1, 2)`, `(0, 1/2, -4)`, `3i - j + 2k`.
+
+Campos de respuesta (varios resultados, por partes):
+
+- `c`: Un vector de 3 componentes en orden, entre paréntesis y separadas por comas: (3, -1, 2); se admiten fracciones (3/2) y raíces (sqrt(2)), y también la forma 3i - j + 2k. Ejemplos: `(3, -1, 2)`, `(0, 1/2, -4)`, `3i - j + 2k`.
+- `m`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+- `a`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+
+## Ecuaciones paramétricas
+
+Notación del tema: [glosario](glosario.md#ecuaciones-paramétricas).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `gpm-line` | La recta en forma paramétrica | Varios resultados, por partes |
+| `gpm-conic` | Cónicas en forma paramétrica | Varios resultados, por partes |
+| `gpm-cyc` | La cicloide | Varios resultados, por partes |
+
+### La recta en forma paramétrica (`gpm-line`)
+
+De dos puntos a las ecuaciones paramétricas y vectorial de la recta, de las paramétricas a la ecuación cartesiana, puntos para un valor del parámetro e intersección y ángulo de dos rectas dadas en forma paramétrica.
+
+**Ejemplo, nivel Básico** — `gpm-line/1/7`
+
+> Para la recta dada en forma paramétrica, halla su ecuación cartesiana (general) y el punto que corresponde a $t = 1$.
+>
+> $$x = -5t,\quad y = t$$
+
+Respuesta: $\begin{aligned}&\text{Ecuación cartesiana: } {x + 5y = 0} \\ &\text{Punto para $t = 1$: } {\left(-5,\ 1\right)}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gpm-line/4/7`
+
+> - $\ell_1:\ x = -10 + 5t,\quad y = -7 + 2t$
+> - $\ell_2:\ x = 0,\quad y = -5 - s$
+>
+> Halla el punto de intersección de las rectas $\ell_1$ y $\ell_2$, los valores de los parámetros en ese punto y el ángulo agudo entre ellas (en grados).
+
+Respuesta: $\begin{aligned}&\text{Intersección: } {\left(0,\ -3\right)} \\ &\text{Parámetro $t$: } {2} \\ &\text{Parámetro $s$: } {-2} \\ &\text{Ángulo: } {68.2^{\circ}}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `e`: Una ecuación en las variables x, y con un signo =. Se compara salvo un factor constante, por sus valores en varios puntos. Ejemplos: `2x + y - 13 = 0`, `(x-5)^2 + (y-3)^2 = 5`, `y = x/2 + 3`.
+- `p`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+
+### Cónicas en forma paramétrica (`gpm-conic`)
+
+Eliminar el parámetro para obtener la ecuación cartesiana de una circunferencia, elipse, parábola o hipérbola, parametrizar una cónica, y la circunferencia y la parábola en $\mathbb{R}^3$ (como en el examen).
+
+**Ejemplo, nivel Básico** — `gpm-conic/1/7`
+
+> Elimina el parámetro para hallar la ecuación cartesiana de la curva e identifica qué cónica es.
+>
+> $$x = \cos t,\quad y = 4 + \sin t$$
+
+Respuesta: $\begin{aligned}&\text{Ecuación cartesiana: } {x^{2} + \left(y - 4\right)^{2} = 1} \\ &\text{Tipo de cónica: } {\text{Circunferencia}}\end{aligned}$ · 3 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `gpm-conic/4/7`
+
+> - $C\left(-4,\ 4,\ 2\right)$, $r = 4$
+>
+> Una circunferencia tiene centro $C$, radio $4$ y está en el plano $z = 2$. Da su ecuación cartesiana en ese plano (en $x$, $y$) y unas ecuaciones paramétricas en $\mathbb{R}^3$.
+
+Respuesta: $\begin{aligned}&\text{Ecuación cartesiana: } {\left(x + 4\right)^{2} + \left(y - 4\right)^{2} = 16,\quad z = 2} \\ &\text{Paramétricas: } {x = -4 + 4\cos t,\quad y = 4 + 4\sin t,\quad z = 2}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `e`: Una ecuación en las variables x, y con un signo =. Se compara salvo un factor constante, por sus valores en varios puntos. Ejemplos: `2x + y - 13 = 0`, `(x-5)^2 + (y-3)^2 = 5`, `y = x/2 + 3`.
+- `k`: Una de las opciones: "circ" (Circunferencia); "ell" (Elipse); "par" (Parábola); "hyp" (Hipérbola). También se acepta el texto de la opción. Ejemplos: `circ`, `ell`, `par`, `hyp`.
+
+### La cicloide (`gpm-cyc`)
+
+Curva que describe un punto de una circunferencia que rueda sin resbalar: $x = r(t - \sin t)$, $y = r(1 - \cos t)$. Punto para un valor del parámetro, altura máxima, ancho de un arco y valores del parámetro para una altura dada.
+
+**Ejemplo, nivel Básico** — `gpm-cyc/1/7`
+
+> Una circunferencia de radio $3$ rueda sobre el eje $x$; un punto de ella describe la cicloide. Halla el punto que corresponde a $t = 2\pi$ y la altura máxima que alcanza.
+>
+> $$x = 3\left(t - \sin t\right),\quad y = 3\left(1 - \cos t\right)$$
+
+Respuesta: $\begin{aligned}&\text{Coordenada $x$: } {6\pi \approx 18.85} \\ &\text{Coordenada $y$: } {0} \\ &\text{Altura máxima: } {6}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gpm-cyc/4/7`
+
+> Para la cicloide de radio $1$: halla el punto para $t = \frac{\pi}{6}$, el centro de la rueda en ese instante y los valores de $t$ en $[0, 2\pi)$ en los que el punto está a la altura $y = \frac{3}{2}$.
+>
+> $$x = \left(t - \sin t\right),\quad y = \left(1 - \cos t\right)$$
+
+Respuesta: $\begin{aligned}&\text{Coordenada $x$: } {\frac{\pi}{6} - \frac{1}{2} \approx 0.02} \\ &\text{Coordenada $y$: } {1 - \frac{\sqrt{3}}{2}} \\ &\text{Centro de la rueda: } {\left(\frac{\pi}{6},\ 1\right)} \\ &\text{Valores de $t$: } {\frac{2\pi}{3},\ \frac{4\pi}{3}}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `x`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+- `y`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+- `h`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+
+## Recta en el espacio
+
+Notación del tema: [glosario](glosario.md#recta-en-el-espacio).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `gs-line` | Ecuaciones de la recta en el espacio | Varios resultados, por partes |
+| `gs-rel` | Posiciones, ángulos y distancias entre rectas | Varios resultados, por partes |
+
+### Ecuaciones de la recta en el espacio (`gs-line`)
+
+Recta por dos puntos: vector director, ecuación vectorial, ecuaciones paramétricas y simétricas (como en el examen); puntos de la recta y pertenencia de un punto.
+
+**Ejemplo, nivel Básico** — `gs-line/1/7`
+
+> - $A\left(0,\ 0,\ -5\right)$, $B\left(1,\ 1,\ -2\right)$
+>
+> Para la recta que pasa por $A$ y $B$, halla un vector director, la ecuación vectorial, las ecuaciones paramétricas y las simétricas.
+
+Respuesta: $\begin{aligned}&\text{Vector director: } {\left(1,\ 1,\ 3\right)} \\ &\text{Ecuación vectorial: } {\vec{r}(t) = \left(0,\ 0,\ -5\right) + t\left(1,\ 1,\ 3\right)} \\ &\text{Paramétricas: } {x = t,\quad y = t,\quad z = -5 + 3t} \\ &\text{Simétricas: } {x = y = \frac{z + 5}{3}}\end{aligned}$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gs-line/4/7`
+
+> - $A\left(-5,\ -5,\ 5\right)$, $B\left(2,\ 0,\ -1\right)$, $C\left(-20,\ -15,\ 16\right)$
+>
+> Para la recta que pasa por $A$ y $B$, da las ecuaciones paramétricas y simétricas, el punto medio del segmento $\overline{AB}$ (que corresponde a $t = \frac{1}{2}$) e indica si el punto $C$ está en la recta.
+
+Respuesta: $\begin{aligned}&\text{Paramétricas: } {x = -5 + 7t,\quad y = -5 + 5t,\quad z = 5 - 6t} \\ &\text{Simétricas: } {\frac{x + 5}{7} = \frac{y + 5}{5} = \frac{z - 5}{-6}} \\ &\text{Punto medio: } {\left(-\frac{3}{2},\ -\frac{5}{2},\ 2\right)} \\ &\text{Pertenencia de $C$: } {\text{No está}}\end{aligned}$ · 7 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `u`: Un vector de 3 componentes en orden, entre paréntesis y separadas por comas: (3, -1, 2); se admiten fracciones (3/2) y raíces (sqrt(2)), y también la forma 3i - j + 2k. Se acepta cualquier múltiplo no nulo (misma dirección). Ejemplos: `(3, -1, 2)`, `(0, 1/2, -4)`, `3i - j + 2k`.
+- `v`: Las 3 ecuaciones x = …, y = …, z = … separadas por comas (o las componentes en orden entre paréntesis), en función de un parámetro (t). Se acepta cualquier parametrización cuyos puntos estén en la curva y que no sea degenerada. Ejemplos: `x = 1 + 2t, y = -2 + 3t, z = 3 - 3t`, `(1 + 2t, -2 + 3t, 3 - 3t)`.
+- `p`: Las 3 ecuaciones x = …, y = …, z = … separadas por comas (o las componentes en orden entre paréntesis), en función de un parámetro (t). Se acepta cualquier parametrización cuyos puntos estén en la curva y que no sea degenerada. Ejemplos: `x = 1 + 2t, y = -2 + 3t, z = 3 - 3t`, `(1 + 2t, -2 + 3t, 3 - 3t)`.
+- `s`: Las ecuaciones de la recta en x, y, z: forma simétrica encadenada, (x-1)/2 = (y+2)/3 = (z-3)/(-3), o varias ecuaciones separadas por comas. Se compara el conjunto de puntos. Ejemplos: `(x-1)/2 = (y+2)/3 = (z-3)/(-3)`, `x - 1 = 0, y + z = 2`.
+
+### Posiciones, ángulos y distancias entre rectas (`gs-rel`)
+
+Intersección y ángulo de dos rectas del espacio, posición relativa (se cortan, paralelas o se cruzan) con la distancia entre ellas, y distancia de un punto a una recta con el pie de la perpendicular.
+
+**Ejemplo, nivel Básico** — `gs-rel/1/7`
+
+> - $\ell_1:\ x = 0,\quad y = -2 + t,\quad z = -2 + t$
+> - $\ell_2:\ x = 0,\quad y = 0,\quad z = 2 + s$
+>
+> Las rectas $\ell_1$ y $\ell_2$ se cortan. Halla el punto de intersección y el ángulo agudo entre ellas (en grados).
+
+Respuesta: $\begin{aligned}&\text{Intersección: } {\left(0,\ 0,\ 0\right)} \\ &\text{Ángulo: } {45^{\circ}}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gs-rel/4/7`
+
+> - $\ell:\ x = t,\quad y = -2,\quad z = -t$
+> - $R\left(2,\ -3,\ 0\right)$
+>
+> Halla la distancia del punto $R$ a la recta $\ell$ y el pie de la perpendicular (el punto de $\ell$ más cercano a $R$).
+
+Respuesta: $\begin{aligned}&\text{Distancia: } {\sqrt{3} \approx 1.73} \\ &\text{Pie de la perpendicular: } {\left(1,\ -2,\ -1\right)}\end{aligned}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `p`: Un punto de 3 componentes en orden, entre paréntesis y separadas por comas: (3, -1, 2); se admiten fracciones (3/2) y raíces (sqrt(2)). Ejemplos: `(3, -1, 2)`, `(0, 1/2, -4)`.
+- `a`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+
+## El plano
+
+Notación del tema: [glosario](glosario.md#el-plano).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `gq-plane` | Ecuaciones del plano | Varios resultados, por partes |
+| `gq-pos` | Posiciones y distancias entre planos y rectas | Varios resultados, por partes |
+
+### Ecuaciones del plano (`gq-plane`)
+
+Plano por un punto con un vector normal (ecuación general y paramétricas, como en el examen), plano por tres puntos y distancia de un punto a un plano con su interpretación.
+
+**Ejemplo, nivel Básico** — `gq-plane/1/7`
+
+> - $P\left(-1,\ 0,\ 0\right)$, $\vec{n} = \left(0,\ 0,\ -1\right)$
+>
+> Halla la ecuación general y unas ecuaciones paramétricas del plano que pasa por $P$ con vector normal $\vec{n}$.
+
+Respuesta: $\begin{aligned}&\text{Ecuación general: } {z = 0} \\ &\text{Paramétricas: } {x = -1 + t,\quad y = s,\quad z = 0}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gq-plane/4/7`
+
+> - $P\left(-4,\ -4,\ 4\right)$, $\vec{n} = \left(2,\ 0,\ -1\right)$, $Q\left(0,\ -2,\ 0\right)$
+>
+> Para el plano por $P$ con normal $\vec{n}$: halla su ecuación general, unas paramétricas, la distancia del punto $Q$ al plano y el punto del plano más cercano a $Q$ (pie de la perpendicular).
+
+Respuesta: $\begin{aligned}&\text{Ecuación general: } {2x - z + 12 = 0} \\ &\text{Paramétricas: } {x = -4 + t,\quad y = -4 + s,\quad z = 4 + 2t} \\ &\text{Distancia: } {\frac{12\sqrt{5}}{5} \approx 5.37} \\ &\text{Pie de la perpendicular: } {\left(-\frac{24}{5},\ -2,\ \frac{12}{5}\right)} \\ &\text{Lado: } {\text{Hacia la normal}}\end{aligned}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `g`: Una ecuación en las variables x, y, z con un signo =. Se compara salvo un factor constante, por sus valores en varios puntos. Ejemplos: `2x - y + 3z - 3 = 0`, `2(x-1) - (y-2) + 3(z+1) = 0`.
+- `p`: Las 3 ecuaciones x = …, y = …, z = … separadas por comas (o las componentes en orden entre paréntesis), en función de dos parámetros (s, t). Se acepta cualquier parametrización cuyos puntos estén en la superficie y que no sea degenerada. Ejemplos: `x = 1 + s, y = 2 + t, z = -1 - s + t`.
+
+### Posiciones y distancias entre planos y rectas (`gq-pos`)
+
+Normales, paralelismo y distancia entre dos planos (como en el examen); recta de intersección y ángulo de dos planos; intersección y ángulo de una recta con un plano.
+
+**Ejemplo, nivel Básico** — `gq-pos/1/7`
+
+> - $\Pi_1:\ y + z + 1 = 0$
+> - $\Pi_2:\ y + z + 3 = 0$
+>
+> Para los planos $\Pi_1$ y $\Pi_2$: da sus vectores normales, indica su posición relativa y calcula la distancia entre ellos.
+
+Respuesta: $\begin{aligned}&\text{Normal de $\Pi_1$: } {\left(0,\ 1,\ 1\right)} \\ &\text{Normal de $\Pi_2$: } {\left(0,\ 1,\ 1\right)} \\ &\text{Posición: } {\text{Paralelos}} \\ &\text{Distancia: } {\sqrt{2} \approx 1.41}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gq-pos/4/7`
+
+> - $\ell:\ x = -1 - t,\quad y = -3 - t,\quad z = 0$
+> - $\Pi:\ x - z = 0$
+>
+> Halla el punto donde la recta $\ell$ corta al plano $\Pi$, el valor del parámetro en ese punto y el ángulo entre la recta y el plano (en grados).
+
+Respuesta: $\begin{aligned}&\text{Intersección: } {\left(0,\ -2,\ 0\right)} \\ &\text{Parámetro: } {-1} \\ &\text{Ángulo: } {30^{\circ}}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `n1`: Un vector de 3 componentes en orden, entre paréntesis y separadas por comas: (3, -1, 2); se admiten fracciones (3/2) y raíces (sqrt(2)), y también la forma 3i - j + 2k. Se acepta cualquier múltiplo no nulo (misma dirección). Ejemplos: `(3, -1, 2)`, `(0, 1/2, -4)`, `3i - j + 2k`.
+- `n2`: Un vector de 3 componentes en orden, entre paréntesis y separadas por comas: (3, -1, 2); se admiten fracciones (3/2) y raíces (sqrt(2)), y también la forma 3i - j + 2k. Se acepta cualquier múltiplo no nulo (misma dirección). Ejemplos: `(3, -1, 2)`, `(0, 1/2, -4)`, `3i - j + 2k`.
+- `k`: Una de las opciones: "par" (Paralelos); "perp" (Perpendiculares); "obl" (Oblicuos); "same" (Coincidentes). También se acepta el texto de la opción. Ejemplos: `par`, `perp`, `obl`, `same`.
+- `d`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
 
 <!-- Área: Programación 1 -->
 

@@ -47,6 +47,128 @@ export interface GlossaryEntry {
 /** Palabras que MathLive ya convierte por sí mismo (no se registran como atajos propios). */
 export const MATHLIVE_BUILTIN = new Set(['sqrt', 'pi', 'sin', 'cos']);
 
+
+// ── Geometría analítica ──────────────────────────────────────────────────────
+// La notación se comparte entre sus temas: cada entrada se repite (con su prefijo) en los temas donde aparece.
+type GeoSection = 'line' | 'circle' | 'parabola' | 'conics' | 'vectors' | 'parametric' | 'line3d' | 'plane';
+const GEO_PREFIX: Record<GeoSection, string> = { line: 'gr', circle: 'gc', parabola: 'gp', conics: 'ge', vectors: 'gv', parametric: 'gpm', line3d: 'gs', plane: 'gq' };
+const geo = (sections: GeoSection[], e: Omit<GlossaryEntry, 'section'>): GlossaryEntry[] => sections.map(sec => ({ ...e, id: `${GEO_PREFIX[sec]}-${e.id}`, section: sec }));
+const GEOMETRY_GLOSSARY: GlossaryEntry[] = [
+  ...geo(['line', 'circle', 'conics', 'vectors', 'parametric', 'line3d', 'plane'], {
+    id: 'approx', tex: R`a \approx b`, name: 'Aproximadamente igual',
+    meaning: R`El valor exacto (una raíz, $\pi$, un ángulo) redondeado, casi siempre a dos decimales. Las respuestas se aceptan exactas o con dos decimales.`,
+    example: R`$\sqrt{5} \approx 2.24$`, commands: [R`\approx`],
+  }),
+  ...geo(['line', 'circle', 'parabola', 'conics', 'vectors', 'parametric', 'plane'], {
+    id: 'implies', tex: R`A \Longrightarrow B,\quad A \Longleftrightarrow B`, name: 'Implica y equivale',
+    meaning: R`$\Longrightarrow$: de lo de la izquierda se deduce lo de la derecha. $\Longleftrightarrow$: las dos expresiones dicen lo mismo (por ejemplo, la forma ordinaria y la general de una misma ecuación).`,
+    commands: [R`\Longrightarrow`, R`\Longleftrightarrow`],
+  }),
+  ...geo(['line', 'conics', 'vectors', 'parametric', 'line3d', 'plane'], {
+    id: 'deg', tex: R`63.43^{\circ}`, name: 'Grados',
+    meaning: R`Ángulo en grados sexagesimales ($180^{\circ} = \pi$ radianes). Los ángulos se piden en grados con dos decimales; la calculadora debe estar en modo DEG.`,
+    input: { key: 'Geometría analítica › °', latex: R`^{\circ}` }, commands: [R`\circ`],
+  }),
+  ...geo(['line', 'conics', 'vectors', 'parametric', 'line3d', 'plane'], {
+    id: 'angle', tex: R`\theta,\ \varphi,\ \alpha,\ \beta,\ \gamma`, name: 'Ángulos (letras griegas)',
+    meaning: R`Nombres de ángulos: $\theta$ (theta) para el ángulo entre rectas, vectores o planos, o el de inclinación; $\varphi$ (fi) para el de una recta con un plano; $\alpha$, $\beta$, $\gamma$ para los ángulos directores con los ejes $x$, $y$, $z$. En una parametrización, $\theta$ puede hacer de parámetro.`,
+    commands: [R`\theta`, R`\varphi`, R`\alpha`, R`\beta`, R`\gamma`],
+  }),
+  ...geo(['line', 'conics', 'vectors', 'parametric', 'line3d', 'plane'], {
+    id: 'trig', tex: R`\tan\theta,\ \cos^{-1} x`, name: 'Funciones trigonométricas y sus inversas',
+    meaning: R`$\sin$ (seno), $\cos$, $\tan$, $\cot$ (cotangente) y $\sec$ (secante, $\frac{1}{\cos}$). Con exponente $-1$ es la función inversa: $\tan^{-1} m$ es el ángulo cuya tangente es $m$ (en la calculadora, «tan⁻¹» o «atan»).`,
+    example: R`Inclinación: $\theta = \tan^{-1} m$; ángulo entre vectores: $\theta = \cos^{-1}\frac{\vec{u} \cdot \vec{v}}{\lVert \vec{u} \rVert\,\lVert \vec{v} \rVert}$.`,
+    input: { key: 'Geometría analítica › cos', latex: R`\cos` },
+    commands: [R`\sin`, R`\cos`, R`\tan`, R`\cot`, R`\sec`],
+  }),
+  ...geo(['line', 'circle', 'parametric', 'line3d', 'plane'], {
+    id: 'ell', tex: R`\ell,\ \ell_1,\ \ell_2`, name: 'Recta',
+    meaning: R`Nombre de una recta («ele»). Con subíndices, varias rectas del mismo ejercicio.`, commands: [R`\ell`],
+  }),
+  ...geo(['line', 'circle', 'line3d'], {
+    id: 'segment', tex: R`\overline{AB}`, name: 'Segmento',
+    meaning: R`El segmento de extremos $A$ y $B$; su longitud es la distancia $d(A, B)$.`, commands: [R`\overline`],
+  }),
+  ...geo(['line', 'vectors', 'parametric', 'line3d', 'plane'], {
+    id: 'vec-ab', tex: R`\overrightarrow{AB}`, name: 'Vector de un punto a otro',
+    meaning: R`El vector que va de $A$ a $B$: $\overrightarrow{AB} = B - A$, componente a componente.`,
+    example: R`$A(1, 2)$, $B(4, -2)$: $\overrightarrow{AB} = (3, -4)$.`, commands: [R`\overrightarrow`],
+  }),
+  ...geo(['vectors', 'parametric', 'line3d', 'plane'], {
+    id: 'vec', tex: R`\vec{u},\ \vec{n},\ \vec{r}(t)`, name: 'Vector',
+    meaning: R`Flecha sobre una letra: un vector. $\vec{n}$ suele ser una normal (perpendicular a una recta o a un plano) y $\vec{r}(t)$ la ecuación vectorial de una recta o curva: el punto que corresponde al valor $t$ del parámetro.`,
+    commands: [R`\vec`],
+  }),
+  ...geo(['line', 'vectors', 'parametric', 'line3d', 'plane'], {
+    id: 'norm', tex: R`\lVert \vec{u} \rVert`, name: 'Magnitud (norma)',
+    meaning: R`Longitud del vector: $\lVert (a, b, c) \rVert = \sqrt{a^2 + b^2 + c^2}$.`, commands: [R`\lVert`, R`\rVert`],
+  }),
+  ...geo(['vectors', 'line3d', 'plane'], {
+    id: 'hat', tex: R`\hat{i},\ \hat{j},\ \hat{k},\ \hat{u}`, name: 'Vectores unitarios',
+    meaning: R`Gorro: vector de magnitud 1. $\hat{i}$, $\hat{j}$, $\hat{k}$ son los de los ejes, así que $(2, 3, -1) = 2\hat{i} + 3\hat{j} - \hat{k}$ (las dos formas se aceptan en las respuestas); $\hat{u} = \frac{\vec{u}}{\lVert \vec{u} \rVert}$ es el unitario en la dirección de $\vec{u}$.`,
+    input: { key: 'Geometría analítica › î', latex: R`\hat{i}` }, commands: [R`\hat`],
+  }),
+  ...geo(['vectors', 'line3d', 'plane'], {
+    id: 'cross', tex: R`\vec{u} \times \vec{v}`, name: 'Producto cruz (vectorial)',
+    meaning: R`Vector perpendicular a $\vec{u}$ y a $\vec{v}$, con magnitud igual al área del paralelogramo que forman. Se calcula con el determinante de $\hat{i}, \hat{j}, \hat{k}$ y las componentes. No es conmutativo: $\vec{v} \times \vec{u} = -\vec{u} \times \vec{v}$.`,
+    commands: [R`\times`],
+  }),
+  ...geo(['vectors', 'line3d'], {
+    id: 'perp', tex: R`\vec{u} \perp \vec{v},\quad \vec{u}_{\parallel}`, name: 'Perpendicular y paralelo',
+    meaning: R`$\perp$: perpendicular (producto punto 0). $\parallel$: paralelo; $\vec{u}_{\parallel}$ y $\vec{u}_{\perp}$ son las partes de $\vec{u}$ paralela y perpendicular a otro vector.`,
+    commands: [R`\perp`, R`\parallel`],
+  }),
+  ...geo(['line', 'circle', 'vectors'], {
+    id: 'area', tex: R`\mathcal{A}`, name: 'Área', meaning: 'Área de la figura (triángulo, círculo, paralelogramo).', commands: [R`\mathcal{A}`],
+  }),
+  ...geo(['circle', 'parametric'], {
+    id: 'pi', tex: R`\pi \approx 3.1416`, name: 'Pi',
+    meaning: R`Razón entre la circunferencia y su diámetro. Área del círculo $\pi r^2$, perímetro $2\pi r$; en las paramétricas, $2\pi$ es una vuelta completa.`,
+    input: { key: 'Geometría analítica › π', latex: R`\pi` }, commands: [R`\pi`],
+  }),
+  {
+    id: 'gr-det', section: 'line', tex: R`\det\begin{pmatrix} a & b \\ c & d \end{pmatrix}`, name: 'Determinante',
+    meaning: R`$ad - bc$. El área del triángulo $ABC$ es la mitad del valor absoluto del determinante de $\overrightarrow{AB}$ y $\overrightarrow{AC}$.`, commands: [R`\det`],
+  },
+  {
+    id: 'gr-interior', section: 'line', tex: R`\angle A`, name: 'Ángulo interior',
+    meaning: R`Ángulo del triángulo con vértice en $A$. Los tres ángulos interiores suman $180^{\circ}$.`, commands: [R`\angle`],
+  },
+  {
+    id: 'gr-delta', section: 'line', tex: R`\frac{\Delta y}{\Delta x}`, name: 'Incremento',
+    meaning: R`$\Delta$ (delta): diferencia. La pendiente es $m = \frac{\Delta y}{\Delta x} = \frac{y_2 - y_1}{x_2 - x_1}$.`, commands: [R`\Delta`],
+  },
+  {
+    id: 'gp-lr', section: 'parabola', tex: R`LR = |4p|`, name: 'Lado recto',
+    meaning: R`Cuerda que pasa por el foco perpendicular al eje; mide $|4p|$, donde $p$ es la distancia (con signo) del vértice al foco.`, pattern: /LR\s*=/,
+  },
+  {
+    id: 'ge-pm', section: 'conics', tex: R`y - k = \pm\frac{b}{a}(x - h)`, name: 'Más-menos',
+    meaning: R`Abrevia dos expresiones, una con $+$ y otra con $-$: las dos asíntotas de la hipérbola.`, commands: [R`\pm`],
+  },
+  {
+    id: 'ge-cot', section: 'conics', tex: R`\cot 2\theta = \frac{A - C}{B}`, name: 'Ángulo de rotación',
+    meaning: R`Girar los ejes el ángulo $\theta$ que cumple esta igualdad elimina el término $xy$ de la ecuación general de segundo grado.`, textPattern: /ángulo de rotación/i,
+  },
+  {
+    id: 'gv-proj', section: 'vectors', tex: R`\operatorname{proy}_{\vec{v}}\vec{u},\ \operatorname{comp}_{\vec{v}}\vec{u}`, name: 'Proyección y componente',
+    meaning: R`$\operatorname{proy}_{\vec{v}}\vec{u} = \frac{\vec{u} \cdot \vec{v}}{\lVert \vec{v} \rVert^{2}}\,\vec{v}$ es la «sombra» de $\vec{u}$ sobre la dirección de $\vec{v}$ (un vector); $\operatorname{comp}_{\vec{v}}\vec{u} = \frac{\vec{u} \cdot \vec{v}}{\lVert \vec{v} \rVert}$ es su longitud con signo (un número).`,
+    commands: [R`\operatorname{proy}`, R`\operatorname{comp}`],
+  },
+  {
+    id: 'gpm-r3', section: 'parametric', tex: R`\mathbb{R}^3`, name: 'Espacio de tres dimensiones',
+    meaning: R`Los puntos $(x, y, z)$. Una curva plana dentro de $\mathbb{R}^3$ (como una circunferencia en el plano $z = 2$) se describe con su ecuación en $x$, $y$ más la del plano.`, commands: [R`\mathbb{R}`],
+  },
+  {
+    id: 'gpm-max', section: 'parametric', tex: R`y_{\max}`, name: 'Valor máximo',
+    meaning: 'El mayor valor que alcanza la coordenada: en la cicloide, la altura de un arco ($2r$).', commands: [R`\max`],
+  },
+  {
+    id: 'gq-pi', section: 'plane', tex: R`\Pi,\ \Pi_1,\ \Pi_2`, name: 'Plano',
+    meaning: R`Nombre de un plano (pi mayúscula). No confundir con el número $\pi$.`, commands: [R`\Pi`],
+  },
+];
+
 export const GLOSSARY: readonly GlossaryEntry[] = [
   // ── Notación común ──────────────────────────────────────────────────────────
   {
@@ -1633,6 +1755,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'Melódico: las notas suenan una después de otra; armónico: suenan juntas. Para reconocerlos de oído conviene cantarlos o asociarlos a melodías conocidas, y en los acordes, escuchar primero el arpegio.',
     textPattern: /\bescucha|\barpegiado|\bsonó\b/i,
   },
+  ...GEOMETRY_GLOSSARY,
 ];
 
 /** Símbolos que cambian de significado según el tema. */

@@ -146,7 +146,14 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
         plainExamples: a.upToConstant ? [`${v}^3/3 + C`, `-1/(6(2+${v}^3)^2)`, `ln(${v}^2+1)/2`] : [`e^(3${v})*(3${v}^2 + 2${v})`, `(1 - ln(${v}))/${v}^2`, `2^(${v}^2-${v})*ln(2)*(2${v}-1)`, `f'(${v}) = ${v}/sqrt(${v}^2+1)`],
       }];
     }
-    case 'reals': return [{
+    case 'reals': if (a.approx !== undefined) return [{
+      key: 'main', label: a.label ?? (a.single ? 'Número' : 'Valores'), placeholder: '',
+      examples: a.single ? ['2\\sqrt{5}', '4.47', '63.43^{\\circ}'] : ['106.26,\\ 63.43,\\ 10.3'],
+      help: `${a.single ? 'Un número' : 'Números separados por comas'}: exacto (fracción o raíz) o redondeado a dos decimales. Los ángulos, en grados.`,
+      format: `${a.single ? 'Un número real' : 'Números reales separados por comas, en cualquier orden'}: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que ${a.approx}. Los ángulos van en grados (el símbolo ° es opcional).`,
+      plainExamples: a.single ? ['2sqrt(5)', '4.47', '63.43°'] : ['106.26, 63.43, 10.3'],
+    }];
+      return [{
       key: 'main', label: a.label ?? (a.single ? 'Número' : 'Valores'), placeholder: '',
       examples: a.single ? ['10', '2\\sqrt[3]{200}', '\\frac{5\\sqrt[3]{4}}{2}'] : ['1,\\ 3', '-\\sqrt{2},\\ 0,\\ \\sqrt{2}', '\\pm\\frac{\\sqrt{6}}{3}', '\\text{ninguno}'],
       help: a.single
@@ -157,6 +164,41 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
         : 'Números reales exactos separados por comas (o punto y coma), en cualquier orden: enteros, fracciones (3/2), raíces (sqrt(2), \\sqrt[3]{4}), π o e; «±» escribe dos valores. Si no hay ninguno: «ninguno» o ∅. Se compara numéricamente (tolerancia relativa 1e-8).',
       plainExamples: a.single ? ['10', '2*\\sqrt[3]{200}', '5\\sqrt[3]{4}/2', '10 ft'] : ['1, 3', '-sqrt(2), 0, sqrt(2)', '±sqrt(6)/3', 'ninguno'],
     }];
+    case 'vector': {
+      const n = a.target.length, pt = a.noun === 'punto';
+      const ex = n === 2 ? ['(3,\\ -1)', '\\left(\\frac{1}{2},\\ 4\\right)'] : ['(3,\\ -1,\\ 2)', '\\left(0,\\ \\frac{1}{2},\\ -4\\right)'];
+      return [{
+        key: 'main', label: a.label ?? (pt ? 'Punto' : 'Vector'), placeholder: n === 2 ? '(a,\\ b)' : '(a,\\ b,\\ c)',
+        examples: pt ? ex : [...ex, n === 2 ? '3\\hat{i}-\\hat{j}' : '3\\hat{i}-\\hat{j}+2\\hat{k}'],
+        help: `${n} componentes en orden, separadas por comas${pt ? '' : ` (o con los unitarios $\\hat{i}, \\hat{j}${n === 3 ? ', \\hat{k}' : ''}$)`}.${a.parallel ? ' Vale cualquier múltiplo no nulo.' : ''}${a.approx !== undefined ? ' Valores exactos o con dos decimales.' : ''}`,
+        format: `${pt ? 'Un punto' : 'Un vector'} de ${n} componentes en orden, entre paréntesis y separadas por comas: (3, -1${n === 3 ? ', 2' : ''}); se admiten fracciones (3/2) y raíces (sqrt(2))${pt ? '' : ', y también la forma 3i - j' + (n === 3 ? ' + 2k' : '')}.${a.parallel ? ' Se acepta cualquier múltiplo no nulo (misma dirección).' : ''}${a.approx !== undefined ? ` Se aceptan aproximaciones decimales con error menor que ${a.approx}.` : ''}`,
+        plainExamples: n === 2 ? ['(3, -1)', '(1/2, 4)', 'P(3, -1)'] : ['(3, -1, 2)', '(0, 1/2, -4)', ...(pt ? [] : ['3i - j + 2k'])],
+      }];
+    }
+    case 'eq': {
+      const v3 = a.vars.length === 3;
+      return [{
+        key: 'main', label: a.label ?? 'Ecuación', placeholder: '',
+        examples: a.affine && v3 ? ['\\frac{x-1}{2}=\\frac{y+2}{3}=\\frac{z-3}{-3}'] : v3 ? ['2x-y+3z-3=0'] : ['2x+y-13=0', '(x-5)^{2}+(y-3)^{2}=5', 'y=\\frac{1}{2}x+3'],
+        help: a.affine
+          ? 'Las ecuaciones simétricas encadenadas con $=$ (o dos ecuaciones separadas por coma); cualquier forma equivalente es válida.'
+          : `Una ecuación en $${a.vars.join(',\\ ')}$${a.form ? `, de preferencia en forma ${a.form}` : ''}; cualquier forma equivalente es válida.${a.plane ? ` Puedes añadir la del plano, $${a.plane.v} = ${a.plane.value}$, tras una coma.` : ''}`,
+        format: a.affine
+          ? `Las ecuaciones de la recta en ${a.vars.join(', ')}: forma simétrica encadenada, (x-1)/2 = (y+2)/3 = (z-3)/(-3), o varias ecuaciones separadas por comas. Se compara el conjunto de puntos.`
+          : `Una ecuación en las variables ${a.vars.join(', ')} con un signo =${a.form ? ` (se pide la forma ${a.form}, pero se acepta cualquier forma equivalente)` : ''}. Se compara salvo un factor constante, por sus valores en varios puntos.${a.plane ? ` La curva está en el plano ${a.plane.v} = ${a.plane.value}; esa ecuación puede añadirse tras una coma.` : ''}`,
+        plainExamples: a.affine && v3 ? ['(x-1)/2 = (y+2)/3 = (z-3)/(-3)', 'x - 1 = 0, y + z = 2'] : v3 ? ['2x - y + 3z - 3 = 0', '2(x-1) - (y-2) + 3(z+1) = 0'] : ['2x + y - 13 = 0', '(x-5)^2 + (y-3)^2 = 5', 'y = x/2 + 3'],
+      }];
+    }
+    case 'param': {
+      const vs = a.vars, p = a.params === 1 ? 't' : 's,\\ t';
+      return [{
+        key: 'main', label: a.label ?? 'Ecuaciones paramétricas', placeholder: vs.map(v => `${v}=`).join(',\\ '),
+        examples: vs.length === 3 ? (a.params === 1 ? ['x=1+2t,\\ y=-2+3t,\\ z=3-3t'] : ['x=1+s,\\ y=2+t,\\ z=-1-s+t']) : ['x=2+3\\cos t,\\ y=-1+3\\sin t', 'x=1+2t,\\ y=4-t'],
+        help: `${vs.map(v => `$${v} = \\ldots$`).join(', ')} separadas por comas, en función de $${p}$. Cualquier parametrización válida.`,
+        format: `Las ${vs.length} ecuaciones ${vs.map(v => `${v} = …`).join(', ')} separadas por comas (o las componentes en orden entre paréntesis), en función de ${a.params === 1 ? 'un parámetro (t)' : 'dos parámetros (s, t)'}. Se acepta cualquier parametrización cuyos puntos estén en la ${a.params === 1 ? 'curva' : 'superficie'} y que no sea degenerada.`,
+        plainExamples: vs.length === 3 ? (a.params === 1 ? ['x = 1 + 2t, y = -2 + 3t, z = 3 - 3t', '(1 + 2t, -2 + 3t, 3 - 3t)'] : ['x = 1 + s, y = 2 + t, z = -1 - s + t']) : ['x = 2 + 3cos(t), y = -1 + 3sin(t)', '(1 + 2t, 4 - t)'],
+      }];
+    }
     case 'sequence': return [{
       key: 'main', label: a.label ?? 'Números', placeholder: '',
       examples: ['5,\\ 9,\\ 13', '\\frac{1}{2},\\ 1,\\ \\frac{3}{2}'],

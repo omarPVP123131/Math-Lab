@@ -6,6 +6,8 @@ import { parseRegions } from './regions';
 import { parseFx } from '../core/real/fx';
 import { parseReals } from '../core/real/reals';
 import { parseNotes } from '../core/music/theory';
+import { parseEquations, parseParam, parseTuple } from '../core/geometry/geo';
+import { splitAlternatives, stripPlane } from './geometry';
 
 export type Validation = { ok: true } | { ok: false; message: string } | { ok: null };
 
@@ -28,6 +30,9 @@ export function validateField(spec: AnswerSpec, field: string, latex: string): V
       case 'sequence': parseNumberList(latex); break;
       case 'fx': parseFx(latex, spec.variable, spec.upToConstant); break;
       case 'reals': parseReals(latex); break;
+      case 'vector': parseTuple(latex, spec.target.length); break;
+      case 'eq': splitAlternatives(latex).forEach(a => { const s = stripPlane(spec, a); parseEquations(typeof s === 'string' ? s : a.replace(/,.*$/, ''), spec.vars); }); break;
+      case 'param': parseParam(latex, spec.vars); break;
       case 'choice': return { ok: null };
       // Cualquier texto es una salida posible: solo se califica al enviarla.
       case 'output': return { ok: true };

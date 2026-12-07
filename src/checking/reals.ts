@@ -16,6 +16,7 @@ export function checkReals(spec: RealsSpec, input: string): CheckResult {
   const noun = (n: number) => `${n} ${n === 1 ? one : many}`;
   if (spec.single && got.length !== 1) return { status: 'error', message: got.length ? 'Escribe un solo número.' : 'Escribe un número.' };
   if (sameReals(got, want)) return { status: 'correct', message: '¡Correcto!', exact: false };
+  if (spec.approx !== undefined && got.length === want.length && !matchReals(got, want, (a, b) => Math.abs(a - b) <= spec.approx! + 1e-9).extra.length) return { status: 'correct', message: '¡Correcto!', exact: false };
   const trap = spec.traps?.find(t => sameReals(got, t.value.map(realValue)));
   if (trap) return { status: 'wrong', message: `No es correcto. ${trap.message}`, exact: false };
   // Una aproximación decimal del valor exacto.

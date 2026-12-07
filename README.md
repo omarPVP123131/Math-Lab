@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.40.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.41.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -13,7 +13,7 @@
   <img src="docs/img/captura-movil.png" alt="Math Lab en un teléfono, con tema oscuro: ejercicio de raíces n-ésimas" width="24%" />
 </p>
 
-Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Programación 1** cubre la lectura y el rastreo de programas en C, C++, Java, Python y Rust (expresiones, estructuras de decisión, ciclos, funciones y recursión, arreglos, matrices, apuntadores, estructuras, búsqueda y ordenamiento) y la escritura de funciones (con números, arreglos, cadenas y matrices) calificadas con casos de prueba; **Teoría musical** cubre la lectura en las claves, el ritmo, los intervalos, las escalas, las armaduras, los acordes, la armonía diatónica y cromática, la forma y el entrenamiento auditivo, con pentagrama dibujado y sonido en el navegador; **Geometría** ya tiene su espacio y recibirá sus temas en próximas versiones.
+Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Programación 1** cubre la lectura y el rastreo de programas en C, C++, Java, Python y Rust (expresiones, estructuras de decisión, ciclos, funciones y recursión, arreglos, matrices, apuntadores, estructuras, búsqueda y ordenamiento) y la escritura de funciones (con números, arreglos, cadenas y matrices) calificadas con casos de prueba; **Teoría musical** cubre la lectura en las claves, el ritmo, los intervalos, las escalas, las armaduras, los acordes, la armonía diatónica y cromática, la forma y el entrenamiento auditivo, con pentagrama dibujado y sonido en el navegador; **Geometría analítica** cubre la recta, la circunferencia, la parábola, la elipse, la hipérbola y la ecuación general de segundo grado, los vectores (producto punto y cruz, proyecciones, áreas y volúmenes), las ecuaciones paramétricas y la recta y el plano en el espacio, con la gráfica en cada solución.
 
 Funciona por completo en el cliente: la versión web es un sitio estático, sin servidor ni cuentas reales (el inicio de sesión es una demostración, véase más abajo), y el modo sin interfaz permite que personas, scripts y agentes de inteligencia artificial utilicen todas sus funciones desde la terminal, mediante JSON-RPC o a través del Model Context Protocol.
 
@@ -107,9 +107,22 @@ Del pentagrama a la armonía, con el nivel de los exámenes de ingreso a la Facu
 | Forma y análisis | Transformaciones de un motivo (transposición tonal y real, inversión, retrogradación, aumentación y disminución; reconocerlas y escribirlas), formas (binaria, ternaria, rondó, variaciones, binaria redondeada), frase y periodo, y procedimientos (repetición, secuencia, ostinato, nota pedal) |
 | Entrenamiento auditivo | Intervalos, acordes (M, m, aum, dim, V7 y más) y escalas al oído; cadencias, grados después de una cadencia, compás por sus acentos y comparar una melodía escrita con la que suena |
 
-### Geometría
+### Geometría analítica
 
-Próximamente: la materia ya aparece en la aplicación y recibirá sus temas en próximas versiones.
+Unidades 1 a 4 de la guía oficial de Geometría Analítica (UAEMéx, Ingeniería en Computación), con el nivel de los exámenes parciales. Cada solución trae su gráfica (en el plano o en perspectiva caballera para el espacio). Las respuestas son ecuaciones en cualquier forma equivalente (se comparan como conjuntos de puntos), vectores y puntos (también con $\hat{i}, \hat{j}, \hat{k}$), ecuaciones paramétricas (cualquier parametrización válida) y números exactos o con dos decimales.
+
+| Tema | Tipos de ejercicio |
+|---|---|
+| La recta | Distancia, punto medio, división en una razón, pendiente y ángulo de inclinación; ecuación por dos puntos, punto-pendiente, simétrica y general, paralelas y perpendiculares, mediatriz y altura; triángulo con vértices dados (lados, perímetro, ángulos interiores y área); intersección, distancia de un punto a una recta, entre paralelas y ángulo entre rectas |
+| La circunferencia | Ecuación ordinaria y general desde el centro y el radio, un punto o un diámetro; centro y radio desde la ecuación general (completando cuadrados); por tres puntos e intersección con una recta |
+| La parábola | Vértice, foco, directriz, eje y lado recto desde la ecuación; ecuación desde sus elementos, con vértice fuera del origen |
+| Elipse, hipérbola y ecuación general | Elementos de la elipse y de la hipérbola (centro, vértices, focos, ejes, lado recto, excentricidad, asíntotas) y sus ecuaciones; identificar la cónica de una ecuación general de segundo grado con el discriminante y el ángulo de rotación |
+| Vectores | Suma, producto por escalar, magnitud, unitarios, producto punto, ángulo entre vectores y ángulos directores; proyección ortogonal y componente; producto cruz, área del triángulo y del paralelogramo y volumen del paralelepípedo (triple producto escalar) |
+| Ecuaciones paramétricas | Recta en forma vectorial y paramétrica; parametrizar cónicas y eliminar el parámetro (también curvas en un plano de $\mathbb{R}^3$); la cicloide |
+| Recta en el espacio | Ecuaciones vectorial, paramétricas y simétricas; posición relativa (se cortan, paralelas, se cruzan), ángulo, distancia entre rectas y de un punto a una recta |
+| El plano | Ecuación general y paramétricas por un punto y una normal o por tres puntos, distancia de un punto a un plano; planos paralelos (distancia) y secantes (recta de intersección, ángulo) e intersección de recta y plano |
+
+Quedan para versiones futuras las unidades 5 (superficies) y 6 (coordenadas polares, cilíndricas y esféricas).
 
 Cada tipo dispone de cuatro niveles de dificultad: **Básico** (los casos más directos, con números chicos), **Normal** (un solo procedimiento), **Intermedio** (combinan ideas o tienen trampas) y **Difícil** (problemas de examen exigentes). El [catálogo](docs/catalogo.md) incluye ejemplos de Básico y de Difícil.
 

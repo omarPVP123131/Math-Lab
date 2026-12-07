@@ -68,6 +68,14 @@ const LAYERS: Layer[] = [
     ],
   },
   {
+    id: 'geo', label: 'xyz', name: 'Geometría analítica', rows: [
+      [D('7'), D('8'), D('9'), D('x'), D('y'), D('z'), ['=', '=', 'Igual'], ['(\\,)', '\\left(#0\\right)', 'Paréntesis / punto']],
+      [D('4'), D('5'), D('6'), D('t'), D('s'), ['x^{2}', '#@^{2}', 'Al cuadrado'], ['\\frac{\\square}{\\square}', '\\frac{#@}{#?}', 'Fracción'], ['\\sqrt{\\square}', '\\sqrt{#0}', 'Raíz cuadrada']],
+      [D('1'), D('2'), D('3'), ['-', '-', 'Menos'], ['+', '+', 'Más'], ['\\hat{i}', '\\hat{i}', 'Vector unitario i'], ['\\hat{j}', '\\hat{j}', 'Vector unitario j'], ['\\hat{k}', '\\hat{k}', 'Vector unitario k']],
+      [D('0'), ['.', '.', 'Punto decimal'], [',', ',', 'Coma (separar coordenadas o ecuaciones)'], ['\\cos', '\\cos #0', 'Coseno'], ['\\sin', '\\sin #0', 'Seno'], ['\\pi', '\\pi', 'Pi'], ['^{\\circ}', '^{\\circ}', 'Grados'], ['\\cdot', '\\cdot', 'Por']],
+    ],
+  },
+  {
     id: 'abc', label: 'abc', name: 'Letras', rows: [
       ['abcdefg'.split('').map(D)].flat() as Key[],
       ['hjkmnpq'.split('').map(D)].flat() as Key[],
@@ -76,6 +84,13 @@ const LAYERS: Layer[] = [
     ],
   },
 ];
+
+/**
+ * En las respuestas por partes (Cálculo, Geometría analítica), cada campo abre su grupo: intervalos, números reales,
+ * funciones o, para puntos, ecuaciones y parametrizaciones, el grupo «xyz».
+ */
+const PART_LAYER: Partial<Record<string, string>> = { interval: 'iv', reals: 'real', fx: 'fx', vector: 'geo', eq: 'geo', param: 'geo' };
+const GEO = new Set<string>(['vector', 'eq', 'param']);
 
 export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTMLElement {
   let layer = 'num';
@@ -155,6 +170,9 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
     const letters = ex.answer.kind === 'setLiteral' && /[a-z]/.test(ex.answer.canon);
     const fxPart = a.kind === 'proof' && a.parts.some(p => p.spec.kind === 'fx');
     const realsPart = a.kind === 'proof' && a.parts.some(p => p.spec.kind === 'reals');
+    // Geometría analítica: el grupo del primer inciso (puntos, ecuaciones y parametrizaciones usan «xyz»).
+    const geoFirst = a.kind === 'proof' && a.parts.some(p => GEO.has(p.spec.kind)) ? PART_LAYER[a.parts[0].spec.kind] : undefined;
+    if (GEO.has(k) || geoFirst) { layer = GEO.has(k) ? 'geo' : geoFirst!; renderLayer(); return; }
     layer = k === 'fx' || fxPart ? 'fx' : k === 'reals' || realsPart ? 'real' : k === 'number' || k === 'poly' || k === 'nexpr' || k === 'sequence' || k === 'proof' ? 'seq' : k === 'interval' ? 'iv' : k === 'integer' ? 'num' : k === 'setLiteral' ? (ex.type === 's-cart' || letters ? 'abc' : 'num') : ex.type.startsWith('s-') ? 'set' : (k === 'polar' || k === 'roots') ? 'cx' : 'num';
     renderLayer();
   };
@@ -188,12 +206,10 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
   new ResizeObserver(() => {
     document.documentElement.style.setProperty('--kb-h', el.hidden ? '0px' : `${el.offsetHeight}px`);
   }).observe(el);
-  // En las respuestas por partes de Cálculo, cada campo abre su grupo: intervalos, números reales o funciones.
-  const PART_LAYER: Partial<Record<string, string>> = { interval: 'iv', reals: 'real', fx: 'fx' };
   const syncLayerWithField = (mf: HTMLElement) => {
     const a = store.get().exercise?.answer;
     if (a?.kind !== 'proof' || !a.multi) return;
-    if (!a.parts.some(p => p.spec.kind === 'reals' || p.spec.kind === 'fx')) return;
+    if (!a.parts.some(p => p.spec.kind === 'reals' || p.spec.kind === 'fx' || GEO.has(p.spec.kind))) return;
     const want = PART_LAYER[a.parts.find(p => p.key === mf.dataset.key)?.spec.kind ?? ''];
     if (want && want !== layer) { layer = want; renderLayer(); }
   };

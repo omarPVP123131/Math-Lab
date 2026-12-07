@@ -13,7 +13,7 @@ ejercicio actual destacados, y en el modo sin interfaz (`math-lab glossary`, mé
 Math Lab no usa abreviaturas de texto en los enunciados (como «ec.» o «c.q.d.»); las únicas abreviaturas son las de la
 notación matemática y las de los identificadores de ejercicio, que se recogen al final.
 
-Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Aplicaciones de la derivada](#aplicaciones-de-la-derivada) · [Integral definida](#integral-definida) · [Técnicas de integración](#técnicas-de-integración) · [Tipos, operadores y expresiones](#tipos-operadores-y-expresiones) · [Estructuras de decisión](#estructuras-de-decisión) · [Ciclos](#ciclos) · [Funciones y recursión](#funciones-y-recursión) · [Arreglos y cadenas](#arreglos-y-cadenas) · [Matrices](#matrices) · [Apuntadores y referencias](#apuntadores-y-referencias) · [Estructuras y clases](#estructuras-y-clases) · [Búsqueda y ordenamiento](#búsqueda-y-ordenamiento) · [Escritura de programas](#escritura-de-programas) · [Lectura en claves](#lectura-en-claves) · [Figuras, compases y ritmo](#figuras-compases-y-ritmo) · [Intervalos](#intervalos) · [Escalas y grados](#escalas-y-grados) · [Armaduras y tonalidades](#armaduras-y-tonalidades) · [Acordes](#acordes) · [Armonía diatónica](#armonía-diatónica) · [Armonía cromática y modulación](#armonía-cromática-y-modulación) · [Forma y análisis](#forma-y-análisis) · [Entrenamiento auditivo](#entrenamiento-auditivo) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
+Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Aplicaciones de la derivada](#aplicaciones-de-la-derivada) · [Integral definida](#integral-definida) · [Técnicas de integración](#técnicas-de-integración) · [La recta](#la-recta) · [La circunferencia](#la-circunferencia) · [La parábola](#la-parábola) · [Elipse, hipérbola y ecuación general](#elipse-hipérbola-y-ecuación-general) · [Vectores](#vectores) · [Ecuaciones paramétricas](#ecuaciones-paramétricas) · [Recta en el espacio](#recta-en-el-espacio) · [El plano](#el-plano) · [Tipos, operadores y expresiones](#tipos-operadores-y-expresiones) · [Estructuras de decisión](#estructuras-de-decisión) · [Ciclos](#ciclos) · [Funciones y recursión](#funciones-y-recursión) · [Arreglos y cadenas](#arreglos-y-cadenas) · [Matrices](#matrices) · [Apuntadores y referencias](#apuntadores-y-referencias) · [Estructuras y clases](#estructuras-y-clases) · [Búsqueda y ordenamiento](#búsqueda-y-ordenamiento) · [Escritura de programas](#escritura-de-programas) · [Lectura en claves](#lectura-en-claves) · [Figuras, compases y ritmo](#figuras-compases-y-ritmo) · [Intervalos](#intervalos) · [Escalas y grados](#escalas-y-grados) · [Armaduras y tonalidades](#armaduras-y-tonalidades) · [Acordes](#acordes) · [Armonía diatónica](#armonía-diatónica) · [Armonía cromática y modulación](#armonía-cromática-y-modulación) · [Forma y análisis](#forma-y-análisis) · [Entrenamiento auditivo](#entrenamiento-auditivo) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
 
 ## Notación común
 
@@ -465,6 +465,142 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
   - Ejemplo: $\int \tan^{4}x\,dx = \int \tan^{2}x\sec^{2}x\,dx - \int \tan^{2}x\,dx = \frac{\tan^{3}x}{3} - \tan x + x + C$
 - $\int \tan x\,dx = -\ln|\cos x| + C$ — **Integral de la tangente.** Con $u = \cos x$: $\int \frac{\sin x}{\cos x}\,dx = -\int\frac{du}{u}$. Aparece al reducir potencias impares de la tangente. Equivale a $\ln|\sec x| + C$.
   - Ejemplo: $\int \tan^{3}x\,dx = \frac{\tan^{2}x}{2} + \ln|\cos x| + C$
+
+## La recta
+
+- $a \approx b$ — **Aproximadamente igual.** El valor exacto (una raíz, $\pi$, un ángulo) redondeado, casi siempre a dos decimales. Las respuestas se aceptan exactas o con dos decimales.
+  - Ejemplo: $\sqrt{5} \approx 2.24$
+- $A \Longrightarrow B,\quad A \Longleftrightarrow B$ — **Implica y equivale.** $\Longrightarrow$: de lo de la izquierda se deduce lo de la derecha. $\Longleftrightarrow$: las dos expresiones dicen lo mismo (por ejemplo, la forma ordinaria y la general de una misma ecuación).
+- $63.43^{\circ}$ — **Grados.** Ángulo en grados sexagesimales ($180^{\circ} = \pi$ radianes). Los ángulos se piden en grados con dos decimales; la calculadora debe estar en modo DEG.
+  - Escritura: en el teclado matemático, Geometría analítica › °.
+- $\theta,\ \varphi,\ \alpha,\ \beta,\ \gamma$ — **Ángulos (letras griegas).** Nombres de ángulos: $\theta$ (theta) para el ángulo entre rectas, vectores o planos, o el de inclinación; $\varphi$ (fi) para el de una recta con un plano; $\alpha$, $\beta$, $\gamma$ para los ángulos directores con los ejes $x$, $y$, $z$. En una parametrización, $\theta$ puede hacer de parámetro.
+- $\tan\theta,\ \cos^{-1} x$ — **Funciones trigonométricas y sus inversas.** $\sin$ (seno), $\cos$, $\tan$, $\cot$ (cotangente) y $\sec$ (secante, $\frac{1}{\cos}$). Con exponente $-1$ es la función inversa: $\tan^{-1} m$ es el ángulo cuya tangente es $m$ (en la calculadora, «tan⁻¹» o «atan»).
+  - Ejemplo: Inclinación: $\theta = \tan^{-1} m$; ángulo entre vectores: $\theta = \cos^{-1}\frac{\vec{u} \cdot \vec{v}}{\lVert \vec{u} \rVert\,\lVert \vec{v} \rVert}$.
+  - Escritura: en el teclado matemático, Geometría analítica › cos.
+- $\ell,\ \ell_1,\ \ell_2$ — **Recta.** Nombre de una recta («ele»). Con subíndices, varias rectas del mismo ejercicio.
+- $\overline{AB}$ — **Segmento.** El segmento de extremos $A$ y $B$; su longitud es la distancia $d(A, B)$.
+- $\overrightarrow{AB}$ — **Vector de un punto a otro.** El vector que va de $A$ a $B$: $\overrightarrow{AB} = B - A$, componente a componente.
+  - Ejemplo: $A(1, 2)$, $B(4, -2)$: $\overrightarrow{AB} = (3, -4)$.
+- $\lVert \vec{u} \rVert$ — **Magnitud (norma).** Longitud del vector: $\lVert (a, b, c) \rVert = \sqrt{a^2 + b^2 + c^2}$.
+- $\mathcal{A}$ — **Área.** Área de la figura (triángulo, círculo, paralelogramo).
+- $\det\begin{pmatrix} a & b \\ c & d \end{pmatrix}$ — **Determinante.** $ad - bc$. El área del triángulo $ABC$ es la mitad del valor absoluto del determinante de $\overrightarrow{AB}$ y $\overrightarrow{AC}$.
+- $\angle A$ — **Ángulo interior.** Ángulo del triángulo con vértice en $A$. Los tres ángulos interiores suman $180^{\circ}$.
+- $\frac{\Delta y}{\Delta x}$ — **Incremento.** $\Delta$ (delta): diferencia. La pendiente es $m = \frac{\Delta y}{\Delta x} = \frac{y_2 - y_1}{x_2 - x_1}$.
+
+## La circunferencia
+
+- $a \approx b$ — **Aproximadamente igual.** El valor exacto (una raíz, $\pi$, un ángulo) redondeado, casi siempre a dos decimales. Las respuestas se aceptan exactas o con dos decimales.
+  - Ejemplo: $\sqrt{5} \approx 2.24$
+- $A \Longrightarrow B,\quad A \Longleftrightarrow B$ — **Implica y equivale.** $\Longrightarrow$: de lo de la izquierda se deduce lo de la derecha. $\Longleftrightarrow$: las dos expresiones dicen lo mismo (por ejemplo, la forma ordinaria y la general de una misma ecuación).
+- $\ell,\ \ell_1,\ \ell_2$ — **Recta.** Nombre de una recta («ele»). Con subíndices, varias rectas del mismo ejercicio.
+- $\overline{AB}$ — **Segmento.** El segmento de extremos $A$ y $B$; su longitud es la distancia $d(A, B)$.
+- $\mathcal{A}$ — **Área.** Área de la figura (triángulo, círculo, paralelogramo).
+- $\pi \approx 3.1416$ — **Pi.** Razón entre la circunferencia y su diámetro. Área del círculo $\pi r^2$, perímetro $2\pi r$; en las paramétricas, $2\pi$ es una vuelta completa.
+  - Escritura: en el teclado matemático, Geometría analítica › π.
+
+## La parábola
+
+- $A \Longrightarrow B,\quad A \Longleftrightarrow B$ — **Implica y equivale.** $\Longrightarrow$: de lo de la izquierda se deduce lo de la derecha. $\Longleftrightarrow$: las dos expresiones dicen lo mismo (por ejemplo, la forma ordinaria y la general de una misma ecuación).
+- $LR = |4p|$ — **Lado recto.** Cuerda que pasa por el foco perpendicular al eje; mide $|4p|$, donde $p$ es la distancia (con signo) del vértice al foco.
+
+## Elipse, hipérbola y ecuación general
+
+- $a \approx b$ — **Aproximadamente igual.** El valor exacto (una raíz, $\pi$, un ángulo) redondeado, casi siempre a dos decimales. Las respuestas se aceptan exactas o con dos decimales.
+  - Ejemplo: $\sqrt{5} \approx 2.24$
+- $A \Longrightarrow B,\quad A \Longleftrightarrow B$ — **Implica y equivale.** $\Longrightarrow$: de lo de la izquierda se deduce lo de la derecha. $\Longleftrightarrow$: las dos expresiones dicen lo mismo (por ejemplo, la forma ordinaria y la general de una misma ecuación).
+- $63.43^{\circ}$ — **Grados.** Ángulo en grados sexagesimales ($180^{\circ} = \pi$ radianes). Los ángulos se piden en grados con dos decimales; la calculadora debe estar en modo DEG.
+  - Escritura: en el teclado matemático, Geometría analítica › °.
+- $\theta,\ \varphi,\ \alpha,\ \beta,\ \gamma$ — **Ángulos (letras griegas).** Nombres de ángulos: $\theta$ (theta) para el ángulo entre rectas, vectores o planos, o el de inclinación; $\varphi$ (fi) para el de una recta con un plano; $\alpha$, $\beta$, $\gamma$ para los ángulos directores con los ejes $x$, $y$, $z$. En una parametrización, $\theta$ puede hacer de parámetro.
+- $\tan\theta,\ \cos^{-1} x$ — **Funciones trigonométricas y sus inversas.** $\sin$ (seno), $\cos$, $\tan$, $\cot$ (cotangente) y $\sec$ (secante, $\frac{1}{\cos}$). Con exponente $-1$ es la función inversa: $\tan^{-1} m$ es el ángulo cuya tangente es $m$ (en la calculadora, «tan⁻¹» o «atan»).
+  - Ejemplo: Inclinación: $\theta = \tan^{-1} m$; ángulo entre vectores: $\theta = \cos^{-1}\frac{\vec{u} \cdot \vec{v}}{\lVert \vec{u} \rVert\,\lVert \vec{v} \rVert}$.
+  - Escritura: en el teclado matemático, Geometría analítica › cos.
+- $y - k = \pm\frac{b}{a}(x - h)$ — **Más-menos.** Abrevia dos expresiones, una con $+$ y otra con $-$: las dos asíntotas de la hipérbola.
+- $\cot 2\theta = \frac{A - C}{B}$ — **Ángulo de rotación.** Girar los ejes el ángulo $\theta$ que cumple esta igualdad elimina el término $xy$ de la ecuación general de segundo grado.
+
+## Vectores
+
+- $a \approx b$ — **Aproximadamente igual.** El valor exacto (una raíz, $\pi$, un ángulo) redondeado, casi siempre a dos decimales. Las respuestas se aceptan exactas o con dos decimales.
+  - Ejemplo: $\sqrt{5} \approx 2.24$
+- $A \Longrightarrow B,\quad A \Longleftrightarrow B$ — **Implica y equivale.** $\Longrightarrow$: de lo de la izquierda se deduce lo de la derecha. $\Longleftrightarrow$: las dos expresiones dicen lo mismo (por ejemplo, la forma ordinaria y la general de una misma ecuación).
+- $63.43^{\circ}$ — **Grados.** Ángulo en grados sexagesimales ($180^{\circ} = \pi$ radianes). Los ángulos se piden en grados con dos decimales; la calculadora debe estar en modo DEG.
+  - Escritura: en el teclado matemático, Geometría analítica › °.
+- $\theta,\ \varphi,\ \alpha,\ \beta,\ \gamma$ — **Ángulos (letras griegas).** Nombres de ángulos: $\theta$ (theta) para el ángulo entre rectas, vectores o planos, o el de inclinación; $\varphi$ (fi) para el de una recta con un plano; $\alpha$, $\beta$, $\gamma$ para los ángulos directores con los ejes $x$, $y$, $z$. En una parametrización, $\theta$ puede hacer de parámetro.
+- $\tan\theta,\ \cos^{-1} x$ — **Funciones trigonométricas y sus inversas.** $\sin$ (seno), $\cos$, $\tan$, $\cot$ (cotangente) y $\sec$ (secante, $\frac{1}{\cos}$). Con exponente $-1$ es la función inversa: $\tan^{-1} m$ es el ángulo cuya tangente es $m$ (en la calculadora, «tan⁻¹» o «atan»).
+  - Ejemplo: Inclinación: $\theta = \tan^{-1} m$; ángulo entre vectores: $\theta = \cos^{-1}\frac{\vec{u} \cdot \vec{v}}{\lVert \vec{u} \rVert\,\lVert \vec{v} \rVert}$.
+  - Escritura: en el teclado matemático, Geometría analítica › cos.
+- $\overrightarrow{AB}$ — **Vector de un punto a otro.** El vector que va de $A$ a $B$: $\overrightarrow{AB} = B - A$, componente a componente.
+  - Ejemplo: $A(1, 2)$, $B(4, -2)$: $\overrightarrow{AB} = (3, -4)$.
+- $\vec{u},\ \vec{n},\ \vec{r}(t)$ — **Vector.** Flecha sobre una letra: un vector. $\vec{n}$ suele ser una normal (perpendicular a una recta o a un plano) y $\vec{r}(t)$ la ecuación vectorial de una recta o curva: el punto que corresponde al valor $t$ del parámetro.
+- $\lVert \vec{u} \rVert$ — **Magnitud (norma).** Longitud del vector: $\lVert (a, b, c) \rVert = \sqrt{a^2 + b^2 + c^2}$.
+- $\hat{i},\ \hat{j},\ \hat{k},\ \hat{u}$ — **Vectores unitarios.** Gorro: vector de magnitud 1. $\hat{i}$, $\hat{j}$, $\hat{k}$ son los de los ejes, así que $(2, 3, -1) = 2\hat{i} + 3\hat{j} - \hat{k}$ (las dos formas se aceptan en las respuestas); $\hat{u} = \frac{\vec{u}}{\lVert \vec{u} \rVert}$ es el unitario en la dirección de $\vec{u}$.
+  - Escritura: en el teclado matemático, Geometría analítica › î.
+- $\vec{u} \times \vec{v}$ — **Producto cruz (vectorial).** Vector perpendicular a $\vec{u}$ y a $\vec{v}$, con magnitud igual al área del paralelogramo que forman. Se calcula con el determinante de $\hat{i}, \hat{j}, \hat{k}$ y las componentes. No es conmutativo: $\vec{v} \times \vec{u} = -\vec{u} \times \vec{v}$.
+- $\vec{u} \perp \vec{v},\quad \vec{u}_{\parallel}$ — **Perpendicular y paralelo.** $\perp$: perpendicular (producto punto 0). $\parallel$: paralelo; $\vec{u}_{\parallel}$ y $\vec{u}_{\perp}$ son las partes de $\vec{u}$ paralela y perpendicular a otro vector.
+- $\mathcal{A}$ — **Área.** Área de la figura (triángulo, círculo, paralelogramo).
+- $\operatorname{proy}_{\vec{v}}\vec{u},\ \operatorname{comp}_{\vec{v}}\vec{u}$ — **Proyección y componente.** $\operatorname{proy}_{\vec{v}}\vec{u} = \frac{\vec{u} \cdot \vec{v}}{\lVert \vec{v} \rVert^{2}}\,\vec{v}$ es la «sombra» de $\vec{u}$ sobre la dirección de $\vec{v}$ (un vector); $\operatorname{comp}_{\vec{v}}\vec{u} = \frac{\vec{u} \cdot \vec{v}}{\lVert \vec{v} \rVert}$ es su longitud con signo (un número).
+
+## Ecuaciones paramétricas
+
+- $a \approx b$ — **Aproximadamente igual.** El valor exacto (una raíz, $\pi$, un ángulo) redondeado, casi siempre a dos decimales. Las respuestas se aceptan exactas o con dos decimales.
+  - Ejemplo: $\sqrt{5} \approx 2.24$
+- $A \Longrightarrow B,\quad A \Longleftrightarrow B$ — **Implica y equivale.** $\Longrightarrow$: de lo de la izquierda se deduce lo de la derecha. $\Longleftrightarrow$: las dos expresiones dicen lo mismo (por ejemplo, la forma ordinaria y la general de una misma ecuación).
+- $63.43^{\circ}$ — **Grados.** Ángulo en grados sexagesimales ($180^{\circ} = \pi$ radianes). Los ángulos se piden en grados con dos decimales; la calculadora debe estar en modo DEG.
+  - Escritura: en el teclado matemático, Geometría analítica › °.
+- $\theta,\ \varphi,\ \alpha,\ \beta,\ \gamma$ — **Ángulos (letras griegas).** Nombres de ángulos: $\theta$ (theta) para el ángulo entre rectas, vectores o planos, o el de inclinación; $\varphi$ (fi) para el de una recta con un plano; $\alpha$, $\beta$, $\gamma$ para los ángulos directores con los ejes $x$, $y$, $z$. En una parametrización, $\theta$ puede hacer de parámetro.
+- $\tan\theta,\ \cos^{-1} x$ — **Funciones trigonométricas y sus inversas.** $\sin$ (seno), $\cos$, $\tan$, $\cot$ (cotangente) y $\sec$ (secante, $\frac{1}{\cos}$). Con exponente $-1$ es la función inversa: $\tan^{-1} m$ es el ángulo cuya tangente es $m$ (en la calculadora, «tan⁻¹» o «atan»).
+  - Ejemplo: Inclinación: $\theta = \tan^{-1} m$; ángulo entre vectores: $\theta = \cos^{-1}\frac{\vec{u} \cdot \vec{v}}{\lVert \vec{u} \rVert\,\lVert \vec{v} \rVert}$.
+  - Escritura: en el teclado matemático, Geometría analítica › cos.
+- $\ell,\ \ell_1,\ \ell_2$ — **Recta.** Nombre de una recta («ele»). Con subíndices, varias rectas del mismo ejercicio.
+- $\overrightarrow{AB}$ — **Vector de un punto a otro.** El vector que va de $A$ a $B$: $\overrightarrow{AB} = B - A$, componente a componente.
+  - Ejemplo: $A(1, 2)$, $B(4, -2)$: $\overrightarrow{AB} = (3, -4)$.
+- $\vec{u},\ \vec{n},\ \vec{r}(t)$ — **Vector.** Flecha sobre una letra: un vector. $\vec{n}$ suele ser una normal (perpendicular a una recta o a un plano) y $\vec{r}(t)$ la ecuación vectorial de una recta o curva: el punto que corresponde al valor $t$ del parámetro.
+- $\lVert \vec{u} \rVert$ — **Magnitud (norma).** Longitud del vector: $\lVert (a, b, c) \rVert = \sqrt{a^2 + b^2 + c^2}$.
+- $\pi \approx 3.1416$ — **Pi.** Razón entre la circunferencia y su diámetro. Área del círculo $\pi r^2$, perímetro $2\pi r$; en las paramétricas, $2\pi$ es una vuelta completa.
+  - Escritura: en el teclado matemático, Geometría analítica › π.
+- $\mathbb{R}^3$ — **Espacio de tres dimensiones.** Los puntos $(x, y, z)$. Una curva plana dentro de $\mathbb{R}^3$ (como una circunferencia en el plano $z = 2$) se describe con su ecuación en $x$, $y$ más la del plano.
+- $y_{\max}$ — **Valor máximo.** El mayor valor que alcanza la coordenada: en la cicloide, la altura de un arco ($2r$).
+
+## Recta en el espacio
+
+- $a \approx b$ — **Aproximadamente igual.** El valor exacto (una raíz, $\pi$, un ángulo) redondeado, casi siempre a dos decimales. Las respuestas se aceptan exactas o con dos decimales.
+  - Ejemplo: $\sqrt{5} \approx 2.24$
+- $63.43^{\circ}$ — **Grados.** Ángulo en grados sexagesimales ($180^{\circ} = \pi$ radianes). Los ángulos se piden en grados con dos decimales; la calculadora debe estar en modo DEG.
+  - Escritura: en el teclado matemático, Geometría analítica › °.
+- $\theta,\ \varphi,\ \alpha,\ \beta,\ \gamma$ — **Ángulos (letras griegas).** Nombres de ángulos: $\theta$ (theta) para el ángulo entre rectas, vectores o planos, o el de inclinación; $\varphi$ (fi) para el de una recta con un plano; $\alpha$, $\beta$, $\gamma$ para los ángulos directores con los ejes $x$, $y$, $z$. En una parametrización, $\theta$ puede hacer de parámetro.
+- $\tan\theta,\ \cos^{-1} x$ — **Funciones trigonométricas y sus inversas.** $\sin$ (seno), $\cos$, $\tan$, $\cot$ (cotangente) y $\sec$ (secante, $\frac{1}{\cos}$). Con exponente $-1$ es la función inversa: $\tan^{-1} m$ es el ángulo cuya tangente es $m$ (en la calculadora, «tan⁻¹» o «atan»).
+  - Ejemplo: Inclinación: $\theta = \tan^{-1} m$; ángulo entre vectores: $\theta = \cos^{-1}\frac{\vec{u} \cdot \vec{v}}{\lVert \vec{u} \rVert\,\lVert \vec{v} \rVert}$.
+  - Escritura: en el teclado matemático, Geometría analítica › cos.
+- $\ell,\ \ell_1,\ \ell_2$ — **Recta.** Nombre de una recta («ele»). Con subíndices, varias rectas del mismo ejercicio.
+- $\overline{AB}$ — **Segmento.** El segmento de extremos $A$ y $B$; su longitud es la distancia $d(A, B)$.
+- $\overrightarrow{AB}$ — **Vector de un punto a otro.** El vector que va de $A$ a $B$: $\overrightarrow{AB} = B - A$, componente a componente.
+  - Ejemplo: $A(1, 2)$, $B(4, -2)$: $\overrightarrow{AB} = (3, -4)$.
+- $\vec{u},\ \vec{n},\ \vec{r}(t)$ — **Vector.** Flecha sobre una letra: un vector. $\vec{n}$ suele ser una normal (perpendicular a una recta o a un plano) y $\vec{r}(t)$ la ecuación vectorial de una recta o curva: el punto que corresponde al valor $t$ del parámetro.
+- $\lVert \vec{u} \rVert$ — **Magnitud (norma).** Longitud del vector: $\lVert (a, b, c) \rVert = \sqrt{a^2 + b^2 + c^2}$.
+- $\hat{i},\ \hat{j},\ \hat{k},\ \hat{u}$ — **Vectores unitarios.** Gorro: vector de magnitud 1. $\hat{i}$, $\hat{j}$, $\hat{k}$ son los de los ejes, así que $(2, 3, -1) = 2\hat{i} + 3\hat{j} - \hat{k}$ (las dos formas se aceptan en las respuestas); $\hat{u} = \frac{\vec{u}}{\lVert \vec{u} \rVert}$ es el unitario en la dirección de $\vec{u}$.
+  - Escritura: en el teclado matemático, Geometría analítica › î.
+- $\vec{u} \times \vec{v}$ — **Producto cruz (vectorial).** Vector perpendicular a $\vec{u}$ y a $\vec{v}$, con magnitud igual al área del paralelogramo que forman. Se calcula con el determinante de $\hat{i}, \hat{j}, \hat{k}$ y las componentes. No es conmutativo: $\vec{v} \times \vec{u} = -\vec{u} \times \vec{v}$.
+- $\vec{u} \perp \vec{v},\quad \vec{u}_{\parallel}$ — **Perpendicular y paralelo.** $\perp$: perpendicular (producto punto 0). $\parallel$: paralelo; $\vec{u}_{\parallel}$ y $\vec{u}_{\perp}$ son las partes de $\vec{u}$ paralela y perpendicular a otro vector.
+
+## El plano
+
+- $a \approx b$ — **Aproximadamente igual.** El valor exacto (una raíz, $\pi$, un ángulo) redondeado, casi siempre a dos decimales. Las respuestas se aceptan exactas o con dos decimales.
+  - Ejemplo: $\sqrt{5} \approx 2.24$
+- $A \Longrightarrow B,\quad A \Longleftrightarrow B$ — **Implica y equivale.** $\Longrightarrow$: de lo de la izquierda se deduce lo de la derecha. $\Longleftrightarrow$: las dos expresiones dicen lo mismo (por ejemplo, la forma ordinaria y la general de una misma ecuación).
+- $63.43^{\circ}$ — **Grados.** Ángulo en grados sexagesimales ($180^{\circ} = \pi$ radianes). Los ángulos se piden en grados con dos decimales; la calculadora debe estar en modo DEG.
+  - Escritura: en el teclado matemático, Geometría analítica › °.
+- $\theta,\ \varphi,\ \alpha,\ \beta,\ \gamma$ — **Ángulos (letras griegas).** Nombres de ángulos: $\theta$ (theta) para el ángulo entre rectas, vectores o planos, o el de inclinación; $\varphi$ (fi) para el de una recta con un plano; $\alpha$, $\beta$, $\gamma$ para los ángulos directores con los ejes $x$, $y$, $z$. En una parametrización, $\theta$ puede hacer de parámetro.
+- $\tan\theta,\ \cos^{-1} x$ — **Funciones trigonométricas y sus inversas.** $\sin$ (seno), $\cos$, $\tan$, $\cot$ (cotangente) y $\sec$ (secante, $\frac{1}{\cos}$). Con exponente $-1$ es la función inversa: $\tan^{-1} m$ es el ángulo cuya tangente es $m$ (en la calculadora, «tan⁻¹» o «atan»).
+  - Ejemplo: Inclinación: $\theta = \tan^{-1} m$; ángulo entre vectores: $\theta = \cos^{-1}\frac{\vec{u} \cdot \vec{v}}{\lVert \vec{u} \rVert\,\lVert \vec{v} \rVert}$.
+  - Escritura: en el teclado matemático, Geometría analítica › cos.
+- $\ell,\ \ell_1,\ \ell_2$ — **Recta.** Nombre de una recta («ele»). Con subíndices, varias rectas del mismo ejercicio.
+- $\overrightarrow{AB}$ — **Vector de un punto a otro.** El vector que va de $A$ a $B$: $\overrightarrow{AB} = B - A$, componente a componente.
+  - Ejemplo: $A(1, 2)$, $B(4, -2)$: $\overrightarrow{AB} = (3, -4)$.
+- $\vec{u},\ \vec{n},\ \vec{r}(t)$ — **Vector.** Flecha sobre una letra: un vector. $\vec{n}$ suele ser una normal (perpendicular a una recta o a un plano) y $\vec{r}(t)$ la ecuación vectorial de una recta o curva: el punto que corresponde al valor $t$ del parámetro.
+- $\lVert \vec{u} \rVert$ — **Magnitud (norma).** Longitud del vector: $\lVert (a, b, c) \rVert = \sqrt{a^2 + b^2 + c^2}$.
+- $\hat{i},\ \hat{j},\ \hat{k},\ \hat{u}$ — **Vectores unitarios.** Gorro: vector de magnitud 1. $\hat{i}$, $\hat{j}$, $\hat{k}$ son los de los ejes, así que $(2, 3, -1) = 2\hat{i} + 3\hat{j} - \hat{k}$ (las dos formas se aceptan en las respuestas); $\hat{u} = \frac{\vec{u}}{\lVert \vec{u} \rVert}$ es el unitario en la dirección de $\vec{u}$.
+  - Escritura: en el teclado matemático, Geometría analítica › î.
+- $\vec{u} \times \vec{v}$ — **Producto cruz (vectorial).** Vector perpendicular a $\vec{u}$ y a $\vec{v}$, con magnitud igual al área del paralelogramo que forman. Se calcula con el determinante de $\hat{i}, \hat{j}, \hat{k}$ y las componentes. No es conmutativo: $\vec{v} \times \vec{u} = -\vec{u} \times \vec{v}$.
+- $\Pi,\ \Pi_1,\ \Pi_2$ — **Plano.** Nombre de un plano (pi mayúscula). No confundir con el número $\pi$.
 
 ## Tipos, operadores y expresiones
 

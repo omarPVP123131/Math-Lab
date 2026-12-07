@@ -6,6 +6,26 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.41.0] — 2026-12-07
+
+**Geometría analítica**: la última materia que faltaba deja de ser «Próximamente». Cubre las unidades 1 a 4 de la guía oficial de la UAEMéx (Ingeniería en Computación) con el nivel de los dos exámenes parciales del curso.
+
+### Añadido
+
+- **8 temas y 22 tipos de ejercicio**, todos en los cuatro niveles: la recta, la circunferencia, la parábola, elipse, hipérbola y ecuación general de segundo grado, vectores, ecuaciones paramétricas, recta en el espacio y el plano. El temario y sus fuentes están en `docs/temario-geometria.md`.
+- **Tres tipos de respuesta nuevos**: `vector` (puntos y vectores, también con $\hat{i}, \hat{j}, \hat{k}$ o `<a, b, c>`; acepta múltiplos cuando se pide una dirección), `eq` (ecuaciones en cualquier forma equivalente, comparadas como conjuntos de puntos; rectas en $\mathbb{R}^3$ en forma simétrica; curvas en un plano con la ecuación del plano opcional) y `param` (cualquier parametrización válida de una recta, curva o plano, con `sen`/`sin`, θ o `t`).
+- **Gráficas en las soluciones** (`ui/components/plot.ts`): SVG en el plano y en perspectiva caballera para el espacio, con rectas, cónicas, vectores, planos y puntos rotulados sin encimarse. También en las páginas estáticas `/ejercicios/`.
+- Capa «xyz» del teclado en pantalla para Geometría analítica (variables, unitarios, raíces, funciones trigonométricas, °), que se elige sola en estos ejercicios.
+- 26 símbolos nuevos en el glosario de notación (77 entradas) ($\overrightarrow{AB}$, $\lVert \vec{u} \rVert$, $\times$, $\operatorname{proy}$, $\Pi$, $\ell$, ángulos, $\approx$…) repartidas en las 8 secciones nuevas.
+- Simulacro de examen de Geometría analítica (12 minutos sugeridos por pregunta).
+- Prueba de extremo a extremo `geometria.spec.ts`: la página de la materia, respuestas escritas en formas equivalentes, la capa «xyz» del teclado, las gráficas y axe.
+
+### Cambiado
+
+- Las materias se ordenan Álgebra superior, Cálculo, Geometría analítica, Programación 1 y Teoría musical.
+- En las respuestas por partes, una opción de texto corto se muestra en el resumen de la respuesta, y cada valor se compone por separado (el signo de un número negativo ya no se espacia como resta).
+- El modo sin interfaz describe la materia nueva; el catálogo tiene 165 tipos en 41 temas.
+
 ## [0.40.0] — 2026-12-07
 
 **Páginas de ejercicios resueltos para buscadores y medición anónima de visitas**, para que Math Lab llegue a más estudiantes.

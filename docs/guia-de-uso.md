@@ -6,7 +6,7 @@ Este documento describe el funcionamiento de la interfaz web de Math Lab. Para e
 
 ### Materias y página de inicio
 
-Los ejercicios se organizan por materias: **Álgebra superior**, **Cálculo**, **Programación 1**, **Teoría musical** y **Geometría**. Geometría aún no tiene temas y se muestra como «Próximamente».
+Los ejercicios se organizan por materias: **Álgebra superior**, **Cálculo**, **Geometría analítica**, **Programación 1** y **Teoría musical**. En los ejercicios de Geometría analítica el teclado en pantalla abre la capa «xyz» (variables, $\hat{i}, \hat{j}, \hat{k}$, raíces y funciones trigonométricas); los vectores se escriben `(2, 3, -1)`, `<2, 3, -1>` o `2i + 3j - k`, las ecuaciones en cualquier forma equivalente y las paramétricas como `x = 1 + 2t, y = 3 - t` (también se acepta `sen`).
 
 - La **página de inicio** (la dirección principal, el logotipo o «Inicio» en la barra lateral) presenta las materias con su progreso, el acceso al simulacro y, si ya se ha practicado, **Continuar donde te quedaste**, que abre un ejercicio nuevo del último tipo.
 - En cada tarjeta de tema, **Empezar** (o **Seguir practicando**) abre el primer tipo del tema que aún no tiene ningún ejercicio resuelto, y **Mezclar** activa la práctica mixta de ese tema.

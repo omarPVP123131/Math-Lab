@@ -9,7 +9,7 @@ const NONE = /^\s*(?:\\emptyset|\\varnothing|∅|\{\s*\}|\\\{\s*\\\}|ninguno|nin
 
 /** Quita «\text{…}» (deja su contenido), los espacios de LaTeX y una unidad al final: «10\ \text{ft}», «5 m^{2}». */
 export function stripUnits(src: string): string {
-  return src.replace(/\\(?:text|mathrm|operatorname)\{([^{}]*)\}/g, ' $1 ')
+  return src.replace(/\^\s*\{\s*\\circ\s*\}|\^\s*\\circ|°|\\degree/g, '').replace(/\\approx\s*-?[\d.]+/g, '').replace(/\\(?:text|mathrm|operatorname)\{([^{}]*)\}/g, ' $1 ')
     .replace(/(?:\\[ ,;:!]|~|\s)*(?:ft|pies?|m|cm|metros?|lb|libras?|unidades|u)(?:\s*(?:\^\{?[23]\}?|²|³))?\s*\.?\s*$/i, '')
     .replace(/(?:\\[ ,;:!]|~|\s)+$/, '')
     .trim();

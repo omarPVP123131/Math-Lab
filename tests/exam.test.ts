@@ -34,8 +34,8 @@ const AREAS = (['algebra', 'calculus', 'programming', 'geometry'] as Area[]).fil
   ok(bad?.fixed && bad.config.n === 8 && bad.config.level === 'mix' && bad.config.topics.join() === 'limits' && bad.config.seed === 7, 'valores no válidos se corrigen', bad);
   ok(parseExam('calculo?n=5')?.fixed === true, 'sin semilla se marca para corregir');
   ok(parseExam('quimica?n=5') === null && parseExam('') === null, 'materia desconocida: configuración');
-  if (!areaAvailable('geometry')) ok(parseExam('geometria?n=5&semilla=1') === null, 'materia sin temas: configuración');
-  ok(suggestedMinutes('calculus', 8) === 45 && suggestedMinutes('programming', 8) === 60 && suggestedMinutes('algebra', 1) === 15, 'minutos sugeridos');
+  ok(parseExam('geometria?n=5&semilla=1')?.config.topics.length === AREA_TOPICS.geometry.length, 'Geometría analítica: configuración');
+  ok(suggestedMinutes('calculus', 8) === 45 && suggestedMinutes('programming', 8) === 60 && suggestedMinutes('geometry', 5) === 60 && suggestedMinutes('algebra', 1) === 15, 'minutos sugeridos');
 }
 
 // ── Rutas de las páginas ──────────────────────────────────────────────────────

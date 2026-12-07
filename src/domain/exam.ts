@@ -33,9 +33,12 @@ const LEVEL_SLUG: Record<string, ExamLevel> = { basico: 1, normal: 2, intermedio
 const levelSlug = (l: ExamLevel) => (l === 'mix' ? 'mixto' : (['', 'basico', 'normal', 'intermedio', 'dificil'] as const)[l]);
 export const LEVEL_LABEL: Record<string, string> = { 1: 'Básico', 2: 'Normal', 3: 'Intermedio', 4: 'Difícil', mix: 'Mixto' };
 
-/** Minutos sugeridos: unos 6 por pregunta (8 en Programación, donde hay que leer o escribir código), redondeados a 15. */
+/**
+ * Minutos sugeridos: unos 6 por pregunta (8 en Programación, donde hay que leer o escribir código; 12 en Geometría
+ * analítica, cuyas preguntas tienen varios incisos), redondeados a 15.
+ */
 export function suggestedMinutes(area: Area, n: number): number {
-  const per = area === 'programming' ? 8 : 6;
+  const per = area === 'programming' ? 8 : area === 'geometry' ? 12 : 6;
   return Math.max(15, Math.round((n * per) / 15) * 15);
 }
 

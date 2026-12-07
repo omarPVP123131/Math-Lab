@@ -11,6 +11,7 @@ import { staffSvg } from '../src/ui/components/staff';
 import { vennSvg } from '../src/ui/components/venn';
 import { sagittalSvg } from '../src/ui/components/sagittal';
 import { digraphSvg } from '../src/ui/components/digraph';
+import { plotSvg } from '../src/ui/components/plot';
 import { highlight } from '../src/ui/components/code-view';
 import { describeAudio } from '../src/domain/music/describe';
 
@@ -41,12 +42,13 @@ function codeHtml(code: CodeListing): string {
 const tableHtml = (t: TableSpec) => `<div class="tp-table" tabindex="0"><table>${t.caption ? `<caption>${rich(t.caption)}</caption>` : ''}<thead><tr>${t.head.map(c => `<th>${rich(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${rich(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const fig = (svg: string, cls = '') => `<figure class="tp-fig ${cls}" tabindex="0">${svg}</figure>`;
 
-function figures(x: Pick<Step, 'venn' | 'arrows' | 'graph' | 'staff' | 'audio'> & { figure?: Exercise['figure'] }): string {
+function figures(x: Pick<Step, 'venn' | 'arrows' | 'graph' | 'staff' | 'audio' | 'plot'> & { figure?: Exercise['figure'] }): string {
   const out: string[] = [];
   if (x.figure) out.push(fig(vennSvg(x.figure, { decorative: false })));
   for (const v of x.venn ?? []) out.push(fig(vennSvg(v, { decorative: false })));
   if (x.arrows) out.push(fig(sagittalSvg(x.arrows)));
   if (x.graph) out.push(fig(digraphSvg(x.graph)));
+  if (x.plot) out.push(fig(plotSvg(x.plot)));
   if (x.staff) out.push(fig(staffSvg(x.staff, 1.25), 'staff'));
   if (x.audio) out.push(`<p class="tp-audio">🔊 ${esc(describeAudio(x.audio))} <span>(en la aplicación se escucha)</span></p>`);
   return out.join('');

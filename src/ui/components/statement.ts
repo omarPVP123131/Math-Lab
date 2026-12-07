@@ -7,6 +7,7 @@ import { rich, tex } from '../adapters/katex';
 import { vennSvg } from './venn';
 import { sagittalSvg } from './sagittal';
 import { digraphSvg } from './digraph';
+import { plotSvg } from './plot';
 import { CodeView } from './code-view';
 import { MusicFigure } from './staff';
 
@@ -21,6 +22,7 @@ export function Statement(ex: Exercise, lang: CodeLang, onLang: (l: CodeLang) =>
     h('div', { class: 'prompt', html: rich(ex.prompt) }),
     ex.figure || ex.arrows || ex.graph ? h('div', { class: 'ex-figure', html: ex.figure ? vennSvg(ex.figure) : ex.arrows ? sagittalSvg(ex.arrows) : digraphSvg(ex.graph!) }) : null,
     MusicFigure(ex),
-    ex.display ? focusableWhenScrollable(h('div', { class: `display${ex.code ? ' out' : ''}`, html: tex(ex.display, true) }), 'Expresión del enunciado (desplazable con las flechas)') : null);
+    ex.display ? focusableWhenScrollable(h('div', { class: `display${ex.code ? ' out' : ''}`, html: tex(ex.display, true) }), 'Expresión del enunciado (desplazable con las flechas)') : null,
+    ex.plot ? h('div', { class: 'ex-figure', html: plotSvg(ex.plot) }) : null);
   return { el, setLang: l => code?.setLang(l) };
 }

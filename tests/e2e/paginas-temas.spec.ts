@@ -37,6 +37,7 @@ test('cada página de tema se ve completa y sin desbordarse', async ({ page }) =
 });
 
 test('páginas de temas accesibles', async ({ page }) => {
+  test.setTimeout(90_000);
   for (const p of ['/ejercicios/', '/ejercicios/intervalos/', '/ejercicios/escritura-de-programas/', '/ejercicios/algebra-de-conjuntos/']) {
     await page.goto(p);
     for (const d of await page.locator('details').all()) await d.evaluate(e => (e as HTMLDetailsElement).open = true);

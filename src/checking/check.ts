@@ -15,6 +15,7 @@ import { checkReals } from './reals';
 import { binomialIssue } from './binomial';
 import { checkOutput } from './output';
 import { checkNotes } from './notes';
+import { checkEq, checkParam, checkVector } from './geometry';
 
 /** Valores de n en los que se comparan las expresiones con potencias de n. */
 export const NEXPR_SAMPLE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20];
@@ -207,6 +208,9 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
       }
       case 'fx': return checkFx(spec, inputs.main ?? '');
       case 'reals': return checkReals(spec, inputs.main ?? '');
+      case 'vector': return checkVector(spec, inputs.main ?? '');
+      case 'eq': return checkEq(spec, inputs.main ?? '');
+      case 'param': return checkParam(spec, inputs.main ?? '');
       case 'choice':
         return inputs.choice === spec.correct ? { status: 'correct', message: '¡Correcto!' } : { status: 'wrong', message: 'No es correcto. Mira la solución para ver por qué.' };
       case 'output': return checkOutput(spec, inputs.main ?? '');

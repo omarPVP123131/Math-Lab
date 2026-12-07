@@ -4,11 +4,12 @@ import { algebraLoaders } from './algebra/loaders';
 import { calculusLoaders } from './calculus/loaders';
 import { programmingLoaders } from './programming/loaders';
 import { musicLoaders } from './music/loaders';
+import { geometryLoaders } from './geometry/loaders';
 import { infoById } from './catalog';
 import { type Difficulty, type Exercise, type Generator, type Topic } from './types';
 import { generateAt } from './levels';
 
-const LOADERS: Record<Topic, () => Promise<readonly Generator[]>> = { ...algebraLoaders, ...calculusLoaders, ...programmingLoaders, ...musicLoaders };
+const LOADERS = { ...algebraLoaders, ...calculusLoaders, ...geometryLoaders, ...programmingLoaders, ...musicLoaders } as Record<Topic, () => Promise<readonly Generator[]>>;
 const loaded = new Map<Topic, Promise<readonly Generator[]>>();
 
 /** Descarga (una sola vez) los generadores de un tema. Si falla, se puede reintentar. */

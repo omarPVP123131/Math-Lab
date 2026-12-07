@@ -63,7 +63,8 @@ const specPlain = (a: ProofPartSpec): string => a.kind === 'number' ? q(a.value)
   : a.kind === 'complexList' ? a.targets.map(z => z.tex()).join(', ')
   : a.kind === 'fx' ? fxPlain(parseExpr(a.target))
   : a.kind === 'interval' ? toPlain(a.target)
-  : a.kind === 'reals' ? (a.targets.length ? a.targets.map(t => fxPlain(parseExpr(t))).join(', ') : 'ninguno') : '';
+  : a.kind === 'reals' ? (a.targets.length ? a.targets.map(t => fxPlain(parseExpr(t))).join(', ') : 'ninguno')
+  : a.kind === 'vector' ? `(${a.target.map(t => fxPlain(parseExpr(t))).join(', ')})` : '';
 const N = Number(process.env.N ?? 150);
 for (const g of GENERATORS) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   total++;
@@ -95,7 +96,7 @@ for (const g of GENERATORS) for (const d of [1, 2, 3, 4] as Difficulty[]) for (l
   else if (a.kind === 'complexList') inputs = { main: ex.answerTex.replace(/z_\d = /g, '').replace(/,\\quad/g, ',') };
   else if (a.kind === 'polar') inputs = { r: a.r.tex(), t: angleTex(a.t) };
   else if (a.kind === 'roots') inputs = { r: a.r.tex(), t: a.ts.map(angleTex).join(', ') };
-  else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer' || a.kind === 'regions' || a.kind === 'interval' || a.kind === 'number' || a.kind === 'poly' || a.kind === 'nexpr' || a.kind === 'sequence' || a.kind === 'fx' || a.kind === 'reals') inputs = { main: ex.answerTex };
+  else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer' || a.kind === 'regions' || a.kind === 'interval' || a.kind === 'number' || a.kind === 'poly' || a.kind === 'nexpr' || a.kind === 'sequence' || a.kind === 'fx' || a.kind === 'reals' || a.kind === 'vector' || a.kind === 'eq' || a.kind === 'param') inputs = { main: ex.answerTex };
   else if (a.kind === 'choice') inputs = { choice: a.correct };
   else if (a.kind === 'output') inputs = { main: a.expected };
   else if (a.kind === 'notes') inputs = { main: a.target.length ? a.target.join(' ') : 'ninguna' };
@@ -173,7 +174,8 @@ for (const g of GENERATORS) for (const d of [1, 2, 3, 4] as Difficulty[]) for (l
       }
       tex(p.answerTex, `${w} ${p.key} answerTex`);
       // Cada parte también en texto plano, como la enviaría un cliente sin interfaz.
-      const plain = specPlain(p.spec);
+      // Ecuaciones y paramétricas: la respuesta oficial en TeX es también una entrada válida.
+      const plain = specPlain(p.spec) || (p.spec.kind === 'eq' || p.spec.kind === 'param' ? p.answerTex : '');
       const rp = check(a, { ...inputs, [p.key]: normalizeInput(a, p.key, plain) });
       if (rp.status !== 'correct') { fails++; console.log('CHECK FAIL (parte en texto plano)', w, p.key, plain, rp); }
       // Trampas de la parte: la demostración queda parcial y se explica el error de esa parte.

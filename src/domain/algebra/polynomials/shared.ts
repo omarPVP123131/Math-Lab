@@ -227,9 +227,11 @@ export function multiExercise(base: Base, o: { prompt: string; display?: string;
     const sp = p.spec;
     const label = sp.options.find(op => op.id === sp.correct)?.label ?? '';
     const m = label.match(/^\$([^$]+)\$$/);
-    return m ? m[1] : null;
+    if (m) return m[1];
+    // Una palabra o dos («Parábola», «Mayor que») también cabe en el resumen.
+    return /^[\p{L} ]{1,24}$/u.test(label) ? `\\text{${label}}` : null;
   };
-  const lines = o.parts.flatMap(p => { const a = shown(p); return a === null ? [] : [`&\\text{${p.title}: } ${a}`]; });
+  const lines = o.parts.flatMap(p => { const a = shown(p); return a === null ? [] : [`&\\text{${p.title}: } {${a}}`]; });
   return {
     ...base,
     prompt: o.prompt,

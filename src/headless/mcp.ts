@@ -11,7 +11,7 @@ export const MCP_PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', 
 
 export interface ServerInfo { name: string; title: string; version: string }
 
-const INSTRUCTIONS = `Math Lab genera ejercicios de álgebra superior (conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios), cálculo (límites, derivadas e integrales), programación (rastreo y escritura de programas en C, C++, Java, Python y Rust) y teoría musical (lectura, intervalos, escalas, acordes, armonía, forma y entrenamiento auditivo), en cuatro niveles: 1 Básico, 2 Normal, 3 Intermedio y 4 Difícil. Califica respuestas con aritmética exacta (y el código con casos de prueba) y ofrece pistas graduales y soluciones paso a paso.
+const INSTRUCTIONS = `Math Lab genera ejercicios de álgebra superior (conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios), cálculo (límites, derivadas e integrales), geometría analítica (recta, circunferencia, cónicas, vectores, ecuaciones paramétricas, recta y plano en el espacio), programación (rastreo y escritura de programas en C, C++, Java, Python y Rust) y teoría musical (lectura, intervalos, escalas, acordes, armonía, forma y entrenamiento auditivo), en cuatro niveles: 1 Básico, 2 Normal, 3 Intermedio y 4 Difícil. Califica respuestas con aritmética exacta (y el código con casos de prueba) y ofrece pistas graduales y soluciones paso a paso.
 
 Flujo recomendado:
 1. list_exercise_types para conocer los tipos (opcional).

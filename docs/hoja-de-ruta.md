@@ -116,9 +116,16 @@ Materia adelantada a Programación 2 a petición del usuario. Alcance decidido c
 | Forma y oído | Cadencias, grados, compás y comparación melódica al oído | 0.38.0 |
 | Pendiente | Contrapunto por especies, realizar un bajo cifrado, dictado melódico escrito | Opcional |
 
-### Geometría
+### Geometría analítica
 
-Sus temas se definirán a partir del programa que se proporcione.
+Temario armado con los dos exámenes parciales del curso (UAEM Valle de Chalco, 2026B) y la guía oficial de la UAEMéx; detalle en [temario de Geometría analítica](temario-geometria.md).
+
+| Unidad | Contenido | Versión |
+|---|---|---|
+| 1. Geometría analítica plana | Recta, circunferencia, parábola, elipse, hipérbola y ecuación general de segundo grado | 0.41.0 |
+| 2. Vectores y ecuaciones paramétricas | Operaciones, producto punto y cruz, proyecciones; recta, cónicas y cicloide en paramétricas | 0.41.0 |
+| 3. Recta y plano en el espacio | Ecuaciones, posiciones relativas, ángulos, intersecciones y distancias | 0.41.0 |
+| Pendiente | Superficies (cuádricas, cilindros, de revolución) y coordenadas polares, cilíndricas y esféricas | Sin versión |
 
 ## Decisiones de orden y alcance
 
@@ -226,7 +233,6 @@ Decisiones:
 ## Mejoras transversales sin versión asignada
 
 - **Idiomas:** la aplicación se mantiene solo en español por decisión actual.
-- **Geometría:** prevista a futuro, sin versión asignada. El código ya está organizado por materias (véase [arquitectura](arquitectura.md)).
 
 ## Criterios de cada versión de tema
 
