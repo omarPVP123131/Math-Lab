@@ -1,8 +1,9 @@
 import { defineConfig, type Plugin } from 'vite';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { VENDOR_FILES } from './src/services/vendor-manifest.ts';
+import { seoPages, topicPath } from './scripts/seo-pages.ts';
+import { VENDOR, VENDOR_FILES } from './src/services/vendor-manifest.ts';
 import { GENERATORS } from './src/domain/registry.ts';
 import { AREA_LABEL, AREA_ORDER, AREA_TOPICS, TOPIC_LABEL, TOPIC_ORDER } from './src/domain/types.ts';
 import pkg from './package.json' with { type: 'json' };
@@ -24,12 +25,13 @@ const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
  */
 function staticContent(): Plugin {
   let outDir = 'dist';
+  const css: string[] = [];
   // Lista por materias: cada una con sus temas y tipos; las que aún no tienen temas, como «próximamente».
   const topics = AREA_ORDER.map(a => {
     if (!AREA_TOPICS[a].length) return `          <h2 class="boot-area">${esc(AREA_LABEL[a])} <span>próximamente</span></h2>`;
     return [`          <h2 class="boot-area">${esc(AREA_LABEL[a])}</h2>`, ...AREA_TOPICS[a].map(t => {
       const items = GENERATORS.filter(g => g.topic === t).map(g => `              <li>${esc(g.title)}</li>`).join('\n');
-      return `          <div>\n            <h3>${esc(TOPIC_LABEL[t])}</h3>\n            <ul>\n${items}\n            </ul>\n          </div>`;
+      return `          <div>\n            <h3><a href="${topicPath(t)}">${esc(TOPIC_LABEL[t])}</a></h3>\n            <ul>\n${items}\n            </ul>\n          </div>`;
     })].join('\n');
   }).join('\n');
   const jsonLd = JSON.stringify({
@@ -37,13 +39,14 @@ function staticContent(): Plugin {
     '@type': 'WebApplication',
     name: 'Math Lab',
     url: `${SITE_URL}/`,
-    description: 'Ejercicios procedurales de matemáticas y programación (álgebra superior, cálculo y programación en C, C++ y Java; geometría, próximamente) con verificación exacta, pistas graduales y soluciones paso a paso.',
+    description: 'Ejercicios procedurales de álgebra superior, cálculo, programación (C, C++, Java, Python y Rust) y teoría musical, con verificación exacta, pistas graduales y soluciones paso a paso. Geometría analítica, próximamente.',
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Cualquiera (navegador web)',
     inLanguage: 'es',
     isAccessibleForFree: true,
     softwareVersion: pkg.version,
-    license: 'https://opensource.org/licenses/MIT',
+    license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+    author: { '@type': 'Person', name: 'omarPVP123131', url: 'https://github.com/omarPVP123131' },
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     about: TOPIC_ORDER.map(t => TOPIC_LABEL[t]),
     image: `${SITE_URL}/og-image.jpg`,
@@ -56,10 +59,23 @@ function staticContent(): Plugin {
       if (/%[A-Z_]+%/.test(out)) throw new Error('static-content: quedan marcadores sin sustituir en index.html');
       return out;
     },
+    generateBundle(_, bundle) {
+      // Hoja de estilos de la aplicación: las páginas de temas la reutilizan (pentagramas, diagramas, código).
+      for (const f of Object.values(bundle)) if (f.type === 'asset' && /^assets\/index-[^/]+\.css$/.test(f.fileName)) css.push('/' + f.fileName);
+    },
     writeBundle() {
+      if (!css.length) throw new Error('static-content: no se encontró la hoja de estilos de la compilación');
+      // Páginas estáticas de cada tema, con ejemplos resueltos, para buscadores y para compartir.
+      const pages = seoPages({ siteUrl: SITE_URL, css: [VENDOR.katex.css.url, ...css], version: pkg.version });
+      for (const p of pages) {
+        mkdirSync(resolve(outDir, '.' + p.path), { recursive: true });
+        writeFileSync(resolve(outDir, '.' + p.path, 'index.html'), p.html);
+      }
       writeFileSync(resolve(outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+      const urls = [`  <url><loc>${SITE_URL}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
+        ...pages.map(p => `  <url><loc>${SITE_URL}${p.path}</loc><changefreq>monthly</changefreq><priority>${p.path === '/ejercicios/' ? '0.9' : '0.8'}</priority></url>`)];
       writeFileSync(resolve(outDir, 'sitemap.xml'),
-        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE_URL}/</loc><changefreq>weekly</changefreq></url>\n</urlset>\n`);
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
     },
   };
 }

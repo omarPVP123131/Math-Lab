@@ -16,6 +16,7 @@
     "tests/e2e",
     "playwright.config.ts",
     "vite.config.ts",
+    "scripts/seo-pages.ts",
     "tests/music-render.test.ts",
     "tests/staff-reader.ts",
     "src/types"

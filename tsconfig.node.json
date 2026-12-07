@@ -19,6 +19,7 @@
   "exclude": [
     "tests/e2e",
     "tests/music-render.test.ts",
-    "tests/staff-reader.ts"
+    "tests/staff-reader.ts",
+    "scripts/seo-pages.ts"
   ]
 }

@@ -6,6 +6,22 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.40.0] — 2026-12-07
+
+**Páginas de ejercicios resueltos para buscadores y medición anónima de visitas**, para que Math Lab llegue a más estudiantes.
+
+### Añadido
+
+- **`/ejercicios/`**: índice por materias y una página estática por tema (33), generadas en la compilación (`scripts/seo-pages.ts`) a partir del registro de generadores. Cada una trae un ejemplo resuelto de cada tipo de ejercicio (nivel Normal, semilla fija), con las fórmulas compuestas por KaTeX, los pentagramas, diagramas y código ya dibujados, la solución paso a paso desplegable y un enlace que abre ese mismo ejercicio en la aplicación. Tienen título y descripción propios, URL canónica, datos estructurados (`LearningResource`, `CollectionPage`, migas de pan) y se ven bien sin JavaScript y en el móvil.
+- `sitemap.xml` incluye las 34 páginas nuevas, y la portada enlaza cada tema con su página.
+- **Medición de visitas con Vercel Web Analytics**: anónima y sin cookies, solo en el sitio publicado por HTTPS; respeta «No rastrear» y Global Privacy Control. El diálogo de ayuda y el pie de las páginas lo indican. Se activa en el panel de Vercel (véase `docs/despliegue.md`).
+- Prueba de extremo a extremo `paginas-temas.spec.ts`: todas las páginas existen, sin errores de KaTeX ni desbordes en el móvil, accesibles con axe, en el sitemap y con enlaces que abren el ejercicio.
+
+### Cambiado
+
+- Los datos estructurados de la portada declaran la licencia AGPL-3.0, el autor y las cuatro materias.
+- `splitTexList` ya no parte una fórmula en las comas que están dentro de un entorno `\begin…\end`.
+
 ## [0.39.3] — 2026-12-07
 
 **Math Lab vuelve a ser gratuito y de código abierto, ahora con la GNU AGPL versión 3 o posterior** y un término adicional de atribución (sección 7 b): toda copia o versión modificada, incluida la que se publique como sitio web, debe conservar el crédito «Basado en Math Lab, © 2026 omarPVP123131» y publicar su código con la misma licencia. Además se corrigen los hallazgos del informe del modo sin interfaz sobre la versión 0.39.1.
@@ -1216,7 +1232,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.3...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.40.0...HEAD
+[0.40.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.3...v0.40.0
 [0.39.3]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.2...v0.39.3
 [0.39.2]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.1...v0.39.2
 [0.39.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.0...v0.39.1

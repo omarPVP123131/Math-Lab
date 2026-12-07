@@ -2,7 +2,7 @@
 
 /**
  * Parte una fórmula en las comas de primer nivel seguidas de \quad o \qquad («a, \quad b, \quad c»),
- * fuera de llaves y de \left…\right. Las piezas conservan su coma, salvo la última.
+ * fuera de llaves, de \left…\right y de entornos \begin…\end (p. ej. aligned). Las piezas conservan su coma, salvo la última.
  */
 export function splitTexList(s: string): string[] {
   const out: string[] = [];
@@ -12,6 +12,8 @@ export function splitTexList(s: string): string[] {
     if (c === '\\') {
       if (s.startsWith('\\left', i) && !/[a-zA-Z]/.test(s[i + 5] ?? '')) depth++;
       else if (s.startsWith('\\right', i) && !/[a-zA-Z]/.test(s[i + 6] ?? '')) depth--;
+      else if (s.startsWith('\\begin', i) && !/[a-zA-Z]/.test(s[i + 6] ?? '')) depth++;
+      else if (s.startsWith('\\end', i) && !/[a-zA-Z]/.test(s[i + 4] ?? '')) depth--;
       i++; continue;
     }
     if (c === '{') depth++;

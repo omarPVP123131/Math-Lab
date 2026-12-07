@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.39.3-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.40.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -34,6 +34,8 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 - **Editor matemático** con validación de sintaxis en tiempo real y un teclado virtual propio que funciona en dispositivos táctiles y dentro de marcos incrustados.
 - **Práctica mixta, repaso de los tipos con más fallos, progreso e historial**, almacenados únicamente en el navegador y exportables a un archivo que también lee el modo sin interfaz.
 - **Modo sin interfaz** para terminal, JSON-RPC 2.0 y MCP, en un único archivo sin dependencias.
+- **Páginas de ejercicios resueltos** por tema (`/ejercicios/`), estáticas y generadas en la compilación con un ejemplo resuelto de cada tipo, para buscadores y para compartir; incluidas en `sitemap.xml`.
+- **Medición anónima de visitas** con Vercel Web Analytics (sin cookies ni datos personales; respeta «No rastrear»), solo en el sitio publicado.
 - **Uso sin conexión** desde la primera visita (incluidas las bibliotecas y sus fuentes), aviso de versiones nuevas e instalación como aplicación web progresiva.
 - **Cabeceras de seguridad** con una política de contenido (CSP) limitada al propio sitio: no se carga nada de otros dominios.
 - **Accesible** con teclado y con lector de pantalla: anuncios de resultados, pistas y pasos, lectura en español de las fórmulas, objetivos táctiles de 44 px y cero infracciones de axe (WCAG 2.2 AA). Véase [accesibilidad](docs/accesibilidad.md).

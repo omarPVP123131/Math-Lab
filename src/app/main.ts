@@ -17,6 +17,7 @@ import { loadKatex } from '../services/vendor';
 import { parseHash } from '../services/router';
 import { infoById } from '../domain/catalog';
 import { loadTopic } from '../domain/loader';
+import { startAnalytics } from '../services/analytics';
 
 const root = document.getElementById('app')!;
 
@@ -80,6 +81,7 @@ async function boot() {
 }
 
 boot().catch(showError);
+whenIdle(startAnalytics);
 registerServiceWorker({
   onOfflineReady: () => toast('Math Lab ya está disponible sin conexión.', 3500),
   onUpdate: apply => toast('Hay una versión nueva de Math Lab.', { action: { label: 'Actualizar', run: apply } }),

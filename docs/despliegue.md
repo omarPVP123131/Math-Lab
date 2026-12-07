@@ -32,6 +32,8 @@ Contenido de `dist/`:
 
 1. Importe el repositorio en Vercel. El archivo `vercel.json` define el comando de compilación (`npm run build`) y el directorio de salida (`dist`).
 2. No se necesitan variables de entorno. La URL pública que aparece en la etiqueta canónica, en los metadatos para compartir y en `sitemap.xml` se toma, por este orden, de la variable `SITE_URL`, del dominio de producción que Vercel expone durante la compilación (`VERCEL_PROJECT_PRODUCTION_URL`) y, en su defecto, de `https://math-lab-iota.vercel.app`.
+3. **Medición de visitas (opcional).** En el panel del proyecto, pestaña *Analytics*, pulse *Enable*. La aplicación carga `/_vercel/insights/script.js` solo en el sitio publicado por HTTPS (no en desarrollo, pruebas ni copias locales) y no lo carga si el navegador pide «No rastrear» o Global Privacy Control; las páginas de `/ejercicios/` lo incluyen siempre. Es anónimo y sin cookies, y todo es del mismo origen, así que la CSP no cambia. Si no se activa, la petición del script responde 404 y no afecta a nada.
+4. **Páginas de temas.** La compilación escribe `dist/ejercicios/index.html` y una página por tema (`dist/ejercicios/<tema>/index.html`) con un ejemplo resuelto de cada tipo (`scripts/seo-pages.ts`), y las añade a `sitemap.xml`. Para que Google las encuentre antes, registre el sitio en Google Search Console y envíe `sitemap.xml`.
 
 Cabeceras configuradas en `vercel.json`:
 
