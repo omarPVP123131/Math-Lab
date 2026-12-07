@@ -1,8 +1,8 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.39.1-4f46e5)
-![Licencia](https://img.shields.io/badge/licencia-MIT-green)
+![Versión](https://img.shields.io/badge/versión-0.39.2-4f46e5)
+![Licencia](https://img.shields.io/badge/licencia-propietaria-red)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
 **Abrir la aplicación: [math-lab-iota.vercel.app](https://math-lab-iota.vercel.app)**
@@ -197,4 +197,4 @@ public/        Service worker, manifiesto e iconos
 
 ## Licencia
 
-Distribuido bajo la licencia [MIT](LICENSE).
+Software propietario: © 2026 omarPVP123131, todos los derechos reservados. Consulte [LICENSE](LICENSE). Las versiones 0.39.1 y anteriores se publicaron bajo la licencia MIT.

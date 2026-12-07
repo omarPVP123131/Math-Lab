@@ -6,6 +6,15 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.39.2] — 2026-12-06
+
+**Cambio de licencia: Math Lab pasa a ser software propietario.** Desde esta versión el código, los generadores procedurales y los algoritmos de verificación son © 2026 omarPVP123131, con todos los derechos reservados (véase [LICENSE](LICENSE)). Las versiones 0.39.1 y anteriores se publicaron bajo la licencia MIT, que sigue rigiendo solo las copias de esas versiones.
+
+### Cambiado
+
+- `LICENSE`, `package.json` (`UNLICENSED`), README y guía de contribución reflejan la nueva licencia; solo se aceptan contribuciones autorizadas con cesión de derechos.
+- La pantalla de carga y la imagen para compartir enlaces ya no enlazan al repositorio ni dicen «código abierto».
+
 ## [0.39.1] — 2026-12-06
 
 **Pentagramas bien dibujados en cualquier pantalla.** Revisión visual completa de la parte musical: se corrigió la clave de do y una serie de defectos de grabado, y los pentagramas largos ahora se parten en renglones como en una partitura. La revisión es automática (véase [Verificación, Teoría musical](docs/verificacion.md#teoría-musical)).
@@ -1188,7 +1197,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.1...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.2...HEAD
+[0.39.2]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.1...v0.39.2
 [0.39.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.0...v0.39.1
 [0.39.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.38.1...v0.39.0
 [0.38.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.38.0...v0.38.1

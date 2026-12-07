@@ -1,6 +1,6 @@
 # Guía de contribución
 
-Gracias por su interés en contribuir a Math Lab. Este documento describe el entorno de desarrollo, las convenciones del proyecto y los procedimientos para los cambios más habituales.
+Math Lab es software propietario (véase [LICENSE](LICENSE)). Este documento describe el entorno de desarrollo, las convenciones del proyecto y los procedimientos para los cambios más habituales. Solo se aceptan contribuciones de personas autorizadas por el titular y que le cedan los derechos de autor de lo aportado.
 
 ## Entorno de desarrollo
 

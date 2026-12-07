@@ -41,7 +41,7 @@ const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><link r
     <div class="brand">${icon}<h1>Math Lab</h1></div>
     <p class="lead">Ejercicios de álgebra superior<br>con verificación exacta<br>y soluciones paso a paso</p>
     <div class="chips"><span class="chip">Números complejos</span><span class="chip">Álgebra de conjuntos</span><span class="chip">Sin conexión</span></div>
-    <p class="foot">Gratuito · En el navegador · Código abierto</p>
+    <p class="foot">Gratuito · En el navegador · Sin registro</p>
   </div>
   <div class="card">${formulas.map((f, i) => `<div class="row">${i === 1 ? tex(f + ' = \\{-5,\\, 0\\}') : tex(f)}${i === 0 || i === 2 ? '<span class="ok">Correcto</span>' : ''}</div>`).join('')}</div>
 </div></body></html>`;

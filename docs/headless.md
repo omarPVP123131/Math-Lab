@@ -39,7 +39,7 @@ node math-lab.mjs --version
 
 La descarga también está disponible en la aplicación web, en el diálogo de ayuda.
 
-**b) Compilación desde el repositorio.**
+**b) Compilación desde el repositorio** (requiere acceso al repositorio privado).
 
 ```bash
 git clone https://github.com/omarPVP123131/Math-Lab.git

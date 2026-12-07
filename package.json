@@ -1,6 +1,6 @@
 {
   "name": "math-lab",
-  "version": "0.39.1",
+  "version": "0.39.2",
   "private": true,
   "description": "Ejercicios procedurales de álgebra superior (números complejos y álgebra de conjuntos) con verificación exacta, soluciones paso a paso y un modo sin interfaz para agentes de IA (CLI, JSON-RPC y MCP).",
   "keywords": [
@@ -13,7 +13,7 @@
     "mcp",
     "json-rpc"
   ],
-  "license": "MIT",
+  "license": "UNLICENSED",
   "type": "module",
   "engines": {
     "node": ">=20"
