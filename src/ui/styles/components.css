@@ -160,6 +160,12 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .final-math { min-width: 0; overflow-x: auto; overflow-y: hidden; }
 .final-label { font-weight: 700; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
 .final .katex-display { margin: .5rem 0; }
+.final-prose { margin: .55rem 0; font: 1.21em/1.38 KaTeX_Main, "Times New Roman", serif; overflow-wrap: anywhere; }
+.final-prose .fp-row { display: block; }
+.final-prose .fp-row + .fp-row { margin-top: .15rem; }
+.final-prose .fp-tex { font: initial; font-size: 1rem; }
+.final-prose .fp-tex .katex-display { margin: .2rem 0; text-align: left; }
+.final-prose .fp-tex .katex-display > .katex { text-align: left; }
 
 /* ---- Venn ---- */
 .venn-fig { margin: 0; }
@@ -550,6 +556,18 @@ textarea.output-field:focus { outline: 2px solid var(--focus); border-color: var
 /* Editor de código (Escritura de programas): pestañas de lenguaje, números de línea y el área de texto. */
 .code-editor .code-tabs { align-items: flex-end; }
 .code-editor .ce-reset { min-height: 30px; margin-left: auto; margin-bottom: .3rem; font-size: .8rem; padding: .25rem .6rem; }
+/* En pantallas angostas no caben los cinco lenguajes y el botón: pasan a otro renglón en vez de aplastarse. */
+.code-editor .code-tabs { flex-wrap: wrap; row-gap: 0; }
+.code-editor .code-tabs > button { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 480px) {
+  .code-tabs button[role="tab"] { padding: .4rem .5rem; }
+  .code-editor .ce-reset { margin-top: .15rem; }
+}
+@media (max-width: 360px) {
+  .code-editor .code-tabs { column-gap: .1rem; padding-left: .25rem; padding-right: .25rem; }
+  .code-tabs button[role="tab"] { padding: .4rem .4rem; font-size: .8rem; }
+}
+@media (max-width: 480px) and (pointer: coarse) { .code-tabs button[role="tab"] { min-width: 44px; } }
 .ce-body { display: grid; grid-template-columns: auto 1fr; background: var(--field-bg); }
 .ce-gutter { padding: .7rem .55rem .7rem .6rem; min-width: 2.2em; text-align: right; white-space: pre; overflow: hidden; color: var(--muted); opacity: .7; border-right: 1px solid var(--line); user-select: none; background: var(--panel-2); }
 .ce-gutter, textarea.code-input { font-family: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace; font-size: .9rem; line-height: 1.55; }
@@ -587,6 +605,7 @@ textarea.code-input:focus { outline: 2px solid var(--focus); outline-offset: -2p
 .staff { margin: 0; max-width: 100%; display: flex; flex-direction: column; align-items: center; }
 .staff-scroll { max-width: 100%; overflow-x: auto; padding: .25rem .5rem; }
 .staff-svg { display: block; color: var(--ink); height: auto; max-width: none; }
+.staff-scroll.multi { display: flex; flex-direction: column; gap: .35rem; }
 .staff-svg .ts { font: 700 19px/1 Georgia, "Times New Roman", serif; fill: currentColor; }
 .staff-svg .lbl { font: 600 12px/1 var(--font); fill: var(--muted); }
 .staff-svg .tup { font: italic 600 12px/1 Georgia, serif; fill: currentColor; }

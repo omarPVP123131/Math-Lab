@@ -14,12 +14,15 @@ export async function openExercise(page: Page, id: string) {
  */
 export async function typeAnswer(page: Page, text: string, index = 0) {
   const field = page.locator('math-field').nth(index);
-  await field.evaluate((mf: HTMLElement & { executeCommand(c: string): boolean }) => {
-    mf.focus();
-    mf.executeCommand('selectAll');
-    mf.executeCommand('deleteBackward');
-  });
-  await expect(field).toBeFocused();
+  // Recién creado, el campo puede ignorar el foco hasta que MathLive termina de montarlo: se reintenta.
+  await expect(async () => {
+    await field.evaluate((mf: HTMLElement & { executeCommand(c: string): boolean }) => {
+      mf.focus();
+      mf.executeCommand('selectAll');
+      mf.executeCommand('deleteBackward');
+    });
+    await expect(field).toBeFocused({ timeout: 300 });
+  }).toPass({ timeout: 8_000 });
   await page.keyboard.type(text);
 }
 

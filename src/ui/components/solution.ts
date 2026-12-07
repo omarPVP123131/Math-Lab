@@ -2,7 +2,7 @@
 import { announce, focusableWhenScrollable, speechFromHtml } from '../a11y';
 import type { CodeLang, Exercise, TableSpec } from '../../domain/types';
 import { h } from '../dom';
-import { rich, tex, texWrapped } from '../adapters/katex';
+import { rich, tex, texProse, texWrapped } from '../adapters/katex';
 import { vennSvg } from './venn';
 import { sagittalSvg } from './sagittal';
 import { digraphSvg } from './digraph';
@@ -54,7 +54,9 @@ export function Solution(ex: Exercise, lang: CodeLang = 'c', onLang: (l: CodeLan
   const answerHtml = (l: CodeLang) => {
     const a = ex.answer;
     const alt = a.kind === 'choice' ? a.options.find(o => o.id === a.correct)?.langLabel?.[l] : undefined;
-    return alt ? rich(alt) : tex(ex.answerTex, true);
+    if (alt) return rich(alt);
+    const prose = texProse(ex.answerTex);
+    return prose ? `<div class="final-prose">${prose}</div>` : tex(ex.answerTex, true);
   };
   const finalMath = focusableWhenScrollable(h('div', { class: 'final-math', html: answerHtml(lang) }), 'Respuesta (desplazable con las flechas)');
   const final = h('div', { class: 'final', hidden: true, tabindex: -1 }, h('span', { class: 'final-label' }, 'Respuesta'), finalMath);

@@ -17,7 +17,7 @@ import { randomSeed, viewHash, type View } from '../../services/router';
 import { storage } from '../../services/storage';
 import { announce, focusableWhenScrollable } from '../a11y';
 import { clear, h } from '../dom';
-import { rich, tex } from '../adapters/katex';
+import { rich, tex, texProse } from '../adapters/katex';
 import { icon, iconLabel, type IconName } from '../icons';
 import { AnswerFields, type AnswerFields as Fields } from './answer-fields';
 import { Statement } from './statement';
@@ -54,8 +54,10 @@ function untouchedCode(ex: Exercise, raw: Record<string, string>): boolean {
 function keyHtml(ex: Exercise, lang: CodeLang): string {
   const a = ex.answer;
   const alt = a.kind === 'choice' ? a.options.find(o => o.id === a.correct)?.langLabel?.[lang] : undefined;
-  return alt ? rich(alt) : tex(ex.answerTex, true);
+  return alt ? rich(alt) : answerTexHtml(ex.answerTex);
 }
+/** Respuesta final: como texto que se puede partir en renglones si casi todo es texto; si no, fórmula. */
+const answerTexHtml = (t: string) => { const p = texProse(t); return p ? `<div class="final-prose">${p}</div>` : tex(t, true); };
 
 /** La respuesta del alumno, para la revisión. */
 function answerView(ex: Exercise, a: ExamAnswer | null, lang: CodeLang): HTMLElement {
@@ -519,7 +521,7 @@ export function ExamPage(store: Store, ctl: Controller, runner: ExamRunner): HTM
       if (!withKey) return;
       keyBox.append(h('h3', { class: 'exk-title' }, 'Clave de respuestas'),
         h('ol', { class: 'exk-list' }, ...exs.map((ex, i) => h('li', {},
-          h('div', { class: 'exk-ans' }, h('span', { class: 'exk-n' }, `${i + 1}.`), h('div', { class: 'exr-math', html: tex(ex.answerTex, true) })),
+          h('div', { class: 'exk-ans' }, h('span', { class: 'exk-n' }, `${i + 1}.`), h('div', { class: 'exr-math', html: answerTexHtml(ex.answerTex) })),
           withSteps ? Solution(ex, lang(), onLang, { all: true, heading: 'h4' }) : null))));
     };
     const space = (ex: Exercise) => {

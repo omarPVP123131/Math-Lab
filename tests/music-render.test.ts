@@ -3,10 +3,11 @@
 // del dibujo) y se compara con lo que el ejercicio quiere mostrar: claves, armadura, compás, notas con su
 // octava y alteración, figuras, puntillos, silencios y barras.
 import { GENERATORS, makeExercise } from '../src/domain/registry';
-import { layoutStaff } from '../src/ui/components/staff';
+import { layoutStaff, splitSystems } from '../src/ui/components/staff';
 import { P, pcode } from '../src/core/music/theory';
 import type { StaffSpec } from '../src/domain/types';
-import { readStaff, type ReadItem } from './staff-reader';
+import { readStaff, readSystems, type ReadItem } from './staff-reader';
+import { lintStaff } from './staff-lint';
 
 const N = Number(process.env.N ?? 12);
 const ONLY = process.env.ONLY?.split(',');
@@ -24,14 +25,14 @@ function expected(spec: StaffSpec): Want[] {
   const out: Want[] = [];
   for (const c of spec.cols) {
     if (c.bar) { out.push({ bar: c.bar }); continue; }
-    if (c.rest) { out.push({ rest: c.dur ?? 'w' }); continue; }
+    if (c.rest) { out.push({ rest: `${c.dur ?? 'w'}${'.'.repeat(c.dots ?? 0)}` }); continue; }
     if (!c.n?.length) continue;
     out.push({ notes: c.n.map(n => `${norm(n.p)}@${n.s ?? 0}`).sort(), dur: c.dur ?? 'w', dots: c.dots ?? 0, marks: c.n.filter(n => n.mark).map(n => norm(n.p)).sort() });
   }
   return out;
 }
 function got(items: ReadItem[]): Want[] {
-  return items.map(i => 'bar' in i ? { bar: i.bar } : 'rest' in i ? { rest: i.rest } : { notes: i.notes.map(n => `${norm(n.p)}@${n.s}`).sort(), dur: i.dur, dots: i.dots, marks: i.notes.filter(n => n.mark).map(n => norm(n.p)).sort() });
+  return items.map(i => 'bar' in i ? { bar: i.bar } : 'rest' in i ? { rest: `${i.rest}${'.'.repeat(i.dots)}` } : { notes: i.notes.map(n => `${norm(n.p)}@${n.s}`).sort(), dur: i.dur, dots: i.dots, marks: i.notes.filter(n => n.mark).map(n => norm(n.p)).sort() });
 }
 const show = (w: Want[]) => w.map(x => 'bar' in x ? '|' : 'rest' in x ? `r${x.rest}` : `${x.notes.join('+')}:${x.dur}${'.'.repeat(x.dots)}${x.marks.length ? '*' : ''}`).join(' ');
 
@@ -40,11 +41,27 @@ export function checkStaff(spec: StaffSpec, where: string, type: string) {
   const L = layoutStaff(spec);
   const r = readStaff(L.svg);
   for (const p of r.problems) fail(`${type} ${p}`, where, '—', p);
+  for (const p of lintStaff(L.svg)) fail(`${type} visual: ${p}`, where, '— visual:', p);
   if (r.clefs.join() !== spec.clefs.join()) fail(`${type} clave`, where, `clave leída ${r.clefs.join('+')}, debía ser ${spec.clefs.join('+')}`);
   if (r.key !== (spec.key ?? 0)) fail(`${type} armadura`, where, `armadura leída ${r.key}, debía ser ${spec.key ?? 0}`);
   if (String(r.time ?? '') !== String(spec.time ?? '')) fail(`${type} compás`, where, `compás leído ${r.time}, debía ser ${spec.time}`);
   const w = show(expected(spec)), g = show(got(r.items));
   if (w !== g) fail(`${type} notas`, where, `\n   debía: ${w}\n   se lee: ${g}`);
+  // Partido en renglones (pantalla angosta): se tiene que leer lo mismo, y cada renglón cabe salvo que sea un
+  // solo compás (o una sola nota) que por sí solo no cabe.
+  for (const maxW of [220, 420]) {
+    const sys = splitSystems(spec, maxW);
+    if (sys.length < 2) continue;
+    staffs++;
+    const svgs = sys.map(x => layoutStaff(x).svg);
+    const rs = readSystems(svgs);
+    for (const p of rs.problems) fail(`${type} renglones ${p}`, where, `— en renglones de ${maxW}:`, p);
+    svgs.forEach((sv, i) => { for (const p of lintStaff(sv)) fail(`${type} renglones visual: ${p}`, where, `— renglón ${i + 1} de ${maxW}:`, p); });
+    sys.forEach((x, i) => { const notes = x.cols.filter(c => !c.bar).length; if (layoutStaff(x).width > maxW && x.cols.filter(c => c.bar).length > 1 && notes > 1) fail(`${type} renglón ancho`, where, `renglón ${i + 1} mide ${layoutStaff(x).width} > ${maxW}`); });
+    if (String(rs.time ?? '') !== String(spec.time ?? '')) fail(`${type} renglones compás`, where, `compás ${rs.time}`);
+    const gs = show(got(rs.items));
+    if (w !== gs) fail(`${type} renglones notas`, where, `en renglones de ${maxW}\n   debía: ${w}\n   se lee: ${gs}`);
+  }
 }
 
 for (const g of GENERATORS.filter(x => /^m[a-z]-/.test(x.id) && (!ONLY || ONLY.includes(x.id)))) {

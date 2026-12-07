@@ -7,13 +7,13 @@
 //  · Después se pulsa «Siguiente» y se repite con el ejercicio nuevo, sin recargar: así se detecta un campo
 //    o una vista previa que se quede con datos del ejercicio anterior.
 // MUSICA_SEMILLAS=n prueba n semillas por tipo y nivel (1 por omisión).
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { GENERATORS, makeExercise } from '../../src/domain/registry';
 import { encodeExam, planExam, type ExamConfig } from '../../src/domain/exam';
 import { P, parseNotes, pcode, LATIN, type Pitch } from '../../src/core/music/theory';
 import type { AnswerSpec, Exercise, StaffSpec } from '../../src/domain/types';
-import { readStaff, type ReadItem } from '../staff-reader';
+import { readStaff, readSystems, type ReadItem } from '../staff-reader';
 
 const SEEDS = Number(process.env.MUSICA_SEMILLAS ?? 1);
 const IDS = GENERATORS.map(g => g.id).filter(id => /^m[a-z]-/.test(id) && (!process.env.MUSICA_TIPOS || process.env.MUSICA_TIPOS.split(',').includes(id)));
@@ -21,13 +21,15 @@ test.skip(({ isMobile }) => isMobile, 'una sola pasada basta: la lógica no depe
 
 const norm = (p: string) => pcode(P(p) as never);
 function summary(items: ReadItem[]): string {
-  return items.map(i => 'bar' in i ? '|' : 'rest' in i ? `r${i.rest}` : `${i.notes.map(n => `${norm(n.p)}@${n.s}`).sort().join('+')}:${i.dur}${'.'.repeat(i.dots)}`).join(' ');
+  return items.map(i => 'bar' in i ? '|' : 'rest' in i ? `r${i.rest}${'.'.repeat(i.dots)}` : `${i.notes.map(n => `${norm(n.p)}@${n.s}`).sort().join('+')}:${i.dur}${'.'.repeat(i.dots)}`).join(' ');
 }
 function specSummary(spec: StaffSpec): string {
-  return spec.cols.flatMap(c => c.bar ? ['|'] : c.rest ? [`r${c.dur ?? 'w'}`] : c.n?.length ? [`${c.n.map(n => `${norm(n.p)}@${n.s ?? 0}`).sort().join('+')}:${c.dur ?? 'w'}${'.'.repeat(c.dots ?? 0)}`] : []).join(' ');
+  return spec.cols.flatMap(c => c.bar ? ['|'] : c.rest ? [`r${c.dur ?? 'w'}${'.'.repeat(c.dots ?? 0)}`] : c.n?.length ? [`${c.n.map(n => `${norm(n.p)}@${n.s ?? 0}`).sort().join('+')}:${c.dur ?? 'w'}${'.'.repeat(c.dots ?? 0)}`] : []).join(' ');
 }
 /** SVG del DOM con etiquetas vacías cerradas como las escribe layoutStaff. */
 const domSvg = (page: Page, sel: string) => page.locator(sel).first().evaluate(e => e.outerHTML.replace(/><\/(line|path|rect|circle)>/g, '/>'));
+/** Todos los sistemas (renglones) de un pentagrama del DOM. */
+const domSystems = (page: Page | Locator, sel: string) => page.locator(sel).evaluateAll(es => es.map(e => e.outerHTML.replace(/><\/(line|path|rect|circle)>/g, '/>')));
 
 const LAT = (p: Pitch, oct: boolean) => `${LATIN[p.step]}${p.alt > 0 ? '#'.repeat(p.alt) : 'b'.repeat(-p.alt)}${oct && p.oct !== undefined ? p.oct : ''}`;
 function writeNotes(target: string[], octave: boolean, style: 'latin' | 'letters') {
@@ -86,7 +88,7 @@ async function solve(page: Page, ex: Exercise, where: string) {
   const fig = page.locator('.ex-figure .staff-svg');
   if (ex.staff) {
     await expect(fig.first(), `${where}: falta el pentagrama`).toBeVisible();
-    const r = readStaff(await domSvg(page, '.ex-figure .staff-svg'));
+    const r = readSystems(await domSystems(page, '.ex-figure .staff-svg'));
     expect(r.problems, `${where}: pentagrama ilegible`).toEqual([]);
     expect(r.clefs, `${where}: claves`).toEqual(ex.staff.clefs);
     expect(r.key, `${where}: armadura`).toBe(ex.staff.key ?? 0);
@@ -208,7 +210,7 @@ for (const seed of [5, 23]) test(`Teoría musical en el navegador: simulacro con
     await expect(page.locator('#exq-title')).toHaveText(`Pregunta ${i + 1} de ${items.length}`);
     const q = page.locator('.exam-q');
     if (ex.staff) {
-      const r = readStaff(await q.locator('.music-fig .staff-svg').first().evaluate(e => e.outerHTML.replace(/><\/(line|path|rect|circle)>/g, '/>')));
+      const r = readSystems(await domSystems(q.locator('.music-fig .staff').first(), '.staff-svg'));
       expect(summary(r.items), `${where}: notas del pentagrama`).toBe(specSummary(ex.staff));
     }
     const a = ex.answer;

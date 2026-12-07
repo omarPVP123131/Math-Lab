@@ -27,6 +27,57 @@ export function texWrapped(s: string): string {
   return `<div class="tex-list">${parts.map(p => `<span class="tex-item">${tex(p, true)}</span>`).join('')}</div>`;
 }
 
+/**
+ * Respuesta que es sobre todo texto («b)\\ \\text{separación mayor que una octava…}»): como fórmula no se puede
+ * partir en renglones y en un teléfono obliga a desplazarse. Se compone como texto con las fórmulas en línea.
+ * Devuelve `null` si casi no hay texto (entonces conviene la fórmula destacada).
+ */
+export function texProse(s: string, minText = 18): string | null {
+  // Varias respuestas alineadas («\begin{aligned}&\text{…} \\ &\text{…}\end{aligned}»): un renglón de texto por cada una.
+  const al = s.trim().match(/^\\begin\{aligned\}([\s\S]*)\\end\{aligned\}$/);
+  const rows = (al ? al[1].split(/\\\\/) : [s]).map(r => r.trim().replace(/^&/, ''));
+  // Un renglón va como texto si es sobre todo texto (con fórmulas cortas); si no, como fórmula destacada.
+  const parts = rows.map(r => { const p = proseOf(r); return p && p.math <= 14 && p.plain >= 3 ? p : null; });
+  const plain = parts.reduce((a, p) => a + (p?.plain ?? 0), 0);
+  if (plain < minText || (!al && !parts[0])) return null;
+  return rows.map((r, i) => { const p = parts[i]; return p ? `<span class="fp-row">${rich(p.out)}</span>` : `<span class="fp-row fp-tex">${tex(r, true)}</span>`; }).join('');
+}
+/** Texto equivalente a una fórmula sencilla (\text, notas y fórmulas en línea); `null` si tiene estructura. */
+function proseOf(s: string): { out: string; plain: number; math: number } | null {
+  if (/\\begin|\\\\|&/.test(s)) return null;
+  let out = '', math = '', plain = 0, depth = 0, mathLen = 0;
+  const flush = () => {
+    const m = math.replace(/\\[ ,;!:]|\\quad|\\qquad|~/g, ' ');
+    if (/^[\s,;.:()]*$/.test(m)) out += m;
+    else { out += (/^\s/.test(m) ? ' ' : '') + `$${m.trim()}$` + (/\s$/.test(m) ? ' ' : ''); mathLen += m.trim().length; }
+    math = '';
+  };
+  for (let i = 0; i < s.length;) {
+    if (depth === 0 && s[i] === '⟪') {
+      // Nota (⟪C#4⟫): se escribe como texto, con el estilo de nombres elegido.
+      const j = s.indexOf('⟫', i);
+      if (j < 0) return null;
+      flush();
+      out += s.slice(i, j + 1); plain += 3; i = j + 1;
+      continue;
+    }
+    if (depth === 0 && s.startsWith('\\text{', i)) {
+      let j = i + 6, d = 1;
+      while (j < s.length && d) { if (s[j] === '{') d++; else if (s[j] === '}') d--; j++; }
+      flush();
+      const t = s.slice(i + 6, j - 1).replace(/~/g, ' ');
+      if (/[\\$`*]/.test(t)) return null;
+      plain += t.trim().length; out += t; i = j;
+      continue;
+    }
+    if (s[i] === '{') depth++;
+    else if (s[i] === '}') depth--;
+    math += s[i++];
+  }
+  flush();
+  return { out: out.replace(/ {2,}/g, ' ').trim(), plain, math: mathLen };
+}
+
 export function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }

@@ -139,7 +139,8 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
     clear(solutionSlot);
     solutionCode = null;
     document.title = `${g.title} · Math Lab`;
-    setTimeout(() => { if (!matchMedia('(pointer: coarse)').matches) fields?.focus(); }, 60);
+    // Sin robar el foco si en ese instante ya se está respondiendo (p. ej. se eligió una opción).
+    setTimeout(() => { if (!matchMedia('(pointer: coarse)').matches && !answerBox.contains(document.activeElement)) fields?.focus(); }, 60);
   };
 
   let lastResult: unknown = null;

@@ -6,6 +6,30 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.39.1] — 2026-12-06
+
+**Pentagramas bien dibujados en cualquier pantalla.** Revisión visual completa de la parte musical: se corrigió la clave de do y una serie de defectos de grabado, y los pentagramas largos ahora se parten en renglones como en una partitura. La revisión es automática (véase [Verificación, Teoría musical](docs/verificacion.md#teoría-musical)).
+
+### Corregido
+
+- **Clave de do** (soprano, mezzosoprano, contralto y tenor): se redibujó con su forma clásica (dos barras y los dos arcos que se juntan en la línea del do central) y queda centrada en su línea.
+- **Alteraciones:** en acordes densos (dobles bemoles, segundas, cuatro alteraciones seguidas) las alteraciones ya no se enciman; se acomodan en columnas según el ancho real de cada signo.
+- **Armaduras y claves que se salían del dibujo:** los bemoles agudos de la armadura en clave de soprano y barítono, y la clave de do en primera línea, ya no se cortan por arriba o por abajo.
+- **Plicas y barras:** las corcheas y semicorcheas se unen con barras por tiempos (y en tresillos y quintillos); las plicas de dos voces en un pentagrama van hacia arriba (soprano, tenor) y hacia abajo (contralto, bajo); los silencios con puntillo muestran su puntillo.
+- **Sistema de dos pentagramas:** lleva llave a la izquierda y el espacio entre pentagramas depende de lo que realmente sobresale (cabezas y plicas).
+- Al final de un renglón, las líneas del pentagrama terminan justo en la barra.
+- **Respuesta final en teléfonos:** las respuestas que son sobre todo texto («separación mayor que una octava entre voces superiores», «Inversión: séptima menor / Semitonos: 10», listas de notas) se parten en renglones en vez de obligar a desplazarse de lado. Las fórmulas largas siguen como fórmula, cada una en su renglón.
+- **Editor de código en pantallas de 320 px:** el botón «Código inicial» se aplastaba hasta quedar ilegible y la pestaña Rust se cortaba; ahora las pestañas caben y el botón pasa a otro renglón si hace falta.
+
+### Cambiado
+
+- **Pentagramas largos en renglones:** un fragmento que no cabe en el ancho disponible (compases al oído, forma, motivos, escalas largas) se parte tras una barra de compás en varios renglones, cada uno con su clave y armadura; en pantallas angostas también se reduce un poco el tamaño. Se recalcula al girar el teléfono o cambiar el ancho de la ventana.
+
+### Verificación
+
+- Nueva revisión visual automática de cada pentagrama (`tests/staff-lint.ts`) dentro de `npm run test:music`, también sobre los pentagramas partidos en renglones.
+- El lector de pentagramas entiende barras de corcheas, puntillos de silencios, la llave del sistema y pentagramas en varios renglones (`readSystems`).
+
 ## [0.39.0] — 2026-12-06
 
 **Teoría musical: toda nota escrita lleva su octava.** En todos los ejercicios donde se escriben notas (leer notas, cambiar de clave, construir intervalos, escalas, grados, armaduras, acordes, dominantes secundarias, napolitana y sextas aumentadas, motivos) la respuesta se escribe con su octava en índice científico (Do4 = do central; `C4`, `F#5`…) y se califica por altura exacta. Las soluciones muestran siempre la octava.
@@ -1164,7 +1188,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.1...HEAD
+[0.39.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.0...v0.39.1
 [0.39.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.38.1...v0.39.0
 [0.38.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.38.0...v0.38.1
 [0.38.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.37.0...v0.38.0

@@ -55,7 +55,7 @@ function elementary(r: Rng, base: Base): Exercise {
       'Los signos alternan: $-\\frac{b}{a}$, $+\\frac{c}{a}$, $-\\frac{d}{a}$.',
     ],
     steps: [
-      { text: `Para $ax^{3} + bx^{2} + cx + d$ con raíces $${ABG}$, desarrollamos $a(x-\\alpha)(x-\\beta)(x-\\gamma) = a\\left[x^{3} - (${S1})x^{2} + (${S2})x - ${S3}\\right]$ y comparamos coeficientes (fórmulas de Cardano-Vieta):`, math: `${S1} = -\\frac{b}{a}, \\quad ${S2} = \\frac{c}{a}, \\quad ${S3} = -\\frac{d}{a}` },
+      { text: `Para $ax^{3} + bx^{2} + cx + d$ con raíces $${ABG}$, desarrollamos $a(x-\\alpha)(x-\\beta)(x-\\gamma) = a[x^{3} - (${S1})x^{2} + (${S2})x - ${S3}]$ y comparamos coeficientes (fórmulas de Cardano-Vieta):`, math: `${S1} = -\\frac{b}{a}, \\quad ${S2} = \\frac{c}{a}, \\quad ${S3} = -\\frac{d}{a}` },
       { text: `Aquí $a = ${a.tex()}$, $b = ${b.tex()}$, $c = ${c.tex()}$, $d = ${d.tex()}$:`, math: `${S1} = -${fr(b, a)} = ${s1.tex()}, \\quad ${S2} = ${fr(c, a)} = ${s2.tex()}, \\quad ${S3} = -${fr(d, a)} = ${s3.tex()}` },
     ],
   });

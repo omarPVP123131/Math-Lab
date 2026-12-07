@@ -14,8 +14,8 @@ const target = (id: string) => {
 test('nombrar notas: el pentagrama se dibuja y la respuesta escrita se verifica', async ({ page }) => {
   const id = 'ml-name/2/7';
   await openExercise(page, id);
-  await expect(page.locator('.ex-figure .staff-svg')).toBeVisible();
-  await expect(page.locator('.ex-figure .staff-svg')).toHaveAttribute('aria-label', /Pentagrama en clave de/);
+  await expect(page.locator('.ex-figure .staff-svg').first()).toBeVisible();
+  await expect(page.locator('.ex-figure .staff-svg').first()).toHaveAttribute('aria-label', /Pentagrama en clave de/);
   const field = page.locator('input.notes-field');
   await field.fill(target(id).join(' '));
   // Lo escrito se dibuja debajo, en el pentagrama de la respuesta.
@@ -72,7 +72,7 @@ test('entrenamiento auditivo: botón para escuchar y pentagrama en la solución'
 test('armonía: acorde a cuatro voces en dos pentagramas, con grado y función en partes', async ({ page }) => {
   const id = 'mh-func/2/2';
   await openExercise(page, id);
-  await expect(page.locator('.ex-figure .staff-svg')).toHaveAttribute('aria-label', /clave de sol.*clave de fa|clave de fa.*clave de sol/);
+  await expect(page.locator('.ex-figure .staff-svg').first()).toHaveAttribute('aria-label', /clave de sol.*clave de fa|clave de fa.*clave de sol/);
   const ex = makeExercise('mh-func', 2, 2);
   if (ex.answer.kind !== 'proof') throw new Error('no es por partes');
   await expect(page.locator('fieldset.proof-part')).toHaveCount(ex.answer.parts.length);
@@ -85,7 +85,7 @@ test('armonía: acorde a cuatro voces en dos pentagramas, con grado y función e
 test('forma y oído: comparar la melodía escrita con la que suena', async ({ page }) => {
   const id = 'mo-melody/2/1';
   await openExercise(page, id);
-  await expect(page.locator('.ex-figure .staff-svg')).toBeVisible();
+  await expect(page.locator('.ex-figure .staff-svg').first()).toBeVisible();
   await expect(page.getByRole('button', { name: /^Escuchar/ })).toBeVisible();
   const ex = makeExercise('mo-melody', 2, 1);
   await typeAnswer(page, ex.answerTex);
