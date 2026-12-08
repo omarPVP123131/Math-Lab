@@ -4,7 +4,7 @@
 import type { Generator, AnswerSpec, ChoiceOption, PlotItem } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
-import { type Base, multiExercise, q, pt, named, comb, dec, vecAns, realAns, angleAns, part, plot3, fit3, planePatch, planeDirs, planeEq, normInts, dot, cross, sub, add, scale, norm2, vtex, dotTex, crossSteps, root, approxTex, deg, gcdAll, mul, type Real, sqrtTex, substTex } from '../shared';
+import { type Base, multiExercise, q, pt, named, comb, dec, vecAns, realAns, angleAns, part, plot3, fit3, planePatch, planeDirs, planeEq, normInts, dot, cross, sub, add, scale, norm2, vtex, dotTex, crossSteps, root, approxTex, deg, gcdAll, mul, type Real, sqrtTex, substTex, linSrc } from '../shared';
 import { paramTex3, symTex, lineEqAns } from '../line3d';
 
 const rv = (r: Rng, m = 4): number[] => { for (;;) { const v = [r.int(-m, m), r.int(-m, m), r.int(-m, m)]; if (v.some(x => x !== 0) && gcdAll(v) === 1) return v; } };
@@ -17,7 +17,7 @@ function dirs(n: number[]): [number[], number[]] {
   const ia = normInts(a.map(x => Math.round(x))), ib = normInts(b.map(x => Math.round(x)));
   return [ia, ib];
 }
-const patch = (P: number[], n: number[], s = 3): PlotItem => { const [a, b] = planeDirs(n); return { t: 'path', pts: planePatch(P, a, b, s), closed: true, fill: true }; };
+const patch = (P: number[], n: number[], s = 3): PlotItem => { const [a, b] = planeDirs(n); return { t: 'path', pts: planePatch(P, a, b, s), closed: true, fill: true, src: linSrc([[n[0], 'x'], [n[1], 'y'], [n[2], 'z']], dot(n, P)) }; };
 const footOf = (P: number[], n: number[], D: number) => { const k = q(-(dot(n, P) + D), norm2(n)); return P.map((x, i) => q(x).add(k.mul(q(n[i])))); };
 const distTex = (n: number[], P: number[], D: number): { r: Real; tex: string; N: number } => {
   const N = dot(n, P) + D, r = root(q(N * N, norm2(n)));

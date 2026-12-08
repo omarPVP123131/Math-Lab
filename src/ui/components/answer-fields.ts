@@ -16,6 +16,7 @@ import { clearField, createMathField, editorState, whenEditor } from '../adapter
 import { VennInput } from './venn-input';
 import { CodeEditor } from './code-editor';
 import { NotesInput } from './notes-input';
+import { graphField } from './graph-field';
 import { nextTask } from '../../services/schedule';
 
 export interface AnswerFields {
@@ -158,7 +159,12 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
     let field: Field;
     const state = editorState();
     let extraEl: HTMLElement | null = null;
-    if (s.kind === 'notes') {
+    if (s.kind === 'graph') {
+      const gf = graphField(s, { id, describedBy, label, onSubmit, onInput: v => onInput(v) });
+      field = { key, el: gf.input, value: () => normalizeInput(s, d.key, gf.input.value), clear: gf.clear, raw: () => gf.input.value, write: gf.write };
+      extraEl = gf.el;
+    }
+    else if (s.kind === 'notes') {
       const ni = NotesInput(s, { id, describedBy, label, onSubmit, onInput: v => onInput(v) });
       field = { key, el: ni.input, value: () => normalizeInput(s, d.key, ni.input.value), clear: ni.clear, raw: () => ni.input.value, write: ni.write };
       extraEl = ni.el;
@@ -193,7 +199,7 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
         h('label', { for: id, html: rich(d.label) }),
         i === 0 && extra ? extra : null),
       extraEl ?? field.el,
-      state === 'failed' && s.kind !== 'output' && s.kind !== 'notes' ? plainNote(id) : null,
+      state === 'failed' && s.kind !== 'output' && s.kind !== 'notes' && s.kind !== 'graph' ? plainNote(id) : null,
       status,
       h('div', { class: 'field-help', id: `${id}-help` },
         h('span', { class: 'fh-text', html: rich(d.help) + (s.kind === 'output' ? ' Enter agrega una línea; <kbd>Ctrl</kbd> + <kbd>Enter</kbd> verifica.' : '') }),

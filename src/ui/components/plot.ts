@@ -87,7 +87,11 @@ function plane(p: PlotSpec): string {
   const W = 2 * pad + (x1 - x0) * s, H = 2 * pad + (y1 - y0) * s;
   const P = (q: number[]): [number, number] => [pad + (q[0] - x0) * s, pad + (y1 - q[1]) * s];
   const st = step(Math.max(x1 - x0, y1 - y0));
-  const grid: string[] = [], ticks: string[] = [];
+  const grid: string[] = [], ticks: string[] = [], fine: string[] = [];
+  if (p.minor && p.minor < st) {
+    for (let x = Math.ceil(x0 / p.minor) * p.minor; x <= x1 + 1e-9; x += p.minor) fine.push(`M${f(P([x, 0])[0])} ${f(pad)}V${f(H - pad)}`);
+    for (let y = Math.ceil(y0 / p.minor) * p.minor; y <= y1 + 1e-9; y += p.minor) fine.push(`M${f(pad)} ${f(P([0, y])[1])}H${f(W - pad)}`);
+  }
   for (let x = Math.ceil(x0 / st) * st; x <= x1 + 1e-9; x += st) {
     const [X] = P([x, 0]);
     grid.push(`M${f(X)} ${f(pad)}V${f(H - pad)}`);
@@ -104,7 +108,7 @@ function plane(p: PlotSpec): string {
   const desc = plotDescription(p);
   return `<svg class="plot" viewBox="0 0 ${f(W)} ${f(H)}" width="${f(W)}" height="${f(H)}" role="img" aria-label="${esc(desc)}"><title>${esc(desc)}</title>${markers(id)}`
     + `<clipPath id="${id}c"><rect x="${pad}" y="${pad}" width="${f(W - 2 * pad)}" height="${f(H - 2 * pad)}"/></clipPath>`
-    + `<path d="${grid.join('')}" class="gp-grid"/>${axes.join('')}${ticks.join('')}<g clip-path="url(#${id}c)">${itemsSvg(p.items, P, id)}</g></svg>`;
+    + `${fine.length ? `<path d="${fine.join('')}" class="gp-grid gp-fine"/>` : ''}<path d="${grid.join('')}" class="gp-grid"/>${axes.join('')}${ticks.join('')}<g clip-path="url(#${id}c)">${itemsSvg(p.items, P, id)}</g></svg>`;
 }
 
 /** Perspectiva caballera: dirección en pantalla de cada eje (por unidad). */

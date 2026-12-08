@@ -9,6 +9,7 @@ import { clear, h } from '../dom';
 import { getNoteStyle, rich, setNoteStyle, tex } from '../adapters/katex';
 import { AnswerFields } from './answer-fields';
 import { vennSvg } from './venn';
+import { plotSvg } from './plot';
 import { sagittalSvg } from './sagittal';
 import { digraphSvg } from './digraph';
 import { Solution } from './solution';
@@ -120,8 +121,8 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
     (ex.given ?? []).forEach(item => given.appendChild(focusableWhenScrollable(h('li', { class: isMathOnly(item) ? 'm' : '', html: rich(item) }), 'Dato (desplazable con las flechas)')));
     given.hidden = !ex.given?.length;
     prompt.innerHTML = rich(ex.prompt);
-    figure.hidden = !ex.figure && !ex.arrows && !ex.graph && !ex.staff && !ex.audio;
-    figure.innerHTML = ex.figure ? vennSvg(ex.figure) : ex.arrows ? sagittalSvg(ex.arrows) : ex.graph ? digraphSvg(ex.graph) : '';
+    figure.hidden = !ex.figure && !ex.arrows && !ex.graph && !ex.staff && !ex.audio && !ex.plot;
+    figure.innerHTML = ex.figure ? vennSvg(ex.figure) : ex.arrows ? sagittalSvg(ex.arrows) : ex.graph ? digraphSvg(ex.graph) : ex.plot ? plotSvg(ex.plot) : '';
     const music = MusicFigure(ex);
     if (music) figure.appendChild(music);
     display.hidden = !ex.display;
@@ -134,7 +135,7 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
     codeSlot.hidden = !codeView;
     clear(answerBox);
     // El teclado matemático no sirve para escribir la salida de un programa.
-    fields = AnswerFields(ex.answer, submit, ex.answer.kind === 'output' || ex.answer.kind === 'code' || ex.answer.kind === 'notes' ? undefined : kbBtn, { lang: store.get().prefs.lang, onLang: l => ctl.setLang(l) });
+    fields = AnswerFields(ex.answer, submit, ex.answer.kind === 'output' || ex.answer.kind === 'code' || ex.answer.kind === 'notes' || ex.answer.kind === 'graph' ? undefined : kbBtn, { lang: store.get().prefs.lang, onLang: l => ctl.setLang(l) });
     answerBox.appendChild(fields.el);
     clear(solutionSlot);
     solutionCode = null;

@@ -5,7 +5,7 @@ import type { Generator, AnswerSpec, ChoiceOption, PlotItem } from '../../types'
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { Q } from '../../../core/numbers/rational';
-import { type Base, multiExercise, mul, q, pt, named, comb, sq, shift, lineEq, normInts, dec, eqAns, vecAns, realAns, angleAns, part, fit2, plot2, fit3, plot3, curve, lineItem, circlePts, dot, norm2, deg, gcd, sqrtTex } from '../shared';
+import { type Base, multiExercise, mul, q, pt, named, comb, sq, shift, lineEq, normInts, dec, eqAns, vecAns, realAns, angleAns, part, fit2, plot2, fit3, plot3, curve, lineItem, circlePts, dot, norm2, deg, gcd, sqrtTex, sn, sumSrc } from '../shared';
 
 const paramAns = (vars: string[], on: string[], label: string): AnswerSpec => ({ kind: 'param', vars, params: 1, on, label });
 /** «3 + 2t», «-t», «5». */
@@ -159,7 +159,7 @@ export const paramConic: Generator = {
         steps: [
           { text: 'Ecuación cartesiana: la de la circunferencia en $x$, $y$, junto con la del plano.', math: `${circ}, \\qquad z = ${zc}` },
           { text: 'Paramétricas ($0 \\le t < 2\\pi$):', math: par },
-          { text: 'Gráfica:', plot: plot3(fit3([[h - R, k - R, 0], [h + R, k + R, zc]]), [{ t: 'path', pts: curve(t => [h + R * Math.cos(t), k + R * Math.sin(t), zc], 0, 2 * Math.PI), closed: true, mark: true }, { t: 'pt', p: [h, k, zc], label: 'C' }]) },
+          { text: 'Gráfica:', plot: plot3(fit3([[h - R, k - R, 0], [h + R, k + R, zc]]), [{ t: 'path', pts: curve(t => [h + R * Math.cos(t), k + R * Math.sin(t), zc], 0, 2 * Math.PI), closed: true, mark: true, src: `Curve(${sumSrc([[h, ''], [R, 'cos(t)']])}, ${sumSrc([[k, ''], [R, 'sin(t)']])}, ${sn(zc)}, t, 0, 2pi)` }, { t: 'pt', p: [h, k, zc], label: 'C' }]) },
         ],
       });
     }
@@ -180,7 +180,7 @@ export const paramConic: Generator = {
         { text: `Como $z = ${zc}$ siempre, la curva está en el plano $z = ${zc}$. Eliminamos $t$:`, math: `t = ${shift('x', h)} \\;\\Rightarrow\\; ${eq}` },
         { text: `Es una parábola que abre hacia ${a > 0 ? 'arriba' : 'abajo'} (en la dirección ${a > 0 ? 'positiva' : 'negativa'} del eje $y$); su vértice está en $t = 0$:`, math: `V = ${pt(h, k, zc)}` },
         { text: 'El eje pasa por el vértice en la dirección de $y$:', math: `${axis} \\quad\\Longleftrightarrow\\quad \\vec{r}(s) = ${pt(h, k, zc)} + s\\,(0,\\ 1,\\ 0)` },
-        { text: 'Gráfica:', plot: plot3(fit3([[h - 2, k, zc], [h + 2, k + 4 * a, zc], [0, 0, 0]]), [{ t: 'path', pts: curve(t => [h + t, k + a * t * t, zc], -2, 2), mark: true }, { t: 'pt', p: [h, k, zc], label: 'V' }]) },
+        { text: 'Gráfica:', plot: plot3(fit3([[h - 2, k, zc], [h + 2, k + 4 * a, zc], [0, 0, 0]]), [{ t: 'path', pts: curve(t => [h + t, k + a * t * t, zc], -2, 2), mark: true, src: `Curve(${sumSrc([[h, ''], [1, 't']])}, ${sumSrc([[k, ''], [a, 't^2']])}, ${sn(zc)}, t, -2, 2)` }, { t: 'pt', p: [h, k, zc], label: 'V' }]) },
       ],
     });
   },
@@ -217,7 +217,7 @@ function cycloidPlot(R: number, tv: number, P: number[], arches = 1) {
   const box = [-1, W + 1, -1, 2 * R + 1.5];
   const cx = R * tv;
   return plot2(box, [
-    { t: 'path', pts: curve(t => [R * (t - Math.sin(t)), R * (1 - Math.cos(t))], 0, 2 * Math.PI * arches, 160), mark: true },
+    { t: 'path', pts: curve(t => [R * (t - Math.sin(t)), R * (1 - Math.cos(t))], 0, 2 * Math.PI * arches, 160), mark: true, src: `Curve(${R === 1 ? '' : sn(R)}(t - sin(t)), ${R === 1 ? '' : sn(R)}(1 - cos(t)), t, 0, ${sn(2 * arches)}pi)` },
     { t: 'path', pts: circlePts(cx, R, R), closed: true, dash: true },
     { t: 'path', pts: [[cx, R], P], dash: true },
     { t: 'pt', p: [cx, R], label: 'C' }, { t: 'pt', p: P, label: 'P' },

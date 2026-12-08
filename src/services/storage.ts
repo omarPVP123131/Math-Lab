@@ -15,7 +15,7 @@ export type MixMode = 'off' | 'all' | 'review' | Topic;
 /** `notes`: nombres de las notas en Teoría musical (Do, Re, Mi… o C, D, E…). */
 export interface Prefs { theme: Theme; keyboard: boolean; difficulty: Difficulty; mix: MixMode; lang: CodeLang; notes: NoteStyle }
 
-export const STORAGE_KEYS = { stats: 'math-lab:stats:v1', prefs: 'math-lab:prefs:v1', exam: 'math-lab:exam:v1', exams: 'math-lab:exams:v1' } as const;
+export const STORAGE_KEYS = { stats: 'math-lab:stats:v1', prefs: 'math-lab:prefs:v1', exam: 'math-lab:exam:v1', exams: 'math-lab:exams:v1', graph: 'math-lab:graph:v1' } as const;
 
 /** Claves de versiones anteriores, de la más reciente a la más antigua. */
 const LEGACY = {
@@ -132,6 +132,15 @@ export const storage = {
       return Array.isArray(v) ? v.filter((r): r is ExamRecord => !!r && typeof r === 'object' && typeof (r as ExamRecord).key === 'string' && typeof (r as ExamRecord).grade === 'number') : [];
     } catch { return []; }
   },
+  /** Lo último que se escribió en la graficadora (renglones y vista). */
+  loadGraph: (): { lines: string[]; dim?: 2 | 3 } | null => {
+    try {
+      const v = JSON.parse(localStorage.getItem(STORAGE_KEYS.graph) ?? 'null') as { lines?: unknown; dim?: unknown } | null;
+      if (!v || !Array.isArray(v.lines)) return null;
+      return { lines: v.lines.filter((l): l is string => typeof l === 'string').slice(0, 200), ...(v.dim === 2 || v.dim === 3 ? { dim: v.dim } : {}) };
+    } catch { return null; }
+  },
+  saveGraph: (g: { lines: string[]; dim?: 2 | 3 }) => write(STORAGE_KEYS.graph, g),
   addExamRecord: (r: ExamRecord): ExamRecord[] => {
     const list = [r, ...storage.loadExamHistory().filter(x => !(x.key === r.key && x.at === r.at))].slice(0, EXAM_HISTORY_LIMIT);
     write(STORAGE_KEYS.exams, list);

@@ -4,7 +4,7 @@
 import type { Generator, AnswerSpec, ChoiceOption, PlotItem, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
-import { type Base, multiExercise, q, pt, named, comb, shift, dec, vecAns, realAns, angleAns, part, plot3, fit3, dot, cross, sub, add, scale, norm2, vtex, dotTex, crossSteps, normTex, root, approxTex, deg, gcdAll, type Real, sqrtTex } from '../shared';
+import { type Base, multiExercise, q, pt, named, comb, shift, dec, vecAns, realAns, angleAns, part, plot3, fit3, dot, cross, sub, add, scale, norm2, vtex, dotTex, crossSteps, normTex, root, approxTex, deg, gcdAll, type Real, sqrtTex, tupleSrc } from '../shared';
 
 const rv = (r: Rng, m = 4): number[] => { for (;;) { const v = [r.int(-m, m), r.int(-m, m), r.int(-m, m)]; if (v.some(x => x !== 0) && gcdAll(v) === 1) return v; } };
 const lin = (p: number, a: number, t = 't') => comb([[p, ''], [a, t]]) || '0';
@@ -36,7 +36,7 @@ const lineFig = (lines: { P: number[]; u: number[]; label: string }[], pts: Plot
     const ts = all.map(X => dot(sub(X, l.P), l.u) / norm2(l.u)), pad = 1.5 / Math.hypot(...l.u);
     return [add(l.P, scale(Math.min(...ts) - pad, l.u)), add(l.P, scale(Math.max(...ts) + pad, l.u))];
   };
-  const items: PlotItem[] = [...lines.map((l): PlotItem => ({ t: 'path', pts: span(l), mark: true, label: l.label })), ...pts];
+  const items: PlotItem[] = [...lines.map((l): PlotItem => ({ t: 'path', pts: span(l), mark: true, label: l.label, src: `Line(${tupleSrc(l.P)}, ${tupleSrc(add(l.P, l.u))})` })), ...pts];
   return plot3(fit3(items.flatMap(i => (i.t === 'pt' ? [i.p] : i.t === 'path' ? i.pts : []))), items);
 };
 

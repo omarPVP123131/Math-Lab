@@ -2,7 +2,7 @@
 // Funciones puras sobre las capas core, domain y checking. No usa el DOM ni APIs de Node.
 import { answerKindsOf, byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
 import { DIFFICULTIES, DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER, type AnswerSpec, type ChoiceOption, type Difficulty, type Exercise, type Topic, type VennSpec, type ArrowSpec, type GraphSpec, type CodeListing, type TableSpec } from '../domain/types';
-import { answerFields, answerKeys, proofPart } from '../domain/answer-fields';
+import { answerFields, answerKeys, graphRoles, proofPart } from '../domain/answer-fields';
 import { exerciseId, parseExerciseId, type Attempt } from '../domain/practice';
 import { check, normalizeInputs, validateField, type CheckResult } from '../checking';
 import '../checking/code'; // registra el verificador de código (Escritura de programas)
@@ -147,6 +147,7 @@ export function answerInstructions(a: AnswerSpec): string {
   if (a.kind === 'output') return 'Envíe answers = { "main": "..." } con la salida exacta del programa: un salto de línea (o \\n) entre líneas. No cuentan los espacios al final de cada línea ni los saltos de línea del final; los espacios entre valores sí.';
   if (a.kind === 'code') return `Envíe answers = { "main": "<código>", "lang": "c" | "cpp" | "java" | "py" | "rs" } con la función ${a.fn} completa (su firma está en starter, el código inicial de cada lenguaje). Se lee el código, se revisa la firma${a.recursion ? ', que sea recursiva sin ciclos' : ''} y se ejecuta con ${a.tests.length} casos de prueba; los errores de escritura indican línea y columna.`;
   if (a.kind === 'notes') return `Envíe answers = { "main": "..." } con ${a.target.length === 1 ? 'la nota' : 'las notas separadas por espacios'}${a.octave ? ' y su octava (Do4 = do central)' : ''}: Do Re Mi… o C D E…, con # y b (Fa#, Sib, F#4, Bb3). La ortografía cuenta (Do# no es Reb).`;
+  if (a.kind === 'graph') return `Respuesta graficada: envíe answers = { "main": "..." } con las coordenadas de los puntos ${a.targets.flatMap(t => t.names).join(', ')}, separadas con punto y coma (por ejemplo "${a.targets.flatMap(t => t.names.map((n, i) => `${n} = (${t.t === 'values' ? t.xs[i] : i}, 1)`)).join('; ')}"). ${graphRoles(a).join('. ')}. La cuadrícula es de ${a.snap} y la ventana x ∈ [${a.box[0]}, ${a.box[1]}], y ∈ [${a.box[2]}, ${a.box[3]}]${a.given?.length ? `; se dibujan fijos: ${a.given.join(' | ')}` : ''}.`;
   if (a.kind === 'proof') return `${a.multi ? 'Respuesta por partes' : 'Demostración por partes'}: envíe answers = { ${a.parts.map(p => `"${p.key}": ${p.spec.kind === 'choice' ? '"<id>"' : '"..."'}`).join(', ')} } con una respuesta por parte (${a.parts.map(p => `${p.key} = ${p.title.toLowerCase()}`).join('; ')}). Cada parte se califica por separado; el formato de cada una está en fields.`;
   const keys = answerFields(a).map(f => `"${f.key}": "..."`).join(', ');
   return `Envíe answers = { ${keys} }. Se acepta LaTeX o texto plano (sqrt(3), pi, ±, ∪, ∩, A', {1,2}); se normaliza antes de calificar.`;

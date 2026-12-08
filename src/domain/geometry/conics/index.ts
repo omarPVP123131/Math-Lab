@@ -1,11 +1,11 @@
 // Elipse, hipérbola y ecuación general de segundo grado (Unidad 1, contenidos 1.5 y 1.6 de la guía oficial):
 // elementos a partir de la ecuación ordinaria o general (completando cuadrados), ecuación a partir de los elementos,
 // asíntotas de la hipérbola, identificación de la cónica con el discriminante B² − 4AC y ángulo de rotación.
-import type { Generator, Step, ChoiceOption, AnswerSpec } from '../../types';
+import type { Generator, Step, ChoiceOption, AnswerSpec, PlotItem, PlotSpec, Difficulty, Exercise } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { Q } from '../../../core/numbers/rational';
-import { type Base, multiExercise, q, par, pt, named, comb, sq, shift, normInts, root, dec, approxTex, mul, eqAns, vecAns, realAns, angleAns, part, fit2, plot2, curve, lineItem, gcdAll, type Real } from '../shared';
+import { type Base, multiExercise, q, par, pt, named, comb, sq, shift, normInts, root, dec, approxTex, mul, eqAns, vecAns, realAns, angleAns, part, fit2, plot2, curve, lineItem, gcdAll, type Real, sqSrc, lineEq, circlePts } from '../shared';
 
 /** Cónica con centro: elipse (a ≥ b) o hipérbola; `horiz` = eje focal horizontal. */
 interface Cen { h: number; k: number; a2: number; b2: number; horiz: boolean; hyp: boolean }
@@ -48,14 +48,22 @@ function plotC(c: Cen) {
   const box = fit2([[c.h - ext, c.k - ext], [c.h + ext, c.k + ext]], 1, 8);
   const at = (u: number, v: number) => (c.horiz ? [c.h + u, c.k + v] : [c.h + v, c.k + u]);
   const items: Parameters<typeof plot2>[1] = [];
-  if (!c.hyp) items.push({ t: 'path', pts: curve(t => at(a * Math.cos(t), b * Math.sin(t)), 0, 2 * Math.PI), closed: true, mark: true });
+  // Para la graficadora: (x - h)^2/a² ± (y - k)^2/b² = 1 con los denominadores en su eje.
+  const X = `${sqSrc('x', c.h)} / ${c.horiz ? c.a2 : c.b2}`, Y = `${sqSrc('y', c.k)} / ${c.horiz ? c.b2 : c.a2}`;
+  const src = !c.hyp ? `${X} + ${Y} = 1` : c.horiz ? `${X} - ${Y} = 1` : `${Y} - ${X} = 1`;
+  if (!c.hyp) items.push({ t: 'path', pts: curve(t => at(a * Math.cos(t), b * Math.sin(t)), 0, 2 * Math.PI), closed: true, mark: true, src });
   else {
     const T = Math.acosh(Math.max(2, (box[1] - box[0]) / a));
-    for (const s of [-1, 1]) items.push({ t: 'path', pts: curve(t => at(s * a * Math.cosh(t), b * Math.sinh(t)), -T, T), mark: true });
+    for (const s of [-1, 1]) items.push({ t: 'path', pts: curve(t => at(s * a * Math.cosh(t), b * Math.sinh(t)), -T, T), mark: true, src: s < 0 ? src : '' });
     // Asíntotas: v = ±(b/a) u.
     for (const s of [-1, 1]) {
       const [p1, p2] = [at(-1, -s * b / a), at(1, s * b / a)];
-      items.push(...lineItem(p2[1] - p1[1], -(p2[0] - p1[0]), (p2[0] - p1[0]) * p1[1] - (p2[1] - p1[1]) * p1[0], box, { dash: true }));
+      // Exacta para la graficadora: y - k = ±√(b²/a²)(x - h) (o √(a²/b²) si el eje focal es vertical).
+      const ratio = c.horiz ? `${c.b2} / ${c.a2}` : `${c.a2} / ${c.b2}`;
+      const r2 = c.horiz ? c.b2 / c.a2 : c.a2 / c.b2, rs = Math.sqrt(r2);
+      const m = Number.isInteger(rs) ? String(rs) : Number.isInteger(Math.sqrt(c.horiz ? c.b2 : c.a2)) && Number.isInteger(Math.sqrt(c.horiz ? c.a2 : c.b2)) ? `${Math.sqrt(c.horiz ? c.b2 : c.a2)} / ${Math.sqrt(c.horiz ? c.a2 : c.b2)}` : `sqrt(${ratio})`;
+      const yk = c.k ? `y ${c.k > 0 ? '-' : '+'} ${Math.abs(c.k)}` : 'y', xh = c.h ? `(x ${c.h > 0 ? '-' : '+'} ${Math.abs(c.h)})` : 'x';
+      items.push(...lineItem(p2[1] - p1[1], -(p2[0] - p1[0]), (p2[0] - p1[0]) * p1[1] - (p2[1] - p1[1]) * p1[0], box, { dash: true }).map(it => ({ ...it, src: `${yk} = ${s < 0 ? '-' : ''}${m === '1' ? '' : /[ ]/.test(m) && !m.startsWith('sqrt') ? `(${m}) ` : `${m} `}${xh}`.replace(/ $/, '') })));
     }
   }
   items.push({ t: 'pt', p: [c.h, c.k], label: 'C' }, { t: 'pt', p: at(-cc, 0), label: 'F₁' }, { t: 'pt', p: at(cc, 0), label: 'F₂' }, { t: 'pt', p: at(-a, 0), label: 'V₁' }, { t: 'pt', p: at(a, 0), label: 'V₂' });
@@ -234,5 +242,119 @@ export const conicGeneral: Generator = {
   },
 };
 
-export const conicGenerators: Generator[] = [conicEllipse, conicHyperbola, conicGeneral];
+// ——— Ecuación a partir de la gráfica (lectura de gráficas) ———
+
+export const graphRead: Generator = {
+  id: 'gg-read', topic: 'conics', title: 'Ecuación a partir de la gráfica',
+  description: 'Leer en una gráfica los elementos de una recta, una circunferencia, una parábola, una elipse o una hipérbola (puntos sobre la cuadrícula, centro, vértices, asíntotas) y escribir su ecuación.',
+  generate(r, t, seed) { return buildGraphRead(r, (t + 1) as Difficulty, seed); },
+  generateBasic(r, seed) { return buildGraphRead(r, 1, seed); },
+};
+
+function buildGraphRead(r: Rng, d: Difficulty, seed: number): Exercise {
+  const base: Base = { type: 'gg-read', seed, difficulty: d };
+  const read = (items: PlotItem[], box: number[], caption: string): PlotSpec => ({ ...plot2(box, items, caption), minor: 1 });
+  const P2 = (lo: number, hi: number) => [r.int(lo, hi), r.int(lo, hi)];
+  const hintRead = 'Lee las coordenadas de los puntos marcados en la cuadrícula (cada cuadro pequeño es una unidad).';
+  if (d === 1) {
+    let A: number[], B: number[];
+    do { A = P2(-5, 5); B = P2(-5, 5); } while ((A[0] === B[0] && A[1] === B[1]) || A[0] === B[0] || Math.abs(B[1] - A[1]) > 6);
+    const m = q(B[1] - A[1], B[0] - A[0]), b = q(A[1]).sub(m.mul(q(A[0])));
+    const eq = `y = ${comb([[m, 'x'], [b, '']])}`;
+    const abc = normInts([B[1] - A[1], -(B[0] - A[0]), (B[0] - A[0]) * A[1] - (B[1] - A[1]) * A[0]]);
+    const box = [-7, 7, -7, 7];
+    return {
+      ...base, prompt: 'La gráfica muestra una recta que pasa por los puntos marcados $A$ y $B$. Escribe su ecuación.',
+      plot: read([...lineItem(abc[0], abc[1], abc[2], box, { mark: true }), { t: 'pt', p: A, label: 'A' }, { t: 'pt', p: B, label: 'B' }], box, 'Recta que pasa por los puntos A y B.'),
+      answer: eqAns(eq, 'Ecuación de la recta'), answerTex: abc[1] && abc[0] ? `${eq} \\quad\\text{o}\\quad ${lineEq(abc[0], abc[1], abc[2])}` : eq,
+      hints: [hintRead, 'Con dos puntos: $m = \\frac{y_2 - y_1}{x_2 - x_1}$ y después $y - y_1 = m(x - x_1)$.'],
+      steps: [
+        { text: 'Leemos los puntos en la gráfica:', math: `${named('A', A[0], A[1])},\\qquad ${named('B', B[0], B[1])}` },
+        { text: 'Pendiente:', math: `m = \\frac{${B[1]} - ${par(A[1])}}{${B[0]} - ${par(A[0])}} = ${m.tex()}` },
+        { text: 'Punto-pendiente con $A$ y despeje:', math: `y - ${par(A[1])} = ${m.tex()}\\left(x - ${par(A[0])}\\right) \\;\\Rightarrow\\; ${eq}` },
+      ],
+    };
+  }
+  if (d === 2) {
+    const h = r.int(-3, 3), k = r.int(-3, 3);
+    const [a0, b0] = r.pick([[3, 0], [4, 0], [0, 5], [3, 4], [4, 3], [1, 2], [2, 2], [2, 3]]);
+    const P = [h + a0 * r.pick([1, -1]), k + b0 * r.pick([1, -1])];
+    const r2 = a0 * a0 + b0 * b0, rad = root(r2);
+    const eq = `${sq('x', h)} + ${sq('y', k)} = ${r2}`;
+    const box = fit2([[h - rad.v, k - rad.v], [h + rad.v, k + rad.v]], 1, 10);
+    return {
+      ...base, prompt: 'La gráfica muestra una circunferencia con centro en $C$ que pasa por el punto $P$. Escribe su ecuación.',
+      plot: read([{ t: 'path', pts: circlePts(h, k, rad.v), closed: true, mark: true }, { t: 'pt', p: [h, k], label: 'C' }, { t: 'pt', p: P, label: 'P' }], box, 'Circunferencia con centro C que pasa por P.'),
+      answer: eqAns(eq, 'Ecuación de la circunferencia'), answerTex: `${eq}`,
+      hints: [hintRead, 'El radio es la distancia de $C$ a $P$; en la ecuación ordinaria va $r^2$.'],
+      steps: [
+        { text: 'Leemos el centro y el punto:', math: `${named('C', h, k)},\\qquad ${named('P', P[0], P[1])}` },
+        { text: 'Radio al cuadrado (distancia de $C$ a $P$ al cuadrado):', math: `r^2 = ${par(P[0] - h)}^2 + ${par(P[1] - k)}^2 = ${r2}` },
+        { text: 'Ecuación ordinaria:', math: eq },
+      ],
+    };
+  }
+  if (d === 3) {
+    // Vértice y un punto de la parábola (en la cuadrícula); el foco no se dibuja.
+    const vert = r.bool();
+    const [du, f] = r.pick([[2, 2], [2, 4], [4, 4], [4, 8], [3, 3], [6, 6], [2, 1], [3, 9]] as const);
+    const f4 = f * r.pick([1, -1]);
+    const h = r.int(-3, 3), k = r.int(-3, 3);
+    const dv = (du * du) / f4, su = du * r.pick([1, -1]);
+    if (Math.abs(dv) > 5) return buildGraphRead(r, d, seed);
+    const A = vert ? [h + su, k + dv] : [h + dv, k + su];
+    const p = f4 / 4;
+    const T = 9;
+    const pts = curve(t => (vert ? [h + t, k + (t * t) / f4] : [h + (t * t) / f4, k + t]), -T, T, 160);
+    const box = fit2([[h, k], A, vert ? [h - du, k + dv] : [h + dv, k - du]], 2, 10);
+    const [u, v, a0, b0] = vert ? ['x', 'y', h, k] : ['y', 'x', k, h];
+    const k4 = f4 === 1 ? '' : f4 === -1 ? '-' : `${f4}`;
+    const eq = `${sq(u, a0)} = ${b0 ? `${k4}\\left(${shift(v, b0)}\\right)` : `${k4}${v}`}`;
+    return {
+      ...base, prompt: `La gráfica muestra una parábola de eje ${vert ? 'vertical' : 'horizontal'} con vértice en $V$ que pasa por el punto $A$. Escribe su ecuación.`,
+      plot: read([{ t: 'path', pts, mark: true }, { t: 'pt', p: [h, k], label: 'V' }, { t: 'pt', p: A, label: 'A' }], box, `Parábola de eje ${vert ? 'vertical' : 'horizontal'} con vértice V que pasa por A.`),
+      answer: eqAns(eq, 'Ecuación de la parábola'), answerTex: eq,
+      hints: [hintRead, `Eje ${vert ? 'vertical' : 'horizontal'}: $${vert ? '(x - h)^2 = 4p(y - k)' : '(y - k)^2 = 4p(x - h)'}$. Sustituye el punto $A$ para obtener $4p$.`],
+      steps: [
+        { text: 'Leemos el vértice y el punto:', math: `${named('V', h, k)},\\qquad ${named('A', A[0], A[1])}` },
+        { text: 'Sustituimos $A$ en la forma ordinaria:', math: `${par(su)}^2 = 4p\\left(${par(dv)}\\right) \\;\\Rightarrow\\; 4p = ${f4}\\quad\\left(p = ${q(f4, 4).tex()}\\right)` },
+        { text: `Ecuación (abre ${vert ? (p > 0 ? 'hacia arriba' : 'hacia abajo') : p > 0 ? 'hacia la derecha' : 'hacia la izquierda'}, como en la gráfica):`, math: eq },
+      ],
+    };
+  }
+  // Difícil: elipse (vértices y covértices marcados) o hipérbola (vértices y asíntotas dibujadas).
+  const hyp = r.bool();
+  const horiz = r.bool();
+  const h = r.int(-2, 2), k = r.int(-2, 2);
+  let a: number, b: number;
+  do { a = r.int(2, 5); b = r.int(1, 4); } while (!hyp && a <= b);
+  const c: Cen = { h, k, a2: a * a, b2: b * b, horiz, hyp };
+  const eq = ordinaryC(c);
+  const ax = (s: number, t: number) => (horiz ? [h + s, k + t] : [h + t, k + s]);
+  const box = fit2([ax(a + 1, b + 1), ax(-a - 1, -b - 1)], 1.5, 12);
+  const T = 2.2;
+  const items: PlotItem[] = [];
+  if (!hyp) items.push({ t: 'path', pts: curve(t => ax(a * Math.cos(t), b * Math.sin(t)), 0, 2 * Math.PI, 160), closed: true, mark: true });
+  else {
+    for (const sgn of [1, -1]) items.push({ t: 'path', pts: curve(t => ax(sgn * a * Math.cosh(t), b * Math.sinh(t)), -T, T, 120), mark: true });
+    for (const sgn of [1, -1]) { const e = ax(a * 3, sgn * b * 3), e2 = ax(-a * 3, -sgn * b * 3); items.push({ t: 'path', pts: [e2, e], dash: true }); }
+    items.push({ t: 'path', pts: [ax(a, b), ax(-a, b), ax(-a, -b), ax(a, -b)], closed: true, dash: true });
+  }
+  items.push({ t: 'pt', p: [h, k], label: 'C' }, { t: 'pt', p: ax(a, 0), label: 'V₁' }, { t: 'pt', p: ax(-a, 0), label: 'V₂' });
+  if (!hyp) items.push({ t: 'pt', p: ax(0, b), label: 'B₁' }, { t: 'pt', p: ax(0, -b), label: 'B₂' });
+  const names = hyp ? 'su centro $C$, sus vértices $V_1$ y $V_2$ y sus asíntotas (en línea punteada, las diagonales del rectángulo auxiliar)' : 'su centro $C$, sus vértices $V_1$ y $V_2$ y los extremos $B_1$ y $B_2$ de su eje menor';
+  return {
+    ...base, prompt: `La gráfica muestra ${hyp ? 'una hipérbola' : 'una elipse'} con ${names}. Escribe su ecuación ordinaria.`,
+    plot: read(items, box, `${hyp ? 'Hipérbola' : 'Elipse'} de eje focal ${horiz ? 'horizontal' : 'vertical'}.`),
+    answer: eqAns(eq, `Ecuación de la ${hyp ? 'hipérbola' : 'elipse'}`), answerTex: eq,
+    hints: [hintRead, hyp ? '$a$ es la distancia del centro a cada vértice; el rectángulo auxiliar mide $2a$ por $2b$ (sus diagonales son las asíntotas).' : '$a$ es la distancia del centro a cada vértice (semieje mayor) y $b$, la del centro a $B_1$ (semieje menor).', `Eje focal ${horiz ? 'horizontal: $a^2$ va debajo del término en $x$' : 'vertical: $a^2$ va debajo del término en $y$'}${hyp ? ', y ese término es el positivo.' : '.'}`],
+    steps: [
+      { text: 'Leemos el centro y los vértices:', math: `C = ${pt(h, k)},\\qquad V_{1,2} = ${pt(...ax(a, 0))},\\ ${pt(...ax(-a, 0))} \\;\\Rightarrow\\; a = ${a}` },
+      { text: hyp ? 'El rectángulo auxiliar (cuyas diagonales son las asíntotas) mide $2b$ en la dirección perpendicular al eje focal:' : 'Extremos del eje menor:', math: hyp ? `b = ${b}\\qquad\\left(\\text{asíntotas de pendiente } \\pm\\frac{${horiz ? b : a}}{${horiz ? a : b}}\\right)` : `B_{1,2} = ${pt(...ax(0, b))},\\ ${pt(...ax(0, -b))} \\;\\Rightarrow\\; b = ${b}` },
+      { text: `Eje focal ${horiz ? 'horizontal' : 'vertical'}; ecuación ordinaria:`, math: eq },
+    ],
+  };
+}
+
+export const conicGenerators: Generator[] = [conicEllipse, conicHyperbola, conicGeneral, graphRead];
 void gcdAll; void Q;

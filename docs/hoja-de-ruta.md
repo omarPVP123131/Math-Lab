@@ -127,6 +127,21 @@ Temario armado con los dos exámenes parciales del curso (UAEM Valle de Chalco, 
 | 3. Recta y plano en el espacio | Ecuaciones, posiciones relativas, ángulos, intersecciones y distancias | 0.41.0 |
 | Pendiente | Superficies (cuádricas, cilindros, de revolución) y coordenadas polares, cilíndricas y esféricas | Sin versión |
 
+## Herramientas interactivas por materia
+
+La graficadora propia (0.42.0) es la primera herramienta de exploración; todas funcionan sin conexión, con teclado y sin código de terceros con licencias incompatibles. Plan por materia:
+
+| Materia | Herramienta | Uso en ejercicios | Versión |
+|---|---|---|---|
+| Geometría analítica | Graficadora 2D y 3D con exportación a GeoGebra | Graficar rectas, circunferencias y parábolas; leer ecuaciones de una gráfica | 0.42.0 |
+| Cálculo | La misma graficadora: tangente móvil, secante → tangente, sumas de Riemann, área entre curvas | Esbozar f′, trazar tangentes y normales, marcar extremos e inflexión | 0.42.0 |
+| Geometría analítica | Graficadora en coordenadas polares (r = f(θ)) y superficies cuádricas | Unidades 5 y 6 cuando se agreguen | Sin versión |
+| Cálculo | Esbozar f a partir de f′, región de una integral, signo de f′ y f″ en la recta numérica | Nuevos tipos graficados | Sin versión |
+| Álgebra superior | Plano complejo (forma polar, raíces n-ésimas como polígono regular) y gráficas de funciones y relaciones | Colocar raíces de la unidad, leer dominio y rango | Sin versión |
+| Programación 1 | Visualizador de memoria (pila, arreglos, punteros) y animación de ordenamientos | Rastreo paso a paso | Sin versión |
+| Teoría musical | Teclado de piano, metrónomo y afinador de intervalos | Escribir notas tocándolas en el teclado | Sin versión |
+| Todas | Calculadora y formulario por tema | — | Sin versión |
+
 ## Decisiones de orden y alcance
 
 Revisión del 5 de diciembre de 2026.

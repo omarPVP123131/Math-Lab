@@ -1,12 +1,13 @@
 // La circunferencia (Unidad 1; primer parcial): ecuación ordinaria y general a partir del centro y el radio (o un
 // punto, o los extremos de un diámetro, o una recta tangente), centro y radio a partir de la ecuación general
 // (completando cuadrados), área y perímetro, circunferencia por tres puntos e intersección con una recta.
-import type { Generator, Step, Trap, PlotItem } from '../../types';
+import type { Generator, Step, Trap, PlotItem, GraphAnswerSpec, GraphTarget, Difficulty, Exercise } from '../../types';
+import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { Q } from '../../../core/numbers/rational';
 import {
   type Base, multiExercise, q, par, pt, named, comb, sq, lineEq, normInts, root, dec, approxTex, eqAns, vecAns, realAns, part,
-  fit2, lineItem, plot2, circlePts, substTex,
+  fit2, lineItem, plot2, circlePts, substTex, sqSrc, sn, linSrc
 } from '../shared';
 
 type P2 = [number, number];
@@ -21,7 +22,7 @@ const expandStep = (h: number, k: number, r2: number): Step => ({
 });
 const figure = (h: number, k: number, r: number, extra: PlotItem[] = [], pts: number[][] = []) => {
   const box = fit2([[h - r, k - r], [h + r, k + r], ...pts], 1);
-  return plot2(box, [{ t: 'path', pts: circlePts(h, k, r), closed: true, mark: true }, { t: 'pt', p: [h, k], label: 'C' }, ...extra], `Circunferencia de centro (${h}, ${k}) y radio ${dec(r)}.`);
+  return plot2(box, [{ t: 'path', pts: circlePts(h, k, r), closed: true, mark: true, src: `${sqSrc('x', h)} + ${sqSrc('y', k)} = ${sn(r * r)}` }, { t: 'pt', p: [h, k], label: 'C' }, ...extra], `Circunferencia de centro (${h}, ${k}) y radio ${dec(r)}.`);
 };
 const areaPer = (r2: number) => {
   const r = root(r2);
@@ -232,5 +233,95 @@ export const circleThree: Generator = {
   },
 };
 
-export const circleGenerators: Generator[] = [circleEquation, circleGeneral, circleThree];
+// ——— Graficar la circunferencia (respuesta graficada) ———
+
+/** Desplazamientos enteros (a, b) con a² + b² = r²: puntos de la cuadrícula sobre la circunferencia. */
+const LATTICE: P2[] = [[2, 0], [3, 0], [4, 0], [5, 0], [1, 1], [2, 2], [1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2], [3, 4], [4, 3], [1, 4], [4, 1], [2, 4], [4, 2]];
+const circleSrc = (h: number, k: number, r2: number) => `${sqSrc('x', h)} + ${sqSrc('y', k)} = ${r2}`;
+
+export const graphCircle: Generator = {
+  id: 'gg-circle', topic: 'circle', title: 'Grafica la circunferencia',
+  description: 'Graficar una circunferencia colocando su centro y uno de sus puntos: a partir de la ecuación ordinaria o de la general (completando cuadrados), de los extremos de un diámetro, del centro y una recta tangente, o de tres de sus puntos.',
+  generate(r, t, seed) { return buildGraphCircle(r, (t + 1) as Difficulty, seed); },
+  generateBasic(r, seed) { return buildGraphCircle(r, 1, seed); },
+};
+
+function buildGraphCircle(r: Rng, d: Difficulty, seed: number): Exercise {
+  const base: Base = { type: 'gg-circle', seed, difficulty: d };
+  const box = [-9, 9, -9, 9];
+  const h = r.int(-3, 3), k = r.int(-3, 3);
+  const o0 = d === 1 ? r.pick(LATTICE.slice(0, 3)) : r.pick(d === 4 ? LATTICE.filter(([a, b]) => a && b && a !== b) : LATTICE);
+  const off: P2 = [o0[0] * r.pick([1, -1]), o0[1] * r.pick([1, -1])];
+  const r2 = off[0] ** 2 + off[1] ** 2, rad = root(r2);
+  const target: GraphTarget = { t: 'circle', names: ['O', 'P'], c: [h, k], r2, what: 'la circunferencia' };
+  const answer = (given?: string[]): GraphAnswerSpec => ({ kind: 'graph', box, snap: 1, targets: [target], ...(given ? { given } : {}), label: 'Tu circunferencia' });
+  const ord = ordinary(h, k, r2), gen = general(h, k, r2);
+  const P: P2 = [h + off[0], k + off[1]];
+  const fig = (extra: PlotItem[] = []) => plot2(box, [{ t: 'path', pts: circlePts(h, k, rad.v), closed: true, mark: true, src: circleSrc(h, k, r2) }, { t: 'pt', p: [h, k], label: 'O' }, ...extra], `Circunferencia de centro (${h}, ${k}) y radio ${dec(rad.v)}.`);
+  const radStep: Step = { text: `Radio $r = ${approxTex(rad)}$. Un punto de la cuadrícula sobre ella: desde el centro se avanza $${off[0]}$ en $x$ y $${off[1]}$ en $y$, porque $${par(off[0])}^2 + ${par(off[1])}^2 = ${r2} = r^2$:`, math: named('P', ...P) };
+  const place = 'coloca $O$ en su centro y $P$ en uno de sus puntos';
+  if (d === 1 || d === 2) {
+    const steps: Step[] = d === 1
+      ? [{ text: 'En la forma ordinaria $(x - h)^2 + (y - k)^2 = r^2$ se leen el centro y el radio (los signos del centro van cambiados):', math: `O = ${pt(h, k)},\\qquad r^2 = ${r2}` }]
+      : [{ text: 'Completamos cuadrados en $x$ y en $y$ (sumamos a los dos lados el cuadrado de la mitad de cada coeficiente lineal):', math: `${comb([[1, 'x^{2}'], [-2 * h, 'x']])} + ${comb([[1, 'y^{2}'], [-2 * k, 'y']])} = ${-(h * h + k * k - r2)} \\;\\Rightarrow\\; ${ord}` },
+        { text: 'Centro y radio al cuadrado:', math: `O = ${pt(h, k)},\\qquad r^2 = ${r2}` }];
+    return {
+      ...base, prompt: `Grafica la circunferencia $${d === 1 ? ord : gen}$: ${place}.`,
+      answer: answer(), answerTex: `O = ${pt(h, k)},\\quad r = ${approxTex(rad)}\\qquad ${ord}`,
+      hints: d === 1 ? ['La forma ordinaria es $(x - h)^2 + (y - k)^2 = r^2$: el centro es $(h, k)$ y el lado derecho es $r^2$, no $r$.'] : ['Agrupa $x^2 + Dx$ y $y^2 + Ey$ y completa cada cuadrado: $x^2 + Dx = \\left(x + \\frac{D}{2}\\right)^2 - \\frac{D^2}{4}$.', 'El centro es $\\left(-\\frac{D}{2}, -\\frac{E}{2}\\right)$.'],
+      steps: [...steps, radStep, { text: 'Gráfica:', plot: fig([{ t: 'pt', p: P, label: 'P' }]) }],
+    };
+  }
+  if (d === 3) {
+    if (r.bool()) {
+      // Extremos de un diámetro: el centro es el punto medio y cada extremo está en la circunferencia.
+      const A = P, B: P2 = [2 * h - P[0], 2 * k - P[1]];
+      return {
+        ...base, prompt: `Los puntos $A$ y $B$ son los extremos de un diámetro. Grafica la circunferencia: ${place}.`,
+        given: [`$${named('A', ...A)}$ y $${named('B', ...B)}$`],
+        answer: answer([`A = (${A[0]}, ${A[1]})`, `B = (${B[0]}, ${B[1]})`, 'Segment(A, B)']), answerTex: `O = ${pt(h, k)},\\quad r = ${approxTex(rad)}\\qquad ${ord}`,
+        hints: ['El centro es el punto medio del diámetro.', 'Los extremos del diámetro están sobre la circunferencia: $P$ puede ir en $A$ o en $B$.'],
+        steps: [
+          { text: 'Centro: punto medio de $\\overline{AB}$:', math: `O = \\left(\\frac{${A[0]} + ${par(B[0])}}{2},\\ \\frac{${A[1]} + ${par(B[1])}}{2}\\right) = ${pt(h, k)}` },
+          { text: 'Radio: distancia del centro a un extremo, y $P$ puede ser ese extremo:', math: `r = \\sqrt{${par(off[0])}^2 + ${par(off[1])}^2} = ${approxTex(rad)},\\qquad P = A = ${pt(...A)}` },
+          { text: 'Gráfica:', plot: fig([{ t: 'path', pts: [A, B] }, { t: 'pt', p: A, label: 'A' }, { t: 'pt', p: B, label: 'B' }]) },
+        ],
+      };
+    }
+    // Centro K y recta tangente: el radio es la distancia del centro a la recta; el punto de tangencia está en la cuadrícula.
+    const [A, B, C] = normInts([off[0], off[1], -(off[0] * P[0] + off[1] * P[1])]);
+    const num = A * h + B * k + C;
+    return {
+      ...base, prompt: `Grafica la circunferencia con centro en $K$ que es tangente a la recta $\\ell$: ${place}.`,
+      given: [`$${named('K', h, k)}$`, `$\\ell: ${lineEq(A, B, C)}$`],
+      answer: answer([`K = (${h}, ${k})`, `l: ${linSrc([[A, 'x'], [B, 'y']], -C)}`]), answerTex: `O = ${pt(h, k)},\\quad r = ${approxTex(rad)}\\qquad ${ord}`,
+      hints: ['El radio de una circunferencia tangente a una recta es la distancia del centro a esa recta: $d = \\frac{|Ax_0 + By_0 + C|}{\\sqrt{A^2 + B^2}}$.', 'El punto de tangencia es el pie de la perpendicular desde el centro.'],
+      steps: [
+        { text: 'Radio = distancia de $K$ a $\\ell$:', math: `r = \\frac{\\left|${substTex([A, B], [h, k], C)}\\right|}{\\sqrt{${A * A + B * B}}} = \\frac{${Math.abs(num)}}{\\sqrt{${A * A + B * B}}} = ${approxTex(rad)}` },
+        { text: `El punto de tangencia $T$ está sobre la perpendicular a $\\ell$ por $K$, a distancia $r$; $P$ puede ir ahí:`, math: `T = ${pt(...P)}` },
+        { text: 'Gráfica:', plot: fig([...lineItem(A, B, C, box, { dash: true, label: 'ℓ' }), { t: 'pt', p: P, label: 'T' }]) },
+      ],
+    };
+  }
+  // Difícil: por tres puntos (de la cuadrícula) — el centro es el cruce de dos mediatrices.
+  const all: P2[] = [];
+  for (const [a, b] of [[off[0], off[1]], [off[1], off[0]]]) for (const sa of [1, -1]) for (const sb of [1, -1]) all.push([h + sa * a, k + sb * b]);
+  const uniq = all.filter((p, i) => all.findIndex(q => q[0] === p[0] && q[1] === p[1]) === i);
+  const [A, B, Cp] = r.sample(uniq, 3);
+  const mid = (U: P2, V: P2) => pt(q(U[0] + V[0], 2), q(U[1] + V[1], 2));
+  return {
+    ...base, prompt: `Grafica la circunferencia que pasa por los puntos $A$, $B$ y $C$: ${place}.`,
+    given: [`$${named('A', ...A)}$, $${named('B', ...B)}$ y $${named('C', ...Cp)}$`],
+    answer: answer([`A = (${A[0]}, ${A[1]})`, `B = (${B[0]}, ${B[1]})`, `C = (${Cp[0]}, ${Cp[1]})`]), answerTex: `O = ${pt(h, k)},\\quad r = ${approxTex(rad)}\\qquad ${ord}`,
+    hints: ['El centro equidista de los tres puntos: está en la mediatriz de $\\overline{AB}$ y en la de $\\overline{BC}$.', `Otra forma: sustituye los tres puntos en $x^2 + y^2 + Dx + Ey + F = 0$ y resuelve el sistema.`],
+    steps: [
+      { text: 'Las mediatrices de $\\overline{AB}$ y de $\\overline{BC}$ pasan por los puntos medios y son perpendiculares a los segmentos:', math: `M_{AB} = ${mid(A, B)},\\qquad M_{BC} = ${mid(B, Cp)}` },
+      { text: 'Su intersección es el centro (equidista de $A$, $B$ y $C$); el radio es la distancia a cualquiera de ellos:', math: `O = ${pt(h, k)},\\qquad r = \\sqrt{${par(A[0] - h)}^2 + ${par(A[1] - k)}^2} = ${approxTex(rad)}` },
+      { text: 'Ecuación (para comprobar) y gráfica; $P$ puede ir en $A$, $B$ o $C$:', math: `${ord} \\quad\\Longleftrightarrow\\quad ${gen}` },
+      { text: 'Gráfica:', plot: fig([{ t: 'pt', p: A, label: 'A' }, { t: 'pt', p: B, label: 'B' }, { t: 'pt', p: Cp, label: 'C' }]) },
+    ],
+  };
+}
+
+export const circleGenerators: Generator[] = [circleEquation, circleGeneral, circleThree, graphCircle];
 void Q;

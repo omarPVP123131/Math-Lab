@@ -213,6 +213,17 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
       format: 'El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \\n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final.',
       plainExamples: ['1 3 6 10', 'A\\nfin'],
     }];
+    case 'graph': {
+      const roles = graphRoles(a);
+      const names = a.targets.flatMap(t => t.names);
+      const ex = names.map((n, i) => `${n} = (${i}, ${i % 2 ? -1 : 2})`).join('; ');
+      return [{
+        key: 'main', label: a.label ?? 'Tu gráfica', placeholder: '', examples: [],
+        help: `Arrastra los puntos (o selecciónalos y muévelos con las flechas): ${roles.join('; ')}. Se ajustan a la cuadrícula${a.snap !== 1 ? ` de ${String(a.snap).replace('.', ',')} en ${String(a.snap).replace('.', ',')}` : ''}. También puedes escribir sus coordenadas.`,
+        format: `Las coordenadas de los puntos ${names.join(', ')} en la sintaxis de la graficadora, separadas con punto y coma: «${ex}». Se admiten fracciones (1/2) y decimales con punto. ${roles.map(r => r[0].toUpperCase() + r.slice(1)).join('. ')}. La ventana es x ∈ [${a.box[0]}, ${a.box[1]}], y ∈ [${a.box[2]}, ${a.box[3]}].`,
+        plainExamples: [ex],
+      }];
+    }
     case 'notes': {
       const what = a.mode === 'seq' ? 'en orden' : a.mode === 'chord' ? 'la del bajo primero' : 'en cualquier orden';
       return [{
@@ -253,4 +264,19 @@ export function answerKeys(a: AnswerSpec): string[] {
   if (a.kind === 'choice') return ['choice'];
   if (a.kind === 'proof') return a.parts.map(p => p.key);
   return answerFields(a).map(f => f.key);
+}
+
+const sub = (n: string) => n.replace(/_\{?(\d+)\}?$/, (_, d: string) => [...d].map(c => String.fromCharCode(0x2080 + Number(c))).join(''));
+/** Qué representa cada punto movible de una respuesta graficada («A y B: dos puntos de la recta»…). */
+export function graphRoles(a: Extract<AnswerSpec, { kind: 'graph' }>): string[] {
+  return a.targets.map(t => {
+    const n = t.names.map(sub);
+    switch (t.t) {
+      case 'point': return `${n[0]}: ${t.what}`;
+      case 'line': return `${n[0]} y ${n[1]}: dos puntos de ${t.what}`;
+      case 'circle': return `${n[0]}: el centro de ${t.what}; ${n[1]}: un punto de ella`;
+      case 'parabola': return `${n[0]}: el vértice de ${t.what}; ${n[1]}: su foco`;
+      case 'values': return `${n[0]}…${n[n.length - 1]}: ${t.what} en x = ${t.xs.map(x => String(x).replace('-', '−')).join(', ')} (solo suben o bajan)`;
+    }
+  });
 }

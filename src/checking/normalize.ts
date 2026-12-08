@@ -129,6 +129,7 @@ export function normalizeInput(spec: AnswerSpec, field: string, text: string): s
   }
   // Notas (Teoría musical): el verificador entiende los dos sistemas de nombres. Se quitan las marcas
   // de las respuestas oficiales (⟪C#⟫), los espacios de LaTeX y los $ que añaden algunos modelos.
+  if (spec.kind === 'graph') return text.replace(/\$/g, '').trim();
   if (spec.kind === 'notes') return text.replace(/⟪([^⟫]*)⟫/g, '$1').replace(/\\[ ,;!]/g, ' ').replace(/\\(sharp|flat)/g, (_, a) => (a === 'sharp' ? '#' : 'b')).replace(/\\text\{([^}]*)\}/g, '$1').replace(/\$/g, '').trim();
   if (spec.kind === 'output') return (/\n/.test(text) ? text : text.replace(/\\n/g, '\n')).replace(/\r\n?/g, '\n');
   let s = text.trim();

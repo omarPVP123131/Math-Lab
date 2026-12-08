@@ -222,10 +222,11 @@ export interface AudioSpec { events: { p: string[]; t: number; d: number; v?: nu
  * `box` = [xmin, xmax, ymin, ymax], misma escala en los dos ejes) o en el espacio (`dim` 3, `box` = largo de los ejes
  * [x, y, z], en perspectiva caballera). `mark` resalta un elemento (el de la respuesta).
  */
-export interface PlotSpec { dim: 2 | 3; box: number[]; items: PlotItem[]; caption?: string }
+export interface PlotSpec { dim: 2 | 3; box: number[]; items: PlotItem[]; caption?: string; /** cuadrícula fina (en el plano), para leer coordenadas en la gráfica */ minor?: number }
 export type PlotItem =
   | { t: 'pt'; p: number[]; label?: string; mark?: boolean }
-  | { t: 'path'; pts: number[][]; closed?: boolean; dash?: boolean; fill?: boolean; mark?: boolean; label?: string }
+  /** `src`: la curva en la sintaxis de la graficadora («x^2 + y^2 = 9»), para abrirla allí con exactitud */
+  | { t: 'path'; pts: number[][]; closed?: boolean; dash?: boolean; fill?: boolean; mark?: boolean; label?: string; src?: string }
   | { t: 'vec'; from: number[]; to: number[]; label?: string; mark?: boolean };
 
 export type AnswerSpec =
@@ -302,9 +303,33 @@ export type AnswerSpec =
    * `input`, la interfaz ofrece un pentagrama en esa clave para escribirlas con el ratón.
    */
   | { kind: 'notes'; target: string[]; mode: 'seq' | 'set' | 'chord'; octave: boolean; input?: { clef: Clef; key?: number }; label?: string; /** escala: se acepta también con la tónica repetida al final */ scale?: boolean }
+  | GraphAnswerSpec
   // Respuesta por partes: demostración estructurada (inducción) o, con `multi`, varios resultados
   // (cociente y residuo, parámetros y raíces…), cada uno con su propia respuesta y calificación.
   | { kind: 'proof'; parts: ProofPart[]; multi?: boolean };
+
+/**
+ * Respuesta graficada (desde 0.42.0): el alumno coloca puntos movibles en un plano con cuadrícula de paso `snap`
+ * (ventana `box` = [xmin, xmax, ymin, ymax]) y con ellos se construye cada objeto de `targets`. Se envía con la
+ * clave `main` como lista de puntos en la sintaxis de la graficadora: «A = (1, 2); B = (3, -1)». `given` son
+ * renglones de la graficadora que se dibujan fijos (la función del enunciado, una recta dada…).
+ */
+export interface GraphAnswerSpec { kind: 'graph'; box: number[]; snap: number; targets: GraphTarget[]; given?: string[]; label?: string }
+/**
+ * Un objeto que el alumno construye con puntos movibles (`names`, sus nombres en la respuesta):
+ * - `point`: un punto (un máximo, un vértice…); `what` lo nombra en los mensajes;
+ * - `line`: la recta a·x + b·y = c (`abc`), por dos puntos cualesquiera de ella;
+ * - `circle`: centro `c` y radio² `r2`, con el centro y un punto de la circunferencia;
+ * - `parabola`: vértice `v` y foco `f`, con esos dos puntos;
+ * - `values`: puntos con abscisas fijas `xs` (solo se mueven en vertical) cuyas alturas deben ser `ys`, con
+ *   tolerancia `tol` (el esbozo de f′ a partir de la gráfica de f…).
+ */
+export type GraphTarget =
+  | { t: 'point'; names: [string]; p: number[]; what: string }
+  | { t: 'line'; names: [string, string]; abc: number[]; what: string }
+  | { t: 'circle'; names: [string, string]; c: number[]; r2: number; what: string }
+  | { t: 'parabola'; names: [string, string]; v: number[]; f: number[]; what: string }
+  | { t: 'values'; names: string[]; xs: number[]; ys: number[]; tol: number; what: string };
 
 /** Tipos de respuesta que puede tener una parte de una demostración. */
 export type ProofPartSpec = Extract<AnswerSpec, { kind: 'number' | 'integer' | 'poly' | 'nexpr' | 'choice' | 'complexList' | 'fx' | 'interval' | 'reals' | 'vector' | 'eq' | 'param' }>;

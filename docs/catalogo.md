@@ -1415,6 +1415,7 @@ Notación del tema: [glosario](glosario.md#reglas-de-derivación).
 | `der-cad` | Regla de la cadena (potencias) | Función de x (comparada en puntos del dominio) |
 | `der-exp` | Exponencial de base a | Función de x (comparada en puntos del dominio) |
 | `der-log` | Logaritmo: dominio y derivada | Varios resultados, por partes |
+| `cg-deriv` | Esboza la derivada | Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …) |
 
 ### Regla del producto con exponencial (`der-prod`)
 
@@ -1537,6 +1538,26 @@ Campos de respuesta:
 - `dom`: Un subconjunto de ℝ en notación de intervalos: [a, b], (a, b), [a, b) o (a, b]. -∞ y ∞ (escriba inf o ∞) van siempre con paréntesis. Una varios intervalos con ∪ (o U) y escriba los puntos aislados entre llaves, p. ej. {3}. También se aceptan ℝ (o R), ℝ \ {a, b} y ∅. Los extremos son exactos: enteros o fracciones como 3/2. Ejemplos: `[2, inf)`, `(-inf, 1) U (1, inf)`, `R \ {3}`, `[-1/2, 4]`, `(-∞, 0] ∪ [4, ∞)`, `∅`.
 - `der`: Una función real de la variable x: números, + - * /, potencias (^), sqrt(…), e^(…) o exp(…), ln(…) y sin, cos, tan, sec, csc, cot (log no: use ln). Se acepta cualquier forma equivalente, factorizada o desarrollada, opcionalmente precedida de «y =» o «f'(x) =». Se compara por sus valores en varios puntos del dominio (tolerancia relativa 1e-8). Ejemplos: `e^(3x)*(3x^2 + 2x)`, `(1 - ln(x))/x^2`, `2^(x^2-x)*ln(2)*(2x-1)`, `f'(x) = x/sqrt(x^2+1)`.
 
+### Esboza la derivada (`cg-deriv`)
+
+Esbozar la gráfica de f′ a partir de la de f: colocar la altura f′(x) en varias abscisas (la pendiente de la tangente), con polinomios de grado 2 a 4 y un producto que se deriva con la regla del producto.
+
+**Ejemplo, nivel Básico** — `cg-deriv/1/7`
+
+> Esboza la gráfica de la derivada de $f(x) = -\frac{1}{2}x^{2}$ (dibujada en gris): sube o baja cada punto $P_1, \ldots, P_5$ (en $x = -2, -1, 0, 1, 2$) hasta la altura $f'(x)$.
+
+Respuesta: $\begin{gathered} f'(x) = -x \\ f'(-2) = 2,\quad f'(-1) = 1,\quad f'(0) = 0,\quad f'(1) = -1,\quad f'(2) = -2 \end{gathered}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `cg-deriv/4/7`
+
+> Esboza la gráfica de la derivada de $f(x) = -\frac{1}{2}\left(x - 2\right)\left(x + 1\right)^{2}$ (dibujada en gris): sube o baja cada punto $P_1, \ldots, P_5$ (en $x = -2, -1, 0, 1, 2$) hasta la altura $f'(x)$. La cuadrícula es de media unidad.
+
+Respuesta: $\begin{gathered} f'(x) = -\frac{3}{2}x^{2} + \frac{3}{2} \\ f'(-2) = -\frac{9}{2},\quad f'(-1) = 0,\quad f'(0) = \frac{3}{2},\quad f'(1) = 0,\quad f'(2) = -\frac{9}{2} \end{gathered}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las coordenadas de los puntos P_1, P_2, P_3, P_4, P_5 en la sintaxis de la graficadora, separadas con punto y coma: «P_1 = (0, 2); P_2 = (1, -1); P_3 = (2, 2); P_4 = (3, -1); P_5 = (4, 2)». Se admiten fracciones (1/2) y decimales con punto. P₁…P₅: la gráfica de f′ en x = −2, −1, 0, 1, 2 (solo suben o bajan). La ventana es x ∈ [-5, 5], y ∈ [-7, 7]. Ejemplos: `P_1 = (0, 2); P_2 = (1, -1); P_3 = (2, 2); P_4 = (3, -1); P_5 = (4, 2)`.
+
 ## Aplicaciones de la derivada
 
 Notación del tema: [glosario](glosario.md#aplicaciones-de-la-derivada).
@@ -1546,6 +1567,8 @@ Notación del tema: [glosario](glosario.md#aplicaciones-de-la-derivada).
 | `app-tan` | Recta tangente y normal | Función de x (comparada en puntos del dominio); varios resultados, por partes |
 | `app-crit` | Puntos críticos y concavidad | Varios resultados, por partes |
 | `app-opt` | Optimización: tanque de peso mínimo | Varios resultados, por partes |
+| `cg-tan` | Traza la recta tangente | Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …) |
+| `cg-ext` | Marca los extremos en la gráfica | Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …) |
 
 ### Recta tangente y normal (`app-tan`)
 
@@ -1627,6 +1650,46 @@ Campos de respuesta:
 - `h`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
 - `best`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
 - `why`: Una de las opciones: "a" (Se minimizó el volumen del tanque, porque un tanque más pequeño pesa menos.); "b" (Se maximizó el área para que las paredes soporten el peso del agua.); "c" (El peso es proporcional al volumen, que está fijo, así que no influye en el resultado.); "d" (Las placas tienen el mismo espesor, así que el peso es proporcional al área de acero: minimizar el peso equivale a minimizar el área.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+
+### Traza la recta tangente (`cg-tan`)
+
+Trazar la recta tangente (o la normal) a la gráfica de una función en un punto: se calcula la pendiente con la derivada y se colocan dos puntos de la recta. Polinomios, raíz cuadrada y k/x.
+
+**Ejemplo, nivel Básico** — `cg-tan/1/7`
+
+> Traza la recta tangente a la gráfica de $f(x) = -x^{2}$ en el punto $T$ de abscisa $x = -1$: coloca $P$ y $Q$ en dos puntos de la recta.
+
+Respuesta: $y = 2x + 1$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `cg-tan/4/7`
+
+> Traza la recta normal a la gráfica de $f(x) = -x^{2} + 3x - 3$ en el punto $T$ de abscisa $x = 0$: coloca $P$ y $Q$ en dos puntos de la recta.
+
+Respuesta: $y = -\frac{1}{3}x - 3$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las coordenadas de los puntos P, Q en la sintaxis de la graficadora, separadas con punto y coma: «P = (0, 2); Q = (1, -1)». Se admiten fracciones (1/2) y decimales con punto. P y Q: dos puntos de la recta tangente. La ventana es x ∈ [-6, 6], y ∈ [-6, 6]. Ejemplos: `P = (0, 2); Q = (1, -1)`.
+
+### Marca los extremos en la gráfica (`cg-ext`)
+
+Colocar en la gráfica los máximos y mínimos locales (y el punto de inflexión) de un polinomio: puntos críticos con f′ = 0, criterio de la segunda derivada y valores de f.
+
+**Ejemplo, nivel Básico** — `cg-ext/1/7`
+
+> En la gráfica de $f(x) = x^{2} - 4$, coloca $V$ en el vértice (el mínimo de f).
+
+Respuesta: $V = \left(0,\ -4\right)$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `cg-ext/4/7`
+
+> En la gráfica de $f(x) = \frac{1}{2}x^{4} - 2x^{3} - x^{2} + 6x - 1$, coloca $A$ en el máximo local, $B$ en el mínimo de la izquierda y $C$ en el mínimo de la derecha. La cuadrícula es de media unidad.
+
+Respuesta: $A = \left(1,\ \frac{5}{2}\right),\quad B = \left(-1,\ -\frac{11}{2}\right),\quad C = \left(3,\ -\frac{11}{2}\right)$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las coordenadas de los puntos V en la sintaxis de la graficadora, separadas con punto y coma: «V = (0, 2)». Se admiten fracciones (1/2) y decimales con punto. V: el vértice (el mínimo de f). La ventana es x ∈ [-6, 6], y ∈ [-7, 7]. Ejemplos: `V = (0, 2)`.
 
 ## Integral definida
 
@@ -1838,6 +1901,7 @@ Notación del tema: [glosario](glosario.md#la-recta).
 | `gr-eq` | Ecuación de la recta | Ecuación en x, y (o x, y, z), en cualquier forma equivalente |
 | `gr-tri` | Triángulo con vértices dados | Varios resultados, por partes |
 | `gr-rel` | Intersección, distancia y ángulo entre rectas | Punto o vector (coordenadas exactas o con decimales); varios resultados, por partes; lista de números reales exactos (raíces, fracciones, π) |
+| `gg-line` | Grafica la recta | Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …) |
 
 ### Distancia, punto medio y pendiente (`gr-basic`)
 
@@ -1957,6 +2021,28 @@ Campos de respuesta (lista de números reales exactos (raíces, fracciones, π))
 
 - `main`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
 
+### Grafica la recta (`gg-line`)
+
+Graficar una recta colocando dos de sus puntos en el plano: a partir de la forma pendiente-ordenada o de la general, la paralela o la perpendicular a una recta por un punto, la mediatriz de un segmento y la tangente a una circunferencia.
+
+**Ejemplo, nivel Básico** — `gg-line/1/7`
+
+> Grafica la recta $y = -3x + 1$: coloca $P$ y $Q$ en dos de sus puntos.
+
+Respuesta: $y = -3x + 1$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gg-line/4/7`
+
+> - $A\left(-6,\ 6\right)$ y $B\left(-4,\ 6\right)$
+>
+> Grafica la mediatriz del segmento $\overline{AB}$ (la recta perpendicular al segmento por su punto medio): coloca $P$ y $Q$ en dos de sus puntos.
+
+Respuesta: $x + 5 = 0 \quad\Longleftrightarrow\quad x = -5$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las coordenadas de los puntos P, Q en la sintaxis de la graficadora, separadas con punto y coma: «P = (0, 2); Q = (1, -1)». Se admiten fracciones (1/2) y decimales con punto. P y Q: dos puntos de la recta. La ventana es x ∈ [-8, 8], y ∈ [-8, 8]. Ejemplos: `P = (0, 2); Q = (1, -1)`.
+
 ## La circunferencia
 
 Notación del tema: [glosario](glosario.md#la-circunferencia).
@@ -1966,6 +2052,7 @@ Notación del tema: [glosario](glosario.md#la-circunferencia).
 | `gc-eq` | Ecuación de la circunferencia | Ecuación en x, y (o x, y, z), en cualquier forma equivalente; varios resultados, por partes |
 | `gc-gen` | Centro y radio desde la ecuación general | Varios resultados, por partes |
 | `gc-three` | Circunferencia por tres puntos e intersección con una recta | Ecuación en x, y (o x, y, z), en cualquier forma equivalente; varios resultados, por partes |
+| `gg-circle` | Grafica la circunferencia | Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …) |
 
 ### Ecuación de la circunferencia (`gc-eq`)
 
@@ -2048,6 +2135,28 @@ Campos de respuesta (varios resultados, por partes):
 - `c`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
 - `r`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
 
+### Grafica la circunferencia (`gg-circle`)
+
+Graficar una circunferencia colocando su centro y uno de sus puntos: a partir de la ecuación ordinaria o de la general (completando cuadrados), de los extremos de un diámetro, del centro y una recta tangente, o de tres de sus puntos.
+
+**Ejemplo, nivel Básico** — `gg-circle/1/7`
+
+> Grafica la circunferencia $x^{2} + y^{2} = 16$: coloca $O$ en su centro y $P$ en uno de sus puntos.
+
+Respuesta: $O = \left(0,\ 0\right),\quad r = 4\qquad x^{2} + y^{2} = 16$ · 3 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `gg-circle/4/7`
+
+> - $A\left(-5,\ 1\right)$, $B\left(-1,\ -7\right)$ y $C\left(-7,\ -5\right)$
+>
+> Grafica la circunferencia que pasa por los puntos $A$, $B$ y $C$: coloca $O$ en su centro y $P$ en uno de sus puntos.
+
+Respuesta: $O = \left(-3,\ -3\right),\quad r = 2\sqrt{5} \approx 4.47\qquad \left(x + 3\right)^{2} + \left(y + 3\right)^{2} = 20$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las coordenadas de los puntos O, P en la sintaxis de la graficadora, separadas con punto y coma: «O = (0, 2); P = (1, -1)». Se admiten fracciones (1/2) y decimales con punto. O: el centro de la circunferencia; P: un punto de ella. La ventana es x ∈ [-9, 9], y ∈ [-9, 9]. Ejemplos: `O = (0, 2); P = (1, -1)`.
+
 ## La parábola
 
 Notación del tema: [glosario](glosario.md#la-parábola).
@@ -2056,6 +2165,7 @@ Notación del tema: [glosario](glosario.md#la-parábola).
 |---|---|---|
 | `gp-elem` | Elementos de la parábola | Varios resultados, por partes |
 | `gp-eq` | Ecuación de la parábola | Ecuación en x, y (o x, y, z), en cualquier forma equivalente; varios resultados, por partes |
+| `gg-parab` | Grafica la parábola | Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …) |
 
 ### Elementos de la parábola (`gp-elem`)
 
@@ -2113,6 +2223,28 @@ Campos de respuesta (varios resultados, por partes):
 - `e`: Una ecuación en las variables x, y con un signo =. Se compara salvo un factor constante, por sus valores en varios puntos. Ejemplos: `2x + y - 13 = 0`, `(x-5)^2 + (y-3)^2 = 5`, `y = x/2 + 3`.
 - `f`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
 
+### Grafica la parábola (`gg-parab`)
+
+Graficar una parábola colocando su vértice y su foco: a partir de la ecuación con vértice en el origen, de la ordinaria, de la general (completando el cuadrado) o del vértice y un punto por el que pasa.
+
+**Ejemplo, nivel Básico** — `gg-parab/1/7`
+
+> Grafica la parábola $x^{2} = 4y$: coloca $V$ en su vértice y $F$ en su foco.
+
+Respuesta: $V = \left(0,\ 0\right),\quad F = \left(0,\ 1\right)\qquad x^{2} = 4y$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gg-parab/4/7`
+
+> - $A\left(3,\ -2\right)$
+>
+> Una parábola de eje vertical tiene su vértice en $V_0\left(1,\ 0\right)$ y pasa por el punto $A$. Grafícala: coloca $V$ en su vértice y $F$ en su foco. La cuadrícula es de media unidad.
+
+Respuesta: $V = \left(1,\ 0\right),\quad F = \left(1,\ -\frac{1}{2}\right)\qquad \left(x - 1\right)^{2} = -2y$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las coordenadas de los puntos V, F en la sintaxis de la graficadora, separadas con punto y coma: «V = (0, 2); F = (1, -1)». Se admiten fracciones (1/2) y decimales con punto. V: el vértice de la parábola; F: su foco. La ventana es x ∈ [-9, 9], y ∈ [-9, 9]. Ejemplos: `V = (0, 2); F = (1, -1)`.
+
 ## Elipse, hipérbola y ecuación general
 
 Notación del tema: [glosario](glosario.md#elipse-hipérbola-y-ecuación-general).
@@ -2122,6 +2254,7 @@ Notación del tema: [glosario](glosario.md#elipse-hipérbola-y-ecuación-general
 | `ge-ell` | La elipse | Varios resultados, por partes |
 | `ge-hyp` | La hipérbola | Varios resultados, por partes |
 | `ge-gen` | Ecuación general de segundo grado | Opción múltiple; varios resultados, por partes |
+| `gg-read` | Ecuación a partir de la gráfica | Ecuación en x, y (o x, y, z), en cualquier forma equivalente |
 
 ### La elipse (`ge-ell`)
 
@@ -2202,6 +2335,26 @@ Campos de respuesta (varios resultados, por partes):
 
 - `d`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
 - `t`: Una de las opciones: "circ" (Circunferencia); "ell" (Elipse); "par" (Parábola); "hyp" (Hipérbola). También se acepta el texto de la opción. Ejemplos: `circ`, `ell`, `par`, `hyp`.
+
+### Ecuación a partir de la gráfica (`gg-read`)
+
+Leer en una gráfica los elementos de una recta, una circunferencia, una parábola, una elipse o una hipérbola (puntos sobre la cuadrícula, centro, vértices, asíntotas) y escribir su ecuación.
+
+**Ejemplo, nivel Básico** — `gg-read/1/7`
+
+> La gráfica muestra una recta que pasa por los puntos marcados $A$ y $B$. Escribe su ecuación.
+
+Respuesta: $y = -\frac{1}{5}x \quad\text{o}\quad x + 5y = 0$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gg-read/4/7`
+
+> La gráfica muestra una hipérbola con su centro $C$, sus vértices $V_1$ y $V_2$ y sus asíntotas (en línea punteada, las diagonales del rectángulo auxiliar). Escribe su ecuación ordinaria.
+
+Respuesta: $\frac{\left(x - 2\right)^{2}}{16} - \frac{\left(y - 1\right)^{2}}{4} = 1$ · 3 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Una ecuación en las variables x, y con un signo =. Se compara salvo un factor constante, por sus valores en varios puntos. Ejemplos: `2x + y - 13 = 0`, `(x-5)^2 + (y-3)^2 = 5`, `y = x/2 + 3`.
 
 ## Vectores
 

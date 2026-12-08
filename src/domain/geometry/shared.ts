@@ -125,8 +125,33 @@ export function clipLine(A: number, B: number, C: number, box: number[]): number
 
 export const lineItem = (A: number, B: number, C: number, box: number[], o: { label?: string; mark?: boolean; dash?: boolean } = {}): PlotItem[] => {
   const s = clipLine(A, B, C, box);
-  return s ? [{ t: 'path', pts: s, ...o }] : [];
+  return s ? [{ t: 'path', pts: s, ...o, src: linSrc([[A, 'x'], [B, 'y']], -C) }] : [];
 };
+
+// ——— Texto para la graficadora (sintaxis de GeoGebra), en `src` de las curvas ———
+
+/** Número en texto plano, sin ruido de coma flotante. */
+export const sn = (v: number) => { const r = Math.round(v * 1e6) / 1e6; return Object.is(r, -0) ? '0' : String(r); };
+/** «2x - 3y + z = 5» a partir de los coeficientes. */
+export function linSrc(terms: [number, string][], rhs: number): string {
+  const t = terms.filter(([k]) => Math.abs(k) > 1e-12).map(([k, v], i) => {
+    const m = Math.abs(k), c = Math.abs(m - 1) < 1e-12 ? '' : sn(m);
+    return `${k < 0 ? (i ? ' - ' : '-') : i ? ' + ' : ''}${c}${v}`;
+  }).join('');
+  return `${t || '0'} = ${sn(rhs)}`;
+}
+/** «(x - 2)^2», «(y + 1)^2» o «x^2». */
+export const sqSrc = (v: string, c: number) => (Math.abs(c) < 1e-12 ? `${v}^2` : `(${v} ${c > 0 ? '-' : '+'} ${sn(Math.abs(c))})^2`);
+/** «-2 + 3cos(t)»: suma de términos [coeficiente, factor] sin «+ -» ni coeficientes 1 (factor '' = constante). */
+export function sumSrc(terms: [number, string][]): string {
+  const t = terms.filter(([k]) => Math.abs(k) > 1e-12).map(([k, v], i) => {
+    const m = Math.abs(k), c = v && Math.abs(m - 1) < 1e-12 ? '' : sn(m);
+    return `${k < 0 ? (i ? ' - ' : '-') : i ? ' + ' : ''}${c}${v}`;
+  }).join('');
+  return t || '0';
+}
+/** «(1, -2, 3)». */
+export const tupleSrc = (p: number[]) => `(${p.map(sn).join(', ')})`;
 
 /** Curva paramétrica muestreada (t de a a b, n tramos). */
 export const curve = (fx: (t: number) => number[], a: number, b: number, n = 96): number[][] => Array.from({ length: n + 1 }, (_, k) => fx(a + ((b - a) * k) / n));

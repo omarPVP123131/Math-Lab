@@ -7,6 +7,8 @@ import { vennSvg } from './venn';
 import { sagittalSvg } from './sagittal';
 import { digraphSvg } from './digraph';
 import { plotSvg } from './plot';
+import { icon } from '../icons';
+import { graphHash, plotToLines } from '../../domain/graph-link';
 import { CodeView } from './code-view';
 import { MusicFigure } from './staff';
 
@@ -43,7 +45,8 @@ export function Solution(ex: Exercise, lang: CodeLang = 'c', onLang: (l: CodeLan
       s.venn?.length ? h('div', { class: 'sv', html: s.venn.map(v => vennSvg(v)).join('') }) : null,
       s.arrows ? h('div', { class: 'sv', html: sagittalSvg(s.arrows) }) : null,
       s.graph ? h('div', { class: 'sv', html: digraphSvg(s.graph) }) : null,
-      s.plot ? h('div', { class: 'sv', html: plotSvg(s.plot) }) : null,
+      s.plot ? h('div', { class: 'sv' }, h('div', { class: 'plot-wrap' }, h('div', { html: plotSvg(s.plot) }),
+        h('a', { class: 'plot-open', href: graphHash(plotToLines(s.plot)), target: '_blank', rel: 'noopener', html: `${icon('graph', 15)}<span>Abrir en la graficadora</span><span class="sr-only"> (en otra pestaña)</span>` }))) : null,
       MusicFigure(s, true),
       s.code ? (() => { const v = CodeView(s.code, lang, onLang); views.push(v); return h('div', { class: 'st-code' }, v.el); })() : null,
       tableBox ? focusableWhenScrollable(tableBox, 'Tabla (desplazable con las flechas)') : null);

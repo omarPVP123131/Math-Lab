@@ -75,6 +75,7 @@ function answerView(ex: Exercise, a: ExamAnswer | null, lang: CodeLang): HTMLEle
     return h('div', {}, h('p', { class: 'exr-lbl' }, `En ${LANG_NAME[lang] ?? lang}:`), focusableWhenScrollable(h('pre', { class: 'code' }, raw[`code:${lang}`] ?? a.inputs.main ?? ''), 'Código (desplazable con las flechas)'));
   }
   if (spec.kind === 'notes') return notesAnswerView(spec, raw.main ?? a.inputs.main ?? '');
+  if (spec.kind === 'graph') return h('p', { class: 'exr-graph' }, `Puntos colocados: ${raw.main ?? a.inputs.main ?? ''}`);
   if (spec.kind === 'output') return focusableWhenScrollable(h('pre', { class: 'exr-out' }, raw.main ?? a.inputs.main ?? ''), 'Salida (desplazable con las flechas)');
   if (spec.kind === 'regions') {
     const on = new Set((a.inputs.main ?? '').split(',').filter(Boolean));

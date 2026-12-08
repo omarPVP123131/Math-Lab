@@ -1,4 +1,5 @@
 // Pruebas del modo sin interfaz: normalización, API, sesión, JSON-RPC, MCP y CLI por stdio.
+import { graphSolution, handlesText } from '../src/checking/graph';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { GENERATORS, makeExercise, sampleAnswerKinds } from '../src/domain/registry';
@@ -39,6 +40,8 @@ function officialInputs(ex: Exercise): Record<string, string> {
     case 'output': return { main: a.expected };
     // Escritura de programas: la solución oficial, en un lenguaje distinto según la semilla.
     case 'code': { const lang = (['c', 'cpp', 'java'] as const)[ex.seed % 3]; return { main: ex.steps.find(st => st.code)!.code![lang], lang }; }
+    // Respuesta graficada: los puntos de la solución oficial, como los escribiría el alumno.
+    case 'graph': return { main: handlesText(graphSolution(a)!) };
     default: return { main: ex.answerTex };
   }
 }

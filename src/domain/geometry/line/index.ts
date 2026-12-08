@@ -2,14 +2,14 @@
 // pendiente y ángulo de inclinación; ecuación de la recta en sus formas; triángulo con vértices dados (lados,
 // perímetro, área y ángulos interiores, como en el examen); distancia de un punto a una recta, ángulo entre
 // rectas e intersección.
-import type { Generator, Step, Trap, PlotItem } from '../../types';
+import type { Generator, Step, Trap, PlotItem, GraphAnswerSpec, GraphTarget, Difficulty, Exercise } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { Q } from '../../../core/numbers/rational';
 import {
   type Base, multiExercise, q, par, pt, named, comb, lineEq, normInts, root, dec, approxTex, deg, eqAns, vecAns, realAns, angleAns, part,
   fit2, lineItem, plot2, dot, gcd, substTex,
-  mul,
+  mul, linSrc, sq, sqSrc, circlePts,
 } from '../shared';
 
 type P2 = [number, number];
@@ -384,4 +384,145 @@ export const lineRelations: Generator = {
   },
 };
 
-export const lineGenerators: Generator[] = [lineBasics, lineEquation, lineTriangle, lineRelations];
+// ——— Graficar la recta (respuesta graficada) ———
+
+const GBOX = [-8, 8, -8, 8];
+/** Recta Ax + By + C = 0 como objetivo de una respuesta graficada (a·x + b·y = c). */
+const lineTarget = (abc: number[]): GraphTarget => ({ t: 'line', names: ['P', 'Q'], abc: [abc[0], abc[1], -abc[2]], what: 'la recta' });
+/** «y = mx + b» si no es vertical; si no, «x = c». */
+const explicitTex = (abc: number[]) => {
+  const [A, B, C] = abc;
+  if (B === 0) return `x = ${q(-C, A).tex()}`;
+  return `y = ${comb([[q(-A, B), 'x'], [q(-C, B), '']])}`;
+};
+const lineSrc = (abc: number[]) => linSrc([[abc[0], 'x'], [abc[1], 'y']], -abc[2]);
+const gridPts = (abc: number[], box: number[]): P2[] => {
+  const out: P2[] = [];
+  for (let x = box[0]; x <= box[1]; x++) for (let y = box[2]; y <= box[3]; y++) if (abc[0] * x + abc[1] * y + abc[2] === 0) out.push([x, y]);
+  return out;
+};
+const dirOf = (dx: number, dy: number): P2 => { const g = gcd(Math.abs(dx), Math.abs(dy)) || 1; const s = dx < 0 || (dx === 0 && dy < 0) ? -1 : 1; return [(s * dx) / g, (s * dy) / g]; };
+/** Recta por P con dirección u (enteros). */
+const lineDir = (P: P2, u: P2) => normInts([u[1], -u[0], u[0] * P[1] - u[1] * P[0]]);
+
+export const graphLine: Generator = {
+  id: 'gg-line', topic: 'line', title: 'Grafica la recta',
+  description: 'Graficar una recta colocando dos de sus puntos en el plano: a partir de la forma pendiente-ordenada o de la general, la paralela o la perpendicular a una recta por un punto, la mediatriz de un segmento y la tangente a una circunferencia.',
+  generate(r, t, seed) { return buildGraphLine(r, (t + 1) as Difficulty, seed); },
+  generateBasic(r, seed) { return buildGraphLine(r, 1, seed); },
+};
+
+function buildGraphLine(r: Rng, d: Difficulty, seed: number): Exercise {
+    const base: Base = { type: 'gg-line', seed, difficulty: d };
+    const box = GBOX;
+    const answer = (abc: number[], given?: string[]): GraphAnswerSpec => ({ kind: 'graph', box, snap: 1, targets: [lineTarget(abc)], ...(given ? { given } : {}), label: 'Tu recta' });
+    const sol = (abc: number[], extra: PlotItem[], caption: string) => plot2(box, [...lineItem(abc[0], abc[1], abc[2], box, { mark: true, label: 'ℓ' }), ...extra], caption);
+    const twoPts = (abc: number[]) => { const g = gridPts(abc, [-5, 5, -5, 5]); return g.length >= 2 ? [g[0], g[g.length - 1]] : null; };
+    const ptsStep = (abc: number[], how: string): Step => {
+      const [U, V] = twoPts(abc) ?? gridPts(abc, box);
+      return { text: `${how} Bastan dos puntos de la recta, por ejemplo:`, math: `${named('P', ...U)},\\quad ${named('Q', ...V)}` };
+    };
+    if (d === 1) {
+      // y = (p/s)x + b: se ubica la ordenada al origen y desde ahí se avanza s a la derecha y p hacia arriba.
+      const s = r.pick([1, 1, 2, 3]);
+      let p: number;
+      do { p = r.nz(-3, 3); } while (gcd(Math.abs(p), s) !== 1);
+      const b = r.int(-4, 4);
+      const abc = normInts([p, -s, s * b]);
+      const m = q(p, s);
+      const P: P2 = [0, b], Qp: P2 = [s, b + p];
+      return {
+        ...base, prompt: `Grafica la recta $${explicitTex(abc)}$: coloca $P$ y $Q$ en dos de sus puntos.`,
+        answer: answer(abc), answerTex: explicitTex(abc),
+        hints: ['En $y = mx + b$, la recta corta al eje $y$ en $(0, b)$.', `La pendiente $m = ${m.tex()}$ dice cuánto sube $y$ por cada unidad que avanza $x$${s > 1 ? `: aquí, $${Math.abs(p)}$ ${p > 0 ? 'hacia arriba' : 'hacia abajo'} por cada $${s}$ a la derecha` : ''}.`],
+        steps: [
+          { text: `Ordenada al origen: con $x = 0$ queda $y = ${b}$, así que la recta pasa por:`, math: named('P', ...P) },
+          { text: `Pendiente $m = ${m.tex()} = \\frac{${p}}{${s}}$: desde $P$ avanzamos $${s}$ a la derecha y ${p > 0 ? 'subimos' : 'bajamos'} $${Math.abs(p)}$:`, math: `${named('Q', ...Qp)}` },
+          { text: 'La recta por $P$ y $Q$:', plot: sol(abc, [{ t: 'pt', p: P, label: 'P' }, { t: 'pt', p: Qp, label: 'Q' }], `Recta ${explicitTex(abc).replace(/\\/g, '')}.`) },
+        ],
+      };
+    }
+    if (d === 2) {
+      // Forma general: se despeja y (o se buscan dos puntos sustituyendo valores de x).
+      let P: P2, R: P2;
+      do { P = [r.int(-5, 5), r.int(-5, 5)]; R = [r.int(-5, 5), r.int(-5, 5)]; } while ((P[0] === R[0] && P[1] === R[1]) || P[1] === R[1] || Math.abs(R[0] - P[0]) > 6 || Math.abs(R[1] - P[1]) > 6);
+      const abc = normInts([R[1] - P[1], -(R[0] - P[0]), (R[0] - P[0]) * P[1] - (R[1] - P[1]) * P[0]]);
+      const [A, B, C] = abc;
+      const steps: Step[] = B === 0
+        ? [{ text: 'No hay término en $y$: es una recta vertical.', math: `${A === 1 ? '' : A === -1 ? '-' : A}x = ${-C} \\;\\Rightarrow\\; ${explicitTex(abc)}` }]
+        : [{ text: 'Despejamos $y$ para leer la pendiente y la ordenada al origen:', math: `${comb([[B, 'y']])} = ${comb([[-A, 'x'], [-C, '']])} \\;\\Rightarrow\\; ${explicitTex(abc)}` }];
+      steps.push(ptsStep(abc, 'Sustituyendo valores de $x$ (que den $y$ entera) se obtienen puntos de la recta.'));
+      steps.push({ text: 'Gráfica:', plot: sol(abc, [], `Recta ${lineEq(A, B, C)}.`.replace(/\\/g, '')) });
+      return {
+        ...base, prompt: `Grafica la recta $${lineEq(A, B, C)}$: coloca $P$ y $Q$ en dos de sus puntos.`,
+        answer: answer(abc), answerTex: `${lineEq(A, B, C)} \\quad\\Longleftrightarrow\\quad ${explicitTex(abc)}`,
+        hints: ['Despeja $y$ para tenerla en la forma $y = mx + b$, o sustituye dos valores de $x$ y calcula $y$.', 'También sirven los cortes con los ejes: $x = 0$ da el corte con el eje $y$ y $y = 0$, el corte con el eje $x$.'],
+        steps,
+      };
+    }
+    if (d === 3) {
+      // Paralela o perpendicular a ℓ₁ por el punto A.
+      const u = dirOf(r.int(1, 3), r.int(-3, 3));
+      const P0: P2 = [r.int(-4, 4), r.int(-4, 4)];
+      const l1 = lineDir(P0, u);
+      let A: P2;
+      do { A = [r.int(-4, 4), r.int(-4, 4)]; } while (l1[0] * A[0] + l1[1] * A[1] + l1[2] === 0);
+      const perp = r.bool();
+      const v: P2 = perp ? dirOf(-u[1], u[0]) : u;
+      const abc = lineDir(A, v);
+      const m1 = u[0] === 0 ? null : q(u[1], u[0]), m2 = v[0] === 0 ? null : q(v[1], v[0]);
+      const mTex = (m: Q | null) => (m === null ? '\\text{no definida (vertical)}' : m.tex());
+      const rel = perp ? 'perpendicular' : 'paralela';
+      return {
+        ...base, prompt: `Grafica la recta ${rel} a $\\ell_1$ que pasa por el punto $A$: coloca $P$ y $Q$ en dos de sus puntos.`,
+        given: [`$\\ell_1: ${lineEq(l1[0], l1[1], l1[2])}$`, `$${named('A', ...A)}$`],
+        answer: answer(abc, [`l_1: ${lineSrc(l1)}`, `A = (${A[0]}, ${A[1]})`]), answerTex: `${lineEq(abc[0], abc[1], abc[2])} \\quad\\Longleftrightarrow\\quad ${explicitTex(abc)}`,
+        hints: [perp ? 'Dos rectas son perpendiculares si el producto de sus pendientes es $-1$: $m_2 = -\\frac{1}{m_1}$ (si una es horizontal, la otra es vertical).' : 'Las rectas paralelas tienen la misma pendiente.', 'Con la pendiente y el punto $A$: $y - y_1 = m(x - x_1)$; luego busca otro punto avanzando según la pendiente.'],
+        steps: [
+          { text: 'Pendiente de $\\ell_1$ (despejando $y$):', math: `m_1 = ${mTex(m1)}` },
+          { text: perp ? 'La perpendicular tiene pendiente $m_2 = -\\frac{1}{m_1}$:' : 'La paralela tiene la misma pendiente:', math: `m_2 = ${mTex(m2)}` },
+          { text: `Recta por $A$ con esa pendiente; desde $A$ avanzamos $${v[0]}$ en $x$ y $${v[1]}$ en $y$ para obtener otro punto:`, math: `${m2 === null ? `x = ${A[0]}` : `y - ${par(A[1])} = ${m2.tex()}\\left(x - ${par(A[0])}\\right)`} \\;\\Rightarrow\\; ${explicitTex(abc)},\\qquad ${named('Q', A[0] + v[0], A[1] + v[1])}` },
+          { text: 'Gráfica (en gris, $\\ell_1$):', plot: sol(abc, [...lineItem(l1[0], l1[1], l1[2], box, { dash: true, label: 'ℓ₁' }), { t: 'pt', p: A, label: 'A' }], `Recta ${rel} a ℓ₁ por A.`) },
+        ],
+      };
+    }
+    // Difícil: mediatriz de un segmento o tangente a una circunferencia en un punto.
+    if (r.bool()) {
+      let A: P2, B: P2;
+      do { A = [r.int(-6, 6), r.int(-6, 6)]; B = [A[0] + 2 * r.int(-3, 3), A[1] + 2 * r.int(-3, 3)]; } while ((A[0] === B[0] && A[1] === B[1]) || Math.abs(B[0]) > 6 || Math.abs(B[1]) > 6);
+      const M: P2 = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+      const v = dirOf(-(B[1] - A[1]), B[0] - A[0]);
+      const abc = lineDir(M, v);
+      return {
+        ...base, prompt: 'Grafica la mediatriz del segmento $\\overline{AB}$ (la recta perpendicular al segmento por su punto medio): coloca $P$ y $Q$ en dos de sus puntos.',
+        given: [`$${named('A', ...A)}$ y $${named('B', ...B)}$`],
+        answer: answer(abc, [`A = (${A[0]}, ${A[1]})`, `B = (${B[0]}, ${B[1]})`, 'Segment(A, B)']), answerTex: `${lineEq(abc[0], abc[1], abc[2])} \\quad\\Longleftrightarrow\\quad ${explicitTex(abc)}`,
+        hints: ['La mediatriz pasa por el punto medio $M$ de $\\overline{AB}$.', 'Es perpendicular a $\\overline{AB}$: si $\\overline{AB}$ avanza $(\\Delta x, \\Delta y)$, la mediatriz avanza $(-\\Delta y, \\Delta x)$.'],
+        steps: [
+          { text: 'Punto medio del segmento:', math: `M = \\left(\\frac{${A[0]} + ${par(B[0])}}{2},\\ \\frac{${A[1]} + ${par(B[1])}}{2}\\right) = ${pt(...M)}` },
+          { text: `El segmento avanza $${pt(B[0] - A[0], B[1] - A[1])}$; una dirección perpendicular es $${pt(...v)}$ (su producto punto es 0). Desde $M$:`, math: `${named('P', ...M)},\\quad ${named('Q', M[0] + v[0], M[1] + v[1])} \\;\\Rightarrow\\; ${explicitTex(abc)}` },
+          { text: 'Gráfica:', plot: sol(abc, [{ t: 'path', pts: [A, B] }, { t: 'pt', p: A, label: 'A' }, { t: 'pt', p: B, label: 'B' }, { t: 'pt', p: M, label: 'M' }], 'Mediatriz del segmento AB.') },
+        ],
+      };
+    }
+    const OFF: P2[] = [[3, 4], [4, 3], [1, 2], [2, 1], [2, 2], [1, 3], [3, 1], [0, 3], [3, 0], [2, 3], [3, 2]];
+    const o0 = r.pick(OFF), off: P2 = [o0[0] * r.pick([1, -1]), o0[1] * r.pick([1, -1])];
+    const K: P2 = [r.int(-2, 2), r.int(-2, 2)];
+    const T: P2 = [K[0] + off[0], K[1] + off[1]];
+    const r2 = off[0] ** 2 + off[1] ** 2;
+    const v = dirOf(-off[1], off[0]);
+    const abc = lineDir(T, v);
+    return {
+      ...base, prompt: 'El punto $T$ está sobre la circunferencia $c$. Grafica la recta tangente a $c$ en $T$: coloca $P$ y $Q$ en dos de sus puntos.',
+      given: [`$c: ${sq('x', K[0])} + ${sq('y', K[1])} = ${r2}$`, `$${named('T', ...T)}$`],
+      answer: answer(abc, [`c: ${sqSrc('x', K[0])} + ${sqSrc('y', K[1])} = ${r2}`, `T = (${T[0]}, ${T[1]})`]), answerTex: `${lineEq(abc[0], abc[1], abc[2])} \\quad\\Longleftrightarrow\\quad ${explicitTex(abc)}`,
+      hints: ['La tangente en $T$ es perpendicular al radio $\\overline{KT}$, donde $K$ es el centro.', 'Lee el centro de la ecuación ordinaria $(x - h)^2 + (y - k)^2 = r^2$.'],
+      steps: [
+        { text: 'Centro de la circunferencia y vector del radio hasta $T$:', math: `K = ${pt(...K)},\\qquad \\overrightarrow{KT} = ${pt(...off)}` },
+        { text: `La tangente es perpendicular al radio: avanza en la dirección $${pt(...v)}$. Desde $T$:`, math: `${named('P', ...T)},\\quad ${named('Q', T[0] + v[0], T[1] + v[1])} \\;\\Rightarrow\\; ${lineEq(abc[0], abc[1], abc[2])}` },
+        { text: 'Gráfica:', plot: sol(abc, [{ t: 'path', pts: circlePts(K[0], K[1], Math.sqrt(r2)), closed: true, dash: true, src: `${sqSrc('x', K[0])} + ${sqSrc('y', K[1])} = ${r2}` }, { t: 'path', pts: [K, T] }, { t: 'pt', p: K, label: 'K' }, { t: 'pt', p: T, label: 'T' }], 'Tangente a la circunferencia en T.') },
+      ],
+    };
+}
+
+export const lineGenerators: Generator[] = [lineBasics, lineEquation, lineTriangle, lineRelations, graphLine];

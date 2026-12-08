@@ -14,6 +14,7 @@ import { RatFn } from '../src/core/numbers/ratfn';
 import { angleTex } from '../src/core/complex/complex';
 import { splitTexList } from '../src/core/tex-list';
 import { FP, freq, localizeRich, notesToTex } from '../src/core/music/theory';
+import { graphSolution, graphSolvable, graphStart, handlesText } from '../src/checking/graph';
 import { parseExpr, type Ast } from '../src/core/parsing';
 
 let fails = 0, total = 0;
@@ -100,6 +101,13 @@ for (const g of GENERATORS) for (const d of [1, 2, 3, 4] as Difficulty[]) for (l
   else if (a.kind === 'choice') inputs = { choice: a.correct };
   else if (a.kind === 'output') inputs = { main: a.expected };
   else if (a.kind === 'notes') inputs = { main: a.target.length ? a.target.join(' ') : 'ninguna' };
+  // Respuesta graficada: los puntos de la solución oficial, que deben caer en la cuadrícula y en la ventana;
+  // las posiciones iniciales del lienzo no pueden ser ya la respuesta.
+  else if (a.kind === 'graph') {
+    if (!graphSolvable(a)) { fails++; console.log('GRAPH FAIL (fuera de la cuadrícula)', w, JSON.stringify(a.targets)); }
+    inputs = { main: handlesText(graphSolution(a) ?? new Map()) };
+    if (check(a, { main: handlesText(graphStart(a)) }).status === 'correct') { fails++; console.log('GRAPH FAIL (el inicio ya es la respuesta)', w); }
+  }
   // Escritura de programas: la solución oficial (en el listado de la solución), en un lenguaje según la semilla.
   else if (a.kind === 'code') { const lang = (['c', 'cpp', 'java'] as const)[seed % 3]; inputs = { main: ex.steps.find(st => st.code)!.code![lang], lang }; }
   else if (a.kind === 'proof') for (const p of a.parts) inputs[p.key] = p.spec.kind === 'choice' ? p.spec.correct : p.answerTex;

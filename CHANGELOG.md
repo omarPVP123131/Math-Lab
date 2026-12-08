@@ -6,6 +6,28 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.42.0] — 2026-12-07
+
+**Graficadora propia** con exportación a GeoGebra y **ejercicios en los que el alumno grafica**, para Geometría analítica y Cálculo.
+
+### Añadido
+
+- **Graficadora** (`#graficadora`, en la barra superior y en el panel lateral): una lista de objetos con sintaxis compatible con GeoGebra (funciones, ecuaciones implícitas en x, y, puntos y vectores, deslizadores, `Line`, `Segment`, `Circle`, `Polygon`, `Curve`, `Midpoint`, `Distance`, `Tangent`, `Derivative`, `Extremum`, `Root`, `Intersect`, `Integral`, `IntegralBetween`, sumas de Riemann `LeftSum`, `RectangleSum`, `UpperSum`, `LowerSum` y `TrapezoidalSum`) y un lienzo que se desplaza, se acerca y permite arrastrar los puntos. Vista en el espacio (rectas, planos, `Plane`, `PerpendicularPlane`, curvas y puntos) con rotación. Valores calculados en cada renglón, deslizadores con animación, 20 ejemplos de Geometría y Cálculo, ayuda de sintaxis y enlace para compartir (la dirección guarda los objetos). Funciona sin conexión y con teclado.
+- **«Abrir en GeoGebra»** y **«Copiar para GeoGebra»**: copian los objetos como un comando `Execute({…})` para pegarlo en la barra de Entrada de GeoGebra. Math Lab no incluye ni distribuye código de GeoGebra (su licencia, CC BY-NC-SA, no es compatible con la AGPL).
+- Cada gráfica de una solución tiene **«Abrir en la graficadora»**, que la abre con sus objetos para explorarla.
+- **Respuesta graficada** (`graph`): el alumno arrastra puntos sobre una cuadrícula (o los mueve con las flechas, o escribe `A = (1, 2); B = …`). Se califican rectas (dos puntos cualesquiera de la recta), circunferencias (centro y un punto), parábolas (vértice y foco), puntos y alturas en abscisas fijas, con crédito parcial y mensajes que dicen qué falla.
+- **7 tipos de ejercicio nuevos**, todos en los cuatro niveles:
+  - Geometría analítica: *Grafica la recta* (pendiente-ordenada, forma general, paralelas y perpendiculares, mediatriz y tangente), *Grafica la circunferencia* (ordinaria, general, por un diámetro o tangente a una recta, por tres puntos), *Grafica la parábola* (vértice y foco desde la ecuación ordinaria o general, o desde el vértice y un punto) y *Ecuación a partir de la gráfica* (leer una recta, circunferencia, parábola, elipse o hipérbola dibujada en el enunciado y escribir su ecuación).
+  - Cálculo: *Esboza la derivada* (colocar f′ en cinco abscisas a partir de la gráfica de f; regla de la potencia y del producto), *Traza la recta tangente* (y la normal, en polinomios, √ y k/x) y *Marca los extremos en la gráfica* (máximos, mínimos e inflexión con la segunda derivada).
+- Las gráficas tienen cuadrícula fina opcional para leer coordenadas.
+- Pruebas `tests/graph.test.ts`: expresiones, muestreo, intersecciones, exportación a GeoGebra, enlaces, la calificación de las respuestas graficadas y la solución oficial de cada ejercicio graficado.
+
+### Cambiado
+
+- El enunciado de un ejercicio muestra su gráfica cuando la trae (antes solo se veía en la solución).
+- El teclado en pantalla se oculta en las respuestas graficadas.
+- El catálogo tiene 172 tipos en 41 temas.
+
 ## [0.41.0] — 2026-12-07
 
 **Geometría analítica**: la última materia que faltaba deja de ser «Próximamente». Cubre las unidades 1 a 4 de la guía oficial de la UAEMéx (Ingeniería en Computación) con el nivel de los dos exámenes parciales del curso.
@@ -1252,7 +1274,9 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.40.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.42.0...HEAD
+[0.42.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.41.0...v0.42.0
+[0.41.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.40.0...v0.41.0
 [0.40.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.3...v0.40.0
 [0.39.3]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.2...v0.39.3
 [0.39.2]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.1...v0.39.2

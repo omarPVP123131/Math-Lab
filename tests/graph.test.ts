@@ -1,0 +1,224 @@
+// Graficadora: lectura de expresiones y renglones, valores calculados, muestreo, intersecciones,
+// exportación a GeoGebra, enlaces (#graficadora?…) y conversión de las gráficas de las soluciones.
+import { buildScene, geogebraExecute, parseExpr, evaluate, GraphError, type Entry } from '../src/core/graph';
+import { marchingSquares, sampleFunction, roots, planeInCube, clipLine, niceStep, fmt } from '../src/core/graph/sample';
+import { decodeGraph, encodeGraph, graphHash, plotToLines } from '../src/domain/graph-link';
+import { parseView, viewHash } from '../src/services/routes';
+import { GENERATORS, makeExercise } from '../src/domain/registry';
+import { checkGraph, graphSolution, graphSolvable, graphStart, handleKey, handlesText, parseHandles } from '../src/checking/graph';
+import type { GraphAnswerSpec } from '../src/domain/types';
+
+let failed = 0, checks = 0;
+function ok(cond: unknown, name: string, detail?: unknown) {
+  checks++;
+  if (!cond) { failed++; console.log('FAIL', name, detail === undefined ? '' : JSON.stringify(detail)); }
+}
+const near = (a: unknown, b: number, tol = 1e-6) => typeof a === 'number' && Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
+const nearV = (a: unknown, b: number[], tol = 1e-6) => Array.isArray(a) && a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) <= tol);
+const scene = (lines: string[], dim?: 2 | 3) => buildScene(lines.map((text, i): Entry => ({ id: `e${i}`, text })), dim ? { dim } : {});
+
+// ── Expresiones ──
+const ctx = { names: new Set(['a', 'b', 'A']), fns: new Set(['f']), vars: new Set(['x']) };
+const ev = (src: string, x = 2) => evaluate(parseExpr(src, ctx), { get: n => (n === 'x' ? x : n === 'a' ? 3 : n === 'b' ? -1 : n === 'A' ? [1, 2] : undefined), fn: n => (n === 'f' ? (t: number) => t * t : undefined) });
+const cases: [string, number][] = [
+  ['2x^2 - 3', 5], ['ax + b', 5], ['xa', 6], ['2(x + 1)', 6], ['(x)(x + 1)', 6], ['sin(pi / 2)', 1], ['sen(pi/2)', 1], ['sin x', Math.sin(2)],
+  ['sin^2(x) + cos^2(x)', 1], ['sqrt(16)', 4], ['√(9)', 3], ['|x - 5|', 3], ['abs(-4)', 4], ['2^x', 4], ['2^-1', 0.5], ['-x^2', -4], ['x²', 4],
+  ['e^0', 1], ['ln(e)', 1], ['log(100)', 2], ['3·x', 6], ['6 ÷ x', 3], ['f(3)', 9], ["f'(3)", 6], ["f''(1)", 2], ['2pi', 2 * Math.PI], ['π', Math.PI],
+  ['x(A) + y(A)', 3], ['1/x', 0.5], ['2e', 2 * Math.E], ['1.5e2', 150], ['.5', 0.5], ['x^2^0', 2], ['cos(0)^2', 1], ['raiz(4)', 2],
+];
+for (const [src, want] of cases) { try { ok(near(ev(src), want, 1e-5), `expresión ${src}`, ev(src)); } catch (e) { ok(false, `expresión ${src}`, (e as Error).message); } }
+ok(nearV(ev('(1, 2) + (3, 4)'), [4, 6]), 'suma de vectores');
+ok(near(ev('(1, 2) * (3, 4)'), 11), 'producto punto con *');
+ok(nearV(ev('2(1, -1)'), [2, -2]), 'escalar por vector');
+ok(near(ev('abs((3, 4))'), 5), 'norma con abs');
+for (const bad of ['2 +', '(1, 2', 'sin()', '1 2 )', '#', 'Foo(2)']) {
+  let threw = false;
+  try { ev(bad); } catch (e) { threw = e instanceof GraphError; }
+  ok(threw, `error claro en «${bad}»`);
+}
+
+// ── Renglones y objetos ──
+{
+  const s = scene(['A = (1, 2)', 'B = (4, -2)', 'r: Line(A, B)', 'M = Midpoint(A, B)', 'd = Distance(A, B)', 'Segment(A, B)']);
+  ok(s.errors.size === 0, 'puntos, recta y medidas sin errores', [...s.errors.values()]);
+  ok(nearV(s.value('M'), [2.5, 0]) && near(s.value('d'), 5), 'punto medio y distancia');
+  ok(s.objs.find(o => o.name === 'A')?.free === true && s.objs.find(o => o.name === 'M')?.free === false, 'solo los puntos con números son libres');
+  ok(s.objs.find(o => o.name === 'r')?.info === 'r: y = −1.3333x + 3.3333', 'ecuación de la recta', s.objs.find(o => o.name === 'r')?.info);
+}
+{
+  // El orden de los renglones no importa (evaluación perezosa).
+  const s = scene(['m = (y(B) - y(A)) / (x(B) - x(A))', 'A = (-2, -1)', 'B = (3, 2)']);
+  ok(s.errors.size === 0 && near(s.value('m'), 0.6), 'pendiente con y(B), definida antes que los puntos', [...s.errors.values()]);
+}
+{
+  const s = scene(['(x - 2)^2 + (y - 1)^2 = 16', 'x^2/9 + y^2/4 = 1', 'x^2 - y^2 = 1', 'y^2 = 4x', 'x^2 + y^2 = -1']);
+  ok(s.objs.map(o => o.info).join(' | ') === 'circunferencia de centro (2, 1) y radio 4 | elipse | hipérbola | parábola | no tiene puntos (r² < 0)', 'tipo de cónica', s.objs.map(o => o.info));
+}
+{
+  const s = scene(['f(x) = x^3 - 3x', 'a = 1', 'Tangent(a, f)', "m = f'(a)", 'Extremum(f, -3, 3)', 'Root(f, -3, 3)']);
+  ok(s.errors.size === 0, 'cálculo sin errores', [...s.errors.values()]);
+  ok(near(s.value('m'), 0, 1e-6), "f'(1) = 0");
+  ok(s.objs[2].info === 'y = −2', 'tangente horizontal', s.objs[2].info);
+  ok(s.objs[4].info === '(-1, 2), (1, -2)', 'extremos', s.objs[4].info);
+  ok(s.objs[5].info === '(-1.7321, 0), (0, 0), (1.7321, 0)', 'raíces', s.objs[5].info);
+  ok(s.objs[1].kind === 'slider' && s.objs[1].slider?.min === -5 && s.objs[1].slider?.max === 5, 'deslizador por omisión');
+}
+{
+  const s = scene(['f(x) = x^2', 'n = 4', 'LeftSum(f, 0, 2, n)', 'RectangleSum(f, 0, 2, n, 1)', 'TrapezoidalSum(f, 0, 2, n)', 'LowerSum(f, 0, 2, n)', 'UpperSum(f, 0, 2, n)', 'I = Integral(f, 0, 2)', 'J = Integral(x^2, 0, 3)', 'K = 2 Integral(f, 0, 1)']);
+  ok(s.errors.size === 0, 'sumas sin errores', [...s.errors.values()]);
+  ok(s.objs.slice(2, 7).map(o => o.info).join(' | ') === 'Suma = 1.75 | Suma = 3.75 | Suma = 2.75 | Suma = 1.75 | Suma = 3.75', 'sumas de Riemann', s.objs.slice(2, 7).map(o => o.info));
+  ok(near(s.value('I'), 8 / 3) && near(s.value('J'), 9) && near(s.value('K'), 2 / 3), 'integrales');
+  ok(s.objs[1].slider?.step === 1 && s.objs[1].slider?.min === 1, 'n es entero');
+}
+{
+  const s = scene(['c: x^2 + y^2 = 25', 'r: y = x + 1', 'Intersect(c, r)', 'f(x) = 4 - x^2', 'g(x) = x + 2', 'Intersect(f, g)', 'k: (x - 1)^2 + y^2 = 4', 'Intersect(c, k)']);
+  ok(s.objs[2].info === '(-4, -3), (3, 4)', 'recta ∩ circunferencia', s.objs[2].info);
+  ok(s.objs[5].info === '(-2, 0), (1, 3)', 'función ∩ función', s.objs[5].info);
+  ok(s.objs[7].info === 'No se cortan en la ventana [−10, 10].', 'circunferencias que no se cortan', s.objs[7].info);
+}
+{
+  const s = scene(['A = (1, -2, 3)', 'B = (3, 1, 0)', 'l: Line(A, B)', 'p: 2x - y + 2z = 1', 'Q = (1, 1, 1)', 'd = Distance(Q, p)', 'e = Distance(Q, l)', 'x + y = 2', 'Plane(A, B, Q)']);
+  ok(s.dim === 3 && s.errors.size === 0, 'espacio sin errores', [...s.errors.values()]);
+  ok(near(s.value('d'), 2 / 3), 'distancia punto-plano');
+  const w = [0, 3, -2], u = [2, 3, -3]; // Q − A y dirección
+  const cr = [w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0]];
+  ok(near(s.value('e'), Math.hypot(...cr) / Math.hypot(...u)), 'distancia punto-recta en el espacio');
+  ok(s.objs[7].kind === 'plane', 'con objetos del espacio, x + y = 2 es un plano');
+  ok(s.objs[8].info === '3x + 4y + 6z = 13', 'plano por tres puntos', s.objs[8].info);
+  ok(s.objs[2].info === 'l: (1, -2, 3) + t(2, 3, -3)', 'recta del espacio', s.objs[2].info);
+}
+{
+  const s = scene(['a x + b', 'A = (1, 2', 'Line(A)', 'z', 'Plane((1,0,0),(2,0,0),(3,0,0))', 'Q = (2, 2)', 'Q = (0, 1)', 'q = Distance(Q, Plane((0,0,0),(1,0,0),(0,1,0)))']);
+  ok(s.missing.join() === 'a,b', 'letras sin definir', s.missing);
+  ok(s.errors.get('e1') === 'Falta cerrar un paréntesis.', 'paréntesis');
+  ok(/se escribe así/.test(s.errors.get('e2') ?? ''), 'firma del comando');
+  ok(/ecuación/.test(s.errors.get('e3') ?? ''), 'z sin ecuación');
+  ok(s.errors.get('e4') === 'Los tres puntos están alineados.', 'puntos alineados');
+  ok(!s.errors.has('e5') && /ya se usó/.test(s.errors.get('e6') ?? ''), 'nombre repetido: vale el primero');
+  ok(/propio renglón/.test(s.errors.get('e7') ?? ''), 'comando dentro de una expresión');
+}
+{
+  const s = scene(['(cos(t), sin(t))', 'Curve(t, t^2, t, -1, 1)', 'Curve(cos(t), sin(t), t, t, 0, 2pi)']);
+  ok(s.errors.size === 0 && s.objs.map(o => o.kind).join() === 'curve,curve,curve' && s.dim === 3, 'curvas paramétricas', [...s.errors.values()]);
+}
+{
+  // Nombres automáticos: los puntos sin nombre son A, B…; las funciones, f, g…
+  const s = scene(['(1, 2)', 'x^2', 'A = (0, 0)', '(3, 3)', 'x + 1']);
+  ok(s.objs.map(o => o.name).join() === 'B,f,A,C,g', 'nombres automáticos', s.objs.map(o => o.name));
+}
+
+// ── GeoGebra ──
+{
+  const s = scene(['f(x) = sen(x) + 2', 'a = 1', 'A = (a, f(a))', 'c: x² + y² = 9', 'Tangent(a, f)', 'Recta((0,0), (1,1))']);
+  const cmds = s.geogebra();
+  ok(JSON.stringify(cmds) === JSON.stringify(['f(x) = sin(x) + 2', 'a = Slider(-5, 5, 0.1)', 'SetValue(a, 1)', 'A = (a, f(a))', 'c: x^2 + y^2 = 9', 'Tangent(a, f)', 'Line((0, 0), (1, 1))']), 'comandos de GeoGebra', cmds);
+  ok(geogebraExecute(['A = (1, 2)', 'f(x) = x^2']) === 'Execute({"A = (1, 2)", "f(x) = x^2"})', 'Execute para pegar de una vez');
+}
+
+// ── Muestreo ──
+{
+  const pts = sampleFunction(x => 1 / x, [-5, 5, -5, 5], 400);
+  ok(pts.some(p => Number.isNaN(p[0])), '1/x se corta en la asíntota');
+  const t = sampleFunction(x => Math.tan(x), [-5, 5, -5, 5], 400);
+  ok(t.filter(p => Number.isNaN(p[0])).length >= 3, 'tan x se corta en cada asíntota');
+  const c = sampleFunction(x => x ** 9, [-2, 2, -2, 2], 400);
+  ok(!c.some(p => Number.isNaN(p[0])), 'una pendiente fuerte no se corta');
+  const circ = marchingSquares((x, y) => x * x + y * y - 4, [-3, 3, -3, 3], 60, 60).filter(p => !Number.isNaN(p[0]));
+  ok(circ.length > 40 && circ.every(([x, y]) => Math.abs(Math.hypot(x, y) - 2) < 0.05), 'marching squares sobre la circunferencia');
+  const hyp = marchingSquares((x, y) => 1 / (x - y), [-3, 3, -3, 3], 60, 60);
+  ok(hyp.length === 0, 'sin trazos falsos en un polo');
+  ok(JSON.stringify(roots(x => x * x - 2, -3, 3).map(r => fmt(r))) === '["-1.4142","1.4142"]', 'raíces por bisección');
+  ok(roots(x => 1 / x, -1, 1).length === 0, 'un salto no es raíz');
+  ok(planeInCube([0, 0, 1], 0, 2).length === 4 && planeInCube([1, 1, 1], 0, 1).length === 6 && planeInCube([1, 0, 0], 5, 2).length === 0, 'plano dentro del cubo');
+  ok(clipLine([0, 0], [1, 1], [-1, -1], [1, 1])?.flat().join() === '-1,-1,1,1', 'recta recortada');
+  ok([niceStep(20), niceStep(3), niceStep(0.07)].join() === '2,0.2,0.005', 'pasos de la cuadrícula');
+}
+
+// ── Enlaces y direcciones ──
+{
+  const g = { lines: ['A = (1, 2)', 'f(x) = x² + ñ', 'c: x^2 + y^2 = 9'], dim: 2 as const, box: [-5, 5, -4, 6] };
+  const back = decodeGraph(encodeGraph(g));
+  ok(JSON.stringify(back) === JSON.stringify(g), 'ida y vuelta del enlace (UTF-8)', back);
+  ok(decodeGraph('e=%%%&d=7&b=1,0,0,0').lines.length === 0 && decodeGraph('e=%%%&d=7').dim === undefined, 'enlace dañado: se ignora');
+  ok(parseView('#graficadora')?.kind === 'grapher' && !(parseView('#graficadora') as { graph?: unknown }).graph, '#graficadora');
+  const v = parseView(graphHash(g));
+  ok(v?.kind === 'grapher' && JSON.stringify(v.graph) === JSON.stringify(g), '#graficadora?… con objetos', v);
+  if (v) ok(viewHash(v) === graphHash(g), 'ida y vuelta de la dirección');
+  ok(viewHash({ kind: 'grapher' }) === '#graficadora', 'dirección sin objetos');
+}
+
+// ── Gráficas de las soluciones → graficadora ──
+{
+  let plots = 0, lines = 0;
+  for (const gen of GENERATORS) for (const d of [1, 2, 3, 4] as const) for (const seed of [1, 2, 3]) {
+    let ex; try { ex = makeExercise(gen.id, d, seed); } catch { continue; }
+    for (const p of [ex.plot, ...ex.steps.map(s => s.plot)]) {
+      if (!p) continue;
+      plots++;
+      const link = plotToLines(p);
+      lines += link.lines.length;
+      const s = buildScene(link.lines.map((text, i) => ({ id: `e${i}`, text })), { dim: link.dim });
+      ok(s.errors.size === 0, `gráfica de ${gen.id} d${d} s${seed} en la graficadora`, [...s.errors].map(([k, e]) => `${link.lines[+k.slice(1)]} → ${e}`));
+      ok(decodeGraph(encodeGraph(link)).lines.join('\n') === link.lines.join('\n'), `enlace de ${gen.id}`);
+    }
+  }
+  ok(plots > 200 && lines > plots * 2, 'se revisaron las gráficas', { plots, lines });
+}
+
+// ── Respuestas graficadas (checkGraph) ──
+{
+  const st = (spec: GraphAnswerSpec, text: string) => checkGraph(spec, text).status;
+  const msg = (spec: GraphAnswerSpec, text: string) => checkGraph(spec, text).message;
+  const box = [-10, 10, -10, 10];
+  // Lectura de puntos: subíndices, fracciones de LaTeX, menos tipográfico, saltos de línea y comas.
+  const h = parseHandles('A = (1, 2); B_1 = (-3, 0.5)\nP_{2} = \\left(\\frac{1}{2}, −4\\right), C₃ = (2/4, 1)');
+  ok(nearV(h.get(handleKey('A')), [1, 2]) && nearV(h.get(handleKey('B_1')), [-3, 0.5]) && nearV(h.get(handleKey('P_2')), [0.5, -4]) && nearV(h.get(handleKey('C₃')), [0.5, 1]), 'parseHandles: variantes', [...h]);
+  let threw = false; try { parseHandles('A = (1, 2, 3)'); } catch (e) { threw = e instanceof GraphError; }
+  ok(threw, 'parseHandles: tres coordenadas');
+  threw = false; try { parseHandles('A = 1, 2'); } catch (e) { threw = e instanceof GraphError; }
+  ok(threw, 'parseHandles: sin paréntesis');
+  // Recta 2x − y = 1: ambos puntos, uno (medio crédito), ninguno y puntos repetidos.
+  const L: GraphAnswerSpec = { kind: 'graph', box, snap: 1, targets: [{ t: 'line', names: ['A', 'B'], abc: [2, -1, 1], what: 'la recta' }] };
+  ok(st(L, 'A = (0, -1); B = (2, 3)') === 'correct', 'recta: correcta');
+  ok(st(L, 'A = (1, 1); B = (-1, -3)') === 'correct', 'recta: otros dos puntos');
+  ok(st(L, 'A = (0, -1); B = (2, 2)') === 'partial' && msg(L, 'A = (0, -1); B = (2, 2)').includes('pasa por A'), 'recta: medio crédito');
+  ok(st(L, 'A = (0, 0); B = (1, 0)') === 'wrong', 'recta: incorrecta');
+  ok(st(L, 'A = (1, 1); B = (1, 1)') === 'wrong', 'recta: puntos repetidos');
+  ok(st(L, 'A = (0, -1)') === 'error' && msg(L, 'A = (0, -1)').includes('B'), 'recta: falta un punto');
+  ok(st(L, '') === 'error', 'recta: vacío');
+  // Circunferencia de centro (1, −2) y r² = 25.
+  const C: GraphAnswerSpec = { kind: 'graph', box, snap: 1, targets: [{ t: 'circle', names: ['C', 'P'], c: [1, -2], r2: 25, what: 'la circunferencia' }] };
+  ok(st(C, 'C = (1, -2); P = (4, 2)') === 'correct', 'circunferencia: correcta');
+  ok(st(C, 'C = (1, -2); P = (4, 3)') === 'partial', 'circunferencia: radio mal');
+  ok(st(C, 'C = (0, 0); P = (3, 4)') === 'partial', 'circunferencia: centro mal');
+  ok(st(C, 'C = (0, 0); P = (1, 1)') === 'wrong', 'circunferencia: todo mal');
+  // Parábola: vértice y foco.
+  const Pa: GraphAnswerSpec = { kind: 'graph', box, snap: 0.5, targets: [{ t: 'parabola', names: ['V', 'F'], v: [-3, -4], f: [-1.5, -4], what: 'la parábola' }] };
+  ok(st(Pa, 'V = (-3, -4); F = (-1.5, -4)') === 'correct', 'parábola: correcta');
+  ok(st(Pa, 'V = (-3, -4); F = (-3, -2.5)') === 'partial', 'parábola: foco mal');
+  ok(st(Pa, 'F = (-1.5, -4); V = (0, 0)') === 'partial', 'parábola: vértice mal (y orden libre)');
+  // Alturas en abscisas fijas.
+  const V: GraphAnswerSpec = { kind: 'graph', box, snap: 0.5, targets: [{ t: 'values', names: ['P_1', 'P_2', 'P_3'], xs: [-1, 0, 1], ys: [2, 0, -1.5], tol: 0, what: 'la gráfica de f′' }] };
+  ok(st(V, 'P_1 = (-1, 2); P_2 = (0, 0); P_3 = (1, -1.5)') === 'correct', 'alturas: correctas');
+  ok(st(V, 'P_1 = (-1, 2); P_2 = (0, 1); P_3 = (1, -1.5)') === 'partial' && msg(V, 'P_1 = (-1, 2); P_2 = (0, 1); P_3 = (1, -1.5)').includes('x = 0'), 'alturas: una mal');
+  ok(st(V, 'P_1 = (-1, 0); P_2 = (0, 1); P_3 = (1, 0)') === 'wrong', 'alturas: todas mal');
+  ok(st(V, 'P_1 = (-2, 2); P_2 = (0, 0); P_3 = (1, -1.5)') === 'error', 'alturas: abscisa movida');
+  // Varios puntos sueltos.
+  const Pt: GraphAnswerSpec = { kind: 'graph', box, snap: 1, targets: [{ t: 'point', names: ['A'], p: [1, 1], what: 'el máximo' }, { t: 'point', names: ['B'], p: [3, 0], what: 'el mínimo' }] };
+  ok(st(Pt, 'B = (3, 0); A = (1, 1)') === 'correct', 'puntos: correctos');
+  ok(st(Pt, 'A = (1, 1); B = (3, 1)') === 'partial', 'puntos: uno mal');
+  // La solución oficial y la posición inicial, en todos los generadores con respuesta graficada.
+  let graphed = 0;
+  for (const g of GENERATORS) for (const d of [1, 2, 3, 4] as const) for (let seed = 1; seed <= 15; seed++) {
+    const ex = makeExercise(g.id, d, seed);
+    if (ex.answer.kind !== 'graph') break;
+    graphed++;
+    const sol = graphSolution(ex.answer);
+    ok(sol && graphSolvable(ex.answer) && st(ex.answer, handlesText(sol)) === 'correct', `solución graficada ${g.id}/${d}/${seed}`);
+    ok(st(ex.answer, handlesText(graphStart(ex.answer))) !== 'correct', `inicio no resuelto ${g.id}/${d}/${seed}`);
+  }
+  ok(graphed >= 6 * 4 * 15, 'se revisaron los tipos graficados', graphed);
+}
+
+console.log(`${checks} comprobaciones, ${failed} fallos`);
+if (failed) process.exit(1);

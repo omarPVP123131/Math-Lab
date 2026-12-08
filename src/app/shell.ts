@@ -90,6 +90,18 @@ export async function startApp(root: HTMLElement, prefs: Prefs): Promise<void> {
   };
   store.on(['view'], ensureExam);
   ensureExam();
+  // La graficadora también se descarga la primera vez que se abre.
+  const grapherSlot = h('div', { class: 'grapher-slot', hidden: true });
+  let grapherLoading = false;
+  const ensureGrapher = () => {
+    if (grapherLoading || store.get().view?.kind !== 'grapher') return;
+    grapherLoading = true;
+    void import('../ui/components/grapher-page')
+      .then(m => grapherSlot.replaceWith(m.GrapherPage(store)))
+      .catch(() => { grapherLoading = false; toast('No se pudo abrir la graficadora. Compruebe la conexión e inténtelo de nuevo.', 5000); });
+  };
+  store.on(['view'], ensureGrapher);
+  ensureGrapher();
   const skip = h('a', { class: 'skip-link', href: '#main', onclick: (ev: Event) => { ev.preventDefault(); const m = document.getElementById('main'); m?.focus(); m?.scrollIntoView(); } });
   const syncView = () => {
     const v = store.get().view;
@@ -107,7 +119,7 @@ export async function startApp(root: HTMLElement, prefs: Prefs): Promise<void> {
     header,
     h('div', { class: 'layout' },
       ...side,
-      h('main', { class: 'main', id: 'main', tabindex: -1 }, home, examSlot, panel.el,
+      h('main', { class: 'main', id: 'main', tabindex: -1 }, home, examSlot, grapherSlot, panel.el,
         h('footer', { class: 'foot' }, 'Ejercicios generados y verificados con aritmética exacta, directamente en su navegador.'))),
   );
   // El teclado en pantalla (unos 400 nodos y una fórmula KaTeX por tecla) solo se construye ya si

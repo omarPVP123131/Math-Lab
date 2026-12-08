@@ -1,11 +1,11 @@
 // La parábola (Unidad 1; primer parcial): vértice, foco, lado recto y directriz a partir de la ecuación (ordinaria o
 // general, completando el cuadrado), y ecuación a partir de sus elementos (vértice y foco, foco y directriz, vértice
 // y un punto), en forma ordinaria o general.
-import type { Generator, Step, PlotItem } from '../../types';
+import type { Generator, Step, PlotItem, GraphAnswerSpec, GraphTarget, Difficulty, Exercise } from '../../types';
 import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { Q } from '../../../core/numbers/rational';
-import { type Base, multiExercise, q, par, pt, named, comb, sq, shift, eqAns, vecAns, realAns, part, fit2, plot2, curve, lineItem } from '../shared';
+import { type Base, multiExercise, q, par, pt, named, comb, sq, shift, eqAns, vecAns, realAns, part, fit2, plot2, curve, lineItem, sqSrc, sn } from '../shared';
 
 /** Parábola: vértice (h, k), parámetro p (foco a distancia p del vértice) y eje vertical u horizontal. */
 interface Par { h: Q; k: Q; p: Q; vert: boolean }
@@ -43,7 +43,9 @@ export function parabolaPlot(c: Par, extra: PlotItem[] = []) {
   const T = (box[1] - box[0]) * 1.5;
   const pts = curve(t => (c.vert ? [h + t, k + (t * t) / (4 * p)] : [h + (t * t) / (4 * p), k + t]), -T, T, 160);
   const dir = c.vert ? lineItem(0, 1, -(k - p), box, { dash: true, label: 'directriz' }) : lineItem(1, 0, -(h - p), box, { dash: true, label: 'directriz' });
-  return plot2(box, [{ t: 'path', pts, mark: true }, ...dir, { t: 'path', pts: ends, dash: true }, { t: 'pt', p: [h, k], label: 'V' }, { t: 'pt', p: F, label: 'F' }, ...extra], `Parábola con vértice (${c.h.tex()}, ${c.k.tex()}) que abre ${opens(c)}.`);
+  const lin = (v: string, c0: number) => `${sn(4 * p)}${c0 ? `(${v} ${c0 > 0 ? '-' : '+'} ${sn(Math.abs(c0))})` : v}`;
+  const src = c.vert ? `${sqSrc('x', h)} = ${lin('y', k)}` : `${sqSrc('y', k)} = ${lin('x', h)}`;
+  return plot2(box, [{ t: 'path', pts, mark: true, src }, ...dir, { t: 'path', pts: ends, dash: true }, { t: 'pt', p: [h, k], label: 'V' }, { t: 'pt', p: F, label: 'F' }, ...extra], `Parábola con vértice (${c.h.tex()}, ${c.k.tex()}) que abre ${opens(c)}.`);
 }
 
 function randPar(r: Rng, d: number): Par {
@@ -139,4 +141,73 @@ export const parabolaEquation: Generator = {
   },
 };
 
-export const parabolaGenerators: Generator[] = [parabolaElements, parabolaEquation];
+// ——— Graficar la parábola (respuesta graficada) ———
+
+export const graphParabola: Generator = {
+  id: 'gg-parab', topic: 'parabola', title: 'Grafica la parábola',
+  description: 'Graficar una parábola colocando su vértice y su foco: a partir de la ecuación con vértice en el origen, de la ordinaria, de la general (completando el cuadrado) o del vértice y un punto por el que pasa.',
+  generate(r, t, seed) { return buildGraphParabola(r, (t + 1) as Difficulty, seed); },
+  generateBasic(r, seed) { return buildGraphParabola(r, 1, seed); },
+};
+
+function buildGraphParabola(r: Rng, d: Difficulty, seed: number): Exercise {
+  const base: Base = { type: 'gg-parab', seed, difficulty: d };
+  const vert = r.bool();
+  const box = [-9, 9, -9, 9];
+  let h = 0, k = 0, f4: number;
+  let A: number[] | null = null;
+  if (d === 1) f4 = 4 * r.pick([1, 2, -1, -2]);
+  else if (d === 4) {
+    // Vértice y un punto: (Δu)² = 4p·Δv con 4p par, para que el foco quede en la cuadrícula de 0.5.
+    const [du, f] = r.pick([[2, 2], [2, 4], [4, 4], [4, 8], [6, 6]] as const);
+    f4 = f * r.pick([1, -1]);
+    h = r.int(-3, 3); k = r.int(-3, 3);
+    const dv = (du * du) / f4, su = du * r.pick([1, -1]);
+    if (Math.abs(dv) > 6) return buildGraphParabola(r, d, seed);
+    A = vert ? [h + su, k + dv] : [k + dv, k + su].map((_, i) => (i === 0 ? h + dv : k + su));
+  } else { f4 = 2 * r.pick([1, 2, 3, 4, -1, -2, -3, -4]); h = r.int(-4, 4); k = r.int(-4, 4); }
+  const c: Par = { h: q(h), k: q(k), p: q(f4, 4), vert };
+  const p = f4 / 4;
+  const F = vert ? [h, k + p] : [h + p, k];
+  const snap = Number.isInteger(p) ? 1 : 0.5;
+  const target: GraphTarget = { t: 'parabola', names: ['V', 'F'], v: [h, k], f: F, what: 'la parábola' };
+  const ord = ordinaryP(c), gen = generalP(c);
+  const given = A ? [`A = (${A[0]}, ${A[1]})`] : undefined;
+  const answer: GraphAnswerSpec = { kind: 'graph', box, snap, targets: [target], ...(given ? { given } : {}), label: 'Tu parábola' };
+  const place = 'coloca $V$ en su vértice y $F$ en su foco';
+  const pT = c.p.tex(), Ft = pt(...focus(c));
+  const opens = vert ? (p > 0 ? 'hacia arriba' : 'hacia abajo') : p > 0 ? 'hacia la derecha' : 'hacia la izquierda';
+  const readStep: Step = { text: `En la forma ordinaria $${vert ? '(x - h)^2 = 4p(y - k)' : '(y - k)^2 = 4p(x - h)'}$ el vértice es $(h, k)$ y $4p = ${f4}$, así que $p = ${pT}$: abre ${opens} y el foco está a $|p|$ del vértice sobre el eje.`, math: `V = ${pt(h, k)},\\qquad F = ${Ft}` };
+  const fig = parabolaPlot(c, A ? [{ t: 'pt', p: A, label: 'A' }] : []);
+  const answerTex = `V = ${pt(h, k)},\\quad F = ${Ft}\\qquad ${ord}`;
+  const hints = ['$4p$ es el coeficiente del término lineal en la forma ordinaria: el foco está a una distancia $|p|$ del vértice.', `Si se eleva al cuadrado la $x$, el eje es vertical (abre hacia arriba si $p > 0$); si se eleva la $y$, es horizontal.`];
+  if (d === 1 || d === 2) return {
+    ...base, prompt: `Grafica la parábola $${ord}$: ${place}.${snap === 0.5 ? ' La cuadrícula es de media unidad.' : ''}`,
+    answer, answerTex, hints, steps: [readStep, { text: 'Gráfica (con la directriz, a la misma distancia del vértice del otro lado):', plot: fig }],
+  };
+  if (d === 3) {
+    const [u, v, a0, b0] = vert ? ['x', 'y', h, k] : ['y', 'x', k, h];
+    return {
+      ...base, prompt: `Grafica la parábola $${gen}$: ${place}.${snap === 0.5 ? ' La cuadrícula es de media unidad.' : ''}`,
+      answer, answerTex, hints: ['Deja de un lado los términos en la variable al cuadrado y completa el cuadrado; luego factoriza el coeficiente de la otra variable.', ...hints.slice(0, 1)],
+      steps: [
+        { text: `Dejamos los términos en $${u}$ de un lado${a0 ? `, sumamos $${a0 * a0}$ a los dos lados para completar el cuadrado` : ''} y factorizamos el coeficiente de $${v}$:`, math: `${comb([[1, `${u}^{2}`], [-2 * a0, u]])} = ${comb([[f4, v], [-a0 * a0 - f4 * b0, '']])}${a0 ? ` \\;\\Rightarrow\\; ${sq(u, a0)} = ${comb([[f4, v], [-f4 * b0, '']])}` : ''}${b0 || !a0 ? ` \\;\\Rightarrow\\; ${ord}` : ''}` },
+        readStep, { text: 'Gráfica:', plot: fig },
+      ],
+    };
+  }
+  const Pa = A!;
+  const du = vert ? Pa[0] - h : Pa[1] - k, dv = vert ? Pa[1] - k : Pa[0] - h;
+  return {
+    ...base, prompt: `Una parábola de eje ${vert ? 'vertical' : 'horizontal'} tiene su vértice en $${named('V_0', h, k)}$ y pasa por el punto $A$. Grafícala: ${place}.${snap === 0.5 ? ' La cuadrícula es de media unidad.' : ''}`,
+    given: [`$${named('A', Pa[0], Pa[1])}$`],
+    answer, answerTex, hints: [`Con eje ${vert ? 'vertical' : 'horizontal'}: $${vert ? '(x - h)^2 = 4p(y - k)' : '(y - k)^2 = 4p(x - h)'}$. Sustituye el vértice y el punto $A$ para despejar $4p$.`, hints[0]],
+    steps: [
+      { text: 'Sustituimos el punto $A$ en la forma ordinaria con el vértice dado:', math: `${par(du)}^2 = 4p\\left(${par(dv)}\\right) \\;\\Rightarrow\\; 4p = ${f4},\\quad p = ${pT}` },
+      { text: `Ecuación: $${ord}$. El foco está a $|p|$ del vértice, ${opens}:`, math: `V = ${pt(h, k)},\\qquad F = ${Ft}` },
+      { text: 'Gráfica:', plot: fig },
+    ],
+  };
+}
+
+export const parabolaGenerators: Generator[] = [parabolaElements, parabolaEquation, graphParabola];

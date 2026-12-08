@@ -6,6 +6,7 @@ import '../ui/styles/layout.css';
 import '../ui/styles/components.css';
 import '../ui/styles/keyboard.css';
 import '../ui/styles/exam.css';
+import '../ui/styles/grapher.css';
 import { storage } from '../services/storage';
 import { registerServiceWorker } from '../services/offline';
 import { toast } from '../ui/components/toast';

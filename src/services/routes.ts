@@ -2,6 +2,7 @@
 // Módulo puro (sin DOM): lo usan el enrutador y las pruebas.
 import { AREA_SLUG, areaBySlug, type Area } from '../domain/types';
 import { encodeExam, parseExam, type ExamConfig } from '../domain/exam';
+import { decodeGraph, graphHash, type GraphLink } from '../domain/graph-link';
 
 /** Página que no es un ejercicio. */
 export type View =
@@ -12,11 +13,14 @@ export type View =
   /** simulacro en curso o sus resultados; `fixed` si la dirección tenía valores no válidos */
   | { kind: 'exam'; config: ExamConfig; fixed?: boolean }
   /** versión para imprimir (o guardar en PDF), con la clave de respuestas */
-  | { kind: 'exam-print'; config: ExamConfig; fixed?: boolean };
+  | { kind: 'exam-print'; config: ExamConfig; fixed?: boolean }
+  /** graficadora, con los objetos que traiga la dirección (si no, los guardados) */
+  | { kind: 'grapher'; graph?: GraphLink };
 
 /**
  * Interpreta el hash como página: inicio (vacío o #inicio), materia (#materia/<segmento>) o
- * simulacro (#simulacro, #simulacro/<materia>?…, #simulacro/imprimir/<materia>?…).
+ * simulacro (#simulacro, #simulacro/<materia>?…, #simulacro/imprimir/<materia>?…) o graficadora
+ * (#graficadora, #graficadora?d=3&b=…&e=…).
  * Devuelve null si el hash es de un ejercicio. Una materia desconocida lleva al inicio.
  */
 export function parseView(hash: string): View | null {
@@ -27,6 +31,11 @@ export function parseView(hash: string): View | null {
   if (m) {
     const area = areaBySlug(m[1] ?? '');
     return area ? { kind: 'area', area } : { kind: 'home' };
+  }
+  const g = /^graficadora\/?(?:\?(.*))?$/.exec(raw);
+  if (g) {
+    const graph = g[1] ? decodeGraph(g[1]) : null;
+    return graph && (graph.lines.length || graph.dim || graph.box) ? { kind: 'grapher', graph } : { kind: 'grapher' };
   }
   const e = /^simulacro(?:\/(imprimir)(?:\/|$))?\/?(.*)$/.exec(raw);
   if (e) {
@@ -45,5 +54,6 @@ export function viewHash(v: View): string {
     case 'exam-setup': return v.area ? `#simulacro/${AREA_SLUG[v.area]}` : '#simulacro';
     case 'exam': return `#simulacro/${encodeExam(v.config)}`;
     case 'exam-print': return `#simulacro/imprimir/${encodeExam(v.config)}`;
+    case 'grapher': return v.graph ? graphHash(v.graph) : '#graficadora';
   }
 }

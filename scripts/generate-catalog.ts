@@ -17,6 +17,7 @@ const KIND: Record<AnswerSpec['kind'], string> = {
   sequence: 'Lista ordenada de números', output: 'Salida de un programa (texto, línea por línea)', code: 'Función en C, C++ o Java (verificada con casos de prueba)', proof: 'Demostración por inducción, por partes',
   notes: 'Notas musicales (Do Re Mi… o C D E…, con alteraciones y, si se pide, octava)',
   vector: 'Punto o vector (coordenadas exactas o con decimales)', eq: 'Ecuación en x, y (o x, y, z), en cualquier forma equivalente', param: 'Ecuaciones paramétricas, vectoriales o simétricas (cualquier parametrización válida)',
+  graph: 'Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …)',
 };
 
 /** Nombre del tipo de respuesta en un generador: las respuestas por partes de polinomios no son demostraciones y sus listas son de raíces exactas. */
