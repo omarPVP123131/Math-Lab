@@ -103,12 +103,14 @@ function plane(p: PlotSpec): string {
     if (Math.abs(y) > 1e-9) { const xx = Math.min(Math.max(P([0, 0])[0], pad), W - pad); ticks.push(`<text x="${f(xx - 4)}" y="${f(Y + 3.5)}" class="gp-tick" text-anchor="end">${num(y)}</text>`); }
   }
   const axes: string[] = [];
-  if (y0 <= 0 && y1 >= 0) { const [, Y] = P([0, 0]); axes.push(`<line x1="${f(pad - 6)}" y1="${f(Y)}" x2="${f(W - pad + 8)}" y2="${f(Y)}" class="gp-axis" marker-end="url(#${id}a0)"/><text x="${f(W - pad + 6)}" y="${f(Y - 6)}" class="gp-axname">x</text>`); }
-  if (x0 <= 0 && x1 >= 0) { const [X] = P([0, 0]); axes.push(`<line x1="${f(X)}" y1="${f(H - pad + 6)}" x2="${f(X)}" y2="${f(pad - 8)}" class="gp-axis" marker-end="url(#${id}a0)"/><text x="${f(X + 6)}" y="${f(pad - 4)}" class="gp-axname">y</text>`); }
+  if (y0 <= 0 && y1 >= 0) { const [, Y] = P([0, 0]); axes.push(`<line x1="${f(pad - 6)}" y1="${f(Y)}" x2="${f(W - pad + 8)}" y2="${f(Y)}" class="gp-axis" marker-end="url(#${id}a0)"/><text x="${f(W - pad + 6)}" y="${f(Y - 6)}" class="gp-axname">${esc(p.axes?.[0] ?? 'x')}</text>`); }
+  if (x0 <= 0 && x1 >= 0) { const [X] = P([0, 0]); axes.push(`<line x1="${f(X)}" y1="${f(H - pad + 6)}" x2="${f(X)}" y2="${f(pad - 8)}" class="gp-axis" marker-end="url(#${id}a0)"/><text x="${f(X + 6)}" y="${f(pad - 4)}" class="gp-axname">${esc(p.axes?.[1] ?? 'y')}</text>`); }
+  const rings: string[] = [];
+  if (p.rings?.length) rings.push(...p.rings.map(r => { const [cx0, cy0] = P([0, 0]), R = r * s; return `M${f(cx0 - R)} ${f(cy0)}a${f(R)} ${f(R)} 0 1 0 ${f(2 * R)} 0a${f(R)} ${f(R)} 0 1 0 ${f(-2 * R)} 0`; }));
   const desc = plotDescription(p);
   return `<svg class="plot" viewBox="0 0 ${f(W)} ${f(H)}" width="${f(W)}" height="${f(H)}" role="img" aria-label="${esc(desc)}"><title>${esc(desc)}</title>${markers(id)}`
     + `<clipPath id="${id}c"><rect x="${pad}" y="${pad}" width="${f(W - 2 * pad)}" height="${f(H - 2 * pad)}"/></clipPath>`
-    + `${fine.length ? `<path d="${fine.join('')}" class="gp-grid gp-fine"/>` : ''}<path d="${grid.join('')}" class="gp-grid"/>${axes.join('')}${ticks.join('')}<g clip-path="url(#${id}c)">${itemsSvg(p.items, P, id)}</g></svg>`;
+    + `${fine.length ? `<path d="${fine.join('')}" class="gp-grid gp-fine"/>` : ''}<path d="${grid.join('')}" class="gp-grid"/>${rings.length ? `<path d="${rings.join('')}" class="gp-grid gp-ring"/>` : ''}${axes.join('')}${ticks.join('')}<g clip-path="url(#${id}c)">${itemsSvg(p.items, P, id)}</g></svg>`;
 }
 
 /** Perspectiva caballera: dirección en pantalla de cada eje (por unidad). */

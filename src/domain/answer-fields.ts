@@ -216,11 +216,15 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
     case 'graph': {
       const roles = graphRoles(a);
       const names = a.targets.flatMap(t => t.names);
-      const ex = names.map((n, i) => `${n} = (${i}, ${i % 2 ? -1 : 2})`).join('; ');
+      const ex = names.map((n, i) => (a.polar ? `${n} = (${i + 1}; ${(i * 45) % 360}°)` : `${n} = (${i}, ${i % 2 ? -1 : 2})`)).join('; ');
+      const dec = (v: number) => String(v).replace('.', ',');
+      const grid = a.polar
+        ? `Se ajustan a la cuadrícula polar: radios de ${dec(a.polar.dr)} en ${dec(a.polar.dr)} y ángulos de ${a.polar.deg}° en ${a.polar.deg}° (con las flechas: ↑↓ cambian el radio y ←→ el ángulo). También puedes escribir sus coordenadas, cartesianas (x, y) o polares (r; θ°).`
+        : `Se ajustan a la cuadrícula${a.snap !== 1 ? ` de ${dec(a.snap)} en ${dec(a.snap)}` : ''}. También puedes escribir sus coordenadas.`;
       return [{
         key: 'main', label: a.label ?? 'Tu gráfica', placeholder: '', examples: [],
-        help: `Arrastra los puntos (o selecciónalos y muévelos con las flechas): ${roles.join('; ')}. Se ajustan a la cuadrícula${a.snap !== 1 ? ` de ${String(a.snap).replace('.', ',')} en ${String(a.snap).replace('.', ',')}` : ''}. También puedes escribir sus coordenadas.`,
-        format: `Las coordenadas de los puntos ${names.join(', ')} en la sintaxis de la graficadora, separadas con punto y coma: «${ex}». Se admiten fracciones (1/2) y decimales con punto. ${roles.map(r => r[0].toUpperCase() + r.slice(1)).join('. ')}. La ventana es x ∈ [${a.box[0]}, ${a.box[1]}], y ∈ [${a.box[2]}, ${a.box[3]}].`,
+        help: `Arrastra los puntos (o selecciónalos y muévelos con las flechas): ${roles.join('; ')}. ${grid}`,
+        format: `Las coordenadas de los puntos ${names.join(', ')} en la sintaxis de la graficadora, separadas con punto y coma: «${ex}». Se admiten fracciones (1/2) y decimales con punto${a.polar ? '; en polares, (r; θ°) con el ángulo en grados o (r; θ) en radianes, como en GeoGebra' : ''}. ${roles.map(r => r[0].toUpperCase() + r.slice(1)).join('. ')}. La ventana es x ∈ [${a.box[0]}, ${a.box[1]}], y ∈ [${a.box[2]}, ${a.box[3]}].`,
         plainExamples: [ex],
       }];
     }
@@ -277,6 +281,7 @@ export function graphRoles(a: Extract<AnswerSpec, { kind: 'graph' }>): string[] 
       case 'circle': return `${n[0]}: el centro de ${t.what}; ${n[1]}: un punto de ella`;
       case 'parabola': return `${n[0]}: el vértice de ${t.what}; ${n[1]}: su foco`;
       case 'values': return `${n[0]}…${n[n.length - 1]}: ${t.what} en x = ${t.xs.map(x => String(x).replace('-', '−')).join(', ')} (solo suben o bajan)`;
+      case 'pointset': return `${n[0]}…${n[n.length - 1]}: ${t.what}, en cualquier orden`;
     }
   });
 }

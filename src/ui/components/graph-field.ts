@@ -9,7 +9,8 @@ export interface GraphFieldOpts { id: string; describedBy: string; label: string
 
 export function graphField(spec: GraphAnswerSpec, o: GraphFieldOpts) {
   // Ejemplo de escritura (sin dar la respuesta): las abscisas fijas se respetan.
-  const sample = spec.targets.flatMap(t => t.names.map((n, i) => `${n} = (${t.t === 'values' ? t.xs[i] : i ? 3 : 1}, ${i ? -1 : 2})`));
+  let k = 0;
+  const sample = spec.targets.flatMap(t => t.names.map((n, i) => (spec.polar ? `${n} = (${(k % 3) + 1}; ${(k++ * 45) % 360}°)` : `${n} = (${t.t === 'values' ? t.xs[i] : i ? 3 : 1}, ${i ? -1 : 2})`)));
   const input = h('input', {
     class: 'notes-field gi-field', id: o.id, type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
     'aria-describedby': o.describedBy, 'aria-label': `${o.label}: coordenadas de los puntos`,

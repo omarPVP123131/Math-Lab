@@ -49,6 +49,8 @@ const nameOf = (label: string | undefined, upper: boolean) => {
   const plain = label.trim().replace(/ℓ/g, 'l').replace(/[₀-₉]/g, c => String(c.charCodeAt(0) - 0x2080));
   const m = /^([A-Za-z])(?:_?\{?(\d+)\}?)?$/.exec(plain);
   if (!m || (upper && !/[A-Z]/.test(m[1])) || (!upper && !/[a-z]/.test(m[1]))) return null;
+  // x, y, z son las variables y e, i constantes de la graficadora: no sirven como nombre (el vector z de un complejo).
+  if (!m[2] && /^[xyzei]$/.test(m[1])) return null;
   return m[2] ? `${m[1]}_${m[2]}` : m[1];
 };
 

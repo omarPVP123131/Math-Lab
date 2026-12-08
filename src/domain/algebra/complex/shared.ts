@@ -73,11 +73,11 @@ export function toPolarSteps(z: CS, name = 'z'): { steps: Step[]; r: Surd; t: Q 
   const steps: Step[] = [];
   const a = z.re, b = z.im;
   const sq = (s: Surd) => (s.sign() < 0 || s.isCompound() || !s.isRational()) ? `\\left(${s.tex()}\\right)` : s.tex();
-  steps.push({ text: `Módulo de $${name} = ${z.tex()}$:`, math: `|${name}| = \\sqrt{${sq(a)}^2 + ${sq(b)}^2} = \\sqrt{${z.norm2().tex()}} = ${r.tex()}` });
+  steps.push({ text: `Módulo de $${name} = ${z.tex()}$:`, math: `\\begin{aligned} |${name}| &= \\sqrt{${sq(a)}^2 + ${sq(b)}^2} \\\\ &= \\sqrt{${z.norm2().tex()}} = ${r.tex()} \\end{aligned}` });
   if (!a.isZero() && !b.isZero()) {
     const ref = argExact(new CS(a.sign() < 0 ? a.neg() : a, b.sign() < 0 ? b.neg() : b))!;
     const ratio = b.mul(a.inv() ?? Surd.ONE);
-    steps.push({ text: `El punto está ${quadrantText(z)}. Ángulo de referencia:`, math: `\\alpha = \\arctan\\left|\\dfrac{${b.tex()}}{${a.tex()}}\\right| = \\arctan\\left(${(ratio.sign() < 0 ? ratio.neg() : ratio).tex()}\\right) = ${angleTex(ref)}` });
+    steps.push({ text: `El punto está ${quadrantText(z)}. Ángulo de referencia:`, math: `\\begin{aligned} \\alpha &= \\arctan\\left|\\dfrac{${b.tex()}}{${a.tex()}}\\right| \\\\ &= \\arctan\\left(${(ratio.sign() < 0 ? ratio.neg() : ratio).tex()}\\right) = ${angleTex(ref)} \\end{aligned}` });
     const quad = a.sign() > 0 ? (b.sign() > 0 ? 'I' : 'IV') : (b.sign() > 0 ? 'II' : 'III');
     const rule = { I: '\\theta = \\alpha', II: '\\theta = \\pi - \\alpha', III: '\\theta = -\\pi + \\alpha', IV: '\\theta = -\\alpha' }[quad];
     steps.push({ text: `Ajustamos según el cuadrante ${quad} (argumento principal en $(-\\pi, \\pi]$):`, math: `${rule} = ${angleTex(t)}` });

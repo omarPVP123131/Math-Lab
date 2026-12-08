@@ -222,7 +222,7 @@ export interface AudioSpec { events: { p: string[]; t: number; d: number; v?: nu
  * `box` = [xmin, xmax, ymin, ymax], misma escala en los dos ejes) o en el espacio (`dim` 3, `box` = largo de los ejes
  * [x, y, z], en perspectiva caballera). `mark` resalta un elemento (el de la respuesta).
  */
-export interface PlotSpec { dim: 2 | 3; box: number[]; items: PlotItem[]; caption?: string; /** cuadrícula fina (en el plano), para leer coordenadas en la gráfica */ minor?: number }
+export interface PlotSpec { dim: 2 | 3; box: number[]; items: PlotItem[]; caption?: string; /** cuadrícula fina (en el plano), para leer coordenadas en la gráfica */ minor?: number; /** nombres de los ejes del plano (['Re', 'Im']…; por omisión x, y) */ axes?: [string, string]; /** circunferencias de estos radios centradas en el origen, punteadas (plano complejo) */ rings?: number[] }
 export type PlotItem =
   | { t: 'pt'; p: number[]; label?: string; mark?: boolean }
   /** `src`: la curva en la sintaxis de la graficadora («x^2 + y^2 = 9»), para abrirla allí con exactitud */
@@ -318,7 +318,16 @@ export type AnswerSpec =
  * `given`: objetos fijos en la sintaxis de la graficadora (la función dada…); `givenLabels`: su rótulo en el lienzo
  * si no es su nombre ('' = el nombre), p. ej. «f′» para «g(x) = …».
  */
-export interface GraphAnswerSpec { kind: 'graph'; box: number[]; snap: number; targets: GraphTarget[]; given?: string[]; givenLabels?: string[]; label?: string }
+export interface GraphAnswerSpec {
+  kind: 'graph'; box: number[]; snap: number; targets: GraphTarget[]; given?: string[]; givenLabels?: string[]; label?: string;
+  /**
+   * Cuadrícula polar (desde 0.45.0; plano complejo): los puntos se ajustan a radios múltiplos de `dr` y ángulos
+   * múltiplos de `deg` grados en lugar de a la cuadrícula `snap`, y se escriben también como (r; θ°).
+   */
+  polar?: { dr: number; deg: number };
+  /** nombres de los ejes (p. ej. ['Re', 'Im'] en el plano complejo; por omisión x, y) */
+  axes?: [string, string];
+}
 /**
  * Un objeto que el alumno construye con puntos movibles (`names`, sus nombres en la respuesta):
  * - `point`: un punto (un máximo, un vértice…); `what` lo nombra en los mensajes;
@@ -334,7 +343,9 @@ export type GraphTarget =
   | { t: 'line'; names: [string, string]; abc: number[]; what: string }
   | { t: 'circle'; names: [string, string]; c: number[]; r2: number; what: string }
   | { t: 'parabola'; names: [string, string]; v: number[]; f: number[]; what: string }
-  | { t: 'values'; names: string[]; xs: number[]; ys: number[]; tol: number; what: string; bars?: number[][] };
+  | { t: 'values'; names: string[]; xs: number[]; ys: number[]; tol: number; what: string; bars?: number[][] }
+  /** puntos `ps` en cualquier orden (las raíces de un complejo); con `polygon`, el lienzo los une por ángulo */
+  | { t: 'pointset'; names: string[]; ps: number[][]; what: string; polygon?: boolean };
 
 /** Tipos de respuesta que puede tener una parte de una demostración. */
 export type ProofPartSpec = Extract<AnswerSpec, { kind: 'number' | 'integer' | 'poly' | 'nexpr' | 'choice' | 'complexList' | 'fx' | 'interval' | 'reals' | 'vector' | 'eq' | 'param' }>;

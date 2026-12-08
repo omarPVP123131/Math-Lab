@@ -27,6 +27,15 @@ export function parseHandles(text: string): Map<string, number[]> {
   const re = /([A-Za-z][A-Za-z]*(?:_?\{?\d+\}?)?|[A-Za-z][₀-₉]+)\s*=\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(src))) {
+    // Coordenadas polares como en GeoGebra: (r; θ°) en grados o (r; θ) en radianes (con π: «(2; pi/3)»).
+    // Solo con ° o π en el ángulo: «(1; 2)» sigue siendo el punto cartesiano (1, 2).
+    const pol = !/,(?![^()]*\))/.test(m[2]) && m[2].split(/;(?![^()]*\))/);
+    if (pol && pol.length === 2 && /°|\\circ|π|pi/.test(pol[1])) {
+      const deg = /°|\^\{?\\circ\}?/.test(pol[1]);
+      const r = num(pol[0]), th = num(pol[1].replace(/°|\^\{?\\circ\}?/g, '').replace(/π/g, 'pi')) * (deg ? Math.PI / 180 : 1);
+      out.set(handleKey(m[1]), [clean(r * Math.cos(th)), clean(r * Math.sin(th))]);
+      continue;
+    }
     const parts = m[2].split(/[,;](?![^()]*\))/);
     if (parts.length !== 2) throw new GraphError(`El punto ${handleLabel(m[1])} lleva dos coordenadas: ${handleLabel(m[1])} = (x, y).`);
     out.set(handleKey(m[1]), parts.map(num));
@@ -34,6 +43,23 @@ export function parseHandles(text: string): Map<string, number[]> {
   const rest = src.replace(re, '').replace(/[;,\s]/g, '');
   if (rest) throw new GraphError('Escribe cada punto así: A = (1, 2), separados con punto y coma.');
   return out;
+}
+
+/** Quita el ruido de coma flotante (cos 90° = 6e-17). */
+const clean = (v: number) => (Math.abs(v - Math.round(v)) < 1e-12 ? Math.round(v) : v);
+/** Punto más cercano de la cuadrícula polar (radios múltiplos de dr, ángulos múltiplos de deg grados). */
+export function snapPolar(p: number[], polar: { dr: number; deg: number }): number[] {
+  const r = Math.round(Math.hypot(p[0], p[1]) / polar.dr) * polar.dr;
+  if (r < 1e-12) return [0, 0];
+  const st = (polar.deg * Math.PI) / 180, th = Math.round(Math.atan2(p[1], p[0]) / st) * st;
+  return [clean(r * Math.cos(th)), clean(r * Math.sin(th))];
+}
+/** (r, θ en grados en [0, 360)) de un punto. */
+export function toPolarDeg(p: number[]): [number, number] {
+  const r = Math.hypot(p[0], p[1]);
+  let t = (Math.atan2(p[1], p[0]) * 180) / Math.PI;
+  if (t < -1e-9) t += 360;
+  return [r, Math.abs(t - Math.round(t)) < 1e-6 ? Math.round(t) % 360 : t];
 }
 
 const same = (a: number[], b: number[]) => Math.abs(a[0] - b[0]) < EPS && Math.abs(a[1] - b[1]) < EPS;
@@ -84,6 +110,19 @@ function judge(t: GraphTarget, P: (n: string) => number[]): Verdict {
       if (!bad.length) return { ok: true, msg: '' };
       const list = bad.length === 1 ? bad[0] : `${bad.slice(0, -1).join(', ')} y ${bad[bad.length - 1]}`;
       return { ok: false, half: bad.length < t.names.length, msg: `en ${t.what} no ${bad.length === 1 ? 'es correcta la altura' : 'son correctas las alturas'} en ${list}` };
+    }
+    case 'pointset': {
+      // En cualquier orden: cada punto colocado debe ser uno distinto de los pedidos.
+      const left = t.ps.map(p => [...p]);
+      const wrong: string[] = [];
+      for (const n of t.names) {
+        const p = P(n), k = left.findIndex(q => same(p, q));
+        if (k >= 0) left.splice(k, 1); else wrong.push(handleLabel(n));
+      }
+      if (!wrong.length) return { ok: true, msg: '' };
+      const list = wrong.length === 1 ? wrong[0] : `${wrong.slice(0, -1).join(', ')} y ${wrong[wrong.length - 1]}`;
+      const good = t.names.length - wrong.length;
+      return { ok: false, half: good > 0, msg: `${good ? `${good} de los ${t.names.length} puntos de ${t.what} están bien, pero ` : `ningún punto de ${t.what} es correcto: `}${wrong.length === 1 ? `${list} no es uno de ellos (o repite otro)` : `${list} no lo son (o se repiten)`}` };
     }
   }
 }
@@ -155,13 +194,18 @@ export function graphSolution(spec: GraphAnswerSpec): Map<string, number[]> | nu
       }
       case 'parabola': out.set(t.names[0], t.v); out.set(t.names[1], t.f); break;
       case 'values': t.names.forEach((n, i) => out.set(n, [t.xs[i], t.ys[i]])); break;
+      case 'pointset': t.names.forEach((n, i) => out.set(n, t.ps[i])); break;
     }
   }
   return out;
 }
 
-/** «A = (1, 2); B = (3, -1)» */
-export const handlesText = (m: Map<string, number[]>) => [...m].map(([n, p]) => `${n} = (${p.map(v => String(Math.round(v * 1e6) / 1e6)).join(', ')})`).join('; ');
+/** «A = (1, 2); B = (3, -1)»; con cuadrícula polar, los puntos que no tienen coordenadas exactas, como «A = (2; 30°)». */
+export const handlesText = (m: Map<string, number[]>, spec?: Pick<GraphAnswerSpec, 'polar'>) => [...m].map(([n, p]) => {
+  const exact = p.every(v => Math.abs(v * 1e6 - Math.round(v * 1e6)) < 1e-6);
+  if (spec?.polar && !exact) { const [r, t] = toPolarDeg(p); return `${n} = (${String(Math.round(r * 1e6) / 1e6)}; ${String(Math.round(t * 1e6) / 1e6)}°)`; }
+  return `${n} = (${p.map(v => String(Math.round(v * 1e6) / 1e6)).join(', ')})`;
+}).join('; ');
 
 /** ¿Están todos los objetos dentro de la cuadrícula y de la ventana? (para las pruebas de los generadores) */
 export function graphSolvable(spec: GraphAnswerSpec): boolean {
@@ -169,6 +213,7 @@ export function graphSolvable(spec: GraphAnswerSpec): boolean {
   if (!s) return false;
   const inBox = (p: number[]) => p[0] >= spec.box[0] - EPS && p[0] <= spec.box[1] + EPS && p[1] >= spec.box[2] - EPS && p[1] <= spec.box[3] + EPS;
   const onGrid = (v: number) => Math.abs(v / spec.snap - Math.round(v / spec.snap)) < 1e-7;
+  if (spec.polar) return [...s.values()].every(p => inBox(p) && same(snapPolar(p, spec.polar!), p));
   return [...s.values()].every(p => inBox(p) && onGrid(p[0]) && onGrid(p[1]));
 }
 
@@ -178,14 +223,28 @@ export function graphStart(spec: GraphAnswerSpec): Map<string, number[]> {
   const g = (v: number) => Math.round(v / s) * s;
   const out = new Map<string, number[]>();
   const free = spec.targets.flatMap(t => (t.t === 'values' ? [] : t.names));
+  const put = (p: number[]) => (spec.polar ? snapPolar(p, spec.polar) : [g(p[0]), g(p[1])]);
+  // Con cuadrícula polar, los puntos esperan en una circunferencia que no es la de ninguna respuesta, separados
+  // por el paso angular (desde 195°), para que no se encimen.
+  const sol = spec.polar ? graphSolution(spec) : null;
+  const used = new Set(sol ? [...sol.values()].map(p => Math.round(Math.hypot(p[0], p[1]) / spec.polar!.dr)) : []);
+  const kMax = spec.polar ? Math.max(1, Math.floor((0.9 * Math.min(-x0, x1, -y0, y1)) / spec.polar.dr)) : 0;
+  let kTray = kMax;
+  while (spec.polar && kTray > 1 && used.has(kTray)) kTray--;
+  if (used.has(kTray)) kTray = kMax;
   const make = (row: number) => {
     out.clear();
-    free.forEach((n, i) => out.set(n, [g(x0 + ((i + 1) * (x1 - x0)) / (free.length + 1)), g(y0 + (y1 - y0) * (0.12 + 0.1 * row) + (i % 2) * s)]));
+    if (spec.polar) {
+      const { dr, deg } = spec.polar;
+      free.forEach((n, i) => { const t = ((180 + deg * (i + 1 + row)) * Math.PI) / 180; out.set(n, snapPolar([kTray * dr * Math.cos(t), kTray * dr * Math.sin(t)], spec.polar!)); });
+      return;
+    }
+    free.forEach((n, i) => out.set(n, put([x0 + ((i + 1) * (x1 - x0)) / (free.length + 1), y0 + (y1 - y0) * (0.12 + 0.1 * row) + (i % 2) * s])));
     for (const t of spec.targets) if (t.t === 'values') t.names.forEach((n, i) => out.set(n, [t.xs[i], g(Math.max(y0, Math.min(y1, 0)))]));
   };
   for (let row = 0; row < 6; row++) {
     make(row);
-    if (checkGraph(spec, handlesText(out)).status !== 'correct') break;
+    if (checkGraph(spec, handlesText(out, spec)).status !== 'correct') break;
   }
   return out;
 }

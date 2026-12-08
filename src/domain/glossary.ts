@@ -1276,7 +1276,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     id: 'argument', section: 'complex', tex: R`\theta`, name: 'Argumento',
     meaning: R`Ángulo que forma el segmento del origen a $z$ con el eje real positivo, medido en radianes. También se escribe $\arg z$. Está determinado salvo múltiplos de $2\pi$.`,
     example: R`El argumento de $i$ es $\tfrac{\pi}{2}$.`,
-    commands: [R`\theta`],
+    commands: [R`\theta`, R`\arg`],
   },
   {
     id: 'reference', section: 'complex', tex: R`\alpha`, name: 'Ángulo de referencia',

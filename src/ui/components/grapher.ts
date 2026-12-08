@@ -18,6 +18,10 @@ export interface GrapherOpts {
   height?: number;
   /** cuadrícula a la que se ajustan los puntos arrastrados (si no, una fracción de la cuadrícula visible) */
   snap?: number;
+  /** cuadrícula polar (radios múltiplos de dr, ángulos múltiplos de deg grados): se dibuja y los puntos se ajustan a ella */
+  polar?: { dr: number; deg: number };
+  /** nombres de los ejes (por omisión x, y) */
+  axisNames?: [string, string];
   /** la rueda del ratón acerca siempre (página de la graficadora) o solo con Ctrl (dentro de un ejercicio) */
   wheel?: 'always' | 'ctrl';
   /** se movió un punto libre: el dueño actualiza los renglones y llama a set() */
@@ -93,6 +97,15 @@ export function Grapher(o: GrapherOpts): GrapherApi {
 
   const snapStep = () => o.snap ?? niceStep(W / s, Math.max(4, W / 90)) / 4;
   const snap = (v: number) => { const st = snapStep(); return Math.round(Math.round(v / st) * st * 1e9) / 1e9; };
+  /** Ajuste de un punto: a la cuadrícula polar si la hay; si no, a la cartesiana. */
+  const snapPt = (p: number[]): number[] => {
+    if (!o.polar) return [snap(p[0]), snap(p[1])];
+    const r = Math.round(Math.hypot(p[0], p[1]) / o.polar.dr) * o.polar.dr;
+    if (r < 1e-12) return [0, 0];
+    const st = (o.polar.deg * Math.PI) / 180, th = Math.round(Math.atan2(p[1], p[0]) / st) * st;
+    const c = (v: number) => (Math.abs(v - Math.round(v)) < 1e-12 ? Math.round(v) : v);
+    return [c(r * Math.cos(th)), c(r * Math.sin(th))];
+  };
 
   function arrow(x1: number, y1: number, x2: number, y2: number, cls: string, size = 9): string {
     const a = Math.atan2(y2 - y1, x2 - x1);
@@ -176,10 +189,18 @@ export function Grapher(o: GrapherOpts): GrapherApi {
       if (k !== 0 && py > 12 && py < H - 8) ticks.push(`<text x="${f1(tickX - 5)}" y="${f1(py + 4)}" text-anchor="end" class="gr-tick">${fmt(y).replace('-', '−')}</text>`);
     }
     const axes: string[] = [];
-    if (ax >= 0 && ax <= H) axes.push(`<line x1="0" y1="${f1(ax)}" x2="${W}" y2="${f1(ax)}" class="gr-axis"/>${arrow(W - 10, ax, W - 1, ax, 'gr-axhead')}<text x="${W - 14}" y="${f1(ax - 8)}" class="gr-axname">x</text>`);
-    if (ay >= 0 && ay <= W) axes.push(`<line x1="${f1(ay)}" y1="${H}" x2="${f1(ay)}" y2="0" class="gr-axis"/>${arrow(ay, 10, ay, 1, 'gr-axhead')}<text x="${f1(ay + 9)}" y="14" class="gr-axname">y</text>`);
+    const [nx, ny] = o.axisNames ?? ['x', 'y'];
+    if (ax >= 0 && ax <= H) axes.push(`<line x1="0" y1="${f1(ax)}" x2="${W}" y2="${f1(ax)}" class="gr-axis"/>${arrow(W - 10, ax, W - 1, ax, 'gr-axhead')}<text x="${W - 8 - 8 * nx.length}" y="${f1(ax - 8)}" class="gr-axname">${esc(nx)}</text>`);
+    if (ay >= 0 && ay <= W) axes.push(`<line x1="${f1(ay)}" y1="${H}" x2="${f1(ay)}" y2="0" class="gr-axis"/>${arrow(ay, 10, ay, 1, 'gr-axhead')}<text x="${f1(ay + 9)}" y="14" class="gr-axname">${esc(ny)}</text>`);
+    // Cuadrícula polar: circunferencias cada dr y rayos cada deg grados (hasta la esquina más lejana visible).
+    const polar: string[] = [];
+    if (o.polar) {
+      const rmax = Math.max(...[[x0, y0], [x0, y1], [x1, y0], [x1, y1]].map(([a, b]) => Math.hypot(a, b)));
+      for (let r = o.polar.dr; r <= rmax && r * s < 1e5; r += o.polar.dr) { const R = r * s; polar.push(`M${f1(X(0) - R)} ${f1(Y(0))}a${f1(R)} ${f1(R)} 0 1 0 ${f1(2 * R)} 0a${f1(R)} ${f1(R)} 0 1 0 ${f1(-2 * R)} 0`); }
+      for (let a = 0; a < 360; a += o.polar.deg) { const t = (a * Math.PI) / 180; polar.push(`M${f1(X(0))} ${f1(Y(0))}L${f1(X(rmax * Math.cos(t)))} ${f1(Y(rmax * Math.sin(t)))}`); }
+    }
     const ds = scene.draw({ dim: 2, box: box(), px: W });
-    return `<path d="${gridMinor.join('')}" class="gr-grid minor"/><path d="${grid.join('')}" class="gr-grid"/>${axes.join('')}${ticks.join('')}${itemsSvg(ds, q => [X(q[0]), Y(q[1])])}`;
+    return `${o.polar ? '' : `<path d="${gridMinor.join('')}" class="gr-grid minor"/>`}<path d="${grid.join('')}" class="gr-grid${o.polar ? ' minor' : ''}"/>${polar.length ? `<path d="${polar.join('')}" class="gr-grid polar"/>` : ''}${axes.join('')}${ticks.join('')}${itemsSvg(ds, q => [X(q[0]), Y(q[1])])}`;
   }
 
   function render3(): string {
@@ -288,7 +309,7 @@ export function Grapher(o: GrapherOpts): GrapherApi {
     if (dragging) {
       const [px, py] = local(ev);
       const [wx, wy] = toWorld(px, py);
-      move(dragging, [snap(wx), snap(wy)]);
+      move(dragging, snapPt([wx, wy]));
       return;
     }
     const r = svg.getBoundingClientRect(), k = W / r.width;
@@ -317,7 +338,12 @@ export function Grapher(o: GrapherOpts): GrapherApi {
       const v = scene.value(name);
       if (Array.isArray(v)) {
         const st = snapStep() * (ev.shiftKey ? 4 : 1), [ddx, ddy] = arrows[ev.key];
-        move(name, [snap(v[0] + ddx * st), snap(v[1] + ddy * st)]);
+        if (o.polar) {
+          // ↑↓ cambian el radio y ←→ el ángulo (← en sentido contrario a las agujas del reloj).
+          const k = ev.shiftKey ? 3 : 1;
+          const r = Math.max(0, Math.hypot(v[0], v[1]) + ddy * o.polar.dr * k), t = Math.atan2(v[1], v[0]) - (ddx * k * o.polar.deg * Math.PI) / 180;
+          move(name, snapPt([r * Math.cos(t), r * Math.sin(t)]));
+        } else move(name, [snap(v[0] + ddx * st), snap(v[1] + ddy * st)]);
         o.onDragEnd?.(name);
       }
       ev.preventDefault();

@@ -6,6 +6,27 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.45.0] — 2026-12-08
+
+**Álgebra superior: el plano complejo con respuesta graficada — ubicar complejos, la forma polar y las raíces n-ésimas como polígono regular.**
+
+### Añadido
+
+- **Ubica en el plano complejo** (`c-plane`, Números complejos): colocar puntos en el plano de Argand (ejes Re e Im). Básico: $z$, su conjugado y su opuesto (reflejos); Normal: $z + w$ (regla del paralelogramo), $z - w$ e $iz$ (giro de 90°) con $z$ y $w$ dibujados; Intermedio: $zw$, $z^2$ y $(1 \pm i)z$ (giro de 45° y estiramiento por $\sqrt{2}$); Difícil: resolver $\alpha z + \beta \bar{z} = \gamma$ (sistema 2×2 por partes real e imaginaria, regla de Cramer) y ubicar $z$ y $z^2$.
+- **Ubica en forma polar** (`c-polarg`): con la **cuadrícula polar** (circunferencias de radio entero y rayos cada 15°). Básico: complejos en forma trigonométrica y exponencial (ángulos negativos incluidos) y el conjugado; Normal: producto, cociente y cuadrado sin pasar a binómica; Intermedio: potencias por De Moivre de $1 \pm i$, $\sqrt{3} \pm i$, $\tfrac{1}{2} + \tfrac{\sqrt{3}}{2}i$…; Difícil: $w = \dfrac{u^a v^b}{s^c}$ y su conjugado.
+- **Dibuja las raíces n-ésimas** (`c-rootsg`): colocar las $n$ raíces en cualquier orden; el lienzo las une en el polígono regular. Hasta $n = 8$, ecuaciones que hay que despejar ($\alpha z^n = \beta$, $z^n + c = 0$) y, en Difícil, raíces quintas con rayos cada 18°.
+- Respuestas graficadas: cuadrícula polar (`polar`, los puntos se ajustan al radio y al ángulo; con las flechas, ↑↓ cambian el radio y ←→ el ángulo), conjuntos de puntos en cualquier orden (`pointset`, con medio crédito si algunos están bien) y nombres de los ejes (`axes`). Las coordenadas se escriben también en polares, como en GeoGebra: `(2; 30°)` o `(2; pi/6)`; `(1; 2)` sigue siendo el punto cartesiano.
+- Gráficas de las soluciones con ejes Re e Im y circunferencias punteadas (`rings`).
+
+### Cambiado
+
+- El catálogo tiene 179 tipos en 41 temas.
+- Pasar a forma polar (en todos los ejercicios de complejos): el módulo y el ángulo de referencia se escriben en dos renglones, para que quepan en el celular.
+
+### Corregido
+
+- Al abrir la gráfica de una solución en la graficadora, un vector rotulado $z$ (o $x$, $y$, $e$, $i$) ya no choca con las variables y constantes: se escribe sin nombre.
+
 ## [0.44.0] — 2026-12-08
 
 **Cálculo: leer gráficas — la de f′ para estudiar f, y la de f para calcular integrales.**
@@ -1314,7 +1335,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.44.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.45.0...HEAD
+[0.45.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.42.1...v0.43.0
 [0.42.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.42.0...v0.42.1

@@ -953,11 +953,14 @@ Notación del tema: [glosario](glosario.md#números-complejos).
 | Id | Tipo | Respuesta |
 |---|---|---|
 | `c-ops` | Operaciones en forma binómica | Número complejo |
+| `c-plane` | Ubica en el plano complejo | Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …) |
 | `c-div` | División de complejos | Número complejo |
 | `c-powi` | Potencias de i | Número complejo |
 | `c-polar` | Forma polar y exponencial | Módulo y argumento; número complejo |
+| `c-polarg` | Ubica en forma polar | Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …) |
 | `c-moivre` | Potencias (De Moivre) | Número complejo |
 | `c-roots` | Raíces n-ésimas | Módulo común y lista de argumentos |
+| `c-rootsg` | Dibuja las raíces n-ésimas | Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …) |
 | `c-eq` | Ecuaciones en ℂ | Lista de números complejos; número complejo |
 
 ### Operaciones en forma binómica (`c-ops`)
@@ -983,6 +986,28 @@ Respuesta: $54 + 54i$ · 2 pasos de solución · 2 pistas
 Campos de respuesta:
 
 - `main`: Un número complejo en forma binómica a + bi: una sola parte real y una sola parte imaginaria, con i como factor una única vez, sin i en denominadores y sin funciones por evaluar (cos, sen, e, módulo, conjugado). Ejemplos: `3 - 2i`, `3/5 + 4/5 i`, `\frac{3}{5}+\frac{4}{5}i`, `sqrt(3) + i`, `-1 + √3 i`.
+
+### Ubica en el plano complejo (`c-plane`)
+
+Colocar complejos en el plano de Argand: z, su conjugado y su opuesto; la suma (regla del paralelogramo), la resta y el producto por i (un giro de 90°); productos y cuadrados; y la solución de una ecuación con z y su conjugado.
+
+**Ejemplo, nivel Básico** — `c-plane/1/7`
+
+> Ubica en el plano complejo $z = -5 + i$ (punto $A$), su conjugado $\bar{z}$ (punto $B$) y su opuesto $-z$ (punto $C$).
+
+Respuesta: $\begin{gathered} z = -5 + i \\ \bar{z} = -5 - i \\ -z = 5 - i \end{gathered}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `c-plane/4/7`
+
+> Resuelve la ecuación y ubica su solución $z$ (punto $A$) y $z^{2}$ (punto $B$) en el plano complejo.
+>
+> $$2z - \bar{z} = -1 - 6i$$
+
+Respuesta: $\begin{gathered} z = -1 - 2i \\ z^{2} = -3 + 4i \end{gathered}$ · 6 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las coordenadas de los puntos A, B, C en la sintaxis de la graficadora, separadas con punto y coma: «A = (0, 2); B = (1, -1); C = (2, 2)». Se admiten fracciones (1/2) y decimales con punto. A: z. B: el conjugado z̄. C: el opuesto −z. La ventana es x ∈ [-6, 6], y ∈ [-6, 6]. Ejemplos: `A = (0, 2); B = (1, -1); C = (2, 2)`.
 
 ### División de complejos (`c-div`)
 
@@ -1064,6 +1089,30 @@ Campos de respuesta (número complejo):
 
 - `main`: Un número complejo en forma binómica a + bi: una sola parte real y una sola parte imaginaria, con i como factor una única vez, sin i en denominadores y sin funciones por evaluar (cos, sen, e, módulo, conjugado). Ejemplos: `3 - 2i`, `3/5 + 4/5 i`, `\frac{3}{5}+\frac{4}{5}i`, `sqrt(3) + i`, `-1 + √3 i`.
 
+### Ubica en forma polar (`c-polarg`)
+
+Colocar complejos dados en forma polar o exponencial (distancia al origen y ángulo) y, con la cuadrícula polar, productos y cocientes (se multiplican los módulos y se suman los argumentos), potencias por De Moivre y expresiones con varias potencias.
+
+**Ejemplo, nivel Básico** — `c-polarg/1/7`
+
+> Ubica $z_1$ (punto $A$), $z_2$ (punto $B$) y el conjugado $\bar{z}_1$ (punto $C$) en el plano complejo. La cuadrícula es polar: circunferencias de radio 1, 2, 3… y rayos cada 15°.
+>
+> $$\begin{gathered} z_{1} = \left(\cos \frac{11\pi}{6} + i\sin \frac{11\pi}{6}\right) \\ z_{2} = e^{\pi i} \end{gathered}$$
+
+Respuesta: $\begin{gathered} z_{1}:\ r = 1,\ \theta = 330^{\circ} \\ z_{2}:\ r = 1,\ \theta = 180^{\circ} \\ \bar{z}_{1}:\ r = 1,\ \theta = 30^{\circ} \end{gathered}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `c-polarg/4/7`
+
+> Sin desarrollar las potencias, ubica $w$ (punto $A$) y su conjugado $\bar{w}$ (punto $B$) en la cuadrícula polar.
+>
+> $$w = \dfrac{\left(-\sqrt{3} + i\right)^{4}\left(\frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{2}i\right)^{2}}{\left(\sqrt{3} - i\right)^{3}}$$
+
+Respuesta: $\begin{gathered} w:\ r = 2,\ \theta = 60^{\circ} \\ \bar{w}:\ r = 2,\ \theta = 300^{\circ} \end{gathered}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las coordenadas de los puntos A, B, C en la sintaxis de la graficadora, separadas con punto y coma: «A = (1; 0°); B = (2; 45°); C = (3; 90°)». Se admiten fracciones (1/2) y decimales con punto; en polares, (r; θ°) con el ángulo en grados o (r; θ) en radianes, como en GeoGebra. A: z₁. B: z₂. C: el conjugado de z₁. La ventana es x ∈ [-3.5, 3.5], y ∈ [-3.5, 3.5]. Ejemplos: `A = (1; 0°); B = (2; 45°); C = (3; 90°)`.
+
 ### Potencias (De Moivre) (`c-moivre`)
 
 Potencias grandes vía forma polar.
@@ -1112,6 +1161,30 @@ Campos de respuesta:
 
 - `r`: El módulo común de todas las raíces (exacto). Ejemplos: `2`, `sqrt(2)`, `2sqrt(2)`.
 - `t`: Los n argumentos separados por comas, en radianes o grados. Cada uno se compara módulo 2π; el orden no importa. Ejemplos: `pi/6, 5pi/6, 3pi/2`, `30°, 150°, 270°`.
+
+### Dibuja las raíces n-ésimas (`c-rootsg`)
+
+Dibujar las n raíces de un complejo en la cuadrícula polar: todas tienen el mismo módulo y están separadas por 360°/n, así que son los vértices de un polígono regular. Incluye las raíces de la unidad y ecuaciones que hay que despejar.
+
+**Ejemplo, nivel Básico** — `c-rootsg/1/7`
+
+> Dibuja en la cuadrícula polar las 2 raíces de la ecuación: coloca los puntos $Z_0, \ldots, Z_{1}$ (en cualquier orden). La cuadrícula tiene circunferencias de radio 1, 2, 3 y rayos cada 15°.
+>
+> $$z^{2} = -i$$
+
+Respuesta: $\begin{gathered} |z_k| = 1 \\ \theta_k = 315^{\circ} + k\cdot 180^{\circ} \end{gathered}$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `c-rootsg/4/7`
+
+> Dibuja en la cuadrícula polar las 6 raíces de la ecuación: coloca los puntos $Z_0, \ldots, Z_{5}$ (en cualquier orden). La cuadrícula tiene circunferencias de radio 1, 2, 3 y rayos cada 15°.
+>
+> $$2i\,z^{6} = 128$$
+
+Respuesta: $\begin{gathered} |z_k| = 2 \\ \theta_k = 345^{\circ} + k\cdot 60^{\circ} \end{gathered}$ · 6 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las coordenadas de los puntos Z_0, Z_1, Z_2 en la sintaxis de la graficadora, separadas con punto y coma: «Z_0 = (1; 0°); Z_1 = (2; 45°); Z_2 = (3; 90°)». Se admiten fracciones (1/2) y decimales con punto; en polares, (r; θ°) con el ángulo en grados o (r; θ) en radianes, como en GeoGebra. Z₀…Z₂: las 3 raíces, en cualquier orden. La ventana es x ∈ [-3.5, 3.5], y ∈ [-3.5, 3.5]. Ejemplos: `Z_0 = (1; 0°); Z_1 = (2; 45°); Z_2 = (3; 90°)`.
 
 ### Ecuaciones en ℂ (`c-eq`)
 

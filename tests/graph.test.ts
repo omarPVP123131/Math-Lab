@@ -5,7 +5,7 @@ import { marchingSquares, sampleFunction, roots, planeInCube, clipLine, niceStep
 import { decodeGraph, encodeGraph, graphHash, plotToLines } from '../src/domain/graph-link';
 import { parseView, viewHash } from '../src/services/routes';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
-import { checkGraph, graphSolution, graphSolvable, graphStart, handleKey, handlesText, parseHandles } from '../src/checking/graph';
+import { checkGraph, graphSolution, graphSolvable, graphStart, handleKey, handlesText, parseHandles, snapPolar } from '../src/checking/graph';
 import type { GraphAnswerSpec } from '../src/domain/types';
 
 let failed = 0, checks = 0;
@@ -267,6 +267,80 @@ for (const bad of ['2 +', '(1, 2', 'sin()', '1 2 )', '#', 'Foo(2)']) {
       if (inside !== y > 0) { agree = false; break; }
     }
     ok(agree, `cg-sign/${d}/${seed}: crecimiento = donde la f′ dibujada es positiva`);
+  }
+}
+
+// ── Plano complejo (0.45.0): cuadrícula polar, conjunto de puntos y oráculo con aritmética compleja ──
+{
+  const st = (spec: GraphAnswerSpec, text: string) => checkGraph(spec, text).status;
+  // Coordenadas polares al escribir: (r; θ°), (r; π/3); «(1; 2)» sigue siendo cartesiano.
+  ok(nearV(parseHandles('A = (2; 30°)').get('A'), [Math.sqrt(3), 1]), 'polar en grados');
+  ok(nearV(parseHandles('A = (2; pi/2)').get('A'), [0, 2]), 'polar en radianes con pi');
+  ok(nearV(parseHandles('A = (2; π)').get('A'), [-2, 0]), 'polar con π');
+  ok(nearV(parseHandles('A = (1; 2)').get('A'), [1, 2]), 'punto y coma sin ángulo: cartesiano');
+  ok(nearV(snapPolar([1.1, 1.9], { dr: 1, deg: 15 }), [1, Math.sqrt(3)]), 'ajuste a la cuadrícula polar');
+  ok(nearV(snapPolar([0.2, -0.1], { dr: 1, deg: 15 }), [0, 0]), 'ajuste polar al origen');
+  const roots3 = [0, 120, 240].map(t => [2 * Math.cos((t * Math.PI) / 180), 2 * Math.sin((t * Math.PI) / 180)]);
+  const R3: GraphAnswerSpec = { kind: 'graph', box: [-3.5, 3.5, -3.5, 3.5], snap: 1, polar: { dr: 1, deg: 15 }, targets: [{ t: 'pointset', names: ['Z_0', 'Z_1', 'Z_2'], ps: roots3, what: 'las 3 raíces', polygon: true }] };
+  ok(st(R3, 'Z_0 = (2; 240°); Z_1 = (2; 0°); Z_2 = (2; 120°)') === 'correct', 'raíces: en cualquier orden');
+  ok(st(R3, 'Z_0 = (2; 240°); Z_1 = (2; 0°); Z_2 = (2; 0°)') === 'partial', 'raíces: una repetida');
+  ok(st(R3, 'Z_0 = (1; 240°); Z_1 = (1; 0°); Z_2 = (1; 120°)') === 'wrong', 'raíces: radio mal');
+  ok(st(R3, handlesText(new Map([['Z_0', roots3[1]], ['Z_1', roots3[2]], ['Z_2', roots3[0]]]), R3)) === 'correct', 'raíces: el texto del lienzo se vuelve a leer');
+  ok(/°/.test(handlesText(new Map([['Z_0', roots3[1]]]), R3)), 'el lienzo escribe en polares lo que no es exacto');
+  ok(!graphSolvable({ ...R3, targets: [{ t: 'pointset', names: ['Z_0'], ps: [[Math.cos(0.3), Math.sin(0.3)]], what: '' }] }), 'fuera de la cuadrícula polar: no resoluble');
+  const start = graphStart(R3);
+  ok([...start.values()].every(p => Math.abs(Math.hypot(p[0], p[1]) - 3) < 1e-9) && new Set([...start.values()].map(p => p.map(v => v.toFixed(6)).join())).size === 3, 'inicio polar: en otra circunferencia y sin encimarse', [...start.values()]);
+
+  // Oráculo: números complejos con Math, leídos del LaTeX («2\sqrt{3} - i», «\frac{1}{2} + \frac{\sqrt{3}}{2}i»).
+  type C = [number, number];
+  const texC = (tex: string): C => {
+    const js = tex.replace(/\\left|\\right/g, '').replace(/\\sqrt\{(\d+)\}/g, 'Math.sqrt[$1]').replace(/\\dfrac|\\frac/g, '\\frac').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))')
+      .replace(/Math\.sqrt\[(\d+)\]/g, 'Math.sqrt($1)').replace(/\s+/g, '')
+      .replace(/(\d|\))(?=Math|I|\()/g, '$1*').replace(/i/g, '*I').replace(/^\*|([(+\-*/])\*/g, '$1').replace(/\(\*/g, '(');
+    const f = (I: number) => Number(Function('I', `return ${js.replace(/^\*/, '')}`)(I));
+    const re = f(0); return [re, f(1) - re];
+  };
+  const cmul = (a: C, b: C): C => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+  const cpow = (a: C, n: number): C => { let r: C = [1, 0]; for (let k = 0; k < Math.abs(n); k++) r = cmul(r, a); return r; };
+  const cdiv = (a: C, b: C): C => { const n = b[0] ** 2 + b[1] ** 2; return [(a[0] * b[0] + a[1] * b[1]) / n, (a[1] * b[0] - a[0] * b[1]) / n]; };
+  ok(nearV(texC('2\\sqrt{3} - i'), [2 * Math.sqrt(3), -1]) && nearV(texC('\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i'), [0.5, Math.sqrt(3) / 2]) && nearV(texC('-i'), [0, -1]) && nearV(texC('3'), [3, 0]), 'oráculo: lectura de complejos', [texC('2\\sqrt{3} - i'), texC('-i')]);
+  const pts = (ex: ReturnType<typeof makeExercise>) => { const a = ex.answer as GraphAnswerSpec; return Object.fromEntries(a.targets.map(t => [t.names[0], t.t === 'point' ? t.p as C : [0, 0] as C])); };
+  for (const d of [1, 2, 3, 4] as const) for (let seed = 1; seed <= 40; seed++) {
+    // c-plane
+    const ex = makeExercise('c-plane', d, seed), P = pts(ex);
+    const zs = [...ex.prompt.matchAll(/\$([zw]) = ([^$]*)\$/g)].map(m => texC(m[2]));
+    if (d === 1) { const [z] = zs; ok(nearV(P.A, z) && nearV(P.B, [z[0], -z[1]]) && nearV(P.C, [-z[0], -z[1]]), `c-plane/1/${seed}: z, z̄, −z`); }
+    if (d === 2) { const [z, w] = zs; ok(nearV(P.A, [z[0] + w[0], z[1] + w[1]]) && nearV(P.B, [z[0] - w[0], z[1] - w[1]]) && nearV(P.C, cmul([0, 1], z)), `c-plane/2/${seed}: z ± w, iz`); }
+    if (d === 3) { const [z, w] = zs; const u = texC(ex.prompt.match(/y \$\\left\(([^$]*)\\right\)z\$/)![1]); ok(nearV(P.A, cmul(z, w)) && nearV(P.B, cmul(z, z)) && nearV(P.C, cmul(u, z)), `c-plane/3/${seed}: productos`); }
+    if (d === 4) {
+      // α z + β z̄ = γ con la z colocada: se lee la ecuación del enunciado.
+      const m = ex.display!.match(/^(.*)z (\+|-) (.*)\\bar\{z\} = (.*)$/)!;
+      const coef = (t: string, sgn = '+'): C => { const s0 = t.trim().replace(/^\\left\((.*)\\right\)$/, '$1'); const c = s0 === '' || s0 === '-' ? [s0 === '-' ? -1 : 1, 0] as C : s0 === 'i' || s0 === '-i' ? [0, s0 === '-i' ? -1 : 1] as C : texC(s0); return sgn === '-' ? [-c[0], -c[1]] : c; };
+      const al = coef(m[1]), be = coef(m[3], m[2]), ga = texC(m[4]), z = P.A;
+      const lhs = cmul(al, z), rhs = cmul(be, [z[0], -z[1]]);
+      ok(nearV([lhs[0] + rhs[0], lhs[1] + rhs[1]], ga) && nearV(P.B, cmul(z, z)), `c-plane/4/${seed}: la z colocada cumple la ecuación`, ex.display);
+    }
+    // c-polarg (potencias y cocientes)
+    const ep = makeExercise('c-polarg', d, seed), Q = pts(ep);
+    if (d === 3) {
+      const [u, v] = [...ep.display!.matchAll(/[uv] = ([^,\\]*(?:\\(?:sqrt|frac)\{[^}]*\}(?:\{[^}]*\})?[^,\\]*)*)/g)].map(m => texC(m[1]));
+      const n = Number(ep.prompt.match(/u\^\{(\d+)\}/)![1]), m2 = Number(ep.prompt.match(/v\^\{(\d+)\}/)![1]);
+      ok(nearV(Q.A, cpow(u, n)) && nearV(Q.B, cpow(v, m2)), `c-polarg/3/${seed}: De Moivre`, [ep.display, Q.A, cpow(u, n)]);
+    }
+    if (d === 4) {
+      const fs = [...ep.display!.matchAll(/\\left\(([^()]*?)\\right\)(?:\^\{(\d+)\})?/g)].map(m => cpow(texC(m[1]), Number(m[2] ?? 1)));
+      const w = cdiv(cmul(fs[0], fs[1]), fs[2]);
+      ok(nearV(Q.A, w) && nearV(Q.B, [w[0], -w[1]]), `c-polarg/4/${seed}: cociente de potencias`, [ep.display, Q.A, w]);
+    }
+    // c-rootsg: cada punto colocado, elevado a la n, da el lado derecho (ya despejado).
+    const er = makeExercise('c-rootsg', d, seed), a = er.answer as GraphAnswerSpec, t = a.targets[0];
+    const wt = er.steps.map(s => s.text.match(/Módulo de \$w = (.*)\$:/)).find(Boolean)![1];
+    const w = texC(wt), n = t.names.length;
+    ok(t.t === 'pointset' && t.ps.every(p => nearV(cpow(p as C, n), w, 1e-6 * Math.max(1, Math.hypot(...w)))), `c-rootsg/${d}/${seed}: z^n = w`, wt);
+    ok(t.t === 'pointset' && new Set(t.ps.map(p => p.map(v => v.toFixed(5)).join())).size === n, `c-rootsg/${d}/${seed}: raíces distintas`);
+    const eq = er.display!;
+    const lhsCoef = eq.match(/^(.*)\\,z\^/);
+    if (lhsCoef) { const al = lhsCoef[1].trim() === '-i' ? [0, -1] as C : texC(lhsCoef[1]); ok(nearV(cmul(al, w), texC(eq.split('= ')[1])), `c-rootsg/${d}/${seed}: el despeje`); }
   }
 }
 
