@@ -67,7 +67,9 @@ const specPlain = (a: ProofPartSpec): string => a.kind === 'number' ? q(a.value)
   : a.kind === 'reals' ? (a.targets.length ? a.targets.map(t => fxPlain(parseExpr(t))).join(', ') : 'ninguno')
   : a.kind === 'vector' ? `(${a.target.map(t => fxPlain(parseExpr(t))).join(', ')})` : '';
 const N = Number(process.env.N ?? 150);
-for (const g of GENERATORS) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+// ONLY=gg-,cg- limita la prueba a los tipos con esos prefijos (para reproducir un fallo de CI con N alto).
+const ONLY = (process.env.ONLY ?? '').split(',').filter(Boolean);
+for (const g of GENERATORS.filter(x => !ONLY.length || ONLY.some(p => x.id.startsWith(p)))) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   total++;
   const w = `${g.id} d${d} s${seed}`;
   let ex;

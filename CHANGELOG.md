@@ -6,6 +6,14 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.42.1] — 2026-12-07
+
+### Corregido
+
+- *Grafica la recta* (Difícil, tangente a una circunferencia): cuando el punto de tangencia quedaba cerca de una esquina, la recta podía no tener un segundo punto de la cuadrícula dentro de la ventana. Ahora el segundo punto de la solución siempre se ve.
+- Las ecuaciones que se abren en la graficadora desde las gráficas de parábolas, circunferencias y parábolas en el espacio ya no escriben coeficientes 1 (`1y`) ni sumas de negativos (`+ -2t^2`).
+- La prueba de generadores acepta `ONLY=prefijo,…` para revisar solo algunos tipos con muchas semillas.
+
 ## [0.42.0] — 2026-12-07
 
 **Graficadora propia** con exportación a GeoGebra y **ejercicios en los que el alumno grafica**, para Geometría analítica y Cálculo.
@@ -1274,7 +1282,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.42.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.42.1...HEAD
+[0.42.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.42.0...v0.42.1
 [0.42.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.40.0...v0.41.0
 [0.40.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.39.3...v0.40.0

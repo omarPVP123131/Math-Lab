@@ -43,7 +43,8 @@ export function parabolaPlot(c: Par, extra: PlotItem[] = []) {
   const T = (box[1] - box[0]) * 1.5;
   const pts = curve(t => (c.vert ? [h + t, k + (t * t) / (4 * p)] : [h + (t * t) / (4 * p), k + t]), -T, T, 160);
   const dir = c.vert ? lineItem(0, 1, -(k - p), box, { dash: true, label: 'directriz' }) : lineItem(1, 0, -(h - p), box, { dash: true, label: 'directriz' });
-  const lin = (v: string, c0: number) => `${sn(4 * p)}${c0 ? `(${v} ${c0 > 0 ? '-' : '+'} ${sn(Math.abs(c0))})` : v}`;
+  const k4 = 4 * p === 1 ? '' : 4 * p === -1 ? '-' : sn(4 * p);
+  const lin = (v: string, c0: number) => `${k4}${c0 ? `(${v} ${c0 > 0 ? '-' : '+'} ${sn(Math.abs(c0))})` : v}`;
   const src = c.vert ? `${sqSrc('x', h)} = ${lin('y', k)}` : `${sqSrc('y', k)} = ${lin('x', h)}`;
   return plot2(box, [{ t: 'path', pts, mark: true, src }, ...dir, { t: 'path', pts: ends, dash: true }, { t: 'pt', p: [h, k], label: 'V' }, { t: 'pt', p: F, label: 'F' }, ...extra], `Parábola con vértice (${c.h.tex()}, ${c.k.tex()}) que abre ${opens(c)}.`);
 }

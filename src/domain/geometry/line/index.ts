@@ -506,11 +506,19 @@ function buildGraphLine(r: Rng, d: Difficulty, seed: number): Exercise {
       };
     }
     const OFF: P2[] = [[3, 4], [4, 3], [1, 2], [2, 1], [2, 2], [1, 3], [3, 1], [0, 3], [3, 0], [2, 3], [3, 2]];
-    const o0 = r.pick(OFF), off: P2 = [o0[0] * r.pick([1, -1]), o0[1] * r.pick([1, -1])];
-    const K: P2 = [r.int(-2, 2), r.int(-2, 2)];
-    const T: P2 = [K[0] + off[0], K[1] + off[1]];
+    // Q = T + v debe caer en la ventana (cerca de una esquina se usa −v; si ninguno cabe, se elige otro caso).
+    const inG = (p: P2) => Math.abs(p[0]) <= GBOX[1] && Math.abs(p[1]) <= GBOX[3];
+    let off: P2, K: P2, T: P2, v: P2;
+    for (;;) {
+      const o0 = r.pick(OFF);
+      off = [o0[0] * r.pick([1, -1]), o0[1] * r.pick([1, -1])];
+      K = [r.int(-2, 2), r.int(-2, 2)];
+      T = [K[0] + off[0], K[1] + off[1]];
+      v = dirOf(-off[1], off[0]);
+      if (!inG([T[0] + v[0], T[1] + v[1]])) v = [-v[0], -v[1]];
+      if (inG([T[0] + v[0], T[1] + v[1]])) break;
+    }
     const r2 = off[0] ** 2 + off[1] ** 2;
-    const v = dirOf(-off[1], off[0]);
     const abc = lineDir(T, v);
     return {
       ...base, prompt: 'El punto $T$ está sobre la circunferencia $c$. Grafica la recta tangente a $c$ en $T$: coloca $P$ y $Q$ en dos de sus puntos.',
