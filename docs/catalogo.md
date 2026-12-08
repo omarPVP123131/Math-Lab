@@ -1701,6 +1701,8 @@ Notación del tema: [glosario](glosario.md#integral-definida).
 | `int-def` | Integral definida | Varios resultados, por partes |
 | `int-ftc` | Derivada de una integral (teorema fundamental) | Función de x (comparada en puntos del dominio) |
 | `int-area` | Área entre curvas | Varios resultados, por partes |
+| `cg-anti` | Esboza f a partir de f′ | Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …) |
+| `cg-riem` | Dibuja la suma de Riemann | Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …) |
 
 ### Sumas de Riemann (`int-riem`)
 
@@ -1764,7 +1766,7 @@ Derivar funciones definidas por una integral con el teorema fundamental del cál
 >
 > $$F(x) = \int_{0}^{x} t\,e^{t}\,dt$$
 
-Respuesta: $F'(x) = x\,e^{x}$ · 1 pasos de solución · 1 pistas
+Respuesta: $F'(x) = x\,e^{x}$ · 2 pasos de solución · 1 pistas
 
 **Ejemplo, nivel Difícil** — `int-ftc/4/7`
 
@@ -1803,6 +1805,46 @@ Campos de respuesta:
 - `pts`: Números reales exactos separados por comas (o punto y coma), en cualquier orden: enteros, fracciones (3/2), raíces (sqrt(2), \sqrt[3]{4}), π o e; «±» escribe dos valores. Si no hay ninguno: «ninguno» o ∅. Se compara numéricamente (tolerancia relativa 1e-8). Ejemplos: `1, 3`, `-sqrt(2), 0, sqrt(2)`, `±sqrt(6)/3`, `ninguno`.
 - `top`: Una de las opciones: "a" ($y = -x^{2} + x + 1$); "b" ($y = 1$); "c" (Se cruzan entre los puntos de corte, así que ninguna queda siempre arriba.). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`.
 - `area`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
+
+### Esboza f a partir de f′ (`cg-anti`)
+
+Esbozar la gráfica de f conociendo la de su derivada y un punto: antiderivada término a término, constante de integración con la condición f(x₀) = y₀ y alturas de f en varias abscisas.
+
+**Ejemplo, nivel Básico** — `cg-anti/1/7`
+
+> La curva en gris es la gráfica de la derivada, $f'(x) = x$. Esboza $f$ sabiendo que $f(0) = -3$ (el punto $T$): sube o baja cada punto $P_1, \ldots, P_5$ (en $x = -2, -1, 0, 1, 2$) hasta la altura $f(x)$. La cuadrícula es de media unidad.
+
+Respuesta: $\begin{gathered} f(x) = \frac{1}{2}x^{2} - 3 \\ f(-2) = -1,\quad f(-1) = -\frac{5}{2},\quad f(0) = -3,\quad f(1) = -\frac{5}{2},\quad f(2) = -1 \end{gathered}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `cg-anti/4/7`
+
+> La gráfica en gris, formada por segmentos, es la de la derivada $f'$. Sabiendo que $f(-3) = 0$ (el punto $T$), esboza $f$: sube o baja cada punto $P_1, \ldots, P_5$ (en $x = -2, -1, 0, 1, 2$) hasta la altura $f(x)$. La cuadrícula es de media unidad.
+
+Respuesta: $f(-2) = \frac{3}{2},\quad f(-1) = 2,\quad f(0) = \frac{5}{2},\quad f(1) = \frac{7}{2},\quad f(2) = 4$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las coordenadas de los puntos P_1, P_2, P_3, P_4, P_5 en la sintaxis de la graficadora, separadas con punto y coma: «P_1 = (0, 2); P_2 = (1, -1); P_3 = (2, 2); P_4 = (3, -1); P_5 = (4, 2)». Se admiten fracciones (1/2) y decimales con punto. P₁…P₅: la gráfica de f en x = −2, −1, 0, 1, 2 (solo suben o bajan). La ventana es x ∈ [-5, 5], y ∈ [-7, 7]. Ejemplos: `P_1 = (0, 2); P_2 = (1, -1); P_3 = (2, 2); P_4 = (3, -1); P_5 = (4, 2)`.
+
+### Dibuja la suma de Riemann (`cg-riem`)
+
+Dibujar los rectángulos de una suma de Riemann (extremos izquierdos, derechos o puntos medios) colocando la altura de cada uno, y calcular la suma; con Δx entero o de media unidad y alturas negativas en el nivel difícil.
+
+**Ejemplo, nivel Básico** — `cg-riem/1/7`
+
+> Dibuja la suma de Riemann de $f(x) = x + 1$ en $[-1, 3]$ con $n = 4$ rectángulos y extremos derechos: sube o baja la altura de cada rectángulo $R_1, \ldots, R_{4}$ (cada punto está en su $x_i$).
+
+Respuesta: $\begin{gathered} \text{alturas: } 1,\ 2,\ 3,\ 4 \\ S_{4} = 10 \end{gathered}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `cg-riem/4/7`
+
+> Dibuja la suma de Riemann de $f(x) = 2x^{2} + x - 1$ en $[-2, 1]$ con $n = 6$ rectángulos y extremos izquierdos: sube o baja la altura de cada rectángulo $R_1, \ldots, R_{6}$ (cada punto está en su $x_i$). La cuadrícula es de media unidad.
+
+Respuesta: $\begin{gathered} \text{alturas: } 5,\ 2,\ 0,\ -1,\ -1,\ 0 \\ S_{6} = \frac{5}{2} \end{gathered}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las coordenadas de los puntos R_1, R_2, R_3, R_4 en la sintaxis de la graficadora, separadas con punto y coma: «R_1 = (0, 2); R_2 = (1, -1); R_3 = (2, 2); R_4 = (3, -1)». Se admiten fracciones (1/2) y decimales con punto. R₁…R₄: los rectángulos en x = −1, 0, 1, 2 (solo suben o bajan). La ventana es x ∈ [-2, 4], y ∈ [-2, 7]. Ejemplos: `R_1 = (0, 2); R_2 = (1, -1); R_3 = (2, 2); R_4 = (3, -1)`.
 
 ## Técnicas de integración
 

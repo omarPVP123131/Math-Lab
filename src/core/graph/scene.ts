@@ -6,7 +6,8 @@ import { BUILTINS, GraphError, derivative, evaluate, integrate, namesIn, parseEx
 import { BREAK, clipLine, clipSegment, fmt, marchingSquares, planeInCube, roots, sampleCurve, sampleFunction } from './sample';
 
 /** Un renglón de la lista. `range`: mínimo, máximo y paso del deslizador; `locked`: no se puede editar ni arrastrar. */
-export interface Entry { id: string; text: string; hidden?: boolean; locked?: boolean; color?: number; range?: [number, number, number] }
+/** `label`: rótulo que se dibuja en lugar del nombre (p. ej. «f′» para una curva definida como g(x)). */
+export interface Entry { id: string; text: string; hidden?: boolean; locked?: boolean; color?: number; range?: [number, number, number]; label?: string }
 
 export type Kind =
   | 'number' | 'slider' | 'point' | 'vector' | 'function' | 'line' | 'implicit' | 'segment' | 'ray'
@@ -708,6 +709,7 @@ function build(entries: Entry[], opts: { dim?: 2 | 3 }): Scene {
 
   all.sort((p, q) => position.get(p.obj.entry)! - position.get(q.obj.entry)!);
   const objs = all.map(i => i.obj).filter(o => !errors.has(o.entry));
+  const relabel = new Map(entries.filter(e => e.label).map(e => [e.id, e.label!]));
   const dim: 2 | 3 = opts.dim ?? (objs.some(o => o.dim === 3) ? 3 : 2);
   return {
     objs, errors, missing: [...missing].filter(m => !names.has(m)), dim,
@@ -718,7 +720,7 @@ function build(entries: Entry[], opts: { dim?: 2 | 3 }): Scene {
         if (im.obj.hidden || errors.has(im.obj.entry) || !im.draw) continue;
         try { out.push(...im.draw(fr)); } catch { /* el error ya se mostró en su renglón */ }
       }
-      return out;
+      return relabel.size ? out.map(d => (relabel.has(d.entry) && d.label ? { ...d, label: relabel.get(d.entry) } : d)) : out;
     },
     geogebra: () => all.filter(i => !errors.has(i.obj.entry)).flatMap(i => i.obj.ggb.concat(i.obj.hidden && i.obj.name ? [`SetVisibleInView(${i.obj.name}, 1, false)`] : [])),
   };

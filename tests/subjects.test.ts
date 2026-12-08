@@ -34,7 +34,7 @@ ok(GENERATORS.filter(g => g.topic === 'conditionals').map(g => g.id).join() === 
 ok(GENERATORS.filter(g => g.topic === 'loops').map(g => g.id).join() === 'pl-count,pl-trace,pl-nested,pl-complete', 'tipos de «Ciclos» en orden');
 ok(same(AREA_TOPICS.calculus, ['limits', 'derivatives', 'applications', 'integrals', 'techniques']), 'temas de Cálculo');
 ok(GENERATORS.filter(g => g.topic === 'techniques').map(g => g.id).join() === 'tec-sub,tec-parts,tec-trig', 'tipos de «Técnicas de integración» en orden');
-ok(GENERATORS.filter(g => g.topic === 'integrals').map(g => g.id).join() === 'int-riem,int-def,int-ftc,int-area', 'tipos de «Integral definida» en orden');
+ok(GENERATORS.filter(g => g.topic === 'integrals').map(g => g.id).join() === 'int-riem,int-def,int-ftc,int-area,cg-anti,cg-riem', 'tipos de «Integral definida» en orden');
 ok(GENERATORS.filter(g => g.topic === 'applications').map(g => g.id).join() === 'app-tan,app-crit,app-opt,cg-tan,cg-ext', 'tipos de «Aplicaciones de la derivada» en orden');
 ok(GENERATORS.filter(g => g.topic === 'derivatives').map(g => g.id).join() === 'der-prod,der-coc,der-cad,der-exp,der-log,cg-deriv', 'tipos de «Reglas de derivación» en orden');
 ok(GENERATORS.filter(g => g.topic === 'limits').map(g => g.id).join() === 'lim-dom,lim-fact,lim-rad,lim-def', 'tipos de «Dominio y límites» en orden');

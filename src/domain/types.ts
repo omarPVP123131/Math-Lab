@@ -314,7 +314,11 @@ export type AnswerSpec =
  * clave `main` como lista de puntos en la sintaxis de la graficadora: «A = (1, 2); B = (3, -1)». `given` son
  * renglones de la graficadora que se dibujan fijos (la función del enunciado, una recta dada…).
  */
-export interface GraphAnswerSpec { kind: 'graph'; box: number[]; snap: number; targets: GraphTarget[]; given?: string[]; label?: string }
+/**
+ * `given`: objetos fijos en la sintaxis de la graficadora (la función dada…); `givenLabels`: su rótulo en el lienzo
+ * si no es su nombre ('' = el nombre), p. ej. «f′» para «g(x) = …».
+ */
+export interface GraphAnswerSpec { kind: 'graph'; box: number[]; snap: number; targets: GraphTarget[]; given?: string[]; givenLabels?: string[]; label?: string }
 /**
  * Un objeto que el alumno construye con puntos movibles (`names`, sus nombres en la respuesta):
  * - `point`: un punto (un máximo, un vértice…); `what` lo nombra en los mensajes;
@@ -322,14 +326,15 @@ export interface GraphAnswerSpec { kind: 'graph'; box: number[]; snap: number; t
  * - `circle`: centro `c` y radio² `r2`, con el centro y un punto de la circunferencia;
  * - `parabola`: vértice `v` y foco `f`, con esos dos puntos;
  * - `values`: puntos con abscisas fijas `xs` (solo se mueven en vertical) cuyas alturas deben ser `ys`, con
- *   tolerancia `tol` (el esbozo de f′ a partir de la gráfica de f…).
+ *   tolerancia `tol` (el esbozo de f′ a partir de la gráfica de f…); con `bars` (la base [x₁, x₂] de cada punto), se
+ *   dibujan rectángulos desde el eje x hasta cada altura (sumas de Riemann).
  */
 export type GraphTarget =
   | { t: 'point'; names: [string]; p: number[]; what: string }
   | { t: 'line'; names: [string, string]; abc: number[]; what: string }
   | { t: 'circle'; names: [string, string]; c: number[]; r2: number; what: string }
   | { t: 'parabola'; names: [string, string]; v: number[]; f: number[]; what: string }
-  | { t: 'values'; names: string[]; xs: number[]; ys: number[]; tol: number; what: string };
+  | { t: 'values'; names: string[]; xs: number[]; ys: number[]; tol: number; what: string; bars?: number[][] };
 
 /** Tipos de respuesta que puede tener una parte de una demostración. */
 export type ProofPartSpec = Extract<AnswerSpec, { kind: 'number' | 'integer' | 'poly' | 'nexpr' | 'choice' | 'complexList' | 'fx' | 'interval' | 'reals' | 'vector' | 'eq' | 'param' }>;

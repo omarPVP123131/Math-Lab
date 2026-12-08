@@ -69,6 +69,8 @@ export const ANSWER_KINDS_DATA: Readonly<Record<string, readonly AnswerSpec['kin
   "int-def": ["proof"],
   "int-ftc": ["fx"],
   "int-area": ["proof"],
+  "cg-anti": ["graph"],
+  "cg-riem": ["graph"],
   "tec-sub": ["proof"],
   "tec-parts": ["proof"],
   "tec-trig": ["proof"],

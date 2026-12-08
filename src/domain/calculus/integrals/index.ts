@@ -5,4 +5,5 @@ import { intFtc } from './ftc';
 import { intArea } from './area';
 
 /** Generadores de «Integral definida», en el orden en que aparecen en la interfaz. */
-export const integralGenerators: Generator[] = [intRiemann, intDefinite, intFtc, intArea];
+import { calcAntiSketch, calcRiemannGraph } from '../graphing';
+export const integralGenerators: Generator[] = [intRiemann, intDefinite, intFtc, intArea, calcAntiSketch, calcRiemannGraph];

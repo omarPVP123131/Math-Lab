@@ -25,7 +25,7 @@ export function GraphCanvas(spec: GraphAnswerSpec, label: string, onChange: (tex
   const clamp = (n: string, p: number[]) => [fixedX.get(n) ?? lim(p[0]), lim(p[1])];
 
   const entries = (): Entry[] => {
-    const out: Entry[] = (spec.given ?? []).map((text, i) => ({ id: `g${i}`, text, locked: true, color: 7 }));
+    const out: Entry[] = (spec.given ?? []).map((text, i) => ({ id: `g${i}`, text, locked: true, color: 7, ...(spec.givenLabels?.[i] ? { label: spec.givenLabels[i] } : {}) }));
     spec.targets.forEach((t, k) => {
       const color = k % 6;
       for (const n of t.names) { const p = pos.get(n)!; out.push({ id: `h:${n}`, text: `${n} = (${p[0]}, ${p[1]})`, color }); }
@@ -34,7 +34,8 @@ export function GraphCanvas(spec: GraphAnswerSpec, label: string, onChange: (tex
         : t.t === 'circle' ? `Circle(${a}, ${b})`
           : t.t === 'parabola' ? `(x - x(${b}))^2 + (y - y(${b}))^2 = ((x - x(${a})) (x(${b}) - x(${a})) + (y - y(${a})) (y(${b}) - y(${a})) + (x(${b}) - x(${a}))^2 + (y(${b}) - y(${a}))^2)^2 / ((x(${b}) - x(${a}))^2 + (y(${b}) - y(${a}))^2)`
             : t.t === 'values' ? `Polyline(${t.names.join(', ')})` : '';
-      if (build) out.push({ id: `c${k}`, text: build, locked: true, color });
+      if (t.t === 'values' && t.bars) t.bars.forEach(([l, r], i) => { const n = t.names[i]; out.push({ id: `c${k}-${i}`, text: `Polygon((${l}, 0), (${r}, 0), (${r}, y(${n})), (${l}, y(${n})))`, locked: true, color }); });
+      else if (build) out.push({ id: `c${k}`, text: build, locked: true, color });
     });
     return out;
   };

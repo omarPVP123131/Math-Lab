@@ -53,6 +53,8 @@ const plot = (box: number[], items: PlotItem[], caption: string): PlotSpec => ({
 const ptTex = (x: Q | number, y: Q | number) => pt(x, y);
 /** «y − 2», «y + 2» o «y». */
 const shiftTex = (v: string, c: number) => (c === 0 ? v : `${v} ${c > 0 ? '-' : '+'} ${Math.abs(c)}`);
+/** «f(2)» o, con una fracción, «f\left(\frac{1}{2}\right)». */
+const fAtTex = (x: Q) => (x.isInt() ? `f(${x.tex()})` : `f\\left(${x.tex()}\\right)`);
 const sub = (n: string) => n.replace(/_(\d+)$/, '_{$1}');
 
 // ——— Esbozar f′ ———
@@ -278,6 +280,194 @@ function buildExtrema(r: Rng, d: Difficulty, seed: number): Exercise {
       ...(d === 3 ? [{ text: 'Inflexión: $f\'\'(x) = 0$:', math: `${pTex(fpp)} = 0 \\;\\Rightarrow\\; x = ${infl!.tex()}` }] : []),
       { text: 'Alturas (se evalúa $f$):', math: ptsAll.map(p => `${sub(p.name)} = ${ptTex(p.x, p.y)}`).join(',\\quad ') },
       { text: 'Gráfica:', plot: plot(box, [...fnPath(x => evalN(f, x), box, { mark: true, label: 'f', src: `f(x) = ${pSrc(f)}` }), ...ptsAll.map((p): PlotItem => ({ t: 'pt', p: [p.x.toNumber(), p.y.toNumber()], label: p.name }))], 'Extremos de f.') },
+    ],
+  };
+}
+
+// ——— Esbozar f a partir de f′ (antiderivada con una condición inicial) ———
+
+export const calcAntiSketch: Generator = {
+  id: 'cg-anti', topic: 'integrals', title: 'Esboza f a partir de f′',
+  description: 'Esbozar la gráfica de f conociendo la de su derivada y un punto: antiderivada término a término, constante de integración con la condición f(x₀) = y₀ y alturas de f en varias abscisas.',
+  generate(r, t, seed) { return buildAnti(r, (t + 1) as Difficulty, seed); },
+  generateBasic(r, seed) { return buildAnti(r, 1, seed); },
+};
+
+function buildAnti(r: Rng, d: Difficulty, seed: number): Exercise {
+  if (d === 4) return buildAntiPieces(r, seed);
+  const base: Base = { type: 'cg-anti', seed, difficulty: d };
+  const xs = [-2, -1, 0, 1, 2];
+  let fp: Poly = [], f: Poly = [], x0 = 0, y0 = 0, shown = '';
+  for (let tries = 0; tries < 4000; tries++) {
+    if (d === 1) {
+      fp = trim([q(r.int(-2, 2)), r.pick([q(1), q(-1), q(2), q(-2)])]);
+      shown = pTex(fp);
+    } else {
+      const [p, s] = r.sample([-2, -1, 0, 1, 2], 2);
+      fp = fromRoots(r.pick([q(1), q(-1), q(1, 2), q(-1, 2), q(3, 2), q(-3, 2)]), [p, s]);
+      shown = pTex(fp);
+    }
+    // Se elige f(0) y de ahí sale y₀ = f(x₀), que debe caer en la cuadrícula.
+    x0 = d <= 2 ? 0 : r.pick([-3, 3]);
+    f = integ(fp, q(r.int(-3, 3)));
+    const yq = evalQ(f, q(x0));
+    y0 = yq.toNumber();
+    const ys = xs.map(x => evalQ(f, q(x)));
+    const ok = ys.every(y => onGrid(y, 0.5) && Math.abs(y.toNumber()) <= 6) && new Set(ys.map(String)).size >= 3 && yq.isInt() && Math.abs(y0) <= 6;
+    if (ok) break;
+  }
+  const ys = xs.map(x => evalQ(f, q(x)));
+  const snap = snapOf(ys);
+  const names = xs.map((_, i) => `P_${i + 1}`);
+  const box = [-5, 5, -7, 7];
+  const target: GraphTarget = { t: 'values', names, xs, ys: ys.map(y => y.toNumber()), tol: 0, what: 'la gráfica de f' };
+  const answer: GraphAnswerSpec = { kind: 'graph', box, snap, targets: [target], given: [`g(x) = ${pSrc(fp)}`, `T = (${x0}, ${y0})`], givenLabels: ['f′', ''], label: 'Gráfica de f' };
+  const F0 = integ(fp, q(0));
+  const C = f[0];
+  const table = xs.map((x, i) => `f(${x}) = ${ys[i].tex()}`).join(',\\quad ');
+  const pFull = (p: Poly) => pTex(p);
+  return {
+    ...base,
+    prompt: `La curva en gris es la gráfica de la derivada, $f'(x) = ${shown}$. Esboza $f$ sabiendo que $f(${x0}) = ${y0}$ (el punto $T$): sube o baja cada punto $P_1, \\ldots, P_5$ (en $x = -2, -1, 0, 1, 2$) hasta la altura $f(x)$.${snap === 0.5 ? ' La cuadrícula es de media unidad.' : ''}`,
+    answer, answerTex: `\\begin{gathered} f(x) = ${pFull(f)} \\\\ ${table} \\end{gathered}`,
+    hints: [
+      'f es una antiderivada de f′: integra término a término, $\\int x^n\\,dx = \\frac{x^{n+1}}{n+1}$, y suma una constante $C$.',
+      `Halla $C$ sustituyendo $x = ${x0}$: $f(${x0}) = ${y0}$. Después evalúa $f$ en cada abscisa.`,
+    ],
+    steps: [
+      { text: 'Antiderivada (más una constante):', math: `f(x) = \\int f'(x)\\,dx = ${pTex(F0)} + C` },
+      { text: `Con la condición $f(${x0}) = ${y0}$:`, math: `${evalQ(F0, q(x0)).tex()} + C = ${y0} \\;\\Rightarrow\\; C = ${C.tex()} \\;\\Rightarrow\\; f(x) = ${pFull(f)}` },
+      { text: 'Alturas en las abscisas de los puntos:', math: table },
+      { text: 'Gráfica: $f\'$ punteada y $f$ resaltada. Donde $f\' > 0$, $f$ sube; donde $f\'$ cruza el eje $x$, $f$ tiene un máximo o un mínimo.', plot: plot(box, [...fnPath(x => evalN(fp, x), box, { dash: true, label: 'f′', src: `g(x) = ${pSrc(fp)}` }), ...fnPath(x => evalN(f, x), box, { mark: true, label: 'f', src: `f(x) = ${pSrc(f)}` }), { t: 'pt', p: [x0, y0], label: 'T' }, ...xs.map((x, i): PlotItem => ({ t: 'pt', p: [x, ys[i].toNumber()], label: `P${'₁₂₃₄₅'[i]}` }))], 'Gráfica de f′ y de f.') },
+    ],
+  };
+}
+
+/**
+ * Difícil: f′ formada por segmentos entre puntos de abscisa entera (solo su gráfica, como en los exámenes). f se
+ * reconstruye con áreas con signo: f(b) = f(a) + ∫ₐᵇ f′, trapecios y triángulos de base 1 (alturas en ½ℤ).
+ */
+function buildAntiPieces(r: Rng, seed: number): Exercise {
+  const base: Base = { type: 'cg-anti', seed, difficulty: 4 };
+  const K = [-3, -2, -1, 0, 1, 2, 3];
+  const xs = [-2, -1, 0, 1, 2];
+  let v: number[] = [], x0 = 3, y0 = 0, fk = new Map<number, Q>();
+  for (let tries = 0; tries < 4000; tries++) {
+    v = [r.int(-3, 3)];
+    for (let i = 1; i < K.length; i++) v.push(Math.max(-3, Math.min(3, v[i - 1] + r.pick([-2, -1, -1, 0, 1, 1, 2]))));
+    x0 = r.pick([-3, 3]); y0 = r.int(-3, 3);
+    // Valores en los enteros: acumulando las áreas desde x₀.
+    fk = new Map([[x0, q(y0)]]);
+    const area = (k: number) => q(v[k + 3] + v[k + 4], 2); // ∫ de k a k+1
+    if (x0 === -3) for (let k = -3; k < 3; k++) fk.set(k + 1, fk.get(k)!.add(area(k)));
+    else for (let k = 2; k >= -3; k--) fk.set(k, fk.get(k + 1)!.sub(area(k)));
+    const ys = xs.map(x => fk.get(x)!);
+    const signs = new Set(v.map(Math.sign));
+    if (ys.every(y => Math.abs(y.toNumber()) <= 6) && new Set(ys.map(String)).size >= 4 && signs.has(1) && signs.has(-1) && new Set(v).size >= 4) break;
+  }
+  const ys = xs.map(x => fk.get(x)!);
+  const snap = snapOf(ys);
+  const names = xs.map((_, i) => `P_${i + 1}`);
+  const box = [-5, 5, -7, 7];
+  const poly = `Polyline(${K.map((k, i) => `(${k}, ${v[i]})`).join(', ')})`;
+  const target: GraphTarget = { t: 'values', names, xs, ys: ys.map(y => y.toNumber()), tol: 0, what: 'la gráfica de f' };
+  const answer: GraphAnswerSpec = { kind: 'graph', box, snap, targets: [target], given: [`g = ${poly}`, `T = (${x0}, ${y0})`], givenLabels: ['f′', ''], label: 'Gráfica de f' };
+  // f exacta entre enteros (cuadrática por tramos), para la gráfica de la solución.
+  const fAt = (x: number) => {
+    const k = Math.max(-3, Math.min(2, Math.floor(x))), t = x - k, a0 = v[k + 3], a1 = v[k + 4];
+    return fk.get(k)!.toNumber() + a0 * t + ((a1 - a0) * t * t) / 2;
+  };
+  const order = x0 === -3 ? [-3, -2, -1, 0, 1, 2] : [2, 1, 0, -1, -2, -3];
+  const areaTex = order.map(k => `\\int_{${k}}^{${k + 1}} f' = \\frac{${par(v[k + 3])} + ${par(v[k + 4])}}{2} = ${q(v[k + 3] + v[k + 4], 2).tex()}`).join(' \\\\ ');
+  const table = xs.map((x, i) => `f(${x}) = ${ys[i].tex()}`).join(',\\quad ');
+  return {
+    ...base,
+    prompt: `La gráfica en gris, formada por segmentos, es la de la derivada $f'$. Sabiendo que $f(${x0}) = ${y0}$ (el punto $T$), esboza $f$: sube o baja cada punto $P_1, \\ldots, P_5$ (en $x = -2, -1, 0, 1, 2$) hasta la altura $f(x)$.${snap === 0.5 ? ' La cuadrícula es de media unidad.' : ''}`,
+    answer, answerTex: table,
+    hints: [
+      'Por el teorema fundamental, $f(b) = f(a) + \\int_a^b f\'(x)\\,dx$: lo que sube o baja f entre dos abscisas es el área con signo bajo f′.',
+      'Entre dos enteros consecutivos la región es un trapecio (o dos triángulos si f′ cruza el eje): su área con signo es el promedio de las alturas en los extremos. Avanza paso a paso desde $T$.',
+    ],
+    steps: [
+      { text: 'Área con signo bajo $f\'$ en cada intervalo de longitud 1 (promedio de las alturas en los extremos):', math: `\\begin{gathered} ${areaTex} \\end{gathered}` },
+      { text: `Desde $f(${x0}) = ${y0}$ se acumulan las áreas${x0 === 3 ? ' (hacia la izquierda se restan)' : ''}:`, math: table },
+      { text: 'Gráfica: $f\'$ punteada y $f$ resaltada. Entre dos enteros $f$ es un arco de parábola; donde $f\'$ cruza el eje, $f$ tiene un máximo o un mínimo.', plot: plot(box, [{ t: 'path', pts: K.map((k, i) => [k, v[i]]), dash: true, label: 'f′', src: `g = ${poly}` }, ...fnPath(fAt, [-3, 3, box[2], box[3]], { mark: true, label: 'f' }), { t: 'pt', p: [x0, y0], label: 'T' }, ...xs.map((x, i): PlotItem => ({ t: 'pt', p: [x, ys[i].toNumber()], label: `P${'₁₂₃₄₅'[i]}` }))], 'Gráfica de f′ (segmentos) y de f.') },
+    ],
+  };
+}
+
+// ——— Dibujar una suma de Riemann ———
+
+type Rule = 'left' | 'right' | 'mid';
+const RULE: Record<Rule, { name: string; xi: string }> = {
+  left: { name: 'extremos izquierdos', xi: 'x_i = a + (i - 1)\\,\\Delta x' },
+  right: { name: 'extremos derechos', xi: 'x_i = a + i\\,\\Delta x' },
+  mid: { name: 'puntos medios', xi: 'x_i = a + \\left(i - \\tfrac{1}{2}\\right)\\Delta x' },
+};
+
+export const calcRiemannGraph: Generator = {
+  id: 'cg-riem', topic: 'integrals', title: 'Dibuja la suma de Riemann',
+  description: 'Dibujar los rectángulos de una suma de Riemann (extremos izquierdos, derechos o puntos medios) colocando la altura de cada uno, y calcular la suma; con Δx entero o de media unidad y alturas negativas en el nivel difícil.',
+  generate(r, t, seed) { return buildRiem(r, (t + 1) as Difficulty, seed); },
+  generateBasic(r, seed) { return buildRiem(r, 1, seed); },
+};
+
+function buildRiem(r: Rng, d: Difficulty, seed: number): Exercise {
+  const base: Base = { type: 'cg-riem', seed, difficulty: d };
+  let f: Poly = [], a = 0, n = 4, dx = q(1), rule: Rule = 'left', xs: Q[] = [], ys: Q[] = [];
+  for (let tries = 0; tries < 4000; tries++) {
+    if (d === 1) {
+      f = trim([q(r.int(1, 4)), r.pick([q(1), q(-1), q(1, 2), q(-1, 2)])]);
+      rule = r.pick(['left', 'right'] as Rule[]); n = 4; dx = q(1); a = r.int(-2, 0);
+    } else if (d === 2) {
+      f = trim([q(r.int(0, 4)), q(r.int(-2, 2)), r.pick([q(1, 2), q(-1, 2), q(1, 4), q(-1, 4)])]);
+      rule = r.pick(['left', 'right'] as Rule[]); n = r.pick([4, 5]); dx = q(1); a = r.int(-3, 0);
+    } else if (d === 3) {
+      // En puntos medios (x = k + 1/2) las alturas caen en la cuadrícula de 0,5 con x² por ±2 o con f lineal.
+      f = r.bool() ? trim([q(r.int(0, 6)), q(r.int(-2, 2)), r.pick([q(2), q(-2)])]) : trim([q(r.int(1, 4)), r.pick([q(1), q(-1), q(2), q(-2)])]);
+      rule = 'mid'; n = 4; dx = q(1); a = r.int(-3, 0);
+    } else {
+      f = r.bool()
+        ? trim([q(r.int(-2, 2)), q(r.int(-2, 2)), r.pick([q(1), q(-1), q(2), q(-2)])])
+        : trim([q(r.int(-2, 2)), q(r.int(-2, 2)), q(0), r.pick([q(1, 2), q(-1, 2)])]);
+      rule = r.pick(['left', 'right', 'mid'] as Rule[]); n = r.pick([6, 8]); dx = q(1, 2); a = r.int(-2, 0);
+    }
+    const off = rule === 'left' ? q(0) : rule === 'right' ? q(1) : q(1, 2);
+    xs = Array.from({ length: n }, (_, i) => q(a).add(q(i).add(off).mul(dx)));
+    ys = xs.map(x => evalQ(f, x));
+    const allPos = ys.every(y => y.sign() > 0);
+    const okY = ys.every(y => onGrid(y, 0.5) && Math.abs(y.toNumber()) <= 6) && new Set(ys.map(String)).size >= 3;
+    // Básico a Intermedio: alturas positivas (área bajo la curva); Difícil: con alguna negativa (suma con signo).
+    if (okY && (d < 4 ? allPos : ys.some(y => y.sign() < 0) && ys.some(y => y.sign() > 0))) break;
+  }
+  const b = q(a).add(dx.mul(q(n)));
+  const snap = rule === 'mid' || !dx.isInt() ? 0.5 : snapOf(ys);
+  const names = xs.map((_, i) => `R_${i + 1}`);
+  const lefts = xs.map((_, i) => q(a).add(q(i).mul(dx)));
+  const bars = lefts.map(l => [l.toNumber(), l.add(dx).toNumber()]);
+  const yn = ys.map(y => y.toNumber());
+  const box = [a - 1, b.toNumber() + 1, Math.min(-2, Math.floor(Math.min(...yn)) - 1), Math.max(2, Math.ceil(Math.max(...yn)) + 1)];
+  const target: GraphTarget = { t: 'values', names, xs: xs.map(x => x.toNumber()), ys: yn, tol: 0, what: 'los rectángulos', bars };
+  const answer: GraphAnswerSpec = { kind: 'graph', box, snap, targets: [target], given: [`f(x) = ${pSrc(f)}`], label: 'Rectángulos' };
+  const sum = ys.reduce((s, y) => s.add(y), q(0)).mul(dx);
+  const exact = integ(f, q(0));
+  const I = evalQ(exact, b).sub(evalQ(exact, q(a)));
+  const xsTex = xs.map(x => x.tex()).join(',\\ ');
+  const terms = ys.map(y => (y.sign() < 0 ? `\\left(${y.tex()}\\right)` : y.tex())).join(' + ');
+  const R = RULE[rule];
+  return {
+    ...base,
+    prompt: `Dibuja la suma de Riemann de $f(x) = ${pTex(f)}$ en $[${a}, ${b.tex()}]$ con $n = ${n}$ rectángulos y ${R.name}: sube o baja la altura de cada rectángulo $R_1, \\ldots, R_{${n}}$ (cada punto está en su $x_i$).${snap === 0.5 ? ' La cuadrícula es de media unidad.' : ''}`,
+    answer, answerTex: `\\begin{gathered} \\text{alturas: } ${ys.map(y => y.tex()).join(',\\ ')} \\\\ S_{${n}} = ${sum.tex()} \\end{gathered}`,
+    hints: [
+      `Ancho de cada rectángulo: $\\Delta x = \\frac{b - a}{n}$. Con ${R.name}, $${R.xi}$.`,
+      `La altura del rectángulo $i$ es $f(x_i)$; ${d === 4 ? 'si es negativa, el rectángulo queda debajo del eje y resta.' : 'evalúa f en cada $x_i$.'}`,
+    ],
+    steps: [
+      { text: 'Ancho de los rectángulos y puntos de muestra:', math: `\\Delta x = \\frac{${b.tex()} - ${par(a)}}{${n}} = ${dx.tex()},\\qquad ${R.xi}:\\ ${xsTex}` },
+      { text: 'Alturas (se evalúa f en cada punto):', math: xs.map((x, i) => `${fAtTex(x)} = ${ys[i].tex()}`).join(',\\quad ') },
+      { text: 'La suma de Riemann es el ancho por la suma de las alturas:', math: `S_{${n}} = ${dx.tex()}\\left(${terms}\\right) = ${sum.tex()}` },
+      { text: `Comparación con la integral exacta: $\\int_{${a}}^{${b.tex()}} f(x)\\,dx = ${I.tex()}$${d === 4 ? ' (con signo: los rectángulos bajo el eje restan).' : '.'}`, plot: plot(box, [...fnPath(x => evalN(f, x), box, { mark: true, label: 'f', src: `f(x) = ${pSrc(f)}` }), ...bars.map(([l, rr], i): PlotItem => ({ t: 'path', pts: [[l, 0], [rr, 0], [rr, yn[i]], [l, yn[i]]], closed: true, fill: true })), ...xs.map((x, i): PlotItem => ({ t: 'pt', p: [x.toNumber(), yn[i]] }))], `Suma de Riemann con ${R.name}.`) },
     ],
   };
 }

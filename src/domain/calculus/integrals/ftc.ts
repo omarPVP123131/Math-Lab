@@ -79,6 +79,7 @@ export const intFtc: Generator = {
       display = flip ? `F(x) = \\int_{${u.tex}}^{${a}} ${ht}\\,dt` : `F(x) = \\int_{${a}}^{${u.tex}} ${ht}\\,dt`;
       if (flip) steps.push({ text: 'El límite variable está abajo: cambiamos el orden de los límites, lo que cambia el signo.', math: `F(x) = -\\int_{${a}}^{${u.tex}} ${ht}\\,dt` });
       if (u === X) {
+        steps.unshift({ text: `Identificamos el integrando y los límites: el ${flip ? 'inferior' : 'superior'} es $x$ y el otro, $${a}$, es constante.`, math: `h(t) = ${ht}` });
         steps.push({ text: 'Teorema fundamental del cálculo: si $h$ es continua, la derivada de $\\int_{a}^{x} h(t)\\,dt$ es $h(x)$. Basta con sustituir $t$ por $x$ en el integrando.', math: `F'(x) = ${target}` });
         traps.push({ value: flip ? hu : neg(hu), message: flip ? 'Con el límite variable abajo, $\\int_{x}^{a} = -\\int_{a}^{x}$: falta el signo menos.' : 'Con el límite variable arriba no hay signo menos.' });
         traps.push({ value: minus(hu, I.h(String(a))), message: 'No hay que evaluar en los dos extremos: el teorema da directamente $h(x)$ (el límite constante no aporta nada al derivar).' });

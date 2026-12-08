@@ -6,6 +6,24 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.43.0] — 2026-12-07
+
+**Cálculo: dos ejercicios graficados más para la integral definida.**
+
+### Añadido
+
+- **Esboza f a partir de f′** (`cg-anti`, Integral definida): con la gráfica de la derivada y un punto $f(x_0) = y_0$, colocar las alturas de $f$ en cinco abscisas. Básico y Normal: antiderivada de un polinomio con $f(0)$; Intermedio: la condición está en $x_0 = \pm 3$, fuera de los puntos que se colocan; Difícil: $f'$ formada por segmentos (solo su gráfica, como en los exámenes) y $f$ se reconstruye con áreas con signo de trapecios y triángulos.
+- **Dibuja la suma de Riemann** (`cg-riem`, Integral definida): colocar la altura de cada rectángulo con extremos izquierdos, derechos o puntos medios; el lienzo dibuja los rectángulos al mover los puntos. La solución calcula $\Delta x$, los $x_i$, las alturas y la suma, y la compara con la integral exacta. Difícil: $\Delta x = \tfrac{1}{2}$, 6 u 8 rectángulos y alturas negativas (suma con signo).
+- Respuestas graficadas: rectángulos desde el eje para las alturas (`bars`) y rótulos propios de los objetos fijos (`givenLabels`, p. ej. «f′»).
+
+### Cambiado
+
+- El catálogo tiene 174 tipos en 41 temas.
+
+### Corregido
+
+- *Derivada de una integral* (`int-ftc`): con el límite superior $x$ y sin cambio de orden, la solución tenía un solo paso; ahora empieza identificando el integrando y los límites.
+
 ## [0.42.1] — 2026-12-07
 
 ### Corregido
@@ -1282,7 +1300,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.42.1...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.43.0...HEAD
+[0.43.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.42.1...v0.43.0
 [0.42.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.42.0...v0.42.1
 [0.42.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.41.0...v0.42.0
 [0.41.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.40.0...v0.41.0

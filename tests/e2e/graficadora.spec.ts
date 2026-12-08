@@ -1,6 +1,7 @@
 // Graficadora (0.42.0): objetos escritos con sintaxis de GeoGebra, valores calculados, enlace para
 // compartir y comandos para GeoGebra; ejercicios en los que se grafica (arrastrando o escribiendo los
-// puntos) y la gráfica de una solución abierta en la graficadora. Sin infracciones de accesibilidad.
+// puntos), los rectángulos de una suma de Riemann y la gráfica de una solución abierta en la graficadora. Sin
+// infracciones de accesibilidad.
 import { test, expect } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise } from './helpers';
 
@@ -73,4 +74,21 @@ test('leer la ecuación de una gráfica: el enunciado trae la gráfica', async (
   await openExercise(page, 'gg-read/2/2');
   await expect(page.locator('.statement svg.plot, .ex-figure svg.plot').first()).toBeVisible({ timeout: 20_000 });
   await axe(page);
+});
+
+test('suma de Riemann: los rectángulos se dibujan con la altura de cada punto y se califican', async ({ page }) => {
+  // f(x) = 2x² + x − 1 en [−2, 1], n = 6, extremos izquierdos: alturas 5, 2, 0, −1, −1, 0.
+  await openExercise(page, 'cg-riem/4/1');
+  const field = page.locator('input.gi-field');
+  await expect(page.locator('.graph-input .grapher svg').first()).toBeVisible({ timeout: 20_000 });
+  await field.fill('R_1 = (-2, 5); R_2 = (-1.5, 2); R_3 = (-1, 0); R_4 = (-0.5, -1); R_5 = (0, -1); R_6 = (0.5, 1)');
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('x = 0.5');
+  await field.fill('R_1 = (-2, 5); R_2 = (-1.5, 2); R_3 = (-1, 0); R_4 = (-0.5, -1); R_5 = (0, -1); R_6 = (0.5, 0)');
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // Mover un punto en x no se permite al escribirlo.
+  await field.fill('R_1 = (-1, 5); R_2 = (-1.5, 2); R_3 = (-1, 0); R_4 = (-0.5, -1); R_5 = (0, -1); R_6 = (0.5, 0)');
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('solo se mueve en vertical');
 });
