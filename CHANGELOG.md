@@ -6,6 +6,20 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.44.0] — 2026-12-08
+
+**Cálculo: leer gráficas — la de f′ para estudiar f, y la de f para calcular integrales.**
+
+### Añadido
+
+- **Lee la gráfica de f′** (`cg-sign`, Aplicaciones de la derivada): solo con la gráfica de la derivada (como en los exámenes), dónde crece $f$, sus máximos y mínimos locales, su concavidad (dónde sube $f'$) y sus puntos de inflexión (los picos y valles de $f'$). La solución arma las tablas de signos de $f'$ y $f''$ y dibuja una $f$ posible. Básico: $f'$ lineal; Normal: parabólica (a veces toca el eje sin cruzarlo: punto crítico que no es extremo); Intermedio: $f' = a(x - p)^2(x - s)$, con un cero doble que sí es inflexión; Difícil: $f'$ formada por segmentos en $[-4, 4]$. Mensajes para los errores típicos: confundir ceros de $f'$ con inflexiones, máximos con mínimos o contar como extremo un cero sin cambio de signo.
+- **Integral a partir de la gráfica** (`cg-int`, Integral definida): integrales definidas con áreas de trapecios y triángulos leídas en la gráfica de $f$, con signo. Intermedio: además, el área total (con los cortes del eje por triángulos semejantes) y una integral con los límites invertidos; Difícil: con un semicírculo (respuestas con $\pi$) y la linealidad $\int (k f + m)\,dx$. La solución sombrea en otro color lo que queda debajo del eje.
+- Las gráficas de las soluciones pueden sombrear regiones con signo negativo (`neg`).
+
+### Cambiado
+
+- El catálogo tiene 176 tipos en 41 temas.
+
 ## [0.43.0] — 2026-12-07
 
 **Cálculo: dos ejercicios graficados más para la integral definida.**
@@ -1300,7 +1314,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.43.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.44.0...HEAD
+[0.44.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.42.1...v0.43.0
 [0.42.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.42.0...v0.42.1
 [0.42.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.41.0...v0.42.0

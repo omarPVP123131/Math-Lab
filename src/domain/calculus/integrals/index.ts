@@ -6,4 +6,5 @@ import { intArea } from './area';
 
 /** Generadores de «Integral definida», en el orden en que aparecen en la interfaz. */
 import { calcAntiSketch, calcRiemannGraph } from '../graphing';
-export const integralGenerators: Generator[] = [intRiemann, intDefinite, intFtc, intArea, calcAntiSketch, calcRiemannGraph];
+import { calcIntegralRead } from '../graph-read';
+export const integralGenerators: Generator[] = [intRiemann, intDefinite, intFtc, intArea, calcAntiSketch, calcRiemannGraph, calcIntegralRead];

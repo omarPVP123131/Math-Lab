@@ -137,7 +137,7 @@ La graficadora propia (0.42.0) es la primera herramienta de exploración; todas 
 | Cálculo | La misma graficadora: tangente móvil, secante → tangente, sumas de Riemann, área entre curvas | Esbozar f′, trazar tangentes y normales, marcar extremos e inflexión | 0.42.0 |
 | Geometría analítica | Graficadora en coordenadas polares (r = f(θ)) y superficies cuádricas | Unidades 5 y 6 cuando se agreguen | Sin versión |
 | Cálculo | Esbozar f a partir de f′ y dibujar sumas de Riemann | Nuevos tipos graficados | 0.43.0 |
-| Cálculo | Signo de f′ y f″ en la recta numérica, región entre curvas | Nuevos tipos graficados | Sin versión |
+| Cálculo | Leer la gráfica de f′ (signos de f′ y f″) e integrales a partir de la gráfica (áreas con signo) | Nuevos tipos | 0.44.0 |
 | Álgebra superior | Plano complejo (forma polar, raíces n-ésimas como polígono regular) y gráficas de funciones y relaciones | Colocar raíces de la unidad, leer dominio y rango | Sin versión |
 | Programación 1 | Visualizador de memoria (pila, arreglos, punteros) y animación de ordenamientos | Rastreo paso a paso | Sin versión |
 | Teoría musical | Teclado de piano, metrónomo y afinador de intervalos | Escribir notas tocándolas en el teclado | Sin versión |

@@ -226,7 +226,7 @@ export interface PlotSpec { dim: 2 | 3; box: number[]; items: PlotItem[]; captio
 export type PlotItem =
   | { t: 'pt'; p: number[]; label?: string; mark?: boolean }
   /** `src`: la curva en la sintaxis de la graficadora («x^2 + y^2 = 9»), para abrirla allí con exactitud */
-  | { t: 'path'; pts: number[][]; closed?: boolean; dash?: boolean; fill?: boolean; mark?: boolean; label?: string; src?: string }
+  | { t: 'path'; pts: number[][]; closed?: boolean; dash?: boolean; fill?: boolean; mark?: boolean; label?: string; src?: string; /** región bajo el eje (área con signo negativo), con otro color */ neg?: boolean }
   | { t: 'vec'; from: number[]; to: number[]; label?: string; mark?: boolean };
 
 export type AnswerSpec =

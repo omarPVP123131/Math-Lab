@@ -55,7 +55,7 @@ function itemsSvg(items: PlotItem[], P: (q: number[]) => [number, number], id: s
   for (const it of items) {
     const on = it.mark ? ' on' : '';
     if (it.t === 'path') {
-      out.push(`<path d="${pathD(it.pts, it.closed)}" class="gp-path${on}${it.dash ? ' dash' : ''}${it.fill ? ' fill' : ''}"/>`);
+      out.push(`<path d="${pathD(it.pts, it.closed)}" class="gp-path${on}${it.dash ? ' dash' : ''}${it.fill ? ' fill' : ''}${it.neg ? ' neg' : ''}"/>`);
       if (it.label) {
         const at = (it.pts.length - 1) * 0.72, i0 = Math.floor(at), w = at - i0, b = it.pts[Math.min(i0 + 1, it.pts.length - 1)];
         const q = it.pts[i0].map((x, j) => x + w * (b[j] - x));

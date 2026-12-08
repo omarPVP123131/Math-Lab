@@ -220,5 +220,55 @@ for (const bad of ['2 +', '(1, 2', 'sin()', '1 2 )', '#', 'Foo(2)']) {
   ok(graphed >= 6 * 4 * 15, 'se revisaron los tipos graficados', graphed);
 }
 
+// ── Leer gráficas (0.44.0): oráculo numérico con la curva dibujada en el enunciado ──
+{
+  const realOf = (tex: string) => Number(Function(`return ${tex.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))').replace(/(\d)\\pi/g, '$1*Math.PI').replace(/\\pi/g, 'Math.PI').replace(/\\,|\\ /g, '')}`)());
+  const curveAt = (paths: number[][][], x: number) => {
+    for (const pts of paths) for (let i = 0; i + 1 < pts.length; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+      if (x >= x0 - 1e-12 && x <= x1 + 1e-12 && x1 > x0) return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+    }
+    return NaN;
+  };
+  const integrate = (paths: number[][][], a: number, b: number, abs: boolean) => {
+    const n = 40000, h = (b - a) / n; let s = 0;
+    for (let i = 0; i < n; i++) { const y = curveAt(paths, a + (i + 0.5) * h); s += (abs ? Math.abs(y) : y) * h; }
+    return s;
+  };
+  for (const d of [1, 2, 3, 4] as const) for (let seed = 1; seed <= 25; seed++) {
+    const ex = makeExercise('cg-int', d, seed);
+    const paths = (ex.plot?.items ?? []).flatMap(it => (it.t === 'path' ? [it.pts] : []));
+    const lim = ex.answerTex.match(/\\int_\{(-?\d+)\}\^\{(-?\d+)\}/) ?? ex.prompt.match(/\\int_\{(-?\d+)\}\^\{(-?\d+)\}/);
+    if (ex.answer.kind === 'number') {
+      const [a, b] = [Number(lim![1]), Number(lim![2])];
+      ok(near(integrate(paths, a, b, false), ex.answer.value.toNumber(), 2e-3), `cg-int/${d}/${seed}: integral con la curva dibujada`);
+    } else if (ex.answer.kind === 'proof') {
+      const P = Object.fromEntries(ex.answer.parts.map(p => [p.key, realOf(p.answerTex)]));
+      // Con arcos, la poligonal del semicírculo (61 puntos) se queda un poco corta: tolerancia mayor.
+      const tol = d === 4 ? 2e-2 : 2e-3;
+      ok(near(integrate(paths, -4, 4, false), P.int, tol), `cg-int/${d}/${seed}: integral con la curva dibujada`, [P.int, integrate(paths, -4, 4, false)]);
+      ok(near(integrate(paths, -4, 4, true), P.area, tol), `cg-int/${d}/${seed}: área total con la curva dibujada`, [P.area, integrate(paths, -4, 4, true)]);
+    }
+    ok(ex.steps.some(st => st.plot?.items.some(it => it.t === 'path' && it.fill)), `cg-int/${d}/${seed}: la solución sombrea las regiones`);
+  }
+  // cg-sign: el signo de la f′ dibujada coincide con el crecimiento pedido, y sus ceros con los puntos críticos.
+  for (const d of [1, 2, 3, 4] as const) for (let seed = 1; seed <= 25; seed++) {
+    const ex = makeExercise('cg-sign', d, seed);
+    if (ex.answer.kind !== 'proof') { ok(false, `cg-sign/${d}/${seed}: por partes`); continue; }
+    const paths = (ex.plot?.items ?? []).flatMap(it => (it.t === 'path' ? [it.pts] : []));
+    const inc = ex.answer.parts.find(p => p.key === 'inc')!;
+    const target = inc.spec.kind === 'interval' ? inc.spec.target : [];
+    const lo = d === 4 ? -3.95 : -4.45, hi = -lo;
+    let agree = true;
+    for (let x = lo; x <= hi; x += 0.05) {
+      const y = curveAt(paths, x);
+      if (!Number.isFinite(y) || Math.abs(y) < 1e-3) continue;
+      const inside = target.some(iv => (iv.lo === null || x > iv.lo.toNumber()) && (iv.hi === null || x < iv.hi.toNumber()));
+      if (inside !== y > 0) { agree = false; break; }
+    }
+    ok(agree, `cg-sign/${d}/${seed}: crecimiento = donde la f′ dibujada es positiva`);
+  }
+}
+
 console.log(`${checks} comprobaciones, ${failed} fallos`);
 if (failed) process.exit(1);

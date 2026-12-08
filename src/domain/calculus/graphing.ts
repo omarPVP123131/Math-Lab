@@ -471,3 +471,6 @@ function buildRiem(r: Rng, d: Difficulty, seed: number): Exercise {
     ],
   };
 }
+
+// Utilidades que comparten los ejercicios de leer gráficas (`graph-read.ts`).
+export { q, trim, evalQ, evalN, der, integ, mul, fromRoots, pTex, pSrc, nSrc, fnPath, plot, type Poly };

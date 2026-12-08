@@ -1096,6 +1096,12 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     commands: [R`\int`],
   },
   {
+    id: 'int-areas', section: 'integrals', tex: R`\frac{h_1 + h_2}{2}\,b,\quad \frac{\pi r^{2}}{2}`, name: 'Áreas de figuras (integral desde la gráfica)',
+    meaning: R`Si la gráfica de $f$ está formada por segmentos y arcos, la integral se calcula con áreas: trapecio $\frac{h_1 + h_2}{2}\,b$, triángulo $\frac{b\,h}{2}$, semicírculo $\frac{\pi r^{2}}{2}$ ($\pi \approx 3.1416$). Lo que queda debajo del eje cuenta con signo menos; el área total lo suma todo.`,
+    example: R`Un semicírculo de radio $2$ bajo el eje aporta $-\frac{\pi\cdot 2^{2}}{2} = -2\pi$.`,
+    commands: [R`\pi`],
+  },
+  {
     id: 'int-primitive', section: 'integrals', tex: R`F'(x) = f(x)`, name: 'Primitiva (antiderivada)',
     meaning: R`$F$ es una primitiva de $f$ si al derivarla se obtiene $f$. Dos primitivas difieren en una constante. Regla de la potencia: $\int x^{n}\,dx = \frac{x^{n + 1}}{n + 1} + C$ para $n \neq -1$, y $\int \frac{dx}{x} = \ln|x| + C$.`,
     example: R`Una primitiva de $6x^{2} - 4$ es $F(x) = 2x^{3} - 4x$.`,

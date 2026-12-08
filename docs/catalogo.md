@@ -1569,6 +1569,7 @@ Notación del tema: [glosario](glosario.md#aplicaciones-de-la-derivada).
 | `app-opt` | Optimización: tanque de peso mínimo | Varios resultados, por partes |
 | `cg-tan` | Traza la recta tangente | Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …) |
 | `cg-ext` | Marca los extremos en la gráfica | Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …) |
+| `cg-sign` | Lee la gráfica de f′ | Varios resultados, por partes |
 
 ### Recta tangente y normal (`app-tan`)
 
@@ -1691,6 +1692,28 @@ Campos de respuesta:
 
 - `main`: Las coordenadas de los puntos V en la sintaxis de la graficadora, separadas con punto y coma: «V = (0, 2)». Se admiten fracciones (1/2) y decimales con punto. V: el vértice (el mínimo de f). La ventana es x ∈ [-6, 6], y ∈ [-7, 7]. Ejemplos: `V = (0, 2)`.
 
+### Lee la gráfica de f′ (`cg-sign`)
+
+A partir de la gráfica de la derivada (no la de f): dónde crece o decrece f, sus máximos y mínimos locales, su concavidad (dónde crece f′) y sus puntos de inflexión, con las tablas de signos de f′ y f″; en el nivel difícil, f′ formada por segmentos.
+
+**Ejemplo, nivel Básico** — `cg-sign/1/7`
+
+> La figura es la gráfica de la **derivada** $f'$ de una función $f$ (no la de $f$); $f'$ es un polinomio y todos sus ceros se ven en la ventana. Di dónde crece $f$ y dónde tiene sus máximos y mínimos locales.
+
+Respuesta: $\begin{aligned}&\text{Crecimiento: } {(0,\ \infty)} \\ &\text{Máximos locales: } {\text{ninguno}} \\ &\text{Mínimos locales: } {x = 0}\end{aligned}$ · 3 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `cg-sign/4/7`
+
+> La figura es la gráfica de la **derivada** $f'$ de una función $f$ definida en $[-4, 4]$ (no la de $f$): $f'$ está formada por segmentos con vértices en abscisas enteras. Los puntos que se piden están en el interior, $(-4, 4)$. Estudia el crecimiento, los extremos locales, la concavidad y los puntos de inflexión de $f$.
+
+Respuesta: $\begin{aligned}&\text{Puntos críticos: } {x = -2,\ x = 0,\ x = \frac{3}{2}} \\ &\text{Crecimiento: } {(-4,\ -2) \cup (0,\ \frac{3}{2})} \\ &\text{Máximos locales: } {x = -2,\ x = \frac{3}{2}} \\ &\text{Mínimos locales: } {x = 0} \\ &\text{Concavidad: } {(-4,\ -3) \cup (-1,\ 1)} \\ &\text{Puntos de inflexión: } {x = -3,\ x = -1,\ x = 1}\end{aligned}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `inc`: Un subconjunto de ℝ en notación de intervalos: [a, b], (a, b), [a, b) o (a, b]. -∞ y ∞ (escriba inf o ∞) van siempre con paréntesis. Una varios intervalos con ∪ (o U) y escriba los puntos aislados entre llaves, p. ej. {3}. También se aceptan ℝ (o R), ℝ \ {a, b} y ∅. Los extremos son exactos: enteros o fracciones como 3/2. Ejemplos: `[2, inf)`, `(-inf, 1) U (1, inf)`, `R \ {3}`, `[-1/2, 4]`, `(-∞, 0] ∪ [4, ∞)`, `∅`.
+- `max`: Números reales exactos separados por comas (o punto y coma), en cualquier orden: enteros, fracciones (3/2), raíces (sqrt(2), \sqrt[3]{4}), π o e; «±» escribe dos valores. Si no hay ninguno: «ninguno» o ∅. Se compara numéricamente (tolerancia relativa 1e-8). Ejemplos: `1, 3`, `-sqrt(2), 0, sqrt(2)`, `±sqrt(6)/3`, `ninguno`.
+- `min`: Números reales exactos separados por comas (o punto y coma), en cualquier orden: enteros, fracciones (3/2), raíces (sqrt(2), \sqrt[3]{4}), π o e; «±» escribe dos valores. Si no hay ninguno: «ninguno» o ∅. Se compara numéricamente (tolerancia relativa 1e-8). Ejemplos: `1, 3`, `-sqrt(2), 0, sqrt(2)`, `±sqrt(6)/3`, `ninguno`.
+
 ## Integral definida
 
 Notación del tema: [glosario](glosario.md#integral-definida).
@@ -1703,6 +1726,7 @@ Notación del tema: [glosario](glosario.md#integral-definida).
 | `int-area` | Área entre curvas | Varios resultados, por partes |
 | `cg-anti` | Esboza f a partir de f′ | Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …) |
 | `cg-riem` | Dibuja la suma de Riemann | Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …) |
+| `cg-int` | Integral a partir de la gráfica | Número exacto; varios resultados, por partes |
 
 ### Sumas de Riemann (`int-riem`)
 
@@ -1845,6 +1869,32 @@ Respuesta: $\begin{gathered} \text{alturas: } 5,\ 2,\ 0,\ -1,\ -1,\ 0 \\ S_{6} =
 Campos de respuesta:
 
 - `main`: Las coordenadas de los puntos R_1, R_2, R_3, R_4 en la sintaxis de la graficadora, separadas con punto y coma: «R_1 = (0, 2); R_2 = (1, -1); R_3 = (2, 2); R_4 = (3, -1)». Se admiten fracciones (1/2) y decimales con punto. R₁…R₄: los rectángulos en x = −1, 0, 1, 2 (solo suben o bajan). La ventana es x ∈ [-2, 4], y ∈ [-2, 7]. Ejemplos: `R_1 = (0, 2); R_2 = (1, -1); R_3 = (2, 2); R_4 = (3, -1)`.
+
+### Integral a partir de la gráfica (`cg-int`)
+
+Calcular integrales definidas leyendo la gráfica de f: áreas de trapecios, triángulos y semicírculos con signo (lo que está bajo el eje resta), área total frente a integral, límites invertidos y linealidad.
+
+**Ejemplo, nivel Básico** — `cg-int/1/7`
+
+> La figura es la gráfica de $f$, formada por segmentos. Calcula $\int_{-3}^{1} f(x)\,dx$ con áreas de figuras geométricas.
+
+Respuesta: $\int_{-3}^{1} f(x)\,dx = \frac{17}{2}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `cg-int/4/7`
+
+> La figura es la gráfica de $f$, formada por segmentos y una semicircunferencia centrada en el eje $x$. Calcula con áreas de figuras geométricas (valores exactos, con $\pi$):
+
+Respuesta: $\begin{aligned}&\text{Integral: } {\frac{3}{2} - \frac{\pi}{2}} \\ &\text{Área total: } {\frac{13}{2} + \frac{\pi}{2}} \\ &\text{Linealidad: } {13 + \pi}\end{aligned}$ · 4 pasos de solución · 3 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+Campos de respuesta (varios resultados, por partes):
+
+- `int`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
+- `area`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
+- `rev`: Un número real exacto: entero, fracción (3/2), raíces (sqrt(2) o \sqrt[3]{200}), π o e. Las aproximaciones decimales no se aceptan como respuesta exacta. Se compara numéricamente (tolerancia relativa 1e-8); se admite una unidad al final (ft, m). Ejemplos: `10`, `2*\sqrt[3]{200}`, `5\sqrt[3]{4}/2`, `10 ft`.
 
 ## Técnicas de integración
 

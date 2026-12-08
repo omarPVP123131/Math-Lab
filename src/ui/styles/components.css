@@ -213,6 +213,7 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .gp-path { fill: none; stroke: var(--v-line); stroke-width: 2; stroke-linejoin: round; }
 .gp-path.dash { stroke-dasharray: 6 4; stroke-width: 1.5; }
 .gp-path.fill { fill: var(--v-fill); fill-opacity: .28; }
+.gp-path.fill.neg { fill: var(--v-neg); fill-opacity: .4; }
 .gp-path.on { stroke: var(--accent); stroke-width: 2.6; }
 .gp-vec { stroke: var(--v-line); stroke-width: 2; }
 .gp-vec.on { stroke: var(--accent); stroke-width: 2.6; }

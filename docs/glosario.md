@@ -414,6 +414,8 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
   - Ejemplo: $\lim_{n \to \infty}\left(\frac{100}{3} + \frac{24}{n} + \frac{8}{3n^{2}}\right) = \frac{100}{3}$
 - $\int_{a}^{b} f(x)\,dx$ — **Integral definida.** Límite de las sumas de Riemann de $f$ en $[a, b]$: el área con signo entre la gráfica y el eje $x$ (las partes bajo el eje restan). $a$ y $b$ son los límites de integración; $dx$ indica la variable.
   - Ejemplo: $\int_{-1}^{2}\left(2x^{3} - 3x + 4\right)dx = 15$
+- $\frac{h_1 + h_2}{2}\,b,\quad \frac{\pi r^{2}}{2}$ — **Áreas de figuras (integral desde la gráfica).** Si la gráfica de $f$ está formada por segmentos y arcos, la integral se calcula con áreas: trapecio $\frac{h_1 + h_2}{2}\,b$, triángulo $\frac{b\,h}{2}$, semicírculo $\frac{\pi r^{2}}{2}$ ($\pi \approx 3.1416$). Lo que queda debajo del eje cuenta con signo menos; el área total lo suma todo.
+  - Ejemplo: Un semicírculo de radio $2$ bajo el eje aporta $-\frac{\pi\cdot 2^{2}}{2} = -2\pi$.
 - $F'(x) = f(x)$ — **Primitiva (antiderivada).** $F$ es una primitiva de $f$ si al derivarla se obtiene $f$. Dos primitivas difieren en una constante. Regla de la potencia: $\int x^{n}\,dx = \frac{x^{n + 1}}{n + 1} + C$ para $n \neq -1$, y $\int \frac{dx}{x} = \ln|x| + C$.
   - Ejemplo: Una primitiva de $6x^{2} - 4$ es $F(x) = 2x^{3} - 4x$.
 - $\left[F(x)\right]_{a}^{b} = F(b) - F(a)$ — **Evaluación entre límites.** Abrevia «la primitiva en el extremo superior menos en el inferior». La constante de integración se cancela, por eso se toma $C = 0$.
