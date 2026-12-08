@@ -6,6 +6,35 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.46.0] — 2026-12-08
+
+**Geometría analítica: unidad 6 de la guía oficial — coordenadas polares, cilíndricas y esféricas, con gráficas polares en la cuadrícula polar.**
+
+### Añadido
+
+- Tema **Coordenadas polares** (4 tipos, en una cuarta unidad de Geometría, «Coordenadas polares, cilíndricas y esféricas»):
+  - **Puntos en coordenadas polares** (`gpo-pt`): polares ⇄ cartesianas con $r$ negativo, ángulos negativos o con vueltas de más; en Intermedio, ángulos no notables con calculadora; en Difícil, distancia entre dos puntos polares (ley de cosenos) y área del triángulo que forman con el polo.
+  - **Ecuaciones polares y cartesianas** (`gpo-eq`): de polar a cartesiana (rectas, circunferencias por el polo, parábolas, hipérbolas) e identificar la curva; de cartesiana a polar; en Difícil, cónicas con foco en el polo $r = \frac{ed}{1 \pm e\cos\theta}$ (excentricidad, tipo, directriz y ecuación cartesiana).
+  - **Gráfica polar: tabula y ubica** (`gpo-plot`): tabular $r = f(\theta)$ y colocar los puntos en la cuadrícula polar (con $r < 0$ van en la dirección opuesta); en Difícil, los puntos de intersección de dos curvas polares.
+  - **Curvas polares: identifica y analiza** (`gpo-curve`): circunferencias, cardioides, caracoles, rosas, lemniscatas y espirales; distancia máxima al polo, número de pétalos, simetrías y ángulos en que la curva pasa por el polo.
+- Tema **Coordenadas cilíndricas y esféricas** (2 tipos):
+  - **Puntos en cilíndricas y esféricas** (`gcc-pt`): cartesianas ⇄ cilíndricas ⇄ esféricas, con $\varphi$ medido desde el eje $z$; en Difícil, con calculadora.
+  - **Superficies en cilíndricas y esféricas** (`gcc-eq`): cilindros, conos, paraboloides, esferas y planos de cilíndricas o esféricas a cartesianas (e identificarlos) y al revés; en Difícil, esferas fuera del origen (centro y radio).
+- Respuestas en coordenadas curvilíneas: los puntos polares, cilíndricos y esféricos se califican como el mismo punto del espacio, así que también valen otras representaciones ($r < 0$, ángulos con vueltas de más, grados con °), con un aviso de cuál es la usual. Hay medio crédito con mensaje propio cuando solo la distancia es correcta o el punto es el opuesto, y un aviso cuando un ángulo en grados no lleva °.
+- Ecuaciones en $r, \theta$ o $\rho, \theta, \varphi$ en cualquier forma equivalente: se comparan en puntos de la curva o superficie (`r = 4cos(theta)`, `r^2 = 4 r cos θ` y `r - 4\cos\theta = 0` valen igual); las identidades como $0 = 0$ se rechazan.
+- Teclado: en la capa de Geometría, teclas θ, ρ y φ, y la tecla de variable escribe la del ejercicio.
+- Glosario: coordenadas polares, cilíndricas y esféricas, ángulo de referencia, pruebas de simetría ($\theta \to -\theta$) y funciones trigonométricas.
+
+### Cambiado
+
+- El catálogo tiene 185 tipos en 43 temas; Geometría analítica, 10 temas y 32 tipos en 4 unidades.
+- El temario de Geometría y la hoja de ruta incluyen la unidad 6; la unidad 5 (superficies cuádricas) sigue pendiente.
+
+### Corregido
+
+- La descripción del tipo de ejercicio (bajo el título) y los títulos de cada parte mostraban el LaTeX sin dar formato («Coordenada $x$» en la cicloide, «$Ax^2 + Bxy + \dots$» en la ecuación general); ahora se ven como fórmulas.
+- Los campos de ángulos en radianes (paso por el polo) ya no dicen «Los ángulos, en grados», y si se escriben en grados se avisa con un mensaje propio.
+
 ## [0.45.0] — 2026-12-08
 
 **Álgebra superior: el plano complejo con respuesta graficada — ubicar complejos, la forma polar y las raíces n-ésimas como polígono regular.**
@@ -1335,7 +1364,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.45.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.46.0...HEAD
+[0.46.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.43.0...v0.44.0
 [0.43.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.42.1...v0.43.0

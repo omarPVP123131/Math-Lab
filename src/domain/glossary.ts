@@ -50,8 +50,8 @@ export const MATHLIVE_BUILTIN = new Set(['sqrt', 'pi', 'sin', 'cos']);
 
 // ── Geometría analítica ──────────────────────────────────────────────────────
 // La notación se comparte entre sus temas: cada entrada se repite (con su prefijo) en los temas donde aparece.
-type GeoSection = 'line' | 'circle' | 'parabola' | 'conics' | 'vectors' | 'parametric' | 'line3d' | 'plane';
-const GEO_PREFIX: Record<GeoSection, string> = { line: 'gr', circle: 'gc', parabola: 'gp', conics: 'ge', vectors: 'gv', parametric: 'gpm', line3d: 'gs', plane: 'gq' };
+type GeoSection = 'line' | 'circle' | 'parabola' | 'conics' | 'vectors' | 'parametric' | 'line3d' | 'plane' | 'polar' | 'coords3d';
+const GEO_PREFIX: Record<GeoSection, string> = { line: 'gr', circle: 'gc', parabola: 'gp', conics: 'ge', vectors: 'gv', parametric: 'gpm', line3d: 'gs', plane: 'gq', polar: 'gpo', coords3d: 'gcc' };
 const geo = (sections: GeoSection[], e: Omit<GlossaryEntry, 'section'>): GlossaryEntry[] => sections.map(sec => ({ ...e, id: `${GEO_PREFIX[sec]}-${e.id}`, section: sec }));
 const GEOMETRY_GLOSSARY: GlossaryEntry[] = [
   ...geo(['line', 'circle', 'conics', 'vectors', 'parametric', 'line3d', 'plane'], {
@@ -166,6 +166,71 @@ const GEOMETRY_GLOSSARY: GlossaryEntry[] = [
   {
     id: 'gq-pi', section: 'plane', tex: R`\Pi,\ \Pi_1,\ \Pi_2`, name: 'Plano',
     meaning: R`Nombre de un plano (pi mayúscula). No confundir con el número $\pi$.`, commands: [R`\Pi`],
+  },
+  // Coordenadas polares, cilíndricas y esféricas (0.46.0).
+  {
+    id: 'gpo-coords', section: 'polar', tex: R`(r, \theta)`, name: 'Coordenadas polares',
+    meaning: R`$r$ es la distancia (con signo) al polo, el origen, y $\theta$ (theta) el ángulo desde el eje polar, el eje $x$ positivo, en sentido antihorario. Se pasa a cartesianas con $x = r\cos\theta$, $y = r\sin\theta$, y al revés con $r^2 = x^2 + y^2$, $\tan\theta = \frac{y}{x}$. Un mismo punto tiene muchas representaciones: $(r, \theta) = (r, \theta + 2\pi) = (-r, \theta + \pi)$.`,
+    example: R`$\left(2, \frac{\pi}{3}\right)$ es el punto $\left(1, \sqrt{3}\right)$.`,
+    input: { key: 'Geometría analítica › θ (en las ecuaciones polares)', plain: ['theta', 'θ'], latex: R`\theta` }, commands: [R`\theta`],
+  },
+  {
+    id: 'gpo-to', section: 'polar', tex: R`\theta \to -\theta`, name: 'Sustitución (prueba de simetría)',
+    meaning: R`«$\theta \to -\theta$» se lee «cambiar $\theta$ por $-\theta$». Si la ecuación queda igual (o equivalente), la curva es simétrica: $\theta \to -\theta$ respecto al eje polar, $\theta \to \pi - \theta$ respecto al eje $y$, y $r \to -r$ respecto al polo.`,
+    example: R`En $r = 2\cos\theta$, $\theta \to -\theta$ da $r = 2\cos(-\theta) = 2\cos\theta$: simétrica respecto al eje polar.`, commands: [R`\to`],
+  },
+  ...geo(['polar', 'coords3d'], {
+    id: 'alpha', tex: R`\alpha`, name: 'Ángulo de referencia',
+    meaning: R`$\alpha$ (alfa): el ángulo agudo que forma el punto con el eje $x$, $\alpha = \tan^{-1}\left|\frac{y}{x}\right|$. Según el cuadrante, $\theta = \alpha$, $\pi - \alpha$, $\pi + \alpha$ o $2\pi - \alpha$.`, commands: [R`\alpha`],
+  }),
+  ...geo(['polar', 'coords3d'], {
+    id: 'trig', tex: R`\sin\theta,\ \cos\theta,\ \tan^{-1} x`, name: 'Funciones trigonométricas y sus inversas',
+    meaning: R`$\sin$ (seno), $\cos$, $\tan$, $\cot$ (cotangente), $\sec = \frac{1}{\cos}$ y $\csc = \frac{1}{\sin}$ (cosecante). $\sin 2\theta$ es el seno de $2\theta$. Con exponente $-1$ es la función inversa: $\tan^{-1} m$ es el ángulo cuya tangente es $m$ (en la calculadora, «tan⁻¹» o «atan»), y $\cos^{-1}$ da ángulos entre $0$ y $\pi$.`,
+    example: R`$\cos\frac{\pi}{3} = \frac{1}{2}$, $\sin\frac{\pi}{4} = \frac{\sqrt{2}}{2}$.`,
+    input: { key: 'Geometría analítica › cos', latex: R`\cos` },
+    commands: [R`\sin`, R`\cos`, R`\tan`, R`\cot`, R`\sec`, R`\csc`],
+  }),
+  ...geo(['polar', 'coords3d'], {
+    id: 'pi', tex: R`\pi,\ \frac{\pi}{6},\ 2\pi`, name: 'Pi (radianes)',
+    meaning: R`Los ángulos se miden en radianes: $\pi = 180^{\circ}$, $\frac{\pi}{6} = 30^{\circ}$, $\frac{\pi}{4} = 45^{\circ}$, $\frac{\pi}{3} = 60^{\circ}$, $\frac{\pi}{2} = 90^{\circ}$. Una vuelta completa es $2\pi$.`,
+    input: { key: 'Geometría analítica › π', latex: R`\pi` }, commands: [R`\pi`],
+  }),
+  ...geo(['polar', 'coords3d'], {
+    id: 'deg', tex: R`135^{\circ}`, name: 'Grados',
+    meaning: R`Ángulo en grados sexagesimales ($180^{\circ} = \pi$ radianes). En las respuestas, un ángulo con ° se lee en grados y sin él, en radianes.`,
+    input: { key: 'Geometría analítica › °', latex: R`^{\circ}` }, commands: [R`\circ`],
+  }),
+  ...geo(['polar', 'coords3d'], {
+    id: 'approx', tex: R`a \approx b`, name: 'Aproximadamente igual',
+    meaning: R`El valor exacto redondeado, casi siempre a dos decimales (con calculadora, cuando el ángulo no es notable). Las respuestas se aceptan exactas o con dos decimales.`,
+    example: R`$\tan^{-1}\frac{4}{3} \approx 0.93 \approx 53.13^{\circ}$`, commands: [R`\approx`],
+  }),
+  {
+    id: 'gpo-pm', section: 'polar', tex: R`r = \frac{ed}{1 \pm e\cos\theta}`, name: 'Más-menos',
+    meaning: R`Abrevia dos ecuaciones, una con $+$ y otra con $-$: la cónica con un foco en el polo, de excentricidad $e$ y directriz a distancia $d$ del polo.`, commands: [R`\pm`],
+  },
+  {
+    id: 'gpo-max', section: 'polar', tex: R`r_{\max}`, name: 'Distancia máxima al polo',
+    meaning: R`El mayor valor de $|r|$ en la curva: la longitud de los pétalos de una rosa o $b + a$ en un caracol $r = b \pm a\cos\theta$.`, commands: [R`\max`],
+  },
+  {
+    id: 'gpo-angle', section: 'polar', tex: R`\angle AOB,\ \overrightarrow{OA}`, name: 'Ángulo y vector desde el polo',
+    meaning: R`$\angle AOB$ es el ángulo con vértice en el polo $O$ entre los puntos $A$ y $B$: la diferencia de sus ángulos polares. $\overrightarrow{OA}$ es el vector (la flecha) del polo a $A$, de longitud $|r|$.`, commands: [R`\angle`, R`\overrightarrow`],
+  },
+  {
+    id: 'gpo-area', section: 'polar', tex: R`\mathcal{A}`, name: 'Área', meaning: R`Área del triángulo $OAB$: $\mathcal{A} = \frac{1}{2}r_1 r_2 \sin(\theta_2 - \theta_1)$.`, commands: [R`\mathcal{A}`],
+  },
+  {
+    id: 'gcc-cyl', section: 'coords3d', tex: R`(r, \theta, z)`, name: 'Coordenadas cilíndricas',
+    meaning: R`Las polares $(r, \theta)$ del plano $xy$ más la altura $z$: $x = r\cos\theta$, $y = r\sin\theta$, $z = z$. $r = \sqrt{x^2 + y^2}$ es la distancia al eje $z$.`,
+    example: R`$r = 3$ es un cilindro de radio 3 alrededor del eje $z$.`,
+    input: { key: 'Geometría analítica › θ (en las ecuaciones en cilíndricas)', plain: ['theta'], latex: R`\theta` }, commands: [R`\theta`],
+  },
+  {
+    id: 'gcc-sph', section: 'coords3d', tex: R`(\rho, \theta, \varphi)`, name: 'Coordenadas esféricas',
+    meaning: R`$\rho$ (ro) es la distancia al origen, $\theta$ el mismo ángulo que en cilíndricas y $\varphi$ (fi) el ángulo desde el eje $z$ positivo, entre $0$ y $\pi$: $x = \rho\sin\varphi\cos\theta$, $y = \rho\sin\varphi\sin\theta$, $z = \rho\cos\varphi$, y $\rho^2 = x^2 + y^2 + z^2$.`,
+    example: R`$\rho = 2$ es la esfera de radio 2; $\varphi = \frac{\pi}{4}$, la mitad superior de un cono.`,
+    input: { key: 'Geometría analítica › ρ, φ (en las ecuaciones en esféricas)', plain: ['rho', 'phi', 'ρ', 'φ'], latex: R`\rho` }, commands: [R`\rho`, R`\varphi`],
   },
 ];
 

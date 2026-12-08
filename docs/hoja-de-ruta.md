@@ -125,7 +125,8 @@ Temario armado con los dos exámenes parciales del curso (UAEM Valle de Chalco, 
 | 1. Geometría analítica plana | Recta, circunferencia, parábola, elipse, hipérbola y ecuación general de segundo grado | 0.41.0 |
 | 2. Vectores y ecuaciones paramétricas | Operaciones, producto punto y cruz, proyecciones; recta, cónicas y cicloide en paramétricas | 0.41.0 |
 | 3. Recta y plano en el espacio | Ecuaciones, posiciones relativas, ángulos, intersecciones y distancias | 0.41.0 |
-| Pendiente | Superficies (cuádricas, cilindros, de revolución) y coordenadas polares, cilíndricas y esféricas | Sin versión |
+| 4. Coordenadas polares, cilíndricas y esféricas (unidad 6) | Conversiones de puntos y ecuaciones, gráficas polares en la cuadrícula polar, curvas polares, superficies en cilíndricas y esféricas | 0.46.0 |
+| Pendiente | Superficies (cuádricas, cilindros, de revolución) y parametrización con coordenadas curvilíneas (unidad 5) | Sin versión |
 
 ## Herramientas interactivas por materia
 
@@ -135,10 +136,11 @@ La graficadora propia (0.42.0) es la primera herramienta de exploración; todas 
 |---|---|---|---|
 | Geometría analítica | Graficadora 2D y 3D con exportación a GeoGebra | Graficar rectas, circunferencias y parábolas; leer ecuaciones de una gráfica | 0.42.0 |
 | Cálculo | La misma graficadora: tangente móvil, secante → tangente, sumas de Riemann, área entre curvas | Esbozar f′, trazar tangentes y normales, marcar extremos e inflexión | 0.42.0 |
-| Geometría analítica | Graficadora en coordenadas polares (r = f(θ)) y superficies cuádricas | Unidades 5 y 6 cuando se agreguen | Sin versión |
 | Cálculo | Esbozar f a partir de f′ y dibujar sumas de Riemann | Nuevos tipos graficados | 0.43.0 |
 | Cálculo | Leer la gráfica de f′ (signos de f′ y f″) e integrales a partir de la gráfica (áreas con signo) | Nuevos tipos | 0.44.0 |
 | Álgebra superior | Plano complejo con cuadrícula polar: ubicar complejos, forma polar y raíces n-ésimas como polígono regular | Nuevos tipos graficados | 0.45.0 |
+| Geometría analítica | Cuadrícula polar para graficar $r = f(\theta)$: tabular y ubicar puntos, intersecciones de curvas polares | Nuevos tipos graficados | 0.46.0 |
+| Geometría analítica | Superficies cuádricas en 3D | Unidad 5 cuando se agregue | Sin versión |
 | Álgebra superior | Gráficas de funciones y relaciones | Leer dominio y rango | Sin versión |
 | Programación 1 | Visualizador de memoria (pila, arreglos, punteros) y animación de ordenamientos | Rastreo paso a paso | Sin versión |
 | Teoría musical | Teclado de piano, metrónomo y afinador de intervalos | Escribir notas tocándolas en el teclado | Sin versión |

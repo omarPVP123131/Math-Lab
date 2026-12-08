@@ -146,7 +146,14 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
         plainExamples: a.upToConstant ? [`${v}^3/3 + C`, `-1/(6(2+${v}^3)^2)`, `ln(${v}^2+1)/2`] : [`e^(3${v})*(3${v}^2 + 2${v})`, `(1 - ln(${v}))/${v}^2`, `2^(${v}^2-${v})*ln(2)*(2${v}-1)`, `f'(${v}) = ${v}/sqrt(${v}^2+1)`],
       }];
     }
-    case 'reals': if (a.approx !== undefined) return [{
+    case 'reals': if (a.approx !== undefined && a.radians) return [{
+      key: 'main', label: a.label ?? 'Ángulos', placeholder: '',
+      examples: ['\\frac{\\pi}{8},\\ \\frac{5\\pi}{8}', '0.39,\\ 1.96'],
+      help: `${a.single ? 'Un ángulo' : 'Ángulos separados por comas'} en radianes: exactos (fracciones de $\\pi$) o redondeados a dos decimales.`,
+      format: `${a.single ? 'Un ángulo' : 'Ángulos separados por comas, en cualquier orden,'} en radianes: exactos (pi/8, 5pi/8) o una aproximación decimal con error menor que ${a.approx}.`,
+      plainExamples: ['pi/8, 5pi/8', '0.39, 1.96'],
+    }];
+      if (a.approx !== undefined) return [{
       key: 'main', label: a.label ?? (a.single ? 'Número' : 'Valores'), placeholder: '',
       examples: a.single ? ['2\\sqrt{5}', '4.47', '63.43^{\\circ}'] : ['106.26,\\ 63.43,\\ 10.3'],
       help: `${a.single ? 'Un número' : 'Números separados por comas'}: exacto (fracción o raíz) o redondeado a dos decimales. Los ángulos, en grados.`,
@@ -165,6 +172,18 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
       plainExamples: a.single ? ['10', '2*\\sqrt[3]{200}', '5\\sqrt[3]{4}/2', '10 ft'] : ['1, 3', '-sqrt(2), 0, sqrt(2)', '±sqrt(6)/3', 'ninguno'],
     }];
     case 'vector': {
+      if (a.coords) {
+        const sph = a.coords === 'sph', cyl = a.coords === 'cyl';
+        const names = sph ? '\\rho,\\ \\theta,\\ \\varphi' : cyl ? 'r,\\ \\theta,\\ z' : 'r,\\ \\theta';
+        const sys = sph ? 'esféricas' : cyl ? 'cilíndricas' : 'polares';
+        return [{
+          key: 'main', label: a.label ?? 'Punto', placeholder: `(${names})`,
+          examples: sph ? ['\\left(4,\\ \\frac{\\pi}{3},\\ \\frac{\\pi}{6}\\right)', '(4,\\ 60^{\\circ},\\ 30^{\\circ})'] : cyl ? ['\\left(2,\\ \\frac{3\\pi}{4},\\ -1\\right)', '(2,\\ 135^{\\circ},\\ -1)'] : ['\\left(2\\sqrt{2},\\ \\frac{3\\pi}{4}\\right)', '(2\\sqrt{2},\\ 135^{\\circ})'],
+          help: `Coordenadas ${sys} $(${names})$ entre paréntesis${sph ? ' ($\\varphi$ se mide desde el eje $z$)' : ''}; ángulos en radianes o en grados (con °). Vale cualquier representación del mismo punto.${a.approx !== undefined ? ' Valores exactos o con dos decimales.' : ''}`,
+          format: `Un punto en coordenadas ${sys} (${sph ? 'ρ, θ, φ, con φ medido desde el eje z positivo' : cyl ? 'r, θ, z' : 'r, θ'}), entre paréntesis y separadas por comas. Los ángulos van en radianes (3pi/4) o en grados con el símbolo ° (135°). Se acepta cualquier representación del mismo punto (r negativo, ángulos con vueltas de más).${a.approx !== undefined ? ` Se aceptan aproximaciones decimales con error menor que ${a.approx}.` : ''}`,
+          plainExamples: sph ? ['(4, pi/3, pi/6)', '(4, 60°, 30°)'] : cyl ? ['(2, 3pi/4, -1)', '(2, 135°, -1)'] : ['(2sqrt(2), 3pi/4)', '(2sqrt(2), 135°)'],
+        }];
+      }
       const n = a.target.length, pt = a.noun === 'punto';
       const ex = n === 2 ? ['(3,\\ -1)', '\\left(\\frac{1}{2},\\ 4\\right)'] : ['(3,\\ -1,\\ 2)', '\\left(0,\\ \\frac{1}{2},\\ -4\\right)'];
       return [{
@@ -176,6 +195,17 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
       }];
     }
     case 'eq': {
+      if (a.onPts) {
+        const curv = a.vars.includes('r') || a.vars.includes('p');
+        const names = a.vars.map(v => ({ t: '\\theta', s: '\\varphi', p: '\\rho' } as Record<string, string>)[v] ?? v);
+        const ex = a.vars.includes('p') ? ['\\rho=4\\cos\\varphi', '\\varphi=\\frac{\\pi}{4}'] : a.vars.includes('z') ? ['z=r^{2}', 'r=2\\cos\\theta'] : ['r=4\\sin\\theta', 'r\\cos\\theta=3'];
+        return [{
+          key: 'main', label: a.label ?? 'Ecuación', placeholder: '', examples: curv ? ex : a.vars.includes('z') ? ['x^{2}+y^{2}+z^{2}=2z', 'x^{2}+y^{2}=4'] : ['x^{2}+y^{2}=4'],
+          help: `Una ecuación en $${names.join(',\\ ')}$; cualquier forma equivalente es válida (por ejemplo, despejada o multiplicada por $r$).`,
+          format: `Una ecuación en ${names.map(v => v.replace('\\theta', 'θ').replace('\\varphi', 'φ').replace('\\rho', 'ρ')).join(', ')} con un signo =${curv ? ` (en texto plano, θ se escribe theta${a.vars.includes('s') ? ', φ phi' : ''}${a.vars.includes('p') ? ' y ρ rho' : ''})` : ''}. Se acepta cualquier forma equivalente: se comprueba que se cumpla en los puntos del lugar geométrico.`,
+          plainExamples: !curv ? (a.vars.includes('z') ? ['x^2 + y^2 + z^2 = 2z', 'x^2 + y^2 = 4'] : ['x^2 + y^2 = 4']) : a.vars.includes('p') ? ['rho = 4cos(phi)', 'phi = pi/4'] : a.vars.includes('z') ? ['z = r^2', 'r = 2cos(theta)'] : ['r = 4sin(theta)', 'r cos(θ) = 3'],
+        }];
+      }
       const v3 = a.vars.length === 3;
       return [{
         key: 'main', label: a.label ?? 'Ecuación', placeholder: '',

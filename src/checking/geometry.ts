@@ -27,7 +27,59 @@ function parallelTo(got: number[], want: number[], approx?: number): boolean {
   return got.every((g, i) => close(g, k * want[i], tol));
 }
 
+/** Ángulo en (−π, π] (diferencia de dos ángulos). */
+const wrapPi = (a: number) => { const t = ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return t <= -Math.PI + 1e-12 ? t + 2 * Math.PI : t; };
+/** Coordenadas cartesianas de un punto en polares, cilíndricas o esféricas (θ, φ en radianes). */
+export function toCartesian(coords: 'polar' | 'cyl' | 'sph', p: number[]): number[] {
+  if (coords === 'polar') return [p[0] * Math.cos(p[1]), p[0] * Math.sin(p[1])];
+  if (coords === 'cyl') return [p[0] * Math.cos(p[1]), p[0] * Math.sin(p[1]), p[2]];
+  return [p[0] * Math.sin(p[2]) * Math.cos(p[1]), p[0] * Math.sin(p[2]) * Math.sin(p[1]), p[0] * Math.cos(p[2])];
+}
+/** Índices de las componentes que son ángulos. */
+const ANGLES = { polar: [1], cyl: [1], sph: [1, 2] } as const;
+
+/**
+ * Punto en coordenadas polares, cilíndricas o esféricas: se compara el punto (en cartesianas), así que vale cualquier
+ * representación (r negativo, ángulos más o menos vueltas). Los ángulos, en radianes o, si se escribe °, en grados.
+ */
+function checkCoords(spec: VectorSpec & { coords: 'polar' | 'cyl' | 'sph' }, input: string): CheckResult {
+  const c = spec.coords, n = spec.target.length;
+  const degrees = /\\circ|\\degree|°/.test(input);
+  const raw = readTuple(input, n);
+  if (raw.some(v => !Number.isFinite(v))) return { status: 'error', message: 'Una de las coordenadas no está definida.' };
+  const got = raw.map((v, i) => ((ANGLES[c] as readonly number[]).includes(i) && degrees ? (v * Math.PI) / 180 : v));
+  const want = spec.target.map(realValue);
+  const G = toCartesian(c, got), W = toCartesian(c, want);
+  const size = Math.max(1, Math.abs(want[0]));
+  const tol = spec.approx !== undefined ? spec.approx * (1 + size) + 1e-9 : TOL * size;
+  const sameP = G.every((g, i) => Math.abs(g - W[i]) <= tol);
+  const r = c === 'sph' ? 'ρ' : 'r';
+  if (sameP) {
+    const odd = got[0] < 0 || got[1] < -1e-9 || got[1] >= 2 * Math.PI - 1e-9 || (c === 'sph' && (got[2] < -1e-9 || got[2] > Math.PI + 1e-9));
+    return { status: 'correct', message: odd ? `¡Correcto! Es otra representación del mismo punto; la usual tiene $${r === 'ρ' ? '\\rho' : 'r'} \\ge 0$${c === 'sph' ? ', $0 \\le \\theta < 2\\pi$ y $0 \\le \\varphi \\le \\pi$' : ' y $0 \\le \\theta < 2\\pi$'}.` : '¡Correcto!', exact: false };
+  }
+  if (spec.approx === undefined && /\d\.\d/.test(input) && G.every((g, i) => Math.abs(g - W[i]) <= 0.051 * (1 + size)))
+    return { status: 'wrong', message: 'Casi: algún valor está redondeado de más. Escribe los valores exactos (fracciones de $\\pi$, raíces) o más decimales.', exact: false };
+  if (degrees === false && raw.some((v, i) => (ANGLES[c] as readonly number[]).includes(i) && Math.abs(v) > 2 * Math.PI + 0.5) && toCartesian(c, raw.map((v, i) => ((ANGLES[c] as readonly number[]).includes(i) ? (v * Math.PI) / 180 : v))).every((g, i) => Math.abs(g - W[i]) <= Math.max(tol, 0.06 * (1 + size))))
+    return { status: 'wrong', message: 'Escribiste el ángulo en grados sin el símbolo °: sin él se lee en radianes. Añade $^{\\circ}$ o usa radianes.', exact: false };
+  const tolR = spec.approx !== undefined ? spec.approx + 1e-9 : TOL * size;
+  const absR = Math.abs(Math.abs(got[0]) - Math.abs(want[0])) <= tolR;
+  if (c !== 'sph') {
+    const zOk = c === 'polar' || Math.abs(got[2] - want[2]) <= tolR;
+    const tg = got[0] < 0 ? got[1] + Math.PI : got[1], tw = want[0] < 0 ? want[1] + Math.PI : want[1];
+    const dth = Math.abs(wrapPi(tg - tw));
+    if (absR && zOk && Math.abs(dth - Math.PI) < 1e-6) return { status: 'partial', message: 'Ese es el punto opuesto (simétrico respecto al origen): el ángulo está desfasado $\\pi$ ($180^{\\circ}$). Revisa el cuadrante: $\\arctan$ solo da ángulos entre $-90^{\\circ}$ y $90^{\\circ}$.', exact: false };
+    if (absR && zOk) return { status: 'partial', message: `Vas bien: $r$${c === 'cyl' ? ' y $z$ son correctos' : ' es correcto'}, pero el ángulo $\\theta$ no. Ubica el cuadrante del punto.`, exact: false };
+    if (absR && !zOk) return { status: 'partial', message: 'Vas bien: $r$ y $\\theta$ son correctos, pero $z$ no (en cilíndricas $z$ no cambia).', exact: false };
+    if (zOk && c === 'cyl') return { status: 'partial', message: 'La altura $z$ es correcta, pero $r$ no: es la distancia al eje $z$, $r = \\sqrt{x^2 + y^2}$.', exact: false };
+    return { status: 'wrong', message: `No es correcto: ${c === 'polar' ? '$r = \\sqrt{x^2 + y^2}$ es la distancia al origen' : '$r = \\sqrt{x^2 + y^2}$ es la distancia al eje $z$'} y $\\theta$ el ángulo desde el eje $x$ positivo.`, exact: false };
+  }
+  if (absR) return { status: 'partial', message: 'Vas bien: $\\rho$ (la distancia al origen) es correcta, pero algún ángulo no. Recuerda: $\\theta$ se mide en el plano $xy$ desde el eje $x$, y $\\varphi$ desde el eje $z$ positivo ($0 \\le \\varphi \\le \\pi$).', exact: false };
+  return { status: 'wrong', message: 'No es correcto: $\\rho = \\sqrt{x^2 + y^2 + z^2}$ es la distancia al origen, $\\theta$ el ángulo en el plano $xy$ y $\\cos\\varphi = \\frac{z}{\\rho}$.', exact: false };
+}
+
 export function checkVector(spec: VectorSpec, input: string): CheckResult {
+  if (spec.coords) return checkCoords(spec as VectorSpec & { coords: 'polar' | 'cyl' | 'sph' }, input);
   const n = spec.target.length;
   const got = readTuple(input, n);
   if (got.some(v => !Number.isFinite(v))) return { status: 'error', message: 'Una de las componentes no está definida.' };
@@ -99,6 +151,7 @@ export function checkEq(spec: EqSpec, input: string): CheckResult {
   const vars = spec.vars;
   const eqs = parseEquations(input, vars);
   const fs = differences(eqs);
+  if (spec.onPts) return checkOnPts(spec.onPts, fs, vars);
   if (spec.target) {
     if (fs.length !== 1) return { status: 'error', message: 'Escribe una sola ecuación (un solo signo $=$).' };
     const want = differences(parseEquations(spec.target, vars))[0];
@@ -128,6 +181,33 @@ export function checkEq(spec: EqSpec, input: string): CheckResult {
   const want = n - af.dirs.length;
   const rk = rank(grads);
   if (rk < want) return { status: 'partial', message: `Vas bien: el punto y la dirección son correctos, pero ${rk === 1 && n === 3 ? 'una sola ecuación describe un plano, no una recta: en forma simétrica se encadenan las tres razones' : 'faltan ecuaciones'}.`, exact: false };
+  return { status: 'correct', message: '¡Correcto!', exact: false };
+}
+
+/**
+ * Ecuación en coordenadas polares, cilíndricas o esféricas: debe cumplirse en los puntos de la curva o superficie y
+ * no en todas partes. Así valen formas que no son múltiplo constante una de otra ($r\cos\theta = 3$, $r = 3\sec\theta$).
+ */
+function checkOnPts(pts: number[][], fs: ((e: Env) => number)[], vars: readonly string[]): CheckResult {
+  if (fs.length !== 1) return { status: 'error', message: 'Escribe una sola ecuación (un solo signo $=$).' };
+  const f = fs[0];
+  const env = (p: number[]): Env => Object.fromEntries(vars.map((v, i) => [v, p[i]]));
+  // Escala local: el tamaño de f cerca del punto, para que la tolerancia no dependa de cómo se escribió.
+  const scaleAt = (p: number[]) => {
+    let m = 0;
+    for (let i = 0; i < p.length; i++) for (const h of [1e-3, -1e-3]) { const v = f(env(p.map((x, j) => (j === i ? x + h : x)))); if (Number.isFinite(v)) m = Math.max(m, Math.abs(v - f(env(p))) / 1e-3); }
+    return Math.max(1e-9, m);
+  };
+  let used = 0;
+  for (const p of pts) {
+    const v = f(env(p));
+    if (!Number.isFinite(v)) continue;
+    used++;
+    if (Math.abs(v) > 1e-6 * Math.max(1, scaleAt(p) * Math.max(1, Math.hypot(...p)))) return { status: 'wrong', message: 'No es correcto: tu ecuación no describe el mismo lugar geométrico. Sustituye $x = r\\cos\\theta$, $y = r\\sin\\theta$ (o las fórmulas de las coordenadas del espacio) y simplifica.', exact: false };
+  }
+  if (used < Math.min(4, pts.length)) return { status: 'wrong', message: 'Tu ecuación no está definida en casi ningún punto de la curva.', exact: false };
+  const off = samplePoints(vars.length, 12).filter(p => { const v = f(env(p)); return Number.isFinite(v) && Math.abs(v) > 1e-6 * Math.max(1, scaleAt(p)); }).length;
+  if (off < 6) return { status: 'wrong', message: 'Tu igualdad se cumple siempre (o casi siempre): no describe ninguna curva ni superficie.', exact: false };
   return { status: 'correct', message: '¡Correcto!', exact: false };
 }
 

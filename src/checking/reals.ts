@@ -17,6 +17,9 @@ export function checkReals(spec: RealsSpec, input: string): CheckResult {
   if (spec.single && got.length !== 1) return { status: 'error', message: got.length ? 'Escribe un solo número.' : 'Escribe un número.' };
   if (sameReals(got, want)) return { status: 'correct', message: '¡Correcto!', exact: false };
   if (spec.approx !== undefined && got.length === want.length && !matchReals(got, want, (a, b) => Math.abs(a - b) <= spec.approx! + 1e-9).extra.length) return { status: 'correct', message: '¡Correcto!', exact: false };
+  // Ángulos en radianes escritos en grados (90 en lugar de π/2).
+  if (spec.radians && got.length === want.length && got.some(g => Math.abs(g) > 7) && !matchReals(got.map(g => (g * Math.PI) / 180), want, (a, b) => Math.abs(a - b) <= 1e-3).extra.length)
+    return { status: 'wrong', message: 'Casi: escribiste los ángulos en grados, pero se piden en radianes ($90^{\\circ} = \\frac{\\pi}{2}$).', exact: false };
   const trap = spec.traps?.find(t => sameReals(got, t.value.map(realValue)));
   if (trap) return { status: 'wrong', message: `No es correcto. ${trap.message}`, exact: false };
   // Una aproximación decimal del valor exacto.

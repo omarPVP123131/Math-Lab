@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.45.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.46.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -111,7 +111,7 @@ Del pentagrama a la armonía, con el nivel de los exámenes de ingreso a la Facu
 
 ### Geometría analítica
 
-Unidades 1 a 4 de la guía oficial de Geometría Analítica (UAEMéx, Ingeniería en Computación), con el nivel de los exámenes parciales. Cada solución trae su gráfica (en el plano o en perspectiva caballera para el espacio). Las respuestas son ecuaciones en cualquier forma equivalente (se comparan como conjuntos de puntos), vectores y puntos (también con $\hat{i}, \hat{j}, \hat{k}$), ecuaciones paramétricas (cualquier parametrización válida) y números exactos o con dos decimales.
+Unidades 1, 2, 3, 4 y 6 de la guía oficial de Geometría Analítica (UAEMéx, Ingeniería en Computación), con el nivel de los exámenes parciales. Cada solución trae su gráfica (en el plano o en perspectiva caballera para el espacio). Las respuestas son ecuaciones en cualquier forma equivalente (se comparan como conjuntos de puntos), vectores y puntos (también con $\hat{i}, \hat{j}, \hat{k}$), ecuaciones paramétricas (cualquier parametrización válida) y números exactos o con dos decimales.
 
 | Tema | Tipos de ejercicio |
 |---|---|
@@ -123,8 +123,10 @@ Unidades 1 a 4 de la guía oficial de Geometría Analítica (UAEMéx, Ingenierí
 | Ecuaciones paramétricas | Recta en forma vectorial y paramétrica; parametrizar cónicas y eliminar el parámetro (también curvas en un plano de $\mathbb{R}^3$); la cicloide |
 | Recta en el espacio | Ecuaciones vectorial, paramétricas y simétricas; posición relativa (se cortan, paralelas, se cruzan), ángulo, distancia entre rectas y de un punto a una recta |
 | El plano | Ecuación general y paramétricas por un punto y una normal o por tres puntos, distancia de un punto a un plano; planos paralelos (distancia) y secantes (recta de intersección, ángulo) e intersección de recta y plano |
+| Coordenadas polares | Puntos polares ⇄ cartesianos (con $r < 0$ y ángulos no notables), distancia entre puntos polares y área del triángulo con vértice en el polo; ecuaciones polares ⇄ cartesianas y cónicas con foco en el polo; tabular $r = f(\theta)$ y ubicar los puntos en la cuadrícula polar (también las intersecciones de dos curvas); identificar rosas, cardioides, caracoles y lemniscatas con sus simetrías, pétalos y distancia máxima al polo |
+| Coordenadas cilíndricas y esféricas | Puntos cartesianos ⇄ cilíndricos ⇄ esféricos; cilindros, conos, paraboloides, esferas y planos de cilíndricas o esféricas a cartesianas y al revés; esferas fuera del origen |
 
-Quedan para versiones futuras las unidades 5 (superficies) y 6 (coordenadas polares, cilíndricas y esféricas).
+Queda para una versión futura la unidad 5 (superficies cuádricas, de revolución y su parametrización).
 
 Cada tipo dispone de cuatro niveles de dificultad: **Básico** (los casos más directos, con números chicos), **Normal** (un solo procedimiento), **Intermedio** (combinan ideas o tienen trampas) y **Difícil** (problemas de examen exigentes). El [catálogo](docs/catalogo.md) incluye ejemplos de Básico y de Difícil.
 

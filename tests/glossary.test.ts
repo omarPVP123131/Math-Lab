@@ -131,6 +131,11 @@ const fxSpec = sample(a => a.kind === 'fx');
 const realsOne: AnswerSpec = { kind: 'reals', targets: ['2\\sqrt[3]{200}'], single: true };
 const realsTwo: AnswerSpec = { kind: 'reals', targets: ['-\\sqrt{2}', '\\sqrt{2}'] };
 const realsNone: AnswerSpec = { kind: 'reals', targets: [] };
+// Ecuaciones en coordenadas polares, cilíndricas y esféricas (0.46.0): θ, ρ y φ en texto plano.
+const onPts = [[1, 0.3, 0.5], [2, 1.1, 0.9], [1.5, 2.2, 1.7], [0.7, 4, 2.4]];
+const polarEq: AnswerSpec = { kind: 'eq', vars: ['r', 't'], target: 'r = 2\\cos\\theta', onPts };
+const cylEq: AnswerSpec = { kind: 'eq', vars: ['r', 't', 'z'], target: 'r = 2\\cos\\theta', onPts };
+const sphEq: AnswerSpec = { kind: 'eq', vars: ['p', 't', 's'], target: '\\rho = 2', onPts };
 const PLAIN_CASES: Record<string, [AnswerSpec, string, string]> = {
   braces: [setLit, 'main', '§'], empty: [setLit, 'main', '§'], pair: [setLit, 'main', '{§, (3, 4)}'],
   universe: [setExpr, 'main', 'A ∩ §'], union: [setExpr, 'main', 'A § B'], intersection: [setExpr, 'main', 'A § B'],
@@ -147,6 +152,7 @@ const PLAIN_CASES: Record<string, [AnswerSpec, string, string]> = {
   'seq-harmonic': [termFrac, 'main', '§'],
   'app-cbrt': [realsOne, 'main', '§'], 'app-pm': [realsTwo, 'main', '§'], 'app-none': [realsNone, 'main', '§'],
   'der-e': [fxSpec, 'main', 'x*§'], 'der-ln': [fxSpec, 'main', '§/x'], 'der-root': [fxSpec, 'main', '2*§ + 1'],
+  'gpo-coords': [polarEq, 'main', 'r = 2cos(§)'], 'gcc-cyl': [cylEq, 'main', 'r = 2cos(§)'], 'gcc-sph': [sphEq, 'main', '§ = 2'],
 };
 let plainChecked = 0;
 for (const e of GLOSSARY) for (const p of e.input?.plain ?? []) {

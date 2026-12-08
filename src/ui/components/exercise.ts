@@ -98,7 +98,7 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
     topicLbl.innerHTML = `<a href="${viewHash({ kind: 'area', area })}">${AREA_LABEL[area]}</a><span class="sep" aria-hidden="true">›</span>`
       + (prefs.mix !== 'off' ? `${icon('shuffle', 13)}<span>Práctica mixta · ${TOPIC_LABEL[g.topic]}</span>` : `<span>${TOPIC_LABEL[g.topic]}</span>`);
     title.textContent = g.title;
-    desc.textContent = g.description;
+    desc.innerHTML = rich(g.description);
     share.title = `Compartir este ejercicio (semilla ${ex.seed})`;
     share.setAttribute('aria-label', `Compartir este ejercicio, semilla ${ex.seed}`);
     noteSeg.hidden = area !== 'music';

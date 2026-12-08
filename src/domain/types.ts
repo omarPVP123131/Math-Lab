@@ -59,16 +59,16 @@ export const areaBySlug = (slug: string): Area | undefined => AREA_ORDER.find(a 
 
 export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial' | 'induction' | 'polynomials';
 export type CalculusTopic = 'limits' | 'derivatives' | 'applications' | 'integrals' | 'techniques';
-export type GeometryTopic = 'line' | 'circle' | 'parabola' | 'conics' | 'vectors' | 'parametric' | 'line3d' | 'plane';
+export type GeometryTopic = 'line' | 'circle' | 'parabola' | 'conics' | 'vectors' | 'parametric' | 'line3d' | 'plane' | 'polar' | 'coords3d';
 export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops' | 'routines' | 'arrays' | 'matrices' | 'pointers' | 'structs' | 'sorting' | 'writing';
 export type MusicTopic = 'reading' | 'rhythm' | 'intervals' | 'scales' | 'keys' | 'chords' | 'harmony' | 'chromatic' | 'form' | 'ear';
 export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | ProgrammingTopic | MusicTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano' };
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
   calculus: ['limits', 'derivatives', 'applications', 'integrals', 'techniques'],
-  geometry: ['line', 'circle', 'parabola', 'conics', 'vectors', 'parametric', 'line3d', 'plane'],
+  geometry: ['line', 'circle', 'parabola', 'conics', 'vectors', 'parametric', 'line3d', 'plane', 'polar', 'coords3d'],
   programming: ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting', 'writing'],
   music: ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'harmony', 'chromatic', 'form', 'ear'],
 };
@@ -91,6 +91,7 @@ export const AREA_UNITS: Record<Area, readonly Unit[]> = {
     { title: 'Geometría analítica plana', topics: ['line', 'circle', 'parabola', 'conics'] },
     { title: 'Vectores y ecuaciones paramétricas', topics: ['vectors', 'parametric'] },
     { title: 'Recta y plano en el espacio', topics: ['line3d', 'plane'] },
+    { title: 'Coordenadas polares, cilíndricas y esféricas', topics: ['polar', 'coords3d'] },
   ],
   programming: [
     { title: 'Fundamentos', topics: ['expressions', 'conditionals', 'loops', 'routines'] },
@@ -266,20 +267,23 @@ export type AnswerSpec =
    * coma flotante sin importar el orden; lista vacía = «ninguno». Con `single`, se espera un solo número.
    * `noun`: cómo llamar a los valores en los mensajes (singular, plural).
    */
-  | { kind: 'reals'; targets: string[]; label?: string; single?: boolean; noun?: [string, string]; traps?: Trap<string[]>[]; /** Geometría: se acepta también una aproximación decimal con este error absoluto (p. ej. 0.01 = dos decimales). */ approx?: number }
+  | { kind: 'reals'; targets: string[]; label?: string; single?: boolean; noun?: [string, string]; traps?: Trap<string[]>[]; /** Geometría: se acepta también una aproximación decimal con este error absoluto (p. ej. 0.01 = dos decimales). */ approx?: number; /** Con `approx`: los valores son ángulos en radianes (la ayuda del campo lo dice; sin `radians`, los ángulos van en grados). */ radians?: boolean }
   /**
    * Geometría analítica: punto o vector, componentes en orden (LaTeX exacto). Con `parallel`, vale cualquier múltiplo
    * no nulo (vector director, vector normal); con `approx`, una aproximación decimal con ese error absoluto.
    */
-  | { kind: 'vector'; target: string[]; label?: string; parallel?: boolean; approx?: number; noun?: 'punto' | 'vector'; traps?: Trap<string[]>[] }
+  | { kind: 'vector'; target: string[]; label?: string; parallel?: boolean; approx?: number; noun?: 'punto' | 'vector'; traps?: Trap<string[]>[]; /** Coordenadas polares (r, θ), cilíndricas (r, θ, z) o esféricas (ρ, θ, φ), con φ medido desde el eje z: `target` está en ese sistema (ángulos en radianes) y se acepta cualquier representación del mismo punto, con los ángulos en radianes o en grados (°). */ coords?: 'polar' | 'cyl' | 'sph' }
   /**
    * Geometría analítica: ecuación en `vars` (x, y; x, y, z). Con `target` (LaTeX «F = G»), una sola ecuación que se compara
    * salvo un factor constante (cualquier forma equivalente: general, ordinaria, punto-pendiente…). Con `affine`, el
    * conjunto de puntos `point` + combinaciones de `dirs` (p. ej. una recta del espacio, en forma simétrica o como dos
    * ecuaciones). `form` nombra la forma pedida (solo para la ayuda). Con `plane` (curva en el plano `v = value`, p. ej.
-   * $z = 2$), el alumno puede añadir esa ecuación del plano, separada por una coma.
+   * $z = 2$), el alumno puede añadir esa ecuación del plano, separada por una coma. Con `onPts` (coordenadas polares,
+   * cilíndricas o esféricas, donde no basta un factor constante: $r\cos\theta = 3$ y $r = 3\sec\theta$ son la misma
+   * recta), la ecuación es correcta si se anula en esos puntos de la curva o superficie (dados en `vars`) y no se cumple
+   * en todas partes; `target` es entonces solo la respuesta oficial. En `vars`, t es θ, s es φ y p es ρ.
    */
-  | { kind: 'eq'; vars: string[]; target?: string; affine?: { point: number[]; dirs: number[][] }; label?: string; form?: string; traps?: Trap<string>[]; plane?: { v: string; value: number } }
+  | { kind: 'eq'; vars: string[]; target?: string; affine?: { point: number[]; dirs: number[][] }; label?: string; form?: string; traps?: Trap<string>[]; plane?: { v: string; value: number }; onPts?: number[][] }
   /**
    * Geometría analítica: parametrización de una curva (1 parámetro) o superficie (2) en `vars`. Es correcta si todos
    * sus puntos cumplen las ecuaciones `on` (LaTeX «F = G») y no es degenerada.

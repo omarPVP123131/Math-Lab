@@ -217,7 +217,7 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
     // se muestra. Las partes de opciones lo usan siempre como pregunta.
     const showPrompt = part.spec.kind === 'choice' || !answerFields(part.spec).some(d => samePhrase(d.label, part.prompt));
     const sec = h('fieldset', { class: 'proof-part' },
-      h('legend', {}, h('span', { class: 'pp-n', 'aria-hidden': 'true' }, String(n + 1)), h('span', { class: 'pp-t' }, part.title)),
+      h('legend', {}, h('span', { class: 'pp-n', 'aria-hidden': 'true' }, String(n + 1)), h('span', { class: 'pp-t', html: rich(part.title) })),
       showPrompt ? focusableWhenScrollable(h('p', { class: 'pp-q', id: qid, html: rich(part.prompt) }), 'Enunciado de la parte (desplazable con las flechas)') : null);
     if (part.spec.kind === 'choice') {
       const group = h('div', { class: 'choices', role: 'group', 'aria-labelledby': qid });

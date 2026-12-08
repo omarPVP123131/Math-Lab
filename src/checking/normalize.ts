@@ -152,7 +152,9 @@ export function normalizeInput(spec: AnswerSpec, field: string, text: string): s
   if (spec.kind === 'vector' || spec.kind === 'eq' || spec.kind === 'param') {
     // Geometría analítica: funciones sin barra («3cos t», «sen t») y vectores con i, j, k sin gorro.
     s = s.replace(/(?<![\\a-zA-Z])sen(?![a-zA-Z])/g, '\\sin ')
-      .replace(/(?<![\\a-zA-Z])(sin|cos|tan|sec|csc|cot)(?![a-zA-Z])/g, '\\$1 ');
+      .replace(/(?<![\\a-zA-Z])(sin|cos|tan|sec|csc|cot)(?![a-zA-Z])/g, '\\$1 ')
+      // Coordenadas polares y del espacio: «theta», «phi», «rho» sin barra.
+      .replace(/(?<![\\a-zA-Z])(theta|phi|rho)(?![a-zA-Z])/g, '\\$1 ');
   }
   // Vectores con corchetes angulares: «<2, 3, -3>», «⟨2, 3, -3⟩», «\langle … \rangle».
   if (spec.kind === 'vector' || spec.kind === 'param') s = s.replace(/(?:\\left\s*)?(?:\\langle|⟨|<)/g, '(').replace(/(?:\\right\s*)?(?:\\rangle|⟩|>)/g, ')');

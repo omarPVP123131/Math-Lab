@@ -13,7 +13,7 @@ ejercicio actual destacados, y en el modo sin interfaz (`math-lab glossary`, mé
 Math Lab no usa abreviaturas de texto en los enunciados (como «ec.» o «c.q.d.»); las únicas abreviaturas son las de la
 notación matemática y las de los identificadores de ejercicio, que se recogen al final.
 
-Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Aplicaciones de la derivada](#aplicaciones-de-la-derivada) · [Integral definida](#integral-definida) · [Técnicas de integración](#técnicas-de-integración) · [La recta](#la-recta) · [La circunferencia](#la-circunferencia) · [La parábola](#la-parábola) · [Elipse, hipérbola y ecuación general](#elipse-hipérbola-y-ecuación-general) · [Vectores](#vectores) · [Ecuaciones paramétricas](#ecuaciones-paramétricas) · [Recta en el espacio](#recta-en-el-espacio) · [El plano](#el-plano) · [Tipos, operadores y expresiones](#tipos-operadores-y-expresiones) · [Estructuras de decisión](#estructuras-de-decisión) · [Ciclos](#ciclos) · [Funciones y recursión](#funciones-y-recursión) · [Arreglos y cadenas](#arreglos-y-cadenas) · [Matrices](#matrices) · [Apuntadores y referencias](#apuntadores-y-referencias) · [Estructuras y clases](#estructuras-y-clases) · [Búsqueda y ordenamiento](#búsqueda-y-ordenamiento) · [Escritura de programas](#escritura-de-programas) · [Lectura en claves](#lectura-en-claves) · [Figuras, compases y ritmo](#figuras-compases-y-ritmo) · [Intervalos](#intervalos) · [Escalas y grados](#escalas-y-grados) · [Armaduras y tonalidades](#armaduras-y-tonalidades) · [Acordes](#acordes) · [Armonía diatónica](#armonía-diatónica) · [Armonía cromática y modulación](#armonía-cromática-y-modulación) · [Forma y análisis](#forma-y-análisis) · [Entrenamiento auditivo](#entrenamiento-auditivo) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
+Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebra-de-conjuntos) · [Relaciones de equivalencia](#relaciones-de-equivalencia) · [Funciones](#funciones) · [Progresiones](#progresiones) · [Teorema del binomio](#teorema-del-binomio) · [Inducción matemática](#inducción-matemática) · [Números complejos](#números-complejos) · [Polinomios](#polinomios) · [Dominio y límites](#dominio-y-límites) · [Reglas de derivación](#reglas-de-derivación) · [Aplicaciones de la derivada](#aplicaciones-de-la-derivada) · [Integral definida](#integral-definida) · [Técnicas de integración](#técnicas-de-integración) · [La recta](#la-recta) · [La circunferencia](#la-circunferencia) · [La parábola](#la-parábola) · [Elipse, hipérbola y ecuación general](#elipse-hipérbola-y-ecuación-general) · [Vectores](#vectores) · [Ecuaciones paramétricas](#ecuaciones-paramétricas) · [Recta en el espacio](#recta-en-el-espacio) · [El plano](#el-plano) · [Coordenadas polares](#coordenadas-polares) · [Coordenadas cilíndricas y esféricas](#coordenadas-cilíndricas-y-esféricas) · [Tipos, operadores y expresiones](#tipos-operadores-y-expresiones) · [Estructuras de decisión](#estructuras-de-decisión) · [Ciclos](#ciclos) · [Funciones y recursión](#funciones-y-recursión) · [Arreglos y cadenas](#arreglos-y-cadenas) · [Matrices](#matrices) · [Apuntadores y referencias](#apuntadores-y-referencias) · [Estructuras y clases](#estructuras-y-clases) · [Búsqueda y ordenamiento](#búsqueda-y-ordenamiento) · [Escritura de programas](#escritura-de-programas) · [Lectura en claves](#lectura-en-claves) · [Figuras, compases y ritmo](#figuras-compases-y-ritmo) · [Intervalos](#intervalos) · [Escalas y grados](#escalas-y-grados) · [Armaduras y tonalidades](#armaduras-y-tonalidades) · [Acordes](#acordes) · [Armonía diatónica](#armonía-diatónica) · [Armonía cromática y modulación](#armonía-cromática-y-modulación) · [Forma y análisis](#forma-y-análisis) · [Entrenamiento auditivo](#entrenamiento-auditivo) · [Símbolos con varios significados](#símbolos-con-varios-significados) · [Abreviaturas](#abreviaturas).
 
 ## Notación común
 
@@ -603,6 +603,47 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
   - Escritura: en el teclado matemático, Geometría analítica › î.
 - $\vec{u} \times \vec{v}$ — **Producto cruz (vectorial).** Vector perpendicular a $\vec{u}$ y a $\vec{v}$, con magnitud igual al área del paralelogramo que forman. Se calcula con el determinante de $\hat{i}, \hat{j}, \hat{k}$ y las componentes. No es conmutativo: $\vec{v} \times \vec{u} = -\vec{u} \times \vec{v}$.
 - $\Pi,\ \Pi_1,\ \Pi_2$ — **Plano.** Nombre de un plano (pi mayúscula). No confundir con el número $\pi$.
+
+## Coordenadas polares
+
+- $(r, \theta)$ — **Coordenadas polares.** $r$ es la distancia (con signo) al polo, el origen, y $\theta$ (theta) el ángulo desde el eje polar, el eje $x$ positivo, en sentido antihorario. Se pasa a cartesianas con $x = r\cos\theta$, $y = r\sin\theta$, y al revés con $r^2 = x^2 + y^2$, $\tan\theta = \frac{y}{x}$. Un mismo punto tiene muchas representaciones: $(r, \theta) = (r, \theta + 2\pi) = (-r, \theta + \pi)$.
+  - Ejemplo: $\left(2, \frac{\pi}{3}\right)$ es el punto $\left(1, \sqrt{3}\right)$.
+  - Escritura: en el teclado matemático, Geometría analítica › θ (en las ecuaciones polares); en texto plano, `theta`, `θ`.
+- $\theta \to -\theta$ — **Sustitución (prueba de simetría).** «$\theta \to -\theta$» se lee «cambiar $\theta$ por $-\theta$». Si la ecuación queda igual (o equivalente), la curva es simétrica: $\theta \to -\theta$ respecto al eje polar, $\theta \to \pi - \theta$ respecto al eje $y$, y $r \to -r$ respecto al polo.
+  - Ejemplo: En $r = 2\cos\theta$, $\theta \to -\theta$ da $r = 2\cos(-\theta) = 2\cos\theta$: simétrica respecto al eje polar.
+- $\alpha$ — **Ángulo de referencia.** $\alpha$ (alfa): el ángulo agudo que forma el punto con el eje $x$, $\alpha = \tan^{-1}\left|\frac{y}{x}\right|$. Según el cuadrante, $\theta = \alpha$, $\pi - \alpha$, $\pi + \alpha$ o $2\pi - \alpha$.
+- $\sin\theta,\ \cos\theta,\ \tan^{-1} x$ — **Funciones trigonométricas y sus inversas.** $\sin$ (seno), $\cos$, $\tan$, $\cot$ (cotangente), $\sec = \frac{1}{\cos}$ y $\csc = \frac{1}{\sin}$ (cosecante). $\sin 2\theta$ es el seno de $2\theta$. Con exponente $-1$ es la función inversa: $\tan^{-1} m$ es el ángulo cuya tangente es $m$ (en la calculadora, «tan⁻¹» o «atan»), y $\cos^{-1}$ da ángulos entre $0$ y $\pi$.
+  - Ejemplo: $\cos\frac{\pi}{3} = \frac{1}{2}$, $\sin\frac{\pi}{4} = \frac{\sqrt{2}}{2}$.
+  - Escritura: en el teclado matemático, Geometría analítica › cos.
+- $\pi,\ \frac{\pi}{6},\ 2\pi$ — **Pi (radianes).** Los ángulos se miden en radianes: $\pi = 180^{\circ}$, $\frac{\pi}{6} = 30^{\circ}$, $\frac{\pi}{4} = 45^{\circ}$, $\frac{\pi}{3} = 60^{\circ}$, $\frac{\pi}{2} = 90^{\circ}$. Una vuelta completa es $2\pi$.
+  - Escritura: en el teclado matemático, Geometría analítica › π.
+- $135^{\circ}$ — **Grados.** Ángulo en grados sexagesimales ($180^{\circ} = \pi$ radianes). En las respuestas, un ángulo con ° se lee en grados y sin él, en radianes.
+  - Escritura: en el teclado matemático, Geometría analítica › °.
+- $a \approx b$ — **Aproximadamente igual.** El valor exacto redondeado, casi siempre a dos decimales (con calculadora, cuando el ángulo no es notable). Las respuestas se aceptan exactas o con dos decimales.
+  - Ejemplo: $\tan^{-1}\frac{4}{3} \approx 0.93 \approx 53.13^{\circ}$
+- $r = \frac{ed}{1 \pm e\cos\theta}$ — **Más-menos.** Abrevia dos ecuaciones, una con $+$ y otra con $-$: la cónica con un foco en el polo, de excentricidad $e$ y directriz a distancia $d$ del polo.
+- $r_{\max}$ — **Distancia máxima al polo.** El mayor valor de $|r|$ en la curva: la longitud de los pétalos de una rosa o $b + a$ en un caracol $r = b \pm a\cos\theta$.
+- $\angle AOB,\ \overrightarrow{OA}$ — **Ángulo y vector desde el polo.** $\angle AOB$ es el ángulo con vértice en el polo $O$ entre los puntos $A$ y $B$: la diferencia de sus ángulos polares. $\overrightarrow{OA}$ es el vector (la flecha) del polo a $A$, de longitud $|r|$.
+- $\mathcal{A}$ — **Área.** Área del triángulo $OAB$: $\mathcal{A} = \frac{1}{2}r_1 r_2 \sin(\theta_2 - \theta_1)$.
+
+## Coordenadas cilíndricas y esféricas
+
+- $\alpha$ — **Ángulo de referencia.** $\alpha$ (alfa): el ángulo agudo que forma el punto con el eje $x$, $\alpha = \tan^{-1}\left|\frac{y}{x}\right|$. Según el cuadrante, $\theta = \alpha$, $\pi - \alpha$, $\pi + \alpha$ o $2\pi - \alpha$.
+- $\sin\theta,\ \cos\theta,\ \tan^{-1} x$ — **Funciones trigonométricas y sus inversas.** $\sin$ (seno), $\cos$, $\tan$, $\cot$ (cotangente), $\sec = \frac{1}{\cos}$ y $\csc = \frac{1}{\sin}$ (cosecante). $\sin 2\theta$ es el seno de $2\theta$. Con exponente $-1$ es la función inversa: $\tan^{-1} m$ es el ángulo cuya tangente es $m$ (en la calculadora, «tan⁻¹» o «atan»), y $\cos^{-1}$ da ángulos entre $0$ y $\pi$.
+  - Ejemplo: $\cos\frac{\pi}{3} = \frac{1}{2}$, $\sin\frac{\pi}{4} = \frac{\sqrt{2}}{2}$.
+  - Escritura: en el teclado matemático, Geometría analítica › cos.
+- $\pi,\ \frac{\pi}{6},\ 2\pi$ — **Pi (radianes).** Los ángulos se miden en radianes: $\pi = 180^{\circ}$, $\frac{\pi}{6} = 30^{\circ}$, $\frac{\pi}{4} = 45^{\circ}$, $\frac{\pi}{3} = 60^{\circ}$, $\frac{\pi}{2} = 90^{\circ}$. Una vuelta completa es $2\pi$.
+  - Escritura: en el teclado matemático, Geometría analítica › π.
+- $135^{\circ}$ — **Grados.** Ángulo en grados sexagesimales ($180^{\circ} = \pi$ radianes). En las respuestas, un ángulo con ° se lee en grados y sin él, en radianes.
+  - Escritura: en el teclado matemático, Geometría analítica › °.
+- $a \approx b$ — **Aproximadamente igual.** El valor exacto redondeado, casi siempre a dos decimales (con calculadora, cuando el ángulo no es notable). Las respuestas se aceptan exactas o con dos decimales.
+  - Ejemplo: $\tan^{-1}\frac{4}{3} \approx 0.93 \approx 53.13^{\circ}$
+- $(r, \theta, z)$ — **Coordenadas cilíndricas.** Las polares $(r, \theta)$ del plano $xy$ más la altura $z$: $x = r\cos\theta$, $y = r\sin\theta$, $z = z$. $r = \sqrt{x^2 + y^2}$ es la distancia al eje $z$.
+  - Ejemplo: $r = 3$ es un cilindro de radio 3 alrededor del eje $z$.
+  - Escritura: en el teclado matemático, Geometría analítica › θ (en las ecuaciones en cilíndricas); en texto plano, `theta`.
+- $(\rho, \theta, \varphi)$ — **Coordenadas esféricas.** $\rho$ (ro) es la distancia al origen, $\theta$ el mismo ángulo que en cilíndricas y $\varphi$ (fi) el ángulo desde el eje $z$ positivo, entre $0$ y $\pi$: $x = \rho\sin\varphi\cos\theta$, $y = \rho\sin\varphi\sin\theta$, $z = \rho\cos\varphi$, y $\rho^2 = x^2 + y^2 + z^2$.
+  - Ejemplo: $\rho = 2$ es la esfera de radio 2; $\varphi = \frac{\pi}{4}$, la mitad superior de un cono.
+  - Escritura: en el teclado matemático, Geometría analítica › ρ, φ (en las ecuaciones en esféricas); en texto plano, `rho`, `phi`, `ρ`, `φ`.
 
 ## Tipos, operadores y expresiones
 

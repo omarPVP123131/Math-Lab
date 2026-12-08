@@ -69,8 +69,8 @@ const LAYERS: Layer[] = [
   },
   {
     id: 'geo', label: 'xyz', name: 'Geometría analítica', rows: [
-      [D('7'), D('8'), D('9'), D('x'), D('y'), D('z'), ['=', '=', 'Igual'], ['(\\,)', '\\left(#0\\right)', 'Paréntesis / punto']],
-      [D('4'), D('5'), D('6'), D('t'), D('s'), ['x^{2}', '#@^{2}', 'Al cuadrado'], ['\\frac{\\square}{\\square}', '\\frac{#@}{#?}', 'Fracción'], ['\\sqrt{\\square}', '\\sqrt{#0}', 'Raíz cuadrada']],
+      [D('7'), D('8'), D('9'), ['x', 'g:0', 'x'], ['y', 'g:1', 'y'], ['z', 'g:2', 'z'], ['=', '=', 'Igual'], ['(\\,)', '\\left(#0\\right)', 'Paréntesis / punto']],
+      [D('4'), D('5'), D('6'), ['t', 'g:3', 't'], ['s', 'g:4', 's'], ['x^{2}', '#@^{2}', 'Al cuadrado'], ['\\frac{\\square}{\\square}', '\\frac{#@}{#?}', 'Fracción'], ['\\sqrt{\\square}', '\\sqrt{#0}', 'Raíz cuadrada']],
       [D('1'), D('2'), D('3'), ['-', '-', 'Menos'], ['+', '+', 'Más'], ['\\hat{i}', '\\hat{i}', 'Vector unitario i'], ['\\hat{j}', '\\hat{j}', 'Vector unitario j'], ['\\hat{k}', '\\hat{k}', 'Vector unitario k']],
       [D('0'), ['.', '.', 'Punto decimal'], [',', ',', 'Coma (separar coordenadas o ecuaciones)'], ['\\cos', '\\cos #0', 'Coseno'], ['\\sin', '\\sin #0', 'Seno'], ['\\pi', '\\pi', 'Pi'], ['^{\\circ}', '^{\\circ}', 'Grados'], ['\\cdot', '\\cdot', 'Por']],
     ],
@@ -91,11 +91,24 @@ const LAYERS: Layer[] = [
  */
 const PART_LAYER: Partial<Record<string, string>> = { interval: 'iv', reals: 'real', fx: 'fx', vector: 'geo', eq: 'geo', param: 'geo' };
 const GEO = new Set<string>(['vector', 'eq', 'param']);
+const GEO_LETTERS = ['x', 'y', 'z', 't', 's'];
+const GREEK: Record<string, string> = { t: '\\theta', s: '\\varphi', p: '\\rho' };
+const GREEK_NAME: Record<string, string> = { t: 'θ (theta)', s: 'φ (phi)', p: 'ρ (rho)' };
+/**
+ * Letras del grupo «xyz»: x, y, z, t, s; en una ecuación en coordenadas polares, cilíndricas o esféricas, primero
+ * sus variables (r, θ, z o ρ, θ, φ) y después las que falten.
+ */
+function geoLettersFor(spec: { kind: string; vars?: string[]; onPts?: unknown } | undefined): string[] {
+  if (spec?.kind !== 'eq' || !spec.onPts || !spec.vars) return GEO_LETTERS;
+  return [...spec.vars, ...GEO_LETTERS.filter(v => !spec.vars!.includes(v))].slice(0, 5);
+}
 
 export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTMLElement {
   let layer = 'num';
   /** Variable de la tecla «n»: la de la respuesta (n, x o, en el paso inductivo, k). */
   let seqVar = 'n';
+  /** Letras del grupo «xyz» (cambian en las ecuaciones en coordenadas polares y del espacio). */
+  let geoLetters = GEO_LETTERS;
   const tabs = h('div', { class: 'kb-tabs', role: 'tablist', 'aria-label': 'Grupos de teclas' });
   const body = h('div', { class: 'kb-body', id: 'kb-panel', role: 'tabpanel' });
   const nav = h('div', { class: 'kb-nav' },
@@ -124,6 +137,11 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
 
   function key([label, action, title, cls]: Key): HTMLButtonElement {
     if (action === 'n' && seqVar !== 'n') { label = action = seqVar; title = `Variable ${seqVar}`; }
+    if (action.startsWith('g:')) {
+      const v = geoLetters[Number(action.slice(2))] ?? 'x';
+      const greekVar = GREEK[v] && geoLetters.some(x => x === 'r' || x === 'p');
+      label = action = greekVar ? GREEK[v] : v; title = `Variable ${greekVar ? GREEK_NAME[v] : v}`;
+    }
     const html = label.startsWith('T:') ? `<span class="k-txt">${label.slice(2)}</span>` : tex(label);
     const b = h('button', { class: `k ${cls ?? ''}`, type: 'button', title, 'aria-label': title, html });
     b.addEventListener('click', () => run(action));
@@ -167,6 +185,7 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
     seqVar = a.kind === 'poly' || a.kind === 'nexpr' || a.kind === 'fx' ? a.variable
       : a.kind === 'proof' ? (partVar && 'variable' in partVar ? partVar.variable : a.multi ? 'x' : 'k')
       : 'n';
+    geoLetters = geoLettersFor(a.kind === 'proof' ? a.parts.find(p => GEO.has(p.spec.kind))?.spec : a);
     const letters = ex.answer.kind === 'setLiteral' && /[a-z]/.test(ex.answer.canon);
     const fxPart = a.kind === 'proof' && a.parts.some(p => p.spec.kind === 'fx');
     const realsPart = a.kind === 'proof' && a.parts.some(p => p.spec.kind === 'reals');
@@ -211,8 +230,10 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
     const a = store.get().exercise?.answer;
     if (a?.kind !== 'proof' || !a.multi) return;
     if (!a.parts.some(p => p.spec.kind === 'reals' || p.spec.kind === 'fx' || GEO.has(p.spec.kind))) return;
-    const want = PART_LAYER[a.parts.find(p => p.key === mf.dataset.key)?.spec.kind ?? ''];
-    if (want && want !== layer) { layer = want; renderLayer(); }
+    const spec = a.parts.find(p => p.key === mf.dataset.key)?.spec;
+    const want = PART_LAYER[spec?.kind ?? ''];
+    const letters = spec && GEO.has(spec.kind) ? geoLettersFor(spec) : geoLetters;
+    if ((want && want !== layer) || letters.join() !== geoLetters.join()) { geoLetters = letters; if (want) layer = want; renderLayer(); }
   };
   onActiveFieldChange(mf => { if (mf) { syncLayerWithField(mf); keepFieldVisible(mf); } });
   store.on(['exercise'], () => { syncLayerWithExercise(); renderVisibility(); });

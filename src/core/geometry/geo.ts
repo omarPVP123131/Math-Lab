@@ -83,13 +83,15 @@ export function checkExpr(a: Ast, allowed: readonly string[], what: string): voi
   }
 }
 
-const list = (xs: readonly string[]) => xs.map(v => `$${v}$`).join(xs.length === 2 ? ' y ' : ', ').replace(/, ([^,]*)$/, ' y $1');
+/** Nombre de una variable en los mensajes: en coordenadas polares y del espacio, t es θ, s es φ y p es ρ. */
+const PRETTY: Record<string, string> = { t: '\\theta', s: '\\varphi', p: '\\rho' };
+const list = (xs: readonly string[]) => xs.map(v => `$${xs.includes('r') || xs.includes('p') ? PRETTY[v] ?? v : v}$`).join(xs.length === 2 ? ' y ' : ', ').replace(/, ([^,]*)$/, ' y $1');
 
 /** Quita marcas de grados y espacios de LaTeX. */
 /** Parámetros griegos: θ como t y φ como s (si esas letras no se usan ya). */
 const greek = (s: string) => {
   const sub = (src: string, re: RegExp, v: string) => (re.test(src) && !new RegExp(`(?<![a-z\\\\])${v}(?![a-z])`).test(src.replace(re, '')) ? src.replace(re, ` ${v} `) : src);
-  return sub(sub(s, /\\(?:theta|vartheta)(?![a-zA-Z])|θ/g, 't'), /\\(?:phi|varphi)(?![a-zA-Z])|φ/g, 's');
+  return sub(sub(sub(s, /\\(?:theta|vartheta)(?![a-zA-Z])|θ/g, 't'), /\\(?:phi|varphi)(?![a-zA-Z])|[φϕ]/g, 's'), /\\(?:rho|varrho)(?![a-zA-Z])|ρ/g, 'p');
 };
 const clean = (src: string) => greek(src.replace(/\^\s*\{\s*\\circ\s*\}|\^\s*\\circ|°|\\degree/g, '').replace(/\\[,;:! ]/g, ' '));
 

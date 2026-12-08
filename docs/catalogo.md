@@ -2838,6 +2838,178 @@ Campos de respuesta:
 - `k`: Una de las opciones: "par" (Paralelos); "perp" (Perpendiculares); "obl" (Oblicuos); "same" (Coincidentes). También se acepta el texto de la opción. Ejemplos: `par`, `perp`, `obl`, `same`.
 - `d`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
 
+## Coordenadas polares
+
+Notación del tema: [glosario](glosario.md#coordenadas-polares).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `gpo-pt` | Puntos en coordenadas polares | Varios resultados, por partes |
+| `gpo-eq` | Ecuaciones polares y cartesianas | Varios resultados, por partes |
+| `gpo-plot` | Gráfica polar: tabula y ubica | Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …) |
+| `gpo-curve` | Curvas polares: identifica y analiza | Varios resultados, por partes |
+
+### Puntos en coordenadas polares (`gpo-pt`)
+
+Pasar puntos de polares a cartesianas y de cartesianas a polares (con $r$ negativo, ángulos negativos o con vueltas de más, y ángulos no notables con calculadora), y con dos puntos dados en polares, la distancia entre ellos (ley de cosenos) y el área del triángulo que forman con el polo.
+
+**Ejemplo, nivel Básico** — `gpo-pt/1/7`
+
+> - $A\left(1,\ \frac{\pi}{6}\right)$ en polares
+> - $B\left(-2,\ 0\right)$ en cartesianas
+>
+> Da las coordenadas cartesianas del punto $A$, dado en polares $(r, \theta)$, y unas coordenadas polares del punto $B$, dado en cartesianas (de preferencia con $r > 0$ y $0 \le \theta < 2\pi$).
+
+Respuesta: $\begin{aligned}&\text{Cartesianas de $A$: } {\left(\frac{\sqrt{3}}{2},\ \frac{1}{2}\right)} \\ &\text{Polares de $B$: } {\left(2,\ \pi\right)}\end{aligned}$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gpo-pt/4/7`
+
+> - $A\left(1,\ \frac{3\pi}{2}\right)$
+> - $B\left(-2,\ \pi\right)$
+>
+> Para los puntos $A$ y $B$, dados en coordenadas polares, halla la distancia entre ellos y el área del triángulo $OAB$, donde $O$ es el polo (respuestas exactas o con dos decimales).
+
+Respuesta: $\begin{aligned}&\text{Distancia $AB$: } {\sqrt{5}} \\ &\text{Área de $OAB$: } {1}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `a`: Un punto de 2 componentes en orden, entre paréntesis y separadas por comas: (3, -1); se admiten fracciones (3/2) y raíces (sqrt(2)). Ejemplos: `(3, -1)`, `(1/2, 4)`, `P(3, -1)`.
+- `b`: Un punto en coordenadas polares (r, θ), entre paréntesis y separadas por comas. Los ángulos van en radianes (3pi/4) o en grados con el símbolo ° (135°). Se acepta cualquier representación del mismo punto (r negativo, ángulos con vueltas de más). Ejemplos: `(2sqrt(2), 3pi/4)`, `(2sqrt(2), 135°)`.
+
+### Ecuaciones polares y cartesianas (`gpo-eq`)
+
+Pasar ecuaciones de polares a cartesianas (rectas, circunferencias que pasan por el polo, parábolas e hipérbolas) e identificar la curva; de cartesianas a polares; y las cónicas con un foco en el polo, $r = \frac{ed}{1 \pm e\cos\theta}$: excentricidad, tipo, directriz y ecuación cartesiana.
+
+**Ejemplo, nivel Básico** — `gpo-eq/1/7`
+
+> Escribe la ecuación en coordenadas cartesianas e identifica qué curva es.
+>
+> $$r = 1$$
+
+Respuesta: $\begin{aligned}&\text{Ecuación cartesiana: } {x^{2} + y^{2} = 1} \\ &\text{Tipo de curva: } {\text{Circunferencia}}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gpo-eq/4/7`
+
+> La ecuación describe una cónica con un foco en el polo. Halla su excentricidad, su tipo, la ecuación de su directriz y su ecuación cartesiana.
+>
+> $$r = \frac{12}{1 - 5\sin\theta}$$
+
+Respuesta: $\begin{aligned}&\text{Excentricidad: } {5} \\ &\text{Tipo de cónica: } {\text{Hipérbola}} \\ &\text{Directriz: } {y = -\frac{12}{5}} \\ &\text{Ecuación cartesiana: } {x^{2} - 24y^{2} - 120y - 144 = 0}\end{aligned}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `e`: Una ecuación en las variables x, y con un signo =. Se compara salvo un factor constante, por sus valores en varios puntos. Ejemplos: `2x + y - 13 = 0`, `(x-5)^2 + (y-3)^2 = 5`, `y = x/2 + 3`.
+- `k`: Una de las opciones: "circ" (Circunferencia); "line" (Recta); "par" (Parábola); "ell" (Elipse); "hyp" (Hipérbola). También se acepta el texto de la opción. Ejemplos: `circ`, `line`, `par`, `ell`, `hyp`.
+
+### Gráfica polar: tabula y ubica (`gpo-plot`)
+
+Tabular $r = f(\theta)$ en ángulos notables y colocar los puntos en la cuadrícula polar (cuando $r < 0$, el punto va en la dirección opuesta): circunferencias, cardioides, caracoles con y sin lazo, rosas de 4 y 3 pétalos y la espiral de Arquímedes; en Difícil, también los puntos de intersección de dos curvas polares.
+
+**Ejemplo, nivel Básico** — `gpo-plot/1/7`
+
+> Tabula $r = 4\cos \theta$ en los ángulos indicados y coloca en la cuadrícula polar los 4 puntos distintos que resultan, $P_1, \ldots, P_{4}$, en cualquier orden. La cuadrícula tiene circunferencias de radio 1, 2, 3… y rayos cada 15°.
+>
+> $$\theta = 0,\ \frac{\pi}{3},\ \frac{\pi}{2},\ \frac{5\pi}{3}$$
+
+Respuesta: $\begin{gathered} \theta = 0:\ r = 4 \\ \theta = \frac{\pi}{3}:\ r = 2 \\ \theta = \frac{\pi}{2}:\ r = 0 \\ \theta = \frac{5\pi}{3}:\ r = 2 \end{gathered}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gpo-plot/4/7`
+
+> Halla todos los puntos de intersección de las curvas y colócalos en la cuadrícula polar ($I_1, \ldots, I_{8}$, en cualquier orden). Ojo: un punto puede estar en las dos curvas con coordenadas polares distintas en cada una.
+>
+> $$r = 2 \qquad\text{y}\qquad r = 4\sin 2\theta$$
+
+Respuesta: $r = 2:\quad \theta = \frac{\pi}{12},\ \frac{5\pi}{12},\ \frac{7\pi}{12},\ \frac{11\pi}{12},\ \frac{13\pi}{12},\ \frac{17\pi}{12},\ \frac{19\pi}{12},\ \frac{23\pi}{12}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las coordenadas de los puntos P_1, P_2, P_3, P_4 en la sintaxis de la graficadora, separadas con punto y coma: «P_1 = (1; 0°); P_2 = (2; 45°); P_3 = (3; 90°); P_4 = (4; 135°)». Se admiten fracciones (1/2) y decimales con punto; en polares, (r; θ°) con el ángulo en grados o (r; θ) en radianes, como en GeoGebra. P₁…P₄: los puntos de la tabla, en cualquier orden. La ventana es x ∈ [-4, 4], y ∈ [-4, 4]. Ejemplos: `P_1 = (1; 0°); P_2 = (2; 45°); P_3 = (3; 90°); P_4 = (4; 135°)`.
+
+### Curvas polares: identifica y analiza (`gpo-curve`)
+
+Reconocer circunferencias, cardioides, caracoles (con lazo, con hendidura o convexos), rosas, lemniscatas y espirales por su ecuación; la distancia máxima al polo, el número de pétalos de una rosa, sus simetrías y los ángulos en que la curva pasa por el polo.
+
+**Ejemplo, nivel Básico** — `gpo-curve/1/7`
+
+> Identifica la curva polar y da su distancia máxima al polo.
+>
+> $$r = 2\cos 3\theta$$
+
+Respuesta: $\begin{aligned}&\text{Tipo de curva: } {\text{Rosa}} \\ &\text{Distancia máxima: } {2}\end{aligned}$ · 3 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `gpo-curve/4/7`
+
+> Identifica la curva y sus simetrías, y da los ángulos de $[0, 2\pi)$ en que pasa por el polo (en radianes, exactos o con dos decimales).
+>
+> $$r = 3 + 3\cos\theta$$
+
+Respuesta: $\begin{aligned}&\text{Tipo de curva: } {\text{Cardioide}} \\ &\text{Paso por el polo: } {\pi}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `k`: Una de las opciones: "circ" (Circunferencia); "card" (Cardioide); "loop" (Caracol con lazo interior); "rose" (Rosa); "lemn" (Lemniscata); "spir" (Espiral). También se acepta el texto de la opción. Ejemplos: `circ`, `card`, `loop`, `rose`, `lemn`, `spir`.
+- `m`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
+
+## Coordenadas cilíndricas y esféricas
+
+Notación del tema: [glosario](glosario.md#coordenadas-cilíndricas-y-esféricas).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `gcc-pt` | Puntos en cilíndricas y esféricas | Varios resultados, por partes |
+| `gcc-eq` | Superficies en cilíndricas y esféricas | Varios resultados, por partes |
+
+### Puntos en cilíndricas y esféricas (`gcc-pt`)
+
+Pasar puntos entre coordenadas cartesianas, cilíndricas $(r, \theta, z)$ y esféricas $(\rho, \theta, \varphi)$ (con $\varphi$ medido desde el eje $z$ positivo): valores exactos con ángulos notables, de cilíndricas a esféricas y al revés, y con calculadora cuando los ángulos no son notables.
+
+**Ejemplo, nivel Básico** — `gcc-pt/1/7`
+
+> - $A\left(1,\ \frac{\pi}{6},\ -5\right)$ en cilíndricas
+> - $B\left(-1,\ -1,\ 1\right)$ en cartesianas
+>
+> Da las coordenadas cartesianas del punto $A$, dado en cilíndricas $(r, \theta, z)$, y unas coordenadas cilíndricas del punto $B$, dado en cartesianas (con $r \ge 0$ y $0 \le \theta < 2\pi$).
+
+Respuesta: $\begin{aligned}&\text{Cartesianas de $A$: } {\left(\frac{\sqrt{3}}{2},\ \frac{1}{2},\ -5\right)} \\ &\text{Cilíndricas de $B$: } {\left(\sqrt{2},\ \frac{5\pi}{4},\ 1\right)}\end{aligned}$ · 6 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gcc-pt/4/7`
+
+> - $P\left(2,\ -1,\ -3\right)$
+>
+> Da las coordenadas esféricas y las cilíndricas del punto $P$ (ángulos en radianes o en grados, con dos decimales; $\varphi$ desde el eje $z$ positivo).
+
+Respuesta: $\begin{aligned}&\text{Esféricas de $P$: } {\left(\sqrt{14},\ 5.82,\ 2.5\right)} \\ &\text{Cilíndricas de $P$: } {\left(\sqrt{5},\ 5.82,\ -3\right)}\end{aligned}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `a`: Un punto de 3 componentes en orden, entre paréntesis y separadas por comas: (3, -1, 2); se admiten fracciones (3/2) y raíces (sqrt(2)). Ejemplos: `(3, -1, 2)`, `(0, 1/2, -4)`.
+- `b`: Un punto en coordenadas cilíndricas (r, θ, z), entre paréntesis y separadas por comas. Los ángulos van en radianes (3pi/4) o en grados con el símbolo ° (135°). Se acepta cualquier representación del mismo punto (r negativo, ángulos con vueltas de más). Ejemplos: `(2, 3pi/4, -1)`, `(2, 135°, -1)`.
+
+### Superficies en cilíndricas y esféricas (`gcc-eq`)
+
+Pasar ecuaciones de superficies de cilíndricas o esféricas a cartesianas e identificarlas (cilindros, conos, paraboloides, esferas y planos), escribirlas en cilíndricas o en esféricas a partir de la cartesiana, y en Difícil, el centro y el radio de esferas que no están centradas en el origen.
+
+**Ejemplo, nivel Básico** — `gcc-eq/1/7`
+
+> La ecuación está en coordenadas cilíndricas $(r, \theta, z)$. Escríbela en cartesianas e identifica la superficie.
+>
+> $$r = 1$$
+
+Respuesta: $\begin{aligned}&\text{Ecuación cartesiana: } {x^{2} + y^{2} = 1} \\ &\text{Superficie: } {\text{Cilindro circular}}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gcc-eq/4/7`
+
+> La ecuación, en coordenadas esféricas ($\varphi$ desde el eje $z$ positivo), describe una esfera. Escríbela en cartesianas y da su centro y su radio.
+>
+> $$\rho = -6\cos\varphi$$
+
+Respuesta: $\begin{aligned}&\text{Ecuación cartesiana: } {x^{2} + y^{2} + z^{2} = -6z} \\ &\text{Centro: } {\left(0,\ 0,\ -3\right)} \\ &\text{Radio: } {3}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `e`: Una ecuación en x, y, z con un signo =. Se acepta cualquier forma equivalente: se comprueba que se cumpla en los puntos del lugar geométrico. Ejemplos: `x^2 + y^2 + z^2 = 2z`, `x^2 + y^2 = 4`.
+- `k`: Una de las opciones: "sph" (Esfera); "cyl" (Cilindro circular); "cone" (Cono); "par" (Paraboloide); "plane" (Plano). También se acepta el texto de la opción. Ejemplos: `sph`, `cyl`, `cone`, `par`, `plane`.
+
 <!-- Área: Programación 1 -->
 
 ## Tipos, operadores y expresiones

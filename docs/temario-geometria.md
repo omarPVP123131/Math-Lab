@@ -62,12 +62,22 @@ En Math Lab: temas **Recta en el espacio** y **El plano**.
 | 4.3 / 4.4 | Planos paralelos | Normales, comprobar el paralelismo y distancia entre ellos **[P2]** |
 | 4.3 | Intersecciones | Ángulo entre planos, recta de intersección de dos planos, punto de intersección de una recta y un plano **[G]** |
 
-## Unidades 5 y 6 (próximas versiones)
+## Unidad 6. Sistemas de referencia curvilíneos
 
-La guía oficial termina con dos unidades que todavía no han salido en los exámenes; se añadirán después, en este orden:
+En Math Lab (0.46.0): temas **Coordenadas polares** y **Coordenadas cilíndricas y esféricas**. Se adelantó a la unidad 5 porque las superficies se describen mejor una vez que se conocen estas coordenadas.
+
+| Guía | Contenido | En Math Lab |
+| --- | --- | --- |
+| 6.1 | Coordenadas polares | Polares ⇄ cartesianas (ángulos notables, cuadrantes, representaciones con $r < 0$), distancia entre dos puntos polares (ley de cosenos) y área del triángulo con vértice en el polo **[G]** |
+| 6.1 | Ecuaciones polares | Polar ⇄ cartesiana (rectas, circunferencias, cónicas), identificar la cónica, cónicas con foco en el polo $r = \frac{ed}{1 \pm e\cos\theta}$ **[G]** |
+| 6.1 | Gráficas polares | Tabular $r = f(\theta)$ y ubicar los puntos en la cuadrícula polar; puntos de intersección de dos curvas polares; identificar rosas, cardioides, caracoles y lemniscatas, con sus simetrías, pétalos y distancia máxima al polo **[G]** |
+| 6.2 | Coordenadas cilíndricas y esféricas | Conversión de puntos cartesianas ⇄ cilíndricas ⇄ esféricas **[G]** |
+| 6.2 | Superficies en cilíndricas y esféricas | Cilindros, conos, paraboloides, esferas y planos: de cilíndricas o esféricas a cartesianas y al revés; esferas fuera del origen (centro y radio) **[G]** |
+
+## Unidad 5 (próxima versión)
 
 - **Unidad 5. Superficies y curvas en el espacio:** superficies cuádricas; ecuaciones paramétricas y vectoriales de cilindros, conos y superficies de revolución; intersecciones; reparametrizaciones; parametrización de sólidos.
-- **Unidad 6. Sistemas de referencia curvilíneos:** coordenadas polares, cilíndricas y esféricas; parametrización de curvas y superficies con esos cambios de coordenadas.
+- De la unidad 6 falta la parametrización de curvas y superficies con estos cambios de coordenadas, que se hará junto con la unidad 5.
 
 Tampoco están todavía 3.4–3.6 (reducción de la ecuación general con vectores, reparametrizaciones y parametrización de regiones) ni 4.5 (reparametrización de rectas y planos).
 

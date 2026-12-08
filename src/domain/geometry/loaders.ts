@@ -10,4 +10,6 @@ export const geometryLoaders: Partial<Record<GeometryTopic, () => Promise<readon
   parametric: () => import('./parametric').then(m => m.parametricGenerators),
   line3d: () => import('./line3d').then(m => m.line3dGenerators),
   plane: () => import('./plane').then(m => m.planeGenerators),
+  polar: () => import('./polar').then(m => m.polarGenerators),
+  coords3d: () => import('./coords3d').then(m => m.coords3dGenerators),
 };
