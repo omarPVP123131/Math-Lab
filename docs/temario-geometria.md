@@ -74,12 +74,18 @@ En Math Lab (0.46.0): temas **Coordenadas polares** y **Coordenadas cilíndricas
 | 6.2 | Coordenadas cilíndricas y esféricas | Conversión de puntos cartesianas ⇄ cilíndricas ⇄ esféricas **[G]** |
 | 6.2 | Superficies en cilíndricas y esféricas | Cilindros, conos, paraboloides, esferas y planos: de cilíndricas o esféricas a cartesianas y al revés; esferas fuera del origen (centro y radio) **[G]** |
 
-## Unidad 5 (próxima versión)
+## Unidad 5. Superficies y curvas en el espacio
 
-- **Unidad 5. Superficies y curvas en el espacio:** superficies cuádricas; ecuaciones paramétricas y vectoriales de cilindros, conos y superficies de revolución; intersecciones; reparametrizaciones; parametrización de sólidos.
-- De la unidad 6 falta la parametrización de curvas y superficies con estos cambios de coordenadas, que se hará junto con la unidad 5.
+En Math Lab (0.47.0): tema **Superficies cuádricas**, en la unidad «Superficies en el espacio» (antes de las coordenadas curvilíneas en la página de la materia, después de ellas en la guía). Incluye la parametrización de curvas y superficies con coordenadas cilíndricas y esféricas que quedaba pendiente de la unidad 6.
 
-Tampoco están todavía 3.4–3.6 (reducción de la ecuación general con vectores, reparametrizaciones y parametrización de regiones) ni 4.5 (reparametrización de rectas y planos).
+| Guía | Contenido | En Math Lab |
+| --- | --- | --- |
+| 5.1 | Superficies cuádricas | Identificar esferas, elipsoides, hiperboloides de una y dos hojas, conos, paraboloides elípticos e hiperbólicos y cilindros por su ecuación (canónica, con coeficientes enteros o general, completando cuadrados): eje, semiejes o radio, centro o vértice, y la curva que deja el corte con un plano (traza) **[G]** |
+| 5.2 | Cilindros, conos y superficies de revolución | Ecuación de la superficie que genera una curva al girar alrededor de un eje, y al revés (eje y generatriz); cilindros oblicuos y conos a partir de su directriz y su vértice o la dirección de sus generatrices **[G]** |
+| 5.3 | Intersecciones | Trazas con planos paralelos a los coordenados; puntos donde una recta corta a una cuádrica; curva en que se cortan dos superficies (plano, radio y proyección sobre el plano $xy$) **[G]** |
+| 5.2 / 6.3 | Parametrización | Elipses de un plano, cilindros y gráficas $z = f(x, y)$; esferas, elipsoides, conos y paraboloides con coordenadas esféricas o cilíndricas; la curva en que se cortan dos superficies **[G]** |
+
+No están 3.4–3.6 (reducción de la ecuación general con vectores, reparametrizaciones y parametrización de regiones), 4.5 (reparametrización de rectas y planos) ni la parametrización de sólidos de la unidad 5.
 
 ## Bibliografía de la guía oficial
 

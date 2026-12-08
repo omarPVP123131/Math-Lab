@@ -195,28 +195,30 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
       }];
     }
     case 'eq': {
+      // Ejemplos escritos en x, y: en un campo de otras dos variables (la traza en el plano x = 3 va en y, z) se renombran.
+      const xy = (xs: string[]) => (a.vars.length === 2 && a.vars.join() !== 'x,y' ? xs.map(e => e.replace(/[xy]/g, c => (c === 'x' ? a.vars[0] : a.vars[1]))) : xs);
       if (a.onPts) {
         const curv = a.vars.includes('r') || a.vars.includes('p');
         const names = a.vars.map(v => ({ t: '\\theta', s: '\\varphi', p: '\\rho' } as Record<string, string>)[v] ?? v);
         const ex = a.vars.includes('p') ? ['\\rho=4\\cos\\varphi', '\\varphi=\\frac{\\pi}{4}'] : a.vars.includes('z') ? ['z=r^{2}', 'r=2\\cos\\theta'] : ['r=4\\sin\\theta', 'r\\cos\\theta=3'];
         return [{
-          key: 'main', label: a.label ?? 'Ecuación', placeholder: '', examples: curv ? ex : a.vars.includes('z') ? ['x^{2}+y^{2}+z^{2}=2z', 'x^{2}+y^{2}=4'] : ['x^{2}+y^{2}=4'],
+          key: 'main', label: a.label ?? 'Ecuación', placeholder: '', examples: curv ? ex : a.vars.length === 3 ? ['x^{2}+y^{2}+z^{2}=2z', 'x^{2}+y^{2}=4'] : xy(['x^{2}+y^{2}=4']),
           help: `Una ecuación en $${names.join(',\\ ')}$; cualquier forma equivalente es válida (por ejemplo, despejada o multiplicada por $r$).`,
           format: `Una ecuación en ${names.map(v => v.replace('\\theta', 'θ').replace('\\varphi', 'φ').replace('\\rho', 'ρ')).join(', ')} con un signo =${curv ? ` (en texto plano, θ se escribe theta${a.vars.includes('s') ? ', φ phi' : ''}${a.vars.includes('p') ? ' y ρ rho' : ''})` : ''}. Se acepta cualquier forma equivalente: se comprueba que se cumpla en los puntos del lugar geométrico.`,
-          plainExamples: !curv ? (a.vars.includes('z') ? ['x^2 + y^2 + z^2 = 2z', 'x^2 + y^2 = 4'] : ['x^2 + y^2 = 4']) : a.vars.includes('p') ? ['rho = 4cos(phi)', 'phi = pi/4'] : a.vars.includes('z') ? ['z = r^2', 'r = 2cos(theta)'] : ['r = 4sin(theta)', 'r cos(θ) = 3'],
+          plainExamples: !curv ? (a.vars.length === 3 ? ['x^2 + y^2 + z^2 = 2z', 'x^2 + y^2 = 4'] : xy(['x^2 + y^2 = 4'])) : a.vars.includes('p') ? ['rho = 4cos(phi)', 'phi = pi/4'] : a.vars.includes('z') ? ['z = r^2', 'r = 2cos(theta)'] : ['r = 4sin(theta)', 'r cos(θ) = 3'],
         }];
       }
       const v3 = a.vars.length === 3;
       return [{
         key: 'main', label: a.label ?? 'Ecuación', placeholder: '',
-        examples: a.affine && v3 ? ['\\frac{x-1}{2}=\\frac{y+2}{3}=\\frac{z-3}{-3}'] : v3 ? ['2x-y+3z-3=0'] : ['2x+y-13=0', '(x-5)^{2}+(y-3)^{2}=5', 'y=\\frac{1}{2}x+3'],
+        examples: a.affine && v3 ? ['\\frac{x-1}{2}=\\frac{y+2}{3}=\\frac{z-3}{-3}'] : v3 ? ['2x-y+3z-3=0'] : xy(['2x+y-13=0', '(x-5)^{2}+(y-3)^{2}=5', 'y=\\frac{1}{2}x+3']),
         help: a.affine
           ? 'Las ecuaciones simétricas encadenadas con $=$ (o dos ecuaciones separadas por coma); cualquier forma equivalente es válida.'
           : `Una ecuación en $${a.vars.join(',\\ ')}$${a.form ? `, de preferencia en forma ${a.form}` : ''}; cualquier forma equivalente es válida.${a.plane ? ` Puedes añadir la del plano, $${a.plane.v} = ${a.plane.value}$, tras una coma.` : ''}`,
         format: a.affine
           ? `Las ecuaciones de la recta en ${a.vars.join(', ')}: forma simétrica encadenada, (x-1)/2 = (y+2)/3 = (z-3)/(-3), o varias ecuaciones separadas por comas. Se compara el conjunto de puntos.`
           : `Una ecuación en las variables ${a.vars.join(', ')} con un signo =${a.form ? ` (se pide la forma ${a.form}, pero se acepta cualquier forma equivalente)` : ''}. Se compara salvo un factor constante, por sus valores en varios puntos.${a.plane ? ` La curva está en el plano ${a.plane.v} = ${a.plane.value}; esa ecuación puede añadirse tras una coma.` : ''}`,
-        plainExamples: a.affine && v3 ? ['(x-1)/2 = (y+2)/3 = (z-3)/(-3)', 'x - 1 = 0, y + z = 2'] : v3 ? ['2x - y + 3z - 3 = 0', '2(x-1) - (y-2) + 3(z+1) = 0'] : ['2x + y - 13 = 0', '(x-5)^2 + (y-3)^2 = 5', 'y = x/2 + 3'],
+        plainExamples: a.affine && v3 ? ['(x-1)/2 = (y+2)/3 = (z-3)/(-3)', 'x - 1 = 0, y + z = 2'] : v3 ? ['2x - y + 3z - 3 = 0', '2(x-1) - (y-2) + 3(z+1) = 0'] : xy(['2x + y - 13 = 0', '(x-5)^2 + (y-3)^2 = 5', 'y = x/2 + 3']),
       }];
     }
     case 'param': {

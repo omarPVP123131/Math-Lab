@@ -282,6 +282,48 @@ function binop(op: string, a: Value, b: Value): Value {
 }
 
 /** Evalúa un nodo en un entorno (lanza GraphError si falta un nombre o los tipos no cuadran). */
+/**
+ * Versión compilada de una expresión numérica en x, y, z (para muestrear superficies: decenas de miles de
+ * evaluaciones). Devuelve null si la expresión usa algo más (otros nombres, puntos, comandos, funciones del
+ * usuario): entonces se usa `evaluate`.
+ */
+export function compileXYZ(n: Node, env: EvalEnv): ((x: number, y: number, z: number) => number) | null {
+  type F = (x: number, y: number, z: number) => number;
+  const go = (m: Node): F | null => {
+    switch (m.k) {
+      case 'num': { const v = m.v; return () => v; }
+      case 'var': {
+        if (m.n === 'x') return x => x;
+        if (m.n === 'y') return (_x, y) => y;
+        if (m.n === 'z') return (_x, _y, z) => z;
+        if (m.n === 'pi') return () => Math.PI;
+        if (m.n === 'e') return () => Math.E;
+        return null; // otro nombre (un deslizador puede cambiar): se evalúa con `evaluate`
+      }
+      case 'neg': { const a = go(m.a); return a && ((x, y, z) => -a(x, y, z)); }
+      case 'abs': { const a = go(m.a); return a && ((x, y, z) => Math.abs(a(x, y, z))); }
+      case 'bin': {
+        const a = go(m.a), b = go(m.b);
+        if (!a || !b) return null;
+        switch (m.op) {
+          case '+': return (x, y, z) => a(x, y, z) + b(x, y, z);
+          case '-': return (x, y, z) => a(x, y, z) - b(x, y, z);
+          case '*': return (x, y, z) => a(x, y, z) * b(x, y, z);
+          case '/': return (x, y, z) => { const d = b(x, y, z); return d === 0 ? NaN : a(x, y, z) / d; };
+          default: return (x, y, z) => { const u = a(x, y, z), w = b(x, y, z); return u === 0 && w < 0 ? NaN : Math.pow(u, w); };
+        }
+      }
+      case 'call': {
+        if (!(m.f in BUILTINS) || m.args.length !== 1 || env.fn(m.f)) return null;
+        const f = BUILTINS[m.f], a = go(m.args[0]);
+        return a && ((x, y, z) => f(a(x, y, z)));
+      }
+      default: return null;
+    }
+  };
+  try { return go(n); } catch { return null; }
+}
+
 export function evaluate(n: Node, env: EvalEnv): Value {
   const ev = (m: Node): Value => evaluate(m, env);
   switch (n.k) {

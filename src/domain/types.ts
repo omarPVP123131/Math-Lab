@@ -59,16 +59,16 @@ export const areaBySlug = (slug: string): Area | undefined => AREA_ORDER.find(a 
 
 export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial' | 'induction' | 'polynomials';
 export type CalculusTopic = 'limits' | 'derivatives' | 'applications' | 'integrals' | 'techniques';
-export type GeometryTopic = 'line' | 'circle' | 'parabola' | 'conics' | 'vectors' | 'parametric' | 'line3d' | 'plane' | 'polar' | 'coords3d';
+export type GeometryTopic = 'line' | 'circle' | 'parabola' | 'conics' | 'vectors' | 'parametric' | 'line3d' | 'plane' | 'quadrics' | 'polar' | 'coords3d';
 export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops' | 'routines' | 'arrays' | 'matrices' | 'pointers' | 'structs' | 'sorting' | 'writing';
 export type MusicTopic = 'reading' | 'rhythm' | 'intervals' | 'scales' | 'keys' | 'chords' | 'harmony' | 'chromatic' | 'form' | 'ear';
 export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | ProgrammingTopic | MusicTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', quadrics: 'Superficies cuádricas', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
   calculus: ['limits', 'derivatives', 'applications', 'integrals', 'techniques'],
-  geometry: ['line', 'circle', 'parabola', 'conics', 'vectors', 'parametric', 'line3d', 'plane', 'polar', 'coords3d'],
+  geometry: ['line', 'circle', 'parabola', 'conics', 'vectors', 'parametric', 'line3d', 'plane', 'quadrics', 'polar', 'coords3d'],
   programming: ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting', 'writing'],
   music: ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'harmony', 'chromatic', 'form', 'ear'],
 };
@@ -91,6 +91,7 @@ export const AREA_UNITS: Record<Area, readonly Unit[]> = {
     { title: 'Geometría analítica plana', topics: ['line', 'circle', 'parabola', 'conics'] },
     { title: 'Vectores y ecuaciones paramétricas', topics: ['vectors', 'parametric'] },
     { title: 'Recta y plano en el espacio', topics: ['line3d', 'plane'] },
+    { title: 'Superficies en el espacio', topics: ['quadrics'] },
     { title: 'Coordenadas polares, cilíndricas y esféricas', topics: ['polar', 'coords3d'] },
   ],
   programming: [

@@ -203,7 +203,7 @@ function checkOnPts(pts: number[][], fs: ((e: Env) => number)[], vars: readonly 
     const v = f(env(p));
     if (!Number.isFinite(v)) continue;
     used++;
-    if (Math.abs(v) > 1e-6 * Math.max(1, scaleAt(p) * Math.max(1, Math.hypot(...p)))) return { status: 'wrong', message: 'No es correcto: tu ecuación no describe el mismo lugar geométrico. Sustituye $x = r\\cos\\theta$, $y = r\\sin\\theta$ (o las fórmulas de las coordenadas del espacio) y simplifica.', exact: false };
+    if (Math.abs(v) > 1e-6 * Math.max(1, scaleAt(p) * Math.max(1, Math.hypot(...p)))) return { status: 'wrong', message: vars.every(v => v === 'x' || v === 'y' || v === 'z') ? 'No es correcto: tu ecuación no describe el mismo lugar geométrico. Comprueba que los puntos de la figura la cumplan.' : 'No es correcto: tu ecuación no describe el mismo lugar geométrico. Sustituye $x = r\\cos\\theta$, $y = r\\sin\\theta$ (o las fórmulas de las coordenadas del espacio) y simplifica.', exact: false };
   }
   if (used < Math.min(4, pts.length)) return { status: 'wrong', message: 'Tu ecuación no está definida en casi ningún punto de la curva.', exact: false };
   const off = samplePoints(vars.length, 12).filter(p => { const v = f(env(p)); return Number.isFinite(v) && Math.abs(v) > 1e-6 * Math.max(1, scaleAt(p)); }).length;
@@ -221,7 +221,7 @@ export function checkParam(spec: ParamSpec, input: string): CheckResult {
   const what = spec.params === 1 ? 'curva' : 'superficie';
   if (params.length === 0) return { status: 'wrong', message: 'Tus coordenadas no dependen de ningún parámetro: eso es un solo punto.', exact: false };
   if (params.length > spec.params) return { status: 'wrong', message: `Usa ${spec.params === 1 ? 'un solo parámetro' : 'dos parámetros'}: escribiste ${params.map(p => `$${p}$`).join(', ')}.`, exact: false };
-  if (params.length < spec.params) return { status: 'wrong', message: 'Un plano necesita dos parámetros (dos direcciones); con uno solo se describe una recta.', exact: false };
+  if (params.length < spec.params) return { status: 'wrong', message: 'Una superficie (un plano, por ejemplo) necesita dos parámetros; con uno solo se describe una curva.', exact: false };
   const fs = spec.on.flatMap(e => differences(parseEquations(e, vars)));
   const at = (ts: number[]) => comps.map(c => evalAt(c, Object.fromEntries(params.map((p, i) => [p, ts[i]]))));
   const samples = (spec.params === 1 ? T1.map(t => [t]) : T2).map(ts => ({ ts, p: at(ts) })).filter(s => s.p.every(Number.isFinite));

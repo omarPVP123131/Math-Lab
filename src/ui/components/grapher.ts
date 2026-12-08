@@ -383,5 +383,5 @@ export function Grapher(o: GrapherOpts): GrapherApi {
 const KIND_NAME: Record<string, string> = {
   number: 'número', slider: 'deslizador', point: 'punto', vector: 'vector', function: 'función', line: 'recta', implicit: 'curva',
   segment: 'segmento', ray: 'semirrecta', polygon: 'polígono', polyline: 'poligonal', circle: 'circunferencia', curve: 'curva paramétrica',
-  plane: 'plano', sum: 'suma de Riemann', integral: 'integral', points: 'puntos',
+  plane: 'plano', surface: 'superficie', sum: 'suma de Riemann', integral: 'integral', points: 'puntos',
 };

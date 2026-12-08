@@ -24,7 +24,7 @@ test('el inicio presenta las cinco materias, sin la lista de todos los temas', a
 test('Geometría analítica tiene sus temas y su gráfica', async ({ page }) => {
   await page.goto('/#materia/geometria');
   await expect(page.locator('.home-title')).toHaveText('Geometría analítica', { timeout: 20_000 });
-  await expect(page.locator('.subj-badge')).toHaveText('10 temas · 32 tipos');
+  await expect(page.locator('.subj-badge')).toHaveText('11 temas · 36 tipos');
   await expect(page).toHaveTitle('Geometría analítica · Math Lab');
   // La ruta lleva de vuelta al inicio; desde ahí, otra vez a Geometría.
   await page.getByRole('navigation', { name: 'Ruta' }).getByRole('link', { name: 'Inicio' }).click();

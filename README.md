@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.46.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.47.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -13,7 +13,7 @@
   <img src="docs/img/captura-movil.png" alt="Math Lab en un teléfono, con tema oscuro: ejercicio de raíces n-ésimas" width="24%" />
 </p>
 
-Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Programación 1** cubre la lectura y el rastreo de programas en C, C++, Java, Python y Rust (expresiones, estructuras de decisión, ciclos, funciones y recursión, arreglos, matrices, apuntadores, estructuras, búsqueda y ordenamiento) y la escritura de funciones (con números, arreglos, cadenas y matrices) calificadas con casos de prueba; **Teoría musical** cubre la lectura en las claves, el ritmo, los intervalos, las escalas, las armaduras, los acordes, la armonía diatónica y cromática, la forma y el entrenamiento auditivo, con pentagrama dibujado y sonido en el navegador; **Geometría analítica** cubre la recta, la circunferencia, la parábola, la elipse, la hipérbola y la ecuación general de segundo grado, los vectores (producto punto y cruz, proyecciones, áreas y volúmenes), las ecuaciones paramétricas y la recta y el plano en el espacio, con la gráfica en cada solución.
+Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Programación 1** cubre la lectura y el rastreo de programas en C, C++, Java, Python y Rust (expresiones, estructuras de decisión, ciclos, funciones y recursión, arreglos, matrices, apuntadores, estructuras, búsqueda y ordenamiento) y la escritura de funciones (con números, arreglos, cadenas y matrices) calificadas con casos de prueba; **Teoría musical** cubre la lectura en las claves, el ritmo, los intervalos, las escalas, las armaduras, los acordes, la armonía diatónica y cromática, la forma y el entrenamiento auditivo, con pentagrama dibujado y sonido en el navegador; **Geometría analítica** cubre la recta, la circunferencia, la parábola, la elipse, la hipérbola y la ecuación general de segundo grado, los vectores (producto punto y cruz, proyecciones, áreas y volúmenes), las ecuaciones paramétricas, la recta y el plano en el espacio, las superficies cuádricas y las coordenadas polares, cilíndricas y esféricas, con la gráfica en cada solución.
 
 Funciona por completo en el cliente: la versión web es un sitio estático, sin servidor ni cuentas reales (el inicio de sesión es una demostración, véase más abajo), y el modo sin interfaz permite que personas, scripts y agentes de inteligencia artificial utilicen todas sus funciones desde la terminal, mediante JSON-RPC o a través del Model Context Protocol.
 
@@ -111,7 +111,7 @@ Del pentagrama a la armonía, con el nivel de los exámenes de ingreso a la Facu
 
 ### Geometría analítica
 
-Unidades 1, 2, 3, 4 y 6 de la guía oficial de Geometría Analítica (UAEMéx, Ingeniería en Computación), con el nivel de los exámenes parciales. Cada solución trae su gráfica (en el plano o en perspectiva caballera para el espacio). Las respuestas son ecuaciones en cualquier forma equivalente (se comparan como conjuntos de puntos), vectores y puntos (también con $\hat{i}, \hat{j}, \hat{k}$), ecuaciones paramétricas (cualquier parametrización válida) y números exactos o con dos decimales.
+Las seis unidades de la guía oficial de Geometría Analítica (UAEMéx, Ingeniería en Computación), con el nivel de los exámenes parciales. Cada solución trae su gráfica (en el plano o en perspectiva caballera para el espacio). Las respuestas son ecuaciones en cualquier forma equivalente (se comparan como conjuntos de puntos), vectores y puntos (también con $\hat{i}, \hat{j}, \hat{k}$), ecuaciones paramétricas (cualquier parametrización válida) y números exactos o con dos decimales.
 
 | Tema | Tipos de ejercicio |
 |---|---|
@@ -123,10 +123,9 @@ Unidades 1, 2, 3, 4 y 6 de la guía oficial de Geometría Analítica (UAEMéx, I
 | Ecuaciones paramétricas | Recta en forma vectorial y paramétrica; parametrizar cónicas y eliminar el parámetro (también curvas en un plano de $\mathbb{R}^3$); la cicloide |
 | Recta en el espacio | Ecuaciones vectorial, paramétricas y simétricas; posición relativa (se cortan, paralelas, se cruzan), ángulo, distancia entre rectas y de un punto a una recta |
 | El plano | Ecuación general y paramétricas por un punto y una normal o por tres puntos, distancia de un punto a un plano; planos paralelos (distancia) y secantes (recta de intersección, ángulo) e intersección de recta y plano |
+| Superficies cuádricas | Identificar la cuádrica por su ecuación (también completando cuadrados): eje, semiejes, centro o vértice y trazas; puntos donde una recta la corta y curva en que se cortan dos superficies; superficies de revolución (de la generatriz a la ecuación y al revés), cilindros y conos a partir de su directriz; parametrizar curvas y superficies, también con coordenadas cilíndricas y esféricas |
 | Coordenadas polares | Puntos polares ⇄ cartesianos (con $r < 0$ y ángulos no notables), distancia entre puntos polares y área del triángulo con vértice en el polo; ecuaciones polares ⇄ cartesianas y cónicas con foco en el polo; tabular $r = f(\theta)$ y ubicar los puntos en la cuadrícula polar (también las intersecciones de dos curvas); identificar rosas, cardioides, caracoles y lemniscatas con sus simetrías, pétalos y distancia máxima al polo |
 | Coordenadas cilíndricas y esféricas | Puntos cartesianos ⇄ cilíndricos ⇄ esféricos; cilindros, conos, paraboloides, esferas y planos de cilíndricas o esféricas a cartesianas y al revés; esferas fuera del origen |
-
-Queda para una versión futura la unidad 5 (superficies cuádricas, de revolución y su parametrización).
 
 Cada tipo dispone de cuatro niveles de dificultad: **Básico** (los casos más directos, con números chicos), **Normal** (un solo procedimiento), **Intermedio** (combinan ideas o tienen trampas) y **Difícil** (problemas de examen exigentes). El [catálogo](docs/catalogo.md) incluye ejemplos de Básico y de Difícil.
 

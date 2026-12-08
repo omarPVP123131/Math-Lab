@@ -88,6 +88,20 @@ for (const bad of ['2 +', '(1, 2', 'sin()', '1 2 )', '#', 'Foo(2)']) {
   ok(s.objs[2].info === 'l: (1, -2, 3) + t(2, 3, -3)', 'recta del espacio', s.objs[2].info);
 }
 {
+  // Superficies (ecuaciones del espacio que no son planos): cortes con planos paralelos a los coordenados.
+  const s = scene(['x^2 + y^2 + z^2 = 9', 'z = sqrt(x^2 + y^2)', 'a = 2', 'x^2 + y^2 = a z']);
+  ok(s.dim === 3 && s.errors.size === 0, 'superficies sin errores', [...s.errors.values()]);
+  ok(s.objs[0].kind === 'surface' && s.objs[1].kind === 'surface' && s.objs[3].kind === 'surface', 'esfera, cono y paraboloide son superficies', s.objs.map(o => o.kind));
+  const ds = s.draw({ dim: 3, L: 5 });
+  const on = (e: string, f: (p: number[]) => number) => {
+    const pts = ds.filter(d => d.t === 'path' && d.entry === e).flatMap(d => (d.t === 'path' ? d.pts : [])).filter(p => p.every(Number.isFinite));
+    return pts.length > 100 && pts.every(p => Math.abs(f(p)) < 0.05);
+  };
+  ok(on('e0', ([x, y, z]) => Math.hypot(x, y, z) - 3), 'los cortes de la esfera están sobre ella');
+  ok(on('e1', ([x, y, z]) => z - Math.hypot(x, y)), 'los cortes del cono están sobre él (solo z ≥ 0)');
+  ok(on('e3', ([x, y, z]) => (x * x + y * y - 2 * z) / 10), 'superficie con deslizador: usa su valor');
+}
+{
   const s = scene(['a x + b', 'A = (1, 2', 'Line(A)', 'z', 'Plane((1,0,0),(2,0,0),(3,0,0))', 'Q = (2, 2)', 'Q = (0, 1)', 'q = Distance(Q, Plane((0,0,0),(1,0,0),(0,1,0)))']);
   ok(s.missing.join() === 'a,b', 'letras sin definir', s.missing);
   ok(s.errors.get('e1') === 'Falta cerrar un paréntesis.', 'paréntesis');

@@ -50,8 +50,8 @@ export const MATHLIVE_BUILTIN = new Set(['sqrt', 'pi', 'sin', 'cos']);
 
 // ── Geometría analítica ──────────────────────────────────────────────────────
 // La notación se comparte entre sus temas: cada entrada se repite (con su prefijo) en los temas donde aparece.
-type GeoSection = 'line' | 'circle' | 'parabola' | 'conics' | 'vectors' | 'parametric' | 'line3d' | 'plane' | 'polar' | 'coords3d';
-const GEO_PREFIX: Record<GeoSection, string> = { line: 'gr', circle: 'gc', parabola: 'gp', conics: 'ge', vectors: 'gv', parametric: 'gpm', line3d: 'gs', plane: 'gq', polar: 'gpo', coords3d: 'gcc' };
+type GeoSection = 'line' | 'circle' | 'parabola' | 'conics' | 'vectors' | 'parametric' | 'line3d' | 'plane' | 'quadrics' | 'polar' | 'coords3d';
+const GEO_PREFIX: Record<GeoSection, string> = { line: 'gr', circle: 'gc', parabola: 'gp', conics: 'ge', vectors: 'gv', parametric: 'gpm', line3d: 'gs', plane: 'gq', quadrics: 'gsq', polar: 'gpo', coords3d: 'gcc' };
 const geo = (sections: GeoSection[], e: Omit<GlossaryEntry, 'section'>): GlossaryEntry[] => sections.map(sec => ({ ...e, id: `${GEO_PREFIX[sec]}-${e.id}`, section: sec }));
 const GEOMETRY_GLOSSARY: GlossaryEntry[] = [
   ...geo(['line', 'circle', 'conics', 'vectors', 'parametric', 'line3d', 'plane'], {
@@ -94,7 +94,7 @@ const GEOMETRY_GLOSSARY: GlossaryEntry[] = [
     meaning: R`El vector que va de $A$ a $B$: $\overrightarrow{AB} = B - A$, componente a componente.`,
     example: R`$A(1, 2)$, $B(4, -2)$: $\overrightarrow{AB} = (3, -4)$.`, commands: [R`\overrightarrow`],
   }),
-  ...geo(['vectors', 'parametric', 'line3d', 'plane'], {
+  ...geo(['vectors', 'parametric', 'line3d', 'plane', 'quadrics'], {
     id: 'vec', tex: R`\vec{u},\ \vec{n},\ \vec{r}(t)`, name: 'Vector',
     meaning: R`Flecha sobre una letra: un vector. $\vec{n}$ suele ser una normal (perpendicular a una recta o a un plano) y $\vec{r}(t)$ la ecuación vectorial de una recta o curva: el punto que corresponde al valor $t$ del parámetro.`,
     commands: [R`\vec`],
@@ -183,14 +183,14 @@ const GEOMETRY_GLOSSARY: GlossaryEntry[] = [
     id: 'alpha', tex: R`\alpha`, name: 'Ángulo de referencia',
     meaning: R`$\alpha$ (alfa): el ángulo agudo que forma el punto con el eje $x$, $\alpha = \tan^{-1}\left|\frac{y}{x}\right|$. Según el cuadrante, $\theta = \alpha$, $\pi - \alpha$, $\pi + \alpha$ o $2\pi - \alpha$.`, commands: [R`\alpha`],
   }),
-  ...geo(['polar', 'coords3d'], {
+  ...geo(['quadrics', 'polar', 'coords3d'], {
     id: 'trig', tex: R`\sin\theta,\ \cos\theta,\ \tan^{-1} x`, name: 'Funciones trigonométricas y sus inversas',
     meaning: R`$\sin$ (seno), $\cos$, $\tan$, $\cot$ (cotangente), $\sec = \frac{1}{\cos}$ y $\csc = \frac{1}{\sin}$ (cosecante). $\sin 2\theta$ es el seno de $2\theta$. Con exponente $-1$ es la función inversa: $\tan^{-1} m$ es el ángulo cuya tangente es $m$ (en la calculadora, «tan⁻¹» o «atan»), y $\cos^{-1}$ da ángulos entre $0$ y $\pi$.`,
     example: R`$\cos\frac{\pi}{3} = \frac{1}{2}$, $\sin\frac{\pi}{4} = \frac{\sqrt{2}}{2}$.`,
     input: { key: 'Geometría analítica › cos', latex: R`\cos` },
     commands: [R`\sin`, R`\cos`, R`\tan`, R`\cot`, R`\sec`, R`\csc`],
   }),
-  ...geo(['polar', 'coords3d'], {
+  ...geo(['quadrics', 'polar', 'coords3d'], {
     id: 'pi', tex: R`\pi,\ \frac{\pi}{6},\ 2\pi`, name: 'Pi (radianes)',
     meaning: R`Los ángulos se miden en radianes: $\pi = 180^{\circ}$, $\frac{\pi}{6} = 30^{\circ}$, $\frac{\pi}{4} = 45^{\circ}$, $\frac{\pi}{3} = 60^{\circ}$, $\frac{\pi}{2} = 90^{\circ}$. Una vuelta completa es $2\pi$.`,
     input: { key: 'Geometría analítica › π', latex: R`\pi` }, commands: [R`\pi`],
@@ -225,6 +225,22 @@ const GEOMETRY_GLOSSARY: GlossaryEntry[] = [
     meaning: R`Las polares $(r, \theta)$ del plano $xy$ más la altura $z$: $x = r\cos\theta$, $y = r\sin\theta$, $z = z$. $r = \sqrt{x^2 + y^2}$ es la distancia al eje $z$.`,
     example: R`$r = 3$ es un cilindro de radio 3 alrededor del eje $z$.`,
     input: { key: 'Geometría analítica › θ (en las ecuaciones en cilíndricas)', plain: ['theta'], latex: R`\theta` }, commands: [R`\theta`],
+  },
+  {
+    id: 'gsq-angles', section: 'quadrics', tex: R`r,\ \theta,\ \varphi,\ \rho`, name: 'Parámetros cilíndricos y esféricos',
+    meaning: R`Para parametrizar superficies de revolución se usan las coordenadas cilíndricas: $x = r\cos\theta$, $y = r\sin\theta$, con $r$ la distancia al eje y $\theta$ (theta) el ángulo de giro, de $0$ a $2\pi$. Para esferas y elipsoides, las esféricas: $x = h + \rho\sin\varphi\cos\theta$, $y = k + \rho\sin\varphi\sin\theta$, $z = l + \rho\cos\varphi$, con $\rho$ (ro) el radio y $\varphi$ (fi) el ángulo desde el eje $z$, de $0$ a $\pi$.`,
+    example: R`La esfera $x^2 + y^2 + z^2 = 9$: $x = 3\sin\varphi\cos\theta$, $y = 3\sin\varphi\sin\theta$, $z = 3\cos\varphi$.`,
+    commands: [R`\theta`, R`\varphi`, R`\rho`],
+  },
+  {
+    id: 'gsq-lambda', section: 'quadrics', tex: R`P + \lambda\vec{v}`, name: 'Parámetro de una recta (lambda)',
+    meaning: R`$\lambda$ (lambda) es un número real cualquiera: al variar, $P + \lambda\vec{v}$ recorre la recta que pasa por $P$ con dirección $\vec{v}$. Sirve para hallar dónde una generatriz corta a la directriz de un cilindro o un cono.`,
+    commands: [R`\lambda`],
+  },
+  {
+    id: 'gsq-real', section: 'quadrics', tex: R`r \in \mathbb{R}`, name: 'Números reales',
+    meaning: R`$\mathbb{R}$ es el conjunto de todos los números reales: «$r \in \mathbb{R}$» dice que el parámetro puede tomar cualquier valor, positivo, cero o negativo.`,
+    commands: [R`\mathbb{R}`],
   },
   {
     id: 'gcc-sph', section: 'coords3d', tex: R`(\rho, \theta, \varphi)`, name: 'Coordenadas esféricas',

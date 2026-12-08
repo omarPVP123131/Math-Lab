@@ -10,11 +10,11 @@ async function setField(page: Page, latex: string, index = 0) {
   }, latex);
 }
 
-test('la página de Geometría analítica muestra sus 10 temas en 4 unidades', async ({ page }) => {
+test('la página de Geometría analítica muestra sus 11 temas en 5 unidades', async ({ page }) => {
   await page.goto('/#materia/geometria');
   await expect(page.locator('.home-title')).toHaveText('Geometría analítica', { timeout: 20_000 });
   await expect(page.locator('.home')).not.toContainText('Próximamente');
-  await expect(page.locator('.topic-card')).toHaveCount(10);
+  await expect(page.locator('.topic-card')).toHaveCount(11);
   await expect(page.locator('.topic-card').first()).toContainText('La recta');
   await expect(page.locator('.topic-card').last()).toContainText('Coordenadas cilíndricas y esféricas');
   await page.getByRole('list', { name: 'Tipos de ejercicio de El plano' }).getByRole('button', { name: /Ecuaciones del plano/ }).click();

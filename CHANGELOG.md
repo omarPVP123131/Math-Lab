@@ -6,6 +6,29 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.47.0] — 2026-12-08
+
+**Geometría analítica: unidad 5 de la guía oficial — superficies cuádricas, superficies de revolución, intersecciones y parametrización. Con ella, Math Lab cubre las seis unidades de la guía.**
+
+### Añadido
+
+- Tema **Superficies cuádricas** (4 tipos, en una nueva unidad de Geometría, «Superficies en el espacio»):
+  - **Identifica la cuádrica** (`gsq-id`): esferas, elipsoides, hiperboloides de una y dos hojas, conos, paraboloides elípticos e hiperbólicos y cilindros elípticos, hiperbólicos y parabólicos por su ecuación; su eje, sus semiejes o su radio; en Normal, la curva que deja el corte con un plano; en Intermedio y Difícil, con la ecuación en forma general (completar cuadrados para el centro o vértice) y la ecuación de la traza.
+  - **Trazas e intersecciones** (`gsq-trace`): la ecuación y el tipo de la curva que deja un plano paralelo a uno coordenado (elipse, circunferencia, hipérbola, parábola, rectas); en Intermedio, los dos puntos donde una recta corta a la cuádrica; en Difícil, la circunferencia en que se cortan dos superficies (esfera y paraboloide, esfera y cono, dos paraboloides o dos esferas): su plano, su radio y su proyección sobre el plano $xy$.
+  - **Superficies de revolución, cilindros y conos** (`gsq-rev`): la ecuación de la superficie que genera una curva de un plano coordenado al girar alrededor de un eje, y qué cuádrica es; en Intermedio, al revés (el eje de giro y una generatriz); en Difícil, cilindros oblicuos y conos a partir de su directriz, con el corte por un plano horizontal.
+  - **Parametriza curvas y superficies** (`gsq-param`): elipses de un plano; cilindros y paraboloides como gráficas; esferas, elipsoides, conos y paraboloides con coordenadas esféricas o cilíndricas (lo que faltaba de la unidad 6); y la curva en que se cortan dos superficies (cilindro y plano, cilindro y silla, esfera y plano, paraboloide y plano). Vale cualquier parametrización correcta.
+- Cada solución trae la superficie en alambre con la traza, la recta, la generatriz o la curva resaltada; con «Abrir en la graficadora» la superficie llega como ecuación.
+- **Graficadora: superficies del espacio.** Cualquier ecuación en $x$, $y$, $z$ que no sea un plano (esferas, conos, paraboloides, hiperboloides…) se dibuja con sus cortes por planos paralelos a los coordenados; antes solo se dibujaban planos. Las ecuaciones sin deslizadores se compilan para muestrearlas rápido (unos 20 ms por superficie).
+- Glosario: parámetros cilíndricos y esféricos, parámetro de una recta ($\lambda$) y números reales; las funciones trigonométricas, $\pi$ y los vectores también en el nuevo tema.
+
+### Cambiado
+
+- El catálogo tiene 189 tipos en 44 temas; Geometría analítica, 11 temas y 36 tipos en 5 unidades.
+- Los enlaces a la graficadora reducen los vértices de una poligonal larga para que cada renglón quepa en el límite de 2000 caracteres.
+- Al parametrizar una superficie con un solo parámetro, el mensaje habla de superficies (antes, solo de planos); una ecuación cartesiana que no pasa por los puntos de la figura ya no sugiere sustituir coordenadas polares.
+- Los ejemplos bajo un campo de ecuación usan las variables de ese campo (por ejemplo, $y$ y $z$ para el corte con un plano $x = k$), no siempre $x$ y $y$.
+- En la graficadora, la descripción de una superficie dice cómo se dibuja (con sus cortes) en lugar de repetir la ecuación.
+
 ## [0.46.0] — 2026-12-08
 
 **Geometría analítica: unidad 6 de la guía oficial — coordenadas polares, cilíndricas y esféricas, con gráficas polares en la cuadrícula polar.**
@@ -1364,7 +1387,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.46.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.47.0...HEAD
+[0.47.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.43.0...v0.44.0

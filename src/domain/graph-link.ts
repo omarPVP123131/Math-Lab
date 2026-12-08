@@ -76,11 +76,15 @@ export function plotToLines(p: PlotSpec): GraphLink {
       const n = uniq(nameOf(it.label, false));
       lines.push(n && !/^[A-Za-z]\w*\s*[:=]|^[a-z]\w*\(\s*x\s*\)\s*=/.test(it.src) ? `${n}: ${it.src}` : it.src);
     } else {
-      // Poligonal: a lo más ~120 vértices.
-      const step = Math.max(1, Math.ceil(it.pts.length / 120));
-      const pts = it.pts.filter((_, k) => k % step === 0 || k === it.pts.length - 1);
-      if (it.closed && !it.fill) pts.push(pts[0]);
-      lines.push(`${it.closed && it.fill ? 'Polygon' : 'Polyline'}(${pts.map(tuple).join(', ')})`);
+      // Poligonal: a lo más ~120 vértices, y un renglón de menos de 2000 caracteres (el límite al leer el enlace).
+      let line = '';
+      for (let step = Math.max(1, Math.ceil(it.pts.length / 120)); ; step++) {
+        const pts = it.pts.filter((_, k) => k % step === 0 || k === it.pts.length - 1);
+        if (it.closed && !it.fill) pts.push(pts[0]);
+        line = `${it.closed && it.fill ? 'Polygon' : 'Polyline'}(${pts.map(tuple).join(', ')})`;
+        if (line.length < 2000 || pts.length <= 4) break;
+      }
+      lines.push(line);
     }
   }
   return { lines, dim: p.dim, box: p.dim === 2 ? p.box : [Math.max(...p.box)] };

@@ -217,3 +217,20 @@ export function fmt(v: number, digits = 4): string {
   const s = (Object.is(r, -0) ? 0 : r).toString();
   return s.includes('e') ? v.toPrecision(digits) : s;
 }
+
+/**
+ * Alambre de una superficie F(x, y, z) = 0 dentro del cubo [−L, L]³: las curvas de nivel de los cortes con planos
+ * z = k (más) y x = k, y = k (menos), con [NaN, NaN] entre trazos.
+ */
+export function surfaceSlices(F: (x: number, y: number, z: number) => number, L: number, levels = 7, grid = 56): number[][] {
+  const out: number[][] = [];
+  const box = [-L, L, -L, L];
+  const ks = (n: number) => Array.from({ length: n }, (_, i) => -L + (2 * L * (i + 0.5)) / n);
+  const lift = (seg: number[][], put: (a: number, b: number) => number[]) => { for (const q of seg) out.push(Number.isNaN(q[0]) ? BREAK : put(q[0], q[1])); out.push(BREAK); };
+  for (const k of ks(levels)) lift(marchingSquares((a, b) => F(a, b, k), box, grid, grid), (a, b) => [a, b, k]);
+  for (const k of ks(Math.max(3, levels - 2))) {
+    lift(marchingSquares((a, b) => F(k, a, b), box, grid, grid), (a, b) => [k, a, b]);
+    lift(marchingSquares((a, b) => F(a, k, b), box, grid, grid), (a, b) => [a, k, b]);
+  }
+  return out;
+}

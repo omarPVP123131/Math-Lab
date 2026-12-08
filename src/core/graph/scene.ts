@@ -2,8 +2,8 @@
 // función, ecuación, recta, curva, plano, suma de Riemann…). Los objetos se evalúan de forma perezosa
 // (el orden de los renglones no importa) y se dibujan en una ventana del plano o en el cubo del espacio.
 // La sintaxis es la de la barra de entrada de GeoGebra, para poder copiar los comandos tal cual.
-import { BUILTINS, GraphError, derivative, evaluate, integrate, namesIn, parseExpr, show, type EvalEnv, type Node, type ParseCtx, type Value } from './expr';
-import { BREAK, clipLine, clipSegment, fmt, marchingSquares, planeInCube, roots, sampleCurve, sampleFunction } from './sample';
+import { BUILTINS, GraphError, compileXYZ, derivative, evaluate, integrate, namesIn, parseExpr, show, type EvalEnv, type Node, type ParseCtx, type Value } from './expr';
+import { BREAK, clipLine, clipSegment, fmt, marchingSquares, planeInCube, roots, sampleCurve, sampleFunction, surfaceSlices } from './sample';
 
 /** Un renglón de la lista. `range`: mínimo, máximo y paso del deslizador; `locked`: no se puede editar ni arrastrar. */
 /** `label`: rótulo que se dibuja en lugar del nombre (p. ej. «f′» para una curva definida como g(x)). */
@@ -11,7 +11,7 @@ export interface Entry { id: string; text: string; hidden?: boolean; locked?: bo
 
 export type Kind =
   | 'number' | 'slider' | 'point' | 'vector' | 'function' | 'line' | 'implicit' | 'segment' | 'ray'
-  | 'polygon' | 'polyline' | 'circle' | 'curve' | 'plane' | 'sum' | 'integral' | 'points';
+  | 'polygon' | 'polyline' | 'circle' | 'curve' | 'plane' | 'surface' | 'sum' | 'integral' | 'points';
 
 /** Lo que se dibuja, en coordenadas del mundo (2 o 3 componentes). En `path`, [NaN, NaN] corta el trazo. */
 export type Drawable =
@@ -323,8 +323,9 @@ function build(entries: Entry[], opts: { dim?: 2 | 3 }): Scene {
       const ln = parse(L, ['x', 'y', 'z']), rn = parse(R, ['x', 'y', 'z']);
       const used = new Set([...namesIn(ln), ...namesIn(rn)].filter(v => RESERVED.has(v)));
       if (!used.size) throw new GraphError('La ecuación no tiene x, y ni z.');
-      const F3 = (x: number, y: number, z: number) => {
-        try { const a = evaluate(ln, envWith({ x, y, z })), b = evaluate(rn, envWith({ x, y, z })); return typeof a === 'number' && typeof b === 'number' ? a - b : NaN; } catch { return NaN; }
+      const cl = compileXYZ(ln, envWith({})), cr = cl && compileXYZ(rn, envWith({}));
+      const F3 = cl && cr ? (x: number, y: number, z: number) => cl(x, y, z) - cr(x, y, z) : (x: number, y: number, z: number) => {
+        try { const env = envWith({ x, y, z }), a = evaluate(ln, env), b = evaluate(rn, env); return typeof a === 'number' && typeof b === 'number' ? a - b : NaN; } catch { return NaN; }
       };
       const text = `${show(ln)} = ${show(rn)}`;
       obj.ggb = [obj.name ? `${obj.name}: ${text}` : text];
@@ -332,7 +333,19 @@ function build(entries: Entry[], opts: { dim?: 2 | 3 }): Scene {
       const is3 = used.has('z') || (opts.dim === 3 && lin !== null);
       if (is3) {
         obj.dim = 3;
-        if (!lin) throw new GraphError('Por ahora solo se dibujan planos en el espacio (ecuaciones de primer grado en x, y, z).');
+        if (!lin) {
+          // Superficie F(x, y, z) = 0 (cuádricas y demás): alambre de cortes con planos paralelos a los coordenados.
+          obj.kind = 'surface';
+          obj.info = `${obj.name ? `${obj.name}: ` : ''}superficie: cortes con planos paralelos a los coordenados`;
+          const cache = new Map<number, number[][]>();
+          im.draw = fr => {
+            if (fr.dim !== 3) return [];
+            let pts = cache.get(fr.L);
+            if (!pts) { pts = surfaceSlices(F3, fr.L); cache.set(fr.L, pts); }
+            return [{ t: 'path', pts, color: obj.color, entry: obj.entry, label }];
+          };
+          return;
+        }
         obj.kind = 'plane';
         const [nx, ny, nz, c0] = lin;
         im.plane = () => [[nx, ny, nz], -c0];

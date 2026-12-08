@@ -125,8 +125,8 @@ Temario armado con los dos exámenes parciales del curso (UAEM Valle de Chalco, 
 | 1. Geometría analítica plana | Recta, circunferencia, parábola, elipse, hipérbola y ecuación general de segundo grado | 0.41.0 |
 | 2. Vectores y ecuaciones paramétricas | Operaciones, producto punto y cruz, proyecciones; recta, cónicas y cicloide en paramétricas | 0.41.0 |
 | 3. Recta y plano en el espacio | Ecuaciones, posiciones relativas, ángulos, intersecciones y distancias | 0.41.0 |
-| 4. Coordenadas polares, cilíndricas y esféricas (unidad 6) | Conversiones de puntos y ecuaciones, gráficas polares en la cuadrícula polar, curvas polares, superficies en cilíndricas y esféricas | 0.46.0 |
-| Pendiente | Superficies (cuádricas, cilindros, de revolución) y parametrización con coordenadas curvilíneas (unidad 5) | Sin versión |
+| 4. Superficies en el espacio (unidad 5) | Cuádricas por su ecuación y sus trazas, intersecciones, superficies de revolución, cilindros y conos, parametrización (también con cilíndricas y esféricas) | 0.47.0 |
+| 5. Coordenadas polares, cilíndricas y esféricas (unidad 6) | Conversiones de puntos y ecuaciones, gráficas polares en la cuadrícula polar, curvas polares, superficies en cilíndricas y esféricas | 0.46.0 |
 
 ## Herramientas interactivas por materia
 
@@ -140,7 +140,7 @@ La graficadora propia (0.42.0) es la primera herramienta de exploración; todas 
 | Cálculo | Leer la gráfica de f′ (signos de f′ y f″) e integrales a partir de la gráfica (áreas con signo) | Nuevos tipos | 0.44.0 |
 | Álgebra superior | Plano complejo con cuadrícula polar: ubicar complejos, forma polar y raíces n-ésimas como polígono regular | Nuevos tipos graficados | 0.45.0 |
 | Geometría analítica | Cuadrícula polar para graficar $r = f(\theta)$: tabular y ubicar puntos, intersecciones de curvas polares | Nuevos tipos graficados | 0.46.0 |
-| Geometría analítica | Superficies cuádricas en 3D | Unidad 5 cuando se agregue | Sin versión |
+| Geometría analítica | Superficies en 3D: la graficadora dibuja cualquier ecuación del espacio (esferas, conos, paraboloides…) con sus cortes por planos paralelos a los coordenados | Gráficas de las soluciones de la unidad 5 | 0.47.0 |
 | Álgebra superior | Gráficas de funciones y relaciones | Leer dominio y rango | Sin versión |
 | Programación 1 | Visualizador de memoria (pila, arreglos, punteros) y animación de ordenamientos | Rastreo paso a paso | Sin versión |
 | Teoría musical | Teclado de piano, metrónomo y afinador de intervalos | Escribir notas tocándolas en el teclado | Sin versión |

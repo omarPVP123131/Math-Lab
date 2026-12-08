@@ -2838,6 +2838,114 @@ Campos de respuesta:
 - `k`: Una de las opciones: "par" (Paralelos); "perp" (Perpendiculares); "obl" (Oblicuos); "same" (Coincidentes). También se acepta el texto de la opción. Ejemplos: `par`, `perp`, `obl`, `same`.
 - `d`: Un número real: exacto (3/2, sqrt(5)) o una aproximación decimal con error menor que 0.01. Los ángulos van en grados (el símbolo ° es opcional). Ejemplos: `2sqrt(5)`, `4.47`, `63.43°`.
 
+## Superficies cuádricas
+
+Notación del tema: [glosario](glosario.md#superficies-cuádricas).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `gsq-id` | Identifica la cuádrica | Varios resultados, por partes |
+| `gsq-trace` | Trazas e intersecciones | Varios resultados, por partes |
+| `gsq-rev` | Superficies de revolución, cilindros y conos | Varios resultados, por partes |
+| `gsq-param` | Parametriza curvas y superficies | Demostración por inducción, por partes |
+
+### Identifica la cuádrica (`gsq-id`)
+
+Reconocer esferas, elipsoides, hiperboloides de una y dos hojas, conos, paraboloides elípticos e hiperbólicos y cilindros por su ecuación: su eje (o sus semiejes, o su radio) y la curva que deja el corte con un plano; en Intermedio y Difícil, con la ecuación en forma general, completando cuadrados para hallar el centro o vértice.
+
+**Ejemplo, nivel Básico** — `gsq-id/1/7`
+
+> Identifica la superficie cuádrica.
+>
+> $$x^{2} + y^{2} + z^{2} = 4$$
+
+Respuesta: $\begin{aligned}&\text{Superficie: } {\text{Esfera}} \\ &\text{Radio: } {2}\end{aligned}$ · 2 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `gsq-id/4/7`
+
+> Identifica la superficie cuádrica y su centro o vértice, y halla la curva que deja el corte con el plano $x = -2$.
+>
+> $$x^{2} + y^{2} + z^{2} + 4y - 5 = 0$$
+
+Respuesta: $\begin{aligned}&\text{Superficie: } {\text{Esfera}} \\ &\text{Centro: } {\left(0,\ -2,\ 0\right)} \\ &\text{Ecuación del corte: } {y^{2} + z^{2} + 4y = 1,\quad x = -2} \\ &\text{Tipo de corte: } {\text{Circunferencia}}\end{aligned}$ · 8 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `t`: Una de las opciones: "sph" (Esfera); "ell" (Elipsoide); "hyp1" (Hiperboloide de una hoja); "hyp2" (Hiperboloide de dos hojas); "cone" (Cono); "par" (Paraboloide elíptico); "hpar" (Paraboloide hiperbólico); "cylE" (Cilindro elíptico); "cylH" (Cilindro hiperbólico); "cylP" (Cilindro parabólico). También se acepta el texto de la opción. Ejemplos: `sph`, `ell`, `hyp1`, `hyp2`, `cone`, `par`, `hpar`, `cylE`, `cylH`, `cylP`.
+- `e`: Una de las opciones: "x" (El eje $x$); "y" (El eje $y$); "z" (El eje $z$). También se acepta el texto de la opción. Ejemplos: `x`, `y`, `z`.
+
+### Trazas e intersecciones (`gsq-trace`)
+
+La curva que deja el corte de una cuádrica con un plano coordenado o paralelo a uno (su ecuación y de qué curva se trata); en Intermedio, los puntos donde una recta corta a la superficie; en Difícil, la curva en que se cortan dos superficies (esfera, cono y paraboloides): el plano en que está, su radio y su proyección sobre el plano $xy$.
+
+**Ejemplo, nivel Básico** — `gsq-trace/1/7`
+
+> Halla la ecuación de la curva en que el plano $z = 0$ corta a la superficie, y di qué curva es.
+>
+> $$x^{2} + y^{2} + z^{2} = 4$$
+
+Respuesta: $\begin{aligned}&\text{Ecuación del corte: } {x^{2} + y^{2} = 4,\quad z = 0} \\ &\text{Curva: } {\text{Circunferencia}}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gsq-trace/4/7`
+
+> - $S_1:\ x^{2} + y^{2} + z^{2} = 2$
+> - $S_2:\ z = x^{2} + y^{2}$
+>
+> Las dos superficies se cortan en una circunferencia horizontal. Halla el plano $z = k$ en que está, su radio y la ecuación de su proyección sobre el plano $xy$.
+
+Respuesta: $\begin{aligned}&\text{Plano: } {1} \\ &\text{Radio: } {1} \\ &\text{Proyección: } {x^{2} + y^{2} = 1}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `q`: Una ecuación en las variables x, y con un signo =. Se compara salvo un factor constante, por sus valores en varios puntos. La curva está en el plano z = 0; esa ecuación puede añadirse tras una coma. Ejemplos: `2x + y - 13 = 0`, `(x-5)^2 + (y-3)^2 = 5`, `y = x/2 + 3`.
+- `k`: Una de las opciones: "circ" (Circunferencia); "ell" (Elipse); "hyp" (Hipérbola); "par" (Parábola); "lines2" (Dos rectas que se cortan); "plines" (Dos rectas paralelas); "line" (Una recta); "point" (Un punto). También se acepta el texto de la opción. Ejemplos: `circ`, `ell`, `hyp`, `par`, `lines2`, `plines`, `line`, `point`.
+
+### Superficies de revolución, cilindros y conos (`gsq-rev`)
+
+La ecuación de la superficie que genera una curva de un plano coordenado al girar alrededor de un eje (conos, paraboloides, elipsoides, hiperboloides y cilindros de revolución) y de qué cuádrica se trata; en Intermedio, al revés: el eje de giro y una curva generatriz; en Difícil, cilindros oblicuos y conos a partir de su directriz, con el corte por un plano horizontal.
+
+**Ejemplo, nivel Básico** — `gsq-rev/1/7`
+
+> La curva del plano $yz$ gira alrededor del eje $z$. Escribe la ecuación de la superficie de revolución que genera y di qué superficie es.
+>
+> $$z = 2y,\quad x = 0$$
+
+Respuesta: $\begin{aligned}&\text{Ecuación: } {x^{2} + y^{2} = \frac{z^{2}}{4}} \\ &\text{Superficie: } {\text{Cono}}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gsq-rev/4/7`
+
+> Un cono tiene vértice $V = \left(0,\ 0,\ 3\right)$ y como directriz la circunferencia del plano $z = 0$. Halla su ecuación y el centro y el radio de su corte con el plano $z = -3$.
+>
+> $$\left(x + 2\right)^{2} + \left(y + 2\right)^{2} = 9,\quad z = 0$$
+
+Respuesta: $\begin{aligned}&\text{Ecuación: } {\left(3x - 2z + 6\right)^{2} + \left(3y - 2z + 6\right)^{2} = 9\left(z - 3\right)^{2}} \\ &\text{Centro del corte: } {\left(-4,\ -4,\ -3\right)} \\ &\text{Radio del corte: } {6}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `q`: Una ecuación en las variables x, y, z con un signo =. Se compara salvo un factor constante, por sus valores en varios puntos. Ejemplos: `2x - y + 3z - 3 = 0`, `2(x-1) - (y-2) + 3(z+1) = 0`.
+- `t`: Una de las opciones: "sph" (Esfera); "ell" (Elipsoide); "hyp1" (Hiperboloide de una hoja); "hyp2" (Hiperboloide de dos hojas); "cone" (Cono); "par" (Paraboloide elíptico); "hpar" (Paraboloide hiperbólico); "cylE" (Cilindro elíptico); "cylH" (Cilindro hiperbólico); "cylP" (Cilindro parabólico). También se acepta el texto de la opción. Ejemplos: `sph`, `ell`, `hyp1`, `hyp2`, `cone`, `par`, `hpar`, `cylE`, `cylH`, `cylP`.
+
+### Parametriza curvas y superficies (`gsq-param`)
+
+Ecuaciones paramétricas de una elipse o circunferencia de un plano (Básico); de cilindros y de paraboloides como gráficas $z = f(x, y)$ (Normal); de esferas, elipsoides, conos y paraboloides con coordenadas esféricas o cilíndricas (Intermedio); y de la curva en que se cortan dos superficies (Difícil). Vale cualquier parametrización correcta.
+
+**Ejemplo, nivel Básico** — `gsq-param/1/7`
+
+> Parametriza la elipse del plano $x = 0$.
+>
+> $$\frac{y^{2}}{16} + \frac{z^{2}}{9} = 1,\quad x = 0$$
+
+Respuesta: $x = 0,\ y = 4\cos t,\ z = 3\sin t$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gsq-param/4/7`
+
+> - $S_1:\ x^{2} + y^{2} = 1$
+> - $S_2:\ z = 2x + y$
+>
+> Parametriza la curva en que se cortan las dos superficies.
+
+Respuesta: $x = \cos t,\ y = \sin t,\ z = 2\cos t + \sin t$ · 2 pasos de solución · 2 pistas
+
 ## Coordenadas polares
 
 Notación del tema: [glosario](glosario.md#coordenadas-polares).

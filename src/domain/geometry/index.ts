@@ -8,8 +8,9 @@ import { vectorGenerators } from './vectors';
 import { parametricGenerators } from './parametric';
 import { line3dGenerators } from './line3d';
 import { planeGenerators } from './plane';
+import { quadricGenerators } from './quadrics';
 import { polarGenerators } from './polar';
 import { coords3dGenerators } from './coords3d';
 import type { Generator } from '../types';
 
-export const geometryGenerators: readonly Generator[] = [...lineGenerators, ...circleGenerators, ...parabolaGenerators, ...conicGenerators, ...vectorGenerators, ...parametricGenerators, ...line3dGenerators, ...planeGenerators, ...polarGenerators, ...coords3dGenerators];
+export const geometryGenerators: readonly Generator[] = [...lineGenerators, ...circleGenerators, ...parabolaGenerators, ...conicGenerators, ...vectorGenerators, ...parametricGenerators, ...line3dGenerators, ...planeGenerators, ...quadricGenerators, ...polarGenerators, ...coords3dGenerators];
