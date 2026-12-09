@@ -222,6 +222,10 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .gp-head.on { fill: var(--accent); }
 .gp-pt { fill: var(--v-line); stroke: var(--panel); stroke-width: 1.2; }
 .gp-pt.on { fill: var(--accent); }
+.gp-pt.open { fill: var(--panel); stroke: var(--v-line); stroke-width: 2; }
+.gp-pt.open.on { stroke: var(--accent); }
+.gp-chead { fill: var(--v-line); }
+.gp-chead.on { fill: var(--accent); }
 .gp-label { font: 600 13px var(--font); fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
 .gp-label.on { fill: var(--accent); }
 

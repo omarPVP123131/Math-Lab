@@ -12,7 +12,16 @@ const num = (v: number) => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.rou
 export function plotDescription(p: PlotSpec): string {
   const named = p.items.filter(i => i.label).map(i => (i.t === 'pt' ? `${i.label} (${i.p.map(num).join(', ')})` : i.label!));
   const head = p.caption ?? (p.dim === 2 ? 'Gráfica en el plano cartesiano.' : 'Gráfica en el espacio de tres dimensiones.');
-  return named.length ? `${head} Elementos: ${named.join('; ')}.` : head;
+  let out = named.length ? `${head} Elementos: ${named.join('; ')}.` : head;
+  // Gráficas para leer (con puntos huecos): los puntos son parte de la pregunta, se describen todos.
+  const pts = p.items.filter((i): i is Extract<PlotItem, { t: 'pt' }> => i.t === 'pt' && !i.label);
+  if (pts.some(i => i.open)) {
+    const list = (open: boolean) => pts.filter(i => !!i.open === open).map(i => `(${i.p.map(num).join(', ')})`).join(', ');
+    out += ` Puntos rellenos: ${list(false) || 'ninguno'}. Puntos huecos: ${list(true)}.`;
+  }
+  const arrows = p.items.filter(i => i.t === 'path' && i.arrow).length;
+  if (arrows) out += ` ${arrows === 1 ? 'Una curva tiene flecha' : `${arrows} curvas tienen flecha`}: sigue${arrows === 1 ? '' : 'n'} indefinidamente.`;
+  return out;
 }
 
 /** Paso de la cuadrícula: 1, 2, 5, 10… para que haya a lo más ~12 divisiones. */
@@ -55,7 +64,8 @@ function itemsSvg(items: PlotItem[], P: (q: number[]) => [number, number], id: s
   for (const it of items) {
     const on = it.mark ? ' on' : '';
     if (it.t === 'path') {
-      out.push(`<path d="${pathD(it.pts, it.closed)}" class="gp-path${on}${it.dash ? ' dash' : ''}${it.fill ? ' fill' : ''}${it.neg ? ' neg' : ''}"/>`);
+      const mk = it.arrow ? `${it.arrow !== 'end' ? ` marker-start="url(#${id}p${it.mark ? 1 : 0})"` : ''}${it.arrow !== 'start' ? ` marker-end="url(#${id}p${it.mark ? 1 : 0})"` : ''}` : '';
+      out.push(`<path d="${pathD(it.pts, it.closed)}" class="gp-path${on}${it.dash ? ' dash' : ''}${it.fill ? ' fill' : ''}${it.neg ? ' neg' : ''}"${mk}/>`);
       if (it.label) {
         const at = (it.pts.length - 1) * 0.72, i0 = Math.floor(at), w = at - i0, b = it.pts[Math.min(i0 + 1, it.pts.length - 1)];
         const q = it.pts[i0].map((x, j) => x + w * (b[j] - x));
@@ -71,13 +81,14 @@ function itemsSvg(items: PlotItem[], P: (q: number[]) => [number, number], id: s
   for (const it of items) if (it.t === 'pt') {
     const on = it.mark ? ' on' : '';
     const [x, y] = P(it.p);
-    out.push(`<circle cx="${f(x)}" cy="${f(y)}" r="3.6" class="gp-pt${on}"/>`);
+    out.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${it.open ? 4 : 3.6}" class="gp-pt${on}${it.open ? ' open' : ''}"/>`);
     if (it.label) labels.push({ x, y, text: it.label, on, pt: true });
   }
   return out.join('') + placeLabels(labels);
 }
 
-const markers = (id: string) => `<defs>${[0, 1].map(k => `<marker id="${id}a${k}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="gp-head${k ? ' on' : ''}"/></marker>`).join('')}</defs>`;
+// a: puntas de ejes y vectores; p: puntas de las curvas que siguen indefinidamente (del color de la curva).
+const markers = (id: string) => `<defs>${[0, 1].map(k => `<marker id="${id}a${k}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="gp-head${k ? ' on' : ''}"/></marker>`).join('')}${[0, 1].map(k => `<marker id="${id}p${k}" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="gp-chead${k ? ' on' : ''}"/></marker>`).join('')}</defs>`;
 
 function plane(p: PlotSpec): string {
   const id = `gp${++uid}`;

@@ -141,7 +141,7 @@ La graficadora propia (0.42.0) es la primera herramienta de exploración; todas 
 | Álgebra superior | Plano complejo con cuadrícula polar: ubicar complejos, forma polar y raíces n-ésimas como polígono regular | Nuevos tipos graficados | 0.45.0 |
 | Geometría analítica | Cuadrícula polar para graficar $r = f(\theta)$: tabular y ubicar puntos, intersecciones de curvas polares | Nuevos tipos graficados | 0.46.0 |
 | Geometría analítica | Superficies en 3D: la graficadora dibuja cualquier ecuación del espacio (esferas, conos, paraboloides…) con sus cortes por planos paralelos a los coordenados | Gráficas de las soluciones de la unidad 5 | 0.47.0 |
-| Álgebra superior | Gráficas de funciones y relaciones | Leer dominio y rango | Sin versión |
+| Álgebra superior | Gráficas de funciones y relaciones: puntos rellenos y huecos, flechas y asíntotas | Leer dominio y rango, valores, ceros y signos; la prueba de la recta vertical y la horizontal | 0.48.0 |
 | Programación 1 | Visualizador de memoria (pila, arreglos, punteros) y animación de ordenamientos | Rastreo paso a paso | Sin versión |
 | Teoría musical | Teclado de piano, metrónomo y afinador de intervalos | Escribir notas tocándolas en el teclado | Sin versión |
 | Todas | Calculadora y formulario por tema | — | Sin versión |

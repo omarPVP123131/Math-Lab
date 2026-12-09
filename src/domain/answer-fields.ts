@@ -86,7 +86,7 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
       plainExamples: a.vars.length === 2 ? ['10, 01', "A ∩ B', A' ∩ B", '11'] : ['100, 110', "A ∩ B ∩ C', A ∩ B' ∩ C'", '111, 000'],
     }];
     case 'interval': return [{
-      key: 'main', label: 'Conjunto', placeholder: '[a,\\ b)',
+      key: 'main', label: a.label ?? 'Conjunto', placeholder: '[a,\\ b)',
       examples: ['[2,\\ \\infty)', '(-\\infty,\\ 1)\\cup(1,\\ \\infty)', '\\mathbb{R}\\setminus\\{3\\}'],
       help: 'Notación de intervalos: $[\\;]$ incluye el extremo y $(\\;)$ lo excluye; junto a $\\infty$ va siempre paréntesis. Una varios con $\\cup$.',
       format: 'Un subconjunto de ℝ en notación de intervalos: [a, b], (a, b), [a, b) o (a, b]. -∞ y ∞ (escriba inf o ∞) van siempre con paréntesis. Una varios intervalos con ∪ (o U) y escriba los puntos aislados entre llaves, p. ej. {3}. También se aceptan ℝ (o R), ℝ \\ {a, b} y ∅. Los extremos son exactos: enteros o fracciones como 3/2.',

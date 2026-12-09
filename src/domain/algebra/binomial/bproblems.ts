@@ -39,6 +39,7 @@ function sumCoef(r: Rng, base: Base): Exercise {
       hints: ['Si en el desarrollo sustituyes cada variable por $1$, cada término se reduce a su coeficiente.', two ? 'Sustituye $x = y = 1$ en el binomio, sin desarrollar.' : 'Sustituye $x = 1$ en el binomio, sin desarrollar.'],
       steps: [
         { text: `Al sustituir ${two ? '$x = y = 1$' : '$x = 1$'}, cada término del desarrollo queda reducido a su coeficiente; por tanto, la suma de los coeficientes es el valor del binomio en ese punto:`, math: `${two ? `\\left(${A.tex()}\\cdot 1 ${B.sign() < 0 ? '-' : '+'} ${B.abs().tex()}\\cdot 1\\right)^{${n}}` : `\\left(${A.tex()}\\cdot 1${e === 2 ? '^{2}' : ''} ${B.sign() < 0 ? '-' : '+'} ${B.abs().tex()}\\right)^{${n}}`} = ${par(A.add(B))}^{${n}} = ${S.tex()}` },
+        { text: `No hace falta desarrollar el binomio: sus ${n + 1} coeficientes suman $${S.tex()}$.` },
       ],
     };
   }

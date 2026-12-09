@@ -529,9 +529,10 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
   },
   {
     id: 'fn-range', section: 'functions', tex: R`\text{rango}`, name: 'Codominio y rango',
-    meaning: R`El **codominio** es el conjunto de llegada; el **rango** (o conjunto imagen) son los elementos del codominio que de verdad son imagen de alguno: $\{f(x) \mid x \in \operatorname{Dom} f\}$. El rango puede ser más pequeño que el codominio.`,
+    meaning: R`El **codominio** es el conjunto de llegada; el **rango** (o conjunto imagen) son los elementos del codominio que de verdad son imagen de alguno: $\{f(x) \mid x \in \operatorname{Dom} f\}$. El rango puede ser más pequeño que el codominio. En las soluciones se escribe $\operatorname{Rango} f$.`,
     example: R`Para $f\colon \{1, 2\} \to \{p, q, r\}$ con $f(1) = f(2) = q$: el codominio es $\{p, q, r\}$ y el rango, $\{q\}$.`,
     textPattern: /\brango\b/,
+    commands: [R`\operatorname{Rango}`],
   },
   {
     id: 'fn-image-set', section: 'functions', tex: 'f(S)', name: 'Imagen de un conjunto',

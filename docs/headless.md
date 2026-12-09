@@ -62,7 +62,7 @@ En el resto del documento se escribe `math-lab` para referirse a cualquiera de e
 
 **Ejercicio.** Se identifica por la terna `tipo/dificultad/semilla`, por ejemplo `c-roots/2/1234`. La generación es determinista: el mismo identificador produce exactamente el mismo enunciado, la misma respuesta y la misma solución en la CLI, en el protocolo y en la web (`https://<su-dominio>/#c-roots/2/1234`).
 
-**Tipos.** 189 tipos en 44 temas de álgebra superior, cálculo, geometría analítica, programación y teoría musical (versión 0.47.0). La lista completa está en el [catálogo](catalogo.md) y se obtiene con `math-lab types`.
+**Tipos.** 192 tipos en 44 temas de álgebra superior, cálculo, geometría analítica, programación y teoría musical (versión 0.48.0). La lista completa está en el [catálogo](catalogo.md) y se obtiene con `math-lab types`.
 
 **Dificultad.** `1` (Básico), `2` (Normal), `3` (Intermedio) o `4` (Difícil). Desde la versión 0.35.0 hay cuatro niveles: los identificadores anteriores con `2` y `3` (entonces Intermedio y Avanzado) hoy corresponden a Normal e Intermedio; para obtener el mismo ejercicio que antes, sume 1 a la dificultad.
 

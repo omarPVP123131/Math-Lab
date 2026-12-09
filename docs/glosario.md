@@ -121,7 +121,7 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
   - Ejemplo: Si $f(x) = x^{2}$, entonces $f(-2) = 4$: $4$ es la imagen de $-2$.
 - $\operatorname{Dom} f$ — **Dominio.** Conjunto de salida de la función. Si solo se da la fórmula de una función real, se toma su **dominio natural**: los $x$ reales para los que la fórmula tiene sentido.
   - Ejemplo: $\operatorname{Dom} \frac{1}{x - 2} = \mathbb{R} \setminus \{2\}$
-- $\text{rango}$ — **Codominio y rango.** El **codominio** es el conjunto de llegada; el **rango** (o conjunto imagen) son los elementos del codominio que de verdad son imagen de alguno: $\{f(x) \mid x \in \operatorname{Dom} f\}$. El rango puede ser más pequeño que el codominio.
+- $\text{rango}$ — **Codominio y rango.** El **codominio** es el conjunto de llegada; el **rango** (o conjunto imagen) son los elementos del codominio que de verdad son imagen de alguno: $\{f(x) \mid x \in \operatorname{Dom} f\}$. El rango puede ser más pequeño que el codominio. En las soluciones se escribe $\operatorname{Rango} f$.
   - Ejemplo: Para $f\colon \{1, 2\} \to \{p, q, r\}$ con $f(1) = f(2) = q$: el codominio es $\{p, q, r\}$ y el rango, $\{q\}$.
 - $f(S)$ — **Imagen de un conjunto.** Conjunto de las imágenes de los elementos de $S$: $f(S) = \{f(x) \mid x \in S\}$. La imagen de todo el dominio es el rango.
   - Ejemplo: Si $f(x) = x^{2}$, entonces $f([-1, 2]) = [0, 4]$.

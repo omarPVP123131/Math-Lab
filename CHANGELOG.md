@@ -6,6 +6,29 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.48.0] — 2026-12-09
+
+**Álgebra superior: leer gráficas de funciones y relaciones.**
+
+### Añadido
+
+- Tres tipos nuevos en el tema **Funciones**, todos con la gráfica como enunciado (puntos rellenos y huecos, flechas donde la gráfica sigue indefinidamente y asíntotas punteadas):
+  - **Dominio y rango en la gráfica** (`f-gread`): segmentos y arcos de parábola; en Normal, dos tramos con saltos o puntos aislados; en Intermedio, semirrectas y parábolas que siguen indefinidamente; en Difícil, ramas de hipérbola con sus asíntotas. La solución tabula cada tramo con sus valores de $x$ y de $y$ y resalta el dominio y el rango sobre los ejes.
+  - **Valores y signo en la gráfica** (`f-gvals`): $f(a)$ (en un salto, el punto relleno y no el hueco), ceros y las soluciones de $f(x) = k$; en Intermedio, dónde $f$ es positiva o negativa; en Difícil, dónde crece, el conjunto $\{x : f(x) \ge k\}$ y la composición $f(f(a))$.
+  - **¿Es función? Prueba de la recta vertical** (`f-vline`): circunferencias, parábolas «acostadas», segmentos verticales, tramos que se enciman y saltos con los dos extremos rellenos frente a funciones de verdad; desde Normal, el conjunto de los $x$ donde falla la prueba; en Difícil, la prueba de la recta horizontal (inyectividad, o «no aplica» si no es función).
+  - Mensajes para los errores típicos: el corchete en un punto hueco, leer el hueco en lugar del punto relleno, quedarse en $f(a)$ al calcular $f(f(a))$.
+- Las gráficas dibujan puntos huecos y flechas en los extremos de las curvas; la descripción para lectores de pantalla enumera los puntos rellenos y huecos y las curvas con flecha.
+
+### Cambiado
+
+- El catálogo tiene 192 tipos en 44 temas.
+- Un campo de conjunto puede llevar su propia etiqueta («Dominio», «Rango»…); sin ella sigue diciendo «Conjunto».
+- «Abrir en la graficadora» omite los puntos huecos (no pertenecen a la gráfica).
+
+### Corregido
+
+- Teorema del binomio, «suma de los coeficientes» (`bn-problems`, Normal): la solución tenía un solo paso; ahora cierra con la conclusión (el simulacro exige al menos dos).
+
 ## [0.47.0] — 2026-12-08
 
 **Geometría analítica: unidad 5 de la guía oficial — superficies cuádricas, superficies de revolución, intersecciones y parametrización. Con ella, Math Lab cubre las seis unidades de la guía.**

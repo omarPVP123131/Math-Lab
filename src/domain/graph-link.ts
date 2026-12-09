@@ -63,6 +63,7 @@ export function plotToLines(p: PlotSpec): GraphLink {
   const used = new Set<string>();
   const uniq = (n: string | null) => (n && !used.has(n) ? (used.add(n), n) : null);
   for (const it of p.items) {
+    if (it.t === 'pt' && it.open) continue; // punto hueco: no pertenece a la gráfica (la graficadora no los dibuja huecos)
     if (it.t === 'pt') {
       const n = uniq(nameOf(it.label, true));
       lines.push(n ? `${n} = ${tuple(it.p)}` : tuple(it.p));

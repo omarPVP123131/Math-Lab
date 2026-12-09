@@ -226,9 +226,10 @@ export interface AudioSpec { events: { p: string[]; t: number; d: number; v?: nu
  */
 export interface PlotSpec { dim: 2 | 3; box: number[]; items: PlotItem[]; caption?: string; /** cuadrícula fina (en el plano), para leer coordenadas en la gráfica */ minor?: number; /** nombres de los ejes del plano (['Re', 'Im']…; por omisión x, y) */ axes?: [string, string]; /** circunferencias de estos radios centradas en el origen, punteadas (plano complejo) */ rings?: number[] }
 export type PlotItem =
-  | { t: 'pt'; p: number[]; label?: string; mark?: boolean }
+  /** `open`: punto hueco (el extremo no pertenece a la gráfica) */
+  | { t: 'pt'; p: number[]; label?: string; mark?: boolean; open?: boolean }
   /** `src`: la curva en la sintaxis de la graficadora («x^2 + y^2 = 9»), para abrirla allí con exactitud */
-  | { t: 'path'; pts: number[][]; closed?: boolean; dash?: boolean; fill?: boolean; mark?: boolean; label?: string; src?: string; /** región bajo el eje (área con signo negativo), con otro color */ neg?: boolean }
+  | { t: 'path'; pts: number[][]; closed?: boolean; dash?: boolean; fill?: boolean; mark?: boolean; label?: string; src?: string; /** región bajo el eje (área con signo negativo), con otro color */ neg?: boolean; /** flecha en un extremo (la gráfica sigue indefinidamente) */ arrow?: 'start' | 'end' | 'both' }
   | { t: 'vec'; from: number[]; to: number[]; label?: string; mark?: boolean };
 
 export type AnswerSpec =
@@ -246,7 +247,7 @@ export type AnswerSpec =
   /** Regiones de un diagrama de Venn, en el orden de `rows(vars)`. */
   | { kind: 'regions'; vars: string[]; shade: boolean[] }
   /** Subconjunto de ℝ escrito con intervalos; se compara de forma exacta. */
-  | { kind: 'interval'; target: RealSet }
+  | { kind: 'interval'; target: RealSet; label?: string }
   | { kind: 'integer'; value: bigint; label?: string }
   /** número racional exacto; `traps` asocia errores habituales a un mensaje propio */
   /** `wrong`: mensaje para un valor incorrecto que no es ninguna trampa (p. ej. cómo comprobarlo) */

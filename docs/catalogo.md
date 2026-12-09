@@ -394,6 +394,9 @@ Notación del tema: [glosario](glosario.md#funciones).
 | `f-range` | Dominio, codominio y rango | Conjunto por extensión; intervalo o unión de intervalos |
 | `f-img` | Imagen y preimagen | Conjunto por extensión; intervalo o unión de intervalos |
 | `f-class` | Inyectiva, sobreyectiva, biyectiva | Opción múltiple |
+| `f-gread` | Dominio y rango en la gráfica | Varios resultados, por partes |
+| `f-gvals` | Valores y signo en la gráfica | Varios resultados, por partes |
+| `f-vline` | ¿Es función? Prueba de la recta vertical | Opción múltiple; varios resultados, por partes |
 
 ### Dominio, codominio y rango (`f-range`)
 
@@ -464,6 +467,70 @@ Respuesta: $\text{Biyectiva (inyectiva y sobreyectiva)}$ · 3 pasos de solución
 > $$f\colon (0,\ \infty) \to (-\infty,\ -1),\quad f(x) = \frac{-x-2}{x}$$
 
 Respuesta: $\text{Biyectiva (inyectiva y sobreyectiva)}$ · 6 pasos de solución · 2 pistas
+
+### Dominio y rango en la gráfica (`f-gread`)
+
+Leer el dominio y el rango de una función en su gráfica: segmentos y arcos de parábola con puntos rellenos o huecos; en Normal, dos tramos con saltos o puntos aislados; en Intermedio, semirrectas y parábolas que siguen indefinidamente y huecos; en Difícil, ramas de hipérbola con sus asíntotas.
+
+**Ejemplo, nivel Básico** — `f-gread/1/7`
+
+> La figura es la gráfica de una función $f$. Un punto relleno pertenece a la gráfica y uno hueco no; una flecha indica que la gráfica sigue indefinidamente en esa dirección. Escriba su **dominio** y su **rango** con intervalos.
+
+Respuesta: $\begin{aligned}&\text{Dominio: } {(-1,\ 2)} \\ &\text{Rango: } {(-2,\ 1)}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `f-gread/4/7`
+
+> La figura es la gráfica de una función $f$. Un punto relleno pertenece a la gráfica y uno hueco no; una flecha indica que la gráfica sigue indefinidamente en esa dirección. Las rectas punteadas son asíntotas (no forman parte de la gráfica). Escriba su **dominio** y su **rango** con intervalos.
+
+Respuesta: $\begin{aligned}&\text{Dominio: } {[-4,\ \infty)} \\ &\text{Rango: } {[-3,\ \infty)}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `dom`: Un subconjunto de ℝ en notación de intervalos: [a, b], (a, b), [a, b) o (a, b]. -∞ y ∞ (escriba inf o ∞) van siempre con paréntesis. Una varios intervalos con ∪ (o U) y escriba los puntos aislados entre llaves, p. ej. {3}. También se aceptan ℝ (o R), ℝ \ {a, b} y ∅. Los extremos son exactos: enteros o fracciones como 3/2. Ejemplos: `[2, inf)`, `(-inf, 1) U (1, inf)`, `R \ {3}`, `[-1/2, 4]`, `(-∞, 0] ∪ [4, ∞)`, `∅`.
+- `ran`: Un subconjunto de ℝ en notación de intervalos: [a, b], (a, b), [a, b) o (a, b]. -∞ y ∞ (escriba inf o ∞) van siempre con paréntesis. Una varios intervalos con ∪ (o U) y escriba los puntos aislados entre llaves, p. ej. {3}. También se aceptan ℝ (o R), ℝ \ {a, b} y ∅. Los extremos son exactos: enteros o fracciones como 3/2. Ejemplos: `[2, inf)`, `(-inf, 1) U (1, inf)`, `R \ {3}`, `[-1/2, 4]`, `(-∞, 0] ∪ [4, ∞)`, `∅`.
+
+### Valores y signo en la gráfica (`f-gvals`)
+
+Leer en la gráfica de una función sus valores (el punto relleno, no el hueco, en un salto) y sus ceros; en Normal, las soluciones de f(x) = k con una recta horizontal; en Intermedio, dónde es positiva o negativa; en Difícil, dónde crece, el conjunto {x : f(x) ≥ k} y la composición f(f(a)).
+
+**Ejemplo, nivel Básico** — `f-gvals/1/7`
+
+> La figura es la gráfica de una función $f$. Un punto relleno pertenece a la gráfica y uno hueco no; una flecha indica que la gráfica sigue indefinidamente en esa dirección. Responda leyendo la gráfica.
+
+Respuesta: $\begin{aligned}&\text{Valor en x = 1: } {2} \\ &\text{Valor en x = 4: } {5} \\ &\text{Ceros: } {-1}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `f-gvals/4/7`
+
+> La figura es la gráfica de una función $f$. Un punto relleno pertenece a la gráfica y uno hueco no; una flecha indica que la gráfica sigue indefinidamente en esa dirección. Responda leyendo la gráfica.
+
+Respuesta: $\begin{aligned}&\text{Crecimiento: } {(-\infty,\ -5) \cup (-3,\ \infty)} \\ &\text{Desigualdad: } {(-\infty,\ -1]} \\ &\text{f(f(-4)): } {3}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `fa`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `fb`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `zeros`: Números reales exactos separados por comas (o punto y coma), en cualquier orden: enteros, fracciones (3/2), raíces (sqrt(2), \sqrt[3]{4}), π o e; «±» escribe dos valores. Si no hay ninguno: «ninguno» o ∅. Se compara numéricamente (tolerancia relativa 1e-8). Ejemplos: `1, 3`, `-sqrt(2), 0, sqrt(2)`, `±sqrt(6)/3`, `ninguno`.
+
+### ¿Es función? Prueba de la recta vertical (`f-vline`)
+
+Decidir con la prueba de la recta vertical si una gráfica es la de una función (circunferencias, parábolas acostadas, segmentos verticales y funciones por tramos); desde Normal, los valores de x donde falla; en Intermedio, tramos encimados y saltos con los dos extremos rellenos; en Difícil, también la prueba de la recta horizontal (inyectividad).
+
+**Ejemplo, nivel Básico** — `f-vline/1/7`
+
+> La figura es la gráfica de una relación entre $x$ y $y$. Un punto relleno pertenece a la gráfica y uno hueco no; una flecha indica que la gráfica sigue indefinidamente en esa dirección. Decida si es la gráfica de una función.
+
+Respuesta: $\text{Sí es función}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `f-vline/4/7`
+
+> La figura es la gráfica de una relación entre $x$ y $y$. Un punto relleno pertenece a la gráfica y uno hueco no; una flecha indica que la gráfica sigue indefinidamente en esa dirección. Decida si es la gráfica de una función y, si lo es, si es inyectiva.
+
+Respuesta: $\begin{aligned}&\text{Función: } {\text{Sí es función}} \\ &\text{Recta vertical: } {\varnothing} \\ &\text{Inyectividad: } {\text{Sí es inyectiva}} \\ &\text{Recta horizontal: } {\varnothing}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta (varios resultados, por partes):
+
+- `fn`: Una de las opciones: "si" (Sí es función); "no" (No es función). También se acepta el texto de la opción. Ejemplos: `si`, `no`.
+- `bad`: Un subconjunto de ℝ en notación de intervalos: [a, b], (a, b), [a, b) o (a, b]. -∞ y ∞ (escriba inf o ∞) van siempre con paréntesis. Una varios intervalos con ∪ (o U) y escriba los puntos aislados entre llaves, p. ej. {3}. También se aceptan ℝ (o R), ℝ \ {a, b} y ∅. Los extremos son exactos: enteros o fracciones como 3/2. Ejemplos: `[2, inf)`, `(-inf, 1) U (1, inf)`, `R \ {3}`, `[-1/2, 4]`, `(-∞, 0] ∪ [4, ∞)`, `∅`.
 
 ## Progresiones
 
@@ -809,9 +876,9 @@ Suma de coeficientes, restos de potencias grandes y últimas cifras, n y a a par
 
 **Ejemplo, nivel Básico** — `bn-problems/1/7`
 
-> Halla la suma de todos los coeficientes del desarrollo de $\left(5x - 3\right)^{4}$.
+> Halla el resto de dividir $13^{12}$ entre $3$.
 
-Respuesta: $16$ · 1 pasos de solución · 2 pistas
+Respuesta: $1$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `bn-problems/4/7`
 
