@@ -2847,7 +2847,7 @@ Notación del tema: [glosario](glosario.md#superficies-cuádricas).
 | `gsq-id` | Identifica la cuádrica | Varios resultados, por partes |
 | `gsq-trace` | Trazas e intersecciones | Varios resultados, por partes |
 | `gsq-rev` | Superficies de revolución, cilindros y conos | Varios resultados, por partes |
-| `gsq-param` | Parametriza curvas y superficies | Demostración por inducción, por partes |
+| `gsq-param` | Parametriza curvas y superficies | Ecuaciones paramétricas, vectoriales o simétricas (cualquier parametrización válida) |
 
 ### Identifica la cuádrica (`gsq-id`)
 
@@ -2945,6 +2945,10 @@ Respuesta: $x = 0,\ y = 4\cos t,\ z = 3\sin t$ · 3 pasos de solución · 2 pist
 > Parametriza la curva en que se cortan las dos superficies.
 
 Respuesta: $x = \cos t,\ y = \sin t,\ z = 2\cos t + \sin t$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las 3 ecuaciones x = …, y = …, z = … separadas por comas (o las componentes en orden entre paréntesis), en función de un parámetro (t). Se acepta cualquier parametrización cuyos puntos estén en la curva y que no sea degenerada. Ejemplos: `x = 1 + 2t, y = -2 + 3t, z = 3 - 3t`, `(1 + 2t, -2 + 3t, 3 - 3t)`.
 
 ## Coordenadas polares
 
