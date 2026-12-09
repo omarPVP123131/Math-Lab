@@ -1,7 +1,7 @@
 // API sin interfaz: vistas serializables (JSON) de catálogo, ejercicios, pistas, soluciones y calificaciones.
 // Funciones puras sobre las capas core, domain y checking. No usa el DOM ni APIs de Node.
 import { answerKindsOf, byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
-import { DIFFICULTIES, DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER, type AnswerSpec, type ChoiceOption, type Difficulty, type Exercise, type Topic, type VennSpec, type ArrowSpec, type GraphSpec, type CodeListing, type TableSpec } from '../domain/types';
+import { DIFFICULTIES, DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER, type AnswerSpec, type ChoiceOption, type Difficulty, type Exercise, type Topic, type VennSpec, type ArrowSpec, type GraphSpec, type CodeListing, type TableSpec, type ExecSpec } from '../domain/types';
 import { answerFields, answerKeys, graphRoles, proofPart } from '../domain/answer-fields';
 import { exerciseId, parseExerciseId, type Attempt } from '../domain/practice';
 import { check, normalizeInputs, validateField, type CheckResult } from '../checking';
@@ -275,10 +275,21 @@ export interface GraphView {
  * `table`: tabla del paso (rastreo de un programa); las celdas son texto con `código` y $LaTeX$.
  * `code`: programa del paso en cada lenguaje (p. ej. la solución de Escritura de programas).
  * `byLang`: texto y tabla del paso cuando el listado se lee en Python o en Rust, si difieren.
+ * `trace`: rastreo paso a paso del programa (desde 0.49.0): en cada paso, la línea del listado en C (desde 1)
+ * y qué pasa; en la interfaz se ve además la pila, los arreglos y la salida.
  */
+export interface TraceView { steps: number; shown: number; rows: { line?: number; note: string }[] }
 export interface StepView {
   n: number; text: string; math?: string; venn?: VennView[]; arrows?: ArrowsView; graph?: GraphView; table?: TableSpec;
   code?: CodeListing; byLang?: Partial<Record<'py' | 'rs', { text?: string; table?: TableSpec }>>; staff?: string; audio?: string;
+  trace?: TraceView;
+}
+
+/** Pasos del rastreo que se devuelven como máximo (los demás se omiten). */
+const TRACE_ROWS = 200;
+function traceView(e: ExecSpec): TraceView {
+  const rows = e.frames.slice(0, TRACE_ROWS).map(f => ({ ...(f.line.c !== undefined ? { line: f.line.c + 1 } : {}), note: f.note || 'Se ejecuta la línea.' }));
+  return { steps: e.frames.length, shown: rows.length, rows };
 }
 export interface SolutionView { id: string; answer: string; steps: StepView[] }
 
@@ -330,6 +341,7 @@ export function solutionView(ex: Exercise): SolutionView {
       ...(s.byLang && Object.keys(s.byLang).length ? { byLang: s.byLang } : {}),
       ...(s.staff ? { staff: describeStaff(s.staff, true) } : {}),
       ...(s.audio ? { audio: describeAudio(s.audio) } : {}),
+      ...(s.exec ? { trace: traceView(s.exec) } : {}),
     })),
   });
 }

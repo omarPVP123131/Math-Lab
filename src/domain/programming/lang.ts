@@ -7,6 +7,7 @@ import { Q } from '../../core/numbers/rational';
 import type { BaseLang, CodeLang, CodeListing } from '../types';
 import { emitPython, NoPython } from './python';
 import { emitRust, NoRust } from './rust';
+import { mk, mkc } from './marks';
 
 /** Lenguajes del emisor común (Python y Rust tienen su propio emisor: python.ts y rust.ts). */
 export type Lang = BaseLang;
@@ -413,12 +414,13 @@ function block(body: Stmt[], lang: Lang, env: Map<string, Ty>, ind: string): str
   const out: string[] = [];
   const I = '    ';
   for (const s of body) {
+    const at = out.length;
     switch (s.k) {
       case 'if': {
         let cur: Stmt | undefined = s;
         let first = true;
         while (cur && cur.k === 'if') {
-          out.push(`${first ? ind : ind + '} else '}if (${code(cur.c, lang)}) {`);
+          out.push(`${mkc(cur)}${first ? ind : ind + '} else '}if (${code(cur.c, lang)}) {`);
           out.push(...block(cur.then, lang, env, ind + I));
           first = false;
           const els: Stmt[] | undefined = cur.els;
@@ -430,15 +432,15 @@ function block(body: Stmt[], lang: Lang, env: Map<string, Ty>, ind: string): str
         break;
       }
       case 'while':
-        out.push(`${ind}while (${code(s.c, lang)}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
+        out.push(`${mkc(s)}${ind}while (${code(s.c, lang)}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
         break;
       case 'do':
-        out.push(`${ind}do {`, ...block(s.body, lang, env, ind + I), `${ind}} while (${code(s.c, lang)});`);
+        out.push(`${ind}do {`, ...block(s.body, lang, env, ind + I), `${mkc(s)}${ind}} while (${code(s.c, lang)});`);
         break;
       case 'for': {
         const init = s.init ? simple(s.init, lang, env).slice(0, -1) : '';
         const upd = s.upd ? simple(s.upd, lang, env).slice(0, -1) : '';
-        out.push(`${ind}for (${init}; ${code(s.c, lang)}; ${upd}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
+        out.push(`${mkc(s)}${ind}for (${init}; ${code(s.c, lang)}; ${upd}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
         break;
       }
       case 'switch':
@@ -453,6 +455,7 @@ function block(body: Stmt[], lang: Lang, env: Map<string, Ty>, ind: string): str
       default:
         out.push(simple(s, lang, env).split('\n').map(l => ind + l).join('\n'));
     }
+    if (out.length > at) out[at] = mk(s) + out[at];
   }
   return out;
 }
@@ -480,7 +483,7 @@ export function emitProgram(p: Program, lang: Lang): string {
       : x.t === 'int&' ? (lang === 'c' ? `int *${x.name}` : lang === 'cpp' ? `int &${x.name}` : `int[] ${x.name}`) : `${x.t} ${x.name}`;
   const funcs = p.funcs.flatMap(f => {
     const params = f.params.length ? f.params.map(pt).join(', ') : lang === 'c' ? 'void' : '';
-    const head = `${lang === 'java' ? '    static ' : ''}${f.ret} ${f.name}(${params}) {`;
+    const head = `${mk(f)}${lang === 'java' ? '    static ' : ''}${f.ret} ${f.name}(${params}) {`;
     return [head, ...block(f.body, lang, funcTypes(f), fin), lang === 'java' ? '    }' : '}', ''];
   });
   const structs = (p.structs ?? []).flatMap(d => structLines(d, lang, pt));
@@ -503,20 +506,26 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string): string
   const params = (f: Func) => f.params.map(pt).join(', ');
   if (lang === 'c') {
     const self = d.self ?? 'self';
-    const fns = ms.flatMap(f => [`${f.ret} ${f.name}(struct ${d.name} *${self}${f.params.length ? ', ' + params(f) : ''}) {`, ...block(f.body, lang, funcTypes(f), '    '), '}', '']);
+    const fns = ms.flatMap(f => [`${mk(f)}${f.ret} ${f.name}(struct ${d.name} *${self}${f.params.length ? ', ' + params(f) : ''}) {`, ...block(f.body, lang, funcTypes(f), '    '), '}', '']);
     return [`struct ${d.name} {`, ...d.fields.map(f => `    int ${f};`), '};', '', ...fns];
   }
   if (lang === 'cpp') {
-    const fns = ms.flatMap(f => ['', `    ${f.ret} ${f.name}(${params(f)}) {`, ...block(f.body, lang, funcTypes(f), '        '), '    }']);
+    const fns = ms.flatMap(f => ['', `${mk(f)}    ${f.ret} ${f.name}(${params(f)}) {`, ...block(f.body, lang, funcTypes(f), '        '), '    }']);
     return [`${d.cls ? 'class' : 'struct'} ${d.name} {`, ...(d.cls ? ['public:'] : []), ...d.fields.map(f => `    int ${f};`), ...fns, '};', ''];
   }
   const ctor = [`        ${d.name}(${d.fields.map(f => `int ${f}`).join(', ')}) {`, ...d.fields.map(f => `            this.${f} = ${f};`), '        }'];
-  const fns = ms.flatMap(f => ['', `        ${f.ret} ${f.name}(${params(f)}) {`, ...block(f.body, lang, funcTypes(f), '            '), '        }']);
+  const fns = ms.flatMap(f => ['', `${mk(f)}        ${f.ret} ${f.name}(${params(f)}) {`, ...block(f.body, lang, funcTypes(f), '            '), '        }']);
   return [`    static class ${d.name} {`, ...d.fields.map(f => `        int ${f};`), '', ...ctor, ...fns, '    }', ''];
 }
 
-export const listing = (body: Stmt[], full: boolean): CodeListing => ({ c: emit(body, 'c', full), cpp: emit(body, 'cpp', full), java: emit(body, 'java', full), ...pyVersion({ funcs: [], main: body }, full), ...rsVersion({ funcs: [], main: body }, full) });
-export const listingOf = (p: Program): CodeListing => ({ c: emitProgram(p, 'c'), cpp: emitProgram(p, 'cpp'), java: emitProgram(p, 'java'), ...pyVersion(p, true), ...rsVersion(p, true) });
+/** El programa de cada listado generado, para el rastreo paso a paso de la solución (no se serializa). */
+const PROGRAMS = new WeakMap<CodeListing, { prog: Program; full: boolean; body: boolean }>();
+const remember = (l: CodeListing, prog: Program, full: boolean, body: boolean) => { PROGRAMS.set(l, { prog, full, body }); return l; };
+/** Programa de un listado hecho con `listing` o `listingOf` (undefined: el listado no viene de un programa). */
+export const programOf = (l: CodeListing) => PROGRAMS.get(l);
+
+export const listing = (body: Stmt[], full: boolean): CodeListing => remember({ c: emit(body, 'c', full), cpp: emit(body, 'cpp', full), java: emit(body, 'java', full), ...pyVersion({ funcs: [], main: body }, full), ...rsVersion({ funcs: [], main: body }, full) }, { funcs: [], main: body }, full, true);
+export const listingOf = (p: Program): CodeListing => remember({ c: emitProgram(p, 'c'), cpp: emitProgram(p, 'cpp'), java: emitProgram(p, 'java'), ...pyVersion(p, true), ...rsVersion(p, true) }, p, true, false);
 
 /**
  * Versión en Python del programa, si la tiene: se escribe (python.ts) y se ejecuta con `pyCheck` para confirmar
@@ -583,7 +592,37 @@ export class InvalidProgram extends Error {}
 /** `objs`: cada objeto de main (y cada elemento de sus arreglos de estructuras, «g[0]») como «{3, 4}», o «→ p» si es un apuntador o referencia a otro. */
 export interface MemSnap { boxes: Record<string, number>; ptrs: Record<string, string>; objs: Record<string, string> }
 
+/** Una variable de un marco en el rastreo paso a paso: valor, arreglo, matriz, cadena, objeto o referencia a otro. */
+export interface VarView {
+  name: string;
+  kind: 'val' | 'arr' | 'mat' | 'str' | 'obj' | 'objs' | 'ref';
+  /** valor (val, str) o «→ a» (ref) */
+  text: string;
+  /** celdas de un arreglo, filas de una matriz o de un arreglo de estructuras */
+  cells?: string[];
+  rows?: string[][];
+  /** campos de un objeto */
+  fields?: [string, string][];
+  /** variable compartida (int *, int &, arreglo de 1 elemento en Java y Python) */
+  shared?: boolean;
+  /** referencia: marco (índice en la pila) y nombre de lo que señala */
+  to?: [number, string];
+  /** el objeto actual (this): en C se llama como el parámetro de la estructura (self en Python y Rust) */
+  cName?: string;
+}
+/** Un marco de la pila: la función y sus variables. */
+export interface FrameView { fn: string; vars: VarView[] }
+/** Un evento del rastreo paso a paso; `stack()` copia la memoria en ese momento (de main hacia la función actual). */
+export type StepEvent =
+  | { k: 'run'; s: Stmt }
+  | { k: 'cond'; s: Stmt; value: boolean; reads: { name: string; i: number }[] }
+  | { k: 'switch'; s: Stmt; value: string; caseIndex: number }
+  | { k: 'call'; f: Func; label: string }
+  | { k: 'ret'; s: Stmt; value: string | null };
+
 const LIMIT = 2 ** 31;
+/** Instrucciones compuestas: en el rastreo se muestran al evaluar su condición, no al terminar. */
+const COMPOUND = new Set<Stmt['k']>(['if', 'while', 'do', 'for', 'switch']);
 const BREAK = Symbol('break'), CONTINUE = Symbol('continue');
 type Flow = typeof BREAK | typeof CONTINUE | { ret: Val | null } | null;
 
@@ -618,6 +657,8 @@ export interface RunOptions {
   pyCheck?: boolean;
   /** índices negativos como en Python: a[-1] es el último elemento, a[-n] el primero (desde 0.36.0) */
   pyIndex?: boolean;
+  /** rastreo paso a paso (0.49.0): se llama después de cada instrucción simple, al evaluar cada condición, al entrar en una función y en cada return */
+  onStep?: (e: StepEvent, stack: () => FrameView[], out: string) => void;
 }
 
 export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
@@ -690,6 +731,9 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   const traces: Record<string, TraceRow[]> = {};
   const calls: CallRow[] = [];
   let out = '', count = 0, depth = 0;
+  const hook = opts.onStep;
+  let curFn = 'main';
+  const callers: { fn: string; st: { env: Map<string, Val>; arrs: Map<string, Q[]>; strs: Map<string, string>; mats: Map<string, Q[][]>; boxes: Set<string>; ptrs: Set<string>; objs: Map<string, Q[]>; otype: Map<string, string>; optrs: Set<string>; sarrs: Map<string, Q[][]>; self: { obj: Q[]; st: string } | null } }[] = [];
   // Llamadas evaluadas en la expresión actual y si alguna imprimió: si hay dos o más y alguna imprime, el
   // orden de la salida no está especificado en C y C++ (operandos y argumentos sin orden definido).
   // También se registra lo que la instrucción lee (arreglos, objetos) y lo que modifican las funciones que llama:
@@ -866,6 +910,8 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     }));
     if (++depth > maxDepth) bad('recursión demasiado profunda');
     const saved = { env, types, arrs, strs, mats, boxes, ptrs, objs, otype, optrs, sarrs, self, frameAliases };
+    const callerFn = curFn;
+    if (hook) { callers.push({ fn: curFn, st: saved }); curFn = recv && recv.via !== 'self' ? `${recv.obj}.${name}` : name; }
     env = new Map(); types = me ? funcTypes(f) : fTypes.get(name)!; arrs = new Map(); strs = new Map(); mats = new Map(); boxes = new Set(); ptrs = new Set();
     objs = new Map(); otype = new Map(); optrs = new Set(); sarrs = new Map(); frameAliases = [];
     self = me;
@@ -890,10 +936,12 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       : f.params[i].t === 'int&' ? `${(args[i] as { name: string }).name} (vale ${(x as Q[])[0].n})` : (Array.isArray(x) ? (Array.isArray(x[0]) ? matText(x as Q[][]) : arrText(x as Q[])) : typeof x === 'string' ? `"${x}"` : x as Val));
     const row: CallRow = { depth, f: recv && recv.via !== 'self' ? `${recv.obj}${recv.i ? '[…]' : ''}.${name}` : name, args: shown, ret: null, outBefore: out, outAfter: '' };
     calls.push(row);
+    if (hook) hook({ k: 'call', f, label: `${row.f}(${shown.map(x => (typeof x === 'string' ? x : valStr(x))).join(', ')})` }, stackNow, out);
     const fl = exec(f.body);
     const local = env;
     releaseAliases(frameAliases);
     env = saved.env; types = saved.types; arrs = saved.arrs; strs = saved.strs; mats = saved.mats; boxes = saved.boxes; ptrs = saved.ptrs; depth--;
+    if (hook) { callers.pop(); curFn = callerFn; }
     objs = saved.objs; otype = saved.otype; optrs = saved.optrs; sarrs = saved.sarrs; self = saved.self; frameAliases = saved.frameAliases;
     // Una estructura por valor que la función modifica: en Java la función recibiría la referencia (el mismo objeto),
     // así que el listado de Java debe pasar una copia (new Punto(p.x, p.y)).
@@ -921,6 +969,58 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     if (out.length > start) root.printed = true;
     return r;
   }
+  // ── Rastreo paso a paso ──
+  type State = { env: Map<string, Val>; arrs: Map<string, Q[]>; strs: Map<string, string>; mats: Map<string, Q[][]>; boxes: Set<string>; ptrs: Set<string>; objs: Map<string, Q[]>; otype: Map<string, string>; optrs: Set<string>; sarrs: Map<string, Q[][]>; self: { obj: Q[]; st: string } | null };
+  /** Copia de la memoria: un marco por función activa, de main a la actual. Lo compartido se muestra una vez y lo demás como «→ nombre». */
+  function stackNow(): FrameView[] {
+    const all: { fn: string; st: State }[] = [...callers, { fn: curFn, st: { env, arrs, strs, mats, boxes, ptrs, objs, otype, optrs, sarrs, self } }];
+    const owner = new Map<object, { name: string; at: number }>();
+    const label = (o: object, at: number) => { const w = owner.get(o); return w ? (w.at === at ? w.name : `${w.name} (${all[w.at].fn})`) : '?'; };
+    const ref = (n: string, o: object, at: number): VarView => { const w = owner.get(o); return { name: n, kind: 'ref', text: `→ ${label(o, at)}`, ...(w ? { to: [w.at, w.name.replace(/\[\d+\]$/, '')] as [number, string] } : {}) }; };
+    const qs = (a: Q[]) => a.map(q => q.n.toString());
+    return all.map(({ fn, st }, at) => {
+      const vars: VarView[] = [];
+      for (const [n, x] of st.env) vars.push({ name: n, kind: 'val', text: valStr(x) });
+      for (const [n, a] of st.arrs) {
+        if (st.boxes.has(n)) { owner.set(a, { name: n, at }); vars.push({ name: n, kind: 'val', text: a[0].n.toString(), shared: true }); continue; }
+        if (st.ptrs.has(n) || owner.has(a)) { vars.push(ref(n, a, at)); continue; }
+        owner.set(a, { name: n, at });
+        vars.push({ name: n, kind: 'arr', text: '', cells: qs(a) });
+      }
+      for (const [n, m] of st.mats) {
+        if (owner.has(m)) { vars.push(ref(n, m, at)); continue; }
+        owner.set(m, { name: n, at });
+        vars.push({ name: n, kind: 'mat', text: '', rows: m.map(qs) });
+      }
+      for (const [n, x] of st.strs) vars.push({ name: n, kind: 'str', text: `"${x}"` });
+      for (const [n, g] of st.sarrs) {
+        if (owner.has(g)) { vars.push(ref(n, g, at)); continue; }
+        owner.set(g, { name: n, at });
+        g.forEach((o, i) => owner.set(o, { name: `${n}[${i}]`, at }));
+        const fs = stOf(st.otype.get(n)!).fields;
+        vars.push({ name: n, kind: 'objs', text: '', rows: g.map(o => o.map((q, i) => `${fs[i]} = ${q.n}`)) });
+      }
+      for (const [n, o] of st.objs) {
+        if (st.optrs.has(n) || owner.has(o)) { vars.push(ref(n, o, at)); continue; }
+        owner.set(o, { name: n, at });
+        const fs = stOf(st.otype.get(n)!).fields;
+        vars.push({ name: n, kind: 'obj', text: '', fields: o.map((q, i) => [fs[i], q.n.toString()]) });
+      }
+      if (st.self) { const sn = stOf(st.self.st).self; vars.unshift({ ...ref('this', st.self.obj, at), ...(sn ? { cName: sn } : {}) }); }
+      return { fn, vars };
+    });
+  }
+  /** Celdas de arreglos que lee una condición (a[j] > a[j + 1]), con índices sin efectos. */
+  const readsOf = (e: Expr): { name: string; i: number }[] => {
+    const outR: { name: string; i: number }[] = [];
+    const pure = (x: unknown): boolean => !usesKinds(x, ['inc', 'call', 'mcall']);
+    const walk = (x: Expr) => {
+      if (x.k === 'idx' && pure(x.i)) { try { const q = num(ev(x.i)); if (q.isInt()) outR.push({ name: x.name, i: Number(q.n) }); } catch { /* sin índice */ } }
+      for (const v of Object.values(x)) if (v && typeof v === 'object' && 'k' in (v as object) && !Array.isArray(v)) walk(v as Expr);
+    };
+    walk(e);
+    return outR;
+  };
   const record = (t: Trace | undefined, c: boolean) => {
     if (!t) return;
     (traces[t.id] ??= []).push({ vals: t.vars.map(n => env.get(n) ?? null), cond: c, out, ...(t.arrs ? { arrs: t.arrs.map(n => (mats.has(n) ? matText(matOf(n)) : arrText(arrOf(n)))) } : {}) });
@@ -929,6 +1029,14 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   const exec = (ss: Stmt[]): Flow => {
     for (const s of ss) {
       if (++count > maxSteps) bad('demasiados pasos');
+      const f0 = exec1(s);
+      if (hook && !COMPOUND.has(s.k) && s.k !== 'ret') hook({ k: 'run', s }, stackNow, out);
+      if (f0) return f0;
+    }
+    return null;
+  };
+  const exec1 = (s: Stmt): Flow => {
+    {
       switch (s.k) {
         case 'decl': for (const x of s.vars) { if (x.init) { const e = x.init; evRoot(() => { seq(x.name, e); store(x.name, ev(e)); }); } else env.delete(x.name); } break;
         case 'set': evRoot(() => {
@@ -1091,19 +1199,23 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         case 'ret': {
           if (types === mainTypes && depth === 0) bad('return en main');
           const e = s.e;
-          return { ret: e ? evRoot(() => { seq(null, e); return ev(e); }) : null };
+          const rv = e ? evRoot(() => { seq(null, e); return ev(e); }) : null;
+          if (hook) hook({ k: 'ret', s, value: rv ? valStr(L(rv)) : null }, stackNow, out);
+          return { ret: rv };
         }
         case 'exec': evRoot(() => { seq(null, ...s.args); callFn(s.f, s.args); }); break;
         case 'if': {
           const before = new Map(env);
           const taken = cond(s.c);
           opts.onIf?.(s, taken, before);
+          if (hook) hook({ k: 'cond', s, value: taken, reads: readsOf(s.c) }, stackNow, out);
           const f = exec(taken ? s.then : s.els ?? []); if (f) return f; break;
         }
         case 'while': {
           let r: Flow = null;
           for (;;) {
             const c = cond(s.c); record(s.trace, c);
+            if (hook) hook({ k: 'cond', s, value: c, reads: readsOf(s.c) }, stackNow, out);
             if (!c) break;
             const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
           }
@@ -1115,6 +1227,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           for (;;) {
             const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
             const c = cond(s.c); record(s.trace, c);
+            if (hook) hook({ k: 'cond', s, value: c, reads: readsOf(s.c) }, stackNow, out);
             if (!c) break;
           }
           if (r) return r;
@@ -1125,6 +1238,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           if (s.init) exec([s.init]);
           for (;;) {
             const c = cond(s.c); record(s.trace, c);
+            if (hook) hook({ k: 'cond', s, value: c, reads: readsOf(s.c) }, stackNow, out);
             if (!c) break;
             const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
             if (s.upd) exec([s.upd]);
@@ -1140,6 +1254,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           let i = s.cases.findIndex(c => c.labels.some(l => x.eq(Q.of(l))));
           if (i < 0) i = s.cases.findIndex(c => c.dflt);
           opts.onSwitch?.(s, x, i);
+          if (hook) hook({ k: 'switch', s, value: x.n.toString(), caseIndex: i }, stackNow, out);
           if (i < 0) break;
           let stop = false;
           for (; i < s.cases.length && !stop; i++) {

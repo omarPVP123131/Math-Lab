@@ -7,6 +7,7 @@
 // Las equivalencias son las mismas que en Java: una variable compartida o un parámetro por referencia es
 // una lista de un elemento (a[0]), un apuntador a un arreglo es otro nombre de la misma lista y un objeto
 // se maneja por referencia (una copia se crea con el constructor).
+import { markFirst, mk, mkc } from './marks';
 import { decStr, declTypes, funcTypes, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type Program, type Stmt, type StructDef, type Ty } from './lang';
 
 /** El programa no tiene una versión en Python con el mismo significado; `message` dice por qué. */
@@ -186,7 +187,11 @@ function block(body: Stmt[], ind: string, loop: Loop | null): string[] {
   for (const s of body) out.push(...stmt(s, ind, loop));
   return out.length ? out : [`${ind}pass`];
 }
+/** Líneas de una instrucción; con marcas de rastreo, la primera lleva la de la instrucción. */
 function stmt(s: Stmt, ind: string, loop: Loop | null): string[] {
+  return markFirst(s, stmt0(s, ind, loop));
+}
+function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
   const line = (x: string) => [ind + x];
   switch (s.k) {
     case 'decl': return s.vars.filter(x => x.init).map(x => `${ind}${x.name} = ${conv(s.t, x.init!)}`);
@@ -197,7 +202,7 @@ function stmt(s: Stmt, ind: string, loop: Loop | null): string[] {
       const out: string[] = [];
       let cur: Stmt | undefined = s, first = true;
       while (cur && cur.k === 'if') {
-        out.push(`${ind}${first ? 'if' : 'elif'} ${py(cur.c)}:`, ...block(cur.then, ind + I, loop));
+        out.push(`${mkc(cur)}${ind}${first ? 'if' : 'elif'} ${py(cur.c)}:`, ...block(cur.then, ind + I, loop));
         first = false;
         const els: Stmt[] | undefined = cur.els;
         if (els && els.length === 1 && els[0].k === 'if') { cur = els[0]; continue; }
@@ -206,22 +211,22 @@ function stmt(s: Stmt, ind: string, loop: Loop | null): string[] {
       }
       return out;
     }
-    case 'while': return [`${ind}while ${py(s.c)}:`, ...block(s.body, ind + I, { before: [], doWhile: false })];
+    case 'while': return [`${mkc(s)}${ind}while ${py(s.c)}:`, ...block(s.body, ind + I, { before: [], doWhile: false })];
     case 'do': {
       // do { … } while (c);  →  while True: … if not c: break
       const neg = py({ k: 'not', a: s.c });
-      return [`${ind}while True:`, ...block(s.body, ind + I, { before: [], doWhile: true }), `${ind}${I}if ${neg}:`, `${ind}${I}${I}break`];
+      return [`${ind}while True:`, ...block(s.body, ind + I, { before: [], doWhile: true }), `${mkc(s)}${ind}${I}if ${neg}:`, `${ind}${I}${I}break`];
     }
     case 'for': {
       const head = rangeFor(s);
-      if (head) return [ind + head, ...block(s.body, ind + I, { before: [], doWhile: false })];
+      if (head) return [mkc(s) + ind + head, ...block(s.body, ind + I, { before: [], doWhile: false })];
       // Como while: la actualización va al final del cuerpo y antes de cada continue.
       const upd = s.upd ? stmt(s.upd, '', null) : [];
       const inner = { before: upd, doWhile: false };
       const body = s.body.length ? block(s.body, ind + I, inner) : [];
       if (!ends(s.body)) body.push(...upd.map(u => ind + I + u));
       if (!body.length) body.push(`${ind}${I}pass`);
-      return [...(s.init ? stmt(s.init, ind, loop) : []), `${ind}while ${py(s.c)}:`, ...body];
+      return [...(s.init ? stmt(s.init, ind, loop) : []), `${mkc(s)}${ind}while ${py(s.c)}:`, ...body];
     }
     case 'break': return line('break');
     case 'continue': {
@@ -301,7 +306,7 @@ const params = (f: Func, self = false) => [...(self ? ['self'] : []), ...f.param
 function funcLines(f: Func, ind: string, self = false): string[] {
   const saved = ENV;
   ENV = funcTypes(f);
-  const out = [`${ind}def ${f.name}(${params(f, self)}):`, ...block(f.body, ind + I, null)];
+  const out = [`${mk(f)}${ind}def ${f.name}(${params(f, self)}):`, ...block(f.body, ind + I, null)];
   ENV = saved;
   return out;
 }

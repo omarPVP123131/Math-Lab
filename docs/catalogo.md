@@ -3229,13 +3229,13 @@ División entera guardada en un double, alcance de un cast ((double) a / b frent
 
 > Al ejecutar el programa, ¿qué valor queda en `p`?
 
-Respuesta: $\texttt{p} = -3$ · 3 pasos de solución · 2 pistas
+Respuesta: $\texttt{p} = -3$ · 4 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pe-cast/4/7`
 
 > Al ejecutar el programa, ¿qué valor queda en cada variable?
 
-Respuesta: $\begin{aligned}&\texttt{x} = 5.5 \\ &\texttt{n} = -4 \\ &\texttt{m} = 1\end{aligned}$ · 7 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\texttt{x} = 5.5 \\ &\texttt{n} = -4 \\ &\texttt{m} = 1\end{aligned}$ · 8 pasos de solución · 2 pistas
 
 Campos de respuesta (número exacto):
 
@@ -3254,13 +3254,13 @@ Valores finales tras una secuencia de asignaciones: asignación compuesta (+=, *
 
 > Al terminar el programa, ¿qué valor tiene cada variable?
 
-Respuesta: $\begin{aligned}&\texttt{a} = 11 \\ &\texttt{b} = 5\end{aligned}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\texttt{a} = 11 \\ &\texttt{b} = 5\end{aligned}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pe-assign/4/7`
 
 > Al terminar el programa, ¿qué valor tiene cada variable?
 
-Respuesta: $\begin{aligned}&\texttt{a} = 0 \\ &\texttt{b} = 11 \\ &\texttt{c} = 17\end{aligned}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\texttt{a} = 0 \\ &\texttt{b} = 11 \\ &\texttt{c} = 17\end{aligned}$ · 4 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3285,13 +3285,13 @@ Salida de un programa con decisiones: cadenas if / else if / else (rangos y divi
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{C} \\ \texttt{fin}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{C} \\ \texttt{fin}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pc-if/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{este} \\ \texttt{gris} \\ \texttt{x~=~5,~y~=~4,~z~=~7}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{este} \\ \texttt{gris} \\ \texttt{x~=~5,~y~=~4,~z~=~7}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3311,7 +3311,7 @@ Respuesta: $\begin{aligned}&\text{Condición 1: falsa} \\ &\text{Condición 2: v
 
 > Al terminar el programa, ¿qué valor tiene cada variable? Ten en cuenta qué partes de cada condición llegan a evaluarse.
 
-Respuesta: $\begin{aligned}&\texttt{i} = 6 \\ &\texttt{j} = 1 \\ &\texttt{k} = 12\end{aligned}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\texttt{i} = 6 \\ &\texttt{j} = 1 \\ &\texttt{k} = 12\end{aligned}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3327,13 +3327,13 @@ Salida de un switch: a qué case salta la ejecución, default, etiquetas agrupad
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{julio}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{julio}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pc-switch/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{1~2~5~6~} \\ \texttt{s~=~20}\end{array}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{1~2~5~6~} \\ \texttt{s~=~20}\end{array}$ · 4 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3358,13 +3358,13 @@ Cuántas veces se ejecuta el cuerpo de un ciclo y con qué valor queda el contad
 
 > Al terminar el programa, ¿qué valor tiene cada variable?
 
-Respuesta: $\begin{aligned}&\texttt{cont} = 2 \\ &\texttt{i} = 10\end{aligned}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\texttt{cont} = 2 \\ &\texttt{i} = 10\end{aligned}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pl-count/4/7`
 
 > Al terminar el programa, ¿qué valor tiene cada variable?
 
-Respuesta: $\begin{aligned}&\texttt{cont} = 12 \\ &\texttt{i} = 4 \\ &\texttt{j} = 6\end{aligned}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\texttt{cont} = 12 \\ &\texttt{i} = 4 \\ &\texttt{j} = 6\end{aligned}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3379,13 +3379,13 @@ Salida de algoritmos con ciclos: sumas parciales y factoriales con for, dígitos
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{4~8~12~} \\ \texttt{cont~=~3}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{4~8~12~} \\ \texttt{cont~=~3}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pl-trace/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{1~2~4~5~7~8~} \\ \texttt{i~=~10,~s~=~27}\end{array}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{1~2~4~5~7~8~} \\ \texttt{i~=~10,~s~=~27}\end{array}$ · 4 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3399,13 +3399,13 @@ Patrones que imprimen dos ciclos anidados: rectángulos, triángulos y pirámide
 
 > ¿Qué imprime el programa? Respeta los espacios al inicio de cada línea (los del final no importan).
 
-Respuesta: $\begin{array}{l}\texttt{+++} \\ \texttt{+++} \\ \texttt{+++} \\ \texttt{+++}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{+++} \\ \texttt{+++} \\ \texttt{+++} \\ \texttt{+++}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pl-nested/4/7`
 
 > ¿Qué imprime el programa? Respeta los espacios al inicio de cada línea (los del final no importan).
 
-Respuesta: $\begin{array}{l}\texttt{1~2~3~} \\ \texttt{2~4~6~} \\ \texttt{3~6~}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{1~2~3~} \\ \texttt{2~4~6~} \\ \texttt{3~6~}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3450,13 +3450,13 @@ Salida de programas que llaman a funciones: argumentos que son expresiones, llam
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{0} \\ \texttt{1} \\ \texttt{r~=~0}\end{array}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{0} \\ \texttt{1} \\ \texttt{r~=~0}\end{array}$ · 4 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pf-calls/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{16~14:~mcd~=~2,~mcm~=~112} \\ \texttt{10~10:~mcd~=~10,~mcm~=~10} \\ \texttt{10~6:~mcd~=~2,~mcm~=~30}\end{array}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{16~14:~mcd~=~2,~mcm~=~112} \\ \texttt{10~10:~mcd~=~10,~mcm~=~10} \\ \texttt{10~6:~mcd~=~2,~mcm~=~30}\end{array}$ · 4 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3470,13 +3470,13 @@ Funciones que modifican sus parámetros sin cambiar las variables de quien llama
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{valor~=~2} \\ \texttt{valor~=~4} \\ \texttt{valor~=~4,~y~=~10}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{valor~=~2} \\ \texttt{valor~=~4} \\ \texttt{valor~=~4,~y~=~10}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pf-value/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{en~suma:~n~=~0} \\ \texttt{n~=~3,~s~=~9,~t~=~6} \\ \texttt{en~suma:~n~=~0} \\ \texttt{n~=~10}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{en~suma:~n~=~0} \\ \texttt{n~=~3,~s~=~9,~t~=~6} \\ \texttt{en~suma:~n~=~0} \\ \texttt{n~=~10}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3490,13 +3490,13 @@ Valor que devuelve una función recursiva (factorial, suma, potencia, cifras, mc
 
 > ¿Qué valor devuelve `potencia(4, 3)`?
 
-Respuesta: $64$ · 3 pasos de solución · 2 pistas
+Respuesta: $64$ · 4 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pf-rec/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{3~2~1~0~1~}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{3~2~1~0~1~}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta (número exacto):
 
@@ -3545,13 +3545,13 @@ Salida de programas que recorren un arreglo con un for sobre los índices: suma,
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{13~3~0~} \\ \texttt{a[1]~=~2,~a[a[1]]~=~3} \\ \texttt{ultimo:~0}\end{array}$ · 1 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{13~3~0~} \\ \texttt{a[1]~=~2,~a[a[1]]~=~3} \\ \texttt{ultimo:~0}\end{array}$ · 2 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pa-trace/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{1~22~33~38~18~}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{1~22~33~38~18~}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3585,13 +3585,13 @@ Salida de programas que pasan arreglos a funciones, que sí los modifican (a dif
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{1~9~1~1~} \\ \texttt{2~18~2~2~} \\ \texttt{n~=~4}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{1~9~1~1~} \\ \texttt{2~18~2~2~} \\ \texttt{n~=~4}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pa-param/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{5~9~12~15~} \\ \texttt{5~14~26~41~} \\ \texttt{x~=~15,~y~=~41}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{5~9~12~15~} \\ \texttt{5~14~26~41~} \\ \texttt{x~=~15,~y~=~41}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3605,13 +3605,13 @@ Salida de programas con cadenas (char[] en C, string en C++, String en Java): lo
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{longitud:~8} \\ \texttt{primero:~p,~ultimo:~a} \\ \texttt{s[6]~=~m}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{longitud:~8} \\ \texttt{primero:~p,~ultimo:~a} \\ \texttt{s[6]~=~m}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pa-str/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{mddqsxa}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{mddqsxa}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3636,13 +3636,13 @@ Salida de programas que llenan una matriz con dos for anidados y la imprimen: f�
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{0~-1~-2~} \\ \texttt{3~2~1~}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{0~-1~-2~} \\ \texttt{3~2~1~}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pm-fill/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{1~} \\ \texttt{1~1~} \\ \texttt{1~2~1~} \\ \texttt{1~3~3~1~} \\ \texttt{1~4~6~4~1~}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{1~} \\ \texttt{1~1~} \\ \texttt{1~2~1~} \\ \texttt{1~3~3~1~} \\ \texttt{1~4~6~4~1~}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3656,13 +3656,13 @@ Salida de programas que leen una matriz: suma de filas o de columnas y máximo c
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{fila~0:~2} \\ \texttt{fila~1:~4}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{fila~0:~2} \\ \texttt{fila~1:~4}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pm-trace/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{9~4~5~} \\ \texttt{7~5~7~} \\ \texttt{5~3~3~}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{9~4~5~} \\ \texttt{7~5~7~} \\ \texttt{5~3~3~}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3696,13 +3696,13 @@ Salida de programas que pasan matrices a funciones (int m[][3] en C y C++, int[]
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{7~3~1~} \\ \texttt{0~1~-1~} \\ \texttt{q~=~2,~filas~=~2}\end{array}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{7~3~1~} \\ \texttt{0~1~-1~} \\ \texttt{q~=~2,~filas~=~2}\end{array}$ · 4 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pm-param/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{6~11~15~} \\ \texttt{3~6~8~} \\ \texttt{6~17~32~} \\ \texttt{3~9~17~}\end{array}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{6~11~15~} \\ \texttt{3~6~8~} \\ \texttt{6~17~32~} \\ \texttt{3~9~17~}\end{array}$ · 4 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3727,13 +3727,13 @@ Salida de programas con apuntadores (int *p = &a, *p) en C y C++; en Java, la va
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{a~=~6,~x~=~8,~*p~=~6}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{a~=~6,~x~=~8,~*p~=~6}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pp-ptr/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{s~=~22} \\ \texttt{2~9~17~5~}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{s~=~22} \\ \texttt{2~9~17~5~}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3747,13 +3747,13 @@ Salida de programas con parámetros por referencia: int *x en C, int &x en C++ y
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{a~=~3,~y~=~6} \\ \texttt{a~=~4,~y~=~8}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{a~=~3,~y~=~6} \\ \texttt{a~=~4,~y~=~8}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pp-ref/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{x~=~5,~y~=~18} \\ \texttt{x~=~24}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{x~=~5,~y~=~18} \\ \texttt{x~=~24}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3767,13 +3767,13 @@ Salida de programas donde dos nombres se refieren al mismo arreglo (int *b = a e
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{a:~100~9~5~3~} \\ \texttt{c:~1~200~5~3~}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{a:~100~9~5~3~} \\ \texttt{c:~1~200~5~3~}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pp-alias/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{a:~2~9~7~} \\ \texttt{b:~0~18~19~} \\ \texttt{p:~0~18~19~}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{a:~2~9~7~} \\ \texttt{b:~0~18~19~} \\ \texttt{p:~0~18~19~}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3787,13 +3787,13 @@ Salida de programas cuyas funciones reciben un arreglo y además variables por r
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{s~=~22} \\ \texttt{18~2~2~}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{s~=~22} \\ \texttt{18~2~2~}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `pp-fn/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{quedan~3} \\ \texttt{8~8~5~}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{quedan~3} \\ \texttt{8~8~5~}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3818,13 +3818,13 @@ Salida de programas con estructuras: en C y C++ asignar una estructura copia sus
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{a:~ancho~=~9,~alto~=~2} \\ \texttt{b:~ancho~=~7,~alto~=~4}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{a:~ancho~=~9,~alto~=~2} \\ \texttt{b:~ancho~=~7,~alto~=~4}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `ps-copy/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{103~97} \\ \texttt{102~55} \\ \texttt{103~90} \\ \texttt{t:~103~0}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{103~97} \\ \texttt{102~55} \\ \texttt{103~90} \\ \texttt{t:~103~0}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3838,13 +3838,13 @@ Salida de programas que recorren un arreglo de registros con g[i].campo: filtrar
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{103~104~} \\ \texttt{aprobados:~2} \\ \texttt{promedio:~62}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{103~104~} \\ \texttt{aprobados:~2} \\ \texttt{promedio:~62}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `ps-array/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{102~84} \\ \texttt{101~73} \\ \texttt{103~55} \\ \texttt{104~49}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{102~84} \\ \texttt{101~73} \\ \texttt{103~55} \\ \texttt{104~49}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3858,13 +3858,13 @@ Salida de programas que pasan estructuras a funciones: por valor (una copia: str
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{dentro:~x~=~2,~y~=~18} \\ \texttt{a:~x~=~1,~y~=~9} \\ \texttt{a:~x~=~2,~y~=~18} \\ \texttt{dentro:~x~=~6,~y~=~36} \\ \texttt{a:~x~=~3,~y~=~18}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{dentro:~x~=~2,~y~=~18} \\ \texttt{a:~x~=~1,~y~=~9} \\ \texttt{a:~x~=~2,~y~=~18} \\ \texttt{dentro:~x~=~6,~y~=~36} \\ \texttt{a:~x~=~3,~y~=~18}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `ps-func/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{mejor:~103~con~81} \\ \texttt{55~49~81~66~}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{mejor:~103~con~81} \\ \texttt{55~49~81~66~}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3878,13 +3878,13 @@ Salida de programas con objetos y métodos: c.deposita(50) en C++ y Java; en C, 
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{valor~=~0,~vueltas~=~3} \\ \texttt{valor~=~1,~vueltas~=~3}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{valor~=~0,~vueltas~=~3} \\ \texttt{valor~=~1,~vueltas~=~3}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `ps-class/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{cuenta~1:~20} \\ \texttt{cuenta~2:~10} \\ \texttt{cuenta~3:~120}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{cuenta~1:~20} \\ \texttt{cuenta~2:~10} \\ \texttt{cuenta~3:~120}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3909,13 +3909,13 @@ Salida de programas que buscan un valor recorriendo el arreglo: con break (prime
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{pos~=~4} \\ \texttt{comparaciones~=~8}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{pos~=~4} \\ \texttt{comparaciones~=~8}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `po-linear/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{10:~esta~en~1} \\ \texttt{33:~no~esta,~iria~en~7} \\ \texttt{13:~no~esta,~iria~en~4}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{10:~esta~en~1} \\ \texttt{33:~no~esta,~iria~en~7} \\ \texttt{13:~no~esta,~iria~en~4}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3929,13 +3929,13 @@ Salida de programas con búsqueda binaria en un arreglo ordenado, que imprimen l
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{lo~=~0,~mid~=~3,~hi~=~7} \\ \texttt{lo~=~4,~mid~=~5,~hi~=~7} \\ \texttt{lo~=~4,~mid~=~4,~hi~=~4} \\ \texttt{pos~=~4}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{lo~=~0,~mid~=~3,~hi~=~7} \\ \texttt{lo~=~4,~mid~=~5,~hi~=~7} \\ \texttt{lo~=~4,~mid~=~4,~hi~=~4} \\ \texttt{pos~=~4}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `po-binary/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{4~1~2~3~} \\ \texttt{primera(24)~=~3} \\ \texttt{4~7~8~9~} \\ \texttt{primera(37)~=~-1}\end{array}$ · 3 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{4~1~2~3~} \\ \texttt{primera(24)~=~3} \\ \texttt{4~7~8~9~} \\ \texttt{primera(37)~=~-1}\end{array}$ · 4 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -3949,13 +3949,13 @@ Salida de programas que imprimen el arreglo después de cada pasada: burbuja o s
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{2~34~12~27~35~} \\ \texttt{2~12~27~34~35~} \\ \texttt{2~12~27~34~35~} \\ \texttt{2~12~27~34~35~} \\ \texttt{2~12~27~34~35~}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{2~34~12~27~35~} \\ \texttt{2~12~27~34~35~} \\ \texttt{2~12~27~34~35~} \\ \texttt{2~12~27~34~35~} \\ \texttt{2~12~27~34~35~}\end{array}$ · 3 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `po-sort/4/7`
 
 > ¿Qué imprime el programa?
 
-Respuesta: $\begin{array}{l}\texttt{102:~96} \\ \texttt{103:~93} \\ \texttt{104:~77} \\ \texttt{105:~76} \\ \texttt{101:~67}\end{array}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{array}{l}\texttt{102:~96} \\ \texttt{103:~93} \\ \texttt{104:~77} \\ \texttt{105:~76} \\ \texttt{101:~67}\end{array}$ · 3 pasos de solución · 2 pistas
 
 Campos de respuesta:
 

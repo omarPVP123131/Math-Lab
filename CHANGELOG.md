@@ -6,6 +6,25 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.49.0] — 2026-12-09
+
+**Programación 1: visualizador de memoria y animación de ordenamientos.**
+
+### Añadido
+
+- **Rastreo paso a paso** al final de la solución de los ejercicios que leen un programa (rastreo de ciclos, decisiones, funciones y recursión, arreglos, matrices, apuntadores, estructuras, búsqueda y ordenamiento), como en un depurador:
+  - el listado con la línea que se ejecuta marcada, en el lenguaje elegido (C, C++, Java, Python o Rust);
+  - la **pila de llamadas**: un marco por función activa, encima la actual, con sus variables; los arreglos como casillas con su índice, las matrices como cuadrícula, las estructuras con sus campos;
+  - los **apuntadores, referencias y arreglos pasados a funciones** como «→ a (main)»: se ve que la función modifica la variable de quien la llamó; `int *` e `int &` de main aparecen como variables compartidas; `this` se llama como el parámetro de la estructura en C y `self` en Python y Rust;
+  - en verde lo que cambió en el paso y en amarillo las casillas que compara la condición; una nota dice qué pasó («La condición es falsa: el ciclo termina», «Ahora `a[1] = 32`, `a[2] = 35`», «`fact` devuelve `6`; al regresar, su marco se borra») y la salida se acumula abajo;
+  - en **Ordenamiento paso a paso** (`po-sort`) los arreglos se dibujan además como **barras**, para ver cada comparación e intercambio;
+  - botones para avanzar, retroceder, ir al inicio o al final y **reproducir** (con pausa), un control deslizante para saltar a cualquier paso y las flechas del teclado; funciona sin conexión y en pantallas de 390 px.
+- En el modo sin interfaz, la solución trae `trace` con la línea en C y la nota de cada paso (como máximo 200) y el Markdown lo muestra como tabla.
+
+### Cambiado
+
+- Los escritores de C, C++, Java, Python y Rust pueden marcar la línea de cada instrucción; sin marcas, los listados salen idénticos a los de antes.
+
 ## [0.48.0] — 2026-12-09
 
 **Álgebra superior: leer gráficas de funciones y relaciones.**

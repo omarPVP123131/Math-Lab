@@ -1,0 +1,166 @@
+// Rastreo paso a paso (0.49.0): ejecuta el programa de un listado y guarda, después de cada instrucción y en
+// cada condición, la línea que se ejecutó (en los cinco lenguajes), la pila de llamadas con sus variables y
+// arreglos, y la salida hasta ese momento. La solución lo muestra como un depurador (componente Stepper).
+import type { CodeLang, CodeListing, ExecFrame, ExecSpec } from '../types';
+import { emit, emitProgram, programOf, run, type Func, type Program, type Stmt } from './lang';
+import { emitPython } from './python';
+import { emitRust } from './rust';
+import { withMarks, type LineMap } from './marks';
+
+/** `código` en línea para los textos. */
+const c = (s: string) => `\`${s}\``;
+
+type StepFrame = ExecFrame;
+
+/** Pasos como máximo (un ciclo largo se corta: el rastreo es para seguir programas cortos). */
+export const MAX_FRAMES = 500;
+const LANGS: CodeLang[] = ['c', 'cpp', 'java', 'py', 'rs'];
+
+/** Padre de cada instrucción (otra instrucción o la función), para dar línea a las que no tienen la suya. */
+function parents(p: Program): Map<object, object> {
+  const par = new Map<object, object>();
+  const walk = (ss: Stmt[], up: object) => {
+    for (const s of ss) {
+      par.set(s, up);
+      if (s.k === 'if') { walk(s.then, s); walk(s.els ?? [], s); }
+      else if (s.k === 'while' || s.k === 'do') walk(s.body, s);
+      else if (s.k === 'for') { if (s.init) walk([s.init], s); if (s.upd) walk([s.upd], s); walk(s.body, s); }
+      else if (s.k === 'switch') for (const k of s.cases) walk(k.body, s);
+    }
+  };
+  const fn = (f: Func) => walk(f.body, f);
+  p.funcs.forEach(fn);
+  (p.structs ?? []).forEach(d => (d.methods ?? []).forEach(fn));
+  walk(p.main, p);
+  return par;
+}
+
+/** Línea de cada instrucción en cada lenguaje: el listado se vuelve a escribir con marcas y debe salir idéntico. */
+function lineMaps(l: CodeListing, p: Program, full: boolean, body: boolean): Partial<Record<CodeLang, LineMap>> {
+  const write: Record<CodeLang, () => string> = {
+    c: () => (body ? emit(p.main, 'c', full) : emitProgram(p, 'c')),
+    cpp: () => (body ? emit(p.main, 'cpp', full) : emitProgram(p, 'cpp')),
+    java: () => (body ? emit(p.main, 'java', full) : emitProgram(p, 'java')),
+    py: () => emitPython(p, full),
+    rs: () => emitRust(p, full),
+  };
+  const out: Partial<Record<CodeLang, LineMap>> = {};
+  for (const lang of LANGS) {
+    const text = l[lang];
+    if (text === undefined) continue;
+    try {
+      const m = withMarks(write[lang]);
+      if (m.text === text) out[lang] = m.lines;
+    } catch { /* sin líneas en ese lenguaje */ }
+  }
+  return out;
+}
+
+const shown = (s: string) => s.replace(/\n/g, '↵');
+
+/** Lo que cambió en la memoria entre dos pasos, como «`m = 0`, `a[1] = 32`» (con la función si no es la actual). */
+function changes(before: ExecFrame['stack'], after: ExecFrame['stack']): string[] {
+  const outC: string[] = [];
+  const top = after.length - 1;
+  after.forEach((fr, k) => {
+    const old = before[k] && before[k].fn === fr.fn ? before[k] : null;
+    if (!old) return;
+    const where = k === top ? '' : ` (en ${fr.fn})`;
+    for (const v of fr.vars) {
+      const o = old.vars.find(x => x.name === v.name && x.kind === v.kind);
+      if (v.cells) {
+        if (!o?.cells || o.cells.length !== v.cells.length) { outC.push(c(`${v.name} = {${v.cells.join(', ')}}`) + where); continue; }
+        v.cells.forEach((x, i) => { if (o.cells![i] !== x) outC.push(c(`${v.name}[${i}] = ${x}`) + where); });
+      } else if (v.rows) {
+        if (!o?.rows || o.rows.length !== v.rows.length) { outC.push(c(v.name) + ' se crea' + where); continue; }
+        v.rows.forEach((r, i) => r.forEach((x, j) => { if (o.rows![i]?.[j] !== x) outC.push(c(v.kind === 'objs' ? `${v.name}[${i}].${x}` : `${v.name}[${i}][${j}] = ${x}`) + where); }));
+      } else if (v.fields) {
+        v.fields.forEach(([f, x], i) => { if (o?.fields?.[i]?.[1] !== x) outC.push(c(`${v.name}.${f} = ${x}`) + where); });
+      } else if (!o || o.text !== v.text) outC.push(c(v.kind === 'ref' ? `${v.name} ${v.text}` : `${v.name} = ${v.text}`) + where);
+    }
+  });
+  return outC;
+}
+
+/** Rastreo del programa de un listado; null si el listado no viene de un programa o el programa no corre. */
+export function traceOf(l: CodeListing): ExecSpec | null {
+  const info = programOf(l);
+  if (!info) return null;
+  const { prog, full, body } = info;
+  const maps = lineMaps(l, prog, full, body);
+  if (!Object.keys(maps).length) return null;
+  const par = parents(prog);
+  const lineOf = (node: object, cond: boolean): Partial<Record<CodeLang, number>> => {
+    const r: Partial<Record<CodeLang, number>> = {};
+    for (const lang of LANGS) {
+      const m = maps[lang];
+      if (!m) continue;
+      let n: object | undefined = node, k: number | undefined = cond ? m.cond.get(node) ?? m.run.get(node) : m.run.get(node);
+      while (k === undefined && n) { n = par.get(n); if (n) k = m.run.get(n) ?? m.cond.get(n); }
+      if (k !== undefined) r[lang] = k;
+    }
+    return r;
+  };
+  const frames: StepFrame[] = [{ kind: 'start', line: {}, note: 'Inicio: todavía no se ha ejecutado nada.', stack: [{ fn: 'main', vars: [] }], out: '', reads: [] }];
+  let truncated = false;
+  let prevOut = '';
+  try {
+    run(prog, {
+      onStep: (e, stack, out) => {
+        if (frames.length >= MAX_FRAMES) { truncated = true; return; }
+        // Una declaración sin valor inicial (int i, j;) no hace nada que se vea, y en Python no tiene línea.
+        if (e.k === 'run' && e.s.k === 'decl' && e.s.vars.every(x => !x.init)) return;
+        const st = stack();
+        const top = st.length - 1;
+        let note = '';
+        let line: Partial<Record<CodeLang, number>> = {};
+        let reads: [number, string, number][] = [];
+        switch (e.k) {
+          case 'run':
+            line = lineOf(e.s, false);
+            if (e.s.k === 'break') note = c('break') + ': el ciclo termina.';
+            else if (e.s.k === 'continue') note = c('continue') + ': se pasa a la siguiente vuelta.';
+            else if (e.s.k === 'exec' || e.s.k === 'mexec') note = `La llamada terminó: se sigue en ${c(st[top].fn)}.`;
+            break;
+          case 'cond': {
+            line = lineOf(e.s, true);
+            const v = e.value ? '**verdadera**' : '**falsa**';
+            if (e.s.k === 'if') note = `La condición es ${v}: ${e.value ? 'se ejecuta el bloque del if' : e.s.els ? 'se ejecuta el else' : 'se salta el bloque'}.`;
+            else note = `La condición del ciclo es ${v}: ${e.value ? 'se ejecuta el cuerpo' : 'el ciclo termina'}.`;
+            // Celdas leídas: en el marco actual o, si el nombre es una referencia, en el arreglo al que apunta.
+            reads = e.reads.map(({ name, i }): [number, string, number] => {
+              const v0 = st[top].vars.find(x => x.name === name);
+              return v0?.kind === 'ref' && v0.to ? [v0.to[0], v0.to[1], i] : [top, name, i];
+            });
+            break;
+          }
+          case 'switch':
+            line = lineOf(e.s, true);
+            note = `La expresión vale ${e.value}: ${e.caseIndex < 0 ? 'ningún caso coincide' : 'se salta al caso que coincide'}.`;
+            break;
+          case 'call':
+            line = lineOf(e.f, false);
+            note = `Se llama a ${c(e.label)}: se crea un marco nuevo en la pila con sus parámetros.`;
+            break;
+          case 'ret':
+            line = lineOf(e.s, false);
+            note = e.value !== null ? `${c(st[top].fn)} devuelve ${c(e.value)}; al regresar, su marco se borra.` : `Termina ${c(st[top].fn)}; al regresar, su marco se borra.`;
+            break;
+        }
+        if (e.k === 'run') {
+          const ch = changes(frames[frames.length - 1].stack, st);
+          if (ch.length) note = `${note ? note + ' ' : ''}${ch.length > 6 ? `Cambian ${ch.length} valores: ${ch.slice(0, 6).join(', ')}…` : `Ahora ${ch.join(', ')}`}.`;
+        }
+        if (out.length > prevOut.length) note = `${note ? note + ' ' : ''}Imprime ${c(shown(out.slice(prevOut.length)))}.`;
+        prevOut = out;
+        frames.push({ kind: e.k, line, note, stack: st, out, reads });
+      },
+    });
+  } catch {
+    return null;
+  }
+  if (frames.length < 2) return null;
+  const last = frames[frames.length - 1];
+  frames.push({ kind: 'end', line: {}, note: truncated ? `Aquí se corta el rastreo (más de ${MAX_FRAMES} pasos).` : 'Fin del programa.', stack: last.stack.slice(0, 1), out: last.out, reads: [] });
+  return { frames, truncated };
+}

@@ -8,6 +8,7 @@
 // convierte solo); un índice se convierte a usize; un arreglo se pasa como &[i32] (o &mut [i32] si la
 // función lo modifica); un int por referencia es &mut i32 (se usa *x y se llama con &mut a); una estructura
 // es un struct con #[derive(Clone, Copy)] (una asignación la copia, como en C) y sus métodos van en un impl.
+import { markFirst, mk, mkc } from './marks';
 import { decStr, declTypes, funcTypes, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type ParamTy, type Program, type Stmt, type StructDef, type Ty } from './lang';
 
 /** El programa no tiene una versión en Rust con el mismo significado; `message` dice por qué. */
@@ -396,7 +397,11 @@ function block(body: Stmt[], ind: string, loop: Loop | null): string[] {
   for (const s of body) out.push(...stmt(s, ind, loop));
   return out;
 }
+/** Líneas de una instrucción; con marcas de rastreo, la primera lleva la de la instrucción. */
 function stmt(s: Stmt, ind: string, loop: Loop | null): string[] {
+  return markFirst(s, stmt0(s, ind, loop));
+}
+function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
   const line = (x: string) => (x ? [ind + x] : []);
   switch (s.k) {
     case 'decl': s.vars.forEach(x => USIZE.delete(x.name)); return s.vars.map(x => {
@@ -412,7 +417,7 @@ function stmt(s: Stmt, ind: string, loop: Loop | null): string[] {
       const out: string[] = [];
       let cur: Stmt | undefined = s, first = true;
       while (cur && cur.k === 'if') {
-        out.push(`${first ? ind : `${ind}} else `}if ${rs(cur.c)} {`, ...block(cur.then, ind + I, loop));
+        out.push(`${mkc(cur)}${first ? ind : `${ind}} else `}if ${rs(cur.c)} {`, ...block(cur.then, ind + I, loop));
         first = false;
         const els: Stmt[] | undefined = cur.els;
         if (els && els.length === 1 && els[0].k === 'if') { cur = els[0]; continue; }
@@ -422,19 +427,19 @@ function stmt(s: Stmt, ind: string, loop: Loop | null): string[] {
       out.push(`${ind}}`);
       return out;
     }
-    case 'while': return [`${ind}while ${rs(s.c)} {`, ...block(s.body, ind + I, { before: [], doWhile: false }), `${ind}}`];
+    case 'while': return [`${mkc(s)}${ind}while ${rs(s.c)} {`, ...block(s.body, ind + I, { before: [], doWhile: false }), `${ind}}`];
     case 'do': {
       const neg = rs({ k: 'not', a: s.c });
-      return [`${ind}loop {`, ...block(s.body, ind + I, { before: [], doWhile: true }), `${ind}${I}if ${neg} {`, `${ind}${I}${I}break;`, `${ind}${I}}`, `${ind}}`];
+      return [`${ind}loop {`, ...block(s.body, ind + I, { before: [], doWhile: true }), `${mkc(s)}${ind}${I}if ${neg} {`, `${ind}${I}${I}break;`, `${ind}${I}}`, `${ind}}`];
     }
     case 'for': {
       const head = rangeFor(s);
-      if (head) return [ind + head, ...block(s.body, ind + I, { before: [], doWhile: false }), `${ind}}`];
+      if (head) return [mkc(s) + ind + head, ...block(s.body, ind + I, { before: [], doWhile: false }), `${ind}}`];
       // Como while: la actualización va al final del cuerpo y antes de cada continue.
       const upd = s.upd ? stmt(s.upd, '', null) : [];
       const body = block(s.body, ind + I, { before: upd, doWhile: false });
       if (!ends(s.body)) body.push(...upd.map(u => ind + I + u));
-      return [...(s.init ? stmt(s.init, ind, loop) : []), `${ind}while ${rs(s.c)} {`, ...body, `${ind}}`];
+      return [...(s.init ? stmt(s.init, ind, loop) : []), `${mkc(s)}${ind}while ${rs(s.c)} {`, ...body, `${ind}}`];
     }
     case 'break': return line('break;');
     case 'continue': {
@@ -551,7 +556,7 @@ function funcLines(f: Func, ind: string, key: string, self?: 'ref' | 'mut'): str
   MUTV = mutSet(f.body);
   checkBorrows(f.body);
   const ps = f.params.map((x, i) => paramText(x, !!mp[i] || MUTV.has(x.name)));
-  const head = `${ind}fn ${f.name}(${[...(self ? [self === 'mut' ? '&mut self' : '&self'] : []), ...ps].join(', ')})${f.ret === 'void' ? '' : ` -> ${RT[f.ret]}`} {`;
+  const head = `${mk(f)}${ind}fn ${f.name}(${[...(self ? [self === 'mut' ? '&mut self' : '&self'] : []), ...ps].join(', ')})${f.ret === 'void' ? '' : ` -> ${RT[f.ret]}`} {`;
   const out = [head, ...block(f.body, ind + I, null), `${ind}}`];
   ({ ENV, PARAMS, PTRS, MUTV, CUR_RET, USIZE } = saved);
   return out;

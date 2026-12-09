@@ -11,6 +11,7 @@ import { icon } from '../icons';
 import { graphHash, plotToLines } from '../../domain/graph-link';
 import { CodeView } from './code-view';
 import { MusicFigure } from './staff';
+import { Stepper } from './stepper';
 
 /** Tabla de un paso (rastreo de un programa, decisiones de un if): celdas con `código` y $LaTeX$. */
 function tableHtml(t: TableSpec): string {
@@ -49,6 +50,7 @@ export function Solution(ex: Exercise, lang: CodeLang = 'c', onLang: (l: CodeLan
         h('a', { class: 'plot-open', href: graphHash(plotToLines(s.plot)), target: '_blank', rel: 'noopener', html: `${icon('graph', 15)}<span>Abrir en la graficadora</span><span class="sr-only"> (en otra pestaña)</span>` }))) : null,
       MusicFigure(s, true),
       s.code ? (() => { const v = CodeView(s.code, lang, onLang); views.push(v); return h('div', { class: 'st-code' }, v.el); })() : null,
+      s.exec && ex.code ? (() => { const v = Stepper(s.exec, ex.code, lang); views.push(v); return v.el; })() : null,
       tableBox ? focusableWhenScrollable(tableBox, 'Tabla (desplazable con las flechas)') : null);
     list.appendChild(li);
   });

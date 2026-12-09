@@ -7,7 +7,7 @@ import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { Q } from '../../../core/numbers/rational';
 import { bin, cast, dbl, decl, int, listing, run, set, v, valStr, varsIn, type Expr, type Stmt, type Ty } from '../lang';
-import { c, numberSpec, qOf, reduceRows, stmtCode, valuesExercise, type Base } from '../shared';
+import { c, execStep, numberSpec, qOf, reduceRows, stmtCode, valuesExercise, type Base } from '../shared';
 
 interface Ctx { a: number; b: number; r: Rng; prev: { name: string; t: Ty }[] }
 interface Tpl { stmt: Stmt; name: string; t: Ty; trap?: (vals: Map<string, Q>) => Trap<Q> | null }
@@ -125,14 +125,15 @@ function make(base: Base, body: Stmt[], tpls: Tpl[]) {
   if (names.length === 1) {
     const name = names[0];
     const val = res.env.get(name);
+    const code = listing(body, true);
     return {
       ...base,
       prompt: `Al ejecutar el programa, ¿qué valor queda en ${c(name)}?`,
-      code: listing(body, true),
+      code,
       answer: numberSpec(qOf(val), `Valor de ${c(name)}`, trapsFor(name), `Revisa en qué momento la operación es entre enteros y en cuál entre ${c('double')}.`),
       answerTex: `\\texttt{${name}} = ${valStr(val)}`,
       hints: hints(),
-      steps,
+      steps: [...steps, ...execStep(code)],
     };
   }
   const parts: ProofPart[] = names.map(n => ({

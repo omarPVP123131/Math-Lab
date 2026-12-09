@@ -151,5 +151,6 @@ function make(base: Base, b: Built, traps: { expected: string; message: string }
     hints: [b.hint, 'Escribe el arreglo completo después de cada pasada del ciclo externo.'],
     steps,
     traps,
+    bars: true,
   });
 }

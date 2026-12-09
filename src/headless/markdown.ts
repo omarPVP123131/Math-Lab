@@ -153,6 +153,8 @@ export function mdSolution(s: SolutionView): string {
     }
     if (st.staff) out.push('', `   - Pentagrama: ${st.staff}`);
     if (st.audio) out.push('', `   - Audio: ${st.audio}`);
+    if (st.trace) out.push('', ...tableLines({ head: ['Paso', 'Línea (C)', 'Qué pasa'], rows: st.trace.rows.map((r, i) => [`${i + 1}`, r.line !== undefined ? `${r.line}` : '—', r.note]) }, '   '),
+      ...(st.trace.shown < st.trace.steps ? ['', `   (se muestran ${st.trace.shown} de ${st.trace.steps} pasos)`] : []));
     out.push('');
   }
   out.push('## Respuesta', '', `$$${s.answer}$$`);

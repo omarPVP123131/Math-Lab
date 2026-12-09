@@ -62,7 +62,7 @@ En el resto del documento se escribe `math-lab` para referirse a cualquiera de e
 
 **Ejercicio.** Se identifica por la terna `tipo/dificultad/semilla`, por ejemplo `c-roots/2/1234`. La generación es determinista: el mismo identificador produce exactamente el mismo enunciado, la misma respuesta y la misma solución en la CLI, en el protocolo y en la web (`https://<su-dominio>/#c-roots/2/1234`).
 
-**Tipos.** 192 tipos en 44 temas de álgebra superior, cálculo, geometría analítica, programación y teoría musical (versión 0.48.0). La lista completa está en el [catálogo](catalogo.md) y se obtiene con `math-lab types`.
+**Tipos.** 192 tipos en 44 temas de álgebra superior, cálculo, geometría analítica, programación y teoría musical (versión 0.49.0). La lista completa está en el [catálogo](catalogo.md) y se obtiene con `math-lab types`.
 
 **Dificultad.** `1` (Básico), `2` (Normal), `3` (Intermedio) o `4` (Difícil). Desde la versión 0.35.0 hay cuatro niveles: los identificadores anteriores con `2` y `3` (entonces Intermedio y Avanzado) hoy corresponden a Normal e Intermedio; para obtener el mismo ejercicio que antes, sume 1 a la dificultad.
 
@@ -438,6 +438,11 @@ El enunciado nunca incluye la respuesta. La respuesta solo se obtiene con `exerc
                                  // texto o tabla del paso cuando el listado se lee en Python o Rust
     staff?: string;              // pentagrama descrito en palabras (Teoría musical)
     audio?: string;              // notas del fragmento para escuchar (Teoría musical)
+    trace?: {                    // rastreo paso a paso del programa (Programación 1, desde 0.49.0)
+      steps: number;             // pasos del rastreo
+      shown: number;             // pasos en rows (como máximo 200)
+      rows: { line?: number; note: string }[];   // línea del listado en C (desde 1) y qué pasa
+    };
   }[];
 }
 ```

@@ -9,7 +9,7 @@ import type { Rng } from '../../rng';
 import { meta } from '../../shared';
 import { Q } from '../../../core/numbers/rational';
 import { bin, call, code, decl, exec, fn, int, listingOf, print, ret, run, v, type Expr, type Func, type Program, type Stmt } from '../lang';
-import { c, numberSpec, outputExercise, type Base } from '../shared';
+import { c, execStep, numberSpec, outputExercise, type Base } from '../shared';
 import { callsStep, iff } from './lib';
 
 const N = v('n');
@@ -56,10 +56,12 @@ function level1(base: Base, r: Rng) {
       callsStep(`Llamadas (${res.calls.length} en total) y lo que devuelve cada una:`, res.calls, { max: 18 }),
       { text: `Por lo tanto, ${label} devuelve ${c(value.toString())}.` },
     ];
+    const listed = listingOf(prog);
+    steps.push(...execStep(listed));
     return {
       ...base,
       prompt: `¿Qué valor devuelve ${label}?`,
-      code: listingOf(prog),
+      code: listed,
       answer: numberSpec(value, label, traps),
       answerTex: value.tex(),
       hints: [`Escribe las llamadas una debajo de otra hasta llegar al caso base (${rec.base}).`, 'Después sube: cada llamada usa el valor que le devolvió la de abajo.'],

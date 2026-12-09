@@ -311,5 +311,41 @@ ok([...pyTypes.values()].filter(n => n > 0).length >= 0.75 * pyTypes.size, 'tipo
   }
   ok(seen, 'po-complete: en Python, la opción que se sale del arreglo lee a[-1] y la explicación lo dice');
 }
+// ── Rastreo paso a paso (0.49.0) ──
+{
+  const WITHOUT = new Set(['pe-eval', 'pc-logic', 'pl-complete', 'pf-complete', 'pa-bounds', 'pm-cond', 'po-complete']);
+  for (const g of GENERATORS.filter(x => /^p[eclfamsop]-/.test(x.id) && !x.id.startsWith('pw-'))) {
+    for (const d of [1, 2, 3, 4] as const) for (let seed = 1; seed <= 4; seed++) {
+      const ex = makeExercise(g.id, d, seed);
+      if (!ex.code) continue;
+      const st = ex.steps.find(x => x.exec);
+      const w = `${g.id}/${d}/${seed}`;
+      if (!st) { ok(WITHOUT.has(g.id), `${w}: rastreo paso a paso`); continue; }
+      ok(st === ex.steps[ex.steps.length - 1], `${w}: el rastreo es el último paso`);
+      const fr = st.exec!.frames;
+      ok(fr[0].kind === 'start' && fr[fr.length - 1].kind === 'end', `${w}: inicio y fin del rastreo`);
+      const a = ex.answer;
+      if (a.kind === 'output' && !st.exec!.truncated) ok(fr[fr.length - 1].out.replace(/\n+$/, '') === a.expected, `${w}: la salida al final del rastreo es la respuesta`);
+      // Cada paso intermedio tiene línea en todos los lenguajes del listado, dentro del listado.
+      for (const l of ['c', 'cpp', 'java', 'py', 'rs'] as const) {
+        const text = ex.code[l];
+        if (text === undefined) continue;
+        const n = text.split('\n').length;
+        const bad = fr.slice(1, -1).filter(f => f.line[l] === undefined || f.line[l]! < 0 || f.line[l]! >= n || !text.split('\n')[f.line[l]!].trim());
+        ok(!bad.length, `${w}: línea del rastreo en ${l}`, bad[0]?.note);
+      }
+      // Las condiciones se marcan en una línea con if, while, for, do o match/switch (o su cierre en do-while).
+      const cond = fr.find(f => f.kind === 'cond');
+      if (cond) ok(/\b(if|elif|while|for|switch|match)\b/.test(ex.code.c.split('\n')[cond.line.c!]), `${w}: la condición está en su línea`, ex.code.c.split('\n')[cond.line.c!]);
+    }
+  }
+  // Los apuntadores señalan a la variable de main y las llamadas recursivas apilan marcos.
+  const ptrEx = makeExercise('pp-fn', 4, 2).steps.find(x => x.exec)!.exec!;
+  ok(ptrEx.frames.some(f => f.stack.length === 2 && f.stack[1].vars.some(v => v.kind === 'ref' && v.to?.[0] === 0)), 'pp-fn: la referencia señala a main');
+  const rec = makeExercise('pf-rec', 1, 2).steps.find(x => x.exec)!.exec!;
+  ok(Math.max(...rec.frames.map(f => f.stack.length)) > 3, 'pf-rec: un marco por llamada');
+  const sorted = makeExercise('po-sort', 2, 3).steps.find(x => x.exec)!.exec!;
+  ok(sorted.bars === true && sorted.frames.some(f => f.reads.length === 2), 'po-sort: barras y casillas comparadas');
+}
 console.log(`programación: ${checks} comprobaciones, ${fails} fallos`);
 if (fails) process.exit(1);

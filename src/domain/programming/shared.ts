@@ -2,6 +2,8 @@
 // partes con el valor final de una variable y tablas de rastreo.
 import type { AnswerSpec, Exercise, ProofPart, Step, TableSpec, Trap } from '../types';
 import { Q } from '../../core/numbers/rational';
+import { traceOf } from './stepper';
+import type { CodeListing } from '../types';
 import { emit, listing, listingOf, reduceSteps, run, substitute, valStr, type Expr, type Program, type RunResult, type Stmt, type Val, type TraceRow } from './lang';
 
 export type Base = Pick<Exercise, 'type' | 'seed' | 'difficulty'>;
@@ -17,23 +19,37 @@ export function outputTex(out: string): string {
   return `\\begin{array}{l}${lines.map(l => `\\texttt{${ttEscape(l)}}`).join(' \\\\ ')}\\end{array}`;
 }
 
+/**
+ * Último paso de la solución: el rastreo paso a paso del programa (línea actual, pila de llamadas, arreglos,
+ * apuntadores y salida). `bars`: arreglo que se dibuja además como barras (ordenamientos).
+ */
+export function execStep(code: CodeListing, bars = false): Step[] {
+  const t = traceOf(code);
+  if (!t) return [];
+  return [{
+    text: 'Rastreo paso a paso: usa **Avanzar** (o **Reproducir**) para ver qué línea se ejecuta, cómo cambian las variables de cada función en la pila y el contenido de los arreglos en memoria.',
+    exec: bars ? { ...t, bars } : t,
+  }];
+}
+
 /** Ejercicio cuya respuesta es la salida del programa. */
-export function outputExercise(base: Base, o: { prompt: string; body: Stmt[] | Program; full?: boolean; given?: string[]; hints: string[]; steps: (r: RunResult) => Step[]; traps?: { expected: string; message: string }[] }): Exercise {
+export function outputExercise(base: Base, o: { prompt: string; body: Stmt[] | Program; full?: boolean; given?: string[]; hints: string[]; steps: (r: RunResult) => Step[]; traps?: { expected: string; message: string }[]; bars?: boolean }): Exercise {
   const r = run(o.body);
   if (!r.out.trim()) throw new Error('programa sin salida');
   const expected = r.out.replace(/\n+$/, '');
   const norm = (x: string) => x.replace(/[ \t]+$/gm, '').replace(/\n+$/, '');
   const seen = new Set([norm(expected)]);
   const traps = (o.traps ?? []).filter(t => { const k = norm(t.expected); if (!k.trim() || seen.has(k)) return false; seen.add(k); return true; });
+  const code = Array.isArray(o.body) ? listing(o.body, o.full ?? true) : listingOf(o.body);
   return {
     ...base,
     prompt: o.prompt,
     ...(o.given ? { given: o.given } : {}),
-    code: Array.isArray(o.body) ? listing(o.body, o.full ?? true) : listingOf(o.body),
+    code,
     answer: { kind: 'output', expected, label: 'Salida del programa', ...(traps.length ? { traps } : {}) },
     answerTex: outputTex(expected),
     hints: o.hints,
-    steps: o.steps(r),
+    steps: [...o.steps(r), ...execStep(code, o.bars)],
   };
 }
 
@@ -63,15 +79,16 @@ export function numberSpec(value: Q, label: string, traps: Trap<Q>[] = [], wrong
 /** Ejercicio con varias respuestas numéricas (valores finales de variables). */
 export function valuesExercise(base: Base, o: { prompt: string; body: Stmt[]; full?: boolean; parts: ProofPart[]; given?: string[]; hints: string[]; steps: Step[] }): Exercise {
   const lines = o.parts.map(p => `\\texttt{${p.key}} = ${p.answerTex}`);
+  const code = listing(o.body, o.full ?? true);
   return {
     ...base,
     prompt: o.prompt,
     ...(o.given ? { given: o.given } : {}),
-    code: listing(o.body, o.full ?? true),
+    code,
     answer: { kind: 'proof', parts: o.parts, multi: true },
     answerTex: `\\begin{aligned}${lines.map(l => `&${l}`).join(' \\\\ ')}\\end{aligned}`,
     hints: o.hints,
-    steps: o.steps,
+    steps: [...o.steps, ...execStep(code)],
   };
 }
 

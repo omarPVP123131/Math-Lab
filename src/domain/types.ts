@@ -112,6 +112,32 @@ export const areaAvailable = (a: Area): boolean => AREA_TOPICS[a].length > 0;
 export const TOPIC_ORDER: readonly Topic[] = AREA_ORDER.flatMap(a => AREA_TOPICS[a]);
 export const areaOf = (t: Topic): Area => AREA_ORDER.find(a => AREA_TOPICS[a].includes(t))!;
 
+/** Una variable en el rastreo paso a paso (ver programming/lang.ts, VarView). */
+export interface ExecVar {
+  name: string;
+  kind: 'val' | 'arr' | 'mat' | 'str' | 'obj' | 'objs' | 'ref';
+  text: string;
+  cells?: string[];
+  rows?: string[][];
+  fields?: [string, string][];
+  shared?: boolean;
+  /** referencia: marco e índice de lo que señala */
+  to?: [number, string];
+  /** this: nombre en C (en Python y Rust es self) */
+  cName?: string;
+}
+/** Un paso del rastreo: líneas por lenguaje, nota, pila (de main a la función actual), salida y celdas leídas. */
+export interface ExecFrame {
+  kind: string;
+  line: Partial<Record<CodeLang, number>>;
+  note: string;
+  stack: { fn: string; vars: ExecVar[] }[];
+  out: string;
+  reads: [number, string, number][];
+}
+/** Rastreo paso a paso de un listado (el mismo `code` del ejercicio); `bars`: los arreglos de main se dibujan además como barras (ordenamientos). */
+export interface ExecSpec { frames: ExecFrame[]; truncated: boolean; bars?: boolean }
+
 export interface Step {
   /** texto con LaTeX en línea entre $...$ */
   text: string;
@@ -127,6 +153,8 @@ export interface Step {
   table?: TableSpec;
   /** Programa en cada lenguaje (p. ej. la solución de un ejercicio de escritura de programas) */
   code?: CodeListing;
+  /** Rastreo paso a paso de un programa: línea, pila, arreglos y salida en cada paso (Programación) */
+  exec?: ExecSpec;
   /** Pentagrama (Teoría musical) */
   staff?: StaffSpec;
   /** Fragmento que se puede escuchar (Teoría musical) */
