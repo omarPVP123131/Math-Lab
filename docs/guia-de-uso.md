@@ -67,6 +67,14 @@ El botón **Notación y abreviaturas** (o Alt+G) abre una referencia rápida del
 
 Los botones de la parte superior permiten consultar la notación de otro tema. El [glosario completo](glosario.md) reúne todos los temas.
 
+### Calculadora y formulario
+
+La **calculadora** (enlace *Calculadora* del menú, o el botón de la calculadora junto a la dificultad, o Alt+C) da resultados exactos mientras se puede: `1/3 + 1/6` da `1/2`, `sqrt(12)` da `2√3`, `(2+3i)(1-i)` da `5 + i`, `asin(1/2)` da `30` en grados o `π/6` en radianes; siempre muestra también el decimal. Se escribe con `*`, `/`, `^`, `sqrt( )`, `sen( )`, `log(b, x)`, `nCr(n, r)`, `n!`, `|x|`, `i`, `pi`; los puntos y vectores entre paréntesis, `(1, 2, 3)`, con `·` para el producto punto y `cruz(u, v)` o `x` para el cruz. `a = 2/3` guarda una variable y `ans` es el último resultado; la flecha ↑ recupera la operación anterior y «Copiar» copia el resultado en texto para pegarlo en una respuesta. El botón **DEG / RAD** elige la unidad de los ángulos; `30°` siempre son grados.
+
+Debajo están las **herramientas por materia** (en un ejercicio se abren las de su materia): raíces de un polinomio, límites por tabla, sistemas de ecuaciones, operaciones con vectores, división entera en cada lenguaje, bases numéricas, frecuencias de notas e intervalos, entre otras. Sirven para comprobar un paso hecho a mano; los ejercicios se califican con su propio método exacto.
+
+El **formulario** (botón Σ o Alt+F) muestra las fórmulas y reglas del tema del ejercicio; se puede cambiar de materia y de tema. También está en la página de la calculadora.
+
 ## 3. Editor matemático
 
 El editor es [MathLive](https://cortexjs.io/mathlive/). Además de la escritura habitual (`/` crea una fracción, `^` un exponente), reconoce las siguientes palabras, que se sustituyen automáticamente:
@@ -130,6 +138,8 @@ Reglas de las estadísticas:
 | Alt+M | Activar o desactivar la práctica mixta |
 | Alt+P | Progreso e historial |
 | Alt+G | Notación y abreviaturas del tema |
+| Alt+C | Calculadora (con las herramientas de la materia del ejercicio) |
+| Alt+F | Formulario del tema |
 | Alt+1, Alt+2, Alt+3, Alt+4 | Cambiar la dificultad |
 | Flechas, Inicio, Fin | Cambiar de pestaña en el teclado matemático (con el foco en una pestaña) |
 | ? | Ayuda |

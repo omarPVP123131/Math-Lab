@@ -17,7 +17,9 @@ export type View =
   /** graficadora, con los objetos que traiga la dirección (si no, los guardados) */
   | { kind: 'grapher'; graph?: GraphLink }
   /** piano, intervalos y metrónomo (Teoría musical) */
-  | { kind: 'instruments' };
+  | { kind: 'instruments' }
+  /** calculadora (0.51.0) */
+  | { kind: 'calculator' };
 
 /**
  * Interpreta el hash como página: inicio (vacío o #inicio), materia (#materia/<segmento>) o
@@ -35,6 +37,7 @@ export function parseView(hash: string): View | null {
     return area ? { kind: 'area', area } : { kind: 'home' };
   }
   if (raw === 'instrumentos') return { kind: 'instruments' };
+  if (raw === 'calculadora') return { kind: 'calculator' };
   const g = /^graficadora\/?(?:\?(.*))?$/.exec(raw);
   if (g) {
     const graph = g[1] ? decodeGraph(g[1]) : null;
@@ -59,5 +62,6 @@ export function viewHash(v: View): string {
     case 'exam-print': return `#simulacro/imprimir/${encodeExam(v.config)}`;
     case 'grapher': return v.graph ? graphHash(v.graph) : '#graficadora';
     case 'instruments': return '#instrumentos';
+    case 'calculator': return '#calculadora';
   }
 }

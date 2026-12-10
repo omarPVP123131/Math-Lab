@@ -34,6 +34,8 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
   nav.appendChild(graphLink);
   const insLink = h('a', { class: 'side-home', href: '#instrumentos', html: `${icon('music', 16)}<span>Piano y metrónomo</span>` });
   nav.appendChild(insLink);
+  const calcLink = h('a', { class: 'side-home', href: '#calculadora', html: `${icon('calc', 16)}<span>Calculadora</span>` });
+  nav.appendChild(calcLink);
 
   // ---- búsqueda ----
   const search = h('input', { type: 'search', class: 'side-search', placeholder: 'Buscar ejercicio', 'aria-label': 'Buscar tipo de ejercicio', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
@@ -174,6 +176,7 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
     if (view?.kind.startsWith('exam')) examLink.setAttribute('aria-current', 'page'); else examLink.removeAttribute('aria-current');
     if (view?.kind === 'grapher') graphLink.setAttribute('aria-current', 'page'); else graphLink.removeAttribute('aria-current');
     if (view?.kind === 'instruments') insLink.setAttribute('aria-current', 'page'); else insLink.removeAttribute('aria-current');
+    if (view?.kind === 'calculator') calcLink.setAttribute('aria-current', 'page'); else calcLink.removeAttribute('aria-current');
     mix.value = prefs.mix;
     mix.classList.toggle('on', prefs.mix !== 'off');
     mixHelp.textContent = prefs.mix === 'review'

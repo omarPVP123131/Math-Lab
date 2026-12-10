@@ -154,6 +154,16 @@ export function HomeView(store: Store, ctl: Controller): HTMLElement {
       h('a', { class: 'btn', href: '#instrumentos', html: `<span>Abrir los instrumentos</span>${icon('arrowRight', 16)}` }));
   }
 
+  /** Acceso a la calculadora y sus herramientas por materia. */
+  function calcCard(): HTMLElement {
+    return h('section', { class: 'exam-cta', 'aria-labelledby': 'calc-cta-t' },
+      h('span', { class: 'exam-cta-ic', 'aria-hidden': 'true', html: icon('calc', 22) }),
+      h('div', { class: 'exam-cta-txt' },
+        h('h3', { class: 'cont-kicker', id: 'calc-cta-t' }, 'Calculadora'),
+        h('p', { class: 'cont-meta' }, 'Resultados exactos (fracciones, radicales, complejos, π) y herramientas por materia: raíces de polinomios, límites por tabla, sistemas de ecuaciones, vectores, bases numéricas, frecuencias de notas y más.')),
+      h('a', { class: 'btn', href: '#calculadora', html: `<span>Abrir la calculadora</span>${icon('arrowRight', 16)}` }));
+  }
+
   function draw(v: Extract<View, { kind: 'home' | 'area' }>) {
     clear(el);
     const single = v.kind === 'area';
@@ -165,7 +175,7 @@ export function HomeView(store: Store, ctl: Controller): HTMLElement {
       ? (areaAvailable(v.area) ? 'Elige un tema para empezar, o un tipo de ejercicio concreto.' : AREA_BLURB[v.area])
       : 'Ejercicios generados al momento, con verificación exacta, pistas graduales y soluciones paso a paso.'));
     el.appendChild(head);
-    if (!single) { el.appendChild(picker()); const c = continueCard(); if (c) el.appendChild(c); el.appendChild(examCard()); }
+    if (!single) { el.appendChild(picker()); const c = continueCard(); if (c) el.appendChild(c); el.appendChild(examCard()); el.appendChild(calcCard()); }
     else if (areaAvailable(v.area)) el.appendChild(examCard(v.area));
     if (single && v.area === 'music') el.appendChild(instrumentsCard());
     if (single) el.appendChild(subject(v.area, true));

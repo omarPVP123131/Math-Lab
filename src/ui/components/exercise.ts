@@ -29,7 +29,7 @@ const isMathOnly = (s: string) => /^\$[^$]+\$$/.test(s.trim());
 
 export interface ExerciseView { el: HTMLElement; submit(): void; clearAnswer(): void }
 
-export function ExercisePanel(store: Store, ctl: Controller, openNotation: () => void): ExerciseView {
+export function ExercisePanel(store: Store, ctl: Controller, openNotation: () => void, openCalculator: () => void = () => {}, openFormulario: () => void = () => {}): ExerciseView {
   // ---- encabezado ----
   // Ruta: materia (enlace a su página) › tema.
   const topicLbl = h('nav', { class: 'ex-topic', 'aria-label': 'Ruta del ejercicio' });
@@ -41,6 +41,8 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
   DIFFICULTIES.forEach(d => seg.appendChild(
     h('button', { type: 'button', 'aria-pressed': 'false', 'data-d': d, title: `${DIFFICULTY_LABEL[d]}: ${DIFFICULTY_HINT[d]} (Alt+${d})`, onclick: () => ctl.selectDifficulty(d) }, DIFFICULTY_LABEL[d])));
   const notation = h('button', { class: 'icon-btn', type: 'button', title: 'Notación y abreviaturas (Alt+G)', 'aria-label': 'Notación y abreviaturas', 'aria-haspopup': 'dialog', onclick: openNotation, html: icon('book') });
+  const calcBtn = h('button', { class: 'icon-btn', type: 'button', title: 'Calculadora (Alt+C)', 'aria-label': 'Calculadora', 'aria-haspopup': 'dialog', onclick: openCalculator, html: icon('calc') });
+  const fmBtn = h('button', { class: 'icon-btn', type: 'button', title: 'Formulario del tema (Alt+F)', 'aria-label': 'Formulario del tema', 'aria-haspopup': 'dialog', onclick: openFormulario, html: icon('sigma') });
   const share = h('button', { class: 'icon-btn', type: 'button', html: icon('share') });
   share.addEventListener('click', async () => {
     const ex = store.get().exercise; if (!ex) return;
@@ -55,7 +57,7 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
   const noteSeg = h('div', { class: 'seg note-seg', role: 'group', 'aria-label': 'Nombres de las notas', hidden: true }, ...noteBtns);
   const head = h('div', { class: 'ex-head' },
     h('div', { class: 'ex-heading' }, topicLbl, title, desc),
-    h('div', { class: 'ex-tools' }, seg, noteSeg, notation, share));
+    h('div', { class: 'ex-tools' }, seg, noteSeg, notation, fmBtn, calcBtn, share));
 
   // ---- tarjeta ----
   const given = h('ul', { class: 'given', 'aria-label': 'Datos' });

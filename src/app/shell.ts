@@ -60,7 +60,9 @@ export async function startApp(root: HTMLElement, prefs: Prefs): Promise<void> {
   const help = lazyDialog(root, () => import('../ui/components/help').then(m => m.HelpDialog));
   const progress = lazyDialog(root, () => import('../ui/components/progress').then(m => () => m.ProgressDialog(store, ctl)));
   const notation = lazyDialog(root, () => import('../ui/components/notation').then(m => () => m.NotationDialog(store)));
-  const panel = ExercisePanel(store, ctl, notation.open);
+  const calculator = lazyDialog(root, () => import('../ui/components/calculator-dialog').then(m => () => m.CalculatorDialog(store)));
+  const formulario = lazyDialog(root, () => import('../ui/components/formulario-dialog').then(m => () => m.FormularioDialog(store)));
+  const panel = ExercisePanel(store, ctl, notation.open, calculator.open, formulario.open);
   // Primero se genera y compone el ejercicio (aún fuera del documento); en otras tareas se compone el
   // resto de la interfaz y se sustituye el contenido estático de una vez, sin estados intermedios.
   // La primera apertura descarga el tema del ejercicio pedido; las siguientes se encadenan solas.
@@ -114,6 +116,18 @@ export async function startApp(root: HTMLElement, prefs: Prefs): Promise<void> {
   };
   store.on(['view'], ensureIns);
   ensureIns();
+  // Y la calculadora.
+  const calcSlot = h('div', { class: 'calc-slot', hidden: true });
+  let calcLoading = false;
+  const ensureCalc = () => {
+    if (calcLoading || store.get().view?.kind !== 'calculator') return;
+    calcLoading = true;
+    void import('../ui/components/calculator-page')
+      .then(m => calcSlot.replaceWith(m.CalculatorPage(store)))
+      .catch(() => { calcLoading = false; toast('No se pudo abrir la calculadora. Compruebe la conexión e inténtelo de nuevo.', 5000); });
+  };
+  store.on(['view'], ensureCalc);
+  ensureCalc();
   const skip = h('a', { class: 'skip-link', href: '#main', onclick: (ev: Event) => { ev.preventDefault(); const m = document.getElementById('main'); m?.focus(); m?.scrollIntoView(); } });
   const syncView = () => {
     const v = store.get().view;
@@ -131,7 +145,7 @@ export async function startApp(root: HTMLElement, prefs: Prefs): Promise<void> {
     header,
     h('div', { class: 'layout' },
       ...side,
-      h('main', { class: 'main', id: 'main', tabindex: -1 }, home, examSlot, grapherSlot, insSlot, panel.el,
+      h('main', { class: 'main', id: 'main', tabindex: -1 }, home, examSlot, grapherSlot, insSlot, calcSlot, panel.el,
         h('footer', { class: 'foot' }, 'Ejercicios generados y verificados con aritmética exacta, directamente en su navegador.'))),
   );
   // El teclado en pantalla (unos 400 nodos y una fórmula KaTeX por tecla) solo se construye ya si
@@ -141,7 +155,7 @@ export async function startApp(root: HTMLElement, prefs: Prefs): Promise<void> {
   if (store.get().prefs.keyboard) ensureKeyboard();
   else store.on(['prefs'], () => { if (store.get().prefs.keyboard) ensureKeyboard(); });
   installNotices();
-  installShortcuts(ctl, { help: help.open, progress: progress.open, notation: notation.open }, () => store.get().prefs.mix, () => !!store.get().view?.kind.startsWith('exam'));
+  installShortcuts(ctl, { help: help.open, progress: progress.open, notation: notation.open, calculator: calculator.open, formulario: formulario.open }, () => store.get().prefs.mix, () => !!store.get().view?.kind.startsWith('exam'));
   // El editor de respuestas se descarga después de pintar el primer ejercicio: el callback de
   // requestAnimationFrame corre justo antes del pintado y el setTimeout, justo después.
   requestAnimationFrame(() => setTimeout(() => void loadEditor().then(ok => {

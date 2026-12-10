@@ -18,6 +18,8 @@ Todas las funciones están disponibles sin ratón ni pantalla táctil.
 | Alt+M | Activa o desactiva la práctica mixta. |
 | Alt+P | Abre el progreso y el historial. |
 | Alt+G | Abre la notación y las abreviaturas del tema. |
+| Alt+C | Abre la calculadora; el foco va a la línea de la operación. |
+| Alt+F | Abre el formulario del tema; el foco va al selector de tema. |
 | ? | Abre la ayuda. |
 | Escape | Cierra el diálogo o el panel lateral abierto. |
 
@@ -54,6 +56,8 @@ La prueba `tests/e2e/accesibilidad.spec.ts` se ejecuta en la integración contin
 - el comportamiento modal del panel lateral móvil.
 
 `tests/e2e/notacion.spec.ts` comprueba el diálogo de notación: apertura con el botón y con Alt+G, salto del foco desde «En este ejercicio» a la entrada correspondiente, cambio de tema, cierre con Escape con retorno del foco y ausencia de infracciones de axe en ambos temas.
+
+`tests/e2e/calculadora.spec.ts` comprueba la calculadora (resultados, errores con `role="alert"`, historial, botonera y herramientas), su apertura y la del formulario desde un ejercicio con el botón y con Alt+C y Alt+F, el retorno del foco al cerrar y la ausencia de infracciones de axe en ambos temas. Cada resultado se anuncia en la región de avisos con su lectura («Resultado: 5 raíz cuadrada de 2, aproximadamente 7.071067812.»).
 
 `tests/e2e/venn.spec.ts` comprueba los tres tipos de diagramas de Venn, la selección de regiones con casillas y con clic, la descripción accesible de los diagramas del enunciado y la ausencia de infracciones de axe en ambos temas.
 

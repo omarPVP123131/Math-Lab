@@ -74,8 +74,8 @@ test('el examen no tiene pistas ni soluciones, guarda las respuestas y las conse
   await expect(output(page)).toHaveValue(a1);
   // El inicio ofrece continuarlo.
   await page.goto('/#inicio');
-  await expect(page.locator('.exam-cta')).toContainText('Simulacro en curso');
-  await expect(page.locator('.exam-cta')).toContainText('1 de 2 respondidas');
+  await expect(page.locator('.exam-cta:has(#exam-cta-t)')).toContainText('Simulacro en curso');
+  await expect(page.locator('.exam-cta:has(#exam-cta-t)')).toContainText('1 de 2 respondidas');
 });
 
 test('al entregar se confirma, se califica y se revisa cada pregunta', async ({ page }) => {

@@ -6,6 +6,31 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.51.0] — 2026-12-10
+
+**Calculadora y formulario por tema (todas las materias).**
+
+### Añadido
+
+- **Calculadora exacta** (`#calculadora`, en el menú y en la página de inicio; desde cualquier ejercicio con el botón de la calculadora o Alt+C):
+  - resultados **exactos** mientras se puede (fracciones, radicales simplificados y desanidados como $\sqrt{3 + 2\sqrt{2}} = 1 + \sqrt{2}$, números complejos, múltiplos de π, enteros enormes como `100!`) y siempre el decimal con 10 cifras; los complejos también en forma polar;
+  - trigonometría en **grados o radianes** con valores exactos en los ángulos notables (`sen(30) = 1/2`, `tan(15) = 2 − √3`, `arccos(−√2/2) = 3π/4`) y un aviso cuando el modo parece equivocado (`cos(pi/6)` en grados);
+  - **vectores y puntos**: producto punto y cruz, norma, ángulo, distancia, punto medio y proyección;
+  - **variables** (`a = 2/3`) y `ans`, historial que se recalcula al cambiar de modo y se guarda en el navegador, botonera para pantallas táctiles, «Copiar» el resultado en texto listo para pegar en una respuesta;
+  - nombres en español y en inglés (`sen`/`sin`, `raiz`/`sqrt`, `mcd`/`gcd`…) y mensajes que dicen qué corregir («Para decimales usa punto (1.5)…»).
+- **Herramientas por materia**, en la misma página (en el ejercicio se abren las de su materia):
+  - **Álgebra:** combinatoria exacta; polinomios (valor, división sintética, raíces racionales exactas, complejas y numéricas); números complejos (módulo, argumento, forma polar y raíces n-ésimas); progresiones aritméticas y geométricas con fracciones.
+  - **Cálculo:** límites por tabla (también al infinito, con ±∞), derivada en un punto con la recta tangente, integral definida (Simpson adaptativo que avisa de asíntotas dentro del intervalo).
+  - **Geometría:** dos puntos (distancia, punto medio, pendiente, ángulo y la recta en sus formas; en el espacio, las paramétricas), operaciones con vectores, sistemas de 2 o 3 ecuaciones lineales con fracciones (solución única, infinitas o ninguna).
+  - **Programación:** división entera y residuo en cada lenguaje (C, C++, Java, Python y Rust no coinciden con negativos), bases y desbordamiento en 8, 16, 32 y 64 bits, operadores de bits.
+  - **Música:** nota ↔ frecuencia con la desviación en cents, intervalo entre dos notas (con su inversión y consonancia), tempo y duración.
+- **Formulario por tema** (Alt+F o el botón Σ en el ejercicio, y en la página de la calculadora): 249 fórmulas, reglas y tablas de los 44 temas de las cinco materias, con el tema del ejercicio ya elegido; en Programación con el código de cada lenguaje y en Teoría musical con los nombres de notas elegidos (Do/C).
+- `tests/calc.test.ts`: casos exactos de la calculadora, mensajes de error, todas las herramientas, 6000 expresiones y 6400 consultas de herramientas al azar (sin excepciones ni cuelgues) y el LaTeX del formulario; `tests/e2e/calculadora.spec.ts`.
+
+### Cambiado
+
+- En pantallas de hasta 560 px, la dificultad ocupa su propia línea y los botones del ejercicio pasan debajo.
+
 ## [0.50.0] — 2026-12-10
 
 **Teoría musical: teclado de piano, metrónomo y afinador de intervalos.**
@@ -17,6 +42,7 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
   - **Piano:** cada nota tocada aparece con su enarmónico y su frecuencia, y las últimas ocho se escriben en el pentagrama; se pueden volver a escuchar.
   - **Intervalos:** al tocar dos teclas se nombra el intervalo (con la escritura elegida), sus semitonos, su inversión, si es consonante y el intervalo enarmónico que suena igual; también se construye un intervalo desde una nota, ascendente o descendente, y se escucha melódico o armónico para afinarlo con la voz.
   - **Metrónomo** de 30 a 240 pulsos por minuto, con el término de tempo (Grave… Prestissimo), compases 2/4, 3/4, 4/4, 5/4, 6/8, 9/8 y 12/8 con el primer tiempo más agudo y los acentos secundarios, puntos que marcan el pulso, «Marcar el tempo con golpes» y una tabla de términos de tempo. Se detiene al salir de la página.
+
 ## [0.49.0] — 2026-12-09
 
 **Programación 1: visualizador de memoria y animación de ordenamientos.**

@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.50.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.51.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -27,6 +27,7 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 - **Glosario de notación** por tema, con los símbolos del ejercicio actual destacados, los símbolos que cambian de significado según el tema y las abreviaturas; también en el modo sin interfaz y en [docs/glosario.md](docs/glosario.md).
 - **Programación en C, C++, Java, Python y Rust:** el mismo programa en cada lenguaje, con pestañas y resaltado de sintaxis (Python y Rust, cuando significan lo mismo); la salida se escribe tal cual y se califica línea por línea, la solución incluye tablas de rastreo y un rastreo paso a paso como en un depurador (la línea que se ejecuta, la pila de llamadas, los arreglos, los apuntadores y la salida, con barras animadas en los ordenamientos), y las funciones que escribe el alumno se califican con casos de prueba. Las respuestas se comprueban compilando y ejecutando los programas con gcc, g++, Java, python3 y rustc.
 - **Teoría musical con pentagrama y sonido:** pentagramas dibujados en SVG (las ocho claves, armaduras, compases, figuras, acordes y líneas adicionales), un campo de notas con botonera, clic en el pentagrama o un teclado de piano que dibuja lo escrito, una página de instrumentos (piano que escribe en el pentagrama, intervalos para oír y afinar, metrónomo con acentos por compás), audio sintetizado en el navegador para el entrenamiento auditivo y los nombres de las notas a elección: Do, Re, Mi… o C, D, E…
+- **Calculadora y formulario:** calculadora exacta (`#calculadora`, o Alt+C desde un ejercicio) con fracciones, radicales, complejos, múltiplos de π, grados o radianes, vectores y variables, más herramientas por materia (raíces de polinomios, límites por tabla, sistemas de ecuaciones, bases y desbordamiento, frecuencias de notas…); y un formulario con las fórmulas de cada tema (Alt+F).
 - **Graficadora propia** (`#graficadora`) con sintaxis compatible con GeoGebra: funciones, ecuaciones en x, y, puntos que se arrastran, deslizadores, vectores, curvas paramétricas, rectas y planos en el espacio, tangentes, derivadas, extremos, raíces, intersecciones, integrales y sumas de Riemann. Botones «Abrir en GeoGebra» y «Copiar para GeoGebra» (copian los comandos; no se incluye código de GeoGebra) y «Abrir en la graficadora» en cada gráfica de las soluciones.
 - **Ejercicios en los que se grafica:** arrastrar los puntos de una recta, circunferencia o parábola, esbozar f′ o f, trazar tangentes, marcar extremos y dibujar sumas de Riemann, calificados con crédito parcial; y leer ecuaciones a partir de una gráfica.
 - **Diagramas de Venn interactivos:** leer la región sombreada, sombrear una expresión con clic o con casillas accesibles y contar elementos por regiones.
