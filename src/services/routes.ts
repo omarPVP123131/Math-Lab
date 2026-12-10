@@ -15,7 +15,9 @@ export type View =
   /** versión para imprimir (o guardar en PDF), con la clave de respuestas */
   | { kind: 'exam-print'; config: ExamConfig; fixed?: boolean }
   /** graficadora, con los objetos que traiga la dirección (si no, los guardados) */
-  | { kind: 'grapher'; graph?: GraphLink };
+  | { kind: 'grapher'; graph?: GraphLink }
+  /** piano, intervalos y metrónomo (Teoría musical) */
+  | { kind: 'instruments' };
 
 /**
  * Interpreta el hash como página: inicio (vacío o #inicio), materia (#materia/<segmento>) o
@@ -32,6 +34,7 @@ export function parseView(hash: string): View | null {
     const area = areaBySlug(m[1] ?? '');
     return area ? { kind: 'area', area } : { kind: 'home' };
   }
+  if (raw === 'instrumentos') return { kind: 'instruments' };
   const g = /^graficadora\/?(?:\?(.*))?$/.exec(raw);
   if (g) {
     const graph = g[1] ? decodeGraph(g[1]) : null;
@@ -55,5 +58,6 @@ export function viewHash(v: View): string {
     case 'exam': return `#simulacro/${encodeExam(v.config)}`;
     case 'exam-print': return `#simulacro/imprimir/${encodeExam(v.config)}`;
     case 'grapher': return v.graph ? graphHash(v.graph) : '#graficadora';
+    case 'instruments': return '#instrumentos';
   }
 }

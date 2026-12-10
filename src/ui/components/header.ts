@@ -14,7 +14,7 @@ import { viewHash } from '../../services/router';
 export function currentArea(s: ReturnType<Store['get']>): Area | null {
   if (s.view) {
     const v = s.view;
-    return v.kind === 'area' ? v.area : v.kind === 'exam' || v.kind === 'exam-print' ? v.config.area : v.kind === 'exam-setup' ? v.area ?? null : null;
+    return v.kind === 'area' ? v.area : v.kind === 'exam' || v.kind === 'exam-print' ? v.config.area : v.kind === 'exam-setup' ? v.area ?? null : v.kind === 'instruments' ? 'music' : null;
   }
   const t = s.exercise && infoById(s.exercise.type)?.topic;
   return t ? areaOf(t) : null;

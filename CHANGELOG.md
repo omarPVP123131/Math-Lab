@@ -6,6 +6,17 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.50.0] — 2026-12-10
+
+**Teoría musical: teclado de piano, metrónomo y afinador de intervalos.**
+
+### Añadido
+
+- **Escribir notas tocándolas en el piano:** en todos los ejercicios con campo de notas, el botón «🎹 Piano» abre un teclado de dos octavas que escribe la nota con su octava (`Do4`, `Fa#3`); se elige la octava y si las teclas negras se escriben con ♯ o con ♭, cada tecla suena al tocarla y «▶ Escuchar» reproduce lo escrito. La preferencia se recuerda entre ejercicios; se toca con el ratón, el dedo o el teclado (flechas e Intro, o A S D F G H J K L para las blancas y W E T Y U O P para las negras).
+- **Página «Piano y metrónomo»** (`#instrumentos`, en el menú y en la página de Teoría musical):
+  - **Piano:** cada nota tocada aparece con su enarmónico y su frecuencia, y las últimas ocho se escriben en el pentagrama; se pueden volver a escuchar.
+  - **Intervalos:** al tocar dos teclas se nombra el intervalo (con la escritura elegida), sus semitonos, su inversión, si es consonante y el intervalo enarmónico que suena igual; también se construye un intervalo desde una nota, ascendente o descendente, y se escucha melódico o armónico para afinarlo con la voz.
+  - **Metrónomo** de 30 a 240 pulsos por minuto, con el término de tempo (Grave… Prestissimo), compases 2/4, 3/4, 4/4, 5/4, 6/8, 9/8 y 12/8 con el primer tiempo más agudo y los acentos secundarios, puntos que marcan el pulso, «Marcar el tempo con golpes» y una tabla de términos de tempo. Se detiene al salir de la página.
 ## [0.49.0] — 2026-12-09
 
 **Programación 1: visualizador de memoria y animación de ordenamientos.**

@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.49.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.50.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -26,7 +26,7 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 - **Retroalimentación precisa.** Distingue entre respuestas correctas, correctas en una forma no pedida, incompletas e incorrectas, y explica el motivo.
 - **Glosario de notación** por tema, con los símbolos del ejercicio actual destacados, los símbolos que cambian de significado según el tema y las abreviaturas; también en el modo sin interfaz y en [docs/glosario.md](docs/glosario.md).
 - **Programación en C, C++, Java, Python y Rust:** el mismo programa en cada lenguaje, con pestañas y resaltado de sintaxis (Python y Rust, cuando significan lo mismo); la salida se escribe tal cual y se califica línea por línea, la solución incluye tablas de rastreo y un rastreo paso a paso como en un depurador (la línea que se ejecuta, la pila de llamadas, los arreglos, los apuntadores y la salida, con barras animadas en los ordenamientos), y las funciones que escribe el alumno se califican con casos de prueba. Las respuestas se comprueban compilando y ejecutando los programas con gcc, g++, Java, python3 y rustc.
-- **Teoría musical con pentagrama y sonido:** pentagramas dibujados en SVG (las ocho claves, armaduras, compases, figuras, acordes y líneas adicionales), un campo de notas con botonera y clic en el pentagrama que dibuja lo escrito, audio sintetizado en el navegador para el entrenamiento auditivo y los nombres de las notas a elección: Do, Re, Mi… o C, D, E…
+- **Teoría musical con pentagrama y sonido:** pentagramas dibujados en SVG (las ocho claves, armaduras, compases, figuras, acordes y líneas adicionales), un campo de notas con botonera, clic en el pentagrama o un teclado de piano que dibuja lo escrito, una página de instrumentos (piano que escribe en el pentagrama, intervalos para oír y afinar, metrónomo con acentos por compás), audio sintetizado en el navegador para el entrenamiento auditivo y los nombres de las notas a elección: Do, Re, Mi… o C, D, E…
 - **Graficadora propia** (`#graficadora`) con sintaxis compatible con GeoGebra: funciones, ecuaciones en x, y, puntos que se arrastran, deslizadores, vectores, curvas paramétricas, rectas y planos en el espacio, tangentes, derivadas, extremos, raíces, intersecciones, integrales y sumas de Riemann. Botones «Abrir en GeoGebra» y «Copiar para GeoGebra» (copian los comandos; no se incluye código de GeoGebra) y «Abrir en la graficadora» en cada gráfica de las soluciones.
 - **Ejercicios en los que se grafica:** arrastrar los puntos de una recta, circunferencia o parábola, esbozar f′ o f, trazar tangentes, marcar extremos y dibujar sumas de Riemann, calificados con crédito parcial; y leer ecuaciones a partir de una gráfica.
 - **Diagramas de Venn interactivos:** leer la región sombreada, sombrear una expresión con clic o con casillas accesibles y contar elementos por regiones.
@@ -94,7 +94,9 @@ En **Escritura de programas** la respuesta es código: un editor con la firma ya
 
 ### Teoría musical
 
-Del pentagrama a la armonía, con el nivel de los exámenes de ingreso a la Facultad de Música (UNAM) y a los conservatorios. Los nombres de las notas se eligen con el botón «Do / C» del ejercicio; las respuestas se escriben en cualquiera de los dos sistemas (`Fa#4`, `F#4`, `Sib`, `Bb`), con la botonera o haciendo clic en el pentagrama. La ortografía cuenta: una nota enarmónica (Re♭ en lugar de Do♯) es parcial y se explica por qué.
+Del pentagrama a la armonía, con el nivel de los exámenes de ingreso a la Facultad de Música (UNAM) y a los conservatorios. Los nombres de las notas se eligen con el botón «Do / C» del ejercicio; las respuestas se escriben en cualquiera de los dos sistemas (`Fa#4`, `F#4`, `Sib`, `Bb`), con la botonera, haciendo clic en el pentagrama o tocándolas en el piano «🎹 Piano» (con la octava y la escritura de las negras, ♯ o ♭, a elegir). La ortografía cuenta: una nota enarmónica (Re♭ en lugar de Do♯) es parcial y se explica por qué.
+
+La página **Piano y metrónomo** (`#instrumentos`) reúne un piano de dos octavas que escribe las notas tocadas en el pentagrama con su frecuencia, un afinador de intervalos (toca dos teclas o construye uno desde una nota y escúchalo melódico o armónico, con su inversión, consonancia y enarmónico) y un metrónomo de 30 a 240 pulsos con compases simples y compuestos, término de tempo y marcar el tempo con golpes.
 
 | Tema | Tipos de ejercicio |
 |---|---|

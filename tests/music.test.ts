@@ -6,6 +6,8 @@ import {
   scale, semitones, signature, transpose, type Pitch,
 } from '../src/core/music/theory';
 import { checkNotes } from '../src/checking/notes';
+import { METERS, beatLevel, enharmonic, isBlack, keyOffset, spellKey, tapTempo, tempoTerm } from '../src/core/music/keyboard';
+import { parseView, viewHash } from '../src/services/routes';
 import { normalizeInput } from '../src/checking';
 import { describeStaff } from '../src/domain/music/describe';
 import { CLEF_BOTTOM, staffPos } from '../src/domain/music/shared';
@@ -117,6 +119,23 @@ ok(staffPos(P('G4') as never, 'treble') === 2 && staffPos(P('F3') as never, 'bas
 ok(CLEF_BOTTOM.treble === 4 * 7 + 2 && CLEF_BOTTOM.bass === 2 * 7 + 4, 'primera línea: Mi4 en sol, Sol2 en fa');
 const d = describeStaff({ clefs: ['treble'], key: -2, cols: [{ n: [{ p: 'Bb4' }] }, { n: [{ p: 'E4' }] }] });
 ok(d.includes('2 bemoles') && d.includes('tercera línea') && d.includes('primera línea con becuadro') && !d.includes('Si'), 'descripción sin nombres (alteración frente a la armadura)', d);
+
+// ── Teclado de piano y metrónomo (0.50.0) ──
+{
+  const sk = (m: number, alt: number | null, prefer: 1 | -1 = 1) => pcode(spellKey(m, alt, prefer));
+  ok(sk(60, null) === 'C4' && sk(61, null) === 'C#4' && sk(61, null, -1) === 'Db4' && sk(70, null, -1) === 'Bb4' && sk(71, null) === 'B4', 'teclas sin alteración elegida');
+  ok(sk(65, 1) === 'E#4' && sk(59, -1) === 'Cb4' && sk(60, 1) === 'B#3' && sk(64, -1) === 'Fb4' && sk(62, 2) === 'C##4' && sk(62, -2) === 'Ebb4', 'la alteración elegida decide la letra (y la octava)');
+  ok(sk(64, 1) === 'E4' && sk(61, 0) === 'C#4', 'si ninguna letra da la tecla con esa alteración, la escritura normal');
+  for (let m = 21; m <= 108; m++) for (const a of [null, -2, -1, 0, 1, 2]) for (const pr of [1, -1] as const) { const p = spellKey(m, a, pr); if (midi(p) !== m) ok(false, 'la escritura suena como la tecla', [m, a, pr, pcode(p)]); }
+  ok(enharmonic(FP('C#4')) !== null && pcode(enharmonic(FP('C#4'))!) === 'Db4' && enharmonic(FP('E4')) === null && pcode(enharmonic(FP('Bb3'))!) === 'A#3', 'enarmonía de las negras');
+  ok(isBlack(61) && !isBlack(64) && isBlack(70) && !isBlack(72), 'teclas negras');
+  ok(tempoTerm(30).name === 'Grave' && tempoTerm(60).name === 'Larghetto' && tempoTerm(90).name === 'Andante' && tempoTerm(120).name === 'Allegro' && tempoTerm(240).name === 'Prestissimo', 'términos de tempo');
+  ok(tapTempo([0, 500, 1000, 1500]) === 120 && tapTempo([0]) === null && tapTempo([0, 1000]) === 60 && tapTempo([0, 100]) === null, 'tempo por golpes');
+  const m68 = METERS.find(x => x.id === '6/8')!;
+  ok(beatLevel(m68, 0) === 2 && beatLevel(m68, 3) === 1 && beatLevel(m68, 1) === 0, 'acentos en 6/8');
+  ok(keyOffset('A') === 0 && keyOffset('w') === 1 && keyOffset('k') === 12 && keyOffset('ñ') === 16 && keyOffset('z') === undefined, 'teclado de la computadora como piano');
+  ok(JSON.stringify(parseView('#instrumentos')) === '{"kind":"instruments"}' && viewHash({ kind: 'instruments' }) === '#instrumentos', 'dirección de la página de instrumentos');
+}
 
 console.log(fails ? `música: ${fails} de ${total} comprobaciones fallaron` : `música: ${total} comprobaciones correctas`);
 if (fails) process.exit(1);

@@ -143,7 +143,7 @@ La graficadora propia (0.42.0) es la primera herramienta de exploración; todas 
 | Geometría analítica | Superficies en 3D: la graficadora dibuja cualquier ecuación del espacio (esferas, conos, paraboloides…) con sus cortes por planos paralelos a los coordenados | Gráficas de las soluciones de la unidad 5 | 0.47.0 |
 | Álgebra superior | Gráficas de funciones y relaciones: puntos rellenos y huecos, flechas y asíntotas | Leer dominio y rango, valores, ceros y signos; la prueba de la recta vertical y la horizontal | 0.48.0 |
 | Programación 1 | Visualizador de memoria (pila, arreglos, punteros) y animación de ordenamientos | Rastreo paso a paso | 0.49.0 |
-| Teoría musical | Teclado de piano, metrónomo y afinador de intervalos | Escribir notas tocándolas en el teclado | Sin versión |
+| Teoría musical | Teclado de piano, metrónomo y afinador de intervalos | Escribir notas tocándolas en el teclado | 0.50.0 |
 | Todas | Calculadora y formulario por tema | — | Sin versión |
 
 ## Decisiones de orden y alcance

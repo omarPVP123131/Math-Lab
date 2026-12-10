@@ -1,7 +1,7 @@
 // Síntesis de sonido para el entrenamiento auditivo (Web Audio): un timbre parecido al de un piano
 // (armónicos que decaen) con envolvente de ataque rápido. Sin archivos de audio: funciona sin conexión.
 import type { AudioSpec } from '../domain/types';
-import { FP, freq } from '../core/music/theory';
+import { FP, freq, type FullPitch } from '../core/music/theory';
 
 let ctx: AudioContext | null = null;
 let wave: PeriodicWave | null = null;
@@ -74,3 +74,52 @@ export function play(spec: AudioSpec, onEnd?: () => void): number {
   return end;
 }
 export function stopAudio() { current?.stop(); }
+
+/** Toca notas al momento (una tecla del piano o un acorde), sin detener lo que esté sonando. */
+export function playPitches(ps: FullPitch[], dur = 1.1, gap = 0): void {
+  const ac = context();
+  if (!ac || !ps.length) return;
+  void ac.resume();
+  const t0 = ac.currentTime + 0.02;
+  const level = 0.3 / Math.sqrt(gap ? 1 : ps.length);
+  ps.forEach((p, i) => {
+    const f = freq(p);
+    const start = t0 + i * gap;
+    const osc = ac.createOscillator();
+    if (wave) osc.setPeriodicWave(wave); else osc.type = 'triangle';
+    osc.frequency.value = f;
+    const g = ac.createGain();
+    const decay = Math.min(2.4, Math.max(0.7, 300 / f));
+    g.gain.setValueAtTime(0, start);
+    g.gain.linearRampToValueAtTime(level, start + 0.012);
+    g.gain.setTargetAtTime(level * 0.45, start + 0.012, decay / 3);
+    g.gain.setTargetAtTime(0, start + dur, 0.09);
+    osc.connect(g).connect(ac.destination);
+    osc.start(start);
+    osc.stop(start + dur + 0.6);
+  });
+}
+
+/** Reloj del audio (segundos) para programar el metrónomo; null sin Web Audio. */
+export function audioClock(): AudioContext | null {
+  const ac = context();
+  if (ac) void ac.resume();
+  return ac;
+}
+
+/** Golpe del metrónomo en el instante `at` del reloj de audio: `level` 2 = tiempo fuerte, 1 = acento, 0 = débil. */
+export function clickAt(at: number, level: 0 | 1 | 2, volume = 0.8): void {
+  const ac = context();
+  if (!ac) return;
+  const osc = ac.createOscillator();
+  osc.type = 'square';
+  osc.frequency.value = level === 2 ? 1760 : level === 1 ? 1320 : 990;
+  const g = ac.createGain();
+  const peak = (level === 2 ? 0.32 : level === 1 ? 0.22 : 0.15) * volume;
+  g.gain.setValueAtTime(0, at);
+  g.gain.linearRampToValueAtTime(peak, at + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + 0.05);
+  osc.connect(g).connect(ac.destination);
+  osc.start(at);
+  osc.stop(at + 0.06);
+}

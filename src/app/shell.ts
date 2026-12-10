@@ -102,6 +102,18 @@ export async function startApp(root: HTMLElement, prefs: Prefs): Promise<void> {
   };
   store.on(['view'], ensureGrapher);
   ensureGrapher();
+  // La página de piano y metrónomo, igual.
+  const insSlot = h('div', { class: 'instruments-slot', hidden: true });
+  let insLoading = false;
+  const ensureIns = () => {
+    if (insLoading || store.get().view?.kind !== 'instruments') return;
+    insLoading = true;
+    void import('../ui/components/instruments-page')
+      .then(m => insSlot.replaceWith(m.InstrumentsPage(store)))
+      .catch(() => { insLoading = false; toast('No se pudo abrir el piano. Compruebe la conexión e inténtelo de nuevo.', 5000); });
+  };
+  store.on(['view'], ensureIns);
+  ensureIns();
   const skip = h('a', { class: 'skip-link', href: '#main', onclick: (ev: Event) => { ev.preventDefault(); const m = document.getElementById('main'); m?.focus(); m?.scrollIntoView(); } });
   const syncView = () => {
     const v = store.get().view;
@@ -119,7 +131,7 @@ export async function startApp(root: HTMLElement, prefs: Prefs): Promise<void> {
     header,
     h('div', { class: 'layout' },
       ...side,
-      h('main', { class: 'main', id: 'main', tabindex: -1 }, home, examSlot, grapherSlot, panel.el,
+      h('main', { class: 'main', id: 'main', tabindex: -1 }, home, examSlot, grapherSlot, insSlot, panel.el,
         h('footer', { class: 'foot' }, 'Ejercicios generados y verificados con aritmética exacta, directamente en su navegador.'))),
   );
   // El teclado en pantalla (unos 400 nodos y una fórmula KaTeX por tecla) solo se construye ya si

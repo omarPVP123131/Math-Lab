@@ -144,6 +144,16 @@ export function HomeView(store: Store, ctl: Controller): HTMLElement {
       h('a', { class: `btn${live ? ' primary' : ''}`, href: live ? `#simulacro/${live.key}` : viewHash({ kind: 'exam-setup', area }), html: `<span>${live ? 'Continuar el simulacro' : 'Preparar un simulacro'}</span>${icon('arrowRight', 16)}` }));
   }
 
+  /** Acceso al piano, los intervalos y el metrónomo (Teoría musical). */
+  function instrumentsCard(): HTMLElement {
+    return h('section', { class: 'exam-cta', 'aria-labelledby': 'ins-cta-t' },
+      h('span', { class: 'exam-cta-ic', 'aria-hidden': 'true', html: icon('music', 22) }),
+      h('div', { class: 'exam-cta-txt' },
+        h('h3', { class: 'cont-kicker', id: 'ins-cta-t' }, 'Piano, intervalos y metrónomo'),
+        h('p', { class: 'cont-meta' }, 'Toca notas y velas en el pentagrama, oye y nombra intervalos, y lleva el tempo con compases y acentos.')),
+      h('a', { class: 'btn', href: '#instrumentos', html: `<span>Abrir los instrumentos</span>${icon('arrowRight', 16)}` }));
+  }
+
   function draw(v: Extract<View, { kind: 'home' | 'area' }>) {
     clear(el);
     const single = v.kind === 'area';
@@ -157,6 +167,7 @@ export function HomeView(store: Store, ctl: Controller): HTMLElement {
     el.appendChild(head);
     if (!single) { el.appendChild(picker()); const c = continueCard(); if (c) el.appendChild(c); el.appendChild(examCard()); }
     else if (areaAvailable(v.area)) el.appendChild(examCard(v.area));
+    if (single && v.area === 'music') el.appendChild(instrumentsCard());
     if (single) el.appendChild(subject(v.area, true));
     document.title = single ? `${AREA_LABEL[v.area]} · Math Lab` : 'Math Lab · Ejercicios de matemáticas';
     return heading;

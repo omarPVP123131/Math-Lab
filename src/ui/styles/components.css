@@ -755,3 +755,60 @@ pre.code.stp-code .ln.cur { background: color-mix(in srgb, var(--warn) 22%, tran
 @media (prefers-reduced-motion: reduce) { .stp-bars rect { transition: none; } }
 .stp-out { margin: 0; min-height: 2.2em; max-height: 10rem; overflow: auto; padding: .4rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); font: .82rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
 @media print { .stp-controls, .stp-range { display: none; } }
+
+/* Teclado de piano (0.50.0): en el campo de notas y en la página de instrumentos. */
+.piano { position: relative; width: 100%; max-width: 640px; user-select: none; -webkit-user-select: none; }
+.pn-keys { position: relative; display: flex; height: 132px; }
+.pn-k { cursor: pointer; touch-action: manipulation; padding: 0; font: inherit; }
+.pn-w { flex: 1 1 0; min-width: 0; position: relative; background: #fff; border: 1px solid #8a8f9c; border-left-width: 0; border-radius: 0 0 6px 6px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: .35rem; color: #4a5060; }
+.pn-w:first-child { border-left-width: 1px; }
+.pn-b { position: absolute; top: 0; height: 60%; z-index: 1; background: linear-gradient(#2b2f3a, #10131a); border: 1px solid #000; border-radius: 0 0 4px 4px; }
+.pn-name { font: 600 .66rem/1 var(--font); pointer-events: none; }
+.pn-w:hover { background: #f1f2ff; }
+.pn-b:hover { background: linear-gradient(#3b4150, #1a1e28); }
+.pn-k.mk.pn-w { background: color-mix(in srgb, var(--accent) 28%, #fff); }
+.pn-k.mk.pn-b { background: linear-gradient(color-mix(in srgb, var(--accent) 70%, #000), #1b1d3a); }
+.pn-k.on.pn-w, .pn-w:active { background: color-mix(in srgb, var(--warn) 45%, #fff); }
+.pn-k.on.pn-b, .pn-b:active { background: color-mix(in srgb, var(--warn) 75%, #000); }
+.pn-k:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; z-index: 2; }
+@media (max-width: 480px) { .pn-keys { height: 112px; } .pn-name { font-size: .55rem; } }
+.np-piano { margin-top: .5rem; display: flex; flex-direction: column; gap: .4rem; }
+.np-piano-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.np-piano-tip { flex: 1 1 12rem; font-size: .82rem; color: var(--muted); }
+.np-piano-toggle, .np-listen, .np-piano-bar .np-acc { font-size: .88rem; }
+.np-piano-bar .np-acc[aria-pressed="true"], .np-piano-toggle[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); }
+@media print { .np-piano, .piano { display: none; } }
+
+/* Página de piano, intervalos y metrónomo (0.50.0). */
+.instruments .ins-card { padding: 1.25rem 1.4rem; }
+.instruments .ins-card h3 { margin: 0 0 .35rem; font-size: 1.15rem; }
+.ins-help { margin: 0 0 .7rem; color: var(--muted); font-size: .92rem; }
+.ins-row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: .5rem 0; }
+.ins-row .np-acc { font-size: .88rem; }
+.ins-row .np-acc[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); }
+.ins-last { margin: .6rem 0 .2rem; font-weight: 600; min-height: 1.5em; }
+.ins-staff { overflow-x: auto; }
+.ins-staff svg { max-width: 100%; height: auto; }
+.ins-result { margin-top: .6rem; min-height: 2.5em; }
+.ins-result p { margin: .15rem 0; }
+.ins-big { font-size: 1.25rem; font-weight: 700; color: var(--accent-strong); }
+.ins-note { color: var(--muted); font-size: .9rem; }
+.ins-build, .ins-met { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem; margin-top: .8rem; }
+.ins-field { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; color: var(--muted); }
+.ins-field select, .ins-field input { font: inherit; font-size: 1rem; color: var(--ink); background: var(--field-bg); border: 1px solid var(--line-2); border-radius: 8px; padding: .4rem .5rem; min-height: 40px; }
+.ins-bpm { width: 6rem; }
+.ins-range { width: 100%; max-width: 32rem; margin: .8rem 0 .2rem; accent-color: var(--accent); display: block; }
+.ins-term { margin: .2rem 0; font-weight: 600; }
+.ins-unit { font-size: .85rem; color: var(--muted); }
+.ins-start { min-width: 7rem; }
+.ins-dots { display: flex; flex-wrap: wrap; gap: .45rem; margin: .7rem 0; }
+.ins-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); background: var(--panel-2); transition: background .05s; }
+.ins-dot.l2 { width: 28px; height: 28px; border-color: var(--accent); }
+.ins-dot.l1 { border-color: var(--accent-strong); }
+.ins-dot.on { background: var(--warn); border-color: var(--warn); }
+.ins-dot.l2.on { background: var(--accent); border-color: var(--accent); }
+.ins-terms { margin-top: .6rem; }
+.ins-terms summary { cursor: pointer; font-weight: 600; }
+.ins-terms table { border-collapse: collapse; margin-top: .4rem; font-size: .9rem; }
+.ins-terms th, .ins-terms td { border-bottom: 1px solid var(--line); padding: .25rem .6rem; text-align: left; }
+@media (prefers-reduced-motion: reduce) { .ins-dot { transition: none; } }
