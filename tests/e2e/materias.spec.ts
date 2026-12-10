@@ -12,7 +12,7 @@ test('el inicio presenta las cinco materias, sin la lista de todos los temas', a
   await expect(picker.getByRole('link')).toHaveText([/Álgebra superior/, /Cálculo/, /Geometría analítica/, /Programación 1/, /Teoría musical/]);
   await expect(picker).not.toContainText('Próximamente');
   await expect(picker.getByRole('link', { name: /Cálculo/ })).not.toContainText('Próximamente');
-  await expect(picker.getByRole('link', { name: /Teoría musical/ })).toContainText('10 temas');
+  await expect(picker.getByRole('link', { name: /Teoría musical/ })).toContainText('11 temas');
   // Los temas están en la página de cada materia, no en el inicio.
   await expect(page.locator('.topic-card')).toHaveCount(0);
   // Sin ejercicio a la vista: ni panel, ni teclado, ni tipo activo en el panel lateral.
@@ -108,19 +108,19 @@ test('el panel lateral muestra solo la materia actual, por unidades, y busca en 
   if (info.project.name === 'movil') await page.locator('.menu-btn').click();
   const side = page.locator('.side');
   await expect(side.getByRole('navigation', { name: 'Materia de la lista' }).locator('a.active')).toHaveText('Música');
-  await expect(side.locator('.side-unit:visible')).toHaveText(['Lectura y ritmo', 'Intervalos, escalas y tonalidades', 'Acordes y armonía', 'Forma y oído']);
-  await expect(side.locator('.grp:visible')).toHaveCount(10);
+  await expect(side.locator('.side-unit:visible')).toHaveText(['Lectura y ritmo', 'Intervalos, escalas y tonalidades', 'Acordes, armonía y contrapunto', 'Forma y oído']);
+  await expect(side.locator('.grp:visible')).toHaveCount(11);
   // La búsqueda incluye las demás materias.
   await side.getByRole('searchbox', { name: 'Buscar tipo de ejercicio' }).fill('derivada por definición');
   await expect(side.locator('.type:visible')).toHaveCount(1);
   await side.getByRole('searchbox', { name: 'Buscar tipo de ejercicio' }).fill('');
-  await expect(side.locator('.grp:visible')).toHaveCount(10);
+  await expect(side.locator('.grp:visible')).toHaveCount(11);
 });
 
 test('la página de una materia agrupa sus temas por unidad', async ({ page }) => {
   await page.goto('/#materia/teoria-musical');
   await expect(page.locator('.home-title')).toHaveText('Teoría musical', { timeout: 20_000 });
-  await expect(page.locator('.unit-title')).toHaveText(['Lectura y ritmo', 'Intervalos, escalas y tonalidades', 'Acordes y armonía', 'Forma y oído']);
-  await expect(page.locator('.topic-card')).toHaveCount(10);
+  await expect(page.locator('.unit-title')).toHaveText(['Lectura y ritmo', 'Intervalos, escalas y tonalidades', 'Acordes, armonía y contrapunto', 'Forma y oído']);
+  await expect(page.locator('.topic-card')).toHaveCount(11);
   await axe(page);
 });

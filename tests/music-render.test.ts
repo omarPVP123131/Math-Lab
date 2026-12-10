@@ -26,13 +26,18 @@ function expected(spec: StaffSpec): Want[] {
   for (const c of spec.cols) {
     if (c.bar) { out.push({ bar: c.bar }); continue; }
     if (c.rest) { out.push({ rest: `${c.dur ?? 'w'}${'.'.repeat(c.dots ?? 0)}` }); continue; }
+    // Silencio en un solo pentagrama (el contrapunto de 4.ª especie empieza con silencio de blanca).
+    if (c.rs !== undefined) out.push({ rest: `${c.dur ?? 'w'}` });
     if (!c.n?.length) continue;
-    out.push({ notes: c.n.map(n => `${norm(n.p)}@${n.s ?? 0}`).sort(), dur: c.dur ?? 'w', dots: c.dots ?? 0, marks: c.n.filter(n => n.mark).map(n => norm(n.p)).sort() });
+    // Figura de la columna: la más corta de sus notas (cada nota puede tener la suya, como la redonda del cantus).
+    const ORDER = ['32', '16', '8', 'q', 'h', 'w'];
+    const cd = c.n.map(n => n.d ?? c.dur ?? 'w').sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))[0];
+    out.push({ notes: c.n.map(n => `${norm(n.p)}@${n.s ?? 0}${(n.d ?? c.dur ?? 'w') !== cd ? `:${n.d ?? c.dur ?? 'w'}` : ''}`).sort(), dur: cd, dots: c.dots ?? 0, marks: c.n.filter(n => n.mark).map(n => norm(n.p)).sort() });
   }
   return out;
 }
 function got(items: ReadItem[]): Want[] {
-  return items.map(i => 'bar' in i ? { bar: i.bar } : 'rest' in i ? { rest: `${i.rest}${'.'.repeat(i.dots)}` } : { notes: i.notes.map(n => `${norm(n.p)}@${n.s}`).sort(), dur: i.dur, dots: i.dots, marks: i.notes.filter(n => n.mark).map(n => norm(n.p)).sort() });
+  return items.map(i => 'bar' in i ? { bar: i.bar } : 'rest' in i ? { rest: `${i.rest}${'.'.repeat(i.dots)}` } : { notes: i.notes.map(n => `${norm(n.p)}@${n.s}${n.d ? `:${n.d}` : ''}`).sort(), dur: i.dur, dots: i.dots, marks: i.notes.filter(n => n.mark).map(n => norm(n.p)).sort() });
 }
 const show = (w: Want[]) => w.map(x => 'bar' in x ? '|' : 'rest' in x ? `r${x.rest}` : `${x.notes.join('+')}:${x.dur}${'.'.repeat(x.dots)}${x.marks.length ? '*' : ''}`).join(' ');
 
@@ -76,6 +81,13 @@ for (const g of GENERATORS.filter(x => /^m[a-z]-/.test(x.id) && (!ONLY || ONLY.i
 // La armadura de cada tonalidad en cada clave, como la leería un músico.
 for (const clef of ['treble', 'french', 'bass', 'baritone', 'soprano', 'mezzo', 'alto', 'tenor'] as const)
   for (let k = -7; k <= 7; k++) checkStaff({ clefs: [clef], key: k, cols: [{ n: [{ p: 'C4' }] }] }, `armadura ${k} en ${clef}`, `armadura-${clef}`);
+// Ligaduras de prolongación a través de la barra: la nota ligada conserva su alteración sin repetirla, y las
+// figuras de cada pentagrama (blancas sobre la redonda del cantus, silencio de blanca en un solo pentagrama).
+checkStaff({ clefs: ['treble', 'bass'], cols: [
+  { dur: 'h', rs: 0, n: [{ p: 'C3', s: 1, d: 'w' }] }, { dur: 'h', n: [{ p: 'F#4', s: 0, tie: true }] }, { bar: 'single' },
+  { dur: 'h', n: [{ p: 'F#4', s: 0 }, { p: 'D3', s: 1, d: 'w' }] }, { dur: 'h', n: [{ p: 'Bb4', s: 0, tie: true }] }, { bar: 'single' },
+  { dur: 'h', n: [{ p: 'Bb4', s: 0 }, { p: 'E3', s: 1, d: 'w' }] }, { dur: 'h', n: [{ p: 'A4', s: 0 }] }, { bar: 'final' },
+] }, 'ligaduras y figuras por pentagrama', 'ligaduras');
 
 for (const [k, n] of seen) if (n > 3) console.log(`   … ${k}: ${n} fallos en total`);
 console.log(`pentagramas: ${staffs} leídos, ${fails} fallos`);

@@ -189,6 +189,107 @@ function degreeOfChord(ps: Pt[], key: { t: Pt; minor: boolean }) {
 }
 const FUNC = ['tónica', 'subdominante', '?', 'subdominante', 'dominante', 'tónica', 'dominante'];
 
+// ── Contrapunto (reglas escritas aquí, sin src/core/music) ────────────────────
+const simpleNum = (num: number) => num > 8 ? mod(num - 1, 7) + 1 : num;
+/** Intervalo armónico entre las dos voces (de la grave a la aguda) y su clase: p8, p5, imp o dis. */
+function cpv(above: boolean, cp: Pt, cf: Pt) {
+  let lo = above ? cf : cp, hi = above ? cp : cf;
+  const cross = dia(hi) < dia(lo) || (dia(hi) === dia(lo) && semis(hi) < semis(lo));
+  if (cross) [lo, hi] = [hi, lo];
+  const iv = interval(lo, hi), s = simpleNum(iv.num);
+  const cls = iv.q === 'J' && (s === 1 || s === 8) ? 'p8' : iv.q === 'J' && s === 5 ? 'p5' : (iv.q === 'M' || iv.q === 'm') && (s === 3 || s === 6) ? 'imp' : 'dis';
+  return { ...iv, cross, unison: semis(lo) === semis(hi) && dia(lo) === dia(hi), cls };
+}
+interface CpM { i: number; bar: number; k: number; strong: boolean; attack: boolean }
+/** Momentos: la nota i del contrapunto suena contra el compás `bar`, en la posición k del compás. */
+function cpMoments(sp: number, n: number): CpM[] {
+  const L = sp === 1 ? n : sp === 2 ? 2 * n - 1 : sp === 3 ? 4 * n - 3 : n, out: CpM[] = [];
+  for (let i = 0; i < L; i++) {
+    if (i === L - 1) { out.push({ i, bar: n - 1, k: 0, strong: true, attack: true }); continue; }
+    if (sp === 1) out.push({ i, bar: i, k: 0, strong: true, attack: true });
+    else if (sp === 2 || sp === 3) { const per = sp === 2 ? 2 : 4; out.push({ i, bar: Math.floor(i / per), k: i % per, strong: i % per === 0, attack: true }); }
+    else { out.push({ i, bar: i, k: 1, strong: false, attack: true }); if (i + 1 <= n - 2) out.push({ i, bar: i + 1, k: 0, strong: true, attack: false }); }
+  }
+  return out.sort((a, b) => a.bar - b.bar || a.k - b.k);
+}
+const ERR_TXT: Record<string, string> = { par5: 'Quintas paralelas', par8: 'Octavas paralelas', direct: 'Quinta u octava directa', dis: 'Disonancia no permitida', downPar: 'Quintas u octavas en tiempos fuertes', leap: 'Salto prohibido', rep: 'Nota repetida', unison: 'Unísono en medio', cross: 'Cruce de voces', susp: 'Retardo mal resuelto', start: 'Comienzo', end: 'Final', penult: 'Cadencia', len: 'Número de notas' };
+/** Faltas del contrapunto, como «Quintas paralelas (compases 3–4)» (compases desde 1). */
+function cpFaults(cf: Pt[], cp: Pt[], sp: number, above: boolean, tonic?: Pt): Set<string> {
+  const n = cf.length, ms = cpMoments(sp, n), out = new Set<string>();
+  if (ms.reduce((a, m) => Math.max(a, m.i), 0) + 1 !== cp.length) { out.add(ERR_TXT.len); return out; }
+  const att: CpM[] = []; for (const m of ms) if (m.attack) att[m.i] = m;
+  const lab = (c: string, b: number, b2?: number) => out.add(`${ERR_TXT[c]} (${b2 !== undefined && b2 !== b ? `compases ${b + 1}–${b2 + 1}` : `compás ${b + 1}`})`);
+  const L = cp.length;
+  for (const m of ms) {
+    const p = cp[m.i], c = cf[m.bar], v = cpv(above, p, c);
+    if (v.cross) lab('cross', m.bar);
+    if (v.unison && m.i !== 0 && m.i !== L - 1 && (sp === 1 || sp === 4 || m.strong)) lab('unison', m.bar);
+    if (v.cls !== 'dis') continue;
+    if (sp === 1 || (sp === 4 && m.attack) || (sp !== 4 && m.strong)) { lab('dis', m.bar); continue; }
+    if (sp === 4) {
+      const r = cp[m.i + 1], rv = cpv(above, r, c);
+      if (dia(r) - dia(p) !== -1 || rv.cls === 'dis' || (above && v.num === 2) || (!above && (v.num === 7 || v.num === 14))) lab('susp', m.bar);
+      continue;
+    }
+    const a = dia(p) - dia(cp[m.i - 1]), b = dia(cp[m.i + 1]) - dia(p);
+    if (Math.abs(a) === 1 && Math.abs(b) === 1 && a === b) continue;
+    if (sp === 3 && Math.abs(a) === 1 && a === -b && semis(cp[m.i + 1]) === semis(cp[m.i - 1])) continue;
+    if (sp === 3 && m.k === 1 && a === -1 && b === -2 && m.i + 2 < L && dia(cp[m.i + 2]) - dia(cp[m.i + 1]) === 1) continue;
+    lab('dis', m.bar);
+  }
+  for (let i = 1; i < L; i++) {
+    const m1 = att[i - 1], m2 = att[i];
+    if (m1.bar !== m2.bar) {
+      const v1 = cpv(above, cp[i - 1], cf[m1.bar]), v2 = cpv(above, cp[i], cf[m2.bar]);
+      const dCp = Math.sign(semis(cp[i]) - semis(cp[i - 1])), dCf = Math.sign(semis(cf[m2.bar]) - semis(cf[m1.bar]));
+      if (dCp !== 0 && (v1.cls === 'p5' || v1.cls === 'p8') && v1.cls === v2.cls) { if (sp === 4 || dCp === dCf) lab(v1.cls === 'p5' ? 'par5' : 'par8', m1.bar, m2.bar); }
+      else if (sp !== 4 && dCp !== 0 && dCp === dCf && (v2.cls === 'p5' || v2.cls === 'p8')) lab('direct', m1.bar, m2.bar);
+    }
+    const x = cp[i - 1], y = cp[i];
+    if (semis(x) === semis(y) && dia(x) === dia(y)) { lab('rep', m1.bar, m2.bar); continue; }
+    const iv = dia(x) <= dia(y) ? interval(x, y) : interval(y, x), up = dia(y) > dia(x);
+    if (!['J', 'M', 'm'].includes(iv.q) || iv.num === 7 || iv.num > 8 || (iv.num === 6 && (iv.q === 'M' || !up))) lab('leap', m1.bar, m2.bar);
+  }
+  if (sp === 2) for (let b = 1; b < n - 1; b++) {
+    const v1 = cpv(above, cp[2 * b - 2], cf[b - 1]), v2 = cpv(above, cp[2 * b], cf[b]);
+    if ((v1.cls === 'p5' || v1.cls === 'p8') && v1.cls === v2.cls && semis(cp[2 * b - 2]) !== semis(cp[2 * b])) lab('downPar', b - 1, b);
+  }
+  if (tonic) {
+    const v0 = cpv(above, cp[0], cf[att[0].bar]);
+    if (v0.cross || !(v0.cls === 'p8' || (above && v0.cls === 'p5'))) lab('start', att[0].bar);
+    if (mod(pc(tonic) - pc(cp[L - 2]), 12) !== 1 || mod(tonic.l - cp[L - 2].l, 7) !== 1) lab('penult', n - 2);
+    if (pc(cp[L - 1]) !== pc(tonic) || cpv(above, cp[L - 1], cf[n - 1]).cls !== 'p8' || dia(cp[L - 1]) - dia(cp[L - 2]) !== 1) lab('end', n - 1);
+  }
+  return out;
+}
+/** Lee el sistema de dos pentagramas de un contrapunto: cantus por compás y notas del contrapunto. */
+function readCp(sp: StaffSpec, above: boolean) {
+  const cpS = above ? 0 : 1, cfS = above ? 1 : 0;
+  const cf: Pt[] = [], cfMark: boolean[] = [];
+  const cp: { p: Pt; bar: number; k: number; cont: boolean; mark: boolean }[] = [];
+  let bar = 0, k = 0, tieOpen = false, ask: { bar: number; k: number } | null = null;
+  for (const c of sp.cols) {
+    if (c.bar) { if (cf.length) { bar++; k = 0; } continue; }
+    for (const nt of c.n ?? []) {
+      if ((nt.s ?? 0) === cfS) { cf[bar] = pt(nt.p); cfMark[bar] = !!nt.mark; }
+      else if ((nt.s ?? 0) === cpS) { cp.push({ p: pt(nt.p), bar, k, cont: tieOpen, mark: !!nt.mark }); tieOpen = !!nt.tie; }
+    }
+    if (c.label === '?') ask = { bar, k };
+    k++;
+  }
+  return { cf, cfMark, cp, ask };
+}
+const motionName = (a1: Pt, a2: Pt, b1: Pt, b2: Pt, above: boolean) => {
+  const da = Math.sign(semis(a2) - semis(a1)), db = Math.sign(semis(b2) - semis(b1));
+  if (da === 0 || db === 0) return 'oblicuo';
+  if (da !== db) return 'contrario';
+  return cpv(above, a1, b1).num === cpv(above, a2, b2).num ? 'paralelo' : 'directo';
+};
+const SPN = ['', 'primera', 'segunda', 'tercera', 'cuarta'];
+const speciesIn = (P: string) => SPN.findIndex((w, i) => i > 0 && new RegExp(`${w} especie`).test(P));
+const sideIn = (P: string) => !/abajo del cantus|contrapunto abajo/.test(P);
+function tonicIn(P: string): Pt { const m = P.match(/en ([A-G](?:#|b)?) (mayor|menor)/)!; return pt(m[1]); }
+
 // ── Oráculos por tipo ────────────────────────────────────────────────────────
 function oracle(ex: Exercise, id: string): Want {
   const P = plain(ex.prompt);
@@ -471,6 +572,15 @@ function oracle(ex: Exercise, id: string): Want {
       if (degs.length === 1) return { choice: (l: string) => l.startsWith(`${degs[0]}.º`) };
       return { choice: degs.join(' – ') };
     }
+    case 'mo-dict': {
+      // Lo que suena después del acorde (eventos de una sola nota), y la primera nota tiene que ser la escrita.
+      const heard = ex.audio!.events.filter(e => e.p.length === 1).sort((a, b) => a.t - b.t).map(e => pt(e.p[0]));
+      const n = Number(P.match(/melodía \((\d+) notas\)/)![1]);
+      const chordEv = ex.audio!.events.find(e => e.p.length === 3)!.p.map(pt);
+      const tonic = pt(P.match(/tónica de ([A-G](?:#|b)?) (?:mayor|menor)/)![1]);
+      const okRef = pc(chordEv[0]) === pc(tonic) && semis(heard[0]) === semis(flat[0]) && name(heard[0]) === name(flat[0]) && heard.length === n && pc(heard[n - 1]) === pc(tonic);
+      return { notes: okRef ? heard : [], mode: 'seq' };
+    }
     case 'mo-melody': {
       const heard = ex.audio!.events.map(e => pt(e.p[0]));
       const diff = flat.findIndex((p, i) => semis(p) !== semis(heard[i]));
@@ -520,6 +630,64 @@ function oracle(ex: Exercise, id: string): Want {
         if (!durSame && same(mi, ri)) cands.push(V[resp[0].d ?? 'w'] > V[mdur[0] ?? 'w'] ? 'aumentación' : 'disminución');
       }
       return { choice: (l: string) => cands.includes(l) };
+    }
+    case 'mc-write': {
+      // Cualquier contrapunto correcto vale: se comprueba que la solución oficial cumpla las reglas.
+      const above = sideIn(P), spc = speciesIn(P);
+      const { cf } = readCp(sp!, above);
+      const spec = ex.answer as Extract<AnswerSpec, { kind: 'notes' }>;
+      const sol = spec.target.map(pt);
+      const f = cpFaults(cf, sol, spc, above, tonicIn(P));
+      const n = Number(P.match(/Son (\d+) notas/)![1]);
+      return { notes: f.size || n !== sol.length ? [{ l: 0, a: 9, o: 0 }] : sol, mode: 'seq', ...(f.size ? { errs: [...f] } : {}) } as never;
+    }
+    case 'mc-err': {
+      const above = sideIn(P), spc = speciesIn(P);
+      const r = readCp(sp!, above);
+      const f = cpFaults(r.cf, r.cp.filter(x => !x.cont).map(x => x.p), spc, above);
+      // Ninguna opción puede nombrar un compás que no existe.
+      const opts = (ex.answer as Extract<AnswerSpec, { kind: 'choice' }>).options.map(o => lbl(o.label));
+      if (opts.some(o => (o.match(/\d+/g) ?? []).some(x => Number(x) > r.cf.length))) return { choice: `? opción con un compás inexistente: ${opts.join(' / ')}` };
+      return { choice: (l: string) => f.has(l) };
+    }
+    case 'mc-int': {
+      const parts: Record<string, Want> = {};
+      const pp = (ex.answer as Extract<AnswerSpec, { kind: 'proof' }>).parts;
+      const keys = pp.map(x => x.key).join();
+      const above = sideIn(P);
+      const r = readCp(sp!, above);
+      if (keys === 'iv,mov') {
+        const [x, y] = r.cp.filter(c => c.mark);
+        const v = cpv(above, x.p, r.cf[x.bar]);
+        parts.iv = { choice: ivName(v.num, v.q) };
+        parts.mov = { choice: motionName(x.p, y.p, r.cf[x.bar], r.cf[y.bar], above) };
+      } else if (keys === 'mov,ok') {
+        const [x, y] = r.cp;
+        const v1 = cpv(above, x.p, r.cf[0]), v2 = cpv(above, y.p, r.cf[1]);
+        const mo = motionName(x.p, y.p, r.cf[0], r.cf[1], above);
+        const same = mo === 'paralelo' || mo === 'directo';
+        parts.mov = { choice: mo };
+        parts.ok = { choice: v1.cls === 'dis' ? '?' : v2.cls === 'dis' ? 'Disonancia' : same && v1.cls === 'p5' && v2.cls === 'p5' ? 'Quintas paralelas' : same && v1.cls === 'p8' && v2.cls === 'p8' ? 'Octavas paralelas' : same && (v2.cls === 'p5' || v2.cls === 'p8') ? 'Quinta u octava directa' : 'Correcto' };
+      } else if (keys === 'iv,role') {
+        const i = r.cp.findIndex(c => c.mark), x = r.cp[i];
+        const v = cpv(above, x.p, r.cf[x.bar]);
+        parts.iv = { choice: ivName(v.num, v.q) };
+        const a = dia(x.p) - dia(r.cp[i - 1].p), b = dia(r.cp[i + 1].p) - dia(x.p);
+        parts.role = { choice: v.cls !== 'dis' ? 'consonancia' : Math.abs(a) === 1 && a === b ? 'nota de paso' : Math.abs(a) === 1 && a === -b ? 'bordadura' : a === -1 && b === -2 ? 'cambiata' : '?' };
+      } else if (keys === 'kind,res') {
+        // La nota ligada (resaltada, en el tiempo fuerte) resuelve bajando un grado, con la armadura.
+        const x = r.cp.find(c => c.mark && c.cont)!;
+        const v = cpv(above, x.p, r.cf[x.bar]);
+        let a = v.num, b = above ? a - 1 : a + 1;
+        while (above ? a >= 10 : a >= 9) { a -= 7; b -= 7; }
+        parts.kind = { choice: v.cls === 'dis' ? `Retardo ${a}-${b}` : 'Síncopa consonante' };
+        const q = fromDia(dia(x.p) - 1);
+        const sig = signature(sp!.key ?? 0).find(s => s[0] === LET[q.l]);
+        q.a = sig ? (sig[1] === '#' ? 1 : -1) : 0;
+        parts.res = { choice: name(q) };
+        if (!r.ask) parts.res = { choice: '?' };
+      }
+      return { parts };
     }
     case 'mh-voice': {
       // Voces en el orden escrito: bajo, tenor (pentagrama inferior), contralto, soprano.

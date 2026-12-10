@@ -186,6 +186,9 @@ export const ANSWER_KINDS_DATA: Readonly<Record<string, readonly AnswerSpec['kin
   "mh-sec": ["choice","notes"],
   "mh-chrom": ["notes","choice"],
   "mh-mod": ["choice"],
+  "mc-int": ["proof"],
+  "mc-err": ["choice"],
+  "mc-write": ["notes"],
   "mf-motif": ["choice","notes"],
   "mf-form": ["choice"],
   "mo-int": ["choice"],
@@ -194,5 +197,6 @@ export const ANSWER_KINDS_DATA: Readonly<Record<string, readonly AnswerSpec['kin
   "mo-cad": ["choice"],
   "mo-degree": ["choice"],
   "mo-melody": ["integer"],
+  "mo-dict": ["notes"],
   "mo-meter": ["choice"],
 };

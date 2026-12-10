@@ -87,7 +87,7 @@ export interface StaffLayout {
 }
 export interface StaffOptions { /** aumento sobre las unidades del dibujo (1.6 por omisión) */ scale?: number; /** columna extra con una nota fantasma (entrada con el ratón) */ ghost?: { pos: number; alt: number; s?: number; col?: number }; minWidth?: number; selected?: number; /** texto accesible (por omisión, la descripción del pentagrama); `null` = decorativo */ label?: string | null }
 
-interface Placed { pos: number; alt: number; showAcc: number | null; p: FullPitch; mark?: boolean; s: number }
+interface Placed { pos: number; alt: number; showAcc: number | null; p: FullPitch; mark?: boolean; s: number; d: Dur; tie?: boolean }
 
 /** Una plica: notas que une (posiciones), dirección, punta (en posiciones) y x. */
 interface StemPlan { s: number; ps: number[]; up: boolean; tip: number; x: number; flags: number; beamed: boolean }
@@ -109,6 +109,12 @@ function braceGlyph(x: number, yt: number, w: number, hh: number): string {
   const d = `M${X(1)},${Y(0)} C${X(0.35)},${Y(0.03)} ${X(0.75)},${Y(0.44)} ${X(0)},${Y(0.5)} C${X(0.75)},${Y(0.56)} ${X(0.35)},${Y(0.97)} ${X(1)},${Y(1)} `
     + `C${X(0.6)},${Y(0.95)} ${X(1.05)},${Y(0.55)} ${X(0.25)},${Y(0.5)} C${X(1.05)},${Y(0.45)} ${X(0.6)},${Y(0.05)} ${X(1)},${Y(0)} Z`;
   return `<path class="brace" d="${d}" fill="currentColor"/>`;
+}
+
+/** Lado de la ligadura: contrario a la plica (las redondas, según su altura en el pentagrama). */
+function tieUp(L: { stems: StemPlan[] }, p: Placed): boolean {
+  const st = L.stems.find(q => q.s === p.s && q.ps.includes(p.pos));
+  return st ? !st.up : p.pos >= 4;
 }
 
 export function layoutStaff(spec: StaffSpec, o: StaffOptions = {}): StaffLayout {
@@ -135,6 +141,8 @@ export function layoutStaff(spec: StaffSpec, o: StaffOptions = {}): StaffLayout 
   interface ColLayout { x: number; w: number; placed: Placed[]; col: StaffCol; off: Map<Placed, number>; accX: Map<Placed, number>; stems: StemPlan[] }
   const cols: ColLayout[] = [];
   const measureAlt = new Map<string, number>();
+  // Notas ligadas que esperan su continuación (pentagrama y altura): la continuación no repite la alteración.
+  let tied = new Set<string>();
   const all = [...spec.cols];
   if (o.ghost && o.ghost.col === undefined) all.push({ n: [], dur: 'w' });
   all.forEach(c => {
@@ -144,11 +152,12 @@ export function layoutStaff(spec: StaffSpec, o: StaffOptions = {}): StaffLayout 
       const pos = posIn(n.fp, s);
       const k = `${s}:${dia(n.fp)}`;
       const current = measureAlt.has(k) ? measureAlt.get(k)! : keyAlt(key, n.fp.step);
-      const showAcc = current === n.fp.alt ? null : n.fp.alt;
-      return { pos, alt: n.fp.alt, showAcc, p: n.fp, mark: n.mark, s };
+      const cont = tied.has(`${s}:${n.p}`);
+      const showAcc = current === n.fp.alt || cont ? null : n.fp.alt;
+      return { pos, alt: n.fp.alt, showAcc, p: n.fp, mark: n.mark, s, d: n.d ?? c.dur ?? 'w', ...(n.tie ? { tie: true } : {}) };
     });
     for (const pl of placed) measureAlt.set(`${pl.s}:${dia(pl.p)}`, pl.alt);
-    const dur = c.dur ?? 'w';
+    tied = new Set(notesOf(c).filter(n => n.tie).map(n => `${n.s ?? 0}:${n.p}`));
     // Cabezas corridas y plicas, por pentagrama. En un sistema de varios pentagramas, dos notas en un mismo
     // pentagrama son dos voces (soprano y contralto, tenor y bajo): plica arriba la de arriba, abajo la de abajo.
     const off = new Map<Placed, number>();
@@ -156,7 +165,7 @@ export function layoutStaff(spec: StaffSpec, o: StaffOptions = {}): StaffLayout 
     for (let s = 0; s < staves; s++) {
       const ps = placed.filter(p => p.s === s).sort((a, b) => a.pos - b.pos);
       if (!ps.length) continue;
-      const voices = staves > 1 && ps.length === 2 && dur !== 'w';
+      const voices = staves > 1 && ps.length === 2 && ps[0].d !== 'w';
       if (voices) {
         const [lo, hi] = ps;
         if (hi.pos - lo.pos <= 1) off.set(hi, hi.pos === lo.pos ? 13 : 12);
@@ -189,16 +198,16 @@ export function layoutStaff(spec: StaffSpec, o: StaffOptions = {}): StaffLayout 
     const L: ColLayout = { x: x + extraL, w, placed, col: c, off, accX, stems: [] };
     const cx = L.x + 14;
     for (const pl of plans) {
-      const s = pl.s, ps = pl.ps;
-      if (dur === 'w') continue;
+      const s = pl.s, ps = pl.ps, sd = ps[0].d;
+      if (sd === 'w') continue;
       if (pl.voices) {
         const [lo, hi] = ps;
-        L.stems.push({ s, ps: [hi.pos], up: true, tip: hi.pos + 7, x: cx + (off.get(hi) ?? 0) + 5.7, flags: FLAGS[dur] ?? 0, beamed: false });
-        L.stems.push({ s, ps: [lo.pos], up: false, tip: lo.pos - 7, x: cx - 5.7, flags: FLAGS[dur] ?? 0, beamed: false });
+        L.stems.push({ s, ps: [hi.pos], up: true, tip: hi.pos + 7, x: cx + (off.get(hi) ?? 0) + 5.7, flags: FLAGS[sd] ?? 0, beamed: false });
+        L.stems.push({ s, ps: [lo.pos], up: false, tip: lo.pos - 7, x: cx - 5.7, flags: FLAGS[sd] ?? 0, beamed: false });
         continue;
       }
       const up = pl.up;
-      L.stems.push({ s, ps: ps.map(p => p.pos), up, tip: up ? Math.max(ps[ps.length - 1].pos + 7, 4) : Math.min(ps[0].pos - 7, 4), x: up ? cx + 5.7 : cx - 5.7, flags: FLAGS[dur] ?? 0, beamed: false });
+      L.stems.push({ s, ps: ps.map(p => p.pos), up, tip: up ? Math.max(ps[ps.length - 1].pos + 7, 4) : Math.min(ps[0].pos - 7, 4), x: up ? cx + 5.7 : cx - 5.7, flags: FLAGS[sd] ?? 0, beamed: false });
     }
     cols.push(L);
     x += w;
@@ -280,6 +289,7 @@ export function layoutStaff(spec: StaffSpec, o: StaffOptions = {}): StaffLayout 
   });
   for (const L of cols) {
     for (const p of L.placed) grow(p.s, p.pos + (p.showAcc !== null ? ACC_EXT[p.showAcc].up : 0.9), p.pos - (p.showAcc !== null ? ACC_EXT[p.showAcc].dn : 0.9), true);
+    for (const p of L.placed) if (p.tie) { const up = tieUp(L, p); grow(p.s, up ? p.pos + 3.2 : p.pos, up ? p.pos : p.pos - 3.2, true); }
     for (const q of L.stems) {
       const extra = q.beamed ? 1 : q.flags ? 1 : 0;
       if (q.up) hi[q.s] = Math.max(hi[q.s], Math.ceil(q.tip) + extra); else lo[q.s] = Math.min(lo[q.s], Math.floor(q.tip) - extra);
@@ -338,6 +348,7 @@ export function layoutStaff(spec: StaffSpec, o: StaffOptions = {}): StaffLayout 
     const cx = L.x + 14;
     const dur = c.dur ?? 'w';
     const sel = o.selected === ci ? ' sel' : '';
+    if (c.rs !== undefined) out.push(restGlyph(dur, cx, y(4, c.rs)));
     if (c.rest) {
       out.push(restGlyph(dur, cx, y(4)));
       // Puntillo del silencio: en el tercer espacio.
@@ -349,10 +360,21 @@ export function layoutStaff(spec: StaffSpec, o: StaffOptions = {}): StaffLayout 
       const offs = ps.map(p => L.off.get(p) ?? 0);
       for (const [i, p] of ps.entries()) {
         out.push(ledger(cx + offs[i], p.pos, s));
-        out.push(head(dur, cx + offs[i], y(p.pos, s), `nh${p.mark ? ' mk' : ''}${sel}`));
+        out.push(head(p.d, cx + offs[i], y(p.pos, s), `nh${p.mark ? ' mk' : ''}${sel}`));
         for (let k = 0; k < (c.dots ?? 0); k++) out.push(dot(cx + 11 + Math.max(0, ...offs) + k * 5, y(p.pos % 2 === 0 ? p.pos + 1 : p.pos, s)));
       }
       for (const p of ps) { const dx = L.accX.get(p); if (dx !== undefined) out.push(accGlyph(p.showAcc!, cx + dx, y(p.pos, s))); }
+      // Ligaduras de prolongación: arco del lado contrario a la plica, hasta la misma nota de la columna siguiente
+      // (o hasta el final del renglón si la continuación está en el siguiente).
+      for (const [i, p] of ps.entries()) {
+        if (!p.tie) continue;
+        const nxt = cols.slice(ci + 1).find(K => !K.col.bar && K.placed.length);
+        const to = nxt?.placed.find(q => q.s === s && q.pos === p.pos && q.alt === p.alt);
+        const x1 = cx + offs[i] + 7, x2 = to ? nxt!.x + 14 + (nxt!.off.get(to) ?? 0) - 7 : width - 6;
+        const up = tieUp(L, p), yy = y(p.pos, s) + (up ? -5 : 5), k = up ? -1 : 1, bow = Math.min(9, 3 + (x2 - x1) * 0.06);
+        const xm = (x1 + x2) / 2;
+        out.push(`<path class="tie" d="M${x1.toFixed(2)},${yy.toFixed(2)} Q${xm.toFixed(2)},${(yy + k * bow * 2).toFixed(2)} ${x2.toFixed(2)},${yy.toFixed(2)} Q${xm.toFixed(2)},${(yy + k * (bow * 2 - 2.6)).toFixed(2)} ${x1.toFixed(2)},${yy.toFixed(2)}Z" fill="currentColor"/>`);
+      }
     }
     // Plicas y corchetes (las notas con barra no llevan corchete).
     for (const q of L.stems) {

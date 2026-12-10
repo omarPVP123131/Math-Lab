@@ -21,10 +21,12 @@ test.skip(({ isMobile }) => isMobile, 'una sola pasada basta: la lógica no depe
 
 const norm = (p: string) => pcode(P(p) as never);
 function summary(items: ReadItem[]): string {
-  return items.map(i => 'bar' in i ? '|' : 'rest' in i ? `r${i.rest}${'.'.repeat(i.dots)}` : `${i.notes.map(n => `${norm(n.p)}@${n.s}`).sort().join('+')}:${i.dur}${'.'.repeat(i.dots)}`).join(' ');
+  return items.map(i => 'bar' in i ? '|' : 'rest' in i ? `r${i.rest}${'.'.repeat(i.dots)}` : `${i.notes.map(n => `${norm(n.p)}@${n.s}${n.d ? `:${n.d}` : ''}`).sort().join('+')}:${i.dur}${'.'.repeat(i.dots)}`).join(' ');
 }
+/** Figura de una columna: la más corta de sus notas (cada nota puede tener la suya, como la redonda del cantus). */
+const colDur = (c: StaffSpec['cols'][number]) => (c.n ?? []).map(n => n.d ?? c.dur ?? 'w').sort((a, b) => ['32', '16', '8', 'q', 'h', 'w'].indexOf(a) - ['32', '16', '8', 'q', 'h', 'w'].indexOf(b))[0] ?? c.dur ?? 'w';
 function specSummary(spec: StaffSpec): string {
-  return spec.cols.flatMap(c => c.bar ? ['|'] : c.rest ? [`r${c.dur ?? 'w'}${'.'.repeat(c.dots ?? 0)}`] : c.n?.length ? [`${c.n.map(n => `${norm(n.p)}@${n.s ?? 0}`).sort().join('+')}:${c.dur ?? 'w'}${'.'.repeat(c.dots ?? 0)}`] : []).join(' ');
+  return spec.cols.flatMap(c => c.bar ? ['|'] : c.rest ? [`r${c.dur ?? 'w'}${'.'.repeat(c.dots ?? 0)}`] : c.n?.length ? [...(c.rs !== undefined ? [`r${c.dur ?? 'w'}`] : []), `${c.n.map(n => `${norm(n.p)}@${n.s ?? 0}${(n.d ?? c.dur ?? 'w') !== colDur(c) ? `:${n.d ?? c.dur ?? 'w'}` : ''}`).sort().join('+')}:${colDur(c)}${'.'.repeat(c.dots ?? 0)}`] : []).join(' ');
 }
 /** SVG del DOM con etiquetas vacías cerradas como las escribe layoutStaff. */
 const domSvg = (page: Page, sel: string) => page.locator(sel).first().evaluate(e => e.outerHTML.replace(/><\/(line|path|rect|circle)>/g, '/>'));
@@ -198,7 +200,7 @@ test('Teoría musical en el navegador: el clic en el pentagrama respeta la armad
 // respuesta correcta, dada en la página del examen, tiene que calificarse como correcta al entregar.
 for (const seed of [5, 23]) test(`Teoría musical en el navegador: simulacro con todas correctas (semilla ${seed})`, async ({ page }) => {
   test.setTimeout(240_000);
-  const c: ExamConfig = { area: 'music', topics: ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'harmony', 'chromatic', 'form', 'ear'], n: 12, level: 'mix', minutes: 0, seed };
+  const c: ExamConfig = { area: 'music', topics: ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'harmony', 'chromatic', 'counterpoint', 'form', 'ear'], n: 12, level: 'mix', minutes: 0, seed };
   const items = planExam(c);
   await page.goto(`/#simulacro/${encodeExam(c)}`);
   await page.getByRole('button', { name: 'Empezar', exact: true }).click({ timeout: 20_000 });

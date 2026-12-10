@@ -352,6 +352,14 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Modulación', 'A tonalidades vecinas (dominante, subdominante y sus relativas) con un acorde pivote común a las dos y una cadencia en la nueva.'),
     t('Préstamo modal', 'Acordes de la homónima menor en modo mayor: iv, ♭VI, ♭VII, ii°.'),
   ],
+  counterpoint: [
+    t('Consonancias a dos voces', 'Perfectas: unísono, 5.ª y 8.ª justas. Imperfectas: 3.ª y 6.ª mayores y menores. Disonancias: 2.ª, 7.ª, 4.ª justa (a dos voces), y todo intervalo aumentado o disminuido.'),
+    t('Movimientos', 'Paralelo (mismo intervalo), directo (misma dirección, otro intervalo), contrario y oblicuo. A una 5.ª u 8.ª justa se llega por movimiento contrario u oblicuo: nada de paralelas ni directas.'),
+    t('Principio y final', 'Arriba del cantus se empieza en 8.ª, 5.ª o unísono; abajo, en 8.ª o unísono. Se termina en 8.ª o unísono sobre la tónica, con la sensible subiendo por grado conjunto.'),
+    t('Especies', '1.ª: nota contra nota, todo consonante. 2.ª: dos blancas; la débil puede ser nota de paso. 3.ª: cuatro negras; nota de paso, bordadura o cambiata. 4.ª: síncopas; el retardo se prepara consonante y resuelve bajando un grado.'),
+    t('Retardos', 'Arriba del cantus: 7-6, 4-3 y 9-8 (no 2-1). Abajo: 2-3 y 4-5 (no 7-8). La cadencia de la 4.ª especie arriba es un 7-6 sobre el 2.º grado.'),
+    t('Melodía', 'Sin notas repetidas ni intervalos aumentados o disminuidos; sin 7.ªs ni saltos mayores que la 8.ª (6.ª solo menor ascendente); tras un salto grande, cambio de dirección; ámbito de una 10.ª como máximo.'),
+  ],
   form: [
     t('Frase y período', 'Semifrase (2 compases), frase (4), período = antecedente (termina en semicadencia) + consecuente (termina en cadencia auténtica).'),
     t('Formas', 'Binaria AB, ternaria ABA, rondó ABACA, tema con variaciones; sonata: exposición (tema 1 en la tónica, tema 2 en la dominante o la relativa), desarrollo y reexposición (todo en la tónica).'),

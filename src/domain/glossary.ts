@@ -1824,6 +1824,23 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     textPattern: /\bmodula|\bpivote\b/,
   },
   {
+    id: 'mu-species', section: 'counterpoint', tex: R`\text{1.ª} \quad \text{2.ª} \quad \text{3.ª} \quad \text{4.ª especie}`, name: 'Especies del contrapunto',
+    meaning: 'Contrapunto estricto a dos voces sobre un cantus firmus (melodía dada en redondas). 1.ª especie: nota contra nota. 2.ª: dos blancas por redonda. 3.ª: cuatro negras. 4.ª: síncopas (blancas ligadas de un compás al siguiente, con retardos). Todas terminan en unísono u octava sobre la tónica, con la sensible subiendo.',
+    example: 'Cantus Do3–Re3–Mi3–Re3–Do3; contrapunto de 1.ª especie arriba: Sol3–Fa3–Sol3–Si3–Do4 (intervalos 5, 3, 3, 6, 8).',
+    textPattern: /\bespecie\b|cantus firmus/,
+  },
+  {
+    id: 'mu-motion', section: 'counterpoint', tex: R`\text{paralelo, directo, contrario, oblicuo}`, name: 'Movimiento de las voces',
+    meaning: 'Paralelo: las dos voces van en la misma dirección y conservan el intervalo. Directo: misma dirección, otro intervalo. Contrario: una sube y la otra baja. Oblicuo: una se queda. A una 5.ª u 8.ª justa se llega por movimiento contrario u oblicuo (las paralelas y directas se evitan).',
+    textPattern: /movimiento (paralelo|directo|contrario|oblicuo)|\bdirecta\b/,
+  },
+  {
+    id: 'mu-susp-figs', section: 'counterpoint', tex: R`7\text{-}6 \quad 4\text{-}3 \quad 9\text{-}8 \quad 2\text{-}3`, name: 'Retardos (cuarta especie)',
+    meaning: 'Nota preparada como consonancia en el tiempo débil, ligada al tiempo fuerte siguiente donde es disonante, y que resuelve bajando un grado. Los números son el intervalo de la disonancia y el de la resolución con el cantus: arriba 7-6, 4-3, 9-8; abajo 2-3, 4-5.',
+    example: 'Contra Re del cantus, un Do ligado (7.ª) que baja a Si (6.ª): retardo 7-6.',
+    textPattern: /\bretardo\b|\bsíncopa/,
+  },
+  {
     id: 'mu-motif', section: 'form', tex: R`\text{motivo, inversión, retrogradación}`, name: 'Transformaciones del motivo',
     meaning: 'Transposición: el motivo en otra altura. Inversión: los intervalos cambian de dirección (tonal, por grados; real, con los intervalos exactos). Retrogradación: de la última nota a la primera. Aumentación y disminución: las mismas notas con duraciones el doble o la mitad.',
     textPattern: /\bmotivo\b|\bretrogradación\b|\baumentación\b|\bdisminución\b/,

@@ -8,8 +8,9 @@ import { keyGenerators } from './keys';
 import { chordGenerators } from './chords';
 import { harmonyGenerators } from './harmony';
 import { chromaticGenerators } from './chromatic';
+import { counterpointGenerators } from './counterpoint';
 import { formGenerators } from './form';
 import { earGenerators } from './ear';
 import type { Generator } from '../types';
 
-export const musicGenerators: readonly Generator[] = [...readingGenerators, ...rhythmGenerators, ...intervalGenerators, ...scaleGenerators, ...keyGenerators, ...chordGenerators, ...harmonyGenerators, ...chromaticGenerators, ...formGenerators, ...earGenerators];
+export const musicGenerators: readonly Generator[] = [...readingGenerators, ...rhythmGenerators, ...intervalGenerators, ...scaleGenerators, ...keyGenerators, ...chordGenerators, ...harmonyGenerators, ...chromaticGenerators, ...counterpointGenerators, ...formGenerators, ...earGenerators];

@@ -9,7 +9,7 @@ export type ReadDur = 'w' | 'h' | 'q' | '8' | '16' | '32';
 export type ReadItem =
   | { bar: 'single' | 'double' | 'final'; x: number }
   | { rest: ReadDur; dots: number; x: number }
-  | { notes: { p: string; s: number; mark: boolean }[]; dur: ReadDur; dots: number; x: number };
+  | { notes: { p: string; s: number; mark: boolean; d?: ReadDur }[]; dur: ReadDur; dots: number; x: number };
 export interface StaffReading { clefs: ReadClef[]; key: number; time?: [number, number]; items: ReadItem[]; problems: string[] }
 
 const STEPS = 'CDEFGAB';
@@ -58,7 +58,8 @@ export function readStaff(svg: string): StaffReading {
   const lines: Line[] = []; const accs: Acc[] = []; const heads: Head[] = []; const clefEls: { type: 'G' | 'F' | 'C'; y: number; idx: number }[] = [];
   const texts: { cls: string; x: number; y: number; t: string }[] = [];
   const flags: { x: number; y: number }[] = []; const dots: { x: number; y: number }[] = [];
-  const rests: { dur: ReadDur; x: number; y: number }[] = []; const rects: { x: number; y: number; w: number; h: number; idx: number }[] = [];
+  const rests: { dur: ReadDur; x: number; y: number }[] = [];
+  const ties: { x1: number; x2: number; y: number }[] = []; const rects: { x: number; y: number; w: number; h: number; idx: number }[] = [];
   const smallCircles: { x: number; y: number }[] = [];
   const beams: { x1: number; y1: number; x2: number; y2: number; th: number }[] = [];
   els.forEach((el, idx) => {
@@ -84,6 +85,12 @@ export function readStaff(svg: string): StaffReading {
       const cls = attr(el, 'class') ?? '';
       const d = attr(el, 'd')!;
       if (cls === 'brace') return;
+      if (cls === 'tie') {
+        // Ligadura de prolongación: «M x1,y Q … x2,y Q … x1,y Z».
+        const m = d.match(/^M([-\d.]+),([-\d.]+) Q[-\d.]+,[-\d.]+ ([-\d.]+),([-\d.]+)/)!;
+        ties.push({ x1: num(m[1]), x2: num(m[3]), y: num(m[2]) });
+        return;
+      }
       if (cls === 'beam') {
         // Barra: paralelogramo «M x1,y1 L x2,y2 L x2,y2+g L x1,y1+g Z».
         const pts = d.replace(/Z/, '').slice(1).split('L').map(q => q.split(',').map(Number));
@@ -231,14 +238,25 @@ export function readStaff(svg: string): StaffReading {
   const items: ReadItem[] = [];
   const stems = lines.filter(l => near(l.w, 1.3) && near(l.x1, l.x2));
   const usedAcc = new Set<Acc>();
+  const ORDER: ReadDur[] = ['32', '16', '8', 'q', 'h', 'w'];
   const noteItems = cols.map(col => {
     const cx = Math.min(...col.map(h => h.x));
+    // Cada pentagrama de la columna tiene su figura (la redonda del cantus bajo dos blancas, por ejemplo).
+    const groups = new Map<number, Head[]>();
+    for (const h of col) { const s = headStaff(h.x, h.y); groups.set(s, [...(groups.get(s) ?? []), h]); }
+    const durOf = new Map<Head, ReadDur>();
+    for (const g of groups.values()) { const d = groupDur(g); for (const h of g) durOf.set(h, d); }
+    const dur = [...durOf.values()].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))[0];
+    const nd = dots.filter(d => !usedDots.has(d) && d.x > cx + 8 && d.x < cx + 40 && col.some(h => Math.abs(h.y - d.y) <= 5.5)).length;
+    const perHead = col.length ? Math.round(nd / col.length) : 0;
+    return { cx, col, dur, durOf, dots: perHead };
+  });
+  function groupDur(col: Head[]): ReadDur {
     const kinds = new Set(col.map(h => h.kind));
     if (kinds.size > 1) problems.push('cabezas de distinto tipo en un acorde');
     const kind = col[0].kind;
-    // Plica y corchetes: a 5.7 unidades a la derecha o a la izquierda de alguna cabeza de la columna.
-    const xs = col.map(h => h.x);
-    const stem = stems.find(l => xs.some(x => near(l.x1, x + 5.7, 1) || near(l.x1, x - 5.7, 1)));
+    // Plica y corchetes: a 5.7 unidades a la derecha o a la izquierda de alguna cabeza, y tocándola.
+    const stem = stems.find(l => col.some(h => (near(l.x1, h.x + 5.7, 1) || near(l.x1, h.x - 5.7, 1)) && h.y >= Math.min(l.y1, l.y2) - 4 && h.y <= Math.max(l.y1, l.y2) + 4));
     let dur: ReadDur;
     if (kind === 'w') { dur = 'w'; if (stem) problems.push('redonda con plica'); }
     else if (kind === 'hollow') { dur = 'h'; if (!stem) problems.push('blanca sin plica'); }
@@ -252,14 +270,13 @@ export function readStaff(svg: string): StaffReading {
       const nf = nb + nfl;
       dur = (['q', '8', '16', '32'] as ReadDur[])[nf] ?? '32';
     }
-    const nd = dots.filter(d => !usedDots.has(d) && d.x > cx + 8 && d.x < cx + 40 && col.some(h => Math.abs(h.y - d.y) <= 5.5)).length;
-    const perHead = col.length ? Math.round(nd / col.length) : 0;
-    return { cx, col, dur, dots: perHead };
-  });
+    return dur;
+  }
 
   // Alteraciones de cada nota y lectura con las reglas del compás.
   const events = [...bars.map(b => ({ x: b.x, b })), ...rests.map((r, i) => ({ x: r.x, r: { ...r, dots: restDots[i] } })), ...noteItems.map(n => ({ x: n.cx, n }))].sort((a, b) => a.x - b.x);
   let measure = new Map<string, number>();
+  const lastAlt = new Map<string, number>();   // última alteración de cada nota, sin borrar en la barra (ligaduras)
   for (const e of events) {
     if ('b' in e) { items.push(e.b); measure = new Map(); continue; }
     if ('r' in e) { items.push({ rest: e.r.dur, dots: e.r.dots, x: e.r.x }); continue; }
@@ -280,11 +297,19 @@ export function readStaff(svg: string): StaffReading {
     read.forEach(r => { if (!r.acc) { const twin = read.find(q => q !== r && q.acc && q.s === r.s && q.pos === r.pos); if (twin) r.acc = twin.acc; } });
     const notes = read.map(r => {
       const k = `${r.s}:${r.pt.dia}`;
-      const alt = r.acc ? r.acc.kind : measure.has(k) ? measure.get(k)! : keyAlt(r.pt.step);
+      // La nota a la que llega una ligadura conserva la alteración de la ligada, aunque haya barra en medio.
+      const tiedIn = !r.acc && lastAlt.has(k) && ties.some(t => Math.abs(t.x2 - (r.h.x - 7)) <= 4 && Math.abs(t.y - r.h.y) <= 6.5);
+      const alt = r.acc ? r.acc.kind : tiedIn ? lastAlt.get(k)! : measure.has(k) ? measure.get(k)! : keyAlt(r.pt.step);
       return { r, alt, k };
     });
-    for (const x of notes) measure.set(x.k, x.alt);
-    items.push({ notes: notes.map(x => ({ p: `${STEPS[x.r.pt.step]}${x.alt === 2 ? '##' : x.alt === 1 ? '#' : x.alt === -1 ? 'b' : x.alt === -2 ? 'bb' : ''}${x.r.pt.oct}`, s: x.r.s, mark: x.r.h.mark })), dur: n.dur, dots: n.dots, x: n.cx });
+    for (const x of notes) { measure.set(x.k, x.alt); lastAlt.set(x.k, x.alt); }
+    items.push({ notes: notes.map(x => ({ p: `${STEPS[x.r.pt.step]}${x.alt === 2 ? '##' : x.alt === 1 ? '#' : x.alt === -1 ? 'b' : x.alt === -2 ? 'bb' : ''}${x.r.pt.oct}`, s: x.r.s, mark: x.r.h.mark, ...(n.durOf.get(x.r.h) !== n.dur ? { d: n.durOf.get(x.r.h) } : {}) })), dur: n.dur, dots: n.dots, x: n.cx });
+  }
+  // Un silencio en un pentagrama y una nota en el otro, en la misma columna: el silencio primero (como en la
+  // especificación), aunque su dibujo quede unas unidades a la derecha.
+  for (let i = 0; i + 1 < items.length; i++) {
+    const a = items[i], c = items[i + 1];
+    if ('notes' in a && 'rest' in c && Math.abs(c.x - a.x) < 14) { items[i] = c; items[i + 1] = a; }
   }
   const orphan = noteAccs.filter(a => !usedAcc.has(a));
   if (orphan.length) problems.push(`${orphan.length} alteración(es) sin nota`);

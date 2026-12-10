@@ -6,6 +6,22 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.52.0] — 2026-12-10
+
+**Teoría musical: contrapunto por especies y dictado melódico escrito.**
+
+### Añadido
+
+- **Tema nuevo: Contrapunto por especies** (en la unidad «Acordes, armonía y contrapunto»), con los cuatro niveles, pentagrama de dos voces y sonido:
+  - **Intervalos, movimiento y disonancias** (`mc-int`): intervalo armónico y movimiento (paralelo, directo, contrario, oblicuo) en primera especie; si un enlace es correcto o tiene quintas u octavas paralelas, una directa o una disonancia; intervalo y papel de una nota de un tiempo débil (consonancia, nota de paso, bordadura, cambiata) en segunda y tercera especie; en Difícil, el retardo de una síncopa de cuarta especie (7-6, 4-3, 9-8; abajo 2-3, 4-5) y la nota a la que resuelve.
+  - **Encuentra el error** (`mc-err`): un contrapunto de primera a cuarta especie con exactamente una falta (quintas u octavas paralelas o directas, de tiempo fuerte a tiempo fuerte, disonancia mal tratada, salto prohibido, nota repetida, unísono, cruce, retardo mal resuelto); la solución la marca y muestra el contrapunto corregido.
+  - **Escribe el contrapunto** (`mc-write`): sobre un cantus firmus generado, arriba o abajo, en primera (Básico y Normal), segunda (Intermedio), tercera o cuarta especie (Difícil). Se califica con las **reglas de la especie**, no contra una sola solución: cualquier contrapunto correcto vale y, si no, la verificación dice el compás y la regla de cada falta. La solución muestra un contrapunto modelo con los intervalos bajo cada nota y el análisis de sus disonancias.
+- **Dictado melódico** (`mo-dict`, Entrenamiento auditivo): suena el acorde de tónica y una melodía de 5 a 8 notas; se escriben todas con su octava (la primera viene escrita). Pasos y terceras en Básico y Normal; saltos por el acorde de tónica y modo menor con la sensible en Intermedio y Difícil (en Difícil, también en clave de fa).
+- Pentagrama: figuras distintas en cada pentagrama de un mismo tiempo (la redonda del cantus bajo dos blancas o cuatro negras), **ligaduras de prolongación** (la nota ligada no repite su alteración) y silencios en un solo pentagrama. Los pentagramas de contrapunto numeran cada compás debajo, también en los fragmentos.
+- Pruebas de pentagramas (`tests/staff-reader.ts`): el lector del SVG lee la figura de cada pentagrama por separado dentro de una columna, los silencios de un solo pentagrama y las ligaduras a través de la barra (la nota ligada conserva su alteración).
+- Núcleo `src/core/music/counterpoint.ts`: reglas de cada especie con el compás de cada falta, búsqueda de soluciones, generación de cantus firmus y análisis de disonancias; formulario y glosario del tema; oráculo independiente de los tipos nuevos en `tests/music-oracle.test.ts` y pruebas de las reglas y la calificación en `tests/music.test.ts`.
+
+
 ## [0.51.0] — 2026-12-10
 
 **Calculadora y formulario por tema (todas las materias).**

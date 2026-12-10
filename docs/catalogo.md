@@ -4860,6 +4860,73 @@ Respuesta: $\text{d) }⟪G⟫\text{ mayor}$ · 3 pasos de solución · 2 pistas
 
 Respuesta: $\text{c) }⟪G⟫\text{ menor (o mayor)}$ · 3 pasos de solución · 2 pistas
 
+## Contrapunto por especies
+
+Notación del tema: [glosario](glosario.md#contrapunto-por-especies).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `mc-int` | Intervalos, movimiento y disonancias | Varios resultados, por partes |
+| `mc-err` | Encuentra el error | Opción múltiple |
+| `mc-write` | Escribe el contrapunto | Notas musicales (Do Re Mi… o C D E…, con alteraciones y, si se pide, octava) |
+
+### Intervalos, movimiento y disonancias (`mc-int`)
+
+Analizar dos voces: intervalo armónico y tipo de movimiento (paralelo, directo, contrario, oblicuo), si un enlace tiene quintas u octavas paralelas o directas, el papel de una disonancia (nota de paso, bordadura, cambiata) y los retardos de la cuarta especie con su resolución.
+
+**Ejemplo, nivel Básico** — `mc-int/1/7`
+
+> Analiza este contrapunto de primera especie (arriba del cantus) en ⟪C⟫ mayor: el intervalo del compás 5 y el movimiento hacia el compás 6 (resaltados).
+
+Respuesta: $\begin{aligned}&\text{Intervalo: octava justa} \\ &\text{Movimiento: contrario}\end{aligned}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mc-int/4/7`
+
+> Fragmento de un contrapunto de cuarta especie arriba del cantus, en ⟪C#⟫ menor. La nota ligada al tiempo fuerte del compás 3 (resaltada) es disonante: ¿qué retardo es y a qué nota resuelve?
+
+Respuesta: $\begin{aligned}&\text{Retardo 9-8} \\ &\text{Resuelve en }⟪E4⟫\end{aligned}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `iv`: Una de las opciones: "a" (sexta mayor); "b" (décima menor); "c" (tercera menor); "d" (quinta justa). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `mov`: Una de las opciones: "a" (oblicuo); "b" (directo); "c" (paralelo); "d" (contrario). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+
+### Encuentra el error (`mc-err`)
+
+Encontrar la única falta de un contrapunto de primera a cuarta especie: quintas u octavas paralelas o directas, disonancias mal tratadas, saltos prohibidos, notas repetidas, cruces o retardos mal resueltos.
+
+**Ejemplo, nivel Básico** — `mc-err/1/7`
+
+> Este contrapunto de primera especie, arriba del cantus firmus en ⟪F⟫ mayor, tiene **exactamente un error**. ¿Cuál es?
+
+Respuesta: $\text{Quintas paralelas (compases 1–2)}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mc-err/4/7`
+
+> Este contrapunto de tercera especie, arriba del cantus firmus en ⟪D⟫ mayor, tiene **exactamente un error**. ¿Cuál es?
+
+Respuesta: $\text{Disonancia no permitida (compás 2)}$ · 3 pasos de solución · 2 pistas
+
+### Escribe el contrapunto (`mc-write`)
+
+Escribir un contrapunto a dos voces sobre un cantus firmus, arriba o abajo, en primera, segunda, tercera o cuarta especie. Se califica con las reglas de la especie: cualquier solución correcta vale.
+
+**Ejemplo, nivel Básico** — `mc-write/1/7`
+
+> Escribe un contrapunto de **primera especie** (nota contra nota: una redonda contra cada redonda del cantus) **arriba** del cantus firmus, en ⟪F⟫ mayor. Son 6 notas. Cualquier contrapunto que cumpla las reglas de la especie es correcto. Escribe cada nota con su octava (índice científico: el do central es Do4).
+
+Respuesta: $\text{Una solución: }⟪C5⟫,\ ⟪Bb4⟫,\ ⟪C5⟫,\ ⟪G4⟫,\ ⟪E4⟫,\ ⟪F4⟫$ · 4 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Difícil** — `mc-write/4/7`
+
+> Escribe un contrapunto de **tercera especie** (cuatro negras contra cada redonda del cantus y una redonda al final) **arriba** del cantus firmus, en ⟪D⟫ mayor. Son 25 notas. Cualquier contrapunto que cumpla las reglas de la especie es correcto. Escribe cada nota con su octava (índice científico: el do central es Do4).
+
+Respuesta: $\text{Una solución: }⟪A3⟫,\ ⟪G3⟫,\ ⟪A3⟫,\ ⟪B3⟫,\ ⟪C#4⟫,\ ⟪B3⟫,\ ⟪C#4⟫,\ ⟪D4⟫,\ ⟪C#4⟫,\ ⟪B3⟫,\ ⟪C#4⟫,\ ⟪D4⟫,\ ⟪E4⟫,\ ⟪F#4⟫,\ ⟪G4⟫,\ ⟪E4⟫,\ ⟪D4⟫,\ ⟪C#4⟫,\ ⟪D4⟫,\ ⟪F#4⟫,\ ⟪G4⟫,\ ⟪F#4⟫,\ ⟪E4⟫,\ ⟪C#4⟫,\ ⟪D4⟫$ · 4 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Las notas separadas por espacios o comas, en orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Cada nota lleva su octava en índice científico: el do central es Do4 (C4). La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do#4`, `F#4 A4 C#5`, `Sib3`.
+
 ## Forma y análisis
 
 Notación del tema: [glosario](glosario.md#forma-y-análisis).
@@ -4917,6 +4984,7 @@ Notación del tema: [glosario](glosario.md#entrenamiento-auditivo).
 | `mo-cad` | Cadencias al oído | Opción múltiple |
 | `mo-degree` | Grados al oído | Opción múltiple |
 | `mo-melody` | Comparar melodía | Número entero |
+| `mo-dict` | Dictado melódico | Notas musicales (Do Re Mi… o C D E…, con alteraciones y, si se pide, octava) |
 | `mo-meter` | Compás al oído | Opción múltiple |
 
 ### Intervalos al oído (`mo-int`)
@@ -5018,6 +5086,26 @@ Respuesta: $8$ · 2 pasos de solución · 2 pistas
 Campos de respuesta:
 
 - `main`: Un número entero. Ejemplos: `42`.
+
+### Dictado melódico (`mo-dict`)
+
+Escuchar una melodía (después del acorde de tónica) y escribir todas sus notas con su octava; la primera nota se da escrita. Pasos, terceras y saltos por el acorde; en menor, con la sensible.
+
+**Ejemplo, nivel Básico** — `mo-dict/1/7`
+
+> Escucha el acorde de tónica de ⟪C⟫ mayor y después la melodía (5 notas). Escribe todas las notas de la melodía, también la primera, que ya está escrita en el pentagrama. Escribe cada nota con su octava (índice científico: el do central es Do4).
+
+Respuesta: $⟪C4⟫,\ ⟪D4⟫,\ ⟪C4⟫,\ ⟪B3⟫,\ ⟪C4⟫$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mo-dict/4/7`
+
+> Escucha el acorde de tónica de ⟪C⟫ mayor y después la melodía (8 notas). Escribe todas las notas de la melodía, también la primera, que ya está escrita en el pentagrama. Escribe cada nota con su octava (índice científico: el do central es Do4).
+
+Respuesta: $⟪E3⟫,\ ⟪C3⟫,\ ⟪B2⟫,\ ⟪A2⟫,\ ⟪E3⟫,\ ⟪G2⟫,\ ⟪G3⟫,\ ⟪C3⟫$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las notas separadas por espacios o comas, en orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Cada nota lleva su octava en índice científico: el do central es Do4 (C4). La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do#4`, `F#4 A4 C#5`, `Sib3`.
 
 ### Compás al oído (`mo-meter`)
 

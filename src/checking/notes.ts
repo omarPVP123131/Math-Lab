@@ -2,7 +2,8 @@
 // (Do♯ en lugar de Re♭) suena igual pero no es la respuesta, y el mensaje lo explica.
 import type { AnswerSpec } from '../domain/types';
 import type { CheckResult } from './check';
-import { N, P, parseNotes, pc, pcode, type Pitch } from '../core/music/theory';
+import { N, P, keyOfFifths, parseNotes, pc, pcode, type FullPitch, type Pitch } from '../core/music/theory';
+import { checkCp, cpLength } from '../core/music/counterpoint';
 
 type NotesSpec = Extract<AnswerSpec, { kind: 'notes' }>;
 
@@ -18,6 +19,7 @@ export function checkNotes(spec: NotesSpec, text: string): CheckResult {
   if (!got.length && want.length) return { status: 'error', message: 'Escribe las notas, separadas por espacios o comas.' };
   if (spec.octave && got.some(p => p.oct === undefined)) return { status: 'error', message: 'Indica también la octava de cada nota (do central = Do4), por ejemplo «Sol4» o «G4».' };
   const oct = spec.octave;
+  if (spec.cp) return checkCounterpoint(spec.cp, got as FullPitch[]);
   // Solo en las escalas: si se escribe la tónica al final, se acepta (la escala «completa» hasta la octava;
   // con octava, la tónica debe ir una octava arriba de la inicial).
   if (spec.scale && spec.mode === 'seq' && want.length && got.length === want.length + 1) {
@@ -63,4 +65,19 @@ export function checkNotes(spec: NotesSpec, text: string): CheckResult {
   }
   const hits = gk.filter(k => wk.includes(k)).length;
   return { status: hits ? 'partial' : 'wrong', message: hits ? `${hits === 1 ? 'Una nota es correcta' : `${hits} notas son correctas`}, pero no todas.` : 'No es correcto.' };
+}
+
+/**
+ * Contrapunto: vale cualquier solución que cumpla las reglas de la especie. Si hay faltas, se señalan las
+ * primeras con su compás (parcial si son pocas y el número de notas es el correcto).
+ */
+function checkCounterpoint(c: NonNullable<NotesSpec['cp']>, got: FullPitch[]): CheckResult {
+  const task = { key: keyOfFifths(c.fifths, c.minor), cf: c.cf.map(P) as FullPitch[], species: c.species, above: c.above };
+  const L = cpLength(c.species, task.cf.length);
+  if (got.length !== L) return { status: 'wrong', message: `No es correcto: se ${L === 1 ? 'espera' : 'esperan'} ${count(L)} y escribiste ${count(got.length)}.` };
+  const issues = checkCp(task, got);
+  if (!issues.length) return { status: 'correct', message: '¡Correcto! Tu contrapunto cumple todas las reglas de la especie.' };
+  const shown = issues.slice(0, 3).map(i => i.text).join(' ');
+  const more = issues.length > 3 ? ` (y ${issues.length - 3} ${issues.length - 3 === 1 ? 'falta más' : 'faltas más'})` : '';
+  return { status: issues.length <= 2 ? 'partial' : 'wrong', message: `${issues.length === 1 ? 'Tiene una falta' : `Tiene ${issues.length} faltas`}: ${shown}${more}` };
 }

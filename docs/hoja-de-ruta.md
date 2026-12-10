@@ -114,7 +114,9 @@ Materia adelantada a Programación 2 a petición del usuario. Alcance decidido c
 | Forma y oído | Forma y análisis: transformaciones del motivo, formas binaria, ternaria, rondó y variaciones, frase y periodo, secuencia, ostinato y pedal | 0.38.0 |
 | Forma y oído | Intervalos, acordes y escalas al oído | 0.37.0 |
 | Forma y oído | Cadencias, grados, compás y comparación melódica al oído | 0.38.0 |
-| Pendiente | Contrapunto por especies, realizar un bajo cifrado, dictado melódico escrito | Opcional |
+| Acordes, armonía y contrapunto | Contrapunto por especies a dos voces (1.ª a 4.ª especie, arriba o abajo del cantus, mayor y menor): intervalos y movimientos, disonancias y retardos, encontrar el error y escribir el contrapunto calificado por reglas | 0.52.0 |
+| Forma y oído | Dictado melódico escrito | 0.52.0 |
+| Pendiente | Realizar un bajo cifrado a cuatro voces; contrapunto de quinta especie (florido) | Opcional |
 
 ### Geometría analítica
 

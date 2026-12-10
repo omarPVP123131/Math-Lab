@@ -52,7 +52,7 @@ export const AREA_BLURB: Record<Area, string> = {
   calculus: 'Dominio y límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (sustitución, por partes y trigonométricas).',
   geometry: 'Recta, circunferencia, parábola, elipse e hipérbola; vectores, producto punto y cruz; ecuaciones paramétricas; recta y plano en el espacio, con sus distancias e intersecciones. Cada solución trae su gráfica.',
   programming: 'Programas en C, C++, Java, Python y Rust: lectura y rastreo (expresiones, decisiones, ciclos, funciones, arreglos, apuntadores, estructuras, búsqueda y ordenamiento) y escritura de funciones verificadas con casos de prueba.',
-  music: 'Del pentagrama a la armonía: lectura en todas las claves, ritmo y compases, intervalos, escalas, armaduras, acordes y entrenamiento auditivo, con el nivel que piden los exámenes de ingreso a la Facultad de Música y a los conservatorios.',
+  music: 'Del pentagrama a la armonía: lectura en todas las claves, ritmo y compases, intervalos, escalas, armaduras, acordes, armonía, contrapunto y entrenamiento auditivo, con el nivel que piden los exámenes de ingreso a la Facultad de Música y a los conservatorios.',
 };
 export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'geometry', 'programming', 'music'];
 export const areaBySlug = (slug: string): Area | undefined => AREA_ORDER.find(a => AREA_SLUG[a] === slug);
@@ -61,16 +61,16 @@ export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'seq
 export type CalculusTopic = 'limits' | 'derivatives' | 'applications' | 'integrals' | 'techniques';
 export type GeometryTopic = 'line' | 'circle' | 'parabola' | 'conics' | 'vectors' | 'parametric' | 'line3d' | 'plane' | 'quadrics' | 'polar' | 'coords3d';
 export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops' | 'routines' | 'arrays' | 'matrices' | 'pointers' | 'structs' | 'sorting' | 'writing';
-export type MusicTopic = 'reading' | 'rhythm' | 'intervals' | 'scales' | 'keys' | 'chords' | 'harmony' | 'chromatic' | 'form' | 'ear';
+export type MusicTopic = 'reading' | 'rhythm' | 'intervals' | 'scales' | 'keys' | 'chords' | 'harmony' | 'chromatic' | 'counterpoint' | 'form' | 'ear';
 export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | ProgrammingTopic | MusicTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', quadrics: 'Superficies cuádricas', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', counterpoint: 'Contrapunto por especies', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', quadrics: 'Superficies cuádricas', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
   calculus: ['limits', 'derivatives', 'applications', 'integrals', 'techniques'],
   geometry: ['line', 'circle', 'parabola', 'conics', 'vectors', 'parametric', 'line3d', 'plane', 'quadrics', 'polar', 'coords3d'],
   programming: ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting', 'writing'],
-  music: ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'harmony', 'chromatic', 'form', 'ear'],
+  music: ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'harmony', 'chromatic', 'counterpoint', 'form', 'ear'],
 };
 /**
  * Unidades de cada materia: bloques de temas con un título, para ordenar la página de la materia y el
@@ -102,7 +102,7 @@ export const AREA_UNITS: Record<Area, readonly Unit[]> = {
   music: [
     { title: 'Lectura y ritmo', topics: ['reading', 'rhythm'] },
     { title: 'Intervalos, escalas y tonalidades', topics: ['intervals', 'scales', 'keys'] },
-    { title: 'Acordes y armonía', topics: ['chords', 'harmony', 'chromatic'] },
+    { title: 'Acordes, armonía y contrapunto', topics: ['chords', 'harmony', 'chromatic', 'counterpoint'] },
     { title: 'Forma y oído', topics: ['form', 'ear'] },
   ],
 };
@@ -236,12 +236,22 @@ export type Clef = 'treble' | 'french' | 'bass' | 'baritone' | 'soprano' | 'mezz
 /** Figuras: redonda, blanca, negra, corchea, semicorchea y fusa. */
 export type Dur = 'w' | 'h' | 'q' | '8' | '16' | '32';
 /** Nota de un pentagrama: altura con octava («F#4»), pentagrama (0 = el de arriba) y si va resaltada. */
-export interface StaffNote { p: string; s?: number; mark?: boolean }
+export interface StaffNote {
+  p: string; s?: number; mark?: boolean;
+  /** figura de esta nota cuando no es la de la columna (la redonda del cantus firmus bajo dos blancas del contrapunto) */
+  d?: Dur;
+  /** ligada a la misma nota (mismo pentagrama) de la columna siguiente */
+  tie?: boolean;
+}
 /**
  * Columna de un pentagrama: notas que suenan juntas (acorde), un silencio o una barra de compás.
  * `label` es un texto bajo la columna (con marcas de nota ⟪…⟫); `tuplet`, el número del grupo irregular que empieza ahí.
  */
-export interface StaffCol { n?: StaffNote[]; dur?: Dur; dots?: number; rest?: boolean; label?: string; bar?: 'single' | 'double' | 'final'; tuplet?: number }
+export interface StaffCol {
+  n?: StaffNote[]; dur?: Dur; dots?: number; rest?: boolean; label?: string; bar?: 'single' | 'double' | 'final'; tuplet?: number;
+  /** silencio (de la figura de la columna) en ese pentagrama, mientras suenan las notas de los otros */
+  rs?: number;
+}
 /** Pentagrama o sistema de pentagramas: una clave por pentagrama, armadura (+ sostenidos, − bemoles) y compás. */
 export interface StaffSpec { clefs: Clef[]; key?: number; time?: [number, number]; cols: StaffCol[]; caption?: string }
 /** Fragmento que se puede escuchar: eventos con alturas («C4»), inicio y duración en tiempos y, opcional, intensidad `v` (0–1; acentos). */
@@ -336,7 +346,8 @@ export type AnswerSpec =
    * armaduras), `set` sin orden, `chord` sin orden pero con el bajo (la primera nota, o la más grave) fijo. Con
    * `input`, la interfaz ofrece un pentagrama en esa clave para escribirlas con el ratón.
    */
-  | { kind: 'notes'; target: string[]; mode: 'seq' | 'set' | 'chord'; octave: boolean; input?: { clef: Clef; key?: number }; label?: string; /** escala: se acepta también con la tónica repetida al final */ scale?: boolean }
+  | { kind: 'notes'; target: string[]; mode: 'seq' | 'set' | 'chord'; octave: boolean; input?: { clef: Clef; key?: number }; label?: string; /** escala: se acepta también con la tónica repetida al final */ scale?: boolean;
+      /** contrapunto: se califica con las reglas de la especie (`target` es solo una solución posible) */ cp?: CpAnswer }
   | GraphAnswerSpec
   // Respuesta por partes: demostración estructurada (inducción) o, con `multi`, varios resultados
   // (cociente y residuo, parámetros y raíces…), cada uno con su propia respuesta y calificación.
@@ -384,6 +395,8 @@ export type GraphTarget =
 /** Tipos de respuesta que puede tener una parte de una demostración. */
 export type ProofPartSpec = Extract<AnswerSpec, { kind: 'number' | 'integer' | 'poly' | 'nexpr' | 'choice' | 'complexList' | 'fx' | 'interval' | 'reals' | 'vector' | 'eq' | 'param' }>;
 /** Una parte calificable de una demostración: caso base, hipótesis, paso inductivo, conclusión… */
+/** Contrapunto que escribe el alumno: cantus firmus, especie, lado y tonalidad (por su armadura). */
+export interface CpAnswer { cf: string[]; species: 1 | 2 | 3 | 4; above: boolean; fifths: number; minor: boolean }
 export interface ProofPart {
   /** clave con la que se envía su respuesta ('base', 'hyp', 'step', 'concl'…) */
   key: string;

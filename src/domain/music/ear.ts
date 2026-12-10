@@ -1,9 +1,9 @@
 // Entrenamiento auditivo: reconocer de oído intervalos (melódicos y armónicos), acordes y escalas. El audio
 // se sintetiza en el navegador; la solución muestra lo que sonó en el pentagrama.
 import type { AudioSpec, Dur, Generator, StaffCol, StaffSpec } from '../types';
-import { CHORD_SHORT, N, SCALE_NAME, chord, degreeName, keyOfFifths, keyName, midi, pcode, scale, transpose, type ChordKind, type FullPitch, type Interval, type Pitch, type Quality, type ScaleKind } from '../../core/music/theory';
+import { CHORD_SHORT, N, SCALE_NAME, chord, degreeName, intervalBetween, keyOfFifths, keyName, midi, pcode, scale, transpose, type ChordKind, type FullPitch, type Interval, type Pitch, type Quality, type ScaleKind } from '../../core/music/theory';
 import { degreeChord, keyScale, leadingTone } from '../../core/music/harmony';
-import { audioOf, choice, musicGen, notesList, staffOf, step, txt, type Level } from './shared';
+import { OCT_NOTE, audioOf, choice, musicGen, notesAnswer, notesList, notesTex, staffOf, step, txt, type Level } from './shared';
 import { voice } from './chords';
 import { CADENCE_EXPLAIN, CADENCE_NAME, cadenceProgression, rn, satbAudio, satbStaff, type Cadence } from './harmony';
 
@@ -210,6 +210,96 @@ const melodyEar: Generator = musicGen({
   },
 });
 
+// ── Dictado melódico escrito ─────────────────────────────────────────────────
+
+const DICT: Record<Level, { len: number; k: number; minor: number; moves: number[] }> = {
+  0: { len: 5, k: 1, minor: 0, moves: [-1, 1] },
+  1: { len: 6, k: 2, minor: 0, moves: [-2, -1, -1, 1, 1, 2] },
+  2: { len: 7, k: 3, minor: 0.4, moves: [-4, -3, -2, -1, -1, 1, 1, 2, 3, 4] },
+  3: { len: 8, k: 4, minor: 0.5, moves: [-7, -5, -4, -3, -2, -1, -1, 1, 1, 2, 3, 4, 5, 7] },
+};
+const DEG_NAME = ['tónica', '2.º grado', '3.º grado', '4.º grado', '5.º grado', '6.º grado', '7.º grado'];
+
+const dictation: Generator = musicGen({
+  id: 'mo-dict', topic: 'ear', title: 'Dictado melódico',
+  description: 'Escuchar una melodía (después del acorde de tónica) y escribir todas sus notas con su octava; la primera nota se da escrita. Pasos, terceras y saltos por el acorde; en menor, con la sensible.',
+  make(r, lv) {
+    const c = DICT[lv];
+    const minor = r.bool(c.minor), k = lv === 0 ? r.pick([0, 0, 1, -1]) : r.int(-c.k, c.k), key = keyOfFifths(k, minor);
+    const sc = keyScale(key), lt = leadingTone(key);
+    const bass = lv === 3 && r.bool(0.3);
+    const tonicOct = bass ? 3 : 4;
+    const td = tonicOct * 7 + key.tonic.step;
+    const at = (d: number): FullPitch => { const deg = ((d - td) % 7 + 7) % 7; return { step: ((d % 7) + 7) % 7, alt: sc[deg].alt, oct: Math.floor(d / 7) }; };
+    const [lo, hi] = bass ? [40, 64] : [59, 81];
+    const ds: number[] = [td + r.pick(lv === 0 ? [0] : [0, 2, 4])];
+    for (let i = 1; i < c.len; i++) {
+      const prev = ds[i - 1], ps = i > 1 ? prev - ds[i - 2] : 0;
+      const last = i === c.len - 1;
+      let opts = c.moves.filter(m => {
+        const d = prev + m;
+        if (Math.abs(ps) >= 3 && Math.sign(m) === Math.sign(ps)) return false;          // tras un salto, cambia de dirección
+        if (Math.abs(m) >= 3 && ![0, 2, 4].includes(((d - td) % 7 + 7) % 7)) return false; // los saltos van a notas del acorde de tónica
+        if (minor && ((prev - td) % 7 + 7) % 7 === 6) return d === prev + 1;            // la sensible sube a la tónica
+        return true;
+      });
+      if (last) opts = opts.filter(m => ((prev + m - td) % 7 + 7) % 7 === 0);
+      if (!opts.length) return null;
+      ds.push(prev + r.pick(opts));
+    }
+    const mel = ds.map((d, i) => {
+      const p = at(d);
+      // En menor, el 7.º grado que va a la tónica es la sensible (elevado).
+      if (minor && ((d - td) % 7 + 7) % 7 === 6 && ds[i + 1] === d + 1) return { ...p, alt: lt.alt };
+      return p;
+    });
+    if (mel.some(p => midi(p) < lo || midi(p) > hi)) return null;
+    for (let i = 1; i < mel.length; i++) {
+      const [a, b] = midi(mel[i]) >= midi(mel[i - 1]) ? [mel[i - 1], mel[i]] : [mel[i], mel[i - 1]];
+      const v = intervalBetween(a, b);
+      if (!v || !['J', 'M', 'm'].includes(v.q) || midi(mel[i]) === midi(mel[i - 1])) return null;
+    }
+    if (minor && lv >= 2 && !mel.some(p => p.step === lt.step && p.alt === lt.alt) && r.bool(0.7)) return null;
+    const clef = bass ? 'bass' as const : 'treble' as const;
+    const ks = k ? { key: k } : {};
+    const chordD = [0, 2, 4].map(x => at(td + x - (bass ? 0 : 7)));
+    const beat = lv <= 1 ? 1 : 0.8;
+    const audio: AudioSpec = {
+      events: [
+        { p: chordD.map(p => pcode(p)), t: 0, d: 1.8, v: 0.6 },
+        ...mel.map((p, i) => ({ p: [pcode(p)], t: 3 + i * beat, d: (i === mel.length - 1 ? 2 : 0.95) * beat })),
+      ],
+      bpm: lv <= 1 ? 72 : 84, label: 'Acorde de tónica y melodía',
+    };
+    const full = (labels: boolean): StaffSpec => ({
+      clefs: [clef], ...ks,
+      cols: [...mel.flatMap((p, i) => [...(i && i % 4 === 0 ? [{ bar: 'single' as const }] : []), { n: [{ p: pcode(p) }], dur: (i === mel.length - 1 ? 'h' : 'q') as Dur, ...(labels ? { label: degName(i) } : {}) }]), { bar: 'final' }],
+    });
+    const degName = (i: number) => String((((ds[i] - td) % 7 + 7) % 7) + 1);
+    const moves = mel.slice(1).map((p, i) => {
+      const a = mel[i], st = ds[i + 1] - ds[i];
+      const [x, y] = midi(p) >= midi(a) ? [a, p] : [p, a];
+      const v = intervalBetween(x, y)!;
+      return `${N(a)}→${N(p)}: ${Math.abs(st) === 1 ? 'grado conjunto' : `salto de ${v.num}.ª`} ${st > 0 ? 'arriba' : 'abajo'}`;
+    });
+    return {
+      prompt: `Escucha el acorde de tónica de ${keyName(key)} y después la melodía (${mel.length} notas). Escribe todas las notas de la melodía, también la primera, que ya está escrita en el pentagrama. ${OCT_NOTE}`,
+      staff: { clefs: [clef], ...ks, cols: [{ n: [{ p: pcode(mel[0]) }], dur: 'q', label: '1' }, { bar: 'final' }], caption: 'Primera nota de la melodía' },
+      audio,
+      answer: notesAnswer(mel, 'seq', true, { clef, ...ks }, 'Melodía'),
+      answerTex: notesTex(mel),
+      hints: [
+        'Canta la tónica del acorde y ubica la primera nota respecto de ella. Luego, para cada nota, decide si sube o baja y si es un paso (grado conjunto) o un salto.',
+        lv >= 2 ? `Los saltos van a notas del acorde de tónica (${notesList(chordD.map(p => ({ step: p.step, alt: p.alt })))}).${minor ? ' En menor, la sensible (7.º grado elevado) sube a la tónica.' : ''}` : 'La melodía avanza por grados de la escala y termina en la tónica.',
+      ],
+      steps: [
+        step(`Primera nota: ${N(mel[0])} (${DEG_NAME[(((ds[0] - td) % 7) + 7) % 7]}). Movimientos: ${moves.join('; ')}.`),
+        step(`La melodía (bajo cada nota, su grado en ${keyName(key)}): ${notesList(mel)}.`, { staff: full(true), audio: { ...audio, label: 'Melodía' } }),
+      ],
+    };
+  },
+});
+
 // ── Compás al oído ───────────────────────────────────────────────────────────
 
 type Meter = '2/4' | '3/4' | '4/4' | '6/8' | '9/8';
@@ -272,4 +362,4 @@ const meterEar: Generator = musicGen({
   },
 });
 
-export const earGenerators: readonly Generator[] = [interval, chordEar, scaleEar, cadEar, degreeEar, melodyEar, meterEar];
+export const earGenerators: readonly Generator[] = [interval, chordEar, scaleEar, cadEar, degreeEar, melodyEar, dictation, meterEar];

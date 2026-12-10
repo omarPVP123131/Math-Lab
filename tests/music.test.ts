@@ -12,6 +12,7 @@ import { normalizeInput } from '../src/checking';
 import { describeStaff } from '../src/domain/music/describe';
 import { CLEF_BOTTOM, staffPos } from '../src/domain/music/shared';
 import type { AnswerSpec } from '../src/domain/types';
+import { analyzeCp, checkCp, makeCf, solveCp } from '../src/core/music/counterpoint';
 
 let fails = 0, total = 0;
 function ok(c: boolean, what: string, extra?: unknown) { total++; if (!c) { fails++; console.log('FAIL', what, extra ?? ''); } }
@@ -135,6 +136,46 @@ ok(d.includes('2 bemoles') && d.includes('tercera línea') && d.includes('primer
   ok(beatLevel(m68, 0) === 2 && beatLevel(m68, 3) === 1 && beatLevel(m68, 1) === 0, 'acentos en 6/8');
   ok(keyOffset('A') === 0 && keyOffset('w') === 1 && keyOffset('k') === 12 && keyOffset('ñ') === 16 && keyOffset('z') === undefined, 'teclado de la computadora como piano');
   ok(JSON.stringify(parseView('#instrumentos')) === '{"kind":"instruments"}' && viewHash({ kind: 'instruments' }) === '#instrumentos', 'dirección de la página de instrumentos');
+}
+
+// ── Contrapunto por especies ──
+{
+  const C = keyOfFifths(0), cf = 'C3 D3 E3 F3 E3 D3 C3'.split(' ').map(FP);
+  const cps = (s: string) => s.split(' ').map(FP);
+  const t1 = { key: C, cf, species: 1 as const, above: true };
+  ok(checkCp(t1, cps('C4 B3 C4 A3 C4 B3 C4')).length === 0, 'contrapunto de 1.ª especie correcto', checkCp(t1, cps('C4 B3 C4 A3 C4 B3 C4')).map(i => i.text));
+  const p5 = checkCp(t1, cps('G3 A3 C4 A3 C4 B3 C4'));
+  ok(p5.some(i => i.code === 'par5' && i.bar === 1 && i.bar2 === 2), 'quintas paralelas en los compases 1–2', p5.map(i => i.text));
+  const dis = checkCp(t1, cps('C4 G3 C4 A3 C4 B3 C4'));
+  ok(dis.some(i => i.code === 'dis' && i.bar === 2), 'cuarta justa a dos voces: disonancia', dis.map(i => i.text));
+  ok(checkCp(t1, cps('C4 B3 C4 A3 C4 B3')).map(i => i.code).join() === 'len', 'número de notas');
+  const t4 = { key: C, cf, species: 4 as const, above: true }, s4 = cps('G4 F4 E4 D4 C4 B3 C4');
+  ok(checkCp(t4, s4).length === 0, 'cuarta especie: retardos 4-3, 9-8 y 7-6', checkCp(t4, s4).map(i => i.text));
+  ok(analyzeCp(t4, s4).filter(m => m.role === 'susp').map(m => m.susp).join() === '4-3,9-8,7-6,7-6,7-6', 'nombres de los retardos', analyzeCp(t4, s4).filter(m => m.role === 'susp').map(m => m.susp));
+  const bad4 = checkCp(t4, cps('G4 F4 E4 D4 C4 D4 C4'));
+  ok(bad4.some(i => i.code === 'susp' || i.code === 'penult'), 'cuarta especie: retardo sin resolver', bad4.map(i => i.text));
+  // Búsqueda: toda solución encontrada cumple las reglas, en las cuatro especies, arriba y abajo.
+  let rs = 7;
+  const rand = () => { rs = (rs * 1103515245 + 12345) % 2147483648; return rs / 2147483648; };
+  for (const species of [1, 2, 3, 4] as const) for (const above of [true, false]) {
+    const minor = species === 2 || (species === 4 && above), key = keyOfFifths(minor ? -1 : 2, minor);
+    let found = 0;
+    for (let k = 0; k < 20 && found < 3; k++) {
+      const c = makeCf(key, 7, (above ? 21 : 28) + key.tonic.step, rand);
+      if (!c) continue;
+      const sol = solveCp({ key, cf: c, species, above }, rand, { budget: 6000 });
+      if (sol) { found++; ok(checkCp({ key, cf: c, species, above }, sol).length === 0, `solución correcta (especie ${species})`); }
+    }
+    ok(found > 0, `se encuentran soluciones (especie ${species}, ${above ? 'arriba' : 'abajo'})`);
+  }
+  // Calificación: cualquier contrapunto correcto vale, no solo el de la solución.
+  const spec: AnswerSpec = { kind: 'notes', target: 'C4 B3 C4 A3 C4 B3 C4'.split(' '), mode: 'seq', octave: true, cp: { cf: cf.map(pcode), species: 1, above: true, fifths: 0, minor: false } };
+  ok(checkNotes(spec as never, 'Do4 Si3 Do4 La3 Do4 Si3 Do4').status === 'correct', 'contrapunto: la solución oficial');
+  ok(checkNotes(spec as never, 'G4 G4 G4 A4 G4 B4 C5').status !== 'correct', 'contrapunto: notas repetidas');
+  ok(checkNotes(spec as never, 'G4 F4 E4 D4 C4 B3 C4').status === 'correct', 'contrapunto: otra solución correcta', checkNotes(spec as never, 'G4 F4 E4 D4 C4 B3 C4'));
+  const w = checkNotes(spec as never, 'G3 A3 C4 A3 C4 B3 C4');
+  ok(w.status !== 'correct' && /Compases 1–2/.test(w.message), 'contrapunto: señala el compás de la falta', w.message);
+  ok(checkNotes(spec as never, 'C B C A C B C').status === 'error', 'contrapunto: pide la octava');
 }
 
 console.log(fails ? `música: ${fails} de ${total} comprobaciones fallaron` : `música: ${total} comprobaciones correctas`);
