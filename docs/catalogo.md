@@ -4872,7 +4872,7 @@ Notación del tema: [glosario](glosario.md#contrapunto-por-especies).
 
 ### Intervalos, movimiento y disonancias (`mc-int`)
 
-Analizar dos voces: intervalo armónico y tipo de movimiento (paralelo, directo, contrario, oblicuo), si un enlace tiene quintas u octavas paralelas o directas, el papel de una disonancia (nota de paso, bordadura, cambiata) y los retardos de la cuarta especie con su resolución.
+Analizar dos voces: intervalo armónico y tipo de movimiento (paralelo, directo, contrario, oblicuo), si un enlace tiene quintas u octavas paralelas o directas, el papel de una disonancia (nota de paso, bordadura, cambiata) y los retardos de la cuarta y la quinta especie con su resolución.
 
 **Ejemplo, nivel Básico** — `mc-int/1/7`
 
@@ -4882,9 +4882,9 @@ Respuesta: $\begin{aligned}&\text{Intervalo: octava justa} \\ &\text{Movimiento:
 
 **Ejemplo, nivel Difícil** — `mc-int/4/7`
 
-> Fragmento de un contrapunto de cuarta especie arriba del cantus, en ⟪C#⟫ menor. La nota ligada al tiempo fuerte del compás 3 (resaltada) es disonante: ¿qué retardo es y a qué nota resuelve?
+> Fragmento de un contrapunto de quinta especie (contrapunto florido) arriba del cantus, en ⟪D⟫ mayor. La nota ligada al tiempo fuerte del compás 4 (resaltada) es disonante: ¿qué retardo es y a qué nota resuelve?
 
-Respuesta: $\begin{aligned}&\text{Retardo 9-8} \\ &\text{Resuelve en }⟪E4⟫\end{aligned}$ · 2 pasos de solución · 2 pistas
+Respuesta: $\begin{aligned}&\text{Retardo 7-6} \\ &\text{Resuelve en }⟪E4⟫\end{aligned}$ · 2 pasos de solución · 2 pistas
 
 Campos de respuesta:
 
@@ -4893,7 +4893,7 @@ Campos de respuesta:
 
 ### Encuentra el error (`mc-err`)
 
-Encontrar la única falta de un contrapunto de primera a cuarta especie: quintas u octavas paralelas o directas, disonancias mal tratadas, saltos prohibidos, notas repetidas, cruces o retardos mal resueltos.
+Encontrar la única falta de un contrapunto de primera a quinta especie: quintas u octavas paralelas o directas, disonancias mal tratadas, saltos prohibidos, notas repetidas, cruces o retardos mal resueltos.
 
 **Ejemplo, nivel Básico** — `mc-err/1/7`
 
@@ -4909,17 +4909,17 @@ Respuesta: $\text{Disonancia no permitida (compás 2)}$ · 3 pasos de solución 
 
 ### Escribe el contrapunto (`mc-write`)
 
-Escribir un contrapunto a dos voces sobre un cantus firmus, arriba o abajo, en primera, segunda, tercera o cuarta especie. Se califica con las reglas de la especie: cualquier solución correcta vale.
+Escribir un contrapunto a dos voces sobre un cantus firmus, arriba o abajo, en las cinco especies (en la quinta, el florido, con el ritmo dado). Se califica con las reglas de la especie: cualquier solución correcta vale.
 
 **Ejemplo, nivel Básico** — `mc-write/1/7`
 
-> Escribe un contrapunto de **primera especie** (nota contra nota: una redonda contra cada redonda del cantus) **arriba** del cantus firmus, en ⟪F⟫ mayor. Son 6 notas. Cualquier contrapunto que cumpla las reglas de la especie es correcto. Escribe cada nota con su octava (índice científico: el do central es Do4).
+> Escribe un contrapunto de **primera especie** (nota contra nota: una redonda contra cada redonda del cantus) **arriba** del cantus firmus, en ⟪F⟫ mayor. Son 6 notas (una por ataque; la blanca ligada no se vuelve a escribir). Cualquier contrapunto que cumpla las reglas de la especie es correcto. Escribe cada nota con su octava (índice científico: el do central es Do4).
 
 Respuesta: $\text{Una solución: }⟪C5⟫,\ ⟪Bb4⟫,\ ⟪C5⟫,\ ⟪G4⟫,\ ⟪E4⟫,\ ⟪F4⟫$ · 4 pasos de solución · 3 pistas
 
 **Ejemplo, nivel Difícil** — `mc-write/4/7`
 
-> Escribe un contrapunto de **tercera especie** (cuatro negras contra cada redonda del cantus y una redonda al final) **arriba** del cantus firmus, en ⟪D⟫ mayor. Son 25 notas. Cualquier contrapunto que cumpla las reglas de la especie es correcto. Escribe cada nota con su octava (índice científico: el do central es Do4).
+> Escribe un contrapunto de **tercera especie** (cuatro negras contra cada redonda del cantus y una redonda al final) **arriba** del cantus firmus, en ⟪D⟫ mayor. Son 25 notas (una por ataque; la blanca ligada no se vuelve a escribir). Cualquier contrapunto que cumpla las reglas de la especie es correcto. Escribe cada nota con su octava (índice científico: el do central es Do4).
 
 Respuesta: $\text{Una solución: }⟪A3⟫,\ ⟪G3⟫,\ ⟪A3⟫,\ ⟪B3⟫,\ ⟪C#4⟫,\ ⟪B3⟫,\ ⟪C#4⟫,\ ⟪D4⟫,\ ⟪C#4⟫,\ ⟪B3⟫,\ ⟪C#4⟫,\ ⟪D4⟫,\ ⟪E4⟫,\ ⟪F#4⟫,\ ⟪G4⟫,\ ⟪E4⟫,\ ⟪D4⟫,\ ⟪C#4⟫,\ ⟪D4⟫,\ ⟪F#4⟫,\ ⟪G4⟫,\ ⟪F#4⟫,\ ⟪E4⟫,\ ⟪C#4⟫,\ ⟪D4⟫$ · 4 pasos de solución · 3 pistas
 

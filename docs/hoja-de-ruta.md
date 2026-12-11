@@ -117,7 +117,7 @@ Materia adelantada a Programación 2 a petición del usuario. Alcance decidido c
 | Acordes, armonía y contrapunto | Contrapunto por especies a dos voces (1.ª a 4.ª especie, arriba o abajo del cantus, mayor y menor): intervalos y movimientos, disonancias y retardos, encontrar el error y escribir el contrapunto calificado por reglas | 0.52.0 |
 | Forma y oído | Dictado melódico escrito | 0.52.0 |
 | Acordes, armonía y contrapunto | Bajo cifrado a cuatro voces: leer el cifrado, encontrar el error y realizarlo (calificado por reglas), de I–IV–V a dominantes secundarias | 0.53.0 |
-| Pendiente | Contrapunto de quinta especie (florido) | Opcional |
+| Acordes, armonía y contrapunto | Contrapunto de quinta especie (florido) con el ritmo dado: escribirlo, encontrar el error y analizar sus retardos | 0.54.0 |
 
 ### Geometría analítica
 

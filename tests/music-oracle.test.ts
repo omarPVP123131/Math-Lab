@@ -201,9 +201,19 @@ function cpv(above: boolean, cp: Pt, cf: Pt) {
   const cls = iv.q === 'J' && (s === 1 || s === 8) ? 'p8' : iv.q === 'J' && s === 5 ? 'p5' : (iv.q === 'M' || iv.q === 'm') && (s === 3 || s === 6) ? 'imp' : 'dis';
   return { ...iv, cross, unison: semis(lo) === semis(hi) && dia(lo) === dia(hi), cls };
 }
-interface CpM { i: number; bar: number; k: number; strong: boolean; attack: boolean }
+interface CpM { i: number; bar: number; k: number; strong: boolean; attack: boolean; d?: string; tie?: boolean }
+/** Ritmo de un contrapunto florido: por nota, compás, negra del compás en que empieza (0–3), figura y ligadura. */
+type Rh5 = { bar: number; q: number; d: string; tie: boolean }[];
 /** Momentos: la nota i del contrapunto suena contra el compás `bar`, en la posición k del compás. */
-function cpMoments(sp: number, n: number): CpM[] {
+function cpMoments(sp: number, n: number, rh?: Rh5): CpM[] {
+  if (sp === 5) {
+    const out: CpM[] = [];
+    rh!.forEach((a, i) => {
+      out.push({ i, bar: a.bar, k: a.q, strong: a.q === 0, attack: true, d: a.d, tie: a.tie });
+      if (a.tie) out.push({ i, bar: a.bar + 1, k: 0, strong: true, attack: false, d: 'h' });
+    });
+    return out.sort((a, b) => a.bar - b.bar || a.k - b.k);
+  }
   const L = sp === 1 ? n : sp === 2 ? 2 * n - 1 : sp === 3 ? 4 * n - 3 : n, out: CpM[] = [];
   for (let i = 0; i < L; i++) {
     if (i === L - 1) { out.push({ i, bar: n - 1, k: 0, strong: true, attack: true }); continue; }
@@ -215,8 +225,8 @@ function cpMoments(sp: number, n: number): CpM[] {
 }
 const ERR_TXT: Record<string, string> = { par5: 'Quintas paralelas', par8: 'Octavas paralelas', direct: 'Quinta u octava directa', dis: 'Disonancia no permitida', downPar: 'Quintas u octavas en tiempos fuertes', leap: 'Salto prohibido', rep: 'Nota repetida', unison: 'Unísono en medio', cross: 'Cruce de voces', susp: 'Retardo mal resuelto', start: 'Comienzo', end: 'Final', penult: 'Cadencia', len: 'Número de notas' };
 /** Faltas del contrapunto, como «Quintas paralelas (compases 3–4)» (compases desde 1). */
-function cpFaults(cf: Pt[], cp: Pt[], sp: number, above: boolean, tonic?: Pt): Set<string> {
-  const n = cf.length, ms = cpMoments(sp, n), out = new Set<string>();
+function cpFaults(cf: Pt[], cp: Pt[], sp: number, above: boolean, tonic?: Pt, rh?: Rh5): Set<string> {
+  const n = cf.length, ms = cpMoments(sp, n, rh), out = new Set<string>();
   if (ms.reduce((a, m) => Math.max(a, m.i), 0) + 1 !== cp.length) { out.add(ERR_TXT.len); return out; }
   const att: CpM[] = []; for (const m of ms) if (m.attack) att[m.i] = m;
   const lab = (c: string, b: number, b2?: number) => out.add(`${ERR_TXT[c]} (${b2 !== undefined && b2 !== b ? `compases ${b + 1}–${b2 + 1}` : `compás ${b + 1}`})`);
@@ -224,18 +234,21 @@ function cpFaults(cf: Pt[], cp: Pt[], sp: number, above: boolean, tonic?: Pt): S
   for (const m of ms) {
     const p = cp[m.i], c = cf[m.bar], v = cpv(above, p, c);
     if (v.cross) lab('cross', m.bar);
-    if (v.unison && m.i !== 0 && m.i !== L - 1 && (sp === 1 || sp === 4 || m.strong)) lab('unison', m.bar);
+    if (v.unison && m.i !== 0 && m.i !== L - 1 && (sp === 1 || sp === 4 || m.strong || (sp === 5 && m.d !== 'q'))) lab('unison', m.bar);
     if (v.cls !== 'dis') continue;
-    if (sp === 1 || (sp === 4 && m.attack) || (sp !== 4 && m.strong)) { lab('dis', m.bar); continue; }
-    if (sp === 4) {
+    // Florido: la blanca ligada se prepara consonante y, ligada, es un retardo; el primer tiempo atacado, consonante.
+    const held = sp === 4 || (sp === 5 && (!m.attack || !!m.tie));
+    if (sp === 1 || (held && m.attack) || (!held && m.strong)) { lab('dis', m.bar); continue; }
+    if (held) {
       const r = cp[m.i + 1], rv = cpv(above, r, c);
       if (dia(r) - dia(p) !== -1 || rv.cls === 'dis' || (above && v.num === 2) || (!above && (v.num === 7 || v.num === 14))) lab('susp', m.bar);
       continue;
     }
     const a = dia(p) - dia(cp[m.i - 1]), b = dia(cp[m.i + 1]) - dia(p);
     if (Math.abs(a) === 1 && Math.abs(b) === 1 && a === b) continue;
-    if (sp === 3 && Math.abs(a) === 1 && a === -b && semis(cp[m.i + 1]) === semis(cp[m.i - 1])) continue;
-    if (sp === 3 && m.k === 1 && a === -1 && b === -2 && m.i + 2 < L && dia(cp[m.i + 2]) - dia(cp[m.i + 1]) === 1) continue;
+    const q = sp === 3 || (sp === 5 && m.d === 'q');
+    if (q && Math.abs(a) === 1 && a === -b && semis(cp[m.i + 1]) === semis(cp[m.i - 1])) continue;
+    if (q && m.k === 1 && a === -1 && b === -2 && m.i + 2 < L && dia(cp[m.i + 2]) - dia(cp[m.i + 1]) === 1) continue;
     lab('dis', m.bar);
   }
   for (let i = 1; i < L; i++) {
@@ -243,8 +256,9 @@ function cpFaults(cf: Pt[], cp: Pt[], sp: number, above: boolean, tonic?: Pt): S
     if (m1.bar !== m2.bar) {
       const v1 = cpv(above, cp[i - 1], cf[m1.bar]), v2 = cpv(above, cp[i], cf[m2.bar]);
       const dCp = Math.sign(semis(cp[i]) - semis(cp[i - 1])), dCf = Math.sign(semis(cf[m2.bar]) - semis(cf[m1.bar]));
-      if (dCp !== 0 && (v1.cls === 'p5' || v1.cls === 'p8') && v1.cls === v2.cls) { if (sp === 4 || dCp === dCf) lab(v1.cls === 'p5' ? 'par5' : 'par8', m1.bar, m2.bar); }
-      else if (sp !== 4 && dCp !== 0 && dCp === dCf && (v2.cls === 'p5' || v2.cls === 'p8')) lab('direct', m1.bar, m2.bar);
+      const sync = sp === 4 || (sp === 5 && !!m1.tie);
+      if (dCp !== 0 && (v1.cls === 'p5' || v1.cls === 'p8') && v1.cls === v2.cls) { if (sync || dCp === dCf) lab(v1.cls === 'p5' ? 'par5' : 'par8', m1.bar, m2.bar); }
+      else if (!sync && dCp !== 0 && dCp === dCf && (v2.cls === 'p5' || v2.cls === 'p8')) lab('direct', m1.bar, m2.bar);
     }
     const x = cp[i - 1], y = cp[i];
     if (semis(x) === semis(y) && dia(x) === dia(y)) { lab('rep', m1.bar, m2.bar); continue; }
@@ -254,6 +268,12 @@ function cpFaults(cf: Pt[], cp: Pt[], sp: number, above: boolean, tonic?: Pt): S
   if (sp === 2) for (let b = 1; b < n - 1; b++) {
     const v1 = cpv(above, cp[2 * b - 2], cf[b - 1]), v2 = cpv(above, cp[2 * b], cf[b]);
     if ((v1.cls === 'p5' || v1.cls === 'p8') && v1.cls === v2.cls && semis(cp[2 * b - 2]) !== semis(cp[2 * b])) lab('downPar', b - 1, b);
+  }
+  if (sp === 5) for (let b = 1; b < n - 1; b++) {
+    const x = ms.find(m => m.bar === b - 1 && m.k === 0 && m.attack), y = ms.find(m => m.bar === b && m.k === 0 && m.attack);
+    if (!x || !y || x.d !== 'h') continue;
+    const v1 = cpv(above, cp[x.i], cf[b - 1]), v2 = cpv(above, cp[y.i], cf[b]);
+    if ((v1.cls === 'p5' || v1.cls === 'p8') && v1.cls === v2.cls && semis(cp[x.i]) !== semis(cp[y.i])) lab('downPar', b - 1, b);
   }
   if (tonic) {
     const v0 = cpv(above, cp[0], cf[att[0].bar]);
@@ -267,18 +287,23 @@ function cpFaults(cf: Pt[], cp: Pt[], sp: number, above: boolean, tonic?: Pt): S
 function readCp(sp: StaffSpec, above: boolean) {
   const cpS = above ? 0 : 1, cfS = above ? 1 : 0;
   const cf: Pt[] = [], cfMark: boolean[] = [];
-  const cp: { p: Pt; bar: number; k: number; cont: boolean; mark: boolean }[] = [];
-  let bar = 0, k = 0, tieOpen = false, ask: { bar: number; k: number } | null = null;
+  const cp: { p: Pt; bar: number; k: number; q: number; d: string; cont: boolean; tie: boolean; mark: boolean }[] = [];
+  const QV: Record<string, number> = { w: 4, h: 2, q: 1 };
+  let bar = 0, k = 0, q = 0, tieOpen = false, ask: { bar: number; k: number } | null = null;
   for (const c of sp.cols) {
-    if (c.bar) { if (cf.length) { bar++; k = 0; } continue; }
+    if (c.bar) { if (cf.length) { bar++; k = 0; q = 0; } continue; }
+    // Figura del contrapunto en esta columna: la de su nota (o la de la columna); el cantus lleva su propia redonda.
+    let cd = c.dur ?? 'w';
     for (const nt of c.n ?? []) {
       if ((nt.s ?? 0) === cfS) { cf[bar] = pt(nt.p); cfMark[bar] = !!nt.mark; }
-      else if ((nt.s ?? 0) === cpS) { cp.push({ p: pt(nt.p), bar, k, cont: tieOpen, mark: !!nt.mark }); tieOpen = !!nt.tie; }
+      else if ((nt.s ?? 0) === cpS) { cd = nt.d ?? c.dur ?? 'w'; cp.push({ p: pt(nt.p), bar, k, q, d: cd, cont: tieOpen, tie: !!nt.tie, mark: !!nt.mark }); tieOpen = !!nt.tie; }
     }
     if (c.label === '?') ask = { bar, k };
-    k++;
+    k++; q += QV[cd] ?? 4;
   }
-  return { cf, cfMark, cp, ask };
+  // Ritmo de la 5.ª especie: los ataques (sin las continuaciones de las ligaduras).
+  const rh: Rh5 = cp.filter(x => !x.cont).map(x => ({ bar: x.bar, q: x.q, d: x.d, tie: x.tie }));
+  return { cf, cfMark, cp, ask, rh };
 }
 const motionName = (a1: Pt, a2: Pt, b1: Pt, b2: Pt, above: boolean) => {
   const da = Math.sign(semis(a2) - semis(a1)), db = Math.sign(semis(b2) - semis(b1));
@@ -286,7 +311,33 @@ const motionName = (a1: Pt, a2: Pt, b1: Pt, b2: Pt, above: boolean) => {
   if (da !== db) return 'contrario';
   return cpv(above, a1, b1).num === cpv(above, a2, b2).num ? 'paralelo' : 'directo';
 };
-const SPN = ['', 'primera', 'segunda', 'tercera', 'cuarta'];
+const SPN = ['', 'primera', 'segunda', 'tercera', 'cuarta', 'quinta'];
+/** Ritmo florido leído del enunciado: «1: silencio de blanca, blanca ligada al compás siguiente; 2: (la blanca ligada), dos negras; …». */
+function rhythmIn(P: string, n: number): Rh5 {
+  const m = P.match(/compás por compás: (.*?)\. Son/);
+  if (!m) throw new Error('sin ritmo en el enunciado');
+  const bars = m[1].split(/; (?=\d+: )/).map(x => x.replace(/^\d+: /, ''));
+  if (bars.length !== n) throw new Error(`ritmo de ${bars.length} compases para ${n}`);
+  const out: Rh5 = [];
+  bars.forEach((txt, b) => {
+    let q = 0;
+    for (const w of txt.split(', ')) {
+      const put = (d: string, tie = false) => { out.push({ bar: b, q, d, tie }); q += d === 'q' ? 1 : d === 'h' ? 2 : 4; };
+      if (w === 'silencio de blanca' || w === '(la blanca ligada)') q += 2;
+      else if (w === 'blanca ligada al compás siguiente') put('h', true);
+      else if (w === 'blanca') put('h');
+      else if (w === 'dos blancas') { put('h'); put('h'); }
+      else if (w === 'negra') put('q');
+      else if (w === 'dos negras') { put('q'); put('q'); }
+      else if (w === 'cuatro negras') { for (let j = 0; j < 4; j++) put('q'); }
+      else if (w === 'redonda') put('w');
+      else throw new Error(`figura desconocida «${w}»`);
+    }
+    if (q !== 4) throw new Error(`el compás ${b + 1} del ritmo suma ${q} negras`);
+    if (b > 0 && out.some(a => a.bar === b - 1 && a.tie) !== /^\(la blanca ligada\)/.test(txt)) throw new Error(`ligadura sin continuación en el compás ${b + 1}`);
+  });
+  return out;
+}
 const speciesIn = (P: string) => SPN.findIndex((w, i) => i > 0 && new RegExp(`${w} especie`).test(P));
 const sideIn = (P: string) => !/abajo del cantus|contrapunto abajo/.test(P);
 function tonicIn(P: string): Pt { const m = P.match(/en ([A-G](?:#|b)?) (mayor|menor)/)!; return pt(m[1]); }
@@ -801,14 +852,14 @@ function oracle(ex: Exercise, id: string): Want {
       const { cf } = readCp(sp!, above);
       const spec = ex.answer as Extract<AnswerSpec, { kind: 'notes' }>;
       const sol = spec.target.map(pt);
-      const f = cpFaults(cf, sol, spc, above, tonicIn(P));
+      const f = cpFaults(cf, sol, spc, above, tonicIn(P), spc === 5 ? rhythmIn(P, cf.length) : undefined);
       const n = Number(P.match(/Son (\d+) notas/)![1]);
       return { notes: f.size || n !== sol.length ? [{ l: 0, a: 9, o: 0 }] : sol, mode: 'seq', ...(f.size ? { errs: [...f] } : {}) } as never;
     }
     case 'mc-err': {
       const above = sideIn(P), spc = speciesIn(P);
       const r = readCp(sp!, above);
-      const f = cpFaults(r.cf, r.cp.filter(x => !x.cont).map(x => x.p), spc, above);
+      const f = cpFaults(r.cf, r.cp.filter(x => !x.cont).map(x => x.p), spc, above, undefined, spc === 5 ? r.rh : undefined);
       // Ninguna opción puede nombrar un compás que no existe.
       const opts = (ex.answer as Extract<AnswerSpec, { kind: 'choice' }>).options.map(o => lbl(o.label));
       if (opts.some(o => (o.match(/\d+/g) ?? []).some(x => Number(x) > r.cf.length))) return { choice: `? opción con un compás inexistente: ${opts.join(' / ')}` };

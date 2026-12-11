@@ -87,7 +87,7 @@ export interface StaffLayout {
 }
 export interface StaffOptions { /** aumento sobre las unidades del dibujo (1.6 por omisión) */ scale?: number; /** columna extra con una nota fantasma (entrada con el ratón) */ ghost?: { pos: number; alt: number; s?: number; col?: number }; minWidth?: number; selected?: number; /** texto accesible (por omisión, la descripción del pentagrama); `null` = decorativo */ label?: string | null }
 
-interface Placed { pos: number; alt: number; showAcc: number | null; p: FullPitch; mark?: boolean; s: number; d: Dur; tie?: boolean }
+interface Placed { pos: number; alt: number; showAcc: number | null; p: FullPitch; mark?: boolean; s: number; d: Dur; tie?: boolean; tieIn?: boolean }
 
 /** Una plica: notas que une (posiciones), dirección, punta (en posiciones) y x. */
 interface StemPlan { s: number; ps: number[]; up: boolean; tip: number; x: number; flags: number; beamed: boolean }
@@ -143,6 +143,8 @@ export function layoutStaff(spec: StaffSpec, o: StaffOptions = {}): StaffLayout 
   const measureAlt = new Map<string, number>();
   // Notas ligadas que esperan su continuación (pentagrama y altura): la continuación no repite la alteración.
   let tied = new Set<string>();
+  // Ligaduras que vienen del renglón anterior: solo para las primeras notas del renglón.
+  let tieIn = new Set(spec.tieIn ?? []);
   const all = [...spec.cols];
   if (o.ghost && o.ghost.col === undefined) all.push({ n: [], dur: 'w' });
   all.forEach(c => {
@@ -154,8 +156,9 @@ export function layoutStaff(spec: StaffSpec, o: StaffOptions = {}): StaffLayout 
       const current = measureAlt.has(k) ? measureAlt.get(k)! : keyAlt(key, n.fp.step);
       const cont = tied.has(`${s}:${n.p}`);
       const showAcc = current === n.fp.alt || cont ? null : n.fp.alt;
-      return { pos, alt: n.fp.alt, showAcc, p: n.fp, mark: n.mark, s, d: n.d ?? c.dur ?? 'w', ...(n.tie ? { tie: true } : {}) };
+      return { pos, alt: n.fp.alt, showAcc, p: n.fp, mark: n.mark, s, d: n.d ?? c.dur ?? 'w', ...(n.tie ? { tie: true } : {}), ...(tieIn.has(`${s}:${n.p}`) ? { tieIn: true } : {}) };
     });
+    if (placed.length) tieIn = new Set();
     for (const pl of placed) measureAlt.set(`${pl.s}:${dia(pl.p)}`, pl.alt);
     tied = new Set(notesOf(c).filter(n => n.tie).map(n => `${n.s ?? 0}:${n.p}`));
     // Cabezas corridas y plicas, por pentagrama. En un sistema de varios pentagramas, dos notas en un mismo
@@ -373,6 +376,14 @@ export function layoutStaff(spec: StaffSpec, o: StaffOptions = {}): StaffLayout 
       for (const p of ps) { const dx = L.accX.get(p); if (dx !== undefined) out.push(accGlyph(p.showAcc!, cx + dx, y(p.pos, s))); }
       // Ligaduras de prolongación: arco del lado contrario a la plica, hasta la misma nota de la columna siguiente
       // (o hasta el final del renglón si la continuación está en el siguiente).
+      // La que llega ligada del renglón anterior: medio arco desde el principio del renglón (tras clave y armadura).
+      for (const [i, p] of ps.entries()) {
+        if (!p.tieIn) continue;
+        const x2 = cx + offs[i] - 7 - (L.accX.has(p) ? 10 : 0), x1 = Math.min(x0 - 4, x2 - 12);
+        const up = tieUp(L, p), yy = y(p.pos, s) + (up ? -5 : 5), k = up ? -1 : 1, bow = Math.min(9, 3 + (x2 - x1) * 0.06);
+        const xm = (x1 + x2) / 2;
+        out.push(`<path class="tie" d="M${x1.toFixed(2)},${yy.toFixed(2)} Q${xm.toFixed(2)},${(yy + k * bow * 2).toFixed(2)} ${x2.toFixed(2)},${yy.toFixed(2)} Q${xm.toFixed(2)},${(yy + k * (bow * 2 - 2.6)).toFixed(2)} ${x1.toFixed(2)},${yy.toFixed(2)}Z" fill="currentColor"/>`);
+      }
       for (const [i, p] of ps.entries()) {
         if (!p.tie) continue;
         const nxt = cols.slice(ci + 1).find(K => !K.col.bar && K.placed.length);
@@ -489,7 +500,15 @@ export function splitSystems(spec: StaffSpec, maxW: number): StaffSpec[] {
   const plain = cols.every(c => !c.tuplet && (c.dur === undefined || c.dur === 'w' || c.dur === 'h' || c.dur === 'q'));
   if (!hasBars && !plain) return [spec];
   const breakAfter = (i: number) => i === cols.length - 1 || (hasBars ? !!cols[i].bar : true);
-  const chunk = (a: number, b: number): StaffSpec => ({ ...spec, time: a === 0 ? spec.time : undefined, cols: cols.slice(a, b) });
+  // Notas ligadas de la última columna con notas antes de `a`: su continuación abre el renglón con medio arco.
+  const tiedBefore = (a: number) => {
+    for (let i = a - 1; i >= 0; i--) { const c = cols[i]; if (c.bar || !(c.n?.length)) continue; return c.n.filter(n => n.tie).map(n => `${n.s ?? 0}:${n.p}`); }
+    return [];
+  };
+  const chunk = (a: number, b: number): StaffSpec => {
+    const tin = a > 0 ? tiedBefore(a) : [];
+    return { ...spec, time: a === 0 ? spec.time : undefined, cols: cols.slice(a, b), ...(tin.length ? { tieIn: tin } : {}) };
+  };
   const out: StaffSpec[] = [];
   let start = 0, lastOk = -1;
   for (let i = 0; i < cols.length; i++) {

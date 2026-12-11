@@ -1824,8 +1824,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     textPattern: /\bmodula|\bpivote\b/,
   },
   {
-    id: 'mu-species', section: 'counterpoint', tex: R`\text{1.ª} \quad \text{2.ª} \quad \text{3.ª} \quad \text{4.ª especie}`, name: 'Especies del contrapunto',
-    meaning: 'Contrapunto estricto a dos voces sobre un cantus firmus (melodía dada en redondas). 1.ª especie: nota contra nota. 2.ª: dos blancas por redonda. 3.ª: cuatro negras. 4.ª: síncopas (blancas ligadas de un compás al siguiente, con retardos). Todas terminan en unísono u octava sobre la tónica, con la sensible subiendo.',
+    id: 'mu-species', section: 'counterpoint', tex: R`\text{1.ª} \quad \text{2.ª} \quad \text{3.ª} \quad \text{4.ª} \quad \text{5.ª especie}`, name: 'Especies del contrapunto',
+    meaning: 'Contrapunto estricto a dos voces sobre un cantus firmus (melodía dada en redondas). 1.ª especie: nota contra nota. 2.ª: dos blancas por redonda. 3.ª: cuatro negras. 4.ª: síncopas (blancas ligadas de un compás al siguiente, con retardos). 5.ª (florido): mezcla de blancas, negras y síncopas, con las reglas de cada una. Todas terminan en unísono u octava sobre la tónica, con la sensible subiendo.',
     example: 'Cantus Do3–Re3–Mi3–Re3–Do3; contrapunto de 1.ª especie arriba: Sol3–Fa3–Sol3–Si3–Do4 (intervalos 5, 3, 3, 6, 8).',
     textPattern: /\bespecie\b|cantus firmus/,
   },
@@ -1835,7 +1835,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     textPattern: /movimiento (paralelo|directo|contrario|oblicuo)|\bdirecta\b/,
   },
   {
-    id: 'mu-susp-figs', section: 'counterpoint', tex: R`7\text{-}6 \quad 4\text{-}3 \quad 9\text{-}8 \quad 2\text{-}3`, name: 'Retardos (cuarta especie)',
+    id: 'mu-susp-figs', section: 'counterpoint', tex: R`7\text{-}6 \quad 4\text{-}3 \quad 9\text{-}8 \quad 2\text{-}3`, name: 'Retardos (cuarta y quinta especie)',
     meaning: 'Nota preparada como consonancia en el tiempo débil, ligada al tiempo fuerte siguiente donde es disonante, y que resuelve bajando un grado. Los números son el intervalo de la disonancia y el de la resolución con el cantus: arriba 7-6, 4-3, 9-8; abajo 2-3, 4-5.',
     example: 'Contra Re del cantus, un Do ligado (7.ª) que baja a Si (6.ª): retardo 7-6.',
     textPattern: /\bretardo\b|\bsíncopa/,

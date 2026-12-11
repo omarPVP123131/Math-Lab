@@ -74,8 +74,8 @@ export function checkNotes(spec: NotesSpec, text: string): CheckResult {
  * primeras con su compás (parcial si son pocas y el número de notas es el correcto).
  */
 function checkCounterpoint(c: NonNullable<NotesSpec['cp']>, got: FullPitch[]): CheckResult {
-  const task = { key: keyOfFifths(c.fifths, c.minor), cf: c.cf.map(P) as FullPitch[], species: c.species, above: c.above };
-  const L = cpLength(c.species, task.cf.length);
+  const task = { key: keyOfFifths(c.fifths, c.minor), cf: c.cf.map(P) as FullPitch[], species: c.species, above: c.above, ...(c.rhythm ? { rhythm: c.rhythm } : {}) };
+  const L = cpLength(c.species, task.cf.length, c.rhythm);
   if (got.length !== L) return { status: 'wrong', message: `No es correcto: se ${L === 1 ? 'espera' : 'esperan'} ${count(L)} y escribiste ${count(got.length)}.` };
   const issues = checkCp(task, got);
   if (!issues.length) return { status: 'correct', message: '¡Correcto! Tu contrapunto cumple todas las reglas de la especie.' };

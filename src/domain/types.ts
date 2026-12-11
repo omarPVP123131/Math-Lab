@@ -255,7 +255,11 @@ export interface StaffCol {
   fig?: string[];
 }
 /** Pentagrama o sistema de pentagramas: una clave por pentagrama, armadura (+ sostenidos, − bemoles) y compás. */
-export interface StaffSpec { clefs: Clef[]; key?: number; time?: [number, number]; cols: StaffCol[]; caption?: string }
+export interface StaffSpec {
+  clefs: Clef[]; key?: number; time?: [number, number]; cols: StaffCol[]; caption?: string;
+  /** (Lo pone `splitSystems`.) Notas que llegan ligadas del renglón anterior, como «0:F#4» (pentagrama:altura). */
+  tieIn?: string[];
+}
 /** Fragmento que se puede escuchar: eventos con alturas («C4»), inicio y duración en tiempos y, opcional, intensidad `v` (0–1; acentos). */
 export interface AudioSpec { events: { p: string[]; t: number; d: number; v?: number }[]; bpm?: number; label?: string }
 
@@ -401,7 +405,8 @@ export type ProofPartSpec = Extract<AnswerSpec, { kind: 'number' | 'integer' | '
 /** Contrapunto que escribe el alumno: cantus firmus, especie, lado y tonalidad (por su armadura). */
 /** Bajo cifrado que realiza el alumno: el bajo (con octava), el cifrado de cada nota y la tonalidad (por su armadura). */
 export interface FbAnswer { bass: string[]; figs: string[][]; fifths: number; minor: boolean }
-export interface CpAnswer { cf: string[]; species: 1 | 2 | 3 | 4; above: boolean; fifths: number; minor: boolean }
+/** Contrapunto que escribe el alumno; en la 5.ª especie, `rhythm` es el ritmo dado (compás, posición, figura, ligadura). */
+export interface CpAnswer { cf: string[]; species: 1 | 2 | 3 | 4 | 5; above: boolean; fifths: number; minor: boolean; rhythm?: { bar: number; pos: number; d: 'w' | 'h' | 'q'; tie?: boolean }[] }
 export interface ProofPart {
   /** clave con la que se envía su respuesta ('base', 'hyp', 'step', 'concl'…) */
   key: string;

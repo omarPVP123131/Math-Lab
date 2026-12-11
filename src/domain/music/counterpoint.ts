@@ -2,12 +2,12 @@
 // cambiata, retardos); encontrar el error de un contrapunto; escribir un contrapunto sobre un cantus firmus
 // (se califica con las reglas de la especie: cualquier solución correcta vale). Básico: primera especie en
 // mayor. Normal: primera especie arriba o abajo, también en menor. Intermedio: segunda (y tercera) especie.
-// Difícil: tercera y cuarta especie (síncopas y retardos).
+// Difícil: tercera, cuarta (síncopas y retardos) y quinta especie (florido, con el ritmo dado).
 import type { Generator, ProofPart } from '../types';
 import type { Rng } from '../rng';
 import { N, dia, intervalBetween, keyOfFifths, keyName, midi, pcode, type FullPitch, type Key } from '../../core/music/theory';
 import {
-  SPECIES_NAME, SPECIES_RHYTHM, analyzeCp, checkCp, cpLength, cpPool, degreeOf, ivWord, makeCf, motionOf, solveCp, vert,
+  SPECIES_NAME, SPECIES_RHYTHM, analyzeCp, checkCp, cpLength, cpPool, degreeOf, ivWord, makeCf, makeRhythm5, motionOf, rhythmWords, solveCp, vert,
   type CpCode, type CpIssue, type CpTask, type Species,
 } from '../../core/music/counterpoint';
 import { cpAudio, cpClefs, cpStaff } from './cp-staff';
@@ -40,12 +40,12 @@ export function makeTask(r: Rng, o: { species: Species; above: boolean; len: [nu
   const td = o.above ? (st <= 4 ? 21 + st : 14 + st) : 28 + st;
   const cf = makeCf(key, r.int(o.len[0], o.len[1]), td, () => r.next());
   if (!cf) return null;
-  const task: CpTask = { key, cf, species: o.species, above: o.above };
+  const task: CpTask = { key, cf, species: o.species, above: o.above, ...(o.species === 5 ? { rhythm: makeRhythm5(cf.length, () => r.next()) } : {}) };
   const ds = cf.map(dia), lo = Math.min(...ds), hi = Math.max(...ds);
   const region: [number, number] = o.above ? [Math.max(lo + 1, 26), Math.min(hi + 11, 38)] : [Math.max(lo - 11, 15), Math.min(hi - 1, 30)];
   let best: FullPitch[] | null = null;
   for (let t = 0; t < 4; t++) {
-    const cp = solveCp(task, () => r.next(), { region, budget: 4000 });
+    const cp = solveCp(task, () => r.next(), { region, budget: o.species === 5 ? 6000 : 4000 });
     if (cp && (!best || cost(cp) < cost(best))) best = cp;
     if (!best) break;
   }
@@ -67,6 +67,7 @@ const RULE_SP: Record<Species, string> = {
   2: 'Segunda especie: en el tiempo fuerte, consonancia; en el débil, consonancia o nota de paso (llega y sale por grado conjunto en la misma dirección). Quintas u octavas de un tiempo fuerte al siguiente también se evitan.',
   3: 'Tercera especie: la primera negra de cada compás, consonante; las demás pueden ser disonantes como nota de paso, bordadura (sale y vuelve por grado) o cambiata (baja por grado a la disonancia, salta una tercera abajo y sube por grado).',
   4: 'Cuarta especie: cada nota se prepara consonante en el tiempo débil y se liga al fuerte siguiente; si ahí es disonante (retardo), resuelve bajando un grado a una consonancia: arriba del cantus 7-6, 4-3 o 9-8 (no 2-1); abajo 2-3 o 4-5 (no 7-8). Quintas u octavas en tiempos débiles seguidos son paralelas aunque haya síncopa.',
+  5: 'Quinta especie (florido): el primer tiempo de cada compás, consonante; una blanca en el tercer tiempo puede ser disonante solo como nota de paso; las negras de los tiempos débiles, como en la tercera especie (nota de paso, bordadura o cambiata); la blanca ligada se prepara consonante y, si es disonante en el compás siguiente, resuelve bajando un grado como en la cuarta especie. Una nota solo se prolonga con ligadura (no se repite), y quintas u octavas de un primer tiempo al siguiente con una sola blanca en medio también se evitan.',
 };
 const RULE_MINOR = 'En menor, la sensible (7.º grado elevado) sube a la tónica y el 6.º elevado solo se usa para subir a la sensible; al bajar se usan sin elevar. Nada de notas cromáticas ni falsas relaciones.';
 
@@ -94,27 +95,29 @@ const SPEC_W: Record<Level, { sp: Species[]; len: [number, number]; pMinor: numb
   0: { sp: [1], len: [6, 7], pMinor: 0, below: false },
   1: { sp: [1], len: [8, 10], pMinor: 0.35, below: true },
   2: { sp: [2], len: [6, 8], pMinor: 0.35, below: true },
-  3: { sp: [3, 4], len: [6, 7], pMinor: 0.4, below: true },
+  3: { sp: [3, 4, 5], len: [6, 7], pMinor: 0.4, below: true },
 };
 
 const write: Generator = musicGen({
   id: 'mc-write', topic: 'counterpoint', title: 'Escribe el contrapunto',
-  description: 'Escribir un contrapunto a dos voces sobre un cantus firmus, arriba o abajo, en primera, segunda, tercera o cuarta especie. Se califica con las reglas de la especie: cualquier solución correcta vale.',
+  description: 'Escribir un contrapunto a dos voces sobre un cantus firmus, arriba o abajo, en las cinco especies (en la quinta, el florido, con el ritmo dado). Se califica con las reglas de la especie: cualquier solución correcta vale.',
   make(r, lv) {
     const c = SPEC_W[lv];
     const species = r.pick(c.sp), above = c.below ? r.bool(0.55) : true;
     const m = makeTask(r, { species, above, len: c.len, maxK: KEYS[lv], pMinor: c.pMinor });
     if (!m) return null;
     const { task, cp, k } = m;
-    const L = cpLength(species, task.cf.length);
+    const L = cpLength(species, task.cf.length, task.rhythm);
     const clef = cpClefs(task, cp).cp;
     const answer = {
       kind: 'notes' as const, target: cp.map(p => pcode(p)), mode: 'seq' as const, octave: true, input: { clef, ...(k ? { key: k } : {}) }, label: 'Contrapunto',
-      cp: { cf: task.cf.map(p => pcode(p)), species, above, fifths: k, minor: task.key.minor },
+      cp: { cf: task.cf.map(p => pcode(p)), species, above, fifths: k, minor: task.key.minor, ...(task.rhythm ? { rhythm: task.rhythm } : {}) },
     };
+    // Florido: el ritmo se da compás por compás; el alumno escribe solo las alturas.
+    const rhythmTxt = task.rhythm ? ` El ritmo está dado, compás por compás: ${rhythmWords(task.rhythm, task.cf.length).map((w, j) => `**${j + 1}:** ${w}`).join('; ')}.` : '';
     const rules = [RULE_ENDS(above), RULE_HARM, RULE_PAR, RULE_MEL, RULE_SP[species], ...(task.key.minor ? [RULE_MINOR] : [])];
     return {
-      prompt: `Escribe un contrapunto de **${SPECIES_NAME[species]}** (${SPECIES_RHYTHM[species]}) **${where(above)}** del cantus firmus, en ${keyTxt(task)}. Son ${L} notas. Cualquier contrapunto que cumpla las reglas de la especie es correcto. ${OCT_NOTE}`,
+      prompt: `Escribe un contrapunto de **${SPECIES_NAME[species]}** (${SPECIES_RHYTHM[species]}) **${where(above)}** del cantus firmus, en ${keyTxt(task)}.${rhythmTxt} Son ${L} notas (una por ataque; la blanca ligada no se vuelve a escribir). Cualquier contrapunto que cumpla las reglas de la especie es correcto. ${OCT_NOTE}`,
       staff: cpStaff(task, [], { cpClef: clef, barNums: true, caption: `Cantus firmus en el pentagrama ${above ? 'de abajo' : 'de arriba'}; el contrapunto va en el ${above ? 'de arriba' : 'de abajo'}. Debajo, el número de cada compás.` }),
       audio: cpAudio(task, [], 'Cantus firmus'),
       answer,
@@ -142,6 +145,7 @@ const ERR_CODES: Record<Species, CpCode[]> = {
   2: ['par5', 'par8', 'direct', 'dis', 'downPar', 'leap', 'rep'],
   3: ['par5', 'par8', 'direct', 'dis', 'leap', 'rep'],
   4: ['par5', 'par8', 'dis', 'susp', 'leap', 'rep'],
+  5: ['par5', 'par8', 'direct', 'dis', 'susp', 'leap', 'rep'],
 };
 export const ERR_LABEL: Partial<Record<CpCode, string>> = {
   par5: 'Quintas paralelas', par8: 'Octavas paralelas', direct: 'Quinta u octava directa', dis: 'Disonancia no permitida',
@@ -172,10 +176,10 @@ function corrupt(r: Rng, m: Made, codes: CpCode[]): { bad: FullPitch[]; issue: C
   return any;
 }
 
-const SPEC_E: Record<Level, Species[]> = { 0: [1], 1: [1, 2], 2: [2, 3], 3: [3, 4] };
+const SPEC_E: Record<Level, Species[]> = { 0: [1], 1: [1, 2], 2: [2, 3], 3: [3, 4, 5] };
 const errType: Generator = musicGen({
   id: 'mc-err', topic: 'counterpoint', title: 'Encuentra el error',
-  description: 'Encontrar la única falta de un contrapunto de primera a cuarta especie: quintas u octavas paralelas o directas, disonancias mal tratadas, saltos prohibidos, notas repetidas, cruces o retardos mal resueltos.',
+  description: 'Encontrar la única falta de un contrapunto de primera a quinta especie: quintas u octavas paralelas o directas, disonancias mal tratadas, saltos prohibidos, notas repetidas, cruces o retardos mal resueltos.',
   make(r, lv) {
     const species = r.pick(SPEC_E[lv]), above = lv === 0 ? true : r.bool(0.55);
     const m = makeTask(r, { species, above, len: species === 1 ? [7, 9] : [6, 7], maxK: KEYS[lv], pMinor: lv === 0 ? 0 : 0.35 });
@@ -191,14 +195,16 @@ const errType: Generator = musicGen({
     const wrong = new Set<string>();
     for (let t = 0; t < 60 && wrong.size < 8; t++) {
       const code = r.pick(codes);
-      const two = PAIR.includes(code) || ((code === 'leap' || code === 'rep') && (species === 1 || species === 4));
+      const two = PAIR.includes(code) || ((code === 'leap' || code === 'rep') && (species === 1 || species === 4 || (species === 5 && r.bool())));
       const b = r.int(1, two ? n - 1 : n);
       const lbl = two ? errLabel(code, b, b + 1) : errLabel(code, b);
       if (lbl !== ok) wrong.add(lbl);
     }
     const ch = choice(r, ok, [...wrong], lv === 0 ? 4 : 5);
     const clef = cpClefs(task, cp).cp;
-    const involved = issue.code === 'leap' || issue.code === 'rep' || PAIR.includes(issue.code) ? [issue.note - (issue.code === 'downPar' ? 2 : 1), issue.note] : [issue.note];
+    // Notas implicadas: la de la falta y, en las de dos notas, la anterior (en «tiempos fuertes», la del primer tiempo anterior).
+    const prevDown = issue.code === 'downPar' ? (task.rhythm ? task.rhythm.findIndex(a => a.bar === issue.bar - 1 && a.pos === 0) : issue.note - 2) : issue.note - 1;
+    const involved = issue.code === 'leap' || issue.code === 'rep' || PAIR.includes(issue.code) ? [prevDown, issue.note] : [issue.note];
     const cfB = issue.bar2 !== undefined ? [issue.bar - 1, issue.bar2 - 1] : [issue.bar - 1];
     return {
       prompt: `Este contrapunto de ${SPECIES_NAME[species]}, ${where(above)} del cantus firmus en ${keyTxt(task)}, tiene **exactamente un error**. ¿Cuál es?`,
@@ -241,10 +247,10 @@ function ivWrong(name: string): string[] {
 
 const intervals: Generator = musicGen({
   id: 'mc-int', topic: 'counterpoint', title: 'Intervalos, movimiento y disonancias',
-  description: 'Analizar dos voces: intervalo armónico y tipo de movimiento (paralelo, directo, contrario, oblicuo), si un enlace tiene quintas u octavas paralelas o directas, el papel de una disonancia (nota de paso, bordadura, cambiata) y los retardos de la cuarta especie con su resolución.',
+  description: 'Analizar dos voces: intervalo armónico y tipo de movimiento (paralelo, directo, contrario, oblicuo), si un enlace tiene quintas u octavas paralelas o directas, el papel de una disonancia (nota de paso, bordadura, cambiata) y los retardos de la cuarta y la quinta especie con su resolución.',
   make(r, lv) {
     if (lv === 1) return verdictItem(r);
-    const species: Species = lv === 0 ? 1 : lv === 2 ? r.pick([2, 3] as Species[]) : 4;
+    const species: Species = lv === 0 ? 1 : lv === 2 ? r.pick([2, 3] as Species[]) : r.bool(0.35) ? 5 : 4;
     const m = makeTask(r, { species, above: lv === 0 ? true : r.bool(0.55), len: [6, 8], maxK: KEYS[lv], pMinor: lv === 0 ? 0 : 0.35 });
     if (!m) return null;
     const { task, cp } = m;
@@ -329,7 +335,7 @@ const intervals: Generator = musicGen({
       { key: 'res', title: 'Resolución', prompt: '¿A qué nota resuelve (el «?»)?', spec: c2.answer, answerTex: c2.id },
     ];
     return {
-      prompt: `Fragmento de un contrapunto de cuarta especie ${where(task.above)} del cantus, en ${keyTxt(task)}. La nota ligada al tiempo fuerte del compás ${x.bar + 1} (resaltada) es disonante: ¿qué retardo es y a qué nota resuelve?`,
+      prompt: `Fragmento de un contrapunto de ${SPECIES_NAME[species]} ${where(task.above)} del cantus, en ${keyTxt(task)}. La nota ligada al tiempo fuerte del compás ${x.bar + 1} (resaltada) es disonante: ¿qué retardo es y a qué nota resuelve?`,
       staff: cpStaff(task, cp, { cpClef: clef, bars: [b0, x.bar], marks: [x.i], ask: x.i + 1, barNums: true, caption: 'Debajo, el número de cada compás.' }),
       audio: cpAudio(task, cp.slice(0, x.i + 1), 'Fragmento', [b0, x.bar]),
       answer: { kind: 'proof', parts, multi: true },

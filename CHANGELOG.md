@@ -6,6 +6,19 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.54.0] — 2026-12-11
+
+**Teoría musical: contrapunto de quinta especie (florido).**
+
+### Añadido
+
+- **Quinta especie (contrapunto florido)** en el tema Contrapunto por especies, en el nivel Difícil:
+  - **Escribe el contrapunto** (`mc-write`): el ritmo se da compás por compás (blancas, negras, blancas ligadas al compás siguiente y la redonda final, con el silencio de blanca inicial cuando empieza a contratiempo) y el alumno escribe solo las alturas, una por ataque. Se califica con las reglas de cada figura: primer tiempo consonante, blanca disonante solo como nota de paso, negras como en la tercera especie (nota de paso, bordadura, cambiata), blanca ligada preparada y, si es disonante, resuelta bajando un grado; nada de notas repetidas (se prolonga con ligadura) ni quintas u octavas de un primer tiempo al siguiente con una sola blanca en medio. Cualquier solución correcta vale.
+  - **Encuentra el error** (`mc-err`): un contrapunto florido con exactamente un error.
+  - **Intervalos, movimiento y disonancias** (`mc-int`): el retardo y su resolución también dentro de un contrapunto florido.
+  - Los ritmos se generan con variedad (negras en los compases interiores, al menos una síncopa, sin tres compases de negras seguidos) y casi siempre terminan con la cadencia del retardo, como en el contrapunto clásico.
+- Pentagrama: una ligadura que cruza el salto de renglón se dibuja en los dos renglones (medio arco al final de uno y medio arco al principio del siguiente), también en la cuarta especie.
+
 ## [0.53.0] — 2026-12-11
 
 **Teoría musical: bajo cifrado a cuatro voces.**

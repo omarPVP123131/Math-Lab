@@ -795,10 +795,10 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
 
 ## Contrapunto por especies
 
-- $\text{1.ª} \quad \text{2.ª} \quad \text{3.ª} \quad \text{4.ª especie}$ — **Especies del contrapunto.** Contrapunto estricto a dos voces sobre un cantus firmus (melodía dada en redondas). 1.ª especie: nota contra nota. 2.ª: dos blancas por redonda. 3.ª: cuatro negras. 4.ª: síncopas (blancas ligadas de un compás al siguiente, con retardos). Todas terminan en unísono u octava sobre la tónica, con la sensible subiendo.
+- $\text{1.ª} \quad \text{2.ª} \quad \text{3.ª} \quad \text{4.ª} \quad \text{5.ª especie}$ — **Especies del contrapunto.** Contrapunto estricto a dos voces sobre un cantus firmus (melodía dada en redondas). 1.ª especie: nota contra nota. 2.ª: dos blancas por redonda. 3.ª: cuatro negras. 4.ª: síncopas (blancas ligadas de un compás al siguiente, con retardos). 5.ª (florido): mezcla de blancas, negras y síncopas, con las reglas de cada una. Todas terminan en unísono u octava sobre la tónica, con la sensible subiendo.
   - Ejemplo: Cantus Do3–Re3–Mi3–Re3–Do3; contrapunto de 1.ª especie arriba: Sol3–Fa3–Sol3–Si3–Do4 (intervalos 5, 3, 3, 6, 8).
 - $\text{paralelo, directo, contrario, oblicuo}$ — **Movimiento de las voces.** Paralelo: las dos voces van en la misma dirección y conservan el intervalo. Directo: misma dirección, otro intervalo. Contrario: una sube y la otra baja. Oblicuo: una se queda. A una 5.ª u 8.ª justa se llega por movimiento contrario u oblicuo (las paralelas y directas se evitan).
-- $7\text{-}6 \quad 4\text{-}3 \quad 9\text{-}8 \quad 2\text{-}3$ — **Retardos (cuarta especie).** Nota preparada como consonancia en el tiempo débil, ligada al tiempo fuerte siguiente donde es disonante, y que resuelve bajando un grado. Los números son el intervalo de la disonancia y el de la resolución con el cantus: arriba 7-6, 4-3, 9-8; abajo 2-3, 4-5.
+- $7\text{-}6 \quad 4\text{-}3 \quad 9\text{-}8 \quad 2\text{-}3$ — **Retardos (cuarta y quinta especie).** Nota preparada como consonancia en el tiempo débil, ligada al tiempo fuerte siguiente donde es disonante, y que resuelve bajando un grado. Los números son el intervalo de la disonancia y el de la resolución con el cantus: arriba 7-6, 4-3, 9-8; abajo 2-3, 4-5.
   - Ejemplo: Contra Re del cantus, un Do ligado (7.ª) que baja a Si (6.ª): retardo 7-6.
 
 ## Bajo cifrado
