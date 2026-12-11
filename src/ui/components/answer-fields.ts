@@ -146,6 +146,15 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
       return { key, el: input, value, clear: () => { input.value = ''; onInput(''); }, raw: () => input.value, write: v => { input.value = v; onInput(v.trim() ? value() : ''); } };
     };
 
+    // Respuesta corta de texto (orden de líneas, número en otra base): un campo de texto simple, sin editor matemático.
+    const tokenField = (): Field => {
+      const input = h('input', { class: 'plain-field token-field', id, type: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', inputmode: 'text', 'aria-describedby': describedBy }) as HTMLInputElement;
+      const value = () => normalizeInput(s, d.key, input.value);
+      input.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); onSubmit(); } });
+      input.addEventListener('input', () => onInput(input.value.trim() ? value() : ''));
+      return { key, el: input, value, clear: () => { input.value = ''; onInput(''); }, raw: () => input.value, write: v => { input.value = v; onInput(v.trim() ? value() : ''); } };
+    };
+
     // Salida de un programa: texto de varias líneas en letra monoespaciada, sin editor matemático.
     // Enter agrega una línea; Ctrl+Enter (o ⌘+Enter) verifica.
     const outputField = (): Field => {
@@ -170,6 +179,7 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
       extraEl = ni.el;
     }
     else if (s.kind === 'output') field = outputField();
+    else if (s.kind === 'token') field = tokenField();
     else if (state === 'ready') field = mathField();
     else if (state === 'failed') field = plainField();
     else {
@@ -199,7 +209,7 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
         h('label', { for: id, html: rich(d.label) }),
         i === 0 && extra ? extra : null),
       extraEl ?? field.el,
-      state === 'failed' && s.kind !== 'output' && s.kind !== 'notes' && s.kind !== 'graph' ? plainNote(id) : null,
+      state === 'failed' && s.kind !== 'output' && s.kind !== 'token' && s.kind !== 'notes' && s.kind !== 'graph' ? plainNote(id) : null,
       status,
       h('div', { class: 'field-help', id: `${id}-help` },
         h('span', { class: 'fh-text', html: rich(d.help) + (s.kind === 'output' ? ' Enter agrega una línea; <kbd>Ctrl</kbd> + <kbd>Enter</kbd> verifica.' : '') }),

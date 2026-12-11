@@ -13,14 +13,16 @@ function ok(cond: unknown, name: string, detail?: unknown) {
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 // ── Estructura ──
-ok(same(AREA_ORDER, ['algebra', 'calculus', 'geometry', 'programming', 'music']), 'cinco materias en orden');
-ok(AREA_LABEL.algebra === 'Álgebra superior' && AREA_LABEL.calculus === 'Cálculo' && AREA_LABEL.programming === 'Programación 1' && AREA_LABEL.music === 'Teoría musical' && AREA_LABEL.geometry === 'Geometría analítica', 'nombres de las materias');
+ok(same(AREA_ORDER, ['algebra', 'calculus', 'geometry', 'intro', 'programming', 'music']), 'seis materias en orden');
+ok(AREA_LABEL.algebra === 'Álgebra superior' && AREA_LABEL.calculus === 'Cálculo' && AREA_LABEL.programming === 'Programación 1' && AREA_LABEL.music === 'Teoría musical' && AREA_LABEL.geometry === 'Geometría analítica' && AREA_LABEL.intro === 'Introducción a la programación', 'nombres de las materias');
 ok(AREA_ORDER.every(areaAvailable), 'todas las materias tienen temas');
 ok(same(AREA_ORDER.flatMap(a => AREA_TOPICS[a]), [...TOPIC_ORDER]), 'el orden de los temas sigue al de las materias');
 ok(GENERATORS.every(g => AREA_ORDER.some(a => AREA_TOPICS[a].includes(g.topic))), 'todos los generadores pertenecen a una materia');
 ok(same(AREA_TOPICS.geometry, ['line', 'circle', 'parabola', 'conics', 'vectors', 'parametric', 'line3d', 'plane', 'quadrics', 'polar', 'coords3d']), 'temas de Geometría analítica');
 ok(GENERATORS.filter(g => AREA_TOPICS.geometry.includes(g.topic)).map(g => g.id).join() === 'gr-basic,gr-eq,gr-tri,gr-rel,gg-line,gc-eq,gc-gen,gc-three,gg-circle,gp-elem,gp-eq,gg-parab,ge-ell,ge-hyp,ge-gen,gg-read,gv-ops,gv-proj,gv-cross,gpm-line,gpm-conic,gpm-cyc,gs-line,gs-rel,gq-plane,gq-pos,gsq-id,gsq-trace,gsq-rev,gsq-param,gpo-pt,gpo-eq,gpo-plot,gpo-curve,gcc-pt,gcc-eq', 'tipos de Geometría analítica en orden');
 ok(same(AREA_TOPICS.music, ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'harmony', 'chromatic', 'counterpoint', 'figured', 'form', 'ear']), 'temas de Teoría musical');
+ok(same(AREA_TOPICS.intro, ['algorithms', 'numbers']), 'temas de Introducción a la programación');
+ok(GENERATORS.filter(g => AREA_TOPICS.intro.includes(g.topic)).map(g => g.id).join() === 'ia-ipo,ia-order,ia-follow,in-base,in-bits,in-types', 'tipos de Introducción a la programación en orden');
 ok(same(AREA_TOPICS.programming, ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting', 'writing']), 'temas de Programación 1');
 ok(GENERATORS.filter(g => g.topic === 'sorting').map(g => g.id).join() === 'po-linear,po-binary,po-sort,po-complete', 'tipos de «Búsqueda y ordenamiento» en orden');
 ok(GENERATORS.filter(g => g.topic === 'writing').map(g => g.id).join() === 'pw-num,pw-print,pw-arr,pw-str,pw-mat,pw-st,pw-rec', 'tipos de «Escritura de programas» en orden');

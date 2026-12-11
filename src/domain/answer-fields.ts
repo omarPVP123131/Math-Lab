@@ -1,6 +1,8 @@
 // Descripción de los campos de respuesta de cada tipo de AnswerSpec.
 // La comparten la interfaz web (etiquetas y ejemplos en LaTeX) y el modo sin interfaz
 // (formato esperado y ejemplos en texto plano).
+/** Nombre de cada base en las respuestas de número en otra base. */
+export const BASE_NAME: Record<number, string> = { 2: 'binario', 8: 'octal', 10: 'decimal', 16: 'hexadecimal' };
 import { PolyExp } from '../core/numbers/polyexp';
 import { RatFn } from '../core/numbers/ratfn';
 import type { AnswerSpec, ProofPart } from './types';
@@ -239,6 +241,17 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
       plainExamples: ['5, 9, 13', '1/2, 1, 3/2', '5; 9; 13'],
     }];
     case 'choice': return [];
+    case 'token': return a.form === 'order' ? [{
+      key: 'main', label: a.label ?? 'Orden de las líneas', placeholder: '', examples: [],
+      help: `Las letras de las líneas en el orden correcto, separadas por espacios o comas (por ejemplo: ${[...(a.letters ?? 'ABC')].reverse().join(' ')}).`,
+      format: `Las letras ${[...(a.letters ?? '')].join(', ')} en el orden correcto, cada una exactamente una vez, separadas por espacios o comas. Se acepta cualquier orden que haga lo que pide el problema.`,
+      plainExamples: [[...(a.letters ?? 'ABC')].reverse().join(' ')],
+    }] : [{
+      key: 'main', label: a.label ?? `Número en ${BASE_NAME[a.base ?? 2] ?? `base ${a.base}`}`, placeholder: '', examples: [],
+      help: a.base === 16 ? 'Los dígitos del número en hexadecimal (0–9 y A–F); los ceros a la izquierda no importan.' : `Los dígitos del número en ${BASE_NAME[a.base ?? 2] ?? `base ${a.base}`}; los ceros a la izquierda no importan.`,
+      format: `Un número escrito en base ${a.base ?? 2}: solo sus dígitos (${(a.base ?? 2) <= 10 ? `0–${(a.base ?? 2) - 1}` : '0–9 y A–F'}), sin importar mayúsculas ni ceros a la izquierda; se admite el prefijo ${a.base === 16 ? '0x' : a.base === 8 ? '0o' : '0b'}.`,
+      plainExamples: a.base === 16 ? ['3F', '0x3f'] : a.base === 8 ? ['17'] : ['1011', '00001011'],
+    }];
     case 'output': return [{
       key: 'main', label: a.label ?? 'Salida del programa', placeholder: '', examples: [],
       help: 'Escribe exactamente lo que imprime el programa, cada línea en un renglón. Los espacios al final de una línea no importan.',

@@ -1,0 +1,7 @@
+// Carga diferida de los temas de Introducción a la programación: cada import() es un archivo aparte en la compilación.
+import type { Generator, IntroTopic } from '../types';
+
+export const introLoaders: Record<IntroTopic, () => Promise<readonly Generator[]>> = {
+  algorithms: () => import('./algorithms').then(m => m.algorithmsGenerators),
+  numbers: () => import('./numbers-index').then(m => m.numbersGenerators),
+};

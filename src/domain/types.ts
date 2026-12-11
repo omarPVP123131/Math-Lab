@@ -40,35 +40,39 @@ export const DIFFICULTY_HINT: Record<Difficulty, string> = {
  * una materia: su tipo de temas, sus etiquetas, su entrada en AREA_TOPICS y su carpeta
  * (véase docs/arquitectura.md).
  */
-export type Area = 'algebra' | 'calculus' | 'geometry' | 'programming' | 'music';
-export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior', calculus: 'Cálculo', geometry: 'Geometría analítica', programming: 'Programación 1', music: 'Teoría musical' };
+export type Area = 'algebra' | 'calculus' | 'geometry' | 'intro' | 'programming' | 'music';
+export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior', calculus: 'Cálculo', geometry: 'Geometría analítica', intro: 'Introducción a la programación', programming: 'Programación 1', music: 'Teoría musical' };
 /** Nombre corto, para el selector de materia. */
-export const AREA_SHORT: Record<Area, string> = { algebra: 'Álgebra', calculus: 'Cálculo', geometry: 'Geometría', programming: 'Programación', music: 'Música' };
+export const AREA_SHORT: Record<Area, string> = { algebra: 'Álgebra', calculus: 'Cálculo', geometry: 'Geometría', intro: 'Introducción', programming: 'Programación', music: 'Música' };
 /** Segmento de la dirección de la página de cada materia (#materia/<segmento>). */
-export const AREA_SLUG: Record<Area, string> = { algebra: 'algebra', calculus: 'calculo', geometry: 'geometria', programming: 'programacion', music: 'teoria-musical' };
+export const AREA_SLUG: Record<Area, string> = { algebra: 'algebra', calculus: 'calculo', geometry: 'geometria', intro: 'introduccion-programacion', programming: 'programacion', music: 'teoria-musical' };
 /** Resumen de cada materia, para su página. */
 export const AREA_BLURB: Record<Area, string> = {
   algebra: 'Conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios.',
   calculus: 'Dominio y límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (sustitución, por partes y trigonométricas).',
   geometry: 'Recta, circunferencia, parábola, elipse e hipérbola; vectores, producto punto y cruz; ecuaciones paramétricas; recta y plano en el espacio, con sus distancias e intersecciones. Cada solución trae su gráfica.',
+  intro: 'Para quien nunca ha programado: qué es un algoritmo, cómo guarda los datos una computadora (binario, hexadecimal, tipos de dato) y pseudocódigo, con cada programa también en C, C++, Java, Python y Rust.',
   programming: 'Programas en C, C++, Java, Python y Rust: lectura y rastreo (expresiones, decisiones, ciclos, funciones, arreglos, apuntadores, estructuras, búsqueda y ordenamiento) y escritura de funciones verificadas con casos de prueba.',
   music: 'Del pentagrama a la armonía: lectura en todas las claves, ritmo y compases, intervalos, escalas, armaduras, acordes, armonía, contrapunto, bajo cifrado y entrenamiento auditivo, con el nivel que piden los exámenes de ingreso a la Facultad de Música y a los conservatorios.',
 };
-export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'geometry', 'programming', 'music'];
+export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'geometry', 'intro', 'programming', 'music'];
 export const areaBySlug = (slug: string): Area | undefined => AREA_ORDER.find(a => AREA_SLUG[a] === slug);
 
 export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial' | 'induction' | 'polynomials';
 export type CalculusTopic = 'limits' | 'derivatives' | 'applications' | 'integrals' | 'techniques';
 export type GeometryTopic = 'line' | 'circle' | 'parabola' | 'conics' | 'vectors' | 'parametric' | 'line3d' | 'plane' | 'quadrics' | 'polar' | 'coords3d';
+/** Introducción a la programación (desde 0.55.0). */
+export type IntroTopic = 'algorithms' | 'numbers';
 export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops' | 'routines' | 'arrays' | 'matrices' | 'pointers' | 'structs' | 'sorting' | 'writing';
 export type MusicTopic = 'reading' | 'rhythm' | 'intervals' | 'scales' | 'keys' | 'chords' | 'harmony' | 'chromatic' | 'counterpoint' | 'figured' | 'form' | 'ear';
-export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | ProgrammingTopic | MusicTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', counterpoint: 'Contrapunto por especies', figured: 'Bajo cifrado', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', quadrics: 'Superficies cuádricas', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
+export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | IntroTopic | ProgrammingTopic | MusicTopic;
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', algorithms: 'Algoritmos', numbers: 'Datos y sistemas numéricos', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', counterpoint: 'Contrapunto por especies', figured: 'Bajo cifrado', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', quadrics: 'Superficies cuádricas', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
   calculus: ['limits', 'derivatives', 'applications', 'integrals', 'techniques'],
   geometry: ['line', 'circle', 'parabola', 'conics', 'vectors', 'parametric', 'line3d', 'plane', 'quadrics', 'polar', 'coords3d'],
+  intro: ['algorithms', 'numbers'],
   programming: ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting', 'writing'],
   music: ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'harmony', 'chromatic', 'counterpoint', 'figured', 'form', 'ear'],
 };
@@ -93,6 +97,9 @@ export const AREA_UNITS: Record<Area, readonly Unit[]> = {
     { title: 'Recta y plano en el espacio', topics: ['line3d', 'plane'] },
     { title: 'Superficies en el espacio', topics: ['quadrics'] },
     { title: 'Coordenadas polares, cilíndricas y esféricas', topics: ['polar', 'coords3d'] },
+  ],
+  intro: [
+    { title: 'Cómo piensa una computadora', topics: ['algorithms', 'numbers'] },
   ],
   programming: [
     { title: 'Fundamentos', topics: ['expressions', 'conditionals', 'loops', 'routines'] },
@@ -129,7 +136,7 @@ export interface ExecVar {
 /** Un paso del rastreo: líneas por lenguaje, nota, pila (de main a la función actual), salida y celdas leídas. */
 export interface ExecFrame {
   kind: string;
-  line: Partial<Record<CodeLang, number>>;
+  line: Partial<Record<ViewLang, number>>;
   note: string;
   stack: { fn: string; vars: ExecVar[] }[];
   out: string;
@@ -188,7 +195,9 @@ export type BaseLang = 'c' | 'cpp' | 'java';
  * en Python cuando tiene un equivalente con la misma salida; si no, `noPy` explica por qué. Desde 0.30.0,
  * también en Rust (`rs`, o `noRs` con el motivo).
  */
-export interface CodeListing { c: string; cpp: string; java: string; py?: string; noPy?: string; rs?: string; noRs?: string }
+export interface CodeListing { c: string; cpp: string; java: string; py?: string; noPy?: string; rs?: string; noRs?: string; /** pseudocódigo (Introducción a la programación, desde 0.55.0) */ ps?: string }
+/** Formas en que se puede ver un listado: los cinco lenguajes y, en Introducción a la programación, el pseudocódigo. */
+export type ViewLang = CodeLang | 'ps';
 
 /** Grafo dirigido de una relación en un conjunto finito: un vértice por elemento y una flecha por par. */
 export interface GraphSpec {
@@ -342,6 +351,16 @@ export type AnswerSpec =
    */
   | { kind: 'output'; expected: string; label?: string; traps?: { expected: string; message: string }[] }
   /**
+   * Respuesta corta de texto (desde 0.55.0). `order`: las letras de unas líneas en orden («C A D B»); se acepta
+   * cualquiera de los órdenes de `accept` (todos los válidos) y `letters` son las letras de las líneas. `base`: un
+   * número escrito en base `base` («1011», «3F»), sin importar ceros a la izquierda, mayúsculas ni el prefijo 0b/0o/0x.
+   */
+  | {
+    kind: 'token'; form: 'order' | 'base'; accept: string[]; base?: number; letters?: string; label?: string; traps?: { value: string; message: string }[];
+    /** reglas de orden («la línea `letter` va después de `after`», con el porqué): explican cualquier orden equivocado */
+    deps?: { letter: string; after: string; why: string }[];
+  }
+  /**
    * función que escribe el alumno en C, C++, Java, Python o Rust (Escritura de programas): se lee su código, se ejecuta
    * con el intérprete en cada caso de prueba y se compara con la salida esperada (calculada con la
    * solución oficial). Se envía con las claves `main` (el código) y `lang` ('c', 'cpp', 'java', 'py' o 'rs').
@@ -400,7 +419,7 @@ export type GraphTarget =
   | { t: 'pointset'; names: string[]; ps: number[][]; what: string; polygon?: boolean };
 
 /** Tipos de respuesta que puede tener una parte de una demostración. */
-export type ProofPartSpec = Extract<AnswerSpec, { kind: 'number' | 'integer' | 'poly' | 'nexpr' | 'choice' | 'complexList' | 'fx' | 'interval' | 'reals' | 'vector' | 'eq' | 'param' }>;
+export type ProofPartSpec = Extract<AnswerSpec, { kind: 'number' | 'integer' | 'poly' | 'nexpr' | 'choice' | 'complexList' | 'fx' | 'interval' | 'reals' | 'vector' | 'eq' | 'param' | 'token' }>;
 /** Una parte calificable de una demostración: caso base, hipótesis, paso inductivo, conclusión… */
 /** Contrapunto que escribe el alumno: cantus firmus, especie, lado y tonalidad (por su armadura). */
 /** Bajo cifrado que realiza el alumno: el bajo (con octava), el cifrado de cada nota y la tonalidad (por su armadura). */

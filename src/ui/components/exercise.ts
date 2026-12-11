@@ -137,7 +137,7 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
     codeSlot.hidden = !codeView;
     clear(answerBox);
     // El teclado matemático no sirve para escribir la salida de un programa.
-    fields = AnswerFields(ex.answer, submit, ex.answer.kind === 'output' || ex.answer.kind === 'code' || ex.answer.kind === 'notes' || ex.answer.kind === 'graph' ? undefined : kbBtn, { lang: store.get().prefs.lang, onLang: l => ctl.setLang(l) });
+    fields = AnswerFields(ex.answer, submit, ex.answer.kind === 'output' || ex.answer.kind === 'token' || ex.answer.kind === 'code' || ex.answer.kind === 'notes' || ex.answer.kind === 'graph' ? undefined : kbBtn, { lang: store.get().prefs.lang, onLang: l => ctl.setLang(l) });
     answerBox.appendChild(fields.el);
     clear(solutionSlot);
     solutionCode = null;

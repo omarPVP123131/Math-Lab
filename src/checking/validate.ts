@@ -1,4 +1,5 @@
 // Validación sintáctica en vivo (sin calificar): ¿se puede interpretar lo que escribió el alumno?
+import { tokenProblem } from './token';
 import { parseHandles } from './graph';
 import type { AnswerSpec } from '../domain/types';
 import { ParseError, parseExpr, parseExprList, parseIntervals, parseNumberAnswer, parseNExpr, parseNumberList, parsePoly, parseSetExpr, parseSetLiteral } from '../core/parsing';
@@ -37,6 +38,7 @@ export function validateField(spec: AnswerSpec, field: string, latex: string): V
       case 'choice': return { ok: null };
       // Cualquier texto es una salida posible: solo se califica al enviarla.
       case 'output': return { ok: true };
+      case 'token': { const m = tokenProblem(spec, latex); return m ? { ok: false, message: m } : { ok: true }; }
       case 'graph': {
         try { parseHandles(latex); return { ok: true }; } catch (e) { return { ok: false, message: (e as Error).message }; }
       }

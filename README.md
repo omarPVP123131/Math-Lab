@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.54.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.55.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -13,7 +13,7 @@
   <img src="docs/img/captura-movil.png" alt="Math Lab en un teléfono, con tema oscuro: ejercicio de raíces n-ésimas" width="24%" />
 </p>
 
-Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Programación 1** cubre la lectura y el rastreo de programas en C, C++, Java, Python y Rust (expresiones, estructuras de decisión, ciclos, funciones y recursión, arreglos, matrices, apuntadores, estructuras, búsqueda y ordenamiento) y la escritura de funciones (con números, arreglos, cadenas y matrices) calificadas con casos de prueba; **Teoría musical** cubre la lectura en las claves, el ritmo, los intervalos, las escalas, las armaduras, los acordes, la armonía diatónica y cromática, el contrapunto por especies, el bajo cifrado a cuatro voces, la forma y el entrenamiento auditivo (con dictado melódico), con pentagrama dibujado y sonido en el navegador; **Geometría analítica** cubre la recta, la circunferencia, la parábola, la elipse, la hipérbola y la ecuación general de segundo grado, los vectores (producto punto y cruz, proyecciones, áreas y volúmenes), las ecuaciones paramétricas, la recta y el plano en el espacio, las superficies cuádricas y las coordenadas polares, cilíndricas y esféricas, con la gráfica en cada solución.
+Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Introducción a la programación**, para quien nunca ha programado, cubre qué es un algoritmo (entrada, proceso y salida; ordenar y seguir sus pasos) y cómo guarda los datos una computadora (sistemas numéricos, bits y bytes, tipos de dato y ASCII), con pseudocódigo al estilo PSeInt y el mismo programa en C, C++, Java, Python y Rust; **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Programación 1** cubre la lectura y el rastreo de programas en C, C++, Java, Python y Rust (expresiones, estructuras de decisión, ciclos, funciones y recursión, arreglos, matrices, apuntadores, estructuras, búsqueda y ordenamiento) y la escritura de funciones (con números, arreglos, cadenas y matrices) calificadas con casos de prueba; **Teoría musical** cubre la lectura en las claves, el ritmo, los intervalos, las escalas, las armaduras, los acordes, la armonía diatónica y cromática, el contrapunto por especies, el bajo cifrado a cuatro voces, la forma y el entrenamiento auditivo (con dictado melódico), con pentagrama dibujado y sonido en el navegador; **Geometría analítica** cubre la recta, la circunferencia, la parábola, la elipse, la hipérbola y la ecuación general de segundo grado, los vectores (producto punto y cruz, proyecciones, áreas y volúmenes), las ecuaciones paramétricas, la recta y el plano en el espacio, las superficies cuádricas y las coordenadas polares, cilíndricas y esféricas, con la gráfica en cada solución.
 
 Funciona por completo en el cliente: la versión web es un sitio estático, sin servidor ni cuentas reales (el inicio de sesión es una demostración, véase más abajo), y el modo sin interfaz permite que personas, scripts y agentes de inteligencia artificial utilicen todas sus funciones desde la terminal, mediante JSON-RPC o a través del Model Context Protocol.
 
@@ -71,6 +71,15 @@ Funciona por completo en el cliente: la versión web es un sitio estático, sin 
 | Técnicas de integración | Sustitución en integrales indefinidas (potencias enteras, negativas y fraccionarias de u, 1/u con ln, e^u, cos u y sen u; u polinómica, ln x, cos x, sen x o eˣ + b) y definidas con cambio de límites; integración por partes (polinomio por exponencial, seno o coseno, repetida y con el método tabular; polinomio por ln x; e^{ax}·sen bx y e^{ax}·cos bx, donde la integral reaparece; definidas en [0, 1] y [1, e]); potencias de tangente y secante (tanⁿx·sec²x, secⁿx·tan x, tanⁿx con la identidad tan²x = sec²x − 1, tanᵐx·secⁿx con potencia par de la secante o impar de la tangente, y definidas en [0, π/4] y [0, π/3]). Cada ejercicio pide también el método: la u, la elección de u y dv o la estrategia |
 
 Con este tema, todas las preguntas de los tres exámenes de Cálculo tienen ejercicios (véase la [hoja de ruta](docs/hoja-de-ruta.md#cálculo-y-geometría)).
+
+### Introducción a la programación
+
+Para quien empieza desde cero, antes de Programación 1. Los algoritmos se escriben en **pseudocódigo** (`Algoritmo`, `Definir`, `Leer`, `Escribir`, `<-`), con pestañas que muestran el mismo programa en C, C++, Java, Python y Rust; el pseudocódigo y las cinco versiones salen del mismo programa, el que se ejecuta para calificar. El temario completo está en el [temario de la Introducción](docs/temario-introduccion.md).
+
+| Tema | Tipos de ejercicio |
+|---|---|
+| Algoritmos | Entrada, proceso y salida de un problema de la vida diaria (qué dato sobra o falta, qué algoritmo lo resuelve); ordenar las líneas revueltas de un algoritmo (vale cualquier orden que funcione, y si no, se explica qué regla rompe); seguir un algoritmo con los datos que teclea el usuario, con tabla de valores y rastreo paso a paso |
+| Datos y sistemas numéricos | Conversiones entre binario, octal, decimal y hexadecimal; bits y bytes (cuántos valores caben, valor máximo, complemento a dos); tipos de dato y caracteres ASCII |
 
 ### Programación 1
 

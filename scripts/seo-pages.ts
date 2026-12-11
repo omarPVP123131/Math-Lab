@@ -25,6 +25,7 @@ export const topicPath = (t: Topic) => `/ejercicios/${slug(TOPIC_LABEL[t])}/`;
 const AREA_INTRO: Record<Area, string> = {
   algebra: 'Álgebra superior para el primer semestre de ingeniería y ciencias: conjuntos, relaciones, funciones, progresiones, binomio de Newton, inducción, números complejos y polinomios.',
   calculus: 'Cálculo diferencial e integral: dominio y límites, reglas de derivación, aplicaciones de la derivada, integral definida y técnicas de integración.',
+  intro: 'Introducción a la programación desde cero: qué es un algoritmo, entrada, proceso y salida, pseudocódigo, sistemas numéricos (binario, octal, hexadecimal), bits y bytes, tipos de dato y ASCII; cada programa también en C, C++, Java, Python y Rust.',
   programming: 'Programación 1 en C, C++, Java, Python y Rust: rastreo de programas y escritura de funciones calificadas con casos de prueba.',
   music: 'Teoría musical desde lo básico hasta el nivel de admisión a la Facultad de Música de la UNAM y a conservatorios: lectura en claves, ritmo, intervalos, escalas, acordes, armonía y oído.',
   geometry: 'Geometría analítica: próximamente.',

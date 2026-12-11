@@ -102,6 +102,7 @@ for (const g of GENERATORS.filter(x => !ONLY.length || ONLY.some(p => x.id.start
   else if (a.kind === 'setLiteral' || a.kind === 'setExpr' || a.kind === 'integer' || a.kind === 'regions' || a.kind === 'interval' || a.kind === 'number' || a.kind === 'poly' || a.kind === 'nexpr' || a.kind === 'sequence' || a.kind === 'fx' || a.kind === 'reals' || a.kind === 'vector' || a.kind === 'eq' || a.kind === 'param') inputs = { main: ex.answerTex };
   else if (a.kind === 'choice') inputs = { choice: a.correct };
   else if (a.kind === 'output') inputs = { main: a.expected };
+  else if (a.kind === 'token') inputs = { main: a.accept[0] };
   else if (a.kind === 'notes') inputs = { main: a.target.length ? a.target.join(' ') : 'ninguna' };
   // Respuesta graficada: los puntos de la solución oficial, que deben caer en la cuadrícula y en la ventana;
   // las posiciones iniciales del lienzo no pueden ser ya la respuesta.
@@ -142,6 +143,20 @@ for (const g of GENERATORS.filter(x => !ONLY.length || ONLY.some(p => x.id.start
       if (same || rt.status !== 'wrong' || !rt.message.includes(t.message)) { fails++; console.log('TRAP FAIL', w, tin, rt); }
       inline(t.message, w + ' trap');
     }
+  }
+  if (a.kind === 'token') {
+    // Respuesta corta de texto: cada forma aceptada es correcta, también con separadores, minúsculas o (en una
+    // base) ceros a la izquierda; cada trampa es incorrecta y lleva su mensaje; un carácter ajeno es un error.
+    for (const acc of a.accept) {
+      const loose = a.form === 'order' ? acc.toLowerCase().split(/\s*/).join(', ') : '00' + acc.toLowerCase();
+      for (const x of [acc, loose]) if (check(a, { main: normalizeInput(a, 'main', x) }).status !== 'correct') { fails++; console.log('TOKEN FAIL (aceptada)', w, x); }
+    }
+    for (const t of a.traps ?? []) {
+      const rt = check(a, { main: t.value });
+      if (a.accept.includes(t.value) || rt.status !== 'wrong' || !rt.message.includes(t.message)) { fails++; console.log('TRAP FAIL (token)', w, t.value, rt); }
+      inline(t.message, w + ' trap');
+    }
+    if (check(a, { main: 'Z9' }).status !== 'error') { fails++; console.log('TOKEN FAIL (carácter ajeno)', w); }
   }
   if (a.kind === 'output') {
     // Salida de un programa: los espacios del final y \r\n no cuentan; los saltos de línea de más, sí (parcial).

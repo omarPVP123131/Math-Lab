@@ -7,7 +7,7 @@ import { h } from '../dom';
 import { icon, LOGO, type IconName } from '../icons';
 import { accuracy } from '../../domain/practice';
 import { infoById } from '../../domain/catalog';
-import { AREA_ORDER, AREA_SHORT, areaAvailable, areaOf, type Area } from '../../domain/types';
+import { AREA_LABEL, AREA_ORDER, AREA_SHORT, areaAvailable, areaOf, type Area } from '../../domain/types';
 import { viewHash } from '../../services/router';
 
 /** Materia de la página o del ejercicio actual (ninguna en el inicio). */
@@ -41,7 +41,7 @@ export function Header(store: Store, ctl: Controller, openHelp: () => void, open
   const subjects = h('nav', { class: 'subjects', 'aria-label': 'Materias' });
   const subjectLinks = new Map<Area, HTMLAnchorElement>();
   for (const a of AREA_ORDER) {
-    const link = h('a', { href: viewHash({ kind: 'area', area: a }), class: areaAvailable(a) ? '' : 'soon' }, AREA_SHORT[a]) as HTMLAnchorElement;
+    const link = h('a', { href: viewHash({ kind: 'area', area: a }), class: areaAvailable(a) ? '' : 'soon', title: AREA_LABEL[a] }, AREA_SHORT[a]) as HTMLAnchorElement;
     if (!areaAvailable(a)) link.appendChild(h('span', { class: 'soon-dot', title: 'Próximamente' }, 'pronto'));
     subjectLinks.set(a, link);
     subjects.appendChild(link);

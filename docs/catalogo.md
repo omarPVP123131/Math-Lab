@@ -3189,6 +3189,164 @@ Campos de respuesta:
 - `e`: Una ecuación en x, y, z con un signo =. Se acepta cualquier forma equivalente: se comprueba que se cumpla en los puntos del lugar geométrico. Ejemplos: `x^2 + y^2 + z^2 = 2z`, `x^2 + y^2 = 4`.
 - `k`: Una de las opciones: "sph" (Esfera); "cyl" (Cilindro circular); "cone" (Cono); "par" (Paraboloide); "plane" (Plano). También se acepta el texto de la opción. Ejemplos: `sph`, `cyl`, `cone`, `par`, `plane`.
 
+<!-- Área: Introducción a la programación -->
+
+## Algoritmos
+
+Notación del tema: [glosario](glosario.md#algoritmos).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `ia-ipo` | Entrada, proceso y salida | Opción múltiple |
+| `ia-order` | Ordenar los pasos | Texto corto: orden de líneas (letras) o número en otra base |
+| `ia-follow` | Seguir un algoritmo | Salida de un programa (texto, línea por línea) |
+
+### Entrada, proceso y salida (`ia-ipo`)
+
+Los datos de entrada, el proceso y la salida de un problema de la vida diaria; qué dato no hace falta o cuál falta; y cuál de cuatro algoritmos en pseudocódigo lo resuelve.
+
+**Ejemplo, nivel Básico** — `ia-ipo/1/7`
+
+> Un algoritmo debe calcular el área de un rectángulo. ¿Cuáles son sus datos de entrada?
+
+Respuesta: $\text{La base y la altura}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ia-ipo/4/7`
+
+> ¿Cuál de estos algoritmos sirve para calcular el área de un rectángulo? (`b` y `h` son la base y la altura, y `area` es el área; `·` separa las líneas.)
+
+Respuesta: $\text{Leer b | Leer h | area <- b * h | Escribir area}$ · 3 pasos de solución · 2 pistas
+
+### Ordenar los pasos (`ia-order`)
+
+Las líneas de un algoritmo en pseudocódigo vienen revueltas: escribir sus letras en un orden que funcione (entrada, proceso y salida; cada variable con valor antes de usarse). Se acepta cualquier orden válido.
+
+**Ejemplo, nivel Básico** — `ia-order/1/7`
+
+> - **A.** `Escribir "Doble: ", d`
+> - **B.** `Leer n`
+> - **C.** `d <- n * 2`
+>
+> Un algoritmo debe leer un número y escribir su doble. Sus líneas están revueltas: escribe sus letras en el orden correcto. (Las variables ya están definidas.)
+
+Respuesta: $\text{B C A}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ia-order/4/7`
+
+> - **A.** `Leer b`
+> - **B.** `a <- b`
+> - **C.** `Definir a, b, t Como Entero`
+> - **D.** `Escribir "a = ", a, ", b = ", b`
+> - **E.** `b <- t`
+> - **F.** `t <- a`
+> - **G.** `Leer a`
+>
+> Un algoritmo debe leer a y después b, intercambiar sus valores usando una variable auxiliar t y escribir los dos ya intercambiados. Sus líneas están revueltas: escribe sus letras en el orden correcto.
+
+Respuesta: $\text{C G A F B E D}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las letras A, B, C, D en el orden correcto, cada una exactamente una vez, separadas por espacios o comas. Se acepta cualquier orden que haga lo que pide el problema. Ejemplos: `D C B A`.
+
+### Seguir un algoritmo (`ia-follow`)
+
+Qué escribe en pantalla un algoritmo en pseudocódigo con los datos que teclea el usuario: instrucciones en secuencia (minutos a horas, promedio, cifras, intercambio), decisiones (Si, SiNo, anidadas) y ciclos (Para, Mientras, centinela, máximo).
+
+**Ejemplo, nivel Básico** — `ia-follow/1/7`
+
+> - Cada `Leer` toma el siguiente dato que escribe el usuario, en orden. En la pantalla solo aparece lo que escribe el algoritmo con `Escribir` (no lo que teclea el usuario).
+>
+> Este algoritmo hace varias cuentas seguidas con la misma variable. Si el usuario escribe `2`, ¿qué escribe en la pantalla?
+
+Respuesta: $\begin{array}{l}\texttt{x~=~26}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ia-follow/4/7`
+
+> - Cada `Leer` toma el siguiente dato que escribe el usuario, en orden. En la pantalla solo aparece lo que escribe el algoritmo con `Escribir` (no lo que teclea el usuario).
+>
+> Este algoritmo va sumando los números del 1 al n y escribe cada suma parcial. Si el usuario escribe `4`, ¿qué escribe en la pantalla?
+
+Respuesta: $\begin{array}{l}\texttt{1~3~6~10~} \\ \texttt{Total:~10}\end{array}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+## Datos y sistemas numéricos
+
+Notación del tema: [glosario](glosario.md#datos-y-sistemas-numéricos).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `in-base` | Sistemas numéricos | Texto corto: orden de líneas (letras) o número en otra base; número entero |
+| `in-bits` | Bits y bytes | Número entero; texto corto: orden de líneas (letras) o número en otra base |
+| `in-types` | Tipos de dato y ASCII | Opción múltiple; número entero |
+
+### Sistemas numéricos (`in-base`)
+
+Cambio entre binario, octal, decimal y hexadecimal: valor posicional, divisiones sucesivas, agrupar bits, pasar de hexadecimal a octal por binario y sumar en binario con acarreos.
+
+**Ejemplo, nivel Básico** — `in-base/1/7`
+
+> Escribe en decimal el número binario $101_{2}$.
+
+Respuesta: $5$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `in-base/4/7`
+
+> Escribe el número hexadecimal $\mathrm{FA2}_{16}$ en octal.
+
+Respuesta: $7642_{8}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (texto corto: orden de líneas (letras) o número en otra base):
+
+- `main`: Un número escrito en base 2: solo sus dígitos (0–1), sin importar mayúsculas ni ceros a la izquierda; se admite el prefijo 0b. Ejemplos: `1011`, `00001011`.
+
+Campos de respuesta (número entero):
+
+- `main`: Un número entero. Ejemplos: `42`.
+
+### Bits y bytes (`in-bits`)
+
+Cuántos valores caben en n bits, bits y bytes, el mayor número sin signo, cuántos bits necesita un número, la memoria de un texto y el rango con signo; complemento a dos y desbordamiento.
+
+**Ejemplo, nivel Básico** — `in-bits/1/7`
+
+> ¿Cuántos valores distintos se pueden guardar con 2 bits?
+
+Respuesta: $4$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `in-bits/4/7`
+
+> Escribe $-9$ en complemento a dos con 8 bits.
+
+Respuesta: $11110111_{2}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (número entero):
+
+- `main`: Un número entero. Ejemplos: `42`.
+
+### Tipos de dato y ASCII (`in-types`)
+
+Qué tipo de dato (Entero, Real, Carácter, Lógico, Cadena) conviene para cada dato, el tipo de un valor o de una expresión en pseudocódigo, y los códigos ASCII de letras y dígitos.
+
+**Ejemplo, nivel Básico** — `in-types/1/7`
+
+> ¿Qué tipo de dato conviene para guardar la edad de una persona (en años cumplidos)?
+
+Respuesta: $\text{Entero}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `in-types/4/7`
+
+> ¿Qué tipo de dato conviene para guardar un número de teléfono (por ejemplo 5512345678)?
+
+Respuesta: $\text{Cadena}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta (número entero):
+
+- `main`: Un número entero. Ejemplos: `42`.
+
 <!-- Área: Programación 1 -->
 
 ## Tipos, operadores y expresiones

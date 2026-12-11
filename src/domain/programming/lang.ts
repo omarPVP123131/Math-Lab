@@ -7,6 +7,7 @@ import { Q } from '../../core/numbers/rational';
 import type { BaseLang, CodeLang, CodeListing } from '../types';
 import { emitPython, NoPython } from './python';
 import { emitRust, NoRust } from './rust';
+import { emitPseudo, NoPseudo } from './pseudo';
 import { mk, mkc } from './marks';
 
 /** Lenguajes del emisor común (Python y Rust tienen su propio emisor: python.ts y rust.ts). */
@@ -75,6 +76,8 @@ export type Stmt =
   | { k: 'set'; name: string; op: AsgOp; e: Expr }
   | { k: 'step'; name: string; op: '++' | '--'; pre?: boolean }
   | { k: 'print'; parts: (string | Expr)[]; nl: boolean }
+  /** lee un entero del teclado y lo guarda en la variable (Leer x; scanf, cin, Scanner, input()); los datos van en RunOptions.input */
+  | { k: 'read'; name: string }
   | { k: 'if'; c: Expr; then: Stmt[]; els?: Stmt[] }
   | { k: 'while'; c: Expr; body: Stmt[]; trace?: Trace }
   | { k: 'do'; body: Stmt[]; c: Expr; trace?: Trace }
@@ -152,6 +155,7 @@ export const decl = (t: Ty, ...vars: [string, Expr?][]): Stmt => ({ k: 'decl', t
 export const set = (name: string, e: Expr, op: AsgOp = '='): Stmt => ({ k: 'set', name, op, e });
 export const step = (name: string, op: '++' | '--' = '++', pre = false): Stmt => ({ k: 'step', name, op, ...(pre ? { pre } : {}) });
 export const print = (nl: boolean, ...parts: (string | Expr)[]): Stmt => ({ k: 'print', parts, nl });
+export const read = (name: string): Stmt => ({ k: 'read', name });
 export const call = (f: string, ...args: Expr[]): Expr => ({ k: 'call', f, args, t: 'int' });
 export const ret = (e?: Expr): Stmt => (e ? { k: 'ret', e } : { k: 'ret' });
 export const exec = (f: string, ...args: Expr[]): Stmt => ({ k: 'exec', f, args });
@@ -402,6 +406,7 @@ const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
     }
     case 'mexec': return `${mcallCode(s.o, s.m, s.args, lang)};`;
     case 'print': return printStmt(s, lang, env);
+    case 'read': return lang === 'c' ? `scanf("%d", &${s.name});` : lang === 'cpp' ? `cin >> ${s.name};` : `${s.name} = sc.nextInt();`;
     case 'break': return 'break;';
     case 'continue': return 'continue;';
     case 'ret': return s.e ? `return ${code(s.e, lang)};` : 'return;';
@@ -492,7 +497,10 @@ export function emitProgram(p: Program, lang: Lang): string {
     const note: string[] = [];
     if (usesKinds(p, ['box', 'int&'])) note.push('// Java no tiene apuntadores ni paso por referencia de un int: la variable que se comparte', '// se guarda en un arreglo de 1 elemento y se usa como a[0].');
     if (usesKinds(p, ['salias', 'scopy', 'sval', 'S&'])) { const st = p.structs![0].name; note.push(`// En Java un objeto se maneja por referencia: ${st} q = p; no lo copia (q y p son`, '// el mismo objeto). Una copia se crea con new.'); }
-    return [...note, 'public class Main {', ...structs, ...funcs, '    public static void main(String[] args) {', ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
+    // Leer del teclado: un Scanner sobre System.in, creado al principio de main.
+    const reads = hasStmt(p.main, 'read');
+    if (p.funcs.some(f => hasStmt(f.body, 'read'))) throw new InvalidProgram('se lee del teclado dentro de una función');
+    return [...note, ...(reads ? ['import java.util.Scanner;', ''] : []), 'public class Main {', ...structs, ...funcs, '    public static void main(String[] args) {', ...(reads ? ['        Scanner sc = new Scanner(System.in);'] : []), ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
   }
   const usesStr = [...p.funcs.map(f => f.body), p.main].some(b => hasStmt(b, 'str')) || p.funcs.some(f => f.params.some(x => x.t === 'string'));
   const usesLen = lenUse(p).any;
@@ -519,13 +527,26 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string): string
 }
 
 /** El programa de cada listado generado, para el rastreo paso a paso de la solución (no se serializa). */
-const PROGRAMS = new WeakMap<CodeListing, { prog: Program; full: boolean; body: boolean }>();
-const remember = (l: CodeListing, prog: Program, full: boolean, body: boolean) => { PROGRAMS.set(l, { prog, full, body }); return l; };
+const PROGRAMS = new WeakMap<CodeListing, { prog: Program; full: boolean; body: boolean; ps?: string; input?: number[] }>();
+const remember = (l: CodeListing, prog: Program, full: boolean, body: boolean, o: ListingOpts = {}) => { PROGRAMS.set(l, { prog, full, body, ...(l.ps !== undefined ? { ps: o.ps ?? 'Programa' } : {}), ...(o.input ? { input: o.input } : {}) }); return l; };
+/**
+ * Opciones de un listado: `ps`, el nombre del algoritmo para escribirlo también en pseudocódigo (Introducción a
+ * la programación); `input`, los datos que se escriben en el teclado (para el rastreo de un programa con Leer).
+ */
+export interface ListingOpts { ps?: string; input?: number[] }
+/** Pseudocódigo del programa, si lo tiene (pseudo.ts); si no, NoPseudo explica por qué. */
+export function psVersion(p: Program, full: boolean, name: string): { ps: string } | Record<string, never> {
+  try { return { ps: emitPseudo(p, full, name) }; } catch (e) {
+    if (e instanceof NoPseudo) return {};
+    throw e;
+  }
+}
 /** Programa de un listado hecho con `listing` o `listingOf` (undefined: el listado no viene de un programa). */
 export const programOf = (l: CodeListing) => PROGRAMS.get(l);
 
-export const listing = (body: Stmt[], full: boolean): CodeListing => remember({ c: emit(body, 'c', full), cpp: emit(body, 'cpp', full), java: emit(body, 'java', full), ...pyVersion({ funcs: [], main: body }, full), ...rsVersion({ funcs: [], main: body }, full) }, { funcs: [], main: body }, full, true);
-export const listingOf = (p: Program): CodeListing => remember({ c: emitProgram(p, 'c'), cpp: emitProgram(p, 'cpp'), java: emitProgram(p, 'java'), ...pyVersion(p, true), ...rsVersion(p, true) }, p, true, false);
+export const listing = (body: Stmt[], full: boolean, o: ListingOpts = {}): CodeListing => { const p = { funcs: [], main: body }; return remember({ c: emit(body, 'c', full), cpp: emit(body, 'cpp', full), java: emit(body, 'java', full), ...pyVersion(p, full, ro(o)), ...rsVersion(p, full, ro(o)), ...(o.ps !== undefined ? psVersion(p, full, o.ps) : {}) }, p, full, true, o); };
+export const listingOf = (p: Program, o: ListingOpts = {}): CodeListing => remember({ c: emitProgram(p, 'c'), cpp: emitProgram(p, 'cpp'), java: emitProgram(p, 'java'), ...pyVersion(p, true, ro(o)), ...rsVersion(p, true, ro(o)), ...(o.ps !== undefined ? psVersion(p, true, o.ps) : {}) }, p, true, false, o);
+const ro = (o: ListingOpts): RunOptions => (o.input ? { input: o.input } : {});
 
 /**
  * Versión en Python del programa, si la tiene: se escribe (python.ts) y se ejecuta con `pyCheck` para confirmar
@@ -657,6 +678,8 @@ export interface RunOptions {
   pyCheck?: boolean;
   /** índices negativos como en Python: a[-1] es el último elemento, a[-n] el primero (desde 0.36.0) */
   pyIndex?: boolean;
+  /** datos que se escriben en el teclado, en orden: cada Leer (read) toma el siguiente */
+  input?: number[];
   /** rastreo paso a paso (0.49.0): se llama después de cada instrucción simple, al evaluar cada condición, al entrar en una función y en cada return */
   onStep?: (e: StepEvent, stack: () => FrameView[], out: string) => void;
 }
@@ -858,6 +881,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     es.forEach(walk);
     for (const n of incs) if (n === target || refs.includes(n) || incs.filter(x => x === n).length > 1) bad(`${n} se modifica y se usa en la misma instrucción`);
   };
+  let inputAt = 0;
   const store = (name: string, x0: Val) => {
     const x = L(x0);
     const t = types.get(name) ?? bad(`variable sin declarar: ${name}`);
@@ -1046,6 +1070,12 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           store(s.name, ev(bin(op, v(s.name), s.e)));
         }); break;
         case 'step': ev(inc(s.name, s.op, true)); break;
+        case 'read': {
+          if (types.get(s.name) !== 'int') bad('solo se leen enteros');
+          if (inputAt >= (opts.input?.length ?? 0)) bad('faltan datos de entrada');
+          store(s.name, { t: 'int', v: Q.of(opts.input![inputAt++]) });
+          break;
+        }
         case 'print': evRoot(() => {
           seq(null, ...s.parts.filter((p): p is Expr => typeof p !== 'string'));
           let line = '';

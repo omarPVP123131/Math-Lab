@@ -18,7 +18,7 @@ function ok(cond: unknown, name: string, detail?: unknown) {
   if (!cond) { failed++; console.log('FAIL', name, detail === undefined ? '' : JSON.stringify(detail)); }
 }
 
-const AREAS = (['algebra', 'calculus', 'programming', 'geometry'] as Area[]).filter(areaAvailable);
+const AREAS = (['algebra', 'calculus', 'programming', 'geometry', 'intro'] as Area[]).filter(areaAvailable);
 
 // ── Dirección ─────────────────────────────────────────────────────────────────
 {

@@ -1,5 +1,6 @@
 // Verificación de respuestas: recibe el LaTeX del alumno y la especificación del ejercicio.
 // No conoce la interfaz: sólo core + contratos del dominio.
+import { checkToken } from './token';
 import type { AnswerSpec, CodeSpec, ProofPart } from '../domain/types';
 import type { Outcome } from '../domain/practice';
 import { type Ast, ParseError, parseExpr, parseExprList, parseIntervals, parseNumberAnswer, parseNExpr, parseNumberList, parsePoly, parseSetExpr, parseSetLiteral, canon, UndefinedAt } from '../core/parsing';
@@ -215,6 +216,7 @@ export function check(spec: AnswerSpec, inputs: Record<string, string>): CheckRe
       case 'choice':
         return inputs.choice === spec.correct ? { status: 'correct', message: '¡Correcto!' } : { status: 'wrong', message: 'No es correcto. Mira la solución para ver por qué.' };
       case 'output': return checkOutput(spec, inputs.main ?? '');
+      case 'token': return checkToken(spec, inputs.main ?? '');
       case 'notes': return checkNotes(spec, inputs.main ?? '');
       case 'graph': return checkGraph(spec, inputs.main ?? '');
       case 'code': return codeChecker ? codeChecker(spec, inputs.main ?? '', inputs.lang) : { status: 'error', message: 'El verificador de código todavía se está descargando. Inténtalo de nuevo en un momento.' };

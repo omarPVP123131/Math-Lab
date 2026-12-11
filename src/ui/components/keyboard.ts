@@ -209,7 +209,7 @@ export function Keyboard(store: Store, ctl: Controller, submit: () => void): HTM
     // En las páginas de inicio y de materia no hay campos de respuesta: el teclado se oculta.
     // Tampoco cuando la respuesta es la salida de un programa (texto libre, sin fórmulas) ni cuando se grafica
     // (los puntos se arrastran o se escriben como texto).
-    const on = store.get().prefs.keyboard && !store.get().view && !['output', 'code', 'graph'].includes(store.get().exercise?.answer.kind ?? '');
+    const on = store.get().prefs.keyboard && !store.get().view && !['output', 'token', 'code', 'graph'].includes(store.get().exercise?.answer.kind ?? '');
     el.hidden = !on;
     if (on && !wasOn) {
       requestAnimationFrame(showSelectedTab);

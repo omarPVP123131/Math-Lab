@@ -237,6 +237,7 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
     case 'switch': return matchStmt(s, ind, loop);
     case 'ret': return line(s.e ? `return ${py(s.e)}` : 'return');
     case 'exec': return line(`${s.f}(${s.args.map(py).join(', ')})`);
+    case 'read': return line(`${s.name} = int(input())`);
     case 'arr': return line(s.init ? `${s.name} = [${s.init.join(', ')}]` : `${s.name} = [0] * ${s.size}`);
     case 'str': return line(`${s.name} = "${pyStr(s.value)}"`);
     case 'aset': return line(assign(`${s.name}[${py(s.i)}]`, 'int', s.op, s.e));

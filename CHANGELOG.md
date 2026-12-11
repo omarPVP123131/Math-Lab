@@ -6,6 +6,28 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.55.0] — 2026-12-11
+
+**Materia nueva: Introducción a la programación (Unidad 1).**
+
+### Añadido
+
+- **Materia nueva: Introducción a la programación**, para quien nunca ha programado y antes de Programación 1. Empieza en «qué es un algoritmo» y avanza paso a paso. Los programas se escriben en **pseudocódigo** (estilo PSeInt) y cada uno se ve también en C, C++, Java, Python y Rust con pestañas. El temario completo y el plan de publicaciones están en [docs/temario-introduccion.md](docs/temario-introduccion.md).
+- **Unidad 1. Cómo piensa una computadora**, con los cuatro niveles en cada tipo:
+  - **Algoritmos**:
+    - **Entrada, proceso y salida** (`ia-ipo`): los datos, el proceso y el resultado de un problema de la vida diaria; qué dato sobra o cuál falta; qué algoritmo en pseudocódigo lo resuelve.
+    - **Ordenar los pasos** (`ia-order`): las líneas de un algoritmo vienen revueltas y se escribe el orden de sus letras. Se acepta **cualquier orden que funcione**. Si el orden falla, la verificación dice qué regla rompe; por ejemplo, «la línea B debe ir después de la D: las variables se definen antes de usarlas».
+    - **Seguir un algoritmo** (`ia-follow`): qué escribe en la pantalla con los datos que teclea el usuario. La solución trae la tabla de valores y el rastreo paso a paso.
+  - **Datos y sistemas numéricos**:
+    - **Sistemas numéricos** (`in-base`): binario, octal, decimal y hexadecimal. La respuesta se escribe en la base pedida; se aceptan prefijos (`0x`, `0b`), minúsculas y ceros a la izquierda.
+    - **Bits y bytes** (`in-bits`): cuántos valores caben en n bits, el valor máximo, bytes y kilobytes, bits de un texto y, en Difícil, enteros con signo en complemento a dos.
+    - **Tipos de dato y caracteres** (`in-types`): el tipo adecuado para cada dato, códigos ASCII.
+- **Pseudocódigo en los listados**: una pestaña «Pseudocódigo», además de C, C++, Java, Python y Rust. Sale del mismo árbol de sintaxis que los otros cinco lenguajes y que ejecuta el intérprete, así que las seis versiones siempre dicen lo mismo. El rastreo paso a paso también marca la línea del pseudocódigo.
+- **Lectura de datos del teclado** (`Leer`): `scanf`, `cin`, `Scanner`, `input()` y `read_line` en los listados, en el intérprete y en el rastreo, con los datos que escribe el usuario.
+- **Respuesta corta de texto**: orden de líneas (letras) o un número en otra base, con mensajes para las letras repetidas o que faltan y para los dígitos que no existen en la base.
+- Glosario y formulario de los temas nuevos; la calculadora y el simulacro de examen incluyen la materia.
+- Pruebas: escritor de pseudocódigo, `Leer` en los seis lenguajes, la respuesta corta (las reglas de orden valen en todo orden aceptado) y pruebas en el navegador de la materia nueva.
+
 ## [0.54.0] — 2026-12-11
 
 **Teoría musical: contrapunto de quinta especie (florido).**

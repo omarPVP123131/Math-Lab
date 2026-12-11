@@ -260,6 +260,12 @@ function written(body: unknown, fnName?: string): Set<string> {
 /** Lo modificado en un cuerpo, contando lo que se modifica a través de un apuntador o un alias (y `*p`: p se usa para modificar). */
 function mutSet(body: unknown): Set<string> {
   const w = written(body);
+  // Leer: la primera asignación de una variable declarada sin valor no necesita mut; sí, si se lee otra vez
+  // (dos Leer, o un Leer dentro de un ciclo) o si además se asigna.
+  const reads = new Map<string, number>();
+  walk(body, o => { if (o.k === 'read') reads.set(o.name as string, (reads.get(o.name as string) ?? 0) + 1); });
+  walk(body, o => { if (o.k === 'while' || o.k === 'do' || o.k === 'for') walk(o.body, q => { if (q.k === 'read') reads.set(q.name as string, 2); }); });
+  for (const [n, c] of reads) if (c > 1) w.add(n);
   const links: [string, string][] = [];
   walk(body, o => {
     if (o.k === 'ptr') links.push([o.name as string, o.to as string]);
@@ -450,6 +456,7 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
     case 'switch': return matchStmt(s, ind, loop);
     case 'ret': return line(s.e ? `return ${conv(CUR_RET, s.e)};` : 'return;');
     case 'exec': return line(`${rs({ k: 'call', f: s.f, args: s.args, t: 'int' })};`);
+    case 'read': return line(`${s.name} = leer_entero();`);
     case 'arr': return line(s.init ? `let ${mutKw(s.name)}${s.name} = [${s.init.join(', ')}];` : `let ${mutKw(s.name)}${s.name} = [0; ${s.size}];`);
     case 'str': return line(`let ${s.name} = "${s.value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}";`);
     case 'aset': return line(assign(`${s.name}[${ix(s.i)}]`, 'int', s.op, s.e));
@@ -585,8 +592,10 @@ export function emitRust(p: Program, full = true): string {
   checkBorrows(p.main);
   if (!full) return block(p.main, '', null).join('\n');
   const main = ['fn main() {', ...block(p.main, I, null), '}'];
+  // Leer del teclado: una función auxiliar que lee un renglón y lo convierte en i32.
+  const reader = has(p, o => o.k === 'read') ? ['use std::io::{self, Write};', '', 'fn leer_entero() -> i32 {', `${I}io::stdout().flush().unwrap();`, `${I}let mut linea = String::new();`, `${I}io::stdin().read_line(&mut linea).unwrap();`, `${I}linea.trim().parse().unwrap()`, '}', ''] : [];
   const note: string[] = [];
   if (has(p, o => o.t === 'int&' || o.k === 'box')) note.push('// En Rust, un i32 por referencia es &mut i32: dentro se usa como *x y se pasa como &mut a.');
   if (has(p, o => o.k === 'salias' || o.k === 'scopy' || o.k === 'sval' || o.t === 'S&')) note.push('// Con #[derive(Clone, Copy)], q = p copia la estructura (como en C); &mut p es otro nombre para p.');
-  return [...note, ...(note.length ? [''] : []), ...structs, ...funcs, ...main].join('\n');
+  return [...note, ...(note.length ? [''] : []), ...reader, ...structs, ...funcs, ...main].join('\n');
 }

@@ -16,7 +16,7 @@ import {
 } from '../music/theory';
 import { tempoTerm } from '../music/keyboard';
 
-export type ToolArea = 'algebra' | 'calculus' | 'geometry' | 'programming' | 'music';
+export type ToolArea = 'algebra' | 'calculus' | 'geometry' | 'intro' | 'programming' | 'music';
 
 export interface ToolField {
   id: string; label: string;
@@ -653,6 +653,58 @@ function wrap(v: bigint, bits: number, signed: boolean): bigint {
 }
 const bin = (v: bigint, bits: number) => wrap(v, bits, false).toString(2).padStart(bits, '0').replace(/(\d{4})(?=\d)/g, '$1 ');
 
+// ── Introducción a la programación (0.55.0) ─────────────────────────────────
+
+const DIG = '0123456789ABCDEF';
+/** Un número natural escrito en base b (2–16), con o sin prefijo 0b/0o/0x. */
+function parseInBase(src: string, b: number): bigint {
+  const t = src.trim().toUpperCase().replace(/[\s_]/g, '').replace(b === 2 ? /^0B/ : b === 8 ? /^0O/ : b === 16 ? /^0X/ : /^$/, '');
+  if (!t) throw new CalcError('Escribe el número.');
+  let v = 0n;
+  for (const ch of t) {
+    const d = DIG.indexOf(ch);
+    if (d < 0 || d >= b) throw new CalcError(`«${ch}» no es un dígito de base ${b}${b === 2 ? ' (solo 0 y 1)' : b === 16 ? ' (0–9 y A–F)' : ` (0–${b - 1})`}.`);
+    v = v * BigInt(b) + BigInt(d);
+  }
+  return v;
+}
+
+const INTRO: Tool[] = [
+  {
+    id: 'base-steps', area: 'intro', title: 'Cambio de base paso a paso',
+    help: 'Pasa un número natural de una base a otra (2, 8, 10 o 16) como se hace a mano: primero a decimal sumando cada dígito por su peso, y luego a la base pedida con divisiones sucesivas (los residuos, leídos de abajo hacia arriba, son los dígitos).',
+    fields: [
+      { id: 'n', label: 'Número', value: '45', placeholder: '45, 101101, 2D' },
+      { id: 'from', label: 'De base', value: '10', options: [{ value: '2', label: '2 (binario)' }, { value: '8', label: '8 (octal)' }, { value: '10', label: '10 (decimal)' }, { value: '16', label: '16 (hexadecimal)' }] },
+      { id: 'to', label: 'A base', value: '2', options: [{ value: '2', label: '2 (binario)' }, { value: '8', label: '8 (octal)' }, { value: '10', label: '10 (decimal)' }, { value: '16', label: '16 (hexadecimal)' }] },
+    ],
+    run(v) {
+      const from = Number(v.from || 10), to = Number(v.to || 2);
+      if (![2, 8, 10, 16].includes(from) || ![2, 8, 10, 16].includes(to)) throw new CalcError('Las bases deben ser 2, 8, 10 o 16.');
+      const n = parseInBase(v.n, from);
+      if (n > 1n << 64n) throw new CalcError('El número es demasiado grande para mostrar los pasos (máximo 2^64).');
+      const digits = v.n.trim().toUpperCase().replace(/[\s_]/g, '').replace(/^0[BOX]/, '');
+      const rows: ToolRow[] = [];
+      if (from !== 10) {
+        const terms = [...digits].map((ch, i) => `${DIG.indexOf(ch)}\\cdot ${from}^{${digits.length - 1 - i}}`);
+        rows.push({ label: 'A decimal (valor posicional)', tex: `${terms.join(' + ')} = ${n}` });
+      }
+      const out = to === 10 ? n.toString() : n.toString(to).toUpperCase();
+      rows.push({ label: `Resultado en base ${to}`, text: `${out}` });
+      if (to === 10) return { rows };
+      const table: string[][] = [];
+      let q = n;
+      if (q === 0n) table.push(['0', '0', '0']);
+      while (q > 0n) { const r = q % BigInt(to); table.push([q.toString(), (q / BigInt(to)).toString(), `${r}${to === 16 && r >= 10n ? ` (${DIG[Number(r)]})` : ''}`]); q /= BigInt(to); }
+      return {
+        rows,
+        table: { caption: `Divisiones sucesivas entre ${to}`, head: ['Número', `Cociente (÷ ${to})`, 'Residuo'], rows: table },
+        notes: [`Se divide entre ${to} hasta que el cociente es 0. Los residuos, leídos de abajo hacia arriba, forman el número: ${out}.`],
+      };
+    },
+  },
+];
+
 const PROGRAMMING: Tool[] = [
   {
     id: 'divmod', area: 'programming', title: 'División entera y residuo en cada lenguaje',
@@ -828,7 +880,7 @@ const MUSIC: Tool[] = [
   },
 ];
 
-export const TOOLS: readonly Tool[] = [...ALGEBRA, ...CALCULUS, ...GEOMETRY, ...PROGRAMMING, ...MUSIC];
+export const TOOLS: readonly Tool[] = [...ALGEBRA, ...CALCULUS, ...GEOMETRY, ...INTRO, ...PROGRAMMING, ...MUSIC];
 export const toolById = (id: string) => TOOLS.find(t => t.id === id);
 
 /** Ejecuta una herramienta con los valores por omisión completados. */

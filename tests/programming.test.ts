@@ -5,9 +5,12 @@
 import { emitPython } from '../src/domain/programming/python';
 import { pyVersion, rsVersion } from '../src/domain/programming/lang';
 import { emitRust, NoRust } from '../src/domain/programming/rust';
+import { read } from '../src/domain/programming/lang';
 import { arr, aset, at, at2, bin, box, bvar, call, cast, ch, chr, dbl, decl, deref, dset, exec, fn, inc, int, len, listing, listingOf, mat, mset, mstep, mzeros, peq, print, ptr, rarg, ret, rset, rstep, run, rvar, set, step, str, v, zeros, sdecl, scopy, salias, fset, fld, optr, mexec, sval, sref, oself, type Expr, type Program, type Stmt } from '../src/domain/programming/lang';
 import { binaria, bubble, bubblePasses, insertion, insertionPasses, muestra, selection, selectionPasses } from '../src/domain/programming/sorting/lib';
 import { checkOutput } from '../src/checking/output';
+import { check } from '../src/checking/check';
+import { traceOf } from '../src/domain/programming/stepper';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
 import { AREA_TOPICS } from '../src/domain/types';
 
@@ -346,6 +349,51 @@ ok([...pyTypes.values()].filter(n => n > 0).length >= 0.75 * pyTypes.size, 'tipo
   ok(Math.max(...rec.frames.map(f => f.stack.length)) > 3, 'pf-rec: un marco por llamada');
   const sorted = makeExercise('po-sort', 2, 3).steps.find(x => x.exec)!.exec!;
   ok(sorted.bars === true && sorted.frames.some(f => f.reads.length === 2), 'po-sort: barras y casillas comparadas');
+}
+// ── Pseudocódigo y Leer (0.55.0, Introducción a la programación) ──
+{
+  const body: Stmt[] = [
+    decl('int', ['n'], ['s', int(0)]), read('n'),
+    { k: 'for', init: decl('int', ['i', int(1)]), c: bin('<=', v('i'), v('n')), upd: step('i'), body: [set('s', v('i'), '+=')] },
+    { k: 'if', c: bin('==', bin('%', v('s'), int(2)), int(0)), then: [print(true, 'par')], els: [print(true, 'impar')] },
+    print(true, bin('/', v('s'), int(2)), ' ', bin('-', v('n'), bin('-', v('s'), int(1))), ' ', bin('-', v('n'), int(-3))),
+  ];
+  const l = listing(body, true, { ps: 'Prueba', input: [4] });
+  ok(l.ps !== undefined && l.ps.startsWith('Algoritmo Prueba') && l.ps.trimEnd().endsWith('FinAlgoritmo'), 'pseudocódigo: Algoritmo … FinAlgoritmo');
+  for (const line of ['Definir n, s Como Entero', 'Leer n', 'Para i <- 1 Hasta n Hacer', 'Si s MOD 2 = 0 Entonces', 'SiNo', 'FinSi', 'Escribir trunc(s / 2), " ", n - (s - 1), " ", n - (-3)'])
+    ok(l.ps!.includes(line), `pseudocódigo: ${line}`, l.ps);
+  ok(run(body, { input: [4] }).out === 'par\n5 -5 7\n', 'Leer: el dato se usa en el programa');
+  { let msg = ''; try { run(body, { input: [] }); } catch (e) { msg = (e as Error).message; } ok(/faltan datos de entrada/.test(msg), 'Leer sin datos: error claro', msg); }
+  ok(l.c.includes('scanf("%d", &n);') && l.cpp.includes('cin >> n;') && l.java.includes('import java.util.Scanner;') && l.java.includes('n = sc.nextInt();'), 'Leer en C, C++ y Java');
+  ok(l.py?.includes('n = int(input())') === true && l.rs?.includes('n = leer_entero();') === true && l.rs.includes('flush()'), 'Leer en Python y Rust', [l.py, l.rs]);
+  // Un for cuya variable se usa después del ciclo no se escribe con Para (su valor final no es el mismo).
+  const after: Stmt[] = [decl('int', ['i'], ['s', int(0)]), { k: 'for', init: set('i', int(0)), c: bin('<', v('i'), int(3)), upd: step('i'), body: [set('s', int(2), '+=')] }, print(true, v('i'), ' ', v('s'))];
+  const la = listing(after, true, { ps: 'Despues' });
+  ok(la.ps!.includes('Mientras i < 3 Hacer') && !la.ps!.includes('Para'), 'for con la variable usada después: Mientras', la.ps);
+  // Lo que el pseudocódigo no tiene (break) deja el listado sin pseudocódigo, sin romper los otros lenguajes.
+  const brk = listing([decl('int', ['i', int(0)]), { k: 'while', c: bin('<', v('i'), int(9)), body: [step('i'), { k: 'if', c: bin('==', v('i'), int(3)), then: [{ k: 'break' }] }] }, print(true, v('i'))], true, { ps: 'Corte' });
+  ok(brk.ps === undefined && brk.c.includes('break;'), 'break: sin pseudocódigo');
+  // El rastreo paso a paso tiene línea de pseudocódigo y usa los datos guardados.
+  const t = traceOf(l)!;
+  ok(t.frames.some(f => f.line.ps !== undefined) && t.frames[t.frames.length - 1].out === 'par\n5 -5 7\n', 'rastreo con pseudocódigo y datos de entrada');
+}
+// ── Respuesta corta de texto (orden de líneas, número en otra base) ──
+{
+  const ord = { kind: 'token' as const, form: 'order' as const, accept: ['A C B', 'C A B'], letters: 'ABC', traps: [{ value: 'B A C', message: 'B usa a.' }] };
+  ok(check(ord, { main: 'a, c, b' }).status === 'correct' && check(ord, { main: 'CAB' }).status === 'correct', 'orden: cualquier orden válido, con o sin separadores');
+  ok(check(ord, { main: 'B A C' }).message.includes('B usa a.'), 'orden: trampa con su explicación');
+  ok(check(ord, { main: 'A B' }).status === 'error' && check(ord, { main: 'A A C' }).status === 'error' && check(ord, { main: 'A C D' }).status === 'error', 'orden: falta, se repite o no existe una línea');
+  ok(check(ord, { main: 'B C A' }).status === 'wrong', 'orden: equivocado');
+  const withDeps = { ...ord, deps: [{ letter: 'B', after: 'A', why: 'B usa lo que calcula A.' }] };
+  ok(check(withDeps, { main: 'B C A' }).message.includes('la línea B debe ir después de la A. B usa lo que calcula A.'), 'orden: regla de orden que no se cumple, explicada');
+  // Ningún orden válido rompe una regla de los ejercicios generados.
+  for (let seed = 1; seed <= 40; seed++) for (const d of [1, 2, 3, 4] as const) {
+    const a = makeExercise('ia-order', d, seed).answer;
+    if (a.kind === 'token') ok(a.accept.every(w => (a.deps ?? []).every(dp => w.indexOf(dp.letter) > w.indexOf(dp.after))), `ia-order/${d}/${seed}: las reglas valen en todo orden aceptado`);
+  }
+  const hex = { kind: 'token' as const, form: 'base' as const, base: 16, accept: ['3F'] };
+  ok(['3f', '0x3F', '003F'].every(x => check(hex, { main: x }).status === 'correct'), 'base 16: minúsculas, prefijo y ceros a la izquierda');
+  ok(check(hex, { main: '3G' }).status === 'error' && check({ ...hex, base: 2, accept: ['101'] }, { main: '121' }).status === 'error', 'base: dígitos que no existen en esa base');
 }
 console.log(`programación: ${checks} comprobaciones, ${fails} fallos`);
 if (fails) process.exit(1);

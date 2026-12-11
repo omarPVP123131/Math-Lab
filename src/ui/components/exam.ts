@@ -333,7 +333,7 @@ export function ExamPage(store: Store, ctl: Controller, runner: ExamRunner): HTM
         h('h3', { class: 'ex-title', id: 'exq-title', tabindex: -1 }, `Pregunta ${i + 1} de ${s.items.length}`));
       statement = Statement(ex, lang(), onLang);
       qBody.appendChild(statement.el);
-      const mathy = ex.answer.kind !== 'output' && ex.answer.kind !== 'code' && ex.answer.kind !== 'choice' && ex.answer.kind !== 'regions';
+      const mathy = ex.answer.kind !== 'output' && ex.answer.kind !== 'token' && ex.answer.kind !== 'code' && ex.answer.kind !== 'choice' && ex.answer.kind !== 'regions';
       // Enter (o elegir una opción) solo guarda: no se califica hasta entregar.
       fields = AnswerFields(ex.answer, () => { dirty = true; save(); }, mathy ? kbBtn : undefined, { lang: lang(), onLang }, { idPrefix: 'exf', onChange: changed });
       const a = s.answers[i];

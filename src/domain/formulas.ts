@@ -225,6 +225,21 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
   ],
 
   // ─────────────────────────────── Programación 1 ───────────────────────────────
+  // ─────────────────────────── Introducción a la programación ───────────────────────────
+  algorithms: [
+    t('Algoritmo', 'Secuencia **finita** de pasos **precisos** y **ordenados** que resuelve un problema. Tiene entrada (datos), proceso y salida (resultado).'),
+    t('Orden de los pasos', 'Un dato se debe **leer o calcular antes de usarse**, y el resultado se escribe **después** de calcularlo. Dos pasos que no dependen uno del otro pueden ir en cualquier orden.'),
+    c('Pseudocódigo (PSeInt)', 'Algoritmo Area\n    Definir b, h, a Como Entero\n    Leer b, h\n    a <- b * h\n    Escribir "Área = ", a\nFinAlgoritmo', '`<-` es la asignación: guarda el valor de la derecha en la variable de la izquierda.'),
+    c('Leer y Escribir', 'Leer n          // C: scanf("%d", &n);   C++: cin >> n;\n                // Java: n = sc.nextInt();   Python: n = int(input())\nEscribir n      // C: printf("%d\\n", n);   C++: cout << n << endl;'),
+  ],
+  numbers: [
+    f('Valor posicional', R`d_{k}\dots d_1 d_0\ \text{en base } b \;=\; d_k\, b^{k} + \dots + d_1\, b + d_0`),
+    f('Potencias de 2', R`2^0 = 1,\ 2^1 = 2,\ 2^2 = 4,\ 2^3 = 8,\ 2^4 = 16,\ 2^5 = 32,\ 2^6 = 64,\ 2^7 = 128,\ 2^8 = 256`),
+    t('Decimal → base b', 'Divide entre $b$ hasta llegar a cociente $0$; los residuos, leídos **de abajo hacia arriba**, son los dígitos.'),
+    t('Binario ↔ hexadecimal / octal', 'Cada dígito hexadecimal son **4 bits** ($\mathrm{F} = 1111$) y cada dígito octal **3 bits** ($7 = 111$): se agrupan los bits desde la derecha.'),
+    t('Bits y bytes', '$1$ byte $= 8$ bits. Con $n$ bits hay $2^{n}$ valores: sin signo, de $0$ a $2^{n} - 1$ ($8$ bits: $0$ a $255$).'),
+    t('Tipos de dato', '**Entero** (`int`): números sin punto. **Real** (`double`, `float`): con punto decimal. **Carácter** (`char`): una letra entre comillas simples. **Lógico** (`bool`): verdadero o falso. **Cadena** (`string`): texto entre comillas dobles.'),
+  ],
   expressions: [
     c('Precedencia (de mayor a menor)', '1. ( )  [ ]  .\n2. unarios: !  -  ++  --  (tipo)\n3. *  /  %\n4. +  -\n5. <  <=  >  >=\n6. ==  !=\n7. &&\n8. ||\n9. ?:\n10. =  +=  -=  *=  /='),
     c('División entera', 'C, C++, Java, Rust:\n  7 / 2 == 3      7 / 2.0 == 3.5\nPython:\n  7 // 2 == 3     7 / 2 == 3.5', 'Entre enteros se trunca hacia cero (Python con // redondea hacia abajo).'),

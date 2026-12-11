@@ -50,7 +50,9 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 1: escritura de funciones con matrices, en los cinco lenguajes | Disponible | 0.33.0 |
 | Programación 1: escritura de funciones con estructuras, en los cinco lenguajes | Disponible | 0.34.0 |
 | Programación 1: versiones en Python y en Rust de los tipos que aún no las tienen | Prevista | — |
-| Programación 2: clases, listas enlazadas, pilas y colas | Prevista | — |
+| Introducción a la programación, Unidad 1: algoritmos (entrada, proceso y salida; ordenar y seguir los pasos) y datos (sistemas numéricos, bits y bytes, tipos y ASCII), con pseudocódigo | Disponible | 0.55.0 |
+| Introducción a la programación, Unidades 2–5: variables y expresiones, diagramas de flujo y decisiones, ciclos y subprocesos, del pseudocódigo al lenguaje | Prevista | 0.56.0–0.59.0 |
+| Programación 2: estructuras de datos (memoria dinámica, listas enlazadas, pilas, colas, recursión, árboles, archivos) y después programación orientada a objetos | Prevista | — |
 
 ## Cálculo y Geometría
 
@@ -99,6 +101,18 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.39.0 (publicada) | Octavas en la escritura de notas | Toda respuesta con notas lleva su octava (Do4 = do central) y se califica por altura exacta: escalas desde una tónica fija, acordes en posición cerrada, armaduras en su línea o espacio |
 | Siguiente | Programación 2 o contrapunto | Programación 2 (pospuesta) o, en Teoría musical, contrapunto por especies y dictado melódico escrito |
 | Después | Programación 2 | Clases (constructores, encapsulamiento, métodos), listas ligadas, pilas y colas, en los cinco lenguajes (pospuesta a petición del usuario) |
+
+### Introducción a la programación
+
+Materia pedida por el usuario el 11 de diciembre de 2026, porque Programación 1 es demasiado avanzada para quien empieza; va antes de Programación 2 y parte de cero. Temario, lenguajes y convenciones del pseudocódigo en el [temario de la Introducción](temario-introduccion.md).
+
+| Unidad | Temas | Versión |
+|---|---|---|
+| 1. Cómo piensa una computadora | Algoritmos; datos y sistemas numéricos | 0.55.0 |
+| 2. Variables y expresiones | Variables, asignación, entrada y salida; operadores y expresiones | 0.56.0 |
+| 3. Diagramas de flujo y decisiones | Diagramas de flujo; decisiones | 0.57.0 |
+| 4. Ciclos y subprocesos | Ciclos; subprocesos | 0.58.0 |
+| 5. Del pseudocódigo al lenguaje | Traducción; primeros programas | 0.59.0 |
 
 ### Teoría musical
 

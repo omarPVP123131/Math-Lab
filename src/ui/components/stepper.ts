@@ -4,11 +4,11 @@
 // arreglos de main se dibujan además como barras: en amarillo las casillas que compara la condición y en verde
 // las que acaban de cambiar (un intercambio). Botones para avanzar, retroceder y reproducir; un control
 // deslizante para saltar a cualquier paso.
-import type { CodeLang, CodeListing, ExecFrame, ExecSpec, ExecVar } from '../../domain/types';
+import type { CodeLang, CodeListing, ExecFrame, ExecSpec, ExecVar, ViewLang } from '../../domain/types';
 import { h } from '../dom';
 import { esc, rich } from '../adapters/katex';
 import { announce, focusableWhenScrollable, speechFromHtml } from '../a11y';
-import { highlight, LANG_LABEL } from './code-view';
+import { highlight, onPsShown, VIEW_LABEL, viewFor } from './code-view';
 
 const PLAY_MS = 650;
 
@@ -30,7 +30,7 @@ const isInt = (s: string) => /^-?\d+$/.test(s);
 export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el: HTMLElement; setLang(l: CodeLang): void } {
   const frames = spec.frames;
   const n = frames.length;
-  let at = 0, cur: CodeLang = lang, timer: number | null = null;
+  let at = 0, pref: CodeLang = lang, cur: ViewLang = viewFor(code, lang), timer: number | null = null;
   const uid = `stp-${Math.random().toString(36).slice(2, 8)}`;
 
   const btn = (label: string, text: string, onclick: () => void) => h('button', { type: 'button', class: 'btn ghost stp-btn', 'aria-label': label, title: label, onclick }, text);
@@ -49,7 +49,7 @@ export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el
   const bars = spec.bars ? h('div', { class: 'stp-bars' }) : null;
   const out = h('pre', { class: 'stp-out', id: `${uid}-out` });
 
-  const shownLang = (): CodeLang => (code[cur] !== undefined ? cur : 'c');
+  const shownLang = (): ViewLang => (code[cur] !== undefined ? cur : 'c');
   let lineEls: HTMLElement[] = [];
   function paintCode() {
     const l = shownLang();
@@ -57,7 +57,7 @@ export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el
     pre.innerHTML = `<code>${src.split('\n').map(x => `<span class="ln">${highlight(x, l) || ' '}</span>`).join('\n')}</code>`;
     lineEls = [...pre.querySelectorAll<HTMLElement>('.ln')];
     codeNote.hidden = l === cur;
-    codeNote.textContent = l === cur ? '' : `Este programa no tiene versión en ${LANG_LABEL[cur]}: el rastreo se muestra en C.`;
+    codeNote.textContent = l === cur ? '' : `Este programa no tiene versión en ${VIEW_LABEL[cur]}: el rastreo se muestra en C.`;
   }
 
   function varHtml(v: ExecVar, k: number, fn: string, prev: Map<string, string> | null, now: Map<string, string>, reads: Set<string>): string {
@@ -171,5 +171,7 @@ export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el
   for (const b of [first, back, fwd, last]) b.addEventListener('click', () => stop(), { capture: true });
   paintCode();
   paint();
-  return { el: root, setLang: l => { if (l === cur) return; cur = l; paintCode(); paint(); } };
+  const relang = () => { const v = viewFor(code, pref); if (v === cur) return; cur = v; paintCode(); paint(); };
+  if (code.ps !== undefined) { const off = onPsShown(() => { if (!root.isConnected && root.dataset.seen) { off(); return; } relang(); }); requestAnimationFrame(() => { root.dataset.seen = '1'; }); }
+  return { el: root, setLang: l => { pref = l; relang(); } };
 }

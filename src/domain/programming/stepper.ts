@@ -1,10 +1,11 @@
 // Rastreo paso a paso (0.49.0): ejecuta el programa de un listado y guarda, después de cada instrucción y en
 // cada condición, la línea que se ejecutó (en los cinco lenguajes), la pila de llamadas con sus variables y
 // arreglos, y la salida hasta ese momento. La solución lo muestra como un depurador (componente Stepper).
-import type { CodeLang, CodeListing, ExecFrame, ExecSpec } from '../types';
+import type { CodeListing, ExecFrame, ExecSpec, ViewLang } from '../types';
 import { emit, emitProgram, programOf, run, type Func, type Program, type Stmt } from './lang';
 import { emitPython } from './python';
 import { emitRust } from './rust';
+import { emitPseudo } from './pseudo';
 import { withMarks, type LineMap } from './marks';
 
 /** `código` en línea para los textos. */
@@ -14,7 +15,7 @@ type StepFrame = ExecFrame;
 
 /** Pasos como máximo (un ciclo largo se corta: el rastreo es para seguir programas cortos). */
 export const MAX_FRAMES = 500;
-const LANGS: CodeLang[] = ['c', 'cpp', 'java', 'py', 'rs'];
+const LANGS: ViewLang[] = ['c', 'cpp', 'java', 'py', 'rs', 'ps'];
 
 /** Padre de cada instrucción (otra instrucción o la función), para dar línea a las que no tienen la suya. */
 function parents(p: Program): Map<object, object> {
@@ -36,15 +37,16 @@ function parents(p: Program): Map<object, object> {
 }
 
 /** Línea de cada instrucción en cada lenguaje: el listado se vuelve a escribir con marcas y debe salir idéntico. */
-function lineMaps(l: CodeListing, p: Program, full: boolean, body: boolean): Partial<Record<CodeLang, LineMap>> {
-  const write: Record<CodeLang, () => string> = {
+function lineMaps(l: CodeListing, p: Program, full: boolean, body: boolean, name: string): Partial<Record<ViewLang, LineMap>> {
+  const write: Record<ViewLang, () => string> = {
     c: () => (body ? emit(p.main, 'c', full) : emitProgram(p, 'c')),
     cpp: () => (body ? emit(p.main, 'cpp', full) : emitProgram(p, 'cpp')),
     java: () => (body ? emit(p.main, 'java', full) : emitProgram(p, 'java')),
     py: () => emitPython(p, full),
     rs: () => emitRust(p, full),
+    ps: () => emitPseudo(p, full, name),
   };
-  const out: Partial<Record<CodeLang, LineMap>> = {};
+  const out: Partial<Record<ViewLang, LineMap>> = {};
   for (const lang of LANGS) {
     const text = l[lang];
     if (text === undefined) continue;
@@ -87,11 +89,11 @@ export function traceOf(l: CodeListing): ExecSpec | null {
   const info = programOf(l);
   if (!info) return null;
   const { prog, full, body } = info;
-  const maps = lineMaps(l, prog, full, body);
+  const maps = lineMaps(l, prog, full, body, info.ps ?? 'Programa');
   if (!Object.keys(maps).length) return null;
   const par = parents(prog);
-  const lineOf = (node: object, cond: boolean): Partial<Record<CodeLang, number>> => {
-    const r: Partial<Record<CodeLang, number>> = {};
+  const lineOf = (node: object, cond: boolean): Partial<Record<ViewLang, number>> => {
+    const r: Partial<Record<ViewLang, number>> = {};
     for (const lang of LANGS) {
       const m = maps[lang];
       if (!m) continue;
@@ -106,6 +108,7 @@ export function traceOf(l: CodeListing): ExecSpec | null {
   let prevOut = '';
   try {
     run(prog, {
+      ...(info.input ? { input: info.input } : {}),
       onStep: (e, stack, out) => {
         if (frames.length >= MAX_FRAMES) { truncated = true; return; }
         // Una declaración sin valor inicial (int i, j;) no hace nada que se vea, y en Python no tiene línea.
@@ -113,13 +116,14 @@ export function traceOf(l: CodeListing): ExecSpec | null {
         const st = stack();
         const top = st.length - 1;
         let note = '';
-        let line: Partial<Record<CodeLang, number>> = {};
+        let line: Partial<Record<ViewLang, number>> = {};
         let reads: [number, string, number][] = [];
         switch (e.k) {
           case 'run':
             line = lineOf(e.s, false);
             if (e.s.k === 'break') note = c('break') + ': el ciclo termina.';
             else if (e.s.k === 'continue') note = c('continue') + ': se pasa a la siguiente vuelta.';
+            else if (e.s.k === 'read') { const x = st[top].vars.find(q => q.name === (e.s as { name: string }).name); note = `Se lee del teclado: ${c(x?.text ?? '?')} se guarda en ${c((e.s as { name: string }).name)}.`; }
             else if (e.s.k === 'exec' || e.s.k === 'mexec') note = `La llamada terminó: se sigue en ${c(st[top].fn)}.`;
             break;
           case 'cond': {

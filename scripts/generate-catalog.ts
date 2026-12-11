@@ -14,7 +14,7 @@ const KIND: Record<AnswerSpec['kind'], string> = {
   roots: 'Módulo común y lista de argumentos', setLiteral: 'Conjunto por extensión', setExpr: 'Expresión de conjuntos',
   integer: 'Número entero', choice: 'Opción múltiple', regions: 'Regiones de un diagrama de Venn',
   interval: 'Intervalo o unión de intervalos', number: 'Número exacto', poly: 'Expresión polinómica', nexpr: 'Expresión en n (potencias o fracciones)', fx: 'Función de x (comparada en puntos del dominio)', reals: 'Lista de números reales exactos (raíces, fracciones, π)',
-  sequence: 'Lista ordenada de números', output: 'Salida de un programa (texto, línea por línea)', code: 'Función en C, C++ o Java (verificada con casos de prueba)', proof: 'Demostración por inducción, por partes',
+  token: 'Texto corto: orden de líneas (letras) o número en otra base', sequence: 'Lista ordenada de números', output: 'Salida de un programa (texto, línea por línea)', code: 'Función en C, C++ o Java (verificada con casos de prueba)', proof: 'Demostración por inducción, por partes',
   notes: 'Notas musicales (Do Re Mi… o C D E…, con alteraciones y, si se pide, octava)',
   vector: 'Punto o vector (coordenadas exactas o con decimales)', eq: 'Ecuación en x, y (o x, y, z), en cualquier forma equivalente', param: 'Ecuaciones paramétricas, vectoriales o simétricas (cualquier parametrización válida)',
   graph: 'Gráfica: se arrastran puntos en el plano (o se escriben sus coordenadas, A = (x, y); B = …)',

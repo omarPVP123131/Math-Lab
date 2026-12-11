@@ -1441,6 +1441,42 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     input: { editor: ['pm'], key: 'Números y operaciones › ±', plain: ['±', '+-', '+/-'], latex: R`\pm` },
     commands: [R`\pm`, R`\mp`],
   },
+  // ── Introducción a la programación (0.55.0): el pseudocódigo, al estilo de PSeInt. ──
+  {
+    id: 'ps-io', section: 'algorithms', tex: R`\texttt{Leer x},\ \texttt{Escribir x}`, name: 'Leer y Escribir',
+    meaning: '`Leer x` espera a que el usuario escriba un dato y lo guarda en `x` (entrada); `Escribir` muestra en la pantalla textos entre comillas y valores, separados por comas, y pasa al siguiente renglón (salvo con `Sin Saltar`).',
+    textPattern: /\bLeer \w|\bEscribir\b/,
+  },
+  {
+    id: 'ps-assign', section: 'algorithms', tex: R`\texttt{x <- 5}`, name: 'Asignación',
+    meaning: 'Guarda en la variable de la izquierda el valor de la derecha, y el valor anterior se pierde. Se lee «x recibe 5». En C, C++, Java, Python y Rust se escribe `x = 5`.',
+    textPattern: /\w(?:\])? <- /,
+  },
+  {
+    id: 'ps-define', section: 'algorithms', tex: R`\texttt{Definir x Como Entero}`, name: 'Definir una variable',
+    meaning: 'Crea la variable y dice qué tipo de dato guarda: `Entero`, `Real`, `Caracter`, `Logico` o `Cadena`. En C, C++ y Java es `int x;`.',
+    textPattern: /\bDefinir \w/,
+  },
+  {
+    id: 'ps-trunc-mod', section: 'algorithms', tex: R`\texttt{trunc(a / b)},\ \texttt{a MOD b}`, name: 'División entera y residuo',
+    meaning: 'En pseudocódigo `/` siempre da decimales; `trunc` quita la parte decimal, así que `trunc(17 / 5)` vale `3` (en C, C++ y Java es `17 / 5` entre enteros). `17 MOD 5` es el residuo, `2` (en los lenguajes, `17 % 5`).',
+    textPattern: /\btrunc\(|\bMOD\b/,
+  },
+  {
+    id: 'ps-compare', section: 'algorithms', tex: R`\texttt{=},\ \texttt{<>},\ \texttt{Y},\ \texttt{O},\ \texttt{NO}`, name: 'Comparaciones y operadores lógicos',
+    meaning: 'En pseudocódigo `=` compara (en los lenguajes es `==`) y `<>` es «distinto de» (`!=`). `Y`, `O` y `NO` combinan condiciones (`&&`, `||`, `!`; en Python `and`, `or`, `not`).',
+    textPattern: /<>| = \d|\bSi \w+ = /,
+  },
+  {
+    id: 'nb-base', section: 'numbers', tex: R`1011_{2}`, name: 'Base de un número',
+    meaning: R`El subíndice dice en qué base está escrito el número: $1011_{2}$ es binario (vale $11$), $17_{8}$ es octal (vale $15$) y $1011$ sin subíndice es decimal.`,
+    pattern: /\d_\{(?:2|8|10|16)\}/,
+  },
+  {
+    id: 'nb-hex', section: 'numbers', tex: R`\mathrm{3F}_{16}`, name: 'Dígitos hexadecimales',
+    meaning: R`En base 16 hacen falta 16 dígitos: del 0 al 9 y las letras A = 10, B = 11, C = 12, D = 13, E = 14 y F = 15. Así, $\mathrm{3F}_{16} = 3 \cdot 16 + 15 = 63$.`,
+    commands: [R`\mathrm`],
+  },
   // ── Programación 1: la notación es el propio código (en el listado y entre comillas invertidas). ──
   {
     id: 'code-text', section: 'general', tex: R`\texttt{x = 5}`, name: 'Código y salida de un programa',
@@ -1990,7 +2026,8 @@ export const EDITOR_SHORTCUTS: Readonly<Record<string, string>> = Object.fromEnt
 /** Texto y LaTeX de un ejercicio, separados: el LaTeX incluye las fórmulas en línea del texto. */
 export function exerciseSources(ex: Exercise): { text: string; math: string } {
   // El programa (en C) también cuenta como texto: en Programación la notación es el propio código.
-  const texts = [ex.prompt, ...(ex.given ?? []), ...(ex.code ? [ex.code.c] : []), ...ex.hints, ...ex.steps.map(s => s.text)];
+  // En Introducción a la programación también el pseudocódigo del listado.
+  const texts = [ex.prompt, ...(ex.given ?? []), ...(ex.code ? [ex.code.c, ex.code.ps ?? ''] : []), ...ex.hints, ...ex.steps.map(s => s.text)];
   if (ex.answer.kind === 'choice') texts.push(...ex.answer.options.map(o => o.label));
   const partTex: string[] = [];
   if (ex.answer.kind === 'proof') for (const p of ex.answer.parts) {
