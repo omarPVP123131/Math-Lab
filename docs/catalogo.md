@@ -4927,6 +4927,77 @@ Campos de respuesta:
 
 - `main`: Las notas separadas por espacios o comas, en orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Cada nota lleva su octava en índice científico: el do central es Do4 (C4). La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do#4`, `F#4 A4 C#5`, `Sib3`.
 
+## Bajo cifrado
+
+Notación del tema: [glosario](glosario.md#bajo-cifrado).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `mb-read` | Lee el cifrado | Notas musicales (Do Re Mi… o C D E…, con alteraciones y, si se pide, octava) |
+| `mb-err` | Encuentra el error | Varios resultados, por partes |
+| `mb-write` | Realiza el bajo cifrado | Notas musicales (Do Re Mi… o C D E…, con alteraciones y, si se pide, octava) |
+
+### Lee el cifrado (`mb-read`)
+
+Escribir el acorde que indica un bajo cifrado: 5/3, 6, 6/4, 7, 6/5, 4/3 y 4/2, con las alteraciones del cifrado (la sensible en menor, las dominantes secundarias en Difícil), y nombrarlo con su grado.
+
+**Ejemplo, nivel Básico** — `mb-read/1/7`
+
+> Bajo cifrado en ⟪C⟫ mayor. ¿Qué acorde indica el cifrado sobre el bajo resaltado (el acorde 3)? Escribe el bajo y, encima, las demás notas del acorde (las de arriba, en la octava que quieras). Escribe cada nota con su octava (índice científico: el do central es Do4).
+
+Respuesta: $⟪F3⟫,\ ⟪A3⟫,\ ⟪D4⟫$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mb-read/4/7`
+
+> Bajo cifrado en ⟪Bb⟫ menor. ¿Qué acorde indica el cifrado sobre el bajo resaltado (el acorde 2)? Escribe el bajo y, encima, las demás notas del acorde (las de arriba, en la octava que quieras). Escribe cada nota con su octava (índice científico: el do central es Do4).
+
+Respuesta: $⟪C3⟫,\ ⟪E3⟫,\ ⟪G3⟫$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Las notas separadas por espacios o comas, la del bajo primero, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Cada nota lleva su octava en índice científico: el do central es Do4 (C4). La ortografía cuenta: Do# y Reb no son la misma nota. Ejemplos: `Do#4`, `F#4 A4 C#5`, `Sib3`.
+
+### Encuentra el error (`mb-err`)
+
+Una realización a cuatro voces de un bajo cifrado con exactamente un error: una nota que no pide el cifrado, una nota que falta, quintas u octavas paralelas o directas, duplicaciones (3.ª mayor, sensible, bajo del 6/4), separación, sensible o séptima sin resolver.
+
+**Ejemplo, nivel Básico** — `mb-err/1/7`
+
+> Realización a cuatro voces de un bajo cifrado en ⟪C⟫ mayor. Tiene exactamente un error: ¿en qué acorde y cuál es?
+
+Respuesta: $\begin{aligned}&\text{Acorde 1} \\ &\text{Nota que no pide el cifrado}\end{aligned}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mb-err/4/7`
+
+> Realización a cuatro voces de un bajo cifrado en ⟪D⟫ menor. Tiene exactamente un error: ¿en qué acorde y cuál es?
+
+Respuesta: $\begin{aligned}&\text{Acorde 5} \\ &\text{Nota que no pide el cifrado}\end{aligned}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `chord`: Una de las opciones: "a" (Acorde 1); "b" (Acorde 2); "c" (Acorde 3); "d" (Acorde 4). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `kind`: Una de las opciones: "a" (Octavas paralelas); "b" (Quintas paralelas); "c" (Falta una nota del acorde); "d" (Nota que no pide el cifrado). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+
+### Realiza el bajo cifrado (`mb-write`)
+
+Realizar a cuatro voces un bajo cifrado de 4 a 7 acordes: escribir tenor, contralto y soprano de cada acorde. Se califica con las reglas de la armonía: cualquier realización correcta vale y, si no, se dice el acorde y la regla de cada falta.
+
+**Ejemplo, nivel Básico** — `mb-write/1/7`
+
+> Realiza a cuatro voces el bajo cifrado, en ⟪C⟫ mayor. Escribe, acorde por acorde, las tres voces de arriba (tenor, contralto y soprano, en cualquier orden dentro de cada acorde): 12 notas para los 4 acordes. Cualquier realización que cumpla las reglas es correcta. Escribe cada nota con su octava (índice científico: el do central es Do4).
+
+Respuesta: $\text{Una realización: }⟪G3⟫\,⟪C4⟫\,⟪E4⟫\quad ⟪A3⟫\,⟪C4⟫\,⟪F4⟫\quad ⟪D4⟫\,⟪G4⟫\,⟪B4⟫\quad ⟪E4⟫\,⟪G4⟫\,⟪C5⟫$ · 4 pasos de solución · 3 pistas
+
+**Ejemplo, nivel Difícil** — `mb-write/4/7`
+
+> Realiza a cuatro voces el bajo cifrado, en ⟪Bb⟫ menor. Escribe, acorde por acorde, las tres voces de arriba (tenor, contralto y soprano, en cualquier orden dentro de cada acorde): 21 notas para los 7 acordes. Cualquier realización que cumpla las reglas es correcta. Escribe cada nota con su octava (índice científico: el do central es Do4).
+
+Respuesta: $\text{Una realización: }⟪Bb3⟫\,⟪F4⟫\,⟪Db5⟫\quad ⟪G3⟫\,⟪E4⟫\,⟪G4⟫\quad ⟪A3⟫\,⟪C4⟫\,⟪F4⟫\quad ⟪Bb3⟫\,⟪Db4⟫\,⟪F4⟫\quad ⟪Bb3⟫\,⟪Eb4⟫\,⟪Gb4⟫\quad ⟪A3⟫\,⟪Eb4⟫\,⟪C5⟫\quad ⟪F3⟫\,⟪Db4⟫\,⟪Bb4⟫$ · 4 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: Las notas separadas por espacios o comas, en orden, con nombres latinos (Do Re Mi Fa Sol La Si) o con letras (C D E F G A B). Alteraciones: # o ♯ (sostenido), b o ♭ (bemol), ## o x (doble sostenido), bb (doble bemol); también «sostenido» y «bemol» en palabras. Cada nota lleva su octava en índice científico: el do central es Do4 (C4). La ortografía cuenta: Do# y Reb no son la misma nota. Si no hay ninguna, escriba «ninguna». Ejemplos: `Do#4`, `F#4 A4 C#5`, `Sib3`.
+
 ## Forma y análisis
 
 Notación del tema: [glosario](glosario.md#forma-y-análisis).

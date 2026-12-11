@@ -4,6 +4,7 @@ import type { AnswerSpec } from '../domain/types';
 import type { CheckResult } from './check';
 import { N, P, keyOfFifths, parseNotes, pc, pcode, type FullPitch, type Pitch } from '../core/music/theory';
 import { checkCp, cpLength } from '../core/music/counterpoint';
+import { checkFb, fbChords, groupUpper } from '../core/music/figured';
 
 type NotesSpec = Extract<AnswerSpec, { kind: 'notes' }>;
 
@@ -20,6 +21,7 @@ export function checkNotes(spec: NotesSpec, text: string): CheckResult {
   if (spec.octave && got.some(p => p.oct === undefined)) return { status: 'error', message: 'Indica también la octava de cada nota (do central = Do4), por ejemplo «Sol4» o «G4».' };
   const oct = spec.octave;
   if (spec.cp) return checkCounterpoint(spec.cp, got as FullPitch[]);
+  if (spec.fb) return checkFigured(spec.fb, got as FullPitch[]);
   // Solo en las escalas: si se escribe la tónica al final, se acepta (la escala «completa» hasta la octava;
   // con octava, la tónica debe ir una octava arriba de la inicial).
   if (spec.scale && spec.mode === 'seq' && want.length && got.length === want.length + 1) {
@@ -77,6 +79,24 @@ function checkCounterpoint(c: NonNullable<NotesSpec['cp']>, got: FullPitch[]): C
   if (got.length !== L) return { status: 'wrong', message: `No es correcto: se ${L === 1 ? 'espera' : 'esperan'} ${count(L)} y escribiste ${count(got.length)}.` };
   const issues = checkCp(task, got);
   if (!issues.length) return { status: 'correct', message: '¡Correcto! Tu contrapunto cumple todas las reglas de la especie.' };
+  const shown = issues.slice(0, 3).map(i => i.text).join(' ');
+  const more = issues.length > 3 ? ` (y ${issues.length - 3} ${issues.length - 3 === 1 ? 'falta más' : 'faltas más'})` : '';
+  return { status: issues.length <= 2 ? 'partial' : 'wrong', message: `${issues.length === 1 ? 'Tiene una falta' : `Tiene ${issues.length} faltas`}: ${shown}${more}` };
+}
+
+/**
+ * Bajo cifrado: se escriben tenor, contralto y soprano de cada acorde (tres notas por acorde, en cualquier orden).
+ * Vale cualquier realización que cumpla las reglas; si no, se dicen las primeras faltas con su acorde.
+ */
+function checkFigured(f: NonNullable<NotesSpec['fb']>, got: FullPitch[]): CheckResult {
+  const bass = f.bass.map(P) as FullPitch[];
+  const n = bass.length;
+  const vs = groupUpper(bass, got);
+  if (!vs) return { status: 'wrong', message: `No es correcto: se esperan ${count(3 * n)} (tenor, contralto y soprano de cada uno de los ${n} acordes) y escribiste ${count(got.length)}.` };
+  const cs = fbChords(f.fifths, f.minor, bass, f.figs);
+  if (!cs) return { status: 'error', message: 'No se pudo leer el cifrado de este ejercicio.' };
+  const issues = checkFb(cs, f.figs, vs);
+  if (!issues.length) return { status: 'correct', message: '¡Correcto! Tu realización cumple el cifrado y las reglas de la conducción de voces.' };
   const shown = issues.slice(0, 3).map(i => i.text).join(' ');
   const more = issues.length > 3 ? ` (y ${issues.length - 3} ${issues.length - 3 === 1 ? 'falta más' : 'faltas más'})` : '';
   return { status: issues.length <= 2 ? 'partial' : 'wrong', message: `${issues.length === 1 ? 'Tiene una falta' : `Tiene ${issues.length} faltas`}: ${shown}${more}` };

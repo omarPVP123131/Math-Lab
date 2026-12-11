@@ -63,7 +63,7 @@ export function lintStaff(svg: string): string[] {
   for (const b of boxes) if (b.kind !== 'clef' && (b.x1 < -0.5 || b.y1 < -0.5 || b.x2 > W + 0.5 || b.y2 > Hh + 0.5)) out.push(`${b.kind} fuera del dibujo (${b.x1.toFixed(0)},${b.y1.toFixed(0)})–(${b.x2.toFixed(0)},${b.y2.toFixed(0)}) en ${W.toFixed(0)}×${Hh.toFixed(0)}`);
   for (const b of boxes) if (b.kind === 'clef' && (b.y1 < -4 || b.y2 > Hh + 4)) out.push(`clave fuera del dibujo`);
   const of = (k: string) => boxes.filter(b => b.kind === k);
-  const heads = of('head'), accs = of('acc'), dots = of('dot'), stems = of('stem'), texts = boxes.filter(b => b.kind.startsWith('text-lbl')), beams = of('beam');
+  const heads = of('head'), accs = of('acc'), dots = of('dot'), stems = of('stem'), texts = boxes.filter(b => b.kind === 'text-lbl' || b.kind === 'text-fig'), beams = of('beam');
   // 2. Cabezas encimadas (más que el contacto de una segunda o un unísono contiguo).
   for (let i = 0; i < heads.length; i++) for (let j = i + 1; j < heads.length; j++) if (hit(heads[i], heads[j], 3)) out.push('dos cabezas encimadas');
   // 3. Alteraciones que pisan cabezas u otras alteraciones.

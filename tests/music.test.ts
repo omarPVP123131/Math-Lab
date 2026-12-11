@@ -13,6 +13,8 @@ import { describeStaff } from '../src/domain/music/describe';
 import { CLEF_BOTTOM, staffPos } from '../src/domain/music/shared';
 import type { AnswerSpec } from '../src/domain/types';
 import { analyzeCp, checkCp, makeCf, solveCp } from '../src/core/music/counterpoint';
+import { checkFb, fbChords, figuresOf, realizeFigures } from '../src/core/music/figured';
+import { voiceProgression } from '../src/core/music/harmony';
 
 let fails = 0, total = 0;
 function ok(c: boolean, what: string, extra?: unknown) { total++; if (!c) { fails++; console.log('FAIL', what, extra ?? ''); } }
@@ -176,6 +178,55 @@ ok(d.includes('2 bemoles') && d.includes('tercera línea') && d.includes('primer
   const w = checkNotes(spec as never, 'G3 A3 C4 A3 C4 B3 C4');
   ok(w.status !== 'correct' && /Compases 1–2/.test(w.message), 'contrapunto: señala el compás de la falta', w.message);
   ok(checkNotes(spec as never, 'C B C A C B C').status === 'error', 'contrapunto: pide la octava');
+}
+
+// ── Bajo cifrado ──
+{
+  const rz = (k: number, b: string, f: string[]) => codes(realizeFigures(k, P(b), f));
+  ok(rz(0, 'C', []) === 'C E G' && rz(0, 'E', ['6']) === 'E G C' && rz(0, 'G', ['6', '4']) === 'G C E', 'cifrado: 5/3, 6 y 6/4', [rz(0, 'C', []), rz(0, 'E', ['6']), rz(0, 'G', ['6', '4'])]);
+  ok(rz(0, 'G', ['7']) === 'G B D F' && rz(0, 'B', ['6', '5']) === 'B D F G' && rz(0, 'D', ['4', '3']) === 'D F G B' && rz(0, 'F', ['4', '2']) === 'F G B D', 'cifrado: 7, 6/5, 4/3 y 4/2', [rz(0, 'G', ['7']), rz(0, 'B', ['6', '5']), rz(0, 'D', ['4', '3']), rz(0, 'F', ['4', '2'])]);
+  // En la menor la armadura no trae la sensible: el ♯ solo se refiere a la 3.ª; ♯6 sobre el 2.º grado (vii°6/... en 4/3).
+  ok(rz(0, 'E', ['♯']) === 'E G# B' && rz(0, 'E', ['7', '♯']) === 'E G# B D' && rz(0, 'B', ['♯6', '4', '3']) === 'B D E G#', 'cifrado: alteraciones (la sensible en menor)', [rz(0, 'E', ['♯']), rz(0, 'E', ['7', '♯']), rz(0, 'B', ['♯6', '4', '3'])]);
+  ok(rz(-3, 'G', ['♮']) === 'G B D' && rz(-1, 'Bb', ['6']) === 'Bb D G' && rz(2, 'C#', ['6', '5']) === 'C# E G A', 'cifrado: con armadura (♮ y bemoles)', [rz(-3, 'G', ['♮']), rz(-1, 'Bb', ['6']), rz(2, 'C#', ['6', '5'])]);
+  // Ida y vuelta: el cifrado de un acorde vuelve a dar el mismo acorde.
+  for (const [k, ns, inv] of [[0, 'G B D F', 1], [0, 'G B D F', 3], [-3, 'G B D', 0], [-3, 'B D F Ab', 2], [2, 'A C# E G', 1], [0, 'D F# A C', 2], [-1, 'Bb D F', 2]] as [number, string, number][]) {
+    const ps = ns.split(' ').map(P), fig = figuresOf(k, ps, inv);
+    const back = realizeFigures(k, ps[inv], fig);
+    ok(back.length === ps.length && ps.every(q => back.some(b => b.step === q.step && b.alt === q.alt)), `cifrado de ida y vuelta: ${ns} (inv. ${inv}) → ${fig.join('/') || '5/3'}`, codes(back));
+  }
+  // Grados y dominantes secundarias leídos del cifrado.
+  const cs = fbChords(0, false, 'C D G C'.split(' ').map(P), [[], ['♯'], ['7'], []])!;
+  ok(cs.map(c => c.deg).join() === '0,1,4,0' && cs[1].secondary === true && !cs[2].secondary, 'cifrado: V/V reconocido', cs.map(c => [c.deg, c.secondary]));
+  // Toda realización de voiceProgression cumple el cifrado y las reglas, y la calificación la da por buena.
+  let rs = 11;
+  const pick = (m: number) => { rs = (rs * 1103515245 + 12345) % 2147483648; return Math.floor(rs / 2147483648 * m); };
+  const figs = [[], [], [], ['7'], []];
+  const hc = fbChords(0, false, 'C A F G C'.split(' ').map(P), figs)!;
+  ok(hc.map(c => c.deg).join() === '0,5,3,4,0', 'cifrado: grados I vi IV V7 I', hc.map(c => c.deg));
+  const seen = new Set<string>();
+  for (let t = 0; t < 12; t++) {
+    const vs = voiceProgression(hc, pick);
+    if (!vs) continue;
+    const is = checkFb(hc, figs, vs);
+    ok(!is.length, 'cifrado: realización de voiceProgression sin faltas', is.map(i => i.text));
+    const spec: AnswerSpec = { kind: 'notes', target: [], mode: 'seq', octave: true, fb: { bass: vs.map(v => pcode(v[0])), figs, fifths: 0, minor: false } };
+    // Las tres voces de cada acorde, en cualquier orden.
+    const ans = vs.map(v => [v[3], v[1], v[2]].map(pcode).join(' ')).join(' ');
+    const r = checkNotes(spec as never, ans);
+    ok(r.status === 'correct', 'cifrado: se acepta cualquier realización correcta', [ans, r.message]);
+    seen.add(ans);
+  }
+  ok(seen.size >= 2, 'cifrado: hay realizaciones distintas y todas valen', seen.size);
+  // Quintas paralelas (bajo–tenor) de I a ii y una 7.ª duplicada: la falta dice el acorde y la regla.
+  const sp2: AnswerSpec = { kind: 'notes', target: [], mode: 'seq', octave: true, fb: { bass: ['C3', 'D3'], figs: [[], []], fifths: 0, minor: false } };
+  const par = checkNotes(sp2 as never, 'G3 C4 E4 A3 D4 F4');
+  ok(par.status !== 'correct' && /quintas paralelas/i.test(par.message) && /acorde 1 al 2/.test(par.message), 'cifrado: quintas paralelas con su acorde', par.message);
+  const sp3: AnswerSpec = { kind: 'notes', target: [], mode: 'seq', octave: true, fb: { bass: ['G2', 'C3'], figs: [['7'], []], fifths: 0, minor: false } };
+  ok(checkNotes(sp3 as never, 'F3 B3 F4 E3 C4 E4').status !== 'correct', 'cifrado: 7.ª duplicada');
+  const foreign = checkNotes(sp2 as never, 'G3 C4 E4 A3 D4 G4');
+  ok(foreign.status !== 'correct' && /acorde 2/i.test(foreign.message), 'cifrado: nota ajena al cifrado', foreign.message);
+  ok(checkNotes(sp2 as never, 'G C E A D F').status === 'error', 'cifrado: pide la octava');
+  ok(checkNotes(sp2 as never, 'G3 C4 E4').status === 'wrong', 'cifrado: número de notas');
 }
 
 console.log(fails ? `música: ${fails} de ${total} comprobaciones fallaron` : `música: ${total} comprobaciones correctas`);

@@ -298,8 +298,12 @@ export function layoutStaff(spec: StaffSpec, o: StaffOptions = {}): StaffLayout 
   let maxP = hi[0], minP = lo[staves - 1];
   if (o.ghost) { maxP = Math.max(maxP, o.ghost.pos); minP = Math.min(minP, o.ghost.pos); }
   const tupletRoom = spec.cols.some(c => c.tuplet) ? 14 : 0;
-  const top = Math.max(18, (maxP - 8) * H + 16) + tupletRoom;
   const labels = spec.cols.some(c => c.label && c.label !== '?');
+  // En un bajo cifrado (columnas con `fig`, aunque sea 5/3 sin cifras), los números de las columnas van arriba del
+  // sistema: debajo se confundirían con las cifras (la cifra 6 sobre el acorde 4 se leería 6/4).
+  const figLines = Math.max(0, ...spec.cols.map(c => c.fig?.length ?? 0));
+  const labelsTop = labels && spec.cols.some(c => c.fig !== undefined);
+  const top = Math.max(18, (maxP - 8) * H + 16) + tupletRoom + (labelsTop ? 18 : 0);
   const staffH = 8 * H;
   // Entre pentagramas: las cabezas (con sus líneas adicionales) dejan un margen amplio; las plicas, uno menor.
   const gaps = spec.clefs.map((_, s) => s === 0 ? 0 : Math.max(34, (Math.max(0, -loH[s - 1]) + Math.max(0, hiH[s] - 8)) * H + 22, (Math.max(0, -lo[s - 1]) + Math.max(0, hi[s] - 8)) * H + 8));
@@ -308,7 +312,10 @@ export function layoutStaff(spec: StaffSpec, o: StaffOptions = {}): StaffLayout 
   const posAt = (yy: number, s = 0) => Math.round((bottomLine(s) - yy) / H);
   const lastBottom = bottomLine(staves - 1);
   const below = Math.max(16, -minP * H + 14);
-  const height = lastBottom + below + (labels ? 18 : 0);
+  // Cifrado del bajo: líneas de números debajo del último pentagrama (encima de los textos de las columnas).
+  const figTop = lastBottom + below;
+  const figRoom = figLines ? figLines * 13 + 4 : 0;
+  const height = lastBottom + below + figRoom + (labels && !labelsTop ? 18 : 0);
 
   const out: string[] = [];
   // Líneas del pentagrama.
@@ -393,7 +400,8 @@ export function layoutStaff(spec: StaffSpec, o: StaffOptions = {}): StaffLayout 
       const mid = (span[0].x + span[span.length - 1].x) / 2 + 14;
       out.push(`<text class="tup" x="${mid}" y="${top - 6}" text-anchor="middle">${c.tuplet}</text>`);
     }
-    if (c.label && c.label !== '?') out.push(`<text class="lbl" x="${cx}" y="${height - 6}" text-anchor="middle">${esc(localize(c.label))}</text>`);
+    c.fig?.forEach((f, k) => out.push(`<text class="fig" x="${cx}" y="${(figTop + 11 + k * 13).toFixed(2)}" text-anchor="middle">${esc(f)}</text>`));
+    if (c.label && c.label !== '?') out.push(`<text class="lbl" x="${cx}" y="${labelsTop ? 14 : height - 6}" text-anchor="middle">${esc(localize(c.label))}</text>`);
   });
   // Barras de las corcheas: la principal une todas; las demás, las notas vecinas que las comparten (una nota
   // sola con más corchetes que sus vecinas lleva un trozo de barra hacia la nota de la que depende).

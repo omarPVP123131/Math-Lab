@@ -20,11 +20,20 @@ export function describeStaff(spec: StaffSpec, names = false): string {
     if (!c.n?.length) return c.label === '?' ? 'figura que falta' : '';
     const ns = c.n.map(n => { const p = P(n.p) as FullPitch; const pos = dia(p) - CLEF_BOTTOM[spec.clefs[n.s ?? 0]]; const a = p.alt !== keyAlt(key, p.step) ? ` con ${ACC_TXT[p.alt]}` : ''; return names ? `${N(p)} (${posName(pos)})` : `${posName(pos)}${a}`; });
     const fig = c.dur && c.dur !== 'w' || spec.time ? `${FIG[c.dur ?? 'w']}${c.dots ? ' con puntillo' : ''} en ` : '';
-    return ns.length > 1 ? `acorde: ${ns.join(', ')}` : `${fig}${ns[0]}`;
+    const cif = c.fig ? `, cifrado ${c.fig.length ? c.fig.map(figWords).join(' sobre ') : 'sin números (5/3)'}` : '';
+    return (ns.length > 1 ? `acorde: ${ns.join(', ')}` : `${fig}${ns[0]}`) + cif;
   }).filter(Boolean);
   if (items.length) parts.push(`${items.length > 1 ? 'De izquierda a derecha' : 'Una figura'}: ${items.join('; ')}`);
   if (spec.caption) parts.push(spec.caption.replace(/\.$/, ''));
   return parts.join('. ') + '.';
+}
+
+/** Una cifra en palabras: «♯6» → «6 con sostenido»; «♯» sola → «sostenido» (la 3.ª). */
+const FIG_ACC: Record<string, string> = { '♯': 'sostenido', '♭': 'bemol', '♮': 'becuadro', '𝄪': 'doble sostenido', '𝄫': 'doble bemol' };
+function figWords(s: string): string {
+  const m = /^([𝄫♭♮♯𝄪]?)(\d*)$/u.exec(s);
+  if (!m) return s;
+  return m[2] ? `${m[2]}${m[1] ? ` con ${FIG_ACC[m[1]]}` : ''}` : FIG_ACC[m[1]];
 }
 
 /** Fragmento de audio en palabras (notas con su octava, en orden y agrupadas si suenan juntas). */

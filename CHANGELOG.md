@@ -6,6 +6,22 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.53.0] — 2026-12-11
+
+**Teoría musical: bajo cifrado a cuatro voces.**
+
+### Añadido
+
+- **Tema nuevo: Bajo cifrado** (en la unidad «Acordes, armonía y contrapunto»), con los cuatro niveles, sistema de piano (bajo con su cifrado debajo) y sonido:
+  - **Lee el cifrado** (`mb-read`): escribir el acorde que indica una nota del bajo con su cifrado (5/3, 6, 6/4, 7, 6/5, 4/3, 4/2, con las alteraciones: la sensible en menor y las dominantes secundarias en Difícil). La solución nombra el acorde y su grado.
+  - **Encuentra el error** (`mb-err`): una realización a cuatro voces con exactamente un error; se elige el acorde y el tipo de error: nota que no pide el cifrado, nota que falta, quintas u octavas paralelas, quinta u octava directa, tercera mayor duplicada, sensible duplicada, seis-cuatro sin duplicar el bajo, voces demasiado separadas, sensible o séptima sin resolver. La solución marca las notas y muestra el acorde corregido.
+  - **Realiza el bajo cifrado** (`mb-write`): escribir tenor, contralto y soprano de 4 a 7 acordes. Se califica con las **reglas de la armonía**, no contra una sola solución: cualquier realización correcta vale y, si no, la verificación dice el acorde y la regla de cada falta.
+  - Niveles: Básico, I, IV y V en estado fundamental en mayor; Normal añade ii, vi, acordes de sexta y V7; Intermedio, menor (la sensible en el cifrado), seis-cuatro cadencial, inversiones del V7 y vii°6; Difícil, ii6/5, vii°7 y dominantes secundarias (V/V, V7/V, V7/IV, vii°7/V) y la cadencia rota.
+- Pentagrama: **cifrado debajo del bajo** (una línea por cifra, también al partir el sistema en renglones). En los sistemas con cifrado, el número de cada acorde va arriba, para que no se confunda con las cifras. La descripción accesible lee el cifrado («cifrado seis sobre cuatro»).
+- Núcleo `src/core/music/figured.ts`: cifrado de un acorde y acorde de un cifrado (con la armadura y las alteraciones), papel de cada acorde (sensible, séptima y resolución, también en las secundarias) y reglas de la realización con el acorde de cada falta. Generador de progresiones en `src/domain/music/fb-prog.ts`: toda progresión se comprueba contra su cifrado, y su realización modelo, contra las mismas reglas con que se califica.
+- Formulario y glosario del tema (cifrado del bajo, duplicaciones y disposición, seis-cuatro cadencial).
+- Pruebas: el oráculo independiente (`tests/music-oracle.test.ts`) lee el cifrado del pentagrama y realiza su propio análisis; además compara la calificación de `mb-write` con su análisis en variantes de cada solución. El lector de pentagramas lee las cifras y el revisor visual comprueba que no se encimen.
+
 ## [0.52.0] — 2026-12-10
 
 **Teoría musical: contrapunto por especies y dictado melódico escrito.**

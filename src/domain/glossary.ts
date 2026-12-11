@@ -1841,6 +1841,24 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     textPattern: /\bretardo\b|\bsíncopa/,
   },
   {
+    id: 'mu-fb-figs', section: 'figured', tex: R`5/3 \quad 6 \quad 6/4 \quad 7 \quad 6/5 \quad 4/3 \quad 4/2`, name: 'Cifrado del bajo',
+    meaning: 'Bajo cifrado (bajo continuo): bajo escrito con números debajo que dicen qué intervalos van encima, contados con las notas de la armadura. Sin números: 5/3 (estado fundamental). 6: 1.ª inversión; 6/4: 2.ª; 7: acorde de séptima; 6/5, 4/3 y 4/2: sus inversiones. Una alteración junto a un número altera esa nota (♯6); sola, altera la 3.ª: en menor, el ♯ o ♮ del V es la sensible.',
+    example: 'En La menor, Mi con ♯ debajo: Mi–Sol♯–Si (V). En Do mayor, Si con 6/5: Si–Re–Fa–Sol (V7 en 1.ª inversión).',
+    textPattern: /bajo cifrado|\bcifrado\b/,
+  },
+  {
+    id: 'mu-fb-doubling', section: 'figured', tex: R`\text{duplicar, omitir, disposición}`, name: 'Duplicaciones y disposición (cuatro voces)',
+    meaning: 'En un acorde tríada a cuatro voces se duplica una nota: de preferencia la fundamental (en el 6/4, el bajo). No se duplican la sensible ni la 7.ª, ni la 3.ª de un acorde mayor en estado fundamental (salvo el VI de la cadencia rota). La 5.ª se puede omitir (con la fundamental triplicada, o en el V7). Entre soprano y contralto, y entre contralto y tenor, a lo más una octava.',
+    example: 'V–I en Do mayor: Sol2 | Re4 Sol4 Si4 → Do3 | Do4 Sol4 Do5 (la sensible Si sube a Do).',
+    textPattern: /duplica|sensible duplicada|demasiado separadas/,
+  },
+  {
+    id: 'mu-fb-cad64', section: 'figured', tex: R`6/4 \to 5/3`, name: 'Seis-cuatro cadencial',
+    meaning: 'Sobre el bajo de la dominante, un acorde de tónica en 2.ª inversión (6/4) que se resuelve en el V (5/3): la 6.ª baja a la 5.ª y la 4.ª a la 3.ª. Se duplica el bajo. También hay 6/4 de paso (bajo por grado conjunto) y de floreo (bajo repetido).',
+    example: 'En Do mayor: Sol con 6/4 (Do–Mi sobre Sol) y luego Sol con 5/3 (Si–Re).',
+    textPattern: /seis-cuatro|6\/4/,
+  },
+  {
     id: 'mu-motif', section: 'form', tex: R`\text{motivo, inversión, retrogradación}`, name: 'Transformaciones del motivo',
     meaning: 'Transposición: el motivo en otra altura. Inversión: los intervalos cambian de dirección (tonal, por grados; real, con los intervalos exactos). Retrogradación: de la última nota a la primera. Aumentación y disminución: las mismas notas con duraciones el doble o la mitad.',
     textPattern: /\bmotivo\b|\bretrogradación\b|\baumentación\b|\bdisminución\b/,

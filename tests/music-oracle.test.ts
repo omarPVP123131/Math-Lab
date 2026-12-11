@@ -6,6 +6,7 @@
 //   N=semillas por tipo y nivel (30 por omisión) · ONLY=ml-name,mi-build… para limitar los tipos.
 import { GENERATORS, makeExercise } from '../src/domain/registry';
 import type { Exercise, AnswerSpec, StaffSpec } from '../src/domain/types';
+import { check } from '../src/checking/check';
 
 const N = Number(process.env.N ?? 30);
 const ONLY = process.env.ONLY?.split(',');
@@ -291,6 +292,118 @@ const sideIn = (P: string) => !/abajo del cantus|contrapunto abajo/.test(P);
 function tonicIn(P: string): Pt { const m = P.match(/en ([A-G](?:#|b)?) (mayor|menor)/)!; return pt(m[1]); }
 
 // ── Oráculos por tipo ────────────────────────────────────────────────────────
+
+// ── Bajo cifrado (independiente de src/core/music/figured.ts) ───────────────
+// Cifrado: números = intervalos diatónicos sobre el bajo, con la armadura; alteración junto a un número = esa
+// nota; alteración sola = la 3.ª. Abreviaturas: (nada) 5/3, 6 = 6/3, 7 = 7/5/3, 6/5 = 6/5/3, 4/3 = 6/4/3, 4/2 = 6/4/2.
+const SIGN_A: Record<string, number> = { '♯': 1, '♭': -1, '♮': 0, '𝄪': 2, '𝄫': -2 };
+function figNotes(bass: Pt, fig: string[], k: number): Pt[] {
+  const acc = new Map<number, number>();
+  const shown: number[] = [];
+  for (const s of fig) {
+    const m = s.match(/^([♯♭♮𝄪𝄫]?)(\d*)$/u);
+    if (!m) throw new Error(`cifra ilegible «${s}»`);
+    const n = m[2] ? Number(m[2]) : 3;
+    if (m[2]) shown.push(n);
+    if (m[1]) acc.set(n, SIGN_A[m[1]]);
+  }
+  const has = (n: number) => shown.includes(n);
+  if (shown.some(n => ![2, 3, 4, 5, 6, 7].includes(n))) throw new Error(`cifrado desconocido ${fig.join('/')}`);
+  const full = has(2) ? [2, 4, 6] : has(7) ? [3, 5, 7] : has(4) && has(3) ? [3, 4, 6] : has(6) && has(5) ? [3, 5, 6] : has(6) && has(4) ? [4, 6] : has(6) ? [3, 6] : [3, 5];
+  const sig = signature(k);
+  return full.map(n => {
+    const l = mod(bass.l + n - 1, 7);
+    const s0 = sig.find(x => x[0] === LET[l]);
+    return { l, a: acc.has(n) ? acc.get(n)! : s0 ? (s0[1] === '#' ? 1 : -1) : 0 };
+  });
+}
+const samePcName = (a: Pt, b: Pt) => a.l === b.l && a.a === b.a;
+interface FbC { notes: Pt[]; root: Pt; kind: string; inv: number; deg: number; lt?: Pt; sev?: Pt; tonic?: boolean; dbl3?: boolean }
+/** Acordes del bajo cifrado y su papel (sensible, séptima, resolución) desde la tonalidad. */
+function fbRead(bass: Pt[], figs: string[][], k: number, tonic: Pt, minor: boolean): FbC[] {
+  const sig = signature(k);
+  const inKey = (p: Pt) => { const s0 = sig.find(x => x[0] === LET[p.l]); const a0 = s0 ? (s0[1] === '#' ? 1 : -1) : 0; const d = mod(p.l - tonic.l, 7); return p.a === a0 || (minor && (d === 5 || d === 6) && p.a === a0 + 1); };
+  const lt: Pt = move(tonic, 6, 11);
+  const cs: FbC[] = bass.map((b, i) => {
+    const ns = [{ l: b.l, a: b.a, o: 2 }, ...figNotes(b, figs[i], k).map((p, j) => ({ ...p, o: 3 + j }))];
+    const an = analyzeChord(ns);
+    if (!an) throw new Error(`el cifrado ${figs[i].join('/')} sobre ${name(b)} no da un acorde`);
+    const all = chordOf(an.root, an.kind);
+    return { notes: all, root: an.root, kind: an.kind, inv: an.inv, deg: mod(an.root.l - tonic.l, 7), ...(all.length === 4 ? { sev: all[3] } : {}) };
+  });
+  for (let i = 0; i < cs.length; i++) {
+    const c = cs[i], nx = cs[i + 1];
+    const domT = c.kind === 'mayor' || c.kind === 'séptima de dominante', dimT = ['disminuido', 'séptima disminuida', 'semidisminuido'].includes(c.kind);
+    const foreign = c.notes.some(p => !inKey(p));
+    const res = nx && (domT ? mod(pc(c.root) - pc(nx.root), 12) === 7 : dimT ? mod(pc(nx.root) - pc(c.root), 12) === 1 : false);
+    if (foreign && res && !(domT && c.deg === 4) && !(dimT && c.deg === 6)) { c.lt = domT ? c.notes[1] : c.notes[0]; nx.tonic = true; continue; }
+    if ((c.deg === 4 || c.deg === 6) && c.notes.some(p => samePcName(p, lt))) c.lt = lt;
+    if (c.deg === 0 || c.deg === 5) c.tonic = true;
+  }
+  for (let i = 1; i < cs.length; i++) if (cs[i].deg === 5 && cs[i].kind === 'mayor' && cs[i - 1].deg === 4) cs[i].dbl3 = true;
+  return cs;
+}
+/** Faltas de una realización (voces de abajo arriba): código y acorde (en un enlace, el de llegada). */
+function fbFaults(cs: FbC[], vs: Pt[][]): { code: string; chord: number }[] {
+  const out: { code: string; chord: number }[] = [];
+  const R = [[0, 0], [48, 67], [55, 74], [60, 81]];
+  const bad = new Set<number>();
+  vs.forEach((v, i) => {
+    const c = cs[i];
+    for (let j = 1; j < 4; j++) if (semis(v[j]) < R[j][0] || semis(v[j]) > R[j][1]) out.push({ code: 'range', chord: i });
+    if (semis(v[1]) <= semis(v[0])) out.push({ code: 'order', chord: i });
+    if (v.slice(1).some(p => !c.notes.some(q => samePcName(p, q)))) { out.push({ code: 'foreign', chord: i }); bad.add(i); return; }
+    const cnt = c.notes.map(q => v.filter(p => samePcName(p, q)).length);
+    const sev = c.notes.length === 4;
+    cnt.forEach((x, m) => {
+      if (x) return;
+      const fifthOk = m === 2 && (sev ? cnt[0] === 2 && ['séptima de dominante', 'séptima mayor', 'menor séptima', 'menor con séptima mayor'].includes(c.kind) : c.inv === 0 && cnt[0] === 3 && (c.kind === 'mayor' || c.kind === 'menor'));
+      if (!fifthOk) out.push({ code: 'missing', chord: i });
+    });
+    if (c.lt && v.filter(p => samePcName(p, c.lt!)).length > 1) out.push({ code: 'dblLT', chord: i });
+    if (sev && cnt[3] > 1) out.push({ code: 'dbl7', chord: i });
+    if (!sev && c.inv === 2 && cnt[2] < 2) out.push({ code: 'dbl64', chord: i });
+    if (!sev && c.inv === 0 && c.kind === 'mayor' && cnt[1] > 1 && !c.dbl3 && !(c.lt && samePcName(c.notes[1], c.lt))) out.push({ code: 'dbl3', chord: i });
+    if (semis(v[3]) - semis(v[2]) > 12 || semis(v[2]) - semis(v[1]) > 12) out.push({ code: 'spacing', chord: i });
+  });
+  for (let i = 0; i + 1 < vs.length; i++) {
+    if (bad.has(i) || bad.has(i + 1)) continue;
+    const a = vs[i], b = vs[i + 1], ca = cs[i], cb = cs[i + 1];
+    let outerPar = false;
+    for (let x = 0; x < 4; x++) for (let y = x + 1; y < 4; y++) {
+      const mx = semis(b[x]) - semis(a[x]), my = semis(b[y]) - semis(a[y]);
+      if (!mx || !my) continue;
+      const i1 = semis(a[y]) - semis(a[x]), i2 = semis(b[y]) - semis(b[x]);
+      const sameDir = Math.sign(mx) === Math.sign(my);
+      if (mod(i1, 12) === 7 && mod(i2, 12) === 7 && i1 > 0 && i2 > 0) { out.push({ code: sameDir ? 'par5' : 'con58', chord: i + 1 }); if (x === 0 && y === 3) outerPar = true; }
+      if (mod(i1, 12) === 0 && mod(i2, 12) === 0) { out.push({ code: sameDir ? 'par8' : 'con58', chord: i + 1 }); if (x === 0 && y === 3) outerPar = true; }
+    }
+    const db = semis(b[0]) - semis(a[0]), ds = semis(b[3]) - semis(a[3]), outer = mod(semis(b[3]) - semis(b[0]), 12);
+    if (db * ds > 0 && (outer === 7 || outer === 0) && Math.abs(ds) > 2 && !outerPar) out.push({ code: 'direct', chord: i + 1 });
+    if (cb.tonic) {
+      if (ca.lt) for (const x of [0, 3]) if (samePcName(a[x], ca.lt) && semis(b[x]) - semis(a[x]) !== 1) out.push({ code: 'lt', chord: i + 1 });
+      if (ca.sev) for (let x = 0; x < 4; x++) if (samePcName(a[x], ca.sev)) { const d = semis(b[x]) - semis(a[x]); if (d !== -1 && d !== -2) out.push({ code: 'seventh', chord: i + 1 }); }
+    }
+    for (let x = 0; x < 4; x++) { const d = semis(b[x]) - semis(a[x]), st = dia(b[x]) - dia(a[x]); if (Math.abs(d) === 3 && Math.abs(st) === 1) out.push({ code: 'aug2', chord: i + 1 }); }
+    for (let x = 1; x < 4; x++) if (Math.abs(semis(b[x]) - semis(a[x])) > 12) out.push({ code: 'leap', chord: i + 1 });
+  }
+  return out;
+}
+const FB_STAT: Record<string, number> = {};
+const FB_ERR_LABEL: Record<string, string> = {
+  foreign: 'Nota que no pide el cifrado', missing: 'Falta una nota del acorde', par5: 'Quintas paralelas', par8: 'Octavas paralelas',
+  direct: 'Quinta u octava directa', dbl3: 'Tercera mayor duplicada', spacing: 'Voces demasiado separadas', dblLT: 'Sensible duplicada',
+  lt: 'Sensible sin resolver', dbl64: 'Seis-cuatro sin duplicar el bajo', seventh: 'Séptima sin resolver',
+};
+/** Lee el sistema del bajo cifrado: por columna, el bajo (la nota más grave del pentagrama de fa), las voces y el cifrado. */
+function readFb(sp: StaffSpec) {
+  return sp.cols.filter(c => c.n?.length).map(c => {
+    const ns = c.n!.map(n => ({ ...pt(n.p), s: n.s ?? 0, mark: !!n.mark }));
+    const sorted = [...ns].sort((a, b) => semis(a) - semis(b));
+    return { voices: sorted as Pt[], bass: sorted[0], mark: sorted[0].mark, fig: c.fig ?? [], num: c.label };
+  });
+}
+
 function oracle(ex: Exercise, id: string): Want {
   const P = plain(ex.prompt);
   const sp = ex.staff;
@@ -631,6 +744,57 @@ function oracle(ex: Exercise, id: string): Want {
       }
       return { choice: (l: string) => cands.includes(l) };
     }
+    case 'mb-read': {
+      const cols = readFb(sp!);
+      const kq = keyIn(P)!;
+      const i = cols.findIndex(c => c.mark);
+      if (i < 0) return { notes: [], mode: 'chord' };
+      const c = cols[i];
+      const above = figNotes(c.bass, c.fig, sp!.key ?? 0);
+      if (fifthsOf(kq.t, kq.minor) !== (sp!.key ?? 0)) return { notes: [{ l: 0, a: 9, o: 0 }] };
+      return { notes: [c.bass, ...stackUp(above, c.bass.o!)], mode: 'chord' };
+    }
+    case 'mb-write': {
+      const cols = readFb(sp!);
+      const kq = keyIn(P)!;
+      const spec = ex.answer as Extract<AnswerSpec, { kind: 'notes' }>;
+      const sol = spec.target.map(pt);
+      const n = Number(P.match(/(\d+) notas para los (\d+) acordes/)![1]);
+      const cs = fbRead(cols.map(c => c.bass), cols.map(c => c.fig), sp!.key ?? 0, kq.t, kq.minor);
+      if (sol.length !== n || n !== cols.length * 3) return { notes: [{ l: 0, a: 9, o: 0 }], mode: 'seq' };
+      const vs = cols.map((c, j) => [c.bass, ...sol.slice(3 * j, 3 * j + 3).sort((x, y) => semis(x) - semis(y))]);
+      const f = fbFaults(cs, vs);
+      // La calificación (cualquier realización vale) tiene que coincidir con este oráculo: se prueban variantes de la
+      // solución con una voz movida a otra nota del acorde, o un grado, y se compara «correcto» con «sin faltas».
+      if (!f.length) {
+        const seed = ex.seed ?? 1;
+        for (let t = 0; t < 12; t++) {
+          const alt = sol.map(p => ({ ...p }));
+          const j = (seed * 7 + t * 13) % alt.length, ch = Math.floor(j / 3);
+          const opts = [...cs[ch].notes.flatMap(q => [3, 4, 5].map(o => ({ ...q, o }))), fromDia(dia(alt[j]) + 1), fromDia(dia(alt[j]) - 1)]
+            .filter(q => semis(q) !== semis(alt[j]) && Math.abs(semis(q) - semis(alt[j])) <= 9);
+          if (!opts.length) continue;
+          alt[j] = opts[(seed + t * 5) % opts.length];
+          const sig = signature(sp!.key ?? 0).find(x => x[0] === LET[alt[j].l]);
+          if (t % 2 && !cs[ch].notes.some(q => q.l === alt[j].l)) alt[j].a = sig ? (sig[1] === '#' ? 1 : -1) : 0;
+          const avs = cols.map((c, m) => [c.bass, ...alt.slice(3 * m, 3 * m + 3).sort((x, y) => semis(x) - semis(y))]);
+          const of = fbFaults(cs, avs);
+          const r = check(spec, { main: alt.map(p => name(p)).join(' ') });
+          FB_STAT[r.status] = (FB_STAT[r.status] ?? 0) + 1;
+          if ((r.status === 'correct') !== (of.length === 0))
+            return { notes: [{ l: 0, a: 9, o: 0 }], mode: 'seq', errs: [`califica «${r.status}» (${r.message.slice(0, 200)}) a ${alt.map(p => name(p)).join(' ')}; el oráculo: ${of.map(x => `${x.code}@${x.chord + 1}`).join(', ') || 'sin faltas'}`] } as never;
+        }
+      }
+      return { notes: f.length ? [{ l: 0, a: 9, o: 0 }] : sol, mode: 'seq', ...(f.length ? { errs: f.map(x => `${x.code}@${x.chord + 1}`) } : {}) } as never;
+    }
+    case 'mb-err': {
+      const cols = readFb(sp!);
+      const kq = keyIn(P)!;
+      const cs = fbRead(cols.map(c => c.bass), cols.map(c => c.fig), sp!.key ?? 0, kq.t, kq.minor);
+      const f = fbFaults(cs, cols.map(c => c.voices));
+      if (f.length !== 1) return { parts: { chord: { choice: `? ${f.length} errores: ${f.map(x => `${x.code}@${x.chord + 1}`).join(', ')}` }, kind: { choice: '?' } } };
+      return { parts: { chord: { choice: `Acorde ${f[0].chord + 1}` }, kind: { choice: FB_ERR_LABEL[f[0].code] ?? `? ${f[0].code}` } } };
+    }
     case 'mc-write': {
       // Cualquier contrapunto correcto vale: se comprueba que la solución oficial cumpla las reglas.
       const above = sideIn(P), spc = speciesIn(P);
@@ -862,6 +1026,7 @@ for (const g of GENERATORS.filter(x => /^m[a-z]-/.test(x.id) && (!ONLY || ONLY.i
 }
 for (const [k, n] of seen) if (n > 4) console.log(`   … ${k}: ${n} fallos en total`);
 if (process.env.SKIPS) for (const [k, n] of skipBy) console.log(`   sin oráculo: ${k} ×${n}`);
+if (Object.keys(FB_STAT).length) console.log(`   bajo cifrado, variantes calificadas: ${JSON.stringify(FB_STAT)}`);
 console.log(`oráculo: ${checked} comprobados, ${skipped} sin oráculo, ${fails} fallos`);
 // Todo ejercicio de música tiene que pasar por el oráculo: uno sin comprobar es un hueco.
 if (fails || skipped) process.exit(1);

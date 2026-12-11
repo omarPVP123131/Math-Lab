@@ -360,6 +360,13 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Retardos', 'Arriba del cantus: 7-6, 4-3 y 9-8 (no 2-1). Abajo: 2-3 y 4-5 (no 7-8). La cadencia de la 4.ª especie arriba es un 7-6 sobre el 2.º grado.'),
     t('Melodía', 'Sin notas repetidas ni intervalos aumentados o disminuidos; sin 7.ªs ni saltos mayores que la 8.ª (6.ª solo menor ascendente); tras un salto grande, cambio de dirección; ámbito de una 10.ª como máximo.'),
   ],
+  figured: [
+    t('Cifras y su acorde', 'Sin cifras: 5/3 (estado fundamental). «6» = 6/3 (1.ª inversión); «6/4» (2.ª inversión). Con 7.ª: «7» = 7/5/3; «6/5» = 6/5/3; «4/3» = 6/4/3; «4/2» o «2» = 6/4/2.'),
+    t('Alteraciones', 'Los números cuentan intervalos sobre el bajo con las notas de la armadura. ♯, ♭ o ♮ junto a un número alteran esa nota (♯6); una alteración sola se refiere a la 3.ª (en menor, el ♯ o ♮ del V: la sensible).'),
+    t('Duplicaciones', 'De preferencia, la fundamental; en el 6/4, el bajo. Nunca la sensible ni la 7.ª. En un acorde mayor en estado fundamental no se duplica la 3.ª (salvo el VI de la cadencia rota).'),
+    t('Disposición', 'Soprano–contralto y contralto–tenor a una octava o menos (el tenor puede alejarse más del bajo). Registros: tenor ⟪C3⟫–⟪G4⟫, contralto ⟪G3⟫–⟪D5⟫, soprano ⟪C4⟫–⟪A5⟫.'),
+    t('Enlace', 'Notas comunes en la misma voz y las demás a la nota más cercana. Sin 5.ªs ni 8.ªs paralelas, ni directas entre bajo y soprano; la sensible sube a la tónica y la 7.ª baja por grado conjunto.'),
+  ],
   form: [
     t('Frase y período', 'Semifrase (2 compases), frase (4), período = antecedente (termina en semicadencia) + consecuente (termina en cadencia auténtica).'),
     t('Formas', 'Binaria AB, ternaria ABA, rondó ABACA, tema con variaciones; sonata: exposición (tema 1 en la tónica, tema 2 en la dominante o la relativa), desarrollo y reexposición (todo en la tónica).'),

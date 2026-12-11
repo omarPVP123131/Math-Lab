@@ -634,6 +634,7 @@ textarea.code-input:focus { outline: 2px solid var(--focus); outline-offset: -2p
 .staff-scroll.multi { display: flex; flex-direction: column; gap: .35rem; }
 .staff-svg .ts { font: 700 19px/1 Georgia, "Times New Roman", serif; fill: currentColor; }
 .staff-svg .lbl { font: 600 12px/1 var(--font); fill: var(--muted); }
+.staff-svg .fig { font: 600 13px/1 Georgia, 'Times New Roman', serif; fill: currentColor; }
 .staff-svg .tup { font: italic 600 12px/1 Georgia, serif; fill: currentColor; }
 .staff-svg .q { font: 700 22px/1 var(--font); fill: var(--accent); }
 .staff-svg .nh.mk { fill: var(--accent); color: var(--accent); }

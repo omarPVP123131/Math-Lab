@@ -20,7 +20,7 @@ function fail(key: string, ...msg: unknown[]) {
 }
 
 const norm = (p: string) => pcode(P(p) as never);
-type Want = { bar: string } | { rest: string } | { notes: string[]; dur: string; dots: number; marks: string[] };
+type Want = { bar: string } | { rest: string } | { notes: string[]; dur: string; dots: number; marks: string[]; fig?: string };
 function expected(spec: StaffSpec): Want[] {
   const out: Want[] = [];
   for (const c of spec.cols) {
@@ -32,14 +32,14 @@ function expected(spec: StaffSpec): Want[] {
     // Figura de la columna: la más corta de sus notas (cada nota puede tener la suya, como la redonda del cantus).
     const ORDER = ['32', '16', '8', 'q', 'h', 'w'];
     const cd = c.n.map(n => n.d ?? c.dur ?? 'w').sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))[0];
-    out.push({ notes: c.n.map(n => `${norm(n.p)}@${n.s ?? 0}${(n.d ?? c.dur ?? 'w') !== cd ? `:${n.d ?? c.dur ?? 'w'}` : ''}`).sort(), dur: cd, dots: c.dots ?? 0, marks: c.n.filter(n => n.mark).map(n => norm(n.p)).sort() });
+    out.push({ notes: c.n.map(n => `${norm(n.p)}@${n.s ?? 0}${(n.d ?? c.dur ?? 'w') !== cd ? `:${n.d ?? c.dur ?? 'w'}` : ''}`).sort(), dur: cd, dots: c.dots ?? 0, marks: c.n.filter(n => n.mark).map(n => norm(n.p)).sort(), ...(c.fig?.length ? { fig: c.fig.join('/') } : {}) });
   }
   return out;
 }
 function got(items: ReadItem[]): Want[] {
-  return items.map(i => 'bar' in i ? { bar: i.bar } : 'rest' in i ? { rest: `${i.rest}${'.'.repeat(i.dots)}` } : { notes: i.notes.map(n => `${norm(n.p)}@${n.s}${n.d ? `:${n.d}` : ''}`).sort(), dur: i.dur, dots: i.dots, marks: i.notes.filter(n => n.mark).map(n => norm(n.p)).sort() });
+  return items.map(i => 'bar' in i ? { bar: i.bar } : 'rest' in i ? { rest: `${i.rest}${'.'.repeat(i.dots)}` } : { notes: i.notes.map(n => `${norm(n.p)}@${n.s}${n.d ? `:${n.d}` : ''}`).sort(), dur: i.dur, dots: i.dots, marks: i.notes.filter(n => n.mark).map(n => norm(n.p)).sort(), ...(i.fig?.length ? { fig: i.fig.join('/') } : {}) });
 }
-const show = (w: Want[]) => w.map(x => 'bar' in x ? '|' : 'rest' in x ? `r${x.rest}` : `${x.notes.join('+')}:${x.dur}${'.'.repeat(x.dots)}${x.marks.length ? '*' : ''}`).join(' ');
+const show = (w: Want[]) => w.map(x => 'bar' in x ? '|' : 'rest' in x ? `r${x.rest}` : `${x.notes.join('+')}:${x.dur}${'.'.repeat(x.dots)}${x.marks.length ? '*' : ''}${x.fig ? `[${x.fig}]` : ''}`).join(' ');
 
 export function checkStaff(spec: StaffSpec, where: string, type: string) {
   staffs++;

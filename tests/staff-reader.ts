@@ -9,7 +9,7 @@ export type ReadDur = 'w' | 'h' | 'q' | '8' | '16' | '32';
 export type ReadItem =
   | { bar: 'single' | 'double' | 'final'; x: number }
   | { rest: ReadDur; dots: number; x: number }
-  | { notes: { p: string; s: number; mark: boolean; d?: ReadDur }[]; dur: ReadDur; dots: number; x: number };
+  | { notes: { p: string; s: number; mark: boolean; d?: ReadDur }[]; dur: ReadDur; dots: number; x: number; fig?: string[] };
 export interface StaffReading { clefs: ReadClef[]; key: number; time?: [number, number]; items: ReadItem[]; problems: string[] }
 
 const STEPS = 'CDEFGAB';
@@ -303,7 +303,11 @@ export function readStaff(svg: string): StaffReading {
       return { r, alt, k };
     });
     for (const x of notes) { measure.set(x.k, x.alt); lastAlt.set(x.k, x.alt); }
-    items.push({ notes: notes.map(x => ({ p: `${STEPS[x.r.pt.step]}${x.alt === 2 ? '##' : x.alt === 1 ? '#' : x.alt === -1 ? 'b' : x.alt === -2 ? 'bb' : ''}${x.r.pt.oct}`, s: x.r.s, mark: x.r.h.mark, ...(n.durOf.get(x.r.h) !== n.dur ? { d: n.durOf.get(x.r.h) } : {}) })), dur: n.dur, dots: n.dots, x: n.cx });
+    // Cifrado (bajo cifrado): las líneas de texto «fig» debajo del último pentagrama, centradas en la columna.
+    const figT = texts.filter(t => t.cls === 'fig' && Math.abs(t.x - n.cx) <= 10).sort((a, b) => a.y - b.y);
+    if (figT.some(t => t.y - 10 <= staves[staves.length - 1].bottom)) problems.push('cifrado dentro del pentagrama');
+    const fig = figT.map(t => t.t);
+    items.push({ notes: notes.map(x => ({ p: `${STEPS[x.r.pt.step]}${x.alt === 2 ? '##' : x.alt === 1 ? '#' : x.alt === -1 ? 'b' : x.alt === -2 ? 'bb' : ''}${x.r.pt.oct}`, s: x.r.s, mark: x.r.h.mark, ...(n.durOf.get(x.r.h) !== n.dur ? { d: n.durOf.get(x.r.h) } : {}) })), dur: n.dur, dots: n.dots, x: n.cx, ...(fig.length ? { fig } : {}) });
   }
   // Un silencio en un pentagrama y una nota en el otro, en la misma columna: el silencio primero (como en la
   // especificación), aunque su dibujo quede unas unidades a la derecha.

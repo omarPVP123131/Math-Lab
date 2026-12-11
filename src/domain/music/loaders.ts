@@ -11,6 +11,7 @@ export const musicLoaders: Record<MusicTopic, () => Promise<readonly Generator[]
   harmony: () => import('./harmony').then(m => m.harmonyGenerators),
   chromatic: () => import('./chromatic').then(m => m.chromaticGenerators),
   counterpoint: () => import('./counterpoint').then(m => m.counterpointGenerators),
+  figured: () => import('./figured').then(m => m.figuredGenerators),
   form: () => import('./form').then(m => m.formGenerators),
   ear: () => import('./ear').then(m => m.earGenerators),
 };
