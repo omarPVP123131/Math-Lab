@@ -4,6 +4,8 @@ import { algorithmsGenerators } from './algorithms';
 import { numbersGenerators } from './numbers-index';
 import { variablesGenerators } from './variables-index';
 import { operatorsGenerators } from './operators-index';
+import { flowchartsGenerators } from './flowcharts-index';
+import { decisionsGenerators } from './decisions-index';
 import type { Generator } from '../types';
 
-export const introGenerators: readonly Generator[] = [...algorithmsGenerators, ...numbersGenerators, ...variablesGenerators, ...operatorsGenerators];
+export const introGenerators: readonly Generator[] = [...algorithmsGenerators, ...numbersGenerators, ...variablesGenerators, ...operatorsGenerators, ...flowchartsGenerators, ...decisionsGenerators];

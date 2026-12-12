@@ -6,6 +6,7 @@ import { rich, tex, texProse, texWrapped } from '../adapters/katex';
 import { vennSvg } from './venn';
 import { sagittalSvg } from './sagittal';
 import { digraphSvg } from './digraph';
+import { flowchartSvg } from './flowchart';
 import { plotSvg } from './plot';
 import { icon } from '../icons';
 import { graphHash, plotToLines } from '../../domain/graph-link';
@@ -46,6 +47,7 @@ export function Solution(ex: Exercise, lang: CodeLang = 'c', onLang: (l: CodeLan
       s.venn?.length ? h('div', { class: 'sv', html: s.venn.map(v => vennSvg(v)).join('') }) : null,
       s.arrows ? h('div', { class: 'sv', html: sagittalSvg(s.arrows) }) : null,
       s.graph ? h('div', { class: 'sv', html: digraphSvg(s.graph) }) : null,
+      s.flow ? (() => { const el = h('div', { class: 'sv', html: flowchartSvg(s.flow) }); el.querySelectorAll<HTMLElement>('.flow-scroll').forEach(x => focusableWhenScrollable(x, 'Diagrama de flujo (desplazable con las flechas)')); return el; })() : null,
       s.plot ? h('div', { class: 'sv' }, h('div', { class: 'plot-wrap' }, h('div', { html: plotSvg(s.plot) }),
         h('a', { class: 'plot-open', href: graphHash(plotToLines(s.plot)), target: '_blank', rel: 'noopener', html: `${icon('graph', 15)}<span>Abrir en la graficadora</span><span class="sr-only"> (en otra pestaña)</span>` }))) : null,
       MusicFigure(s, true),

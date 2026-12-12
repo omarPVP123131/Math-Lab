@@ -12,6 +12,8 @@ import { vennSvg } from './venn';
 import { plotSvg } from './plot';
 import { sagittalSvg } from './sagittal';
 import { digraphSvg } from './digraph';
+import { flowchartSvg } from './flowchart';
+import { codeLines } from './statement';
 import { Solution } from './solution';
 import { CodeView } from './code-view';
 import { MusicFigure } from './staff';
@@ -60,7 +62,8 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
     h('div', { class: 'ex-tools' }, seg, noteSeg, notation, fmBtn, calcBtn, share));
 
   // ---- tarjeta ----
-  const given = h('ul', { class: 'given', 'aria-label': 'Datos' });
+  // Con renglones de pseudocódigo (given.lines) es la lista entera la que se desplaza; si no, cada dato.
+  const given = focusableWhenScrollable(h('ul', { class: 'given', 'aria-label': 'Datos' }), 'Pseudocódigo (desplazable con las flechas)');
   const prompt = h('div', { class: 'prompt' });
   const display = focusableWhenScrollable(h('div', { class: 'display' }), 'Expresión del enunciado (desplazable con las flechas)');
   const figure = h('div', { class: 'ex-figure' });
@@ -120,11 +123,16 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
     });
     renderHead();
     clear(given);
-    (ex.given ?? []).forEach(item => given.appendChild(focusableWhenScrollable(h('li', { class: isMathOnly(item) ? 'm' : '', html: rich(item) }), 'Dato (desplazable con las flechas)')));
+    const lines = codeLines(ex.given ?? []);
+    given.classList.toggle('lines', lines);
+    given.setAttribute('aria-label', lines ? 'Datos: pseudocódigo' : 'Datos');
+    (ex.given ?? []).forEach(item => given.appendChild(lines ? h('li', { html: rich(item) })
+      : focusableWhenScrollable(h('li', { class: isMathOnly(item) ? 'm' : '', html: rich(item) }), 'Dato (desplazable con las flechas)')));
     given.hidden = !ex.given?.length;
     prompt.innerHTML = rich(ex.prompt);
-    figure.hidden = !ex.figure && !ex.arrows && !ex.graph && !ex.staff && !ex.audio && !ex.plot;
-    figure.innerHTML = ex.figure ? vennSvg(ex.figure) : ex.arrows ? sagittalSvg(ex.arrows) : ex.graph ? digraphSvg(ex.graph) : ex.plot ? plotSvg(ex.plot) : '';
+    figure.hidden = !ex.figure && !ex.arrows && !ex.graph && !ex.staff && !ex.audio && !ex.plot && !ex.flow;
+    figure.innerHTML = ex.figure ? vennSvg(ex.figure) : ex.arrows ? sagittalSvg(ex.arrows) : ex.graph ? digraphSvg(ex.graph) : ex.plot ? plotSvg(ex.plot) : ex.flow ? flowchartSvg(ex.flow) : '';
+    figure.querySelectorAll<HTMLElement>('.flow-scroll').forEach(x => focusableWhenScrollable(x, 'Diagrama de flujo (desplazable con las flechas)'));
     const music = MusicFigure(ex);
     if (music) figure.appendChild(music);
     display.hidden = !ex.display;

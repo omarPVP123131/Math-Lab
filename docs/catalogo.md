@@ -3490,6 +3490,182 @@ Respuesta: $\frac{a + b}{2}$ · 2 pasos de solución · 2 pistas
 
 Respuesta: $\dfrac{a}{\;\dfrac{b}{c}\;}$ · 2 pasos de solución · 2 pistas
 
+## Diagramas de flujo
+
+Notación del tema: [glosario](glosario.md#diagramas-de-flujo).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `fc-symbols` | Símbolos del diagrama de flujo | Opción múltiple; varios resultados, por partes |
+| `fc-read` | Leer un diagrama de flujo | Salida de un programa (texto, línea por línea) |
+| `fc-convert` | Del diagrama al pseudocódigo | Opción múltiple; varios resultados, por partes |
+
+### Símbolos del diagrama de flujo (`fc-symbols`)
+
+Qué indica cada símbolo de un diagrama de flujo (óvalo, paralelogramo, rectángulo y rombo), cuál está dibujado con la forma equivocada y, en Difícil, cuántas decisiones y cuántos caminos de Inicio a Fin tiene.
+
+**Ejemplo, nivel Básico** — `fc-symbols/1/7`
+
+> ¿Qué indica el símbolo marcado con **A** en este diagrama de flujo?
+
+Respuesta: $\text{El inicio o el fin del algoritmo}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `fc-symbols/4/7`
+
+> En este diagrama de flujo, ¿cuántas decisiones (rombos) hay y cuántos caminos distintos se pueden recorrer de Inicio a Fin? (Se cuentan los caminos del dibujo, siguiendo las flechas, sin fijarse en los datos.)
+
+Respuesta: $\begin{aligned}&\text{Rombos: } 1 \\ &\text{Caminos: } 2\end{aligned}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta (varios resultados, por partes):
+
+- `a`: Una de las opciones: "a" (El inicio o el fin del algoritmo); "b" (Leer o escribir datos (entrada o salida)); "c" (Un cálculo o una asignación (proceso)); "d" (Una pregunta con dos salidas, Sí y No (decisión)). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `b`: Una de las opciones: "a" (El inicio o el fin del algoritmo); "b" (Leer o escribir datos (entrada o salida)); "c" (Un cálculo o una asignación (proceso)); "d" (Una pregunta con dos salidas, Sí y No (decisión)). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `c`: Una de las opciones: "a" (El inicio o el fin del algoritmo); "b" (Leer o escribir datos (entrada o salida)); "c" (Un cálculo o una asignación (proceso)); "d" (Una pregunta con dos salidas, Sí y No (decisión)). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+
+### Leer un diagrama de flujo (`fc-read`)
+
+Qué escribe en pantalla el algoritmo de un diagrama de flujo con los datos dados, siguiendo las flechas y decidiendo en cada rombo; la solución resalta el camino y da el mismo algoritmo en pseudocódigo y en los cinco lenguajes.
+
+**Ejemplo, nivel Básico** — `fc-read/1/7`
+
+> Este diagrama de flujo decide si una calificación (de 0 a 10) aprueba; se aprueba con 6 o más. Si el usuario escribe `7`, ¿qué escribe en la pantalla?
+
+Respuesta: $\begin{array}{l}\texttt{Aprobado}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `fc-read/4/7`
+
+> Este diagrama de flujo dice si un año es bisiesto: múltiplo de 4 pero no de 100, o múltiplo de 400. Si el usuario escribe `2000`, ¿qué escribe en la pantalla?
+
+Respuesta: $\begin{array}{l}\texttt{Bisiesto}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Del diagrama al pseudocódigo (`fc-convert`)
+
+Pasar de un diagrama de flujo a su pseudocódigo: qué va en un símbolo vacío, qué va en cada rama del Si (Sí es Entonces, No es SiNo), la condición contraria cuando las ramas están al revés (ley de De Morgan) y, en Difícil, dos huecos con decisiones anidadas.
+
+**Ejemplo, nivel Básico** — `fc-convert/1/7`
+
+> Este diagrama de flujo decide si una calificación (de 0 a 10) aprueba; se aprueba con 6 o más. ¿Qué instrucción va en el símbolo marcado con `?`? (Abajo está el mismo algoritmo en pseudocódigo.)
+
+Respuesta: $\texttt{Leer cal}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `fc-convert/4/7`
+
+> - **1.** `Algoritmo MayorDeTres`
+> - **2.** `    Definir a, b, c Como Entero`
+> - **3.** `    Leer a`
+> - **4.** `    Leer b`
+> - **5.** `    Leer c`
+> - **6.** `    Si a >= b Entonces`
+> - **7.** `        Si ________ (A) Entonces`
+> - **8.** `            Escribir a`
+> - **9.** `        SiNo`
+> - **10.** `            Escribir c`
+> - **11.** `        FinSi`
+> - **12.** `    SiNo`
+> - **13.** `        Si b >= c Entonces`
+> - **14.** `            Escribir b`
+> - **15.** `        SiNo`
+> - **16.** `            ________ (B)`
+> - **17.** `        FinSi`
+> - **18.** `    FinSi`
+> - **19.** `FinAlgoritmo`
+>
+> Este diagrama de flujo escribe el mayor de tres números. En su pseudocódigo (en los datos) faltan dos cosas: la condición del Si de adentro (A) y una instrucción (B). ¿Qué va en cada hueco?
+
+Respuesta: $\begin{aligned}&\text{Hueco A: } \text{a >= c} \\ &\text{Hueco B: } \text{Escribir c}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (varios resultados, por partes):
+
+- `a`: Una de las opciones: "a" (`a < c`); "b" (`a >= c`); "c" (`a >= b`); "d" (`a > c`). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+- `b`: Una de las opciones: "a" (`Escribir a`); "b" (`Escribir c`); "c" (`Escribir b`). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`.
+
+## Decisiones
+
+Notación del tema: [glosario](glosario.md#decisiones).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `id-output` | ¿Qué escribe? Decisiones | Salida de un programa (texto, línea por línea) |
+| `id-branch` | ¿Qué datos llegan a cada rama? | Opción múltiple |
+| `id-cond` | Completar la condición | Opción múltiple |
+
+### ¿Qué escribe? Decisiones (`id-output`)
+
+Qué escribe un algoritmo con decisiones (Si, SiNo, anidadas, en cadena, Segun) con los datos dados; la solución explica cada condición con los valores y resalta el camino en el diagrama de flujo.
+
+**Ejemplo, nivel Básico** — `id-output/1/7`
+
+> El algoritmo decide si una calificación (de 0 a 10) aprueba; se aprueba con 6 o más. Si el usuario escribe `7`, ¿qué escribe en la pantalla?
+
+Respuesta: $\begin{array}{l}\texttt{Aprobado}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `id-output/4/7`
+
+> El algoritmo dice si un año es bisiesto: múltiplo de 4 pero no de 100, o múltiplo de 400. Si el usuario escribe `2000`, ¿qué escribe en la pantalla?
+
+Respuesta: $\begin{array}{l}\texttt{Bisiesto}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### ¿Qué datos llegan a cada rama? (`id-branch`)
+
+Con cuál de cuatro datos un algoritmo con decisiones escribe un mensaje y, en Intermedio, para qué valores llega a una rama (en una cadena de SiNo Si, las condiciones de arriba tuvieron que ser falsas).
+
+**Ejemplo, nivel Básico** — `id-branch/1/7`
+
+> El algoritmo decide si una calificación (de 0 a 10) aprueba; se aprueba con 6 o más. ¿Con cuál de estos datos escribe `Aprobado`?
+
+Respuesta: $\texttt{cal = 7}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `id-branch/4/7`
+
+> El algoritmo revisa tres cosas de un número, cada una por separado: si es par, si es múltiplo de 5 y si es mayor que 50. ¿Con cuál de estos datos escribe `Mayor que 50`?
+
+Respuesta: $\texttt{n = 77}$ · 2 pasos de solución · 2 pistas
+
+### Completar la condición (`id-cond`)
+
+La condición de un Si que hace lo que se pide: límites incluidos o no (>= contra >), MOD para par, múltiplo o última cifra, rangos con Y y O, y en Difícil año bisiesto, desigualdad del triángulo y la ley de De Morgan; cada opción equivocada se refuta con un contraejemplo.
+
+**Ejemplo, nivel Básico** — `id-cond/1/7`
+
+> - **1.** `Algoritmo Saldo`
+> - **2.** `    Definir saldo Como Entero`
+> - **3.** `    Leer saldo`
+> - **4.** `    Si ________ Entonces`
+> - **5.** `        Escribir "Debes dinero"`
+> - **6.** `    SiNo`
+> - **7.** `        Escribir "Todo bien"`
+> - **8.** `    FinSi`
+> - **9.** `FinAlgoritmo`
+>
+> Este algoritmo escribe `"Debes dinero"` si el saldo es negativo. ¿Qué condición va en el hueco `________`?
+
+Respuesta: $\texttt{saldo < 0}$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `id-cond/4/7`
+
+> - **1.** `Algoritmo SinCeros`
+> - **2.** `    Definir a, b Como Entero`
+> - **3.** `    Leer a`
+> - **4.** `    Leer b`
+> - **5.** `    Si ________ Entonces`
+> - **6.** `        Escribir "Ninguno es cero"`
+> - **7.** `    SiNo`
+> - **8.** `        Escribir "Hay un cero"`
+> - **9.** `    FinSi`
+> - **10.** `FinAlgoritmo`
+>
+> Este algoritmo escribe `"Ninguno es cero"` si ni `a` ni `b` valen 0. ¿Qué condición va en el hueco `________`?
+
+Respuesta: $\texttt{a <> 0 Y b <> 0}$ · 5 pasos de solución · 2 pistas
+
 <!-- Área: Programación 1 -->
 
 ## Tipos, operadores y expresiones

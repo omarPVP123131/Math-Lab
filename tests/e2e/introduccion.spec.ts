@@ -2,6 +2,8 @@
 // corta de texto (orden de líneas y números en otra base) y lectura de datos del teclado.
 // Unidad 2 (0.56.0): valores finales por partes, condiciones verdaderas o falsas y la trampa de evaluar
 // de izquierda a derecha.
+// Unidad 3 (0.57.0): el diagrama de flujo se dibuja y se resalta el camino, la rama equivocada se explica y el
+// pseudocódigo con huecos es un bloque de código.
 import { test, expect, type Page } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
@@ -12,8 +14,8 @@ const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExerc
 test('la página de la Introducción muestra sus temas por unidad y abre un ejercicio', async ({ page }) => {
   await page.goto('/#materia/introduccion-programacion');
   await expect(page.locator('.home-title')).toHaveText('Introducción a la programación', { timeout: 20_000 });
-  await expect(page.locator('.unit-title')).toHaveText(['Cómo piensa una computadora', 'Variables y expresiones']);
-  await expect(page.locator('.topic-card')).toHaveCount(4);
+  await expect(page.locator('.unit-title')).toHaveText(['Cómo piensa una computadora', 'Variables y expresiones', 'Diagramas de flujo y decisiones']);
+  await expect(page.locator('.topic-card')).toHaveCount(6);
   await axe(page);
 });
 
@@ -106,4 +108,52 @@ test('evaluar una expresión: la trampa de izquierda a derecha se explica', asyn
   await typeAnswer(page, exOf(id).answerTex);
   await checkButton(page).click();
   await expect(feedback(page)).toContainText('Correcto');
+});
+
+test('leer un diagrama de flujo: el diagrama se dibuja, la salida se califica y la solución resalta el camino', async ({ page }) => {
+  const id = 'fc-read/2/3';
+  const a = exOf(id).answer;
+  if (a.kind !== 'output') throw new Error('se esperaba salida');
+  await openExercise(page, id);
+  const svg = page.locator('.statement svg.flowchart');
+  await expect(svg).toBeVisible();
+  await expect(svg.locator('title')).toContainText('Diagrama de flujo');
+  await expect(svg.locator('.fc-if')).not.toHaveCount(0);
+  await page.locator('textarea.output-field').fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('Correcto');
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await expect(page.locator('.solution-slot svg.flowchart .fc-shape.on').first()).toBeAttached();
+  await axe(page);
+});
+
+test('qué escribe: seguir la rama equivocada se explica', async ({ page }) => {
+  let id = '';
+  for (let s = 1; s < 100 && !id; s++) { const a = makeExercise('id-output', 1, s).answer; if (a.kind === 'output' && a.traps?.length) id = `id-output/1/${s}`; }
+  expect(id).not.toBe('');
+  const a = exOf(id).answer;
+  if (a.kind !== 'output' || !a.traps?.length) throw new Error('se esperaba salida con trampa');
+  await openExercise(page, id);
+  await page.locator('textarea.output-field').fill(a.traps[0].expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('Revisa la condición');
+  await page.locator('textarea.output-field').fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('Correcto');
+});
+
+test('del diagrama al pseudocódigo: los huecos en un bloque de código y dos partes', async ({ page }) => {
+  const id = 'fc-convert/4/11';
+  await openExercise(page, id);
+  const lines = page.locator('ul.given.lines');
+  await expect(lines).toBeVisible();
+  await expect(lines.locator('li')).toHaveCount(exOf(id).given!.length);
+  await expect(page.locator('.statement svg.flowchart')).toBeVisible();
+  for (const p of partsOf(id)) {
+    if (p.spec.kind !== 'choice') throw new Error('se esperaba opción');
+    await page.locator(`button.choice[data-part="${p.key}"][data-choice="${p.spec.correct}"]`).click();
+  }
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('Correcto');
+  await axe(page);
 });

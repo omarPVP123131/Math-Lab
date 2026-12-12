@@ -8,7 +8,7 @@ import type { Rng } from '../rng';
 import { meta } from '../shared';
 import { bin, decl, int, print, read, set, v, type Expr, type Stmt } from '../programming/lang';
 import { choiceSpec } from '../programming/shared';
-import { c, introListing, psLine } from './shared';
+import { c, introListing, psLine, texSafe } from './shared';
 
 interface Pb {
   /** «calcular el área de un rectángulo» */
@@ -42,7 +42,7 @@ const BANK: Pb[] = [
 
 const IDS = ['a', 'b', 'c', 'd'];
 /** Texto plano seguro dentro de \\text{}. */
-export const texSafe = (s: string) => s.replace(/[`{}\\]/g, '').replace(/·/g, '|').replace(/([%&#_$])/g, '\\$1');
+export { texSafe };
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const list = (xs: string[]) => (xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`);
 

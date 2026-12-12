@@ -253,6 +253,18 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     c('Condiciones', 'a = b    a <> b    (igual, distinto)\np Y q    // verdadera si las dos lo son\np O q    // verdadera si al menos una lo es\nNO p     // la contraria', 'En C, C++ y Java: ==, !=, &&, ||, !. En Python: ==, !=, and, or, not.'),
     c('De la fórmula a una línea', '(a + b) / 2              // a + b sobre 2\na / (b * c)              // a sobre bc\nx^2 + y^2                // potencias\nraiz(b^2 - 4 * a * c)    // raíz cuadrada', 'El numerador y el denominador completos van entre paréntesis.'),
   ],
+  flowcharts: [
+    c('Símbolos', 'Óvalo           Inicio / Fin\nParalelogramo   Leer, Escribir (entrada y salida)\nRectángulo      x <- x + 1 (proceso)\nRombo           n > 0 ? (decisión: Sí / No)\nFlechas         el orden en que se ejecuta', 'Cada forma dice qué clase de paso es; el texto de adentro dice qué hace.'),
+    c('Del diagrama al pseudocódigo', 'Si n > 0 Entonces     // el rombo\n    ...               // rama Sí\nSiNo\n    ...               // rama No\nFinSi                 // donde las flechas se juntan', 'Si las ramas se intercambian, la condición tiene que ser la contraria.'),
+    c('Contar caminos', 'Decisiones en serie:   se multiplican (2 × 2 = 4)\nUna dentro de otra:    se suman las ramas (2 + 1 = 3)\nSegun con k casos:     k caminos', 'Una rama sin nada también cuenta como un camino.'),
+  ],
+  decisions: [
+    c('Si, SiNo, FinSi', 'Si edad >= 18 Entonces\n    Escribir "Puede votar"\nSiNo\n    Escribir "No puede votar"\nFinSi', 'Se ejecuta solo una de las dos ramas. Sin SiNo, si la condición es falsa no se hace nada.'),
+    c('Si anidados (cadena)', 'Si n < 0 Entonces\n    Escribir "Negativo"\nSiNo\n    Si n = 0 Entonces\n        Escribir "Cero"\n    SiNo\n        Escribir "Positivo"\n    FinSi\nFinSi', 'La segunda pregunta solo se hace cuando la primera fue falsa: ya se sabe que n >= 0.'),
+    c('Segun', 'Segun dia Hacer\n    1: Escribir "Lunes"\n    6, 7: Escribir "Fin de semana"\n    De Otro Modo: Escribir "Entre semana"\nFinSegun', 'Compara una variable con valores exactos; De Otro Modo atrapa todos los demás.'),
+    c('Contraria de una condición', 'NO (a >= b)       es   a < b\nNO (a = b)        es   a <> b\nNO (p Y q)        es   NO p O NO q\nNO (p O q)        es   NO p Y NO q', 'Leyes de De Morgan: al negar, cada parte se niega y Y se vuelve O (y al revés).'),
+    c('Rangos y múltiplos', 'n >= 10 Y n <= 20    // n entre 10 y 20\nn < 10 O n > 20      // fuera de ese rango\nn MOD 3 = 0          // n es múltiplo de 3\nn MOD 2 <> 0         // n es impar'),
+  ],
   expressions: [
     c('Precedencia (de mayor a menor)', '1. ( )  [ ]  .\n2. unarios: !  -  ++  --  (tipo)\n3. *  /  %\n4. +  -\n5. <  <=  >  >=\n6. ==  !=\n7. &&\n8. ||\n9. ?:\n10. =  +=  -=  *=  /='),
     c('División entera', 'C, C++, Java, Rust:\n  7 / 2 == 3      7 / 2.0 == 3.5\nPython:\n  7 // 2 == 3     7 / 2 == 3.5', 'Entre enteros se trunca hacia cero (Python con // redondea hacia abajo).'),

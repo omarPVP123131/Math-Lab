@@ -6,4 +6,6 @@ export const introLoaders: Record<IntroTopic, () => Promise<readonly Generator[]
   numbers: () => import('./numbers-index').then(m => m.numbersGenerators),
   variables: () => import('./variables-index').then(m => m.variablesGenerators),
   operators: () => import('./operators-index').then(m => m.operatorsGenerators),
+  flowcharts: () => import('./flowcharts-index').then(m => m.flowchartsGenerators),
+  decisions: () => import('./decisions-index').then(m => m.decisionsGenerators),
 };

@@ -235,3 +235,17 @@ export function emitPseudo(p: Program, full: boolean, name = 'Programa'): string
   if (!full) return block(p.main, '', null).join('\n');
   return [...funcs, `Algoritmo ${name}`, ...block(p.main, I, null), 'FinAlgoritmo'].join('\n');
 }
+
+/**
+ * Textos en pseudocódigo de las piezas de un algoritmo sin funciones (para su diagrama de flujo, desde 0.57.0):
+ * `expr` escribe una condición o expresión y `line` una instrucción simple, con los tipos de las variables de
+ * `main` (para saber si una división es entera).
+ */
+export function pseudoTexts(main: Stmt[]): { expr: (e: Expr) => string; line: (s: Stmt) => string } {
+  const env = declTypes(main);
+  const withEnv = <T>(f: () => T): T => { const old = ENV, oldRoot = ROOT; ENV = env; ROOT = main; try { return f(); } finally { ENV = old; ROOT = oldRoot; } };
+  return {
+    expr: e => withEnv(() => ps(e)),
+    line: s => withEnv(() => stmt(s, '', null, false).join(' · ')),
+  };
+}

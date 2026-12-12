@@ -1,12 +1,17 @@
 // Piezas comunes de Introducción a la programación (desde 0.55.0). Todo programa se arma con el mismo árbol de
 // sintaxis de Programación 1 (lang.ts): de él salen el pseudocódigo (forma principal en esta materia), las
 // versiones en C, C++, Java, Python y Rust, la salida oficial (el intérprete) y el rastreo paso a paso.
-import type { CodeListing, Exercise, ProofPart, Step, TableSpec } from '../types';
-import { listing, listingOf, run, valStr, type Program, type RunResult, type Stmt } from '../programming/lang';
-import { emitPseudo, ps } from '../programming/pseudo';
-import { c, execStep, outputTex, type Base } from '../programming/shared';
+import type { CodeListing, Exercise, FlowSpec, ProofPart, Step, TableSpec } from '../types';
+import type { Rng } from '../rng';
+import { listing, listingOf, run, valStr, type Expr, type Program, type RunResult, type Stmt } from '../programming/lang';
+import { emitPseudo, ps, pseudoTexts } from '../programming/pseudo';
+import { Q } from '../../core/numbers/rational';
+import { c, choiceSpec, execStep, outputTex, type Base } from '../programming/shared';
 
 export { c, type Base };
+
+/** Texto seguro dentro de \text{…} de KaTeX. */
+export const texSafe = (s: string) => s.replace(/[`{}\\]/g, '').replace(/·/g, '|').replace(/([%&#_$])/g, '\\$1');
 
 /** Listado del programa en pseudocódigo y en los cinco lenguajes; `input`: lo que se escribe en el teclado. */
 export function introListing(body: Stmt[] | Program, name: string, input?: number[]): CodeListing {
@@ -99,3 +104,100 @@ export function introValues(base: Base, o: { prompt: string; body: Stmt[]; name:
 
 /** Líneas de un fragmento de pseudocódigo como datos del enunciado: «**1.** `Leer a`». */
 export const numberedLines = (lines: string[]): string[] => lines.map((l, i) => `**${i + 1}.** ${c(l)}`);
+
+// ── Desde 0.57.0 (Unidad 3) ───────────────────────────────────────────────────────
+
+/** Valor entero de una expresión con variables enteras (las condiciones dan 1 o 0; la división es entera, como trunc). */
+export function evI(e: Expr, env: ReadonlyMap<string, number>): number {
+  switch (e.k) {
+    case 'lit': return Number(e.v.n) / Number(e.v.d);
+    case 'var': { const x = env.get(e.name); if (x === undefined) throw new Error(`evI: ${e.name} sin valor`); return x; }
+    case 'neg': return -evI(e.a, env);
+    case 'not': return evI(e.a, env) ? 0 : 1;
+    case 'bin': {
+      const a = evI(e.a, env);
+      if (e.op === '&&') return a && evI(e.b, env) ? 1 : 0;
+      if (e.op === '||') return a || evI(e.b, env) ? 1 : 0;
+      const b = evI(e.b, env);
+      switch (e.op) {
+        case '+': return a + b; case '-': return a - b; case '*': return a * b;
+        case '/': if (!b) throw new Error('evI: división entre 0'); return Math.trunc(a / b);
+        case '%': if (!b) throw new Error('evI: división entre 0'); return a % b;
+        case '<': return +(a < b); case '<=': return +(a <= b); case '>': return +(a > b); case '>=': return +(a >= b);
+        case '==': return +(a === b); case '!=': return +(a !== b);
+      }
+    }
+  }
+  throw new Error(`evI: expresión ${e.k}`);
+}
+export const tf = (b: boolean | number) => (b ? 'Verdadero' : 'Falso');
+/** «a», «a y b», «a, b y c». */
+export const list = (xs: string[]) => (xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`);
+
+const CHOICE_IDS = ['a', 'b', 'c', 'd'];
+/** Opción múltiple (3 o 4 opciones distintas, revueltas salvo `keepOrder`). */
+export function introChoice(r: Rng, base: Base, o: { prompt: string; given?: string[]; correct: string; wrongs: string[]; hints: string[]; steps: Step[]; tex?: string; keepOrder?: boolean; flow?: FlowSpec; code?: CodeListing }): Exercise {
+  const labels = [o.correct, ...o.wrongs.filter((w, i) => w !== o.correct && o.wrongs.indexOf(w) === i)].slice(0, 4);
+  if (labels.length < 3) throw new Error(`${base.type}: pocas opciones`);
+  const sh = o.keepOrder ? [...labels].sort() : r.shuffle(labels);
+  return {
+    ...base, prompt: o.prompt, ...(o.given ? { given: o.given } : {}), ...(o.flow ? { flow: o.flow } : {}), ...(o.code ? { code: o.code } : {}),
+    answer: choiceSpec(sh.map((label, i) => ({ id: CHOICE_IDS[i], label })), CHOICE_IDS[sh.indexOf(o.correct)]),
+    // Una opción que es código se muestra en monoespaciado, como en las opciones.
+    answerTex: o.tex ?? (/^`[^`]+`$/.test(o.correct) ? `\\texttt{${texSafe(o.correct)}}` : `\\text{${texSafe(o.correct)}}`),
+    hints: o.hints, steps: o.steps,
+  };
+}
+
+/** Una decisión en el camino que sigue un algoritmo: la condición (o la expresión del Segun), con los valores y el resultado. */
+export interface Decision { s: Stmt; cond: string; withValues: string; vars: [string, number][]; value: boolean | null; caseLabel?: string }
+/** Expresión con cada variable cambiada por su valor. */
+function substI(e: Expr, env: ReadonlyMap<string, number>): Expr {
+  if (e.k === 'var' && env.has(e.name)) { const x = env.get(e.name)!; return { k: 'lit', t: 'int', v: Q.of(x) }; }
+  if (e.k === 'bin') return { ...e, a: substI(e.a, env), b: substI(e.b, env) };
+  if (e.k === 'not' || e.k === 'neg') return { ...e, a: substI(e.a, env) };
+  return e;
+}
+const varsIn = (e: Expr): string[] => (e.k === 'var' ? [e.name] : e.k === 'bin' ? [...new Set([...varsIn(e.a), ...varsIn(e.b)])] : e.k === 'not' || e.k === 'neg' ? varsIn(e.a) : []);
+/**
+ * Camino que sigue un algoritmo con decisiones (sin ciclos) con esos datos: las instrucciones que se ejecutan
+ * (para resaltarlas en el diagrama) y cada decisión con su resultado.
+ */
+export function pathOf(body: Stmt[], input: number[]): { executed: Set<Stmt>; decisions: Decision[] } {
+  const executed = new Set<Stmt>(), decisions: Decision[] = [], done: Stmt[] = [];
+  const t = pseudoTexts(body);
+  const envNow = (): Map<string, number> => {
+    const env = run(done, { input }).env, out = new Map<string, number>();
+    for (const [k, x] of env) out.set(k, x.t === 'bool' ? +x.b : Number(x.v.n) / Number(x.v.d));
+    return out;
+  };
+  const walk = (ss: Stmt[]) => {
+    for (const s of ss) {
+      executed.add(s);
+      if (s.k === 'if') {
+        const env = envNow(), value = !!evI(s.c, env);
+        decisions.push({ s, cond: t.expr(s.c), withValues: t.expr(substI(s.c, env)), vars: varsIn(s.c).map(n => [n, env.get(n)!]), value });
+        walk(value ? s.then : s.els ?? []);
+      } else if (s.k === 'switch') {
+        const env = envNow(), x = evI(s.e, env);
+        const cs = s.cases.find(c => c.labels.includes(x)) ?? s.cases.find(c => c.dflt);
+        decisions.push({ s, cond: t.expr(s.e), withValues: String(x), vars: varsIn(s.e).map(n => [n, env.get(n)!]), value: null, caseLabel: cs ? (cs.dflt ? 'De Otro Modo' : cs.labels.join(', ')) : undefined });
+        if (cs) walk(cs.body.filter(b => b.k !== 'break'));
+      } else if (s.k === 'break') { /* fin del caso */ } else done.push(s);
+    }
+  };
+  walk(body);
+  return { executed, decisions };
+}
+/** Explicación de una decisión: «¿cal >= 6? Con cal = 7: 7 >= 6 es Verdadero, así que se sigue por Sí». */
+export function decisionText(d: Decision): string {
+  const at = d.vars.length ? `Con ${list(d.vars.map(([n, x]) => c(`${n} = ${x}`)))}: ` : '';
+  if (d.value === null) return `${c(`Segun ${d.cond}`)}: ${at}vale ${c(d.withValues)}, así que se va al caso ${c(d.caseLabel ?? '—')}.`;
+  return `${c(`¿${d.cond}?`)} ${at}${c(d.withValues)} es ${tf(d.value)}, así que se sigue por **${d.value ? 'Sí' : 'No'}**${d.value ? '' : ' (la rama SiNo)'}.`;
+}
+
+/** Un contraejemplo por opción equivocada, cada uno en su paso (una tabla no cabe en el celular con
+ *  condiciones largas). `rows`: [opción, por qué falla]. */
+export function counterSteps(intro: string, rows: string[][]): Step[] {
+  return rows.map(([o, why], i) => ({ text: `${i ? '' : `${intro} `}${o} no: ${why.charAt(0).toLowerCase()}${why.slice(1)}` }));
+}

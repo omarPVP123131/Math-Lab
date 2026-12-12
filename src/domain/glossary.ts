@@ -1508,6 +1508,37 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'Una comparación (`a < b`, `a = b`) da Verdadero o Falso; `Y`, `O` y `NO` combinan esos valores. En C y C++ son `true` y `false` (o 1 y 0), en Java `true` y `false` y en Python `True` y `False`.',
     textPattern: /\bes (?:Verdadero|Falso)\b|da (?:Verdadero|Falso)\b/,
   },
+  // ── Introducción, Unidad 3: diagramas de flujo y decisiones (0.57.0). ──
+  {
+    id: 'fc-shapes', section: 'flowcharts', tex: R`\texttt{Inicio},\ \texttt{Leer},\ \texttt{x <- 1}`, name: 'Símbolos del diagrama de flujo',
+    meaning: 'El óvalo marca el inicio y el fin; el paralelogramo, la entrada y la salida de datos (`Leer`, `Escribir`); el rectángulo, un proceso o asignación (`x <- x + 1`); y las flechas, el orden en que se ejecutan los pasos.',
+    textPattern: /diagrama de flujo/,
+  },
+  {
+    id: 'fc-diamond', section: 'flowcharts', tex: R`\Diamond`, name: 'Rombo (decisión)',
+    meaning: 'Una pregunta con dos salidas: si la condición es verdadera se sigue por Sí y si es falsa por No; abajo las dos ramas se vuelven a juntar. Un `Segun` se dibuja como un rombo con una salida por caso.',
+    textPattern: /\brombos?\b/,
+  },
+  {
+    id: 'fc-paths', section: 'flowcharts', tex: R`2 \times 2 = 4`, name: 'Caminos de un diagrama',
+    meaning: 'Los recorridos distintos de Inicio a Fin siguiendo las flechas: dos decisiones una después de otra multiplican los caminos y una decisión dentro de una rama suma los de sus ramas.',
+    textPattern: /caminos distintos/,
+  },
+  {
+    id: 'dec-if', section: 'decisions', tex: R`\texttt{Si}`, name: 'Si, SiNo, FinSi',
+    meaning: 'Ejecuta las instrucciones de `Entonces` cuando la condición es verdadera y las de `SiNo` cuando es falsa (solo una de las dos ramas); sin `SiNo`, si es falsa no se hace nada. En C, C++ y Java es `if (…) { … } else { … }` y en Python `if …:` y `else:`.',
+    textPattern: /\bSi\b.*\bEntonces\b|\bSiNo\b/,
+  },
+  {
+    id: 'dec-switch', section: 'decisions', tex: R`\texttt{Segun}`, name: 'Segun (opción múltiple)',
+    meaning: 'Compara una variable con valores exactos y ejecuta el caso que coincide; `De Otro Modo` atrapa todos los demás. En C, C++ y Java es `switch` (cada caso termina con `break`) y en Python `match`.',
+    textPattern: /\bSegun\b/,
+  },
+  {
+    id: 'dec-morgan', section: 'decisions', tex: R`\texttt{NO (p Y q)}`, name: 'Leyes de De Morgan',
+    meaning: 'La contraria de `p Y q` es `NO p O NO q`, y la de `p O q` es `NO p Y NO q`: al negar, cada parte se niega y `Y` se vuelve `O` (y al revés). La contraria de `a >= b` es `a < b`.',
+    textPattern: /De Morgan/,
+  },
   // ── Programación 1: la notación es el propio código (en el listado y entre comillas invertidas). ──
   {
     id: 'code-text', section: 'general', tex: R`\texttt{x = 5}`, name: 'Código y salida de un programa',

@@ -51,7 +51,7 @@ export const AREA_BLURB: Record<Area, string> = {
   algebra: 'Conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios.',
   calculus: 'Dominio y límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (sustitución, por partes y trigonométricas).',
   geometry: 'Recta, circunferencia, parábola, elipse e hipérbola; vectores, producto punto y cruz; ecuaciones paramétricas; recta y plano en el espacio, con sus distancias e intersecciones. Cada solución trae su gráfica.',
-  intro: 'Para quien nunca ha programado: qué es un algoritmo, cómo guarda los datos una computadora (binario, hexadecimal, tipos de dato), variables, operadores y pseudocódigo, con cada programa también en C, C++, Java, Python y Rust.',
+  intro: 'Para quien nunca ha programado: qué es un algoritmo, cómo guarda los datos una computadora (binario, hexadecimal, tipos de dato), variables, operadores, diagramas de flujo, decisiones y pseudocódigo, con cada programa también en C, C++, Java, Python y Rust.',
   programming: 'Programas en C, C++, Java, Python y Rust: lectura y rastreo (expresiones, decisiones, ciclos, funciones, arreglos, apuntadores, estructuras, búsqueda y ordenamiento) y escritura de funciones verificadas con casos de prueba.',
   music: 'Del pentagrama a la armonía: lectura en todas las claves, ritmo y compases, intervalos, escalas, armaduras, acordes, armonía, contrapunto, bajo cifrado y entrenamiento auditivo, con el nivel que piden los exámenes de ingreso a la Facultad de Música y a los conservatorios.',
 };
@@ -62,17 +62,17 @@ export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'seq
 export type CalculusTopic = 'limits' | 'derivatives' | 'applications' | 'integrals' | 'techniques';
 export type GeometryTopic = 'line' | 'circle' | 'parabola' | 'conics' | 'vectors' | 'parametric' | 'line3d' | 'plane' | 'quadrics' | 'polar' | 'coords3d';
 /** Introducción a la programación (desde 0.55.0). */
-export type IntroTopic = 'algorithms' | 'numbers' | 'variables' | 'operators';
+export type IntroTopic = 'algorithms' | 'numbers' | 'variables' | 'operators' | 'flowcharts' | 'decisions';
 export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops' | 'routines' | 'arrays' | 'matrices' | 'pointers' | 'structs' | 'sorting' | 'writing';
 export type MusicTopic = 'reading' | 'rhythm' | 'intervals' | 'scales' | 'keys' | 'chords' | 'harmony' | 'chromatic' | 'counterpoint' | 'figured' | 'form' | 'ear';
 export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | IntroTopic | ProgrammingTopic | MusicTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', algorithms: 'Algoritmos', numbers: 'Datos y sistemas numéricos', variables: 'Variables, asignación, entrada y salida', operators: 'Operadores y expresiones', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', counterpoint: 'Contrapunto por especies', figured: 'Bajo cifrado', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', quadrics: 'Superficies cuádricas', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', algorithms: 'Algoritmos', numbers: 'Datos y sistemas numéricos', variables: 'Variables, asignación, entrada y salida', operators: 'Operadores y expresiones', flowcharts: 'Diagramas de flujo', decisions: 'Decisiones', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', counterpoint: 'Contrapunto por especies', figured: 'Bajo cifrado', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', quadrics: 'Superficies cuádricas', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
   calculus: ['limits', 'derivatives', 'applications', 'integrals', 'techniques'],
   geometry: ['line', 'circle', 'parabola', 'conics', 'vectors', 'parametric', 'line3d', 'plane', 'quadrics', 'polar', 'coords3d'],
-  intro: ['algorithms', 'numbers', 'variables', 'operators'],
+  intro: ['algorithms', 'numbers', 'variables', 'operators', 'flowcharts', 'decisions'],
   programming: ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting', 'writing'],
   music: ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'harmony', 'chromatic', 'counterpoint', 'figured', 'form', 'ear'],
 };
@@ -101,6 +101,7 @@ export const AREA_UNITS: Record<Area, readonly Unit[]> = {
   intro: [
     { title: 'Cómo piensa una computadora', topics: ['algorithms', 'numbers'] },
     { title: 'Variables y expresiones', topics: ['variables', 'operators'] },
+    { title: 'Diagramas de flujo y decisiones', topics: ['flowcharts', 'decisions'] },
   ],
   programming: [
     { title: 'Fundamentos', topics: ['expressions', 'conditionals', 'loops', 'routines'] },
@@ -169,6 +170,8 @@ export interface Step {
   audio?: AudioSpec;
   /** Gráfica en el plano o en el espacio (Geometría analítica) */
   plot?: PlotSpec;
+  /** Diagrama de flujo (Introducción a la programación) */
+  flow?: FlowSpec;
   /**
    * Texto y tabla del paso cuando el listado se ve en Python o en Rust (desde 0.36.0; p. ej. las opciones de un
    * ejercicio de completar el hueco escritas en ese lenguaje). Sin esto, el paso es el mismo en todos.
@@ -201,6 +204,21 @@ export interface CodeListing { c: string; cpp: string; java: string; py?: string
 export type ViewLang = CodeLang | 'ps';
 
 /** Grafo dirigido de una relación en un conjunto finito: un vértice por elemento y una flecha por par. */
+/**
+ * Diagrama de flujo (Introducción a la programación, desde 0.57.0): datos, la interfaz decide cómo dibujarlo.
+ * term: óvalo de Inicio o Fin; io: paralelogramo de entrada o salida (Leer, Escribir); proc: rectángulo de
+ * proceso (asignaciones); if: rombo con las ramas Sí y No; switch: rombo con una rama por caso (Segun).
+ * `tag`: letra en un círculo junto al símbolo (para preguntar por él); `mark`: símbolo resaltado.
+ */
+export type FlowNode =
+  | { k: 'term' | 'io' | 'proc'; text: string; tag?: string; mark?: boolean }
+  | { k: 'if'; text: string; yes: FlowNode[]; no: FlowNode[]; tag?: string; mark?: boolean }
+  | { k: 'switch'; text: string; cases: { label: string; body: FlowNode[] }[]; tag?: string; mark?: boolean };
+export interface FlowSpec {
+  nodes: FlowNode[];
+  caption?: string;
+}
+
 export interface GraphSpec {
   /** nombre de la relación (R, S) */
   rname: string;
@@ -501,6 +519,8 @@ export interface Exercise {
   audio?: AudioSpec;
   /** gráfica del enunciado (Geometría analítica) */
   plot?: PlotSpec;
+  /** diagrama de flujo del enunciado (Introducción a la programación) */
+  flow?: FlowSpec;
   answer: AnswerSpec;
   /** LaTeX de la respuesta final */
   answerTex: string;

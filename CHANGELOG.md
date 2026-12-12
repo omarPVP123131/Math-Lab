@@ -6,6 +6,30 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.57.0] — 2026-12-12
+
+**Introducción a la programación: Unidad 3, diagramas de flujo y decisiones.**
+
+### Añadido
+
+- **Diagramas de flujo**, dibujados del mismo árbol que el pseudocódigo y los cinco lenguajes (óvalo, paralelogramo, rectángulo y rombo; un `Segun` es un rombo con una salida por caso). Las cadenas `Si … SiNo Si …` y los casos de un `Segun` se dibujan como una lista vertical, y los textos largos se parten en renglones, para que el diagrama quepa en un celular. El modo sin interfaz los da como texto (`flow`) y los lectores de pantalla los leen en la descripción del dibujo.
+- **Unidad 3. Diagramas de flujo y decisiones**, con los cuatro niveles en cada tipo:
+  - **Diagramas de flujo**:
+    - **Símbolos del diagrama de flujo** (`fc-symbols`): qué indica cada símbolo marcado, cuál está dibujado con la forma equivocada y, en Difícil, cuántas decisiones y cuántos caminos de Inicio a Fin tiene (en serie se multiplican, en ramas se suman).
+    - **Leer un diagrama de flujo** (`fc-read`): qué escribe el algoritmo de un diagrama con los datos dados; la solución decide rombo por rombo, resalta el camino recorrido y da el mismo algoritmo en pseudocódigo y en los cinco lenguajes.
+    - **Del diagrama al pseudocódigo** (`fc-convert`): qué va en el símbolo vacío, qué va en cada rama del `Si` (Sí es `Entonces`, No es `SiNo`), la condición contraria cuando las ramas están al revés (ley de De Morgan) y, en Difícil, dos huecos con decisiones anidadas.
+  - **Decisiones**:
+    - **Qué escribe** (`id-output`): algoritmos con `Si`, `SiNo`, `Si` anidados, cadenas de `SiNo Si` y `Segun`; la solución explica cada decisión con los valores sustituidos y resalta el camino en el diagrama de flujo. Las respuestas típicas equivocadas (seguir la otra rama, quedarse con el primer mensaje, seguir de largo en una cadena) tienen su explicación.
+    - **Con qué datos** (`id-branch`): cuál de cuatro datos llega a una rama, con la tabla de decisiones de cada uno, y en Intermedio la condición que describe exactamente cuándo se llega a ella, con un contraejemplo para cada opción equivocada.
+    - **Completar la condición** (`id-cond`): límites incluidos o no (`>=` contra `>`), `MOD` para par, múltiplo o última cifra, rangos con `Y` y `O`, y en Difícil año bisiesto, desigualdad del triángulo, descuentos con varias condiciones y la ley de De Morgan.
+- Glosario (símbolos, rombo, caminos, `Si`, `Segun`, De Morgan) y formulario de los temas nuevos; la calculadora y el simulacro de examen los incluyen.
+- Pruebas de los diagramas de flujo: cubren todas las instrucciones, el camino resaltado, el texto y el ancho en el celular.
+
+### Cambiado
+
+- Un pseudocódigo con renglones numerados en los datos del enunciado (también en **Errores típicos**) se muestra como un bloque de código que se desplaza entero, sin viñetas ni renglones partidos.
+- La respuesta de una opción que es código se muestra en letra monoespaciada.
+
 ## [0.56.0] — 2026-12-11
 
 **Introducción a la programación: Unidad 2, variables y expresiones.**
