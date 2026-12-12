@@ -4,4 +4,6 @@ import type { Generator, IntroTopic } from '../types';
 export const introLoaders: Record<IntroTopic, () => Promise<readonly Generator[]>> = {
   algorithms: () => import('./algorithms').then(m => m.algorithmsGenerators),
   numbers: () => import('./numbers-index').then(m => m.numbersGenerators),
+  variables: () => import('./variables-index').then(m => m.variablesGenerators),
+  operators: () => import('./operators-index').then(m => m.operatorsGenerators),
 };

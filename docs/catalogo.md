@@ -3347,6 +3347,149 @@ Campos de respuesta (número entero):
 
 - `main`: Un número entero. Ejemplos: `42`.
 
+## Variables, asignación, entrada y salida
+
+Notación del tema: [glosario](glosario.md#variables-asignación-entrada-y-salida).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `iv-trace` | Rastrear asignaciones | Varios resultados, por partes |
+| `iv-io` | Leer y Escribir | Salida de un programa (texto, línea por línea) |
+| `iv-errors` | Errores con variables | Opción múltiple |
+
+### Rastrear asignaciones (`iv-trace`)
+
+El valor final de cada variable después de una secuencia de asignaciones en pseudocódigo: copias entre variables, x <- x + 1, el intercambio con variable auxiliar (y el que falla sin ella), trunc y MOD, y Leer.
+
+**Ejemplo, nivel Básico** — `iv-trace/1/7`
+
+> ¿Qué valor tiene cada variable al terminar el algoritmo?
+
+Respuesta: $\begin{aligned}&\texttt{a} = 2 \\ &\texttt{b} = 6\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `iv-trace/4/7`
+
+> Si el usuario escribe `3`, `20` y luego `20`, ¿qué valor tiene cada variable al terminar el algoritmo?
+
+Respuesta: $\begin{aligned}&\texttt{a} = 6 \\ &\texttt{b} = 23 \\ &\texttt{c} = 3\end{aligned}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `x`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `y`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Leer y Escribir (`iv-io`)
+
+Qué escribe en pantalla un algoritmo que lee datos y los escribe: texto entre comillas frente al valor de una variable, valores separados por comas (pegados), Sin Saltar, el orden de los Leer, leer dos veces la misma variable y copias.
+
+**Ejemplo, nivel Básico** — `iv-io/1/7`
+
+> - Cada `Leer` toma el siguiente dato que escribe el usuario, en orden. En la pantalla solo aparece lo que escribe el algoritmo con `Escribir`.
+>
+> Este algoritmo lee la edad de una persona. Si el usuario escribe `39`, ¿qué escribe en la pantalla?
+
+Respuesta: $\begin{array}{l}\texttt{Edad:~39} \\ \texttt{Edad~+~5:~44}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `iv-io/4/7`
+
+> - Cada `Leer` toma el siguiente dato que escribe el usuario, en orden. En la pantalla solo aparece lo que escribe el algoritmo con `Escribir`.
+>
+> Este algoritmo lee tres datos en dos variables. Si el usuario escribe `2`, `5` y luego `15`, ¿qué escribe en la pantalla?
+
+Respuesta: $\begin{array}{l}\texttt{2-5~15-5~20} \\ \texttt{x15}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Errores con variables (`iv-errors`)
+
+Nombres de variable válidos, asignaciones que no corresponden al tipo (Entero, Real, Caracter, Cadena, Logico), la línea con el error en un algoritmo corto y el tipo con que hay que definir una variable.
+
+**Ejemplo, nivel Básico** — `iv-errors/1/7`
+
+> ¿Cuál de estos **NO** es un nombre válido para una variable?
+
+Respuesta: $\text{num-hijos}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `iv-errors/4/7`
+
+> - **1.** `Leer a`
+> - **2.** `Leer b`
+> - **3.** `prom <- (a + b) / 2`
+>
+> ¿Con qué tipo hay que definir la variable `prom` para que este fragmento funcione? (Las variables que se leen son enteras.)
+
+Respuesta: $\text{Real}$ · 2 pasos de solución · 2 pistas
+
+## Operadores y expresiones
+
+Notación del tema: [glosario](glosario.md#operadores-y-expresiones).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `io-eval` | Evaluar expresiones | Número exacto |
+| `io-logic` | Condiciones: verdadero o falso | Varios resultados, por partes; opción múltiple |
+| `io-formula` | De la fórmula a la expresión | Opción múltiple |
+
+### Evaluar expresiones (`io-eval`)
+
+El valor de una expresión aritmética en pseudocódigo, una operación a la vez: precedencia de * sobre +, paréntesis, trunc (división sin decimales) y MOD (residuo), con variables.
+
+**Ejemplo, nivel Básico** — `io-eval/1/7`
+
+> ¿Cuánto vale la expresión `5 + 4 * 7`?
+
+Respuesta: $33$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `io-eval/4/7`
+
+> Si `m = 7`, `n = 11` y `p = 21`, ¿cuánto vale la expresión `trunc((7 + m) / 4) - (p + (9 - n) * p)`?
+
+Respuesta: $24$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Condiciones: verdadero o falso (`io-logic`)
+
+Si una condición en pseudocódigo es verdadera o falsa: comparaciones (=, <>, <, >=), Y, O, NO, Y antes que O, MOD para par o múltiplo; y en Difícil, la condición que dice una frase («x está entre 1 y 10»), con un contraejemplo para cada opción equivocada.
+
+**Ejemplo, nivel Básico** — `io-logic/1/7`
+
+> Si `x = 14`, `y = 15` y `z = 5`, indica si cada condición es verdadera o falsa.
+
+Respuesta: $\begin{aligned}&\text{Condición 1: falsa} \\ &\text{Condición 2: verdadera} \\ &\text{Condición 3: falsa}\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `io-logic/4/7`
+
+> ¿Qué condición es verdadera exactamente cuando `n` es par?
+
+Respuesta: $\text{n MOD 2 = 0}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta (varios resultados, por partes):
+
+- `c1`: Una de las opciones: "v" (Verdadera); "f" (Falsa). También se acepta el texto de la opción. Ejemplos: `v`, `f`.
+- `c2`: Una de las opciones: "v" (Verdadera); "f" (Falsa). También se acepta el texto de la opción. Ejemplos: `v`, `f`.
+- `c3`: Una de las opciones: "v" (Verdadera); "f" (Falsa). También se acepta el texto de la opción. Ejemplos: `v`, `f`.
+
+### De la fórmula a la expresión (`io-formula`)
+
+Escribir una fórmula matemática en una sola línea en pseudocódigo (paréntesis del numerador y del denominador, productos con *, potencias con ^ y raíz con raiz) y, en Difícil, también al revés: qué fórmula calcula una expresión.
+
+**Ejemplo, nivel Básico** — `io-formula/1/7`
+
+> ¿Cómo se escribe en una sola línea, en pseudocódigo, la fórmula $\frac{a + b}{2}$ (el promedio de dos números)?
+
+Respuesta: $\frac{a + b}{2}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `io-formula/4/7`
+
+> ¿Cómo se escribe en una sola línea, en pseudocódigo, la fórmula $\dfrac{a}{\;\dfrac{b}{c}\;}$ (un número entre un cociente)?
+
+Respuesta: $\dfrac{a}{\;\dfrac{b}{c}\;}$ · 2 pasos de solución · 2 pistas
+
 <!-- Área: Programación 1 -->
 
 ## Tipos, operadores y expresiones

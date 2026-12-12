@@ -2,6 +2,8 @@
 // pruebas, catálogo). La web usa en su lugar ./loaders, que descarga cada tema cuando hace falta.
 import { algorithmsGenerators } from './algorithms';
 import { numbersGenerators } from './numbers-index';
+import { variablesGenerators } from './variables-index';
+import { operatorsGenerators } from './operators-index';
 import type { Generator } from '../types';
 
-export const introGenerators: readonly Generator[] = [...algorithmsGenerators, ...numbersGenerators];
+export const introGenerators: readonly Generator[] = [...algorithmsGenerators, ...numbersGenerators, ...variablesGenerators, ...operatorsGenerators];

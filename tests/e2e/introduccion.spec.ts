@@ -1,15 +1,19 @@
 // Introducción a la programación (0.55.0): pestaña de pseudocódigo en los listados, respuesta
 // corta de texto (orden de líneas y números en otra base) y lectura de datos del teclado.
-import { test, expect } from '@playwright/test';
-import { axe, checkButton, feedback, openExercise } from './helpers';
+// Unidad 2 (0.56.0): valores finales por partes, condiciones verdaderas o falsas y la trampa de evaluar
+// de izquierda a derecha.
+import { test, expect, type Page } from '@playwright/test';
+import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
+import type { ProofPart } from '../../src/domain/types';
 
 const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3 | 4, Number(s)); };
 
 test('la página de la Introducción muestra sus temas por unidad y abre un ejercicio', async ({ page }) => {
   await page.goto('/#materia/introduccion-programacion');
   await expect(page.locator('.home-title')).toHaveText('Introducción a la programación', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(2);
+  await expect(page.locator('.unit-title')).toHaveText(['Cómo piensa una computadora', 'Variables y expresiones']);
+  await expect(page.locator('.topic-card')).toHaveCount(4);
   await axe(page);
 });
 
@@ -52,6 +56,54 @@ test('sistemas numéricos: acepta el prefijo y las minúsculas en hexadecimal', 
   if (a.kind !== 'token') throw new Error('se esperaba respuesta de texto');
   await openExercise(page, id);
   await page.locator('input.token-field').fill('0x' + a.accept[0].toLowerCase());
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('Correcto');
+});
+
+const partsOf = (id: string): ProofPart[] => { const a = exOf(id).answer; if (a.kind !== 'proof') throw new Error('se esperaba respuesta por partes'); return a.parts; };
+
+async function setKey(page: Page, key: string, latex: string) {
+  await page.locator(`math-field[data-key="${key}"]`).evaluate((mf: HTMLElement & { value: string }, v) => {
+    mf.focus(); mf.value = v; mf.dispatchEvent(new Event('input', { bubbles: true }));
+  }, latex);
+}
+
+test('seguir las asignaciones: un valor equivocado se marca y los valores finales se aceptan', async ({ page }) => {
+  const id = 'iv-trace/3/5';
+  const parts = partsOf(id);
+  expect(parts.length).toBeGreaterThanOrEqual(2);
+  await openExercise(page, id);
+  await expect(page.getByRole('tab', { name: 'Pseudocódigo' })).toHaveAttribute('aria-selected', 'true');
+  for (const [i, p] of parts.entries()) await setKey(page, p.key, i === 0 ? String(Number(p.answerTex) + 1) : p.answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).not.toContainText('Correcto');
+  await setKey(page, parts[0].key, parts[0].answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('Correcto');
+  await axe(page);
+});
+
+test('condiciones lógicas: verdadera o falsa en cada parte', async ({ page }) => {
+  const id = 'io-logic/2/5';
+  await openExercise(page, id);
+  for (const p of partsOf(id)) {
+    if (p.spec.kind !== 'choice') throw new Error('se esperaba verdadera o falsa');
+    await page.locator(`button.choice[data-part="${p.key}"][data-choice="${p.spec.correct}"]`).click();
+  }
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('Correcto');
+  await axe(page);
+});
+
+test('evaluar una expresión: la trampa de izquierda a derecha se explica', async ({ page }) => {
+  const id = 'io-eval/4/7';
+  const a = exOf(id).answer;
+  if (a.kind !== 'number' || !a.traps?.length) throw new Error('se esperaba un número con trampa');
+  await openExercise(page, id);
+  await typeAnswer(page, a.traps[0].value.toString());
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('izquierda a derecha');
+  await typeAnswer(page, exOf(id).answerTex);
   await checkButton(page).click();
   await expect(feedback(page)).toContainText('Correcto');
 });

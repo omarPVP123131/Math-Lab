@@ -1,7 +1,7 @@
 // Piezas comunes de Introducción a la programación (desde 0.55.0). Todo programa se arma con el mismo árbol de
 // sintaxis de Programación 1 (lang.ts): de él salen el pseudocódigo (forma principal en esta materia), las
 // versiones en C, C++, Java, Python y Rust, la salida oficial (el intérprete) y el rastreo paso a paso.
-import type { CodeListing, Exercise, Step, TableSpec } from '../types';
+import type { CodeListing, Exercise, ProofPart, Step, TableSpec } from '../types';
 import { listing, listingOf, run, valStr, type Program, type RunResult, type Stmt } from '../programming/lang';
 import { emitPseudo, ps } from '../programming/pseudo';
 import { c, execStep, outputTex, type Base } from '../programming/shared';
@@ -40,7 +40,7 @@ export function declared(body: Stmt[]): string[] {
  * varias líneas, como un Si o un ciclo, cuentan como una), con el valor de cada variable después de ejecutarla
  * y lo que lleva escrito la pantalla. Se obtiene ejecutando el algoritmo hasta esa instrucción.
  */
-export function valueTable(body: Stmt[], input: number[], vars = declared(body)): TableSpec {
+export function valueTable(body: Stmt[], input: number[], vars = declared(body), screen = true): TableSpec {
   const rows: string[][] = [];
   for (let k = 0; k < body.length; k++) {
     const s = body[k];
@@ -48,9 +48,9 @@ export function valueTable(body: Stmt[], input: number[], vars = declared(body))
     const prev = k ? run(body.slice(0, k), { input }).out : '';
     const shown = r.out.slice(prev.length);
     const head = s.k === 'if' ? `Si ${ps(s.c)} Entonces … FinSi` : psLine(s);
-    rows.push([c(head), ...vars.map(n => (r.env.has(n) ? valStr(r.env.get(n)) : '—')), shown ? c(shown.replace(/\n/g, '↵')) : '—']);
+    rows.push([c(head), ...vars.map(n => (r.env.has(n) ? valStr(r.env.get(n)) : '—')), ...(screen ? [shown ? c(shown.replace(/\n/g, '↵')) : '—'] : [])]);
   }
-  return { head: ['Instrucción', ...vars.map(c), 'Pantalla'], rows };
+  return { head: ['Instrucción', ...vars.map(c), ...(screen ? ['Pantalla'] : [])], rows };
 }
 
 /** Ejercicio «¿qué escribe el algoritmo?» con datos que el usuario escribe en el teclado. */
@@ -81,3 +81,21 @@ export function followExercise(base: Base, o: {
 export function outOf(body: Stmt[] | Program, input: number[]): string | null {
   try { return run(body, { input }).out.replace(/\n+$/, ''); } catch { return null; }
 }
+
+/** Ejercicio «¿qué valor tiene cada variable al terminar?» con el listado en pseudocódigo (desde 0.56.0). */
+export function introValues(base: Base, o: { prompt: string; body: Stmt[]; name: string; input?: number[]; parts: ProofPart[]; given?: string[]; hints: string[]; steps: Step[] }): Exercise {
+  const code = introListing(o.body, o.name, o.input);
+  return {
+    ...base,
+    prompt: o.prompt,
+    ...(o.given ? { given: o.given } : {}),
+    code,
+    answer: { kind: 'proof', parts: o.parts, multi: true },
+    answerTex: `\\begin{aligned}${o.parts.map(p => `&\\texttt{${p.key}} = ${p.answerTex}`).join(' \\\\ ')}\\end{aligned}`,
+    hints: o.hints,
+    steps: [...o.steps, ...execStep(code)],
+  };
+}
+
+/** Líneas de un fragmento de pseudocódigo como datos del enunciado: «**1.** `Leer a`». */
+export const numberedLines = (lines: string[]): string[] => lines.map((l, i) => `**${i + 1}.** ${c(l)}`);

@@ -363,6 +363,9 @@ ok([...pyTypes.values()].filter(n => n > 0).length >= 0.75 * pyTypes.size, 'tipo
   for (const line of ['Definir n, s Como Entero', 'Leer n', 'Para i <- 1 Hasta n Hacer', 'Si s MOD 2 = 0 Entonces', 'SiNo', 'FinSi', 'Escribir trunc(s / 2), " ", n - (s - 1), " ", n - (-3)'])
     ok(l.ps!.includes(line), `pseudocódigo: ${line}`, l.ps);
   ok(run(body, { input: [4] }).out === 'par\n5 -5 7\n', 'Leer: el dato se usa en el programa');
+  // trunc( ) agrupa el dividendo y el divisor completos (0.56.0): (a + b) / 3 y a / (b * c) entre enteros.
+  const tr = listing([decl('int', ['a', int(7)], ['b', int(5)], ['c', int(2)]), print(true, bin('/', bin('+', v('a'), v('b')), int(3)), ' ', bin('/', v('a'), bin('*', v('b'), v('c'))), ' ', bin('/', bin('%', v('a'), int(4)), int(2)))], true, { ps: 'T' });
+  ok(tr.ps!.includes('trunc((a + b) / 3), " ", trunc(a / (b * c)), " ", trunc(a MOD 4 / 2)'), 'pseudocódigo: paréntesis dentro de trunc', tr.ps);
   { let msg = ''; try { run(body, { input: [] }); } catch (e) { msg = (e as Error).message; } ok(/faltan datos de entrada/.test(msg), 'Leer sin datos: error claro', msg); }
   ok(l.c.includes('scanf("%d", &n);') && l.cpp.includes('cin >> n;') && l.java.includes('import java.util.Scanner;') && l.java.includes('n = sc.nextInt();'), 'Leer en C, C++ y Java');
   ok(l.py?.includes('n = int(input())') === true && l.rs?.includes('n = leer_entero();') === true && l.rs.includes('flush()'), 'Leer en Python y Rust', [l.py, l.rs]);

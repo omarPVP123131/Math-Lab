@@ -67,7 +67,7 @@ export function ps(e: Expr): string {
     case 'bin': {
       const p = PP[e.op];
       // División entre enteros: trunc(a / b), como en C (en PSeInt «/» da decimales).
-      if (e.op === '/' && !isDbl(e.a) && !isDbl(e.b)) return `trunc(${ps(e.a)} / ${ps(e.b)})`;
+      if (e.op === '/' && !isDbl(e.a) && !isDbl(e.b)) return `trunc(${wrap(e.a, 6, false)} / ${wrap(e.b, 6, true)})`;
       return `${wrap(e.a, p, false)} ${OPS[e.op]} ${wrap(e.b, p, true)}`;
     }
     default: return no('usa apuntadores, referencias o estructuras, que el pseudocódigo de este curso no tiene');

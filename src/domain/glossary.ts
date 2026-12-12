@@ -1477,6 +1477,37 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: R`En base 16 hacen falta 16 dígitos: del 0 al 9 y las letras A = 10, B = 11, C = 12, D = 13, E = 14 y F = 15. Así, $\mathrm{3F}_{16} = 3 \cdot 16 + 15 = 63$.`,
     commands: [R`\mathrm`],
   },
+  // ── Introducción a la programación, Unidad 2 (0.56.0): variables y operadores. ──
+  {
+    id: 'ps-nonl', section: 'variables', tex: R`\texttt{Escribir x Sin Saltar}`, name: 'Escribir sin cambiar de renglón',
+    meaning: 'Con `Sin Saltar`, lo siguiente que se escriba continúa en el mismo renglón; sin él, cada `Escribir` termina con un cambio de renglón. Los valores separados por comas se escriben pegados: `Escribir a, b` con 3 y 5 muestra `35`.',
+    textPattern: /\bSin Saltar\b/,
+  },
+  {
+    id: 'ps-types', section: 'variables', tex: R`\texttt{Entero},\ \texttt{Real},\ \texttt{Caracter},\ \texttt{Cadena},\ \texttt{Logico}`, name: 'Tipos de variable',
+    meaning: 'Entero: números sin decimales (`int`). Real: con decimales (`double`). Caracter: una letra entre comillas simples (`char`). Cadena: texto entre comillas dobles (`string`). Logico: Verdadero o Falso (`bool`).',
+    textPattern: /\bComo (?:Real|Caracter|Cadena|Logico)\b|\*\*(?:Real|Cadena|Logico)\*\*/,
+  },
+  {
+    id: 'ps-swap', section: 'variables', tex: R`\texttt{t <- a; a <- b; b <- t}`, name: 'Intercambio con variable auxiliar',
+    meaning: 'Para intercambiar dos variables hace falta una tercera que guarde un valor: sin ella, `a <- b` borra el valor de `a` y `b <- a` copia el nuevo, así que las dos quedan iguales.',
+    textPattern: /\bintercambi/,
+  },
+  {
+    id: 'ps-precedence', section: 'operators', tex: R`\texttt{2 + 3 * 4}`, name: 'Precedencia de operadores',
+    meaning: 'Primero los paréntesis (y lo que está dentro de `trunc( )` o `raiz( )`), después la potencia `^`, después `*`, `/` y `MOD`, y al final `+` y `-`; entre operadores del mismo nivel, de izquierda a derecha. Así, `2 + 3 * 4` vale `14`.',
+    textPattern: /Orden de las operaciones|respetando la precedencia/,
+  },
+  {
+    id: 'ps-pow', section: 'operators', tex: R`\texttt{x\textasciicircum 2},\ \texttt{raiz(x)}`, name: 'Potencia y raíz',
+    meaning: 'En una línea, $x^2$ se escribe `x^2` (en C, C++ y Java, `pow(x, 2)` o `x * x`; en Python, `x ** 2`) y $\sqrt{x}$ se escribe `raiz(x)` (`sqrt(x)` en los lenguajes).',
+    textPattern: /\w\^\d|\braiz\(/,
+  },
+  {
+    id: 'ps-bool', section: 'operators', tex: R`\texttt{Verdadero},\ \texttt{Falso}`, name: 'Valores lógicos',
+    meaning: 'Una comparación (`a < b`, `a = b`) da Verdadero o Falso; `Y`, `O` y `NO` combinan esos valores. En C y C++ son `true` y `false` (o 1 y 0), en Java `true` y `false` y en Python `True` y `False`.',
+    textPattern: /\bes (?:Verdadero|Falso)\b|da (?:Verdadero|Falso)\b/,
+  },
   // ── Programación 1: la notación es el propio código (en el listado y entre comillas invertidas). ──
   {
     id: 'code-text', section: 'general', tex: R`\texttt{x = 5}`, name: 'Código y salida de un programa',

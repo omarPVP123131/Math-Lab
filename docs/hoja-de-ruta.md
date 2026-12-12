@@ -51,7 +51,8 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 1: escritura de funciones con estructuras, en los cinco lenguajes | Disponible | 0.34.0 |
 | Programación 1: versiones en Python y en Rust de los tipos que aún no las tienen | Prevista | — |
 | Introducción a la programación, Unidad 1: algoritmos (entrada, proceso y salida; ordenar y seguir los pasos) y datos (sistemas numéricos, bits y bytes, tipos y ASCII), con pseudocódigo | Disponible | 0.55.0 |
-| Introducción a la programación, Unidades 2–5: variables y expresiones, diagramas de flujo y decisiones, ciclos y subprocesos, del pseudocódigo al lenguaje | Prevista | 0.56.0–0.59.0 |
+| Introducción a la programación, Unidad 2: variables (asignación, entrada y salida, errores típicos) y operadores (precedencia, división entera y residuo, condiciones lógicas, de la fórmula a la expresión) | Disponible | 0.56.0 |
+| Introducción a la programación, Unidades 3–5: diagramas de flujo y decisiones, ciclos y subprocesos, del pseudocódigo al lenguaje | Prevista | 0.57.0–0.59.0 |
 | Programación 2: estructuras de datos (memoria dinámica, listas enlazadas, pilas, colas, recursión, árboles, archivos) y después programación orientada a objetos | Prevista | — |
 
 ## Cálculo y Geometría

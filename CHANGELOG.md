@@ -6,6 +6,28 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.56.0] — 2026-12-11
+
+**Introducción a la programación: Unidad 2, variables y expresiones.**
+
+### Añadido
+
+- **Unidad 2. Variables y expresiones**, con los cuatro niveles en cada tipo; cada algoritmo, en pseudocódigo y en C, C++, Java, Python y Rust:
+  - **Variables, asignación, entrada y salida**:
+    - **Seguir las asignaciones** (`iv-trace`): el valor final de cada variable después de una serie de asignaciones (contadores, acumuladores, el intercambio con variable auxiliar, la división entera y el residuo, datos que se leen del teclado). La solución trae la tabla de valores después de cada instrucción.
+    - **Entrada y salida** (`iv-io`): qué escribe exactamente el programa en la pantalla, con `Escribir` y `Sin Saltar`, textos y valores pegados o separados, y varios `Leer`.
+    - **Errores típicos** (`iv-errors`): nombres de variable válidos e inválidos, qué asignación no corresponde al tipo de la variable, la línea con el error en un algoritmo corto (la asignación al revés, un nombre mal escrito, un `Leer` después del cálculo, comillas sin cerrar, texto en una variable numérica) y, en Difícil, con qué tipo hay que definir una variable según cómo se calcula.
+  - **Operadores y expresiones**:
+    - **Evaluar una expresión** (`io-eval`): la precedencia de `*`, `/` y `MOD` sobre `+` y `-`, los paréntesis, la división entera (`trunc`) y el residuo. La solución hace una operación a la vez en una tabla.
+    - **Condiciones lógicas** (`io-logic`): si cada condición es verdadera o falsa (comparaciones, `Y`, `O`, `NO`) y, en Difícil, qué condición dice exactamente una frase («n es par», «x está entre 1 y 10»), con un contraejemplo para cada opción equivocada.
+    - **De la fórmula a la expresión** (`io-formula`): escribir una fórmula (fracciones, potencias, raíces) en una sola línea con sus paréntesis, y en Difícil también al revés. Cada opción equivocada se comprueba con valores concretos.
+- Glosario (escribir sin saltar, tipos de variable, intercambio, precedencia, potencia y raíz, valores lógicos) y formulario de los temas nuevos; la calculadora y el simulacro de examen los incluyen.
+- Pruebas: los paréntesis de `trunc( )` en el pseudocódigo y pruebas en el navegador de la unidad nueva.
+
+### Corregido
+
+- **Pseudocódigo: paréntesis de la división entera.** Una división entera cuyo dividendo era una suma o una resta se escribía `trunc(a - b / 3)` en lugar de `trunc((a - b) / 3)`, así que el pseudocódigo decía otra cosa que los otros cinco lenguajes. Afectaba a algunos listados de **Seguir un algoritmo** (`ia-follow`) de la versión 0.55.0; la respuesta y la calificación eran correctas.
+
 ## [0.55.0] — 2026-12-11
 
 **Materia nueva: Introducción a la programación (Unidad 1).**

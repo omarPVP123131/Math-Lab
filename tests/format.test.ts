@@ -9,7 +9,7 @@ import { GENERATORS, makeExercise } from '../src/domain/registry';
 const SEEDS = Number(process.env.N ?? 40);
 interface Rule { name: string; re: RegExp; skip?: RegExp }
 const RULES: Rule[] = [
-  { name: 'coeficiente 1 delante de una variable o función', re: /(?<![\d.^{_a-z\\|])-?1(?:[a-hj-z](?![a-z])|e\^|\\(?:ln|sin|cos|tan|sec|sqrt)\b)/g, skip: /^(ph-sum|bn-problems|c-polar)$/ },
+  { name: 'coeficiente 1 delante de una variable o función', re: /(?<![\d.^{_a-z\\|])-?1(?:[a-hj-z](?![a-z])|e\^|\\(?:ln|sin|cos|tan|sec|sqrt)\b)/g, skip: /^(ph-sum|bn-problems|c-polar|iv-errors)$/ },
   { name: 'entero positivo entre paréntesis bajo un exponente', re: /\\left\(\d+\\right\)\^/g, skip: /^(bn-|in-sum)/ },
   { name: 'suma de un negativo («+ -4»)', re: /\+ -\d/g },
   { name: 'exponente 1 sobre una variable', re: /(?<![\\a-z])[a-hj-z]\^\{1\}/g, skip: /^(bn-|tec-trig)/ },

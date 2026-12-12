@@ -240,6 +240,19 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Bits y bytes', '$1$ byte $= 8$ bits. Con $n$ bits hay $2^{n}$ valores: sin signo, de $0$ a $2^{n} - 1$ ($8$ bits: $0$ a $255$).'),
     t('Tipos de dato', '**Entero** (`int`): números sin punto. **Real** (`double`, `float`): con punto decimal. **Carácter** (`char`): una letra entre comillas simples. **Lógico** (`bool`): verdadero o falso. **Cadena** (`string`): texto entre comillas dobles.'),
   ],
+  variables: [
+    t('Variable', 'Un espacio de la memoria con **nombre** que guarda **un valor a la vez**. Se define con su tipo: `Definir x Como Entero` (también `Real`, `Caracter`, `Cadena`, `Logico`).'),
+    c('Asignación', 'x <- 5        // x recibe 5\nx <- x + 1    // se calcula con el valor actual (5) y se guarda 6\ny <- x        // copia: si x cambia después, y no cambia', 'El valor anterior de la variable se pierde. En C, C++, Java, Python y Rust se escribe x = 5.'),
+    c('Intercambio', 't <- a\na <- b\nb <- t', 'Sin la variable auxiliar t, a <- b y b <- a dejan las dos variables con el valor de b.'),
+    c('Leer y Escribir', 'Leer x                     // el siguiente dato que escribe el usuario\nEscribir "x = ", x          // texto tal cual, luego el valor\nEscribir a, b               // pegados: 3 y 5 se ven 35\nEscribir "A" Sin Saltar     // no cambia de renglón'),
+    t('Nombres de variables', 'Empiezan con una letra; después letras, números o `_`. Sin espacios, guiones ni símbolos, y sin palabras reservadas (`Leer`, `Si`…). Conviene evitar acentos y la ñ.'),
+  ],
+  operators: [
+    c('Precedencia en pseudocódigo', '1. ( )   y funciones: trunc( ), raiz( )\n2. ^  (potencia: x^2)\n3. *   /   MOD\n4. +   -\n5. =   <>   <   <=   >   >=\n6. NO\n7. Y\n8. O', 'Entre operadores del mismo nivel, de izquierda a derecha: a / b * c es (a / b) * c.'),
+    c('División entera y residuo', 'trunc(17 / 5)   // 3  (sin decimales; no redondea)\n17 MOD 5        // 2  (residuo)\n17 / 5          // 3.4 (en pseudocódigo / da decimales)', 'n MOD 10 es la última cifra de n y trunc(n / 10) la quita; n MOD 2 = 0 dice si n es par.'),
+    c('Condiciones', 'a = b    a <> b    (igual, distinto)\np Y q    // verdadera si las dos lo son\np O q    // verdadera si al menos una lo es\nNO p     // la contraria', 'En C, C++ y Java: ==, !=, &&, ||, !. En Python: ==, !=, and, or, not.'),
+    c('De la fórmula a una línea', '(a + b) / 2              // a + b sobre 2\na / (b * c)              // a sobre bc\nx^2 + y^2                // potencias\nraiz(b^2 - 4 * a * c)    // raíz cuadrada', 'El numerador y el denominador completos van entre paréntesis.'),
+  ],
   expressions: [
     c('Precedencia (de mayor a menor)', '1. ( )  [ ]  .\n2. unarios: !  -  ++  --  (tipo)\n3. *  /  %\n4. +  -\n5. <  <=  >  >=\n6. ==  !=\n7. &&\n8. ||\n9. ?:\n10. =  +=  -=  *=  /='),
     c('División entera', 'C, C++, Java, Rust:\n  7 / 2 == 3      7 / 2.0 == 3.5\nPython:\n  7 // 2 == 3     7 / 2 == 3.5', 'Entre enteros se trunca hacia cero (Python con // redondea hacia abajo).'),

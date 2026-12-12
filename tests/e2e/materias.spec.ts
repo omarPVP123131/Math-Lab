@@ -13,7 +13,7 @@ test('el inicio presenta las seis materias, sin la lista de todos los temas', as
   await expect(picker).not.toContainText('Próximamente');
   await expect(picker.getByRole('link', { name: /Cálculo/ })).not.toContainText('Próximamente');
   await expect(picker.getByRole('link', { name: /Teoría musical/ })).toContainText('12 temas');
-  await expect(picker.getByRole('link', { name: /Introducción a la programación/ })).toContainText('2 temas');
+  await expect(picker.getByRole('link', { name: /Introducción a la programación/ })).toContainText('4 temas');
   // Los temas están en la página de cada materia, no en el inicio.
   await expect(page.locator('.topic-card')).toHaveCount(0);
   // Sin ejercicio a la vista: ni panel, ni teclado, ni tipo activo en el panel lateral.
