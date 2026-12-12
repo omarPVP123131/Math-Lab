@@ -3666,6 +3666,222 @@ Respuesta: $\texttt{saldo < 0}$ · 5 pasos de solución · 2 pistas
 
 Respuesta: $\texttt{a <> 0 Y b <> 0}$ · 5 pasos de solución · 2 pistas
 
+## Estructuras de repetición
+
+Notación del tema: [glosario](glosario.md#estructuras-de-repetición).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `ir-count` | ¿Cuántas vueltas da? | Número exacto |
+| `ir-trace` | Prueba de escritorio de un ciclo | Salida de un programa (texto, línea por línea) |
+| `ir-acc` | Contadores y acumuladores | Opción múltiple |
+
+### ¿Cuántas vueltas da? (`ir-count`)
+
+Cuántas vueltas da un ciclo Para, Mientras o Repetir: límites incluidos o no, Con Paso hacia arriba y hacia abajo, contadores que se multiplican o se dividen, Repetir que da al menos una vuelta y ciclos anidados; la solución rastrea el ciclo en una tabla.
+
+**Ejemplo, nivel Básico** — `ir-count/1/7`
+
+> ¿Cuántas vueltas da el ciclo de este algoritmo (cuántas veces se ejecuta su cuerpo)?
+
+Respuesta: $4$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ir-count/4/7`
+
+> ¿Cuántos asteriscos escribe en total?
+
+Respuesta: $3$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Prueba de escritorio de un ciclo (`ir-trace`)
+
+Qué escribe un algoritmo con un ciclo con los datos dados: cuenta regresiva, tablas, centinela con Repetir, paso, cifras de un número, mayor, Fibonacci, Euclides, Collatz y ciclos anidados; la solución es la tabla de rastreo vuelta por vuelta.
+
+**Ejemplo, nivel Básico** — `ir-trace/1/7`
+
+> El algoritmo hace una cuenta regresiva. Si el usuario escribe `3`, ¿qué escribe en la pantalla?
+
+Respuesta: $\begin{array}{l}\texttt{3} \\ \texttt{2} \\ \texttt{1} \\ \texttt{Despegue}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ir-trace/4/7`
+
+> El algoritmo aplica la regla de Collatz (mitad si es par, triple más uno si es impar) hasta llegar a 1. Si el usuario escribe `40`, ¿qué escribe en la pantalla?
+
+Respuesta: $\begin{array}{l}\texttt{20} \\ \texttt{10} \\ \texttt{5} \\ \texttt{16} \\ \texttt{8} \\ \texttt{4} \\ \texttt{2} \\ \texttt{1} \\ \texttt{Pasos:~8}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Contadores y acumuladores (`ir-acc`)
+
+Completar un ciclo: la actualización de un contador o un acumulador, su valor inicial (0 para sumar, 1 para multiplicar, el primer dato para el mayor), la condición de un Mientras o de un Hasta Que y el límite de un Para; cada opción equivocada se refuta ejecutándola con datos de prueba.
+
+**Ejemplo, nivel Básico** — `ir-acc/1/7`
+
+> - **1.** `Algoritmo Restas`
+> - **2.** `    Definir n, cuantos Como Entero`
+> - **3.** `    Leer n`
+> - **4.** `    cuantos <- 0`
+> - **5.** `    Mientras n > 0 Hacer`
+> - **6.** `        n <- n - 2`
+> - **7.** `        cuantos <- ________`
+> - **8.** `    FinMientras`
+> - **9.** `    Escribir cuantos`
+> - **10.** `FinAlgoritmo`
+>
+> Este algoritmo cuenta cuántas veces se le puede restar 2 a un número antes de que llegue a 0 o menos. ¿Qué va en el hueco `________`?
+
+Respuesta: $\texttt{cuantos + 1}$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ir-acc/4/7`
+
+> - **1.** `Algoritmo SumaCifras`
+> - **2.** `    Definir n, suma Como Entero`
+> - **3.** `    Leer n`
+> - **4.** `    suma <- 0`
+> - **5.** `    Mientras n > 0 Hacer`
+> - **6.** `        suma <- suma + n MOD 10`
+> - **7.** `        n <- ________`
+> - **8.** `    FinMientras`
+> - **9.** `    Escribir suma`
+> - **10.** `FinAlgoritmo`
+>
+> Este algoritmo suma las cifras de un número. ¿Qué va en el hueco `________`?
+
+Respuesta: $\texttt{trunc(n / 10)}$ · 5 pasos de solución · 2 pistas
+
+## Subprocesos
+
+Notación del tema: [glosario](glosario.md#subprocesos).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `is-call` | ¿Qué escribe? Subprocesos | Salida de un programa (texto, línea por línea) |
+| `is-params` | Parámetros y argumentos | Opción múltiple |
+| `is-write` | Completar el subproceso | Opción múltiple |
+
+### ¿Qué escribe? Subprocesos (`is-call`)
+
+Qué escribe un algoritmo que llama a funciones y subprocesos con los datos dados: fórmulas, funciones con Si o con ciclos, llamadas dentro de un ciclo, llamadas anidadas, SubProceso que escribe y parámetros que se modifican; la solución es la tabla de llamadas con lo que recibe y regresa cada una.
+
+**Ejemplo, nivel Básico** — `is-call/1/7`
+
+> El algoritmo usa la función `doble`. Si el usuario escribe `2`, ¿qué escribe en la pantalla?
+
+Respuesta: $\begin{array}{l}\texttt{4} \\ \texttt{6}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `is-call/4/7`
+
+> El algoritmo usa el subproceso `muestra`. Si el usuario escribe `5` y luego `3`, ¿qué escribe en la pantalla?
+
+Respuesta: $\begin{array}{l}\texttt{3~-~5} \\ \texttt{8~-~5}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Parámetros y argumentos (`is-params`)
+
+Qué valor recibe cada parámetro: los argumentos se calculan y se asignan por posición (no por nombre), el paso por valor (lo que un subproceso le hace a su parámetro no cambia la variable original) y cuál llamada está bien escrita (número de argumentos, un SubProceso no regresa valor).
+
+**Ejemplo, nivel Básico** — `is-params/1/7`
+
+> - **1.** `Funcion resultado <- area(base, alto)`
+> - **2.** `    // base: Entero, alto: Entero; regresa Entero`
+> - **3.** `    Definir resultado Como Entero`
+> - **4.** `    resultado <- base * alto`
+> - **5.** `FinFuncion`
+> - **6.** `Algoritmo Parametros`
+> - **7.** `    Definir x, y Como Entero`
+> - **8.** `    Leer x`
+> - **9.** `    Leer y`
+> - **10.** `    Escribir area(2 * y, x)`
+> - **11.** `FinAlgoritmo`
+>
+> La función `area` calcula el área de un rectángulo. Si el usuario escribe `2` y luego `12`, ¿qué valor recibe el parámetro `base` en la llamada `area(2 * y, x)`?
+
+Respuesta: $\text{24}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `is-params/4/7`
+
+> - **1.** `Funcion resultado <- area(base, alto)`
+> - **2.** `    // base: Entero, alto: Entero; regresa Entero`
+> - **3.** `    Definir resultado Como Entero`
+> - **4.** `    resultado <- base * alto`
+> - **5.** `FinFuncion`
+> - **6.** `SubProceso linea(n)`
+> - **7.** `    Definir k Como Entero`
+> - **8.** `    Para k <- 1 Hasta n Hacer`
+> - **9.** `        Escribir "*" Sin Saltar`
+> - **10.** `    FinPara`
+> - **11.** `    Escribir ""`
+> - **12.** `FinSubProceso`
+> - **13.** `Algoritmo Llamadas`
+> - **14.** `    Definir x, a Como Entero`
+> - **15.** `    Leer a`
+> - **16.** `    x <- area(a, 9)`
+> - **17.** `    Escribir x`
+> - **18.** `    linea(a)`
+> - **19.** `FinAlgoritmo`
+>
+> Con los subprocesos de este algoritmo, ¿cuál de estas instrucciones está bien escrita?
+
+Respuesta: $\texttt{linea(7)}$ · 4 pasos de solución · 2 pistas
+
+### Completar el subproceso (`is-write`)
+
+Completar un algoritmo con subprocesos: la fórmula que regresa una función, la llamada con sus argumentos en orden, el límite o el valor inicial de un ciclo dentro de la función y la condición de un Si; cada opción equivocada se refuta ejecutándola con datos de prueba.
+
+**Ejemplo, nivel Básico** — `is-write/1/7`
+
+> - **1.** `Funcion resultado <- area(base, alto)`
+> - **2.** `    // base: Entero, alto: Entero; regresa Entero`
+> - **3.** `    Definir resultado Como Entero`
+> - **4.** `    resultado <- ________`
+> - **5.** `FinFuncion`
+> - **6.** `Algoritmo Area`
+> - **7.** `    Definir x, y Como Entero`
+> - **8.** `    Leer x`
+> - **9.** `    Leer y`
+> - **10.** `    Escribir area(x, y)`
+> - **11.** `FinAlgoritmo`
+>
+> Este algoritmo usa la función `area`, que debe regresar el área de un rectángulo. ¿Qué va en el hueco `________`?
+
+Respuesta: $\texttt{base * alto}$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `is-write/4/7`
+
+> - **1.** `Funcion resultado <- divisores(n)`
+> - **2.** `    // n: Entero; regresa Entero`
+> - **3.** `    Definir resultado Como Entero`
+> - **4.** `    Definir k, c Como Entero`
+> - **5.** `    c <- 0`
+> - **6.** `    Para k <- 1 Hasta n Hacer`
+> - **7.** `        Si n MOD k = 0 Entonces`
+> - **8.** `            c <- c + 1`
+> - **9.** `        FinSi`
+> - **10.** `    FinPara`
+> - **11.** `    resultado <- c`
+> - **12.** `FinFuncion`
+> - **13.** `Algoritmo Primo`
+> - **14.** `    Definir a Como Entero`
+> - **15.** `    Leer a`
+> - **16.** `    Si ________ Entonces`
+> - **17.** `        Escribir "Primo"`
+> - **18.** `    SiNo`
+> - **19.** `        Escribir "No primo"`
+> - **20.** `    FinSi`
+> - **21.** `FinAlgoritmo`
+>
+> Este algoritmo dice si un número es primo con la función `divisores`, que cuenta los divisores de su parámetro (un primo tiene exactamente dos: 1 y él mismo). ¿Qué va en el hueco `________`?
+
+Respuesta: $\texttt{divisores(a) = 2}$ · 5 pasos de solución · 2 pistas
+
 <!-- Área: Programación 1 -->
 
 ## Tipos, operadores y expresiones

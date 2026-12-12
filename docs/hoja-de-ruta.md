@@ -53,7 +53,8 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Introducción a la programación, Unidad 1: algoritmos (entrada, proceso y salida; ordenar y seguir los pasos) y datos (sistemas numéricos, bits y bytes, tipos y ASCII), con pseudocódigo | Disponible | 0.55.0 |
 | Introducción a la programación, Unidad 2: variables (asignación, entrada y salida, errores típicos) y operadores (precedencia, división entera y residuo, condiciones lógicas, de la fórmula a la expresión) | Disponible | 0.56.0 |
 | Introducción a la programación, Unidad 3: diagramas de flujo (símbolos, leer un diagrama, del diagrama al pseudocódigo) y decisiones (Si, SiNo, Si anidados, Segun; qué escribe, con qué datos, completar la condición) | Disponible | 0.57.0 |
-| Introducción a la programación, Unidades 4–5: ciclos y subprocesos, del pseudocódigo al lenguaje | Prevista | 0.58.0–0.59.0 |
+| Introducción a la programación, Unidad 4: ciclos (cuántas vueltas, prueba de escritorio, contadores y acumuladores) y subprocesos (qué escribe, parámetros y argumentos, completar el subproceso) | Disponible | 0.58.0 |
+| Introducción a la programación, Unidad 5: del pseudocódigo al lenguaje | Prevista | 0.59.0 |
 | Programación 2: estructuras de datos (memoria dinámica, listas enlazadas, pilas, colas, recursión, árboles, archivos) y después programación orientada a objetos | Prevista | — |
 
 ## Cálculo y Geometría

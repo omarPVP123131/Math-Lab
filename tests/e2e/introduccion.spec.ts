@@ -4,6 +4,8 @@
 // de izquierda a derecha.
 // Unidad 3 (0.57.0): el diagrama de flujo se dibuja y se resalta el camino, la rama equivocada se explica y el
 // pseudocódigo con huecos es un bloque de código.
+// Unidad 4 (0.58.0): cuántas vueltas con la trampa explicada y la tabla de rastreo, completar un acumulador
+// (opción múltiple sobre el pseudocódigo con hueco) y qué escribe un algoritmo con subprocesos (paso por valor).
 import { test, expect, type Page } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
@@ -14,8 +16,8 @@ const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExerc
 test('la página de la Introducción muestra sus temas por unidad y abre un ejercicio', async ({ page }) => {
   await page.goto('/#materia/introduccion-programacion');
   await expect(page.locator('.home-title')).toHaveText('Introducción a la programación', { timeout: 20_000 });
-  await expect(page.locator('.unit-title')).toHaveText(['Cómo piensa una computadora', 'Variables y expresiones', 'Diagramas de flujo y decisiones']);
-  await expect(page.locator('.topic-card')).toHaveCount(6);
+  await expect(page.locator('.unit-title')).toHaveText(['Cómo piensa una computadora', 'Variables y expresiones', 'Diagramas de flujo y decisiones', 'Ciclos y subprocesos']);
+  await expect(page.locator('.topic-card')).toHaveCount(8);
   await axe(page);
 });
 
@@ -156,4 +158,58 @@ test('del diagrama al pseudocódigo: los huecos en un bloque de código y dos pa
   await checkButton(page).click();
   await expect(feedback(page)).toContainText('Correcto');
   await axe(page);
+});
+
+test('cuántas vueltas: una vuelta de más se explica y la solución rastrea el ciclo', async ({ page }) => {
+  let id = '';
+  for (let s = 1; s < 100 && !id; s++) { const a = makeExercise('ir-count', 2, s).answer; if (a.kind === 'number' && a.traps?.length) id = `ir-count/2/${s}`; }
+  expect(id).not.toBe('');
+  const ex = exOf(id), a = ex.answer;
+  if (a.kind !== 'number' || !a.traps?.length) throw new Error('se esperaba un número con trampa');
+  await openExercise(page, id);
+  await typeAnswer(page, a.traps[0].value.toString());
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText(a.traps[0].message.replace(/`/g, '').slice(0, 12));
+  await typeAnswer(page, ex.answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('Correcto');
+  if (!(await page.locator('.solution').isVisible())) await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution table').first()).toBeVisible();
+  await axe(page);
+});
+
+test('contadores y acumuladores: el hueco en el pseudocódigo y la opción correcta', async ({ page }) => {
+  const id = 'ir-acc/1/4';
+  const ex = exOf(id), a = ex.answer;
+  if (a.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, id);
+  const lines = page.locator('ul.given.lines');
+  await expect(lines).toBeVisible();
+  await expect(lines).toContainText('________');
+  await page.locator(`button.choice[data-choice="${a.options.find(o => o.id !== a.correct)!.id}"]`).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await page.locator(`button.choice[data-choice="${a.correct}"]`).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('subprocesos: creer que el parámetro cambia la variable original se explica', async ({ page }) => {
+  let id = '';
+  for (let s = 1; s < 200 && !id; s++) { const a = makeExercise('is-call', 4, s).answer; if (a.kind === 'output' && a.traps?.some(t => t.message.includes('copia'))) id = `is-call/4/${s}`; }
+  expect(id).not.toBe('');
+  const a = exOf(id).answer;
+  if (a.kind !== 'output') throw new Error('se esperaba salida');
+  const trap = a.traps!.find(t => t.message.includes('copia'))!;
+  await openExercise(page, id);
+  await page.locator('textarea.output-field').fill(trap.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('copia');
+  await page.locator('textarea.output-field').fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toContainText('Correcto');
+  if (!(await page.locator('.solution').isVisible())) await page.getByRole('button', { name: /Solución/ }).click();
+  await expect(page.locator('.solution')).toContainText('Llamada');
 });

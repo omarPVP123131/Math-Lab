@@ -3,7 +3,7 @@
 // versiones en C, C++, Java, Python y Rust, la salida oficial (el intérprete) y el rastreo paso a paso.
 import type { CodeListing, Exercise, FlowSpec, ProofPart, Step, TableSpec } from '../types';
 import type { Rng } from '../rng';
-import { listing, listingOf, run, valStr, type Expr, type Program, type RunResult, type Stmt } from '../programming/lang';
+import { listing, listingOf, run, valStr, type CallRow, type Expr, type Program, type RunResult, type Stmt, type TraceRow } from '../programming/lang';
 import { emitPseudo, ps, pseudoTexts } from '../programming/pseudo';
 import { Q } from '../../core/numbers/rational';
 import { c, choiceSpec, execStep, outputTex, type Base } from '../programming/shared';
@@ -200,4 +200,109 @@ export function decisionText(d: Decision): string {
  *  condiciones largas). `rows`: [opción, por qué falla]. */
 export function counterSteps(intro: string, rows: string[][]): Step[] {
   return rows.map(([o, why], i) => ({ text: `${i ? '' : `${intro} `}${o} no: ${why.charAt(0).toLowerCase()}${why.slice(1)}` }));
+}
+
+// ── Desde 0.58.0 (Unidad 4) ───────────────────────────────────────────────────────
+
+/**
+ * Tabla de rastreo de un ciclo en pseudocódigo: una fila por cada vez que se revisa la condición, con los
+ * valores en ese momento. En Mientras y Para la condición se revisa antes de cada vuelta y `Escribe` es lo que
+ * escribe la vuelta que empieza; en Repetir … Hasta Que (`until`) se revisa al final de cada vuelta, la
+ * columna muestra la condición de salida (`cond` es su texto) y `Escribe` es lo que escribió esa vuelta.
+ */
+export function loopTable(rows: TraceRow[], vars: string[], o: { cond: string; until?: boolean; out?: boolean; max?: number }): TableSpec {
+  const max = o.max ?? 12;
+  const said = (k: number) => {
+    const d = o.until ? rows[k].out.slice(k ? rows[k - 1].out.length : 0) : rows[k].cond && rows[k + 1] ? rows[k + 1].out.slice(rows[k].out.length) : '';
+    return d ? c(d.replace(/\n/g, '↵')) : '—';
+  };
+  const idx = rows.map((_, k) => k);
+  const shown: (number | null)[] = rows.length > max ? [...idx.slice(0, max - 2), null, rows.length - 1] : idx;
+  const head = ['#', ...vars.map(c), c(o.cond), ...(o.out ? ['Escribe'] : [])];
+  return {
+    head,
+    rows: shown.map(k => (k === null ? head.map(() => '…')
+      : [`${k + 1}`, ...rows[k].vals.map(x => valStr(x)), (o.until ? !rows[k].cond : rows[k].cond) ? 'verdadera' : 'falsa', ...(o.out ? [said(k)] : [])])),
+  };
+}
+
+/** Salida en un renglón (↵ separa los renglones), recortada para que quepa en el celular. */
+const clip = (out: string, max = 26) => { const t = out.replace(/\n/g, '↵'); return t.length > max ? `${t.slice(0, max - 1)}…` : t; };
+/** Salida de un programa para explicar una opción: el texto, «nunca termina» o «falla». */
+function outcome(p: Stmt[] | Program, input: number[]): { out: string | null; why: string } {
+  try {
+    const out = run(p, { input }).out.replace(/\n+$/, '');
+    return { out, why: out ? `escribe ${c(clip(out))}` : 'no escribe nada' };
+  } catch (e) {
+    const m = e instanceof Error ? e.message : '';
+    return { out: null, why: /pasos/.test(m) ? 'el ciclo nunca termina' : /datos|entrada|input/i.test(m) ? 'pide más datos de los que hay' : `el algoritmo falla (${m})` };
+  }
+}
+
+/**
+ * Completar el hueco de un algoritmo: `variants[0]` es el algoritmo correcto y los demás, el mismo con otra
+ * cosa en un renglón (cada variante debe diferir del correcto en exactamente un renglón del pseudocódigo).
+ * El renglón se muestra con un hueco en la parte que cambia y las opciones son esas partes. Cada opción
+ * equivocada se refuta ejecutándola con los datos de prueba (`inputs`), salvo que traiga su `why`.
+ */
+export function blankChoice(r: Rng, base: Base, o: {
+  variants: { p: Stmt[] | Program; why?: string }[]; name: string; inputs: number[][]; prompt: string;
+  hints: string[]; note: string; counterIntro?: string;
+}): Exercise {
+  const blank = '________';
+  const texts = o.variants.map(x => (Array.isArray(x.p) ? emitPseudo({ funcs: [], main: x.p }, true, o.name) : emitPseudo(x.p, true, o.name)).split('\n'));
+  const ref = texts[0];
+  let at = -1;
+  for (const t of texts.slice(1)) {
+    if (t.length !== ref.length) throw new Error(`${base.type}: una variante cambia el número de renglones`);
+    const diff = t.map((l, i) => (l !== ref[i] ? i : -1)).filter(i => i >= 0);
+    if (diff.length !== 1 || (at >= 0 && diff[0] !== at)) throw new Error(`${base.type}: una variante cambia ${diff.length} renglones (${diff.join(', ')})`);
+    at = diff[0];
+  }
+  const lines = texts.map(t => t[at]);
+  // Parte común al principio: hasta una flecha o una palabra clave (Mientras, Hasta Que, Si, Escribir, Hasta,
+  // Paso), para que el hueco no parta una expresión. Al final, solo palabras clave (Hacer, Entonces).
+  let common = 0;
+  while (common < lines[0].length && lines.every(l => l[common] === lines[0][common])) common++;
+  let pre = lines[0].length - lines[0].trimStart().length;
+  for (let k = pre; k <= common; k++) if (/(<- |\b(?:Mientras|Que|Si|Escribir|Hasta|Paso) )$/.test(lines[0].slice(0, k))) pre = k;
+  const tail = lines[0].match(/(?: (?:Hacer|Entonces))$/);
+  const suf = tail && lines.every(l => l.endsWith(tail[0])) ? tail[0].length : 0;
+  const mid = (l: string) => l.slice(pre, l.length - suf).trim();
+  const opts = lines.map(mid);
+  if (opts.some(x => !x) || new Set(opts).size !== opts.length) throw new Error(`${base.type}: opciones vacías o repetidas`);
+  const given = ref.map((l, i) => (i === at ? `${l.slice(0, pre)}${blank}${l.slice(l.length - suf)}` : l));
+  const good = o.inputs.map(inp => outcome(o.variants[0].p, inp));
+  if (good.some(g => g.out === null)) throw new Error(`${base.type}: el algoritmo correcto falla`);
+  const rows = o.variants.slice(1).map((x, k) => {
+    if (x.why) return [c(opts[k + 1]), x.why];
+    for (let j = 0; j < o.inputs.length; j++) {
+      const w = outcome(x.p, o.inputs[j]);
+      if (w.out !== good[j].out) return [c(opts[k + 1]), `${o.inputs[j].length ? `Si ${typed(o.inputs[j])}, ${w.why}` : `Con esa opción, ${/^el /.test(w.why) ? w.why : `el algoritmo ${w.why}`}`}, pero debería escribir ${c(clip(good[j].out!))}.`];
+    }
+    throw new Error(`${base.type}: la opción ${opts[k + 1]} no se distingue con los datos de prueba`);
+  });
+  return introChoice(r, base, {
+    prompt: o.prompt,
+    given: numberedLines(given.filter(l => l.trim())),
+    correct: c(opts[0]), wrongs: opts.slice(1).map(c),
+    hints: o.hints,
+    steps: [
+      { text: `${o.note} En el hueco va ${c(opts[0])}.` },
+      ...counterSteps(o.counterIntro ?? 'Cada opción equivocada falla con algún dato (un contraejemplo).', rows),
+      { text: 'El algoritmo completo, en pseudocódigo y en los cinco lenguajes:', code: introListing(o.variants[0].p, o.name) },
+    ],
+  });
+}
+
+/** Tabla de las llamadas a funciones: la llamada con los valores que reciben los parámetros y lo que regresa. */
+export function callsTable(calls: CallRow[], max = 10): TableSpec {
+  const shown = calls.slice(0, max);
+  return {
+    head: ['Llamada', 'Regresa'],
+    rows: [
+      ...shown.map(k => [c(`${k.f}(${k.args.map(a => (typeof a === 'string' ? a : valStr(a))).join(', ')})`), k.ret ? c(valStr(k.ret)) : '— (SubProceso)']),
+      ...(calls.length > max ? [['…', '…']] : []),
+    ],
+  };
 }

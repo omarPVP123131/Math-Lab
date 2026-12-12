@@ -8,4 +8,6 @@ export const introLoaders: Record<IntroTopic, () => Promise<readonly Generator[]
   operators: () => import('./operators-index').then(m => m.operatorsGenerators),
   flowcharts: () => import('./flowcharts-index').then(m => m.flowchartsGenerators),
   decisions: () => import('./decisions-index').then(m => m.decisionsGenerators),
+  repetition: () => import('./repetition-index').then(m => m.repetitionGenerators),
+  subprocesses: () => import('./subprocesses-index').then(m => m.subprocessesGenerators),
 };

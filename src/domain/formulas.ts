@@ -265,6 +265,19 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     c('Contraria de una condición', 'NO (a >= b)       es   a < b\nNO (a = b)        es   a <> b\nNO (p Y q)        es   NO p O NO q\nNO (p O q)        es   NO p Y NO q', 'Leyes de De Morgan: al negar, cada parte se niega y Y se vuelve O (y al revés).'),
     c('Rangos y múltiplos', 'n >= 10 Y n <= 20    // n entre 10 y 20\nn < 10 O n > 20      // fuera de ese rango\nn MOD 3 = 0          // n es múltiplo de 3\nn MOD 2 <> 0         // n es impar'),
   ],
+  repetition: [
+    c('Mientras', 'i <- 1\nMientras i <= 5 Hacer\n    Escribir i\n    i <- i + 1\nFinMientras', 'Revisa la condición antes de cada vuelta: si es falsa desde el principio, no da ninguna. Algo dentro del ciclo debe hacerla falsa algún día.'),
+    c('Repetir … Hasta Que', 'Repetir\n    Leer x\n    suma <- suma + x\nHasta Que x = 0', 'Revisa la condición al final y termina cuando es verdadera: siempre da al menos una vuelta.'),
+    c('Para', 'Para i <- 1 Hasta 10 Hacer            // 1, 2, …, 10\nPara i <- 0 Hasta 20 Con Paso 5 Hacer  // 0, 5, 10, 15, 20\nPara i <- 9 Hasta 1 Con Paso -2 Hacer  // 9, 7, 5, 3, 1', 'Los dos extremos se incluyen. Con paso 1 da b − a + 1 vueltas; con paso k, trunc((b − a) / k) + 1.'),
+    c('Contador y acumulador', 'cont <- 0       // contador: aumenta 1\nsuma <- 0       // acumulador de sumas\nprod <- 1       // acumulador de productos\n...\ncont <- cont + 1\nsuma <- suma + x\nprod <- prod * x', 'Se inicializan antes del ciclo y se actualizan dentro. Para el mayor, se empieza con el primer dato, no con 0.'),
+    c('Ciclos anidados', 'Para i <- 1 Hasta 3 Hacer\n    Para j <- 1 Hasta 4 Hacer\n        Escribir "*" Sin Saltar\n    FinPara\n    Escribir ""\nFinPara', 'El de adentro da todas sus vueltas en cada vuelta del de afuera: 3 × 4 = 12 asteriscos.'),
+  ],
+  subprocesses: [
+    c('Funcion', 'Funcion resultado <- area(base, alto)\n    resultado <- base * alto\nFinFuncion\n...\nx <- area(3, 4)    // x recibe 12', 'Regresa el valor de resultado, que ocupa el lugar de la llamada: se puede guardar, escribir o usar en una expresión.'),
+    c('SubProceso', 'SubProceso linea(n)\n    Para k <- 1 Hasta n Hacer\n        Escribir "*" Sin Saltar\n    FinPara\n    Escribir ""\nFinSubProceso\n...\nlinea(5)            // se llama como una instrucción', 'No regresa nada: x <- linea(5) es un error.'),
+    c('Parámetros y argumentos', 'Funcion resultado <- resta(a, b)    // a y b: parámetros\n...\nEscribir resta(10, 3)               // 10 y 3: argumentos -> 7\nEscribir resta(3, 10)               // -7', 'Se asignan por posición: el primer argumento al primer parámetro, aunque las variables se llamen distinto.'),
+    t('Paso por valor', 'El parámetro recibe una **copia** del valor del argumento: si el subproceso cambia su parámetro, la variable del algoritmo principal no cambia. Las variables definidas dentro de un subproceso (locales) solo existen mientras se ejecuta.'),
+  ],
   expressions: [
     c('Precedencia (de mayor a menor)', '1. ( )  [ ]  .\n2. unarios: !  -  ++  --  (tipo)\n3. *  /  %\n4. +  -\n5. <  <=  >  >=\n6. ==  !=\n7. &&\n8. ||\n9. ?:\n10. =  +=  -=  *=  /='),
     c('División entera', 'C, C++, Java, Rust:\n  7 / 2 == 3      7 / 2.0 == 3.5\nPython:\n  7 // 2 == 3     7 / 2 == 3.5', 'Entre enteros se trunca hacia cero (Python con // redondea hacia abajo).'),

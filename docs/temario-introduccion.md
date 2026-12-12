@@ -59,7 +59,7 @@ Cada tema tiene tres tipos de ejercicio con los cuatro niveles (Básico, Normal,
 | 0.55.0 | Materia nueva, escritor de pseudocódigo e instrucción `Leer` (en los seis lenguajes) y Unidad 1 |
 | 0.56.0 | Unidad 2 (y corrección de los paréntesis de `trunc( )` en el pseudocódigo) |
 | 0.57.0 | Unidad 3 (diagramas de flujo dibujados del mismo árbol) |
-| 0.58.0 | Unidad 4 |
+| 0.58.0 | Unidad 4 (tabla de rastreo de ciclos y tabla de llamadas) |
 | 0.59.0 | Unidad 5 |
 
 Después sigue **Programación 2**: primero estructuras de datos (memoria dinámica, listas enlazadas, pilas,

@@ -6,6 +6,23 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.58.0] — 2026-12-12
+
+**Introducción a la programación: Unidad 4, ciclos y subprocesos.**
+
+### Añadido
+
+- **Unidad 4. Ciclos y subprocesos**, con los cuatro niveles en cada tipo; cada algoritmo, en pseudocódigo y en C, C++, Java, Python y Rust:
+  - **Estructuras de repetición**:
+    - **¿Cuántas vueltas da?** (`ir-count`): `Para` de uno en uno y `Mientras` con `<` o `<=`; `Con Paso` hacia arriba y hacia abajo; contadores que se multiplican o se dividen, `Repetir` que da al menos una vuelta y dos variables que se acercan; en Difícil, cuántos asteriscos escriben dos ciclos anidados (rectángulo y triángulos). La solución rastrea el ciclo en una tabla, y las respuestas típicas equivocadas (una vuelta de más o de menos, olvidar el paso, sumar en lugar de multiplicar los ciclos anidados) tienen su explicación.
+    - **Prueba de escritorio de un ciclo** (`ir-trace`): qué escribe un algoritmo con un ciclo con los datos dados (cuenta regresiva, tablas, centinela con `Repetir`, paso, cifras de un número, el mayor, Fibonacci, Euclides, Collatz, triángulo de números, divisores). La solución es la tabla de rastreo vuelta por vuelta, con lo que escribe cada vuelta; en `Repetir` la tabla muestra la condición de `Hasta Que`.
+    - **Contadores y acumuladores** (`ir-acc`): completar la actualización de un contador o un acumulador, su valor inicial (0 para sumar, 1 para multiplicar, el primer dato para el mayor o el menor), la condición de un `Mientras` o de un `Hasta Que` y el límite de un `Para`. Cada opción equivocada se ejecuta con datos de prueba y se muestra lo que escribiría (o que el ciclo nunca termina).
+  - **Subprocesos**:
+    - **Qué escribe** (`is-call`): algoritmos que llaman a funciones (`Funcion`) y subprocesos (`SubProceso`): fórmulas, funciones con `Si` o con ciclos, llamadas dentro de un ciclo, llamadas anidadas y parámetros que se modifican. La solución es la tabla de llamadas con lo que recibe y regresa cada una; los argumentos al revés y creer que el subproceso cambia la variable original tienen su explicación.
+    - **Parámetros y argumentos** (`is-params`): qué valor recibe un parámetro (el argumento se calcula primero), que los argumentos se asignan por posición y no por nombre, el paso por valor y, en Difícil, cuál llamada está bien escrita (número de argumentos, un `SubProceso` no regresa valor, no se le asigna a una llamada).
+    - **Completar el subproceso** (`is-write`): la fórmula que regresa una función, la llamada con sus argumentos en orden, el límite o el valor inicial del ciclo dentro de la función y la condición de un `Si`, refutando cada opción equivocada con datos de prueba.
+- Glosario (`Mientras`, `Repetir`, `Para`, contador y acumulador, prueba de escritorio, `Funcion`, `SubProceso`, parámetros y argumentos, paso por valor) y formulario de los temas nuevos; la calculadora y el simulacro de examen los incluyen.
+
 ## [0.57.0] — 2026-12-12
 
 **Introducción a la programación: Unidad 3, diagramas de flujo y decisiones.**

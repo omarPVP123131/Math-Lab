@@ -1539,6 +1539,51 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'La contraria de `p Y q` es `NO p O NO q`, y la de `p O q` es `NO p Y NO q`: al negar, cada parte se niega y `Y` se vuelve `O` (y al revés). La contraria de `a >= b` es `a < b`.',
     textPattern: /De Morgan/,
   },
+  {
+    id: 'rep-while', section: 'repetition', tex: R`\texttt{Mientras}`, name: 'Mientras … FinMientras',
+    meaning: 'Repite el cuerpo mientras la condición sea verdadera; la revisa **antes** de cada vuelta, así que puede no dar ninguna. Algo dentro del ciclo debe hacerla falsa algún día, o nunca termina. En C, C++, Java y Rust es `while` y en Python `while …:`.',
+    textPattern: /\bMientras\b/,
+  },
+  {
+    id: 'rep-do', section: 'repetition', tex: R`\texttt{Repetir}`, name: 'Repetir … Hasta Que',
+    meaning: 'Ejecuta el cuerpo y **después** revisa la condición de `Hasta Que`: termina cuando es verdadera, así que siempre da al menos una vuelta. En C, C++ y Java es `do { … } while (…)` con la condición contraria; Python y Rust lo escriben con un ciclo infinito y un `break`.',
+    textPattern: /\bRepetir\b|\bHasta Que\b/,
+  },
+  {
+    id: 'rep-for', section: 'repetition', tex: R`\texttt{Para}`, name: 'Para … Hasta … Con Paso',
+    meaning: '`Para i <- a Hasta b` le da a `i` los valores de `a` a `b`, los dos incluidos (b − a + 1 vueltas); `Con Paso k` avanza de k en k (o baja, si k es negativo). En C, C++ y Java es `for (i = a; i <= b; i++)`, en Python `for i in range(a, b + 1)` y en Rust `for i in a..=b`.',
+    textPattern: /\bPara\s+\w+\s*<-|\bCon Paso\b/,
+  },
+  {
+    id: 'rep-acc', section: 'repetition', tex: R`\texttt{suma <- suma + x}`, name: 'Contador y acumulador',
+    meaning: 'Un contador aumenta siempre lo mismo (`cont <- cont + 1`); un acumulador agrega cada dato a lo que ya lleva (`suma <- suma + x`, `prod <- prod * x`). Se inicializan antes del ciclo: en 0 para contar y sumar, en 1 para multiplicar, y con el primer dato para buscar el mayor o el menor.',
+    textPattern: /\bcontador(es)?\b|\bacumulador(es)?\b/,
+  },
+  {
+    id: 'rep-trace', section: 'repetition', tex: R`\texttt{x: 1, 2, 3}`, name: 'Prueba de escritorio',
+    meaning: 'Ejecutar un algoritmo a mano con datos concretos, en una tabla con una columna por variable y un renglón por paso (o por vuelta del ciclo), para saber qué hace o encontrar un error.',
+    textPattern: /prueba de escritorio|\brastre[oa]\b/,
+  },
+  {
+    id: 'sub-func', section: 'subprocesses', tex: R`\texttt{Funcion}`, name: 'Funcion … FinFuncion',
+    meaning: 'Un subproceso que regresa un valor: `Funcion resultado <- area(base, alto)` calcula `resultado`, y la llamada `area(3, 4)` vale lo que quedó en él (12), así que se puede guardar, escribir o usar en una expresión. En C, C++, Java y Rust es una función con `return`; en Python, `def` con `return`.',
+    textPattern: /\bFuncion\b/,
+  },
+  {
+    id: 'sub-proc', section: 'subprocesses', tex: R`\texttt{SubProceso}`, name: 'SubProceso … FinSubProceso',
+    meaning: 'Un subproceso que no regresa nada: hace su trabajo (por ejemplo, escribir) y se llama como una instrucción, `linea(5)`. Guardar o escribir su «resultado» (`x <- linea(5)`) es un error. En C, C++ y Java es una función `void`.',
+    textPattern: /\bSubProceso\b/,
+  },
+  {
+    id: 'sub-params', section: 'subprocesses', tex: R`\texttt{f(a, b)}`, name: 'Parámetros y argumentos',
+    meaning: 'Los parámetros son las variables que aparecen en la definición (`area(base, alto)`); los argumentos son los valores que se pasan en la llamada (`area(3, x + 1)`). Se asignan por posición: el primer argumento al primer parámetro, aunque se llamen distinto.',
+    textPattern: /\bpar[aá]metros?\b|\bargumentos?\b/,
+  },
+  {
+    id: 'sub-value', section: 'subprocesses', tex: R`\texttt{copia}`, name: 'Paso por valor',
+    meaning: 'El parámetro recibe una **copia** del valor del argumento: si el subproceso cambia su parámetro, la variable del algoritmo principal no cambia. Las variables definidas dentro de un subproceso (locales) solo existen mientras se ejecuta.',
+    textPattern: /paso por valor|\buna copia\b/,
+  },
   // ── Programación 1: la notación es el propio código (en el listado y entre comillas invertidas). ──
   {
     id: 'code-text', section: 'general', tex: R`\texttt{x = 5}`, name: 'Código y salida de un programa',
