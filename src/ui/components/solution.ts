@@ -1,6 +1,6 @@
 // Solución paso a paso con revelado progresivo.
 import { announce, focusableWhenScrollable, speechFromHtml } from '../a11y';
-import type { CodeLang, Exercise, TableSpec } from '../../domain/types';
+import type { CodeLang, Exercise, OtherLangs, TableSpec } from '../../domain/types';
 import { h } from '../dom';
 import { rich, tex, texProse, texWrapped } from '../adapters/katex';
 import { vennSvg } from './venn';
@@ -31,15 +31,15 @@ export function Solution(ex: Exercise, lang: CodeLang = 'c', onLang: (l: CodeLan
   const views: ReturnType<typeof CodeView>[] = [];
   const total = ex.steps.length;
   const list = h('ol', { class: 'steps' });
-  // Pasos con otra versión en Python o Rust (byLang): su texto y su tabla se repintan al cambiar de lenguaje.
+  // Pasos con otra versión en otro lenguaje (byLang): su texto y su tabla se repintan al cambiar de lenguaje.
   const repaint: ((l: CodeLang) => void)[] = [];
-  const pick = <T>(base: T, l: CodeLang, alt: T | undefined) => ((l === 'py' || l === 'rs') && alt !== undefined && (!ex.code || ex.code[l]) ? alt : base);
+  const pick = <T>(base: T, l: CodeLang, alt: T | undefined) => (l !== 'c' && alt !== undefined && (!ex.code || ex.code[l] !== undefined) ? alt : base);
   ex.steps.forEach((s, i) => {
-    const text = h('div', { class: 'st', html: rich(pick(s.text, lang, s.byLang?.[lang as 'py']?.text)) });
-    const tableBox = s.table ? h('div', { class: 'st-table', html: tableHtml(pick(s.table, lang, s.byLang?.[lang as 'py']?.table)) }) : null;
+    const text = h('div', { class: 'st', html: rich(pick(s.text, lang, s.byLang?.[lang as OtherLangs]?.text)) });
+    const tableBox = s.table ? h('div', { class: 'st-table', html: tableHtml(pick(s.table, lang, s.byLang?.[lang as OtherLangs]?.table)) }) : null;
     if (s.byLang) repaint.push(l => {
-      text.innerHTML = rich(pick(s.text, l, s.byLang?.[l as 'py']?.text));
-      if (tableBox && s.table) tableBox.innerHTML = tableHtml(pick(s.table, l, s.byLang?.[l as 'py']?.table));
+      text.innerHTML = rich(pick(s.text, l, s.byLang?.[l as OtherLangs]?.text));
+      if (tableBox && s.table) tableBox.innerHTML = tableHtml(pick(s.table, l, s.byLang?.[l as OtherLangs]?.table));
     });
     const li = h('li', { class: 'step', 'data-i': i, tabindex: -1 },
       text,

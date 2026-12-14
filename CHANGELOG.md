@@ -6,6 +6,24 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.59.0] — 2026-12-14
+
+**Introducción a la programación: Unidad 5, del pseudocódigo al lenguaje.** Con ella queda completa la materia.
+
+### Añadido
+
+- **Unidad 5. Del pseudocódigo al lenguaje**, con los cuatro niveles en cada tipo. Desde aquí el alumno trabaja en el lenguaje que elige (C, C++, Java, Python o Rust): las opciones, las explicaciones y la plantilla del editor cambian con la pestaña.
+  - **Del pseudocódigo al lenguaje**:
+    - **La línea equivalente** (`it-line`): al programa le falta la línea que traduce una instrucción del pseudocódigo (`Escribir`, `Leer`, asignación; `trunc`, `MOD` y escrituras de varias partes; la condición de un `Si` o un `Mientras`; en Difícil, el encabezado de un `Para` con paso o hacia abajo). La opción correcta tiene la misma letra en todos los lenguajes. Las equivocadas son líneas que hacen otra cosa, comprobadas al ejecutarlas con datos de prueba, o errores de escritura propios de cada lenguaje.
+    - **Errores típicos** (`it-errors`): en cada lenguaje, una línea del programa tiene un error típico de ese lenguaje: `=` en lugar de `==`, el `;` o los dos puntos que faltan, la sangría en Python, `/` en Python, `scanf` sin `&`, `MOD`, `<>` o `<-` del pseudocódigo, `range` o `a..b` sin el límite, mayúsculas. La solución da la línea corregida y el programa corregido en pseudocódigo y en cada lenguaje.
+    - **Traducir a código** (`it-write`): se traduce una función en pseudocódigo. La plantilla trae la firma y lo ya traducido, y lo que falta va como comentarios con las líneas del pseudocódigo. Se califica con casos de prueba.
+  - **Primeros programas** (`ip-seq`, `ip-dec`, `ip-loop`): escribir funciones cortas con una fórmula, con decisiones y con ciclos, calificadas con casos de prueba. En Básico y Normal la plantilla trae los pasos como comentarios; en Intermedio, una pista; en Difícil, solo la firma.
+- Glosario (traducir una instrucción, errores típicos, sangría en Python, salto de línea en una cadena, caso de prueba y plantilla guiada) y formulario de los temas nuevos; la calculadora y el simulacro de examen los incluyen.
+
+### Cambiado
+
+- Los pasos de la solución con una versión distinta por lenguaje (`byLang`) admiten también C++ y Java, y el modo sin interfaz nombra cada lenguaje («C++», «Python») en las opciones y en los pasos de la solución, en lugar de su clave (`cpp`, `py`).
+
 ## [0.58.0] — 2026-12-12
 
 **Introducción a la programación: Unidad 4, ciclos y subprocesos.**

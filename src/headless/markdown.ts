@@ -4,6 +4,8 @@ import type { Catalog, ExerciseView, GlossaryView, HintView, SolutionView, Valid
 import type { ImportView, StatsView, SubmitView } from './session';
 import { SECTION_LABEL } from '../domain/glossary';
 import type { CodeListing, TableSpec } from '../domain/types';
+/** Nombre de cada lenguaje en el texto (otra versión de un paso, opciones con código). */
+const LANG_NAME: Record<string, string> = { c: 'C', cpp: 'C++', java: 'Java', py: 'Python', rs: 'Rust' };
 
 export interface MdContext {
   /** añade sugerencias de comandos de la CLI */
@@ -53,7 +55,7 @@ export function mdExercise(v: ExerciseView, ctx: MdContext = {}): string {
   if (v.audio) out.push('', `- Audio (en la web se escucha; aquí, sus notas): ${v.audio}`);
   out.push('', '## Cómo responder', '');
   if (v.answer.options) {
-    out.push('Opciones:', ...v.answer.options.map(o => `- \`${o.id}\`: ${o.label}${o.langLabel ? ` (${Object.entries(o.langLabel).map(([l, x]) => `${l === 'py' ? 'Python' : 'Rust'}: ${x}`).join('; ')})` : ''}`));
+    out.push('Opciones:', ...v.answer.options.map(o => `- \`${o.id}\`: ${o.label}${o.langLabel ? ` (${Object.entries(o.langLabel).map(([l, x]) => `${LANG_NAME[l] ?? l}: ${x}`).join('; ')})` : ''}`));
   }
   for (const f of v.answer.fields) {
     out.push(`- Campo \`${f.key}\` (${f.label}): ${f.format}`, ...(f.examples.length ? [`  Ejemplos: ${f.examples.map(e => `\`${e}\``).join(', ')}`] : []));
@@ -148,7 +150,7 @@ export function mdSolution(s: SolutionView): string {
     if (st.table) out.push('', ...tableLines(st.table, '   '));
     if (st.code) out.push('', ...codeLines(st.code, '   '));
     for (const [l, v] of Object.entries(st.byLang ?? {})) {
-      const name = l === 'py' ? 'Python' : 'Rust';
+      const name = LANG_NAME[l] ?? l;
       if (v.text) out.push('', `   - En ${name}: ${v.text}`);
       if (v.table) out.push('', ...(v.text ? [] : [`   - En ${name}:`, '']), ...tableLines(v.table, '   '));
     }

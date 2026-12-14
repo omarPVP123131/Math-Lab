@@ -346,5 +346,46 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as const) for (let seed = 1; 
   ok(new Set(a.tests.map(t => JSON.stringify(t.args))).size === a.tests.length, `${name}: pruebas sin repetir`);
 }
 ok(pyCount >= 0.9 * ids.length * 3 * N, 'casi todos los ejercicios se ofrecen en Python', pyCount);
+// ── Introducción, Unidad 5 (0.59.0): traducción y primeros programas, en el lenguaje que se elija ──
+const LANGS5 = ['c', 'cpp', 'java', 'py', 'rs'] as const;
+const u5 = GENERATORS.filter(g => g.topic === 'translate' || g.topic === 'firstprogs').map(g => g.id);
+ok(u5.join() === 'it-line,it-errors,it-write,ip-seq,ip-dec,ip-loop', 'tipos de la Unidad 5', u5);
+const N5 = Number(process.env.N5 ?? 25);
+for (const id of u5) for (const d of [1, 2, 3, 4] as const) for (let seed = 1; seed <= N5; seed++) {
+  const ex = makeExercise(id, d, seed);
+  const a = ex.answer;
+  const name = `${id}/${d}/${seed}`;
+  if (a.kind === 'choice') {
+    // Opciones en cada lenguaje: cuatro distintas, la correcta con la misma letra; el listado, en todos.
+    ok(check(a, { choice: a.correct }).status === 'correct', `${name}: la correcta se califica bien`);
+    for (const l of LANGS5) {
+      const labels = a.options.map(o => o.langLabel?.[l] ?? o.label);
+      ok(a.options.length === 4 && new Set(labels).size === 4, `${name} (${l}): cuatro opciones distintas`, labels);
+      ok(ex.code?.[l] !== undefined, `${name} (${l}): listado`);
+    }
+    ok(ex.code?.ps !== undefined && ex.steps.length >= 2, `${name}: pseudocódigo y explicación`);
+    continue;
+  }
+  if (a.kind !== 'code') { ok(false, `${name}: respuesta de tipo choice o code`); continue; }
+  const sol = ex.steps.find(s => s.code)?.code;
+  ok(sol && a.tests.length >= 4, `${name}: solución y al menos 4 pruebas`);
+  if (!sol) continue;
+  for (const l of LANGS5) {
+    const src = sol[l], st = a.starter[l];
+    ok(src !== undefined && st !== undefined, `${name} (${l}): solución y plantilla`);
+    if (src === undefined || st === undefined) continue;
+    const r = checkCode(a, src, l);
+    ok(r.status === 'correct', `${name} (${l}): la solución pasa`, r.message);
+    ok(st.includes(`${a.fn}(`) && checkCode(a, st, l).status !== 'correct', `${name} (${l}): la plantilla tiene la firma y no pasa`);
+    // La guía de la plantilla: comentarios con el pseudocódigo (it-write), pasos (Básico y Normal) o pista (Intermedio).
+    const cm = l === 'py' ? '#' : '//';
+    if (id === 'it-write') ok(st.split('\n').some(x => x.trim().startsWith(cm + ' ')), `${name} (${l}): lo que falta, como comentarios`);
+    else if (d <= 2) ok(st.includes(`${cm} 1. `), `${name} (${l}): los pasos en la plantilla`, st);
+    else if (d === 3) ok(st.includes(`${cm} Pista: `), `${name} (${l}): la pista en la plantilla`, st);
+    else ok(!st.includes(`${cm} 1. `) && !st.includes('Pista:'), `${name} (${l}): sin guía en Difícil`);
+  }
+  ok(new Set(a.tests.map(t => JSON.stringify(t.args))).size === a.tests.length, `${name}: pruebas sin repetir`);
+}
+
 console.log(`escritura de programas: ${checks} comprobaciones, ${fails} fallos`);
 if (fails) process.exit(1);

@@ -1584,6 +1584,36 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'El parámetro recibe una **copia** del valor del argumento: si el subproceso cambia su parámetro, la variable del algoritmo principal no cambia. Las variables definidas dentro de un subproceso (locales) solo existen mientras se ejecuta.',
     textPattern: /paso por valor|\buna copia\b/,
   },
+  {
+    id: 'tr-line', section: 'translate', tex: R`\texttt{x <- a + b}\;\to\;\texttt{x = a + b;}`, name: 'Traducir una instrucción',
+    meaning: 'Cada instrucción del pseudocódigo tiene su equivalente en el lenguaje: `<-` es `=`, `MOD` es `%`, `trunc(a / b)` es `a / b` entre enteros (`//` en Python), `=` y `<>` en una condición son `==` y `!=`, y `Y`, `O`, `NO` son `&&`, `||`, `!` (`and`, `or`, `not` en Python). Se traduce línea por línea, con cuidado de que haga **lo mismo**, no solo de que se parezca.',
+    textPattern: /\btraduc/i, commands: [R`\to`],
+  },
+  {
+    id: 'tr-errors', section: 'translate', tex: R`\texttt{if (x = 0)}`, name: 'Errores típicos al traducir',
+    meaning: 'Un solo `=` en una condición (en C y C++ asigna, y la condición casi siempre es verdadera); el `;` que falta en C, C++, Java y Rust; los dos puntos y la sangría del bloque en Python; `/` en Python, que da decimales; `scanf` sin `&`; dejar `MOD`, `<>` o `<-` del pseudocódigo; y las mayúsculas (`System`, no `system`), que en todos estos lenguajes importan.',
+    textPattern: /error típico|errores típicos/,
+  },
+  {
+    id: 'tr-indent', section: 'translate', tex: R`\texttt{while n > 0:}`, name: 'Sangría en Python',
+    meaning: 'En Python no hay llaves: el bloque de un `if`, `while`, `for` o `def` empieza con los dos puntos `:` y son las líneas con más sangría que siguen. Una línea sin la sangría ya no es parte del bloque (y una sangría de más es un error).',
+    textPattern: /\bsangría\b/,
+  },
+  {
+    id: 'tr-escape', section: 'translate', tex: R`\texttt{"\textbackslash{}n"}`, name: 'Salto de línea en una cadena',
+    meaning: 'Dentro de una cadena, `\\n` es un solo carácter: el salto de línea. `printf` de C solo salta de renglón si se escribe; `println` (Java, Rust), `endl` (C++) y `print` (Python) lo agregan solos, como el `Escribir` del pseudocódigo.',
+    commands: [R`\textbackslash`],
+  },
+  {
+    id: 'fp-test', section: 'firstprogs', tex: R`\texttt{esPar(14)}\;\to\;\texttt{1}`, name: 'Caso de prueba',
+    meaning: 'Una llamada con argumentos concretos y el valor que debe regresar. Tu función se ejecuta con todos los casos, incluidos los extremos (0, 1, el límite exacto), y es correcta si da lo esperado en cada uno.',
+    commands: [R`\to`],
+  },
+  {
+    id: 'fp-template', section: 'firstprogs', tex: R`\texttt{// 1. …}`, name: 'Plantilla guiada',
+    meaning: 'El código con que empieza el editor: la firma de la función, ya escrita en el lenguaje elegido, y, según el nivel, los pasos como comentarios (Básico y Normal) o una pista (Intermedio). Los comentarios no se ejecutan: debajo de cada uno va su código.',
+    textPattern: /\bplantilla\b/,
+  },
   // ── Programación 1: la notación es el propio código (en el listado y entre comillas invertidas). ──
   {
     id: 'code-text', section: 'general', tex: R`\texttt{x = 5}`, name: 'Código y salida de un programa',

@@ -3882,6 +3882,233 @@ Respuesta: $\texttt{base * alto}$ · 5 pasos de solución · 2 pistas
 
 Respuesta: $\texttt{divisores(a) = 2}$ · 5 pasos de solución · 2 pistas
 
+## Del pseudocódigo al lenguaje
+
+Notación del tema: [glosario](glosario.md#del-pseudocódigo-al-lenguaje).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `it-line` | La línea equivalente | Opción múltiple |
+| `it-errors` | Encuentra el error | Opción múltiple |
+| `it-write` | Traducir a código | Función en C, C++ o Java (verificada con casos de prueba) |
+
+### La línea equivalente (`it-line`)
+
+Elegir, en el lenguaje que se elija (C, C++, Java, Python o Rust), la línea que traduce una instrucción del pseudocódigo: Escribir, Leer y asignaciones; fórmulas con trunc y MOD; la condición de un Si o de un Mientras; el encabezado de un Para. Las opciones equivocadas hacen otra cosa o tienen un error típico del lenguaje, y cada una se explica.
+
+**Ejemplo, nivel Básico** — `it-line/1/7`
+
+> - Las opciones se ven en el lenguaje de la pestaña que elijas (C, C++, Java, Python o Rust).
+>
+> Al programa le falta la línea que traduce `Escribir "Resultado: ", res`. ¿Cuál va en el hueco?
+
+Respuesta: $\texttt{printf("Resultado:~\%d\textbackslash{}n",~res);}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `it-line/4/7`
+
+> - Las opciones se ven en el lenguaje de la pestaña que elijas (C, C++, Java, Python o Rust).
+>
+> Al programa le falta la línea que traduce `Para i <- n Hasta 1 Con Paso -1 Hacer`. ¿Cuál va en el hueco?
+
+Respuesta: $\texttt{for~(int~i~=~n;~i~>=~1;~i--)~\{}$ · 3 pasos de solución · 2 pistas
+
+### Encuentra el error (`it-errors`)
+
+Encontrar la línea con un error típico en un programa escrito en el lenguaje que se elija: punto y coma, = contra ==, paréntesis, dos puntos y sangría en Python, MOD, <> o <- del pseudocódigo, división entera, range que no incluye el límite, scanf sin &, cin al revés, mayúsculas. La solución explica el error y da la línea corregida.
+
+**Ejemplo, nivel Básico** — `it-errors/1/7`
+
+> - Cada lenguaje tiene su propio error: cambia de pestaña para ver el programa en otro.
+>
+> En el lenguaje que elijas, una línea del programa tiene un error típico: no compila, falla al ejecutarse o no hace lo que dice el pseudocódigo. ¿Cuál es?
+
+Respuesta: $\texttt{printf("Resultado:~\%d\textbackslash{}n",~res)}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `it-errors/4/7`
+
+> - Cada lenguaje tiene su propio error: cambia de pestaña para ver el programa en otro.
+>
+> En el lenguaje que elijas, una línea del programa tiene un error típico: no compila, falla al ejecutarse o no hace lo que dice el pseudocódigo. ¿Cuál es?
+
+Respuesta: $\texttt{scanf("\%d",~p);}$ · 4 pasos de solución · 2 pistas
+
+### Traducir a código (`it-write`)
+
+Traducir una función del pseudocódigo al lenguaje que se elija (C, C++, Java, Python o Rust), con plantilla guiada: la firma ya escrita y el pseudocódigo que falta como comentarios. Se califica ejecutándola con casos de prueba. Básico: una fórmula (falta una línea); normal: una decisión; intermedio: un ciclo con acumulador; difícil: ciclo y decisión, sin nada traducido.
+
+**Ejemplo, nivel Básico** — `it-write/1/7`
+
+> - **1.** `Funcion resultado <- perimetro(a, b)`
+> - **2.** `    // a: Entero, b: Entero; regresa Entero`
+> - **3.** `    Definir resultado Como Entero`
+> - **4.** `    Definir p Como Entero`
+> - **5.** `    p <- 2 * (a + b)`
+> - **6.** `    resultado <- p`
+> - **7.** `FinFuncion`
+>
+> Traduce la función `perimetro` del pseudocódigo al lenguaje que elijas. En el editor está la plantilla: la firma y lo ya traducido; lo que falta está como comentarios. Por ejemplo, `perimetro(1, 29)` regresa `60` y `perimetro(16, 10)` regresa `52`. Se prueba con 6 casos.
+
+Respuesta: $\begin{array}{l}\texttt{perimetro(1,~29)}\;\to\;\texttt{60} \\[2pt] \texttt{perimetro(16,~10)}\;\to\;\texttt{52} \\[2pt] \texttt{perimetro(1,~1)}\;\to\;\texttt{4} \\[2pt] \texttt{perimetro(0,~5)}\;\to\;\texttt{10} \\[2pt] \texttt{perimetro(12,~7)}\;\to\;\texttt{38} \\[2pt] \texttt{perimetro(100,~3)}\;\to\;\texttt{206}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `it-write/4/7`
+
+> - **1.** `Funcion resultado <- cuentaMultiplos(n, k)`
+> - **2.** `    // n: Entero, k: Entero; regresa Entero`
+> - **3.** `    Definir resultado Como Entero`
+> - **4.** `    Definir c Como Entero`
+> - **5.** `    c <- 0`
+> - **6.** `    Definir i Como Entero`
+> - **7.** `    Para i <- 1 Hasta n Hacer`
+> - **8.** `        Si i MOD k = 0 Entonces`
+> - **9.** `            c <- c + 1`
+> - **10.** `        FinSi`
+> - **11.** `    FinPara`
+> - **12.** `    resultado <- c`
+> - **13.** `FinFuncion`
+>
+> Traduce la función `cuentaMultiplos` del pseudocódigo al lenguaje que elijas. En el editor está la plantilla: la firma, con todo el pseudocódigo como comentarios. Por ejemplo, `cuentaMultiplos(7, 9)` regresa `0` y `cuentaMultiplos(30, 9)` regresa `3`. Se prueba con 6 casos.
+
+Respuesta: $\begin{array}{l}\texttt{cuentaMultiplos(7,~9)}\;\to\;\texttt{0} \\[2pt] \texttt{cuentaMultiplos(30,~9)}\;\to\;\texttt{3} \\[2pt] \texttt{cuentaMultiplos(1,~1)}\;\to\;\texttt{1} \\[2pt] \texttt{cuentaMultiplos(10,~3)}\;\to\;\texttt{3} \\[2pt] \texttt{cuentaMultiplos(12,~9)}\;\to\;\texttt{1} \\[2pt] \texttt{cuentaMultiplos(30,~5)}\;\to\;\texttt{6}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función segundos en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 6 casos de prueba. Ejemplos: `#include <stdio.h>
+
+int segundos(int h, int m) {
+    int t;
+    // t <- h * 3600 + m * 60
+    return t;
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`, `rs`.
+
+## Primeros programas
+
+Notación del tema: [glosario](glosario.md#primeros-programas).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `ip-seq` | Cálculos en secuencia | Función en C, C++ o Java (verificada con casos de prueba) |
+| `ip-dec` | Programas con decisiones | Función en C, C++ o Java (verificada con casos de prueba) |
+| `ip-loop` | Programas con ciclos | Función en C, C++ o Java (verificada con casos de prueba) |
+
+### Cálculos en secuencia (`ip-seq`)
+
+Escribir, en el lenguaje que se elija, una función que calcula con una fórmula: perímetro, minutos, cambio, promedio (básico, con los pasos en la plantilla); precio con descuento, grados Fahrenheit, horas, área (normal e intermedio); minutos sobrantes, cifras al revés, suma de cifras, billetes (difícil, sin guía). Se califica con casos de prueba.
+
+**Ejemplo, nivel Básico** — `ip-seq/1/7`
+
+> - La plantilla del editor trae la firma y los pasos, como comentarios, en el lenguaje que elijas.
+> - Ejemplo: `perimetro(2, 20)` devuelve `44`.
+> - Ejemplo: `perimetro(11, 7)` devuelve `36`.
+> - Además de los ejemplos, se prueba con otros casos (6 en total), incluidos los extremos.
+>
+> Escribe la función `perimetro`, que regresa el perímetro de un rectángulo: `2 × (base + altura)`.
+
+Respuesta: $\begin{array}{l}\texttt{perimetro(2,~20)}\;\to\;\texttt{44} \\[2pt] \texttt{perimetro(11,~7)}\;\to\;\texttt{36} \\[2pt] \texttt{perimetro(10,~10)}\;\to\;\texttt{40} \\[2pt] \texttt{perimetro(1,~1)}\;\to\;\texttt{4} \\[2pt] \texttt{perimetro(25,~3)}\;\to\;\texttt{56} \\[2pt] \texttt{perimetro(0,~5)}\;\to\;\texttt{10}\end{array}$ · 3 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `ip-seq/4/7`
+
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `minutosSobrantes(3904)` devuelve `5`.
+> - Ejemplo: `minutosSobrantes(49014)` devuelve `36`.
+> - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
+>
+> Escribe la función `minutosSobrantes`, que regresa los minutos que sobran después de quitar las horas completas: de 3725 segundos (1 h, 2 min, 5 s) regresa 2.
+
+Respuesta: $\begin{array}{l}\texttt{minutosSobrantes(3904)}\;\to\;\texttt{5} \\[2pt] \texttt{minutosSobrantes(49014)}\;\to\;\texttt{36} \\[2pt] \texttt{minutosSobrantes(3725)}\;\to\;\texttt{2} \\[2pt] \texttt{minutosSobrantes(0)}\;\to\;\texttt{0} \\[2pt] \texttt{minutosSobrantes(59)}\;\to\;\texttt{0} \\[2pt] \texttt{minutosSobrantes(60)}\;\to\;\texttt{1} \\[2pt] \texttt{minutosSobrantes(3600)}\;\to\;\texttt{0}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función aMinutos en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 6 casos de prueba. Ejemplos: `#include <stdio.h>
+
+int aMinutos(int horas, int minutos) {
+    // 1. Multiplica las horas por 60.
+    // 2. Suma los minutos.
+    // 3. Regresa el total.
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`, `rs`.
+
+### Programas con decisiones (`ip-dec`)
+
+Escribir, en el lenguaje que se elija, una función con decisiones: mayor, menor, par, aprobado (básico, con los pasos en la plantilla); valor absoluto, signo, mayor de tres, clasificar, descuento (normal e intermedio); año bisiesto, tarifa por edad, cuadrante, el de en medio (difícil, sin guía). Se califica con casos de prueba.
+
+**Ejemplo, nivel Básico** — `ip-dec/1/7`
+
+> - La plantilla del editor trae la firma y los pasos, como comentarios, en el lenguaje que elijas.
+> - Ejemplo: `mayor(1, 48)` devuelve `48`.
+> - Ejemplo: `mayor(-11, 4)` devuelve `4`.
+> - Además de los ejemplos, se prueba con otros casos (6 en total), incluidos los extremos.
+>
+> Escribe la función `mayor`, que regresa el mayor de `a` y `b`.
+
+Respuesta: $\begin{array}{l}\texttt{mayor(1,~48)}\;\to\;\texttt{48} \\[2pt] \texttt{mayor(-11,~4)}\;\to\;\texttt{4} \\[2pt] \texttt{mayor(100,~99)}\;\to\;\texttt{100} \\[2pt] \texttt{mayor(-5,~-2)}\;\to\;\texttt{-2} \\[2pt] \texttt{mayor(0,~-1)}\;\to\;\texttt{0} \\[2pt] \texttt{mayor(3,~3)}\;\to\;\texttt{3}\end{array}$ · 3 pasos de solución · 1 pistas
+
+**Ejemplo, nivel Difícil** — `ip-dec/4/7`
+
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `bisiesto(2024)` devuelve `1`.
+> - Ejemplo: `bisiesto(2001)` devuelve `0`.
+> - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
+>
+> Escribe la función `bisiesto`, que regresa 1 si el año es bisiesto y 0 si no: es bisiesto si es múltiplo de 4 pero no de 100, o si es múltiplo de 400.
+
+Respuesta: $\begin{array}{l}\texttt{bisiesto(2024)}\;\to\;\texttt{1} \\[2pt] \texttt{bisiesto(2001)}\;\to\;\texttt{0} \\[2pt] \texttt{bisiesto(4)}\;\to\;\texttt{1} \\[2pt] \texttt{bisiesto(1900)}\;\to\;\texttt{0} \\[2pt] \texttt{bisiesto(2000)}\;\to\;\texttt{1} \\[2pt] \texttt{bisiesto(2100)}\;\to\;\texttt{0} \\[2pt] \texttt{bisiesto(2400)}\;\to\;\texttt{1}\end{array}$ · 3 pasos de solución · 1 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función menor en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 6 casos de prueba. Ejemplos: `#include <stdio.h>
+
+int menor(int a, int b) {
+    // 1. Si a es menor que b, regresa a.
+    // 2. Si no, regresa b.
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`, `rs`.
+
+### Programas con ciclos (`ip-loop`)
+
+Escribir, en el lenguaje que se elija, una función con un ciclo: suma de 1 a n, contar, tabla de multiplicar, factorial (básico, con los pasos en la plantilla); potencia, suma de pares, cuenta regresiva, múltiplos, suma de cuadrados (normal e intermedio); cifras, número al revés, primos, máximo común divisor, divisores (difícil, sin guía). Se califica con casos de prueba.
+
+**Ejemplo, nivel Básico** — `ip-loop/1/7`
+
+> - La plantilla del editor trae la firma y los pasos, como comentarios, en el lenguaje que elijas.
+> - Ejemplo: `sumaHasta(4)` devuelve `10`.
+> - Ejemplo: `sumaHasta(30)` devuelve `465`.
+> - Además de los ejemplos, se prueba con otros casos (6 en total), incluidos los extremos.
+>
+> Escribe la función `sumaHasta`, que regresa la suma 1 + 2 + … + `n` (`n` ≥ 0), usando un ciclo.
+
+Respuesta: $\begin{array}{l}\texttt{sumaHasta(4)}\;\to\;\texttt{10} \\[2pt] \texttt{sumaHasta(30)}\;\to\;\texttt{465} \\[2pt] \texttt{sumaHasta(100)}\;\to\;\texttt{5050} \\[2pt] \texttt{sumaHasta(0)}\;\to\;\texttt{0} \\[2pt] \texttt{sumaHasta(1)}\;\to\;\texttt{1} \\[2pt] \texttt{sumaHasta(2)}\;\to\;\texttt{3}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ip-loop/4/7`
+
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `cuentaCifras(155)` devuelve `3`.
+> - Ejemplo: `cuentaCifras(97921)` devuelve `5`.
+> - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
+>
+> Escribe la función `cuentaCifras`, que regresa cuántas cifras tiene `n` (`n` ≥ 1).
+
+Respuesta: $\begin{array}{l}\texttt{cuentaCifras(155)}\;\to\;\texttt{3} \\[2pt] \texttt{cuentaCifras(97921)}\;\to\;\texttt{5} \\[2pt] \texttt{cuentaCifras(1000000)}\;\to\;\texttt{7} \\[2pt] \texttt{cuentaCifras(1)}\;\to\;\texttt{1} \\[2pt] \texttt{cuentaCifras(9)}\;\to\;\texttt{1} \\[2pt] \texttt{cuentaCifras(10)}\;\to\;\texttt{2} \\[2pt] \texttt{cuentaCifras(100)}\;\to\;\texttt{3}\end{array}$ · 3 pasos de solución · 1 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función cuentaHasta en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 5 casos de prueba. Ejemplos: `#include <stdio.h>
+
+void cuentaHasta(int n) {
+    // 1. Recorre i de 1 a n (incluido).
+    // 2. Antes de cada número, menos el primero, escribe un espacio.
+    // 3. Escribe i sin cambiar de renglón.
+    // 4. Al terminar el ciclo, cambia de renglón.
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`, `rs`.
+
 <!-- Área: Programación 1 -->
 
 ## Tipos, operadores y expresiones

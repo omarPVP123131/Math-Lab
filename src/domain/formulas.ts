@@ -278,6 +278,19 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     c('Parámetros y argumentos', 'Funcion resultado <- resta(a, b)    // a y b: parámetros\n...\nEscribir resta(10, 3)               // 10 y 3: argumentos -> 7\nEscribir resta(3, 10)               // -7', 'Se asignan por posición: el primer argumento al primer parámetro, aunque las variables se llamen distinto.'),
     t('Paso por valor', 'El parámetro recibe una **copia** del valor del argumento: si el subproceso cambia su parámetro, la variable del algoritmo principal no cambia. Las variables definidas dentro de un subproceso (locales) solo existen mientras se ejecuta.'),
   ],
+  translate: [
+    c('Escribir y Leer', 'Escribir "Total: ", t      // pseudocódigo\nprintf("Total: %d\\n", t);   // C\ncout << "Total: " << t << endl;   // C++\nSystem.out.println("Total: " + t);   // Java\nprint(f"Total: {t}")       # Python\nprintln!("Total: {}", t);  // Rust', 'Leer n: scanf("%d", &n); en C, cin >> n; en C++, n = sc.nextInt(); en Java (con un Scanner), n = int(input()) en Python.'),
+    c('Asignación y operadores', 'x <- a + b      →  x = a + b;      (Python sin ;)\na MOD b         →  a % b\ntrunc(a / b)    →  a / b          (Python: a // b)\na = b           →  a == b\na <> b          →  a != b\nY, O, NO        →  &&, ||, !      (Python: and, or, not)'),
+    c('Si y Mientras', 'Si x > 0 Entonces      Mientras n > 0 Hacer\n\nif (x > 0) {           while (n > 0) {        // C, C++, Java\nif x > 0:              while n > 0:           # Python\nif x > 0 {             while n > 0 {          // Rust', 'SiNo es else; en Python, un Si dentro del SiNo se escribe elif.'),
+    c('Para', 'Para i <- 1 Hasta n Hacer\n\nfor (int i = 1; i <= n; i++) {   // C, C++, Java\nfor i in range(1, n + 1):        # Python\nfor i in 1..=n {                 // Rust', 'range se detiene antes del segundo número y a..b no incluye b: por eso n + 1 y ..= (el Hasta incluye el límite).'),
+    t('Errores típicos', '`=` en lugar de `==` en una condición; olvidar el `;` (C, C++, Java, Rust) o los dos puntos `:` (Python); la sangría del bloque en Python; dejar `MOD`, `<>` o `<-` del pseudocódigo; `/` en Python (da decimales: la división entera es `//`); `scanf` sin `&`; mayúsculas (`System`, no `system`).'),
+  ],
+  firstprogs: [
+    c('Una función', 'int area(int b, int h) {      // C, C++ (Java: static int …)\n    return b * h;\n}\ndef area(b, h):               # Python\n    return b * h\nfn area(b: i32, h: i32) -> i32 {   // Rust\n    b * h\n}', 'La firma ya viene en el editor: escribe el cuerpo y regresa el resultado con return.'),
+    t('Plan para escribir un programa', '1) Lee bien qué entra (los parámetros) y qué sale (lo que se regresa o se escribe). 2) Resuelve a mano los ejemplos. 3) Escribe los pasos en pseudocódigo. 4) Tradúcelos línea por línea. 5) Prueba los casos extremos: 0, 1, el límite exacto.'),
+    c('Acumular en un ciclo', 's = 0                       // suma: empieza en 0\nfor (int i = 1; i <= n; i++) s += i;\np = 1                       // producto: empieza en 1\nfor (int i = 1; i <= e; i++) p *= b;'),
+    c('Cifras de un número', 'n % 10        // última cifra\nn / 10        // quita la última cifra (Python: n // 10)\nwhile (n > 0) { … n = n / 10; }   // recorre las cifras'),
+  ],
   expressions: [
     c('Precedencia (de mayor a menor)', '1. ( )  [ ]  .\n2. unarios: !  -  ++  --  (tipo)\n3. *  /  %\n4. +  -\n5. <  <=  >  >=\n6. ==  !=\n7. &&\n8. ||\n9. ?:\n10. =  +=  -=  *=  /='),
     c('División entera', 'C, C++, Java, Rust:\n  7 / 2 == 3      7 / 2.0 == 3.5\nPython:\n  7 // 2 == 3     7 / 2 == 3.5', 'Entre enteros se trunca hacia cero (Python con // redondea hacia abajo).'),

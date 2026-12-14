@@ -8,6 +8,8 @@ import { flowchartsGenerators } from './flowcharts-index';
 import { decisionsGenerators } from './decisions-index';
 import { repetitionGenerators } from './repetition-index';
 import { subprocessesGenerators } from './subprocesses-index';
+import { translateGenerators } from './translate-index';
+import { firstprogsGenerators } from './firstprogs-index';
 import type { Generator } from '../types';
 
-export const introGenerators: readonly Generator[] = [...algorithmsGenerators, ...numbersGenerators, ...variablesGenerators, ...operatorsGenerators, ...flowchartsGenerators, ...decisionsGenerators, ...repetitionGenerators, ...subprocessesGenerators];
+export const introGenerators: readonly Generator[] = [...algorithmsGenerators, ...numbersGenerators, ...variablesGenerators, ...operatorsGenerators, ...flowchartsGenerators, ...decisionsGenerators, ...repetitionGenerators, ...subprocessesGenerators, ...translateGenerators, ...firstprogsGenerators];

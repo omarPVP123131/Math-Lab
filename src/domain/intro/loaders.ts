@@ -10,4 +10,6 @@ export const introLoaders: Record<IntroTopic, () => Promise<readonly Generator[]
   decisions: () => import('./decisions-index').then(m => m.decisionsGenerators),
   repetition: () => import('./repetition-index').then(m => m.repetitionGenerators),
   subprocesses: () => import('./subprocesses-index').then(m => m.subprocessesGenerators),
+  translate: () => import('./translate-index').then(m => m.translateGenerators),
+  firstprogs: () => import('./firstprogs-index').then(m => m.firstprogsGenerators),
 };

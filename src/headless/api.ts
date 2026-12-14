@@ -130,7 +130,7 @@ export interface ExerciseView {
     kind: AnswerSpec['kind'];
     fields: FieldView[];
     /** sólo en preguntas de opción múltiple */
-    /** opciones; `langLabel` es su texto en Python o Rust cuando el listado está en ese lenguaje */
+    /** opciones; `langLabel` es su texto en otro lenguaje (Python o Rust; desde 0.59.0 también C++ o Java) cuando el listado está en ese lenguaje */
     options?: ChoiceOption[];
     /** código inicial del editor en cada lenguaje (respuestas de tipo code) */
     starter?: CodeListing;
@@ -279,14 +279,14 @@ export interface GraphView {
 /**
  * `table`: tabla del paso (rastreo de un programa); las celdas son texto con `código` y $LaTeX$.
  * `code`: programa del paso en cada lenguaje (p. ej. la solución de Escritura de programas).
- * `byLang`: texto y tabla del paso cuando el listado se lee en Python o en Rust, si difieren.
+ * `byLang`: texto y tabla del paso cuando el listado se lee en C++, Java, Python o Rust, si difieren.
  * `trace`: rastreo paso a paso del programa (desde 0.49.0): en cada paso, la línea del listado en C (desde 1)
  * y qué pasa; en la interfaz se ve además la pila, los arreglos y la salida.
  */
 export interface TraceView { steps: number; shown: number; rows: { line?: number; note: string }[] }
 export interface StepView {
   n: number; text: string; math?: string; venn?: VennView[]; arrows?: ArrowsView; graph?: GraphView; table?: TableSpec;
-  code?: CodeListing; byLang?: Partial<Record<'py' | 'rs', { text?: string; table?: TableSpec }>>; staff?: string; audio?: string;
+  code?: CodeListing; byLang?: Partial<Record<'cpp' | 'java' | 'py' | 'rs', { text?: string; table?: TableSpec }>>; staff?: string; audio?: string;
   trace?: TraceView; flow?: string[];
 }
 

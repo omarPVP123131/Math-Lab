@@ -6,6 +6,8 @@
 // pseudocódigo con huecos es un bloque de código.
 // Unidad 4 (0.58.0): cuántas vueltas con la trampa explicada y la tabla de rastreo, completar un acumulador
 // (opción múltiple sobre el pseudocódigo con hueco) y qué escribe un algoritmo con subprocesos (paso por valor).
+// Unidad 5 (0.59.0): la línea que falta, con las opciones en el lenguaje de la pestaña, y la traducción y los
+// primeros programas con la plantilla guiada en el editor.
 import { test, expect, type Page } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
@@ -16,8 +18,8 @@ const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExerc
 test('la página de la Introducción muestra sus temas por unidad y abre un ejercicio', async ({ page }) => {
   await page.goto('/#materia/introduccion-programacion');
   await expect(page.locator('.home-title')).toHaveText('Introducción a la programación', { timeout: 20_000 });
-  await expect(page.locator('.unit-title')).toHaveText(['Cómo piensa una computadora', 'Variables y expresiones', 'Diagramas de flujo y decisiones', 'Ciclos y subprocesos']);
-  await expect(page.locator('.topic-card')).toHaveCount(8);
+  await expect(page.locator('.unit-title')).toHaveText(['Cómo piensa una computadora', 'Variables y expresiones', 'Diagramas de flujo y decisiones', 'Ciclos y subprocesos', 'Del pseudocódigo al lenguaje']);
+  await expect(page.locator('.topic-card')).toHaveCount(10);
   await axe(page);
 });
 
@@ -212,4 +214,60 @@ test('subprocesos: creer que el parámetro cambia la variable original se explic
   await expect(feedback(page)).toContainText('Correcto');
   if (!(await page.locator('.solution').isVisible())) await page.getByRole('button', { name: /Solución/ }).click();
   await expect(page.locator('.solution')).toContainText('Llamada');
+});
+
+test('traducción: las opciones siguen al lenguaje de la pestaña y la correcta es la misma', async ({ page }) => {
+  const id = 'it-line/3/2';
+  const a = exOf(id).answer;
+  if (a.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  const right = a.options.find(o => o.id === a.correct)!;
+  await openExercise(page, id);
+  const tabs = page.getByRole('tablist', { name: 'Lenguaje del programa' });
+  await tabs.getByRole('tab', { name: 'Python' }).click();
+  await expect(page.getByRole('tabpanel')).toContainText('__________');
+  const button = page.locator(`button.choice[data-choice="${a.correct}"]`);
+  await expect(button).toContainText(right.langLabel!.py!.replace(/`/g, ''));
+  await tabs.getByRole('tab', { name: 'Rust' }).click();
+  await expect(button).toContainText(right.langLabel!.rs!.replace(/`/g, ''));
+  await button.click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('traducir una función: la plantilla trae lo que falta como comentarios y se califica con pruebas', async ({ page }) => {
+  test.setTimeout(90_000);
+  const id = 'it-write/2/3';
+  const ex = exOf(id), a = ex.answer;
+  if (a.kind !== 'code') throw new Error('se esperaba código');
+  const sol = ex.steps.find(st => st.code)!.code!;
+  await openExercise(page, id);
+  await expect(page.locator('ul.given')).toContainText('Funcion resultado');
+  const ta = page.locator('textarea.code-input');
+  await expect(ta).toHaveValue(a.starter.c);
+  await expect(ta).toHaveValue(/\/\/ Si /);
+  await checkButton(page).click();
+  await expect(feedback(page)).not.toHaveClass(/correct/);
+  await ta.fill(sol.c);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+});
+
+test('primeros programas: los pasos en la plantilla, en el lenguaje elegido', async ({ page }) => {
+  test.setTimeout(90_000);
+  const id = 'ip-dec/1/2';
+  const ex = exOf(id), a = ex.answer;
+  if (a.kind !== 'code') throw new Error('se esperaba código');
+  const sol = ex.steps.find(st => st.code)!.code!;
+  await openExercise(page, id);
+  const ta = page.locator('textarea.code-input');
+  await expect(ta).toHaveValue(/\/\/ 1\. /);
+  await page.getByRole('tablist', { name: 'Lenguaje de tu código' }).getByRole('tab', { name: 'Python' }).click();
+  await expect(ta).toHaveValue(a.starter.py!);
+  await expect(ta).toHaveValue(/# 1\. /);
+  await ta.fill(sol.py!);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
 });
