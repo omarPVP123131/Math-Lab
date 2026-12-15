@@ -6,6 +6,33 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.60.0] — 2026-12-14
+
+**Programación 2: Unidad 1, memoria dinámica y listas enlazadas.** Materia nueva, la séptima: 235 tipos en 58 temas.
+
+### Añadido
+
+- **Programación 2**, con su página, su lugar en el inicio, en la barra superior y en el panel lateral, y su [temario](docs/temario-programacion2.md) de ocho unidades (una por versión). Cada programa está en C, C++, Java y Python y, cuando el código es idiomático, en Rust con `Option<Box<Nodo>>`; si no, la pestaña de Rust explica por qué (por ejemplo, dos apuntadores al mismo nodo).
+- **Unidad 1. Memoria dinámica y listas enlazadas**, con los cuatro niveles en cada tipo:
+  - **Memoria dinámica**:
+    - **Nodos y apuntadores** (`dm-trace`): qué imprime un programa que crea nodos (`crearNodo` con `malloc` en C, `new` en C++ y Java, `Nodo(…)` en Python) y los usa con apuntadores: dos apuntadores al mismo nodo, nodos enlazados con `sig` y funciones que reciben o regresan un apuntador.
+    - **Estado de la memoria** (`dm-state`): elegir cómo queda la memoria (a qué nodos llega cada apuntador y qué nodos ya no tienen ninguno) después de unas instrucciones. Las opciones equivocadas salen de errores típicos, como olvidar que el nodo viejo sigue en memoria al reasignar su único apuntador.
+    - **Errores de memoria** (`dm-errors`): ninguno, usar un nodo ya liberado, liberarlo dos veces, una fuga o leer un campo con `NULL`, en programas con uno o dos apuntadores, al quitar el primero de una lista o liberarla y en ciclos y funciones.
+  - **Listas enlazadas**:
+    - **Recorrer una lista** (`ll-trace`): construirla insertando al inicio (el orden se invierte, y esa es la trampa) y recorrerla hasta `NULL`: imprimir, sumar, contar, funciones que la leen o cambian cada nodo, comparar cada nodo con el siguiente, buscar la posición de un dato e insertar después de la cabeza.
+    - **Operaciones con listas** (`ll-ops`): cómo queda la lista después de insertar al inicio, al final y en orden, eliminar el primero o un valor e invertir. Cada función regresa la nueva cabeza (`cab = f(cab, x)`), y cada trampa es la salida de un error típico, con su explicación.
+    - **Escribir funciones con listas** (`ll-write`): longitud, suma, contar, contiene, máximo, último, posición, sumar a todos, insertar al inicio, al final y en orden, eliminar el primero, un valor o todas sus apariciones, e invertir, en C, C++, Java o Python. Se califican con casos de prueba que incluyen la lista vacía, la de un nodo y el valor al inicio o al final; en C, `crearNodo` ya viene escrita.
+- **Diagrama de la memoria**: en la solución y en el rastreo paso a paso, el montón se dibuja como cajas (los nodos, con su dato y la casilla del enlace) y flechas (los enlaces y los apuntadores). La lista queda en una fila, las fugas aparecen en rojo y punteadas, los apuntadores colgantes y los que valen `NULL` se listan debajo, y lo que cambió en el paso se marca en verde. Tiene una versión en texto para lectores de pantalla y para el modo sin interfaz.
+- El intérprete ejecuta programas con nodos: crear, leer y cambiar campos, comparar con `NULL` y liberar (`free` en C, `delete` en C++). Detiene el programa con el error al usar un nodo liberado, liberarlo dos veces o leer un campo con `NULL`, y lleva la cuenta de los nodos que ya nada alcanza. Los analizadores de C, C++, Java y Python leen funciones con parámetros y resultados de tipo nodo.
+- Glosario (memoria dinámica, liberar, `NULL`, el campo con `->`, fuga, nodo, recorrido, la nueva cabeza, listas escritas con flechas), formulario de los dos temas, la herramienta **Operaciones en una lista enlazada** en la calculadora (cómo queda la lista, cuántos nodos se crean y se liberan y cuántos enlaces se recorren) y el simulacro de examen de Programación 2.
+- Pruebas: `npm run test:prog2` (intérprete con nodos, listados, diagrama y los seis generadores; también en la integración continua) y pruebas en el navegador de la materia (`programacion2.spec.ts`).
+
+### Cambiado
+
+- La verificación de los programas (`npm run verify:programs`) compila los de Programación 2 en C y C++ con AddressSanitizer: deben terminar sin errores de memoria y sin fugas, salvo en «Estado de la memoria», donde la fuga es parte de la respuesta. Con `NO_RS=1` se omite Rust en una máquina sin `rustc`.
+- Con siete materias, la barra superior es más compacta entre 1261 y 1440 px de ancho y, en pantallas más angostas, las materias pasan al panel lateral, como antes por debajo de 1100 px.
+- El texto de las opciones de respuesta va en un solo bloque, así que las opciones con varias partes de código pasan de renglón como texto normal en lugar de partirse en columnas.
+
 ## [0.59.0] — 2026-12-14
 
 **Introducción a la programación: Unidad 5, del pseudocódigo al lenguaje.** Con ella queda completa la materia.

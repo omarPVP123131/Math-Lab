@@ -5191,6 +5191,178 @@ int sumaHasta(int n) {
 `.
 - `lang`: El lenguaje del código: "c", "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`, `rs`.
 
+<!-- Área: Programación 2 -->
+
+## Memoria dinámica
+
+Notación del tema: [glosario](glosario.md#memoria-dinámica).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `dm-trace` | Nodos y apuntadores | Salida de un programa (texto, línea por línea) |
+| `dm-state` | Estado de la memoria | Opción múltiple |
+| `dm-errors` | Errores de memoria | Opción múltiple |
+
+### Nodos y apuntadores (`dm-trace`)
+
+Salida de programas que crean nodos en memoria dinámica (malloc o crearNodo en C, new en C++ y Java, Nodo(…) en Python) y los usan con apuntadores, con el diagrama de cajas y flechas: dos apuntadores al mismo nodo (normal), nodos enlazados con sig (intermedio) y funciones que reciben o regresan un apuntador (difícil).
+
+**Ejemplo, nivel Básico** — `dm-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{2} \\ \texttt{4}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `dm-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{15~2~15}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Estado de la memoria (`dm-state`)
+
+Elegir cómo queda la memoria (qué nodos hay, a cuál apunta cada apuntador y qué nodos ya no tienen apuntador) después de unas instrucciones con nodos: crear nodos, copiar apuntadores y cambiar datos (normal); además, poner un apuntador en NULL (normal) y cambiar enlaces o avanzar con p = p->sig (intermedio); con inserciones al inicio y más instrucciones (difícil). Las opciones incorrectas son errores típicos.
+
+**Ejemplo, nivel Básico** — `dm-state/1/7`
+
+> - Cada opción da, para cada apuntador, la cadena de nodos que alcanza siguiendo `sig` (un nodo se escribe con su dato: `[5]`); «sin apuntador» son los nodos que ya nada alcanza.
+>
+> ¿Cómo queda la memoria después de estas instrucciones (antes de las liberaciones del final)?
+
+Respuesta: $\begin{array}{l}\texttt{p}~\to~\texttt{[3]}~\to~\texttt{NULL} \\ \texttt{q}~\to~\texttt{[6]}~\to~\texttt{NULL} \\ \texttt{sin~apuntador:~[1]}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `dm-state/4/7`
+
+> - Cada opción da, para cada apuntador, la cadena de nodos que alcanza siguiendo `sig` (un nodo se escribe con su dato: `[5]`); «sin apuntador» son los nodos que ya nada alcanza.
+>
+> ¿Cómo queda la memoria después de estas instrucciones (antes de las liberaciones del final)?
+
+Respuesta: $\begin{array}{l}\texttt{p}~\to~\texttt{[7]}~\to~\texttt{NULL} \\ \texttt{q}~\to~\texttt{[7]}~\to~\texttt{NULL} \\ \texttt{sin~apuntador:~[1],~[5],~[2]}\end{array}$ · 3 pasos de solución · 2 pistas
+
+### Errores de memoria (`dm-errors`)
+
+Identificar el error de memoria de un programa en C y C++ (usar un nodo ya liberado, liberarlo dos veces, perder un nodo sin liberarlo o usar NULL) o ver que no tiene: con uno o dos apuntadores a un nodo (normal), al quitar el primero de una lista o liberarla (intermedio), y en ciclos y funciones que recorren, buscan o liberan la lista (difícil).
+
+**Ejemplo, nivel Básico** — `dm-errors/1/7`
+
+> - En Java y Python la memoria de un nodo se libera sola cuando ya nada lo apunta (recolector de basura), y en Rust cuando su dueño deja de existir: ahí no se escribe `free` ni `delete`. Por eso, salvo usar `NULL`, estos errores solo pueden pasar en C y C++ (en Java y Python el listado no lleva `free`).
+>
+> ¿Qué error de memoria tiene el programa en C y C++?
+
+Respuesta: $\text{No tiene errores de memoria}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `dm-errors/4/7`
+
+> - En Java y Python la memoria de un nodo se libera sola cuando ya nada lo apunta (recolector de basura), y en Rust cuando su dueño deja de existir: ahí no se escribe `free` ni `delete`. Por eso, salvo usar `NULL`, estos errores solo pueden pasar en C y C++ (en Java y Python el listado no lleva `free`).
+>
+> ¿Qué error de memoria tiene el programa en C y C++?
+
+Respuesta: $\text{No tiene errores de memoria}$ · 2 pasos de solución · 2 pistas
+
+## Listas enlazadas
+
+Notación del tema: [glosario](glosario.md#listas-enlazadas).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `ll-trace` | Recorrer una lista | Salida de un programa (texto, línea por línea) |
+| `ll-ops` | Operaciones con listas | Salida de un programa (texto, línea por línea) |
+| `ll-write` | Escribir funciones con listas | Función en C, C++ o Java (verificada con casos de prueba) |
+
+### Recorrer una lista (`ll-trace`)
+
+Salida de programas que construyen una lista enlazada insertando al inicio y la recorren (for de p = cab a NULL), con el diagrama de la lista: imprimirla, sumarla y contar (normal); funciones que la recorren para contar, sumar o modificar cada nodo (intermedio); comparar cada nodo con el siguiente, buscar la posición de un dato e insertar después de la cabeza (difícil).
+
+**Ejemplo, nivel Básico** — `ll-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{5~9~1~}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ll-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{5~4~5~7~9~} \\ \texttt{sube~=~3}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Operaciones con listas (`ll-ops`)
+
+Cómo queda una lista enlazada después de una serie de operaciones (cada función regresa la nueva cabeza: cab = f(cab, x)): insertar al inicio y al final, y eliminar el primero (normal); insertar en orden y eliminar un valor, presente, ausente o en la cabeza (intermedio); combinarlas con invertir la lista (difícil). Las trampas son los errores típicos de cada operación.
+
+**Ejemplo, nivel Básico** — `ll-ops/1/7`
+
+> ¿Cómo queda la lista? Escribe lo que imprime el programa.
+
+Respuesta: $\begin{array}{l}\texttt{2~1~5~}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ll-ops/4/7`
+
+> ¿Cómo queda la lista? Escribe lo que imprime el programa.
+
+Respuesta: $\begin{array}{l}\texttt{7~9~}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Escribir funciones con listas (`ll-write`)
+
+Escribir una función sobre una lista enlazada, verificada con casos de prueba (lista vacía, de un nodo, el valor al inicio o al final): suma, longitud, contar mayores, buscar un valor, el máximo e insertar al inicio (normal); insertar al final, eliminar el primero, sumar a todos, el último y la posición de un valor (intermedio); eliminar un valor, invertir, insertar en orden y eliminar todas las apariciones (difícil). En C y C++ se califica también que libere lo que quita.
+
+**Ejemplo, nivel Básico** — `ll-write/1/7`
+
+> - La estructura `Nodo` (un `dato` entero y el enlace `sig` al siguiente nodo) ya está definida en el código inicial; en Java y Python es una clase con su constructor. La lista es un apuntador a su primer nodo (`cab`), y la lista vacía es `NULL` (`nullptr` en C++, `null` en Java, `None` en Python).
+> - En los ejemplos, una lista se escribe con flechas: `3 → 1 → NULL`. Si tu función crea nodos, en C usa `crearNodo` (ya escrita, con `malloc`) y libera con `free` los que quites; en C++, `new` y `delete`.
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - En Rust una lista es `Option<Box<Nodo>>` (cada nodo tiene un solo dueño y la memoria se libera sola); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución sí se muestra también en Rust.
+> - Ejemplo: `suma(1 → 9 → 5 → NULL)` devuelve `15`.
+> - Ejemplo: `suma(3 → 2 → 3 → 1 → NULL)` devuelve `9`.
+> - Ejemplo: `suma(-3 → -4 → NULL)` devuelve `-7`.
+> - Además de los ejemplos, se prueba con otros casos (6 en total), incluidos los extremos.
+>
+> Escribe la función `suma`, que regresa la suma de los datos de la lista `cab` (0 si está vacía).
+
+Respuesta: $\begin{array}{l}\texttt{suma(1~}\to\texttt{~9~}\to\texttt{~5~}\to\texttt{~NULL)}\;\to\;\texttt{15} \\[2pt] \texttt{suma(3~}\to\texttt{~2~}\to\texttt{~3~}\to\texttt{~1~}\to\texttt{~NULL)}\;\to\;\texttt{9} \\[2pt] \texttt{suma(-3~}\to\texttt{~-4~}\to\texttt{~NULL)}\;\to\;\texttt{-7} \\[2pt] \texttt{suma(-3~}\to\texttt{~0~}\to\texttt{~0~}\to\texttt{~0~}\to\texttt{~1~}\to\texttt{~NULL)}\;\to\;\texttt{-2} \\[2pt] \texttt{suma(3~}\to\texttt{~NULL)}\;\to\;\texttt{3} \\[2pt] \texttt{suma(NULL)}\;\to\;\texttt{0}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ll-write/4/7`
+
+> - La estructura `Nodo` (un `dato` entero y el enlace `sig` al siguiente nodo) ya está definida en el código inicial; en Java y Python es una clase con su constructor. La lista es un apuntador a su primer nodo (`cab`), y la lista vacía es `NULL` (`nullptr` en C++, `null` en Java, `None` en Python).
+> - En los ejemplos, una lista se escribe con flechas: `3 → 1 → NULL`. Si tu función crea nodos, en C usa `crearNodo` (ya escrita, con `malloc`) y libera con `free` los que quites; en C++, `new` y `delete`.
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - En Rust una lista es `Option<Box<Nodo>>` (cada nodo tiene un solo dueño y la memoria se libera sola); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución tampoco tiene versión en Rust (la razón está en su pestaña).
+> - Ejemplo: `eliminar(1 → 9 → 7 → 5 → NULL, 7)` regresa la lista `1 → 9 → 5 → NULL`.
+> - Ejemplo: `eliminar(1 → 9 → 7 → 5 → NULL, 1)` regresa la lista `9 → 7 → 5 → NULL`.
+> - Ejemplo: `eliminar(1 → 9 → 7 → 5 → NULL, 5)` regresa la lista `1 → 9 → 7 → NULL`.
+> - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
+>
+> Escribe la función `eliminar`, que quita (y libera) el primer nodo con el dato `x` de la lista `cab` y regresa la cabeza; si no está, la lista no cambia.
+
+Respuesta: $\begin{array}{l}\texttt{eliminar(1~}\to\texttt{~9~}\to\texttt{~7~}\to\texttt{~5~}\to\texttt{~NULL,~7)}\;\to\;\texttt{1~}\to\texttt{~9~}\to\texttt{~5~}\to\texttt{~NULL} \\[2pt] \texttt{eliminar(1~}\to\texttt{~9~}\to\texttt{~7~}\to\texttt{~5~}\to\texttt{~NULL,~1)}\;\to\;\texttt{9~}\to\texttt{~7~}\to\texttt{~5~}\to\texttt{~NULL} \\[2pt] \texttt{eliminar(1~}\to\texttt{~9~}\to\texttt{~7~}\to\texttt{~5~}\to\texttt{~NULL,~5)}\;\to\;\texttt{1~}\to\texttt{~9~}\to\texttt{~7~}\to\texttt{~NULL} \\[2pt] \texttt{eliminar(2~}\to\texttt{~5~}\to\texttt{~2~}\to\texttt{~NULL,~2)}\;\to\;\texttt{5~}\to\texttt{~2~}\to\texttt{~NULL} \\[2pt] \texttt{eliminar(1~}\to\texttt{~9~}\to\texttt{~7~}\to\texttt{~5~}\to\texttt{~NULL,~10)}\;\to\;\texttt{1~}\to\texttt{~9~}\to\texttt{~7~}\to\texttt{~5~}\to\texttt{~NULL} \\[2pt] \texttt{eliminar(NULL,~3)}\;\to\;\texttt{NULL} \\[2pt] \texttt{eliminar(4~}\to\texttt{~NULL,~4)}\;\to\;\texttt{NULL}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función longitud en C, C++, Java o Python (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 6 casos de prueba. Ejemplos: `#include <stdio.h>
+#include <stdlib.h>
+
+struct Nodo {
+    int dato;
+    struct Nodo *sig;
+};
+
+int longitud(struct Nodo *cab) {
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp", "java" o "py" (Python) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`.
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

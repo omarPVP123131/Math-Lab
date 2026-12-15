@@ -8,8 +8,14 @@
 // convierte solo); un índice se convierte a usize; un arreglo se pasa como &[i32] (o &mut [i32] si la
 // función lo modifica); un int por referencia es &mut i32 (se usa *x y se llama con &mut a); una estructura
 // es un struct con #[derive(Clone, Copy)] (una asignación la copia, como en C) y sus métodos van en un impl.
+//
+// Nodos (Programación 2, 0.60.0): un apuntador es Option<Box<Nodo>> y cada nodo tiene un solo dueño. Se
+// escribe en Rust lo que tiene una versión idiomática: crear un nodo delante de otro (cab = Some(Box::new(…))),
+// recorrer la lista con while let Some(nodo) = p, funciones que reciben la lista prestada (&Option<Box<Nodo>>)
+// o que la reciben y regresan la nueva cabeza, y liberar toda la lista (drop). Dos apuntadores al mismo nodo,
+// cambiar un enlace o usar un nodo fuera de un recorrido lanzan NoRust con el motivo.
 import { markFirst, mk, mkc } from './marks';
-import { decStr, declTypes, funcTypes, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type ParamTy, type Program, type Stmt, type StructDef, type Ty } from './lang';
+import { decStr, declTypes, funcTypes, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type ParamTy, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
 
 /** El programa no tiene una versión en Rust con el mismo significado; `message` dice por qué. */
 export class NoRust extends Error {}
@@ -105,6 +111,7 @@ function arg(a: Expr, p: Param | undefined, mut: boolean): string {
 }
 function callArgs(f: Func | undefined, args: Expr[], self?: string): string {
   if (!f) return args.map(rs).join(', ');
+  if (f.params.some(x => x.t === 'P')) return args.map((a, i) => (f.params[i]?.t === 'P' ? pArg(a, f) : arg(a, f.params[i], false))).join(', ');
   const mp = MUTP.get(self ? `${self}.${f.name}` : f.name) ?? [];
   // Un mismo arreglo o variable no puede pasarse dos veces si una de ellas es &mut.
   const names = args.map(a => (a.k === 'var' || a.k === 'rarg' ? a.name : a.k === 'sref' && !a.o.via ? a.o.obj : null));
@@ -143,6 +150,12 @@ export function rs(e: Expr): string {
     case 'rvar': return `*${e.name}`;
     case 'rarg': return `&mut ${e.name}`;
     case 'peq': return no('compara apuntadores (en Rust, dos referencias a la misma variable no pueden existir si una modifica)');
+    case 'nf': return `${cursorNode(e.p)}.${e.f}`;
+    case 'pcmp': {
+      if (e.b.k === 'null' && e.a.k === 'pv' && !isCursor(e.a.name)) return `${e.a.name}.is_${e.op === '==' ? 'none' : 'some'}()`;
+      return no('compara dos apuntadores a nodos, y en Rust cada nodo tiene un solo dueño: no hay dos apuntadores al mismo nodo');
+    }
+    case 'pa': return no('usa un apuntador como valor');
     case 'chr': return `${e.name}.as_bytes()[${ix(e.i)}] as char`;
     case 'len': case 'alen': return `${e.name}.len() as i32`;
     case 'fld': return fieldOf(e.o, e.f);
@@ -244,6 +257,7 @@ function written(body: unknown, fnName?: string): Set<string> {
         break;
       }
       case 'dset': w.add(`*${o.name as string}`); break;
+      case 'pset': w.add(o.name as string); break;
       case 'rset': case 'rstep': break;
     }
   });
@@ -266,6 +280,7 @@ function mutSet(body: unknown): Set<string> {
   walk(body, o => { if (o.k === 'read') reads.set(o.name as string, (reads.get(o.name as string) ?? 0) + 1); });
   walk(body, o => { if (o.k === 'while' || o.k === 'do' || o.k === 'for') walk(o.body, q => { if (q.k === 'read') reads.set(q.name as string, 2); }); });
   for (const [n, c] of reads) if (c > 1) w.add(n);
+  if (Array.isArray(body)) heapMut(body as Stmt[], w);
   const links: [string, string][] = [];
   walk(body, o => {
     if (o.k === 'ptr') links.push([o.name as string, o.to as string]);
@@ -332,6 +347,155 @@ const nested = (s: Stmt): Stmt[][] =>
 
 /** Variables que necesitan mut (se modifican, o se prestan con &mut). */
 let MUTV = new Set<string>();
+
+// ── Nodos (Programación 2) ──
+/** Apuntadores de la función actual: dueño, parámetro prestado (de solo lectura o para modificar) o cursor de un recorrido. */
+type PKind = 'own' | 'ref' | 'mut' | 'cref' | 'cmut';
+let PVARS = new Map<string, PKind>();
+/** Recorrido que se está escribiendo: el apuntador del ciclo y el nombre del nodo en while let Some(nodo) = p. */
+let CURSOR: { p: string; node: string } | null = null;
+/** Lo que queda por ejecutar en cada bloque abierto (para saber si un apuntador se usa después de moverlo). */
+let REST: Stmt[][] = [];
+/** Apuntadores declarados dentro de cada ciclo abierto. */
+let LOOPDECL: Set<string>[] = [];
+/** Variable que recibe el apuntador que se está escribiendo (moverla y reasignarla en la misma instrucción vale). */
+let TARGET: string | null = null;
+const RETURNING = '#ret';
+const isCursor = (n: string) => { const k = PVARS.get(n); return k === 'cref' || k === 'cmut'; };
+const hasK = (x: unknown, k: string) => has(x, o => o.k === k);
+const isPv = (e: PExpr, n: string) => e.k === 'pv' && e.name === n;
+const optT = (st: string) => `Option<Box<${st}>>`;
+/** El nodo del recorrido actual (p->dato dentro de while let Some(nodo) = p es nodo.dato). */
+function cursorNode(p: PExpr): string {
+  if (CURSOR && isPv(p, CURSOR.p)) return CURSOR.node;
+  return no('usa un campo de un nodo fuera de un recorrido de la lista (en Rust habría que desenvolver el Option)');
+}
+/** ¿Se puede mover el dueño `x` aquí? Sí, si después nadie lo usa o lo primero que se hace con él es reasignarlo. */
+function canMove(x: string): boolean {
+  if (TARGET === x || TARGET === RETURNING) return true;
+  const r = REST[REST.length - 1] ?? [];
+  const j = r.findIndex(t => mentions(t, x));
+  if (j >= 0) { const t = r[j]; return t.k === 'pset' && t.name === x && !mentions(t.e, x); }
+  if (LOOPDECL.length && !LOOPDECL[LOOPDECL.length - 1].has(x)) return false;
+  return !REST.slice(0, -1).some(f => f.some(t => mentions(t, x)));
+}
+/** Apuntador como valor que se guarda (se mueve): None, un dueño, Some(Box::new(Nodo { … })) o una llamada. */
+function rsP(e: PExpr): string {
+  switch (e.k) {
+    case 'null': return 'None';
+    case 'pv': {
+      if (PVARS.get(e.name) !== 'own') return no(`copia ${e.name}, que solo recorre la lista, en otro apuntador (en Rust ${e.name} es un préstamo, no el dueño del nodo)`);
+      if (!canMove(e.name)) return no(`deja dos apuntadores al mismo nodo (${e.name} sigue en uso), y en Rust cada nodo tiene un solo dueño`);
+      return e.name;
+    }
+    case 'pl': return no('copia el enlace de un nodo en otro apuntador, y en Rust el enlace es el dueño del nodo siguiente (habría que sacarlo con take())');
+    case 'pnew': {
+      if (!e.args.length) return no('reserva un nodo sin darle valores (malloc), y en Rust un nodo se crea con todos sus campos');
+      const d = structOf(e.st), n = d.fields.length;
+      const fs = d.fields.map((f, i) => `${f}: ${conv('int', e.args[i])}`);
+      const ls = (d.links ?? []).map((f, i) => { const a = e.args[n + i]; return `${f}: ${a.k === 'pa' ? rsP(a.p) : no('un enlace no es un apuntador')}`; });
+      return `Some(Box::new(${e.st} { ${[...fs, ...ls].join(', ')} }))`;
+    }
+    case 'pcall': { const f = FUNCS.get(e.f); return `${e.f}(${callArgs(f, e.args)})`; }
+  }
+}
+/** Argumento para un parámetro apuntador: se mueve si la función regresa la nueva cabeza; si no, se presta. */
+function pArg(a: Expr, f: Func): string {
+  if (a.k !== 'pa') return no('pasa un número donde va un apuntador');
+  if (f.ret === 'P') return rsP(a.p);
+  const mut = hasK(f.body, 'nset');
+  if (a.p.k === 'null') return mut ? '&mut None' : '&None';
+  if (a.p.k !== 'pv') return no('presta a una función algo que no es una variable apuntador');
+  const k = PVARS.get(a.p.name);
+  if (k === 'own') return `&${mut ? 'mut ' : ''}${a.p.name}`;
+  if (k === 'mut' || (k === 'ref' && !mut)) return a.p.name;
+  return no(`pasa ${a.p.name} a una función mientras recorre la lista`);
+}
+/** while (p != NULL) { …; p = p->sig; } o for (…; p != NULL; p = p->sig): el apuntador, el enlace y el cuerpo sin el avance. */
+function travLoop(s: Stmt | undefined): { p: string; link: string; body: Stmt[] } | null {
+  if (!s || (s.k !== 'while' && s.k !== 'for')) return null;
+  const c = s.c;
+  if (c.k !== 'pcmp' || c.op !== '!=' || c.a.k !== 'pv' || c.b.k !== 'null') return null;
+  const p = c.a.name;
+  const adv = s.k === 'for' ? s.upd : s.body[s.body.length - 1];
+  if (!adv || adv.k !== 'pset' || adv.name !== p || adv.e.k !== 'pl' || !isPv(adv.e.p, p)) return null;
+  return { p, link: adv.e.f, body: s.k === 'for' ? s.body : s.body.slice(0, -1) };
+}
+/** p = cab antes de un recorrido: p se vuelve un préstamo de cab (let mut p = &cab;). */
+function cursorStart(p: string, from: PExpr, decl: boolean, loop: Stmt): string {
+  const t = travLoop(loop)!;
+  const mut = hasK(t.body, 'nset');
+  if (from.k !== 'pv') return no('empieza un recorrido en algo que no es la cabeza de la lista');
+  const k = PVARS.get(from.name);
+  let src: string;
+  if (k === 'own') src = `&${mut ? 'mut ' : ''}${from.name}`;
+  else if (k === 'mut' || (k === 'ref' && !mut)) src = from.name;
+  else return no('empieza un recorrido dentro de otro');
+  // Un cursor que ya modificó los nodos (&mut) también sirve para solo leerlos.
+  const kind: PKind = mut || (!decl && PVARS.get(p) === 'cmut') ? 'cmut' : 'cref';
+  if (kind === 'cmut' && k === 'own') src = `&mut ${from.name}`;
+  if (kind === 'cmut' && k === 'ref') return no('modifica los nodos de una lista prestada para solo leerla');
+  if (!decl && PVARS.get(p) !== kind) return no(`usa ${p} para recorrer la lista de dos formas distintas`);
+  PVARS.set(p, kind);
+  return decl ? `let mut ${p} = ${src};` : `${p} = ${src};`;
+}
+/** Recorrido: while let Some(nodo) = p { …; p = &nodo.sig; } */
+function travLines(s: Stmt, ind: string, initLines: string[]): string[] {
+  const t = travLoop(s)!;
+  const k = PVARS.get(t.p);
+  if (k !== 'cref' && k !== 'cmut' && k !== 'ref' && k !== 'mut') return no(`recorre la lista con ${t.p}, que es el dueño de los nodos (en Rust se recorre con un préstamo)`);
+  const mut = k === 'cmut' || k === 'mut';
+  if (hasK(t.body, 'nset') && !mut) return no('modifica los nodos con un recorrido de solo lectura');
+  if (CURSOR) return no('recorre la lista dentro de otro recorrido');
+  if (hasK(t.body, 'continue')) return no('usa continue dentro de un recorrido');
+  const node = [...ENV.keys(), ...PVARS.keys()].includes('nodo') ? 'n' : 'nodo';
+  const adv = `${t.p} = &${mut ? 'mut ' : ''}${node}.${t.link};`;
+  const advStmt = s.k === 'for' ? s.upd! : (s as Extract<Stmt, { k: 'while' }>).body[(s as Extract<Stmt, { k: 'while' }>).body.length - 1];
+  CURSOR = { p: t.p, node };
+  LOOPDECL.push(new Set());
+  try {
+    const body = block(t.body, ind + I, { before: [adv], doWhile: false });
+    const tail = ends(t.body) ? [] : markFirst(advStmt, [ind + I + adv]);
+    return [...initLines, `${mkc(s)}${ind}while let Some(${node}) = ${t.p} {`, ...body, ...tail, `${ind}}`];
+  } finally { CURSOR = null; LOOPDECL.pop(); }
+}
+/** while (cab != NULL) { aux = cab; cab = cab->sig; free(aux); }: liberar toda la lista es drop(cab). */
+function freeLoop(s: Stmt): string | null {
+  if (s.k !== 'while' || s.c.k !== 'pcmp' || s.c.op !== '!=' || s.c.a.k !== 'pv' || s.c.b.k !== 'null' || s.body.length !== 3) return null;
+  const h = s.c.a.name, [a, b, c] = s.body;
+  const aux = (a.k === 'pdecl' || a.k === 'pset') && (a.k === 'pdecl' ? a.init : a.e) ? a.name : null;
+  const from = a.k === 'pdecl' ? a.init : a.k === 'pset' ? a.e : undefined;
+  if (!aux || !from || !isPv(from, h)) return null;
+  if (b.k !== 'pset' || b.name !== h || b.e.k !== 'pl' || !isPv(b.e.p, h) || c.k !== 'free' || !isPv(c.p, aux)) return null;
+  if (PVARS.get(h) !== 'own') return no('libera una lista que no le pertenece');
+  if (!canMove(h)) return no(`libera la lista y después vuelve a usar ${h}`);
+  return h;
+}
+/** Parámetro apuntador: Option<Box<Nodo>> si la función regresa la nueva cabeza; si no, &Option<Box<Nodo>> (o &mut). */
+function pParam(f: Func, x: Param, mut: boolean): string {
+  const t = f.ret === 'P' ? optT(x.st!) : `&${hasK(f.body, 'nset') ? 'mut ' : ''}${optT(x.st!)}`;
+  return `${mut ? 'mut ' : ''}${x.name}: ${t}`;
+}
+/** Dueños que se prestan con &mut (un recorrido que modifica los nodos o una función que los modifica): necesitan mut. */
+function heapMut(body: Stmt[], w: Set<string>): void {
+  body.forEach((s, i) => {
+    const nx = body[i + 1];
+    const init = s.k === 'for' && s.init ? s.init : (s.k === 'pdecl' || s.k === 'pset') ? s : null;
+    const loop = s.k === 'for' ? s : nx;
+    const t = travLoop(loop);
+    if (init && t && (init.k === 'pdecl' || init.k === 'pset') && init.name === t.p && hasK(t.body, 'nset')) {
+      const from = init.k === 'pdecl' ? init.init : init.e;
+      if (from?.k === 'pv') w.add(from.name);
+    }
+    for (const b of nested(s)) heapMut(b, w);
+  });
+  walk(body, o => {
+    if (o.k !== 'call' && o.k !== 'exec' && o.k !== 'pcall') return;
+    const f = FUNCS.get(o.f as string);
+    if (!f || f.ret === 'P' || !hasK(f.body, 'nset')) return;
+    (o.args as Expr[]).forEach((a, i) => { if (f.params[i]?.t === 'P' && a.k === 'pa' && a.p.k === 'pv') w.add(a.p.name); });
+  });
+}
 
 // ── Instrucciones ──
 const I = '    ';
@@ -400,16 +564,45 @@ function onlyIndex(body: Stmt[], i: string): boolean {
 
 function block(body: Stmt[], ind: string, loop: Loop | null): string[] {
   const out: string[] = [];
-  for (const s of body) out.push(...stmt(s, ind, loop));
+  body.forEach((s, i) => {
+    REST.push(body.slice(i + 1));
+    try { out.push(...stmt(s, ind, loop, body[i + 1])); } finally { REST.pop(); }
+  });
   return out;
 }
-/** Líneas de una instrucción; con marcas de rastreo, la primera lleva la de la instrucción. */
-function stmt(s: Stmt, ind: string, loop: Loop | null): string[] {
-  return markFirst(s, stmt0(s, ind, loop));
+/** Cuerpo de un ciclo: los apuntadores que se declaran dentro se pueden mover en cada vuelta. */
+function loopBlock(body: Stmt[], ind: string, loop: Loop | null): string[] {
+  LOOPDECL.push(new Set());
+  try { return block(body, ind, loop); } finally { LOOPDECL.pop(); }
 }
-function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
+/** Líneas de una instrucción; con marcas de rastreo, la primera lleva la de la instrucción. */
+function stmt(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
+  return markFirst(s, stmt0(s, ind, loop, next));
+}
+function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
   const line = (x: string) => (x ? [ind + x] : []);
   switch (s.k) {
+    case 'pdecl': case 'pset': {
+      const name = s.name, init = s.k === 'pdecl' ? s.init : s.e;
+      if (init && travLoop(next)?.p === name && next!.k === 'while') return line(cursorStart(name, init, s.k === 'pdecl', next!));
+      if (s.k === 'pset' && PVARS.get(name) !== 'own') return no(`cambia a dónde apunta ${name}, que es un préstamo de la lista`);
+      if (!init) return no('declara un apuntador sin valor');
+      if (s.k === 'pdecl') { PVARS.set(name, 'own'); LOOPDECL[LOOPDECL.length - 1]?.add(name); }
+      TARGET = name;
+      try {
+        if (s.k === 'pset') return line(`${name} = ${rsP(init)};`);
+        if (init.k === 'null') return line(`let ${mutKw(name)}${name}: ${optT(s.st)} = None;`);
+        return line(`let ${mutKw(name)}${name} = ${rsP(init)};`);
+      } finally { TARGET = null; }
+    }
+    case 'lset': return no('cambia el enlace de un nodo que ya existe, y en Rust habría que sacar el nodo siguiente de su dueño con take(): el programa sería otro');
+    case 'nset': return line(assign(`${cursorNode(s.p)}.${s.f}`, 'int', s.op, s.e));
+    case 'free': {
+      if (s.p.k === 'null') return [];
+      if (s.p.k !== 'pv' || PVARS.get(s.p.name) !== 'own') return no('libera un nodo que no es el dueño de la lista');
+      if (!canMove(s.p.name)) return no(`libera ${s.p.name} y después lo vuelve a usar`);
+      return line(`drop(${s.p.name});`);
+    }
     case 'decl': s.vars.forEach(x => USIZE.delete(x.name)); return s.vars.map(x => {
       if (!x.init) return `${ind}let ${mutKw(x.name)}${x.name}: ${RT[s.t]};`;
       const lit = x.init.k === 'lit' && x.init.t === s.t;
@@ -433,17 +626,33 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
       out.push(`${ind}}`);
       return out;
     }
-    case 'while': return [`${mkc(s)}${ind}while ${rs(s.c)} {`, ...block(s.body, ind + I, { before: [], doWhile: false }), `${ind}}`];
+    case 'while': {
+      const h = freeLoop(s);
+      if (h) return [`${mkc(s)}${ind}drop(${h}); // libera todos los nodos de la lista`];
+      if (travLoop(s)) return travLines(s, ind, []);
+      return [`${mkc(s)}${ind}while ${rs(s.c)} {`, ...loopBlock(s.body, ind + I, { before: [], doWhile: false }), `${ind}}`];
+    }
     case 'do': {
       const neg = rs({ k: 'not', a: s.c });
-      return [`${ind}loop {`, ...block(s.body, ind + I, { before: [], doWhile: true }), `${mkc(s)}${ind}${I}if ${neg} {`, `${ind}${I}${I}break;`, `${ind}${I}}`, `${ind}}`];
+      return [`${ind}loop {`, ...loopBlock(s.body, ind + I, { before: [], doWhile: true }), `${mkc(s)}${ind}${I}if ${neg} {`, `${ind}${I}${I}break;`, `${ind}${I}}`, `${ind}}`];
     }
     case 'for': {
+      const tl = travLoop(s);
+      if (tl) {
+        const init = s.init;
+        if (init && (init.k === 'pdecl' || init.k === 'pset') && init.name === tl.p) {
+          const from = init.k === 'pdecl' ? init.init : init.e;
+          if (!from) return no('declara un apuntador sin valor');
+          return travLines(s, ind, markFirst(init, [ind + cursorStart(tl.p, from, init.k === 'pdecl', { ...s, k: 'while', body: [...s.body, s.upd!] } as Stmt)]));
+        }
+        if (init) return no('empieza un recorrido con otra instrucción');
+        return travLines(s, ind, []);
+      }
       const head = rangeFor(s);
-      if (head) return [mkc(s) + ind + head, ...block(s.body, ind + I, { before: [], doWhile: false }), `${ind}}`];
+      if (head) return [mkc(s) + ind + head, ...loopBlock(s.body, ind + I, { before: [], doWhile: false }), `${ind}}`];
       // Como while: la actualización va al final del cuerpo y antes de cada continue.
       const upd = s.upd ? stmt(s.upd, '', null) : [];
-      const body = block(s.body, ind + I, { before: upd, doWhile: false });
+      const body = loopBlock(s.body, ind + I, { before: upd, doWhile: false });
       if (!ends(s.body)) body.push(...upd.map(u => ind + I + u));
       return [...(s.init ? stmt(s.init, ind, loop) : []), `${mkc(s)}${ind}while ${rs(s.c)} {`, ...body, `${ind}}`];
     }
@@ -454,7 +663,10 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
       return [...loop.before.map(u => ind + u), `${ind}continue;`];
     }
     case 'switch': return matchStmt(s, ind, loop);
-    case 'ret': return line(s.e ? `return ${conv(CUR_RET, s.e)};` : 'return;');
+    case 'ret': {
+      if (s.e?.k === 'pa') { const p = s.e.p; TARGET = RETURNING; try { return line(`return ${rsP(p)};`); } finally { TARGET = null; } }
+      return line(s.e ? `return ${conv(CUR_RET, s.e)};` : 'return;');
+    }
     case 'exec': return line(`${rs({ k: 'call', f: s.f, args: s.args, t: 'int' })};`);
     case 'read': return line(`${s.name} = leer_entero();`);
     case 'arr': return line(s.init ? `let ${mutKw(s.name)}${s.name} = [${s.init.join(', ')}];` : `let ${mutKw(s.name)}${s.name} = [0; ${s.size}];`);
@@ -549,26 +761,30 @@ function paramText(x: Param, mut: boolean): string {
     case 'S': return `${mut ? 'mut ' : ''}${x.name}: ${x.st}`;
     case 'S&': return `${x.name}: &${mut ? 'mut ' : ''}${x.st}`;
     case 'S[]': return `${x.name}: &${mut ? 'mut ' : ''}[${x.st}]`;
+    case 'P': return no('tiene un parámetro apuntador');
   }
 }
 
 function funcLines(f: Func, ind: string, key: string, self?: 'ref' | 'mut'): string[] {
-  const saved = { ENV, PARAMS, PTRS, MUTV, CUR_RET, USIZE };
+  const saved = { ENV, PARAMS, PTRS, MUTV, CUR_RET, USIZE, PVARS };
   USIZE = new Set();
   ENV = funcTypes(f);
   PARAMS = new Map(f.params.map(x => [x.name, x]));
   PTRS = new Map();
-  CUR_RET = f.ret === 'void' ? undefined : f.ret;
+  CUR_RET = f.ret === 'void' || f.ret === 'P' ? undefined : f.ret;
+  PVARS = new Map(f.params.filter(x => x.t === 'P').map(x => [x.name, f.ret === 'P' ? 'own' : hasK(f.body, 'nset') ? 'mut' : 'ref'] as [string, PKind]));
   const mp = MUTP.get(key) ?? [];
   MUTV = mutSet(f.body);
   checkBorrows(f.body);
-  const ps = f.params.map((x, i) => paramText(x, !!mp[i] || MUTV.has(x.name)));
-  const head = `${mk(f)}${ind}fn ${f.name}(${[...(self ? [self === 'mut' ? '&mut self' : '&self'] : []), ...ps].join(', ')})${f.ret === 'void' ? '' : ` -> ${RT[f.ret]}`} {`;
+  const ps = f.params.map((x, i) => (x.t === 'P' ? pParam(f, x, MUTV.has(x.name)) : paramText(x, !!mp[i] || MUTV.has(x.name))));
+  const rt = f.ret === 'void' ? '' : f.ret === 'P' ? ` -> ${optT(f.rst!)}` : ` -> ${RT[f.ret]}`;
+  const head = `${mk(f)}${ind}fn ${f.name}(${[...(self ? [self === 'mut' ? '&mut self' : '&self'] : []), ...ps].join(', ')})${rt} {`;
   const out = [head, ...block(f.body, ind + I, null), `${ind}}`];
-  ({ ENV, PARAMS, PTRS, MUTV, CUR_RET, USIZE } = saved);
+  ({ ENV, PARAMS, PTRS, MUTV, CUR_RET, USIZE, PVARS } = saved);
   return out;
 }
 function structLines(d: StructDef): string[] {
+  if (d.links) return [`struct ${d.name} {`, ...d.fields.map(f => `${I}${f}: i32,`), ...d.links.map(f => `${I}${f}: ${optT(d.name)},`), '}', ''];
   const def = ['#[derive(Clone, Copy)]', `struct ${d.name} {`, ...d.fields.map(f => `${I}${f}: i32,`), '}', ''];
   const ms = d.methods ?? [];
   if (!ms.length) return def;
@@ -587,7 +803,7 @@ export function emitRust(p: Program, full = true): string {
   const structs = (p.structs ?? []).flatMap(structLines);
   const funcs = p.funcs.flatMap(f => [...funcLines(f, '', f.name), '']);
   ENV = declTypes(p.main);
-  PARAMS = new Map(); PTRS = new Map(); CUR_RET = undefined;
+  PARAMS = new Map(); PTRS = new Map(); CUR_RET = undefined; PVARS = new Map(); CURSOR = null; REST = []; LOOPDECL = []; TARGET = null;
   MUTV = mutSet(p.main);
   checkBorrows(p.main);
   if (!full) return block(p.main, '', null).join('\n');
@@ -596,6 +812,7 @@ export function emitRust(p: Program, full = true): string {
   const reader = has(p, o => o.k === 'read') ? ['use std::io::{self, Write};', '', 'fn leer_entero() -> i32 {', `${I}io::stdout().flush().unwrap();`, `${I}let mut linea = String::new();`, `${I}io::stdin().read_line(&mut linea).unwrap();`, `${I}linea.trim().parse().unwrap()`, '}', ''] : [];
   const note: string[] = [];
   if (has(p, o => o.t === 'int&' || o.k === 'box')) note.push('// En Rust, un i32 por referencia es &mut i32: dentro se usa como *x y se pasa como &mut a.');
+  if (has(p, o => o.k === 'pnew' || o.k === 'pdecl')) note.push('// En Rust un apuntador a un nodo es Option<Box<Nodo>>: None es NULL y cada nodo tiene un', '// solo propietario (owner). La memoria se libera sola cuando el propietario deja de existir\n// (o con drop).');
   if (has(p, o => o.k === 'salias' || o.k === 'scopy' || o.k === 'sval' || o.t === 'S&')) note.push('// Con #[derive(Clone, Copy)], q = p copia la estructura (como en C); &mut p es otro nombre para p.');
   return [...note, ...(note.length ? [''] : []), ...reader, ...structs, ...funcs, ...main].join('\n');
 }

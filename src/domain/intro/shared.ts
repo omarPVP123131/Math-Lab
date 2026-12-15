@@ -168,7 +168,7 @@ export function pathOf(body: Stmt[], input: number[]): { executed: Set<Stmt>; de
   const t = pseudoTexts(body);
   const envNow = (): Map<string, number> => {
     const env = run(done, { input }).env, out = new Map<string, number>();
-    for (const [k, x] of env) out.set(k, x.t === 'bool' ? +x.b : Number(x.v.n) / Number(x.v.d));
+    for (const [k, x] of env) out.set(k, x.t === 'bool' ? +x.b : x.t === 'ptr' ? 0 : Number(x.v.n) / Number(x.v.d));
     return out;
   };
   const walk = (ss: Stmt[]) => {

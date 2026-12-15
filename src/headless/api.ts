@@ -1,6 +1,7 @@
 // API sin interfaz: vistas serializables (JSON) de catálogo, ejercicios, pistas, soluciones y calificaciones.
 // Funciones puras sobre las capas core, domain y checking. No usa el DOM ni APIs de Node.
 import { flowText } from '../domain/programming/flow';
+import { heapText } from '../domain/programming/heap-view';
 import { answerKindsOf, byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
 import { DIFFICULTIES, DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER, type AnswerSpec, type ChoiceOption, type Difficulty, type Exercise, type Topic, type VennSpec, type ArrowSpec, type GraphSpec, type CodeListing, type TableSpec, type ExecSpec } from '../domain/types';
 import { answerFields, answerKeys, graphRoles, proofPart } from '../domain/answer-fields';
@@ -122,6 +123,8 @@ export interface ExerciseView {
   staff?: string;
   /** diagrama de flujo del enunciado (Introducción a la programación), un símbolo por renglón con sangría por rama: forma, [letra] y texto */
   flow?: string[];
+  /** memoria con nodos del enunciado (Programación 2), en texto: una fila de nodos por renglón y los apuntadores */
+  heap?: string[];
   /** fragmento para escuchar (Teoría musical): el modo sin interfaz no reproduce sonido, así que se dan sus notas */
   audio?: string;
   /** programa del enunciado (Programación 1): el mismo en C, C++ y Java, y en Python y Rust si tienen versión (py y rs; si no, noPy y noRs dicen por qué) */
@@ -180,6 +183,7 @@ export function exerciseView(ex: Exercise, attempt?: Attempt, webBase?: string):
   if (ex.graph) view.graph = graphView(ex.graph);
   if (ex.staff) view.staff = describeStaff(ex.staff);
   if (ex.flow) view.flow = flowText(ex.flow);
+  if (ex.heap) view.heap = heapText(ex.heap);
   if (ex.audio) view.audio = describeAudio(ex.audio);
   if (ex.code) view.code = ex.code;
   if (webBase) view.webUrl = `${webBase.replace(/#.*$/, '').replace(/\/?$/, '/')}#${id}`;
@@ -287,7 +291,7 @@ export interface TraceView { steps: number; shown: number; rows: { line?: number
 export interface StepView {
   n: number; text: string; math?: string; venn?: VennView[]; arrows?: ArrowsView; graph?: GraphView; table?: TableSpec;
   code?: CodeListing; byLang?: Partial<Record<'cpp' | 'java' | 'py' | 'rs', { text?: string; table?: TableSpec }>>; staff?: string; audio?: string;
-  trace?: TraceView; flow?: string[];
+  trace?: TraceView; flow?: string[]; heap?: string[];
 }
 
 /** Pasos del rastreo que se devuelven como máximo (los demás se omiten). */
@@ -346,6 +350,7 @@ export function solutionView(ex: Exercise): SolutionView {
       ...(s.byLang && Object.keys(s.byLang).length ? { byLang: s.byLang } : {}),
       ...(s.staff ? { staff: describeStaff(s.staff, true) } : {}),
       ...(s.flow ? { flow: flowText(s.flow) } : {}),
+      ...(s.heap ? { heap: heapText(s.heap) } : {}),
       ...(s.audio ? { audio: describeAudio(s.audio) } : {}),
       ...(s.exec ? { trace: traceView(s.exec) } : {}),
     })),

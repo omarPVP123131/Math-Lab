@@ -16,7 +16,7 @@ import {
 } from '../music/theory';
 import { tempoTerm } from '../music/keyboard';
 
-export type ToolArea = 'algebra' | 'calculus' | 'geometry' | 'intro' | 'programming' | 'music';
+export type ToolArea = 'algebra' | 'calculus' | 'geometry' | 'intro' | 'programming' | 'prog2' | 'music';
 
 export interface ToolField {
   id: string; label: string;
@@ -880,7 +880,50 @@ const MUSIC: Tool[] = [
   },
 ];
 
-export const TOOLS: readonly Tool[] = [...ALGEBRA, ...CALCULUS, ...GEOMETRY, ...INTRO, ...PROGRAMMING, ...MUSIC];
+const PROG2: Tool[] = [
+  {
+    id: 'list-ops', area: 'prog2', title: 'Operaciones en una lista enlazada',
+    help: 'Una lista de enteros (separados por espacios o comas) y una operación: cómo queda la lista, cuántos nodos se crean (malloc o new) y se liberan (free o delete), y cuántos enlaces se recorren. La lista vacía se escribe vacía o NULL.',
+    fields: [
+      { id: 'l', label: 'Lista', value: '3 5 8', placeholder: '3 5 8' },
+      { id: 'op', label: 'Operación', value: 'ini', options: [
+        { value: 'ini', label: 'Insertar x al inicio' }, { value: 'fin', label: 'Insertar x al final' }, { value: 'ord', label: 'Insertar x en orden' },
+        { value: 'del', label: 'Eliminar la primera x' }, { value: 'delini', label: 'Eliminar el primero' }, { value: 'rev', label: 'Invertir' },
+      ] },
+      { id: 'x', label: 'x', value: '4' },
+    ],
+    run(v) {
+      const src = v.l.trim();
+      const vals = !src || /^null$/i.test(src) ? [] : src.split(/[\s,]+/).filter(Boolean).map(t => { const k = Number(t); if (!Number.isInteger(k)) throw new CalcError(`«${t}» no es un entero.`); return k; });
+      if (vals.length > 30) throw new CalcError('A lo más 30 nodos.');
+      const op = v.op || 'ini';
+      const needX = ['ini', 'fin', 'ord', 'del'].includes(op);
+      const x = needX ? Number(int(v.x, 'x')) : 0;
+      let out = [...vals], made = 0, freed = 0, walked = 0;
+      const notes: string[] = [];
+      if (op === 'ini') { out = [x, ...vals]; made = 1; notes.push('Al inicio no se recorre nada: el nodo nuevo apunta a la cabeza actual y pasa a ser la cabeza (cab = crearNodo(x, cab)).'); }
+      else if (op === 'fin') { out = [...vals, x]; made = 1; walked = Math.max(vals.length - 1, 0); notes.push(vals.length ? 'Se avanza hasta el último nodo (el que tiene sig == NULL) y su enlace pasa a apuntar al nodo nuevo.' : 'La lista estaba vacía: el nodo nuevo es la cabeza (por eso la función regresa la cabeza).'); }
+      else if (op === 'ord') { const k = vals.findIndex(y => y >= x); const at = k < 0 ? vals.length : k; out = [...vals.slice(0, at), x, ...vals.slice(at)]; made = 1; walked = Math.max(at - 1, 0); notes.push(at === 0 ? 'Va antes del primero: cambia la cabeza.' : `Se avanza con un apuntador al nodo anterior (el de ${vals[at - 1]}) y el nodo nuevo se enlaza entre ese y el siguiente.`); if (vals.some((y, i) => i && y < vals[i - 1])) notes.push('Ojo: la lista no estaba ordenada; se inserta antes del primer valor mayor o igual que x.'); }
+      else if (op === 'del') { const k = vals.indexOf(x); if (k < 0) { walked = vals.length; notes.push(`${x} no está en la lista: se recorre completa y no cambia.`); } else { out = vals.filter((_, i) => i !== k); freed = 1; walked = Math.max(k - 1, 0); notes.push(k === 0 ? 'Es la cabeza: la nueva cabeza es el segundo nodo; el primero se libera.' : `El nodo anterior (el de ${vals[k - 1]}) pasa a apuntar al siguiente del que se quita, y después ese nodo se libera (antes de free, guarda su enlace).`); } }
+      else if (op === 'delini') { if (!vals.length) notes.push('La lista está vacía: no hay nada que eliminar (revisar cab != NULL antes de cab->sig).'); else { out = vals.slice(1); freed = 1; notes.push('Se guarda el primero en un auxiliar, la cabeza avanza a cab->sig y después se libera el auxiliar.'); } }
+      else if (op === 'rev') { out = [...vals].reverse(); walked = vals.length; notes.push('Con tres apuntadores (anterior, actual y siguiente) se voltea cada enlace en un solo recorrido; no se crea ni se libera ningún nodo.'); }
+      const chain = (a: number[]) => [...a.map(String), 'NULL'].join(' → ');
+      return {
+        rows: [
+          { label: 'Antes', text: chain(vals) },
+          { label: 'Después', text: chain(out) },
+          { label: 'Nodos creados (malloc o new)', text: String(made) },
+          { label: 'Nodos liberados (free o delete)', text: String(freed) },
+          { label: 'Enlaces recorridos', text: String(walked) },
+          { label: 'Memoria en C (64 bits)', text: `${out.length} × 16 bytes = ${out.length * 16} bytes (un int de 4, 4 de relleno y un apuntador de 8)` },
+        ],
+        notes,
+      };
+    },
+  },
+];
+
+export const TOOLS: readonly Tool[] = [...ALGEBRA, ...CALCULUS, ...GEOMETRY, ...INTRO, ...PROGRAMMING, ...PROG2, ...MUSIC];
 export const toolById = (id: string) => TOOLS.find(t => t.id === id);
 
 /** Ejecuta una herramienta con los valores por omisión completados. */

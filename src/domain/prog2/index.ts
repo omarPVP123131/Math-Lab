@@ -1,0 +1,6 @@
+// Programación 2 (desde 0.60.0): todos los generadores, en el orden de los temas.
+import type { Generator } from '../types';
+import { dynmemGenerators } from './dynmem';
+import { linkedGenerators } from './linked';
+
+export const prog2Generators: readonly Generator[] = [...dynmemGenerators, ...linkedGenerators];

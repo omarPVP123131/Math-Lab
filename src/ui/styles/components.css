@@ -766,6 +766,25 @@ pre.code.stp-code .ln.cur { background: color-mix(in srgb, var(--warn) 22%, tran
 .stp-arr td { min-width: 1.9rem; padding: .15rem .3rem; text-align: center; border: 1px solid var(--line-2); background: var(--panel); }
 .stp-objs { margin: 0; padding: 0; list-style: none; }
 .stp-i { color: var(--muted); }
+.stp-heap, .sv-heap { overflow-x: auto; margin-bottom: .5rem; }
+.hp-svg { max-width: none; height: auto; display: block; }
+.hp-node { fill: var(--panel-2); stroke: var(--ink); stroke-width: 1.4; }
+.hp-node.ch { stroke: var(--ok); stroke-width: 2.6; }
+.hp-node.lost { stroke: var(--bad); stroke-dasharray: 5 3; fill: var(--bad-bg); }
+.hp-sep { stroke: var(--ink); stroke-width: 1.2; }
+.hp-null { stroke: var(--muted); stroke-width: 1.4; }
+.hp-val, .hp-var, .hp-nul, .hp-lost { font: 13px ui-monospace, Menlo, monospace; fill: var(--ink); }
+.hp-val.ch { fill: var(--ok); font-weight: 700; }
+.hp-var { fill: var(--accent-strong); font-weight: 600; }
+.hp-nul { fill: var(--muted); font-size: 11px; }
+.hp-lost { fill: var(--bad-ink); font-size: 11px; font-weight: 600; }
+.hp-dot { fill: var(--ink); }
+.hp-arrow { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.hp-arrow.ch { stroke: var(--ok); stroke-width: 2.4; }
+.hp-head { fill: var(--ink); }
+.hp-loose { margin: .3rem 0 0; padding-left: 1.1rem; font-size: .88rem; }
+.hp-dang { color: var(--bad-ink); font-weight: 600; }
+.hp-empty { margin: .2rem 0; color: var(--muted); font-size: .88rem; }
 .stp-bars { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: .5rem; }
 .stp-bars figure { margin: 0; }
 .stp-bars svg { max-width: 100%; height: auto; display: block; }

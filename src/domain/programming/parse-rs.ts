@@ -1226,5 +1226,5 @@ export function parseRust(src: string): Parsed {
   });
   for (const b of used) funcs.push(BUILTIN[b]);
   const outSigs = new Map([...sigs].map(([k, s]) => [k, { name: s.name, ret: s.ret, params: s.params.map(q => ({ t: q.t, name: q.name, ...(q.cols ? { cols: q.cols } : {}), ...(q.st ? { st: q.st } : {}) })), tok: s.tok }]));
-  return { funcs, sigs: outSigs as unknown as Parsed['sigs'], info, structs };
+  return { funcs, sigs: outSigs as unknown as Parsed['sigs'], info, structs, links: new Map() };
 }

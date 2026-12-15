@@ -7,14 +7,15 @@ import type { CodeListing, CodeParam, CodeSpec, CodeStruct, CodeTest, Exercise, 
 import type { Rng } from '../../rng';
 import { emitProgram, pyVersion, rsVersion, sswap, type Func, type Lang, type Stmt } from '../lang';
 import { parseProgram } from '../parse';
-import { callText, harness, runTest, rustSignature } from '../harness';
+import { callText, harness, listText, runTest, rustSignature } from '../harness';
 import { c, outputTex, type Base } from '../shared';
 
 export type Args = (number | number[] | string | number[][])[];
 
 export interface Task {
   fn: string;
-  ret: 'int' | 'void';
+  /** 'P': regresa la nueva cabeza de una lista */
+  ret: 'int' | 'void' | 'P';
   params: CodeParam[];
   mode: CodeSpec['mode'];
   arg?: number;
@@ -31,14 +32,39 @@ export interface Task {
   recursion?: boolean;
   /** estructuras de los parámetros (la solución en C las define) */
   structs?: CodeStruct[];
+  /** la función crea nodos: el código inicial en C trae crearNodo (con malloc); por omisión, si regresa una lista */
+  alloc?: boolean;
+  /** sin versión del alumno en Rust: por qué (se muestra en el enunciado) */
+  noRs?: string;
 }
 
 const parsed = new Map<string, Func[]>();
 /** Funciones de la solución oficial (se leen una sola vez). */
 export function solFuncs(src: string): Func[] {
   let f = parsed.get(src);
-  if (!f) { f = parseProgram(src, 'c').funcs.map(g => ({ ...g, body: swaps(g.body) })); parsed.set(src, f); }
+  if (!f) { f = nodeMakers(parseProgram(src, 'c').funcs).map(g => ({ ...g, body: swaps(g.body) })); parsed.set(src, f); }
   return f;
+}
+
+/**
+ * crearNodo(x, cab) de la solución en C es crear un nodo: se quita la función y cada llamada queda como un nodo
+ * nuevo, para que cada lenguaje lo escriba a su manera (crearNodo con malloc en C, new en C++ y Java, Nodo(…) en
+ * Python y Some(Box::new(…)) en Rust).
+ */
+export function nodeMakers(funcs: Func[]): Func[] {
+  const makers = new Map(funcs.filter(g => g.ret === 'P' && g.rst && g.name === `crear${g.rst}`).map(g => [g.name, g.rst!]));
+  if (!makers.size) return funcs;
+  const walk = (x: unknown): unknown => {
+    if (Array.isArray(x)) return x.map(walk);
+    // Solo se copian los nodos del árbol (objetos simples): los números (Q), Set y Map pasan tal cual.
+    if (!x || typeof x !== 'object' || Object.getPrototypeOf(x) !== Object.prototype) return x;
+    const o = x as Record<string, unknown>;
+    if (o.k === 'pcall' && makers.has(o.f as string)) return { k: 'pnew', st: makers.get(o.f as string), args: walk(o.args) };
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(o)) out[k] = v instanceof Set || v instanceof Map ? v : walk(v);
+    return out;
+  };
+  return funcs.filter(g => !makers.has(g.name)).map(g => walk(g) as Func);
 }
 
 /**
@@ -66,6 +92,7 @@ function swaps(body: Stmt[]): Stmt[] {
 
 /** Un parámetro en C, C++ o Java: `int a[]`, `int[] a`, `int m[][3]`, `int[][] m`, `char s[]`, `string s`, `String s`. */
 export function paramText(x: CodeParam, lang: Lang): string {
+  if (x.t === 'P') return lang === 'c' ? `struct ${x.st} *${x.name}` : lang === 'cpp' ? `${x.st} *${x.name}` : `${x.st} ${x.name}`;
   if (x.t === 'int[]') return lang === 'java' ? `int[] ${x.name}` : `int ${x.name}[]`;
   if (x.t === 'int[][]') return lang === 'java' ? `int[][] ${x.name}` : `int ${x.name}[][${x.cols}]`;
   const st = lang === 'c' ? `struct ${x.st}` : x.st;
@@ -79,7 +106,9 @@ export function paramText(x: CodeParam, lang: Lang): string {
 /** Firma de la función en un lenguaje. */
 export function signature(t: Pick<Task, 'fn' | 'ret' | 'params'>, lang: Lang): string {
   const p = t.params.map(x => paramText(x, lang));
-  return `${lang === 'java' ? 'static ' : ''}${t.ret} ${t.fn}(${p.length ? p.join(', ') : lang === 'c' ? 'void' : ''})`;
+  const rst = t.params.find(x => x.t === 'P')?.st ?? 'Nodo';
+  const ret = t.ret !== 'P' ? `${t.ret} ` : lang === 'c' ? `struct ${rst} *` : lang === 'cpp' ? `${rst} *` : `${rst} `;
+  return `${lang === 'java' ? 'static ' : ''}${ret}${t.fn}(${p.length ? p.join(', ') : lang === 'c' ? 'void' : ''})`;
 }
 
 /** Código inicial del editor: la firma y el cuerpo vacío. */
@@ -88,21 +117,46 @@ const NO_PY = 'Este ejercicio no se ofrece en Python: con números negativos, //
 /** Definición de una estructura en cada lenguaje (va en el código inicial y el alumno no la cambia). */
 export function structText(s: CodeStruct, lang: Lang | 'py' | 'rs'): string {
   const f = s.fields;
+  const l = s.links ?? [];
+  if (l.length) {
+    // Un nodo: sus campos int y sus enlaces a otro nodo.
+    const all = [...f, ...l];
+    if (lang === 'c') return `struct ${s.name} {\n${f.map(x => `    int ${x};\n`).join('')}${l.map(x => `    struct ${s.name} *${x};\n`).join('')}};\n\n`;
+    if (lang === 'cpp') return `struct ${s.name} {\n${f.map(x => `    int ${x};\n`).join('')}${l.map(x => `    ${s.name} *${x};\n`).join('')}};\n\n`;
+    if (lang === 'java') return `static class ${s.name} {\n${f.map(x => `    int ${x};\n`).join('')}${l.map(x => `    ${s.name} ${x};\n`).join('')}\n    ${s.name}(${[...f.map(x => `int ${x}`), ...l.map(x => `${s.name} ${x}`)].join(', ')}) {\n${all.map(x => `        this.${x} = ${x};\n`).join('')}    }\n}\n\n`;
+    if (lang === 'py') return `class ${s.name}:\n    def __init__(self, ${all.join(', ')}):\n${all.map(x => `        self.${x} = ${x}\n`).join('')}\n\n`;
+    return `struct ${s.name} {\n${f.map(x => `    ${x}: i32,\n`).join('')}${l.map(x => `    ${x}: Option<Box<${s.name}>>,\n`).join('')}}\n\n`;
+  }
   if (lang === 'c' || lang === 'cpp') return `struct ${s.name} {\n${f.map(x => `    int ${x};\n`).join('')}};\n\n`;
   if (lang === 'java') return `static class ${s.name} {\n${f.map(x => `    int ${x};\n`).join('')}\n    ${s.name}(${f.map(x => `int ${x}`).join(', ')}) {\n${f.map(x => `        this.${x} = ${x};\n`).join('')}    }\n}\n\n`;
   if (lang === 'py') return `class ${s.name}:\n    def __init__(self, ${f.join(', ')}):\n${f.map(x => `        self.${x} = ${x}\n`).join('')}\n\n`;
   return `#[derive(Clone, Copy)]\nstruct ${s.name} {\n${f.map(x => `    ${x}: i32,\n`).join('')}}\n\n`;
 }
 
+/**
+ * Por qué no hay editor en Rust: lo que diga la tarea o, con listas, que en Rust la lista es Option<Box<Nodo>>
+ * (cada nodo con un solo dueño) y el editor aún no lee ese código.
+ */
+export function rsNote(t: Pick<Task, 'noRs' | 'params' | 'ret'>): string | undefined {
+  if (t.noRs) return t.noRs;
+  if (t.ret === 'P' || t.params.some(x => x.t === 'P')) return 'En Rust una lista es `Option<Box<Nodo>>` (cada nodo tiene un solo dueño y la memoria se libera sola); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución sí se muestra también en Rust.';
+  return undefined;
+}
+
 export function starter(t: Task, py = true): CodeListing {
   const body = (lang: Lang) => `${signature(t, lang)} {\n    \n}\n`;
   const defs = (lang: Lang | 'py' | 'rs') => (t.structs ?? []).map(s => structText(s, lang)).join('');
+  const node = t.structs?.find(s => s.links?.length);
+  // Con nodos, en C: stdlib.h (malloc y free) y, si la función crea nodos, crearNodo ya escrita.
+  const nf = node ? [...node.fields.map(x => `int ${x}`), ...node.links!.map(x => `struct ${node.name} *${x}`)] : [];
+  const mk = node && (t.alloc ?? t.ret === 'P')
+    ? `struct ${node.name} *crear${node.name}(${nf.join(', ')}) {\n    struct ${node.name} *nuevo = malloc(sizeof(struct ${node.name}));\n${[...node.fields, ...node.links!].map(x => `    nuevo->${x} = ${x};\n`).join('')}    return nuevo;\n}\n\n` : '';
   return {
-    c: `#include <stdio.h>\n${t.params.some(x => x.t === 'string') ? '#include <string.h>\n' : ''}\n${defs('c')}${body('c')}`,
+    c: `#include <stdio.h>\n${node ? '#include <stdlib.h>\n' : ''}${t.params.some(x => x.t === 'string') ? '#include <string.h>\n' : ''}\n${defs('c')}${mk}${body('c')}`,
     cpp: `#include <iostream>\n${t.params.some(x => x.t === 'string') ? '#include <string>\n' : ''}using namespace std;\n\n${defs('cpp')}${body('cpp')}`,
     java: `${defs('java')}${body('java')}`,
     ...(py ? { py: `${defs('py')}def ${t.fn}(${t.params.map(x => x.name).join(', ')}):\n    \n` } : {}),
-    rs: `${defs('rs')}${rustSignature(t)} {\n    \n}\n`,
+    ...(rsNote(t) ? {} : { rs: `${defs('rs')}${rustSignature(t)} {\n    \n}\n` }),
   };
 }
 
@@ -110,11 +164,19 @@ export function starter(t: Task, py = true): CodeListing {
 const oneLine = (s: string) => s.replace(/\n+$/, '').replace(/[ \t]+$/gm, '').replace(/\n/g, ' ↵ ');
 
 /** Texto de \texttt con llaves, espacios y símbolos escapados. */
-const tt = (s: string) => `\\texttt{${s.replace(/\\/g, '').replace(/([{}#%&_$])/g, '\\$1').replace(/\^/g, '\\textasciicircum{}').replace(/~/g, '\\textasciitilde{}').replace(/ /g, '~')}}`;
+const tt = (s: string) => `\\texttt{${s.replace(/\\/g, '').replace(/([{}#%&_$])/g, '\\$1').replace(/\^/g, '\\textasciicircum{}').replace(/~/g, '\\textasciitilde{}').replace(/ /g, '~').replace(/→/g, '}\\to\\texttt{')}}`;
 
 /** Resultado de un caso de prueba en palabras, según lo que se compara. */
 function resultText(t: Task, out: string): string {
   const o = out.replace(/\n+$/, '');
+  // Listas: el programa de prueba imprime sus valores en una línea.
+  const asList = (l: string) => c(listText(l.trim() ? l.trim().split(/\s+/).map(Number) : []));
+  if (t.ret === 'P') return `regresa la lista ${asList(o)}`;
+  const lp = t.params[t.arg ?? 0];
+  if (t.mode === 'arr' && lp?.t === 'P') {
+    const ls = out.replace(/\n$/, '').split('\n');
+    return t.ret === 'void' ? `deja la lista en ${asList(ls[ls.length - 1] ?? '')}` : `devuelve ${c(ls[0])} y deja la lista en ${asList(ls[ls.length - 1] ?? '')}`;
+  }
   if (t.mode === 'ret') return `devuelve ${c(o)}`;
   if (t.mode === 'out') return o.includes('\n') || /^ /.test(o) ? `imprime $${outputTex(o)}$` : `imprime ${c(o)}`;
   const lines = o.split('\n');
@@ -157,7 +219,15 @@ export function writingExercise(base: Base, r: Rng, t: Task, extraGiven: string[
   const spec: CodeSpec = { kind: 'code', ...shape, tests, starter: starter(t, !noPy), ...(t.recursion ? { recursion: true } : {}), label: 'Tu función' };
   // Listado de la solución: las funciones y un main que la prueba con los ejemplos.
   const main = ex.flatMap((tc, i) => harness(shape, tc, shown > 1 ? String(i + 1) : ''));
-  const prog = { funcs, main, ...(t.structs ? { structs: t.structs.map(s => ({ name: s.name, fields: s.fields })) } : {}) };
+  // Una lista que se compara se escribe con flechas (y, si la función también devuelve un número, antes ese número).
+  const isList = t.ret === 'P' || (t.mode === 'arr' && t.params[t.arg ?? 0]?.t === 'P');
+  const listOut = (o: string) => {
+    const ls = o.replace(/\n+$/, '').split('\n');
+    const vals = (ls[ls.length - 1] ?? '').trim();
+    const lt = listText(vals ? vals.split(/\s+/).map(Number) : []);
+    return t.ret === 'int' && ls.length > 1 ? `${ls[0]}; ${lt}` : lt;
+  };
+  const prog = { funcs, main, ...(t.structs ? { structs: t.structs.map(s => ({ name: s.name, fields: s.fields, ...(s.links ? { links: s.links } : {}) })) } : {}) };
   const listing: CodeListing = { c: '', cpp: '', java: '' };
   for (const lang of ['c', 'cpp', 'java'] as Lang[]) listing[lang] = emitProgram(prog, lang);
   if (noPy) listing.noPy = NO_PY;
@@ -174,10 +244,10 @@ export function writingExercise(base: Base, r: Rng, t: Task, extraGiven: string[
   return {
     ...base,
     prompt: `Escribe la función ${c(t.fn)}, que ${t.what}${t.recursion ? ' Debe ser **recursiva**, sin ciclos.' : ''}`,
-    given: [...extraGiven, 'La firma de la función ya está escrita en el editor, en el lenguaje que elijas.', ...ex.map(tc => `Ejemplo: ${c(callText(t, tc))} ${resultText(t, tc.expected)}.`), `Además de los ejemplos, se prueba con otros casos (${tests.length} en total), incluidos los extremos.`],
+    given: [...extraGiven, 'La firma de la función ya está escrita en el editor, en el lenguaje que elijas.', ...(rsNote(t) ? [listing.rs !== undefined ? rsNote(t)! : rsNote(t)!.replace(' La solución sí se muestra también en Rust.', ' La solución tampoco tiene versión en Rust (la razón está en su pestaña).')] : []), ...ex.map(tc => `Ejemplo: ${c(callText(t, tc))} ${resultText(t, tc.expected)}.`), `Además de los ejemplos, se prueba con otros casos (${tests.length} en total), incluidos los extremos.`],
     answer: spec,
     // Una salida de varias líneas va en su propia columna, una línea debajo de otra.
-    answerTex: `\\begin{array}{l}${tests.map(tc => `${tt(callText(t, tc))}\\;\\to\\;${t.mode === 'out' && tc.expected.replace(/\n+$/, '').includes('\n') ? outputTex(tc.expected) : tt(oneLine(tc.expected))}`).join(' \\\\[2pt] ')}\\end{array}`,
+    answerTex: `\\begin{array}{l}${tests.map(tc => `${tt(callText(t, tc))}\\;\\to\\;${t.mode === 'out' && tc.expected.replace(/\n+$/, '').includes('\n') ? outputTex(tc.expected) : isList ? tt(listOut(tc.expected)) : tt(oneLine(tc.expected))}`).join(' \\\\[2pt] ')}\\end{array}`,
     hints: t.hints,
     steps,
   };

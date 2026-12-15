@@ -1,4 +1,4 @@
-// Verificación independiente de Programación 1: compila y ejecuta con gcc, g++ y javac/java los programas
+// Verificación independiente de Programación 1 y 2: compila y ejecuta con gcc, g++ y javac/java los programas
 // de los ejercicios (C, C++ y Java), con python3 su versión en Python y con rustc su versión en Rust cuando
 // las tienen, y compara lo que imprimen con la respuesta oficial, que calcula el intérprete propio
 // (src/domain/programming/lang.ts).
@@ -13,6 +13,9 @@
 //
 // Uso: npx tsx scripts/verify-programs.ts [semillas por tipo y nivel, 25 por defecto]
 //      (con SOLO=pa- en el entorno, solo los tipos cuyo id empieza con ese prefijo)
+// Programación 2 (nodos): en C y C++ se compila con AddressSanitizer, que detiene el programa si usa un nodo
+// liberado, lo libera dos veces o (salvo en dm-state, que muestra fugas a propósito) deja memoria sin liberar.
+// dm-errors no se ejecuta: sus programas tienen esos errores a propósito.
 // Necesita gcc, g++, un JDK, python3 y rustc en el PATH (los tienen las máquinas de la integración continua).
 // Avisos que se desactivan: variables sin usar (los fragmentos declaran todas) y paréntesis alrededor de && dentro
 // de || (la precedencia es justamente lo que se pregunta).
@@ -26,6 +29,7 @@ import { AREA_TOPICS, type BaseLang, type CodeLang, type Difficulty, type Exerci
 import { outputTex } from '../src/domain/programming/shared';
 import { parseProgram } from '../src/domain/programming/parse';
 import { harness } from '../src/domain/programming/harness';
+import { nodeMakers } from '../src/domain/programming/writing/lib';
 import { emitProgram, print, pyVersion, rsVersion, type Stmt } from '../src/domain/programming/lang';
 
 const run = promisify(execFile);
@@ -37,7 +41,7 @@ mkdirSync(join(DIR, 'java'), { recursive: true });
 type Check = { kind: 'exact'; expected: string } | { kind: 'tests'; expected: string[] } | { kind: 'display'; display: string } | { kind: 'values'; values: number[] };
 /** `code.py`, `code.rs`: versiones en Python y en Rust, si el ejercicio las tiene. */
 type Code = Record<BaseLang, string> & { py?: string; rs?: string };
-interface Job { id: string; code: Code; check: Check }
+interface Job { id: string; code: Code; check: Check; asan?: 'full' | 'noleak' }
 /** Un listado de Rust como programa completo (un fragmento va dentro de main). */
 const rsFull = (rs: string) => (/^fn main\(\) \{$/m.test(rs) ? rs : `fn main() {\n${ind(rs, 4)}\n}`);
 /** Para imprimir cualquier valor como número: i32, f64, char (su código) o bool. */
@@ -89,8 +93,9 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
   if (a.kind === 'code') {
     // Las funciones se leen del listado de la solución (en C) y se prueban con todos los casos.
     const sol = ex.steps.find(st => st.code)!.code!;
-    const parsed = parseProgram(sol.c, 'c'), funcs = parsed.funcs;
-    const structs = parsed.structs?.size ? { structs: [...parsed.structs].map(([name, fields]) => ({ name, fields })) } : {};
+    // crearNodo (Programación 2) vuelve a ser un nodo nuevo, que cada lenguaje escribe a su manera.
+    const parsed = parseProgram(sol.c, 'c'), funcs = nodeMakers(parsed.funcs);
+    const structs = parsed.structs?.size ? { structs: [...parsed.structs].map(([name, fields]) => ({ name, fields, ...(parsed.links?.get(name)?.length ? { links: parsed.links.get(name) } : {}) })) } : {};
     const main: Stmt[] = a.tests.flatMap((t, i) => [...harness(a, t, String(i + 1)), print(true), print(true, '---')]);
     const pv = sol.py !== undefined ? pyVersion({ funcs, main, ...structs }, true, { maxSteps: 2000000, maxDepth: 300, py: true }) : null;
     if (pv && 'noPy' in pv) fail(id, 'py', 'la solución tiene versión en Python, pero el programa de prueba no:', pv.noPy);
@@ -102,6 +107,9 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
   }
   const code = ex.code!;
   if (a.kind === 'output') return { id, code: { c: code.c, cpp: code.cpp, java: code.java.replace('public class Main', `public class P${n}`), ...(code.py !== undefined ? { py: code.py } : {}), ...(code.rs !== undefined ? { rs: rsFull(code.rs) } : {}) }, check: { kind: 'exact', expected: a.expected } };
+  // Estado de la memoria (Programación 2): el programa no imprime nada y debe terminar sin errores.
+  if (a.kind === 'choice' && ex.type === 'dm-state') return { id, code: { c: code.c, cpp: code.cpp, java: code.java.replace('public class Main', `public class P${n}`), ...(code.py !== undefined ? { py: code.py } : {}), ...(code.rs !== undefined ? { rs: rsFull(code.rs) } : {}) }, check: { kind: 'exact', expected: '' } };
+  if (a.kind === 'choice' && !ex.display) return null;
   if (a.kind === 'choice') {
     // Completar el ciclo: el encabezado correcto en el espacio en blanco.
     const right = a.options.find(o => o.id === a.correct)!;
@@ -141,7 +149,8 @@ let fails = 0;
 const fail = (...m: unknown[]) => { fails++; console.log('FALLO', ...m); };
 // SOLO=pa- verifica solo los tipos cuyo id empieza así (para revisar un tema nuevo rápido).
 const SOLO = process.env.SOLO ?? '';
-for (const g of GENERATORS.filter(g => AREA_TOPICS.programming.includes(g.topic) && g.id.startsWith(SOLO))) {
+const P2 = AREA_TOPICS.prog2 as readonly string[];
+for (const g of GENERATORS.filter(g => (AREA_TOPICS.programming.includes(g.topic) || P2.includes(g.topic)) && g.id.startsWith(SOLO))) {
   for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= N; s++) {
     const id = `${g.id}/${d}/${s}`;
     const ex = makeExercise(g.id, d, s);
@@ -149,6 +158,7 @@ for (const g of GENERATORS.filter(g => AREA_TOPICS.programming.includes(g.topic)
     const listings = ex.code ? [ex.code] : [...ex.steps.flatMap(st => (st.code ? [st.code] : [])), ...(ex.answer.kind === 'code' ? [ex.answer.starter] : [])];
     for (const code of listings) for (const l of ['c', 'cpp', 'java', 'py', 'rs'] as const) if (/[^\x00-\x7f]/.test(code[l] ?? '')) fail(id, l, 'el programa tiene caracteres no ASCII');
     const j = jobOf(ex, id, jobs.length);
+    if (j && P2.includes(g.topic)) j.asan = g.id === 'dm-state' ? 'noleak' : 'full';
     if (j) jobs.push(j); else skipped++;
   }
 }
@@ -185,10 +195,11 @@ for (const [lang, cc, ext, flags] of [['c', 'gcc', 'c', ['-std=c99', '-Wall', '-
     const src = join(DIR, `p${n}.${ext}`), bin = join(DIR, `p${n}-${lang}`);
     writeFileSync(src, j.code[lang]);
     try {
-      const { stderr } = await run(cc, [...flags, '-o', bin, src]);
+      const { stderr } = await run(cc, [...flags, ...(j.asan ? ['-fsanitize=address', '-fno-omit-frame-pointer', '-g'] : []), '-o', bin, src]);
       if (stderr.trim()) fail(j.id, lang, 'avisos del compilador:', stderr.trim().split('\n').slice(0, 4).join(' | '));
     } catch (e) { fail(j.id, lang, 'no compila:', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(0, 6).join(' | ')); return; }
-    try { verify(j, lang, (await run(bin, [], { timeout: 3000 })).stdout); } catch (e) { fail(j.id, lang, 'error al ejecutar', String(e).slice(0, 200)); }
+    const env = j.asan ? { ...process.env, ASAN_OPTIONS: `detect_leaks=${j.asan === 'full' ? 1 : 0}:exitcode=23` } : process.env;
+    try { verify(j, lang, (await run(bin, [], { timeout: j.asan ? 10000 : 3000, env })).stdout); } catch (e) { fail(j.id, lang, 'error al ejecutar', String((e as { stderr?: string }).stderr || e).split('\n').filter(l => /ERROR|SUMMARY|#0|#1/.test(l)).slice(0, 4).join(' | ') || String(e).slice(0, 200)); }
   });
 }
 
@@ -202,7 +213,8 @@ await pool(pyJobs, async ({ j, n }) => {
 
 // Rust: cada versión en Rust se compila con rustc (sin optimizar: el desbordamiento de i32 detiene el programa,
 // como el intérprete) y se ejecuta; el ejecutable se borra enseguida (pesa varios megabytes).
-const rsJobs = jobs.map((j, n) => ({ j, n })).filter(({ j }) => j.code.rs !== undefined);
+// NO_RS=1: sin Rust (en una máquina sin rustc).
+const rsJobs = process.env.NO_RS ? [] : jobs.map((j, n) => ({ j, n })).filter(({ j }) => j.code.rs !== undefined);
 await pool(rsJobs, async ({ j, n }) => {
   const src = join(DIR, `p${n}.rs`), bin = join(DIR, `p${n}-rs`);
   writeFileSync(src, j.code.rs!);

@@ -20,7 +20,7 @@ const out = (body: Stmt[]) => run(body).out;
 
 // Aritmética entera y conversiones.
 ok(out([print(true, bin('/', int(-7), int(2)), ' ', bin('%', int(-7), int(2)), ' ', bin('%', int(7), int(-2)))]) === '-3 -1 1\n', 'división y residuo con negativos');
-const val = (body: Stmt[], x: string) => { const w = run(body).env.get(x); return w && w.t !== 'bool' ? `${w.t} ${w.v.toString()}` : String(w); };
+const val = (body: Stmt[], x: string) => { const w = run(body).env.get(x); return w && 'v' in w ? `${w.t} ${w.v.toString()}` : String(w); };
 ok(val([decl('double', ['r', bin('/', int(7), dbl(2))])], 'r') === 'double 7/2', 'división real con un double');
 ok(val([decl('double', ['r', bin('/', int(7), int(2))])], 'r') === 'double 3', 'división entera antes de guardar en un double');
 ok(val([decl('int', ['r', cast('int', dbl(-27, 10))])], 'r') === 'int -2', '(int) trunca hacia cero');

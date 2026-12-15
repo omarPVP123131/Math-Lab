@@ -19,10 +19,16 @@
 // lista de objetos (p.x, g[i].x, len(g), for a in g), otro nombre para un objeto (t = g[i]: el mismo objeto,
 // como en Python), objetos nuevos (Punto(1, 2)) y el cambio de un elemento (g[i] = g[j]).
 //
+// Desde 0.60.0 (Programación 2), nodos: una clase cuyo __init__ guarda también enlaces a otros nodos
+// (self.sig = sig, con sig=None por omisión, o self.sig = None), variables y parámetros que se refieren a un
+// nodo, None, p.dato y p.sig (encadenados), Nodo(…), is None / is not None, un nodo como condición (while p:)
+// y funciones que regresan un nodo (la nueva cabeza de la lista).
+//
 // Una variable de texto se guarda como una lista de piezas (BUF lugares) y su longitud (__n_nombre): cada
 // cadena fija ocupa un lugar con su número en la tabla de piezas de la función; un número ocupa dos (la
 // marca -1 y el valor). Al imprimirla, un ciclo recorre las piezas e imprime cada una.
 import { fld, scopy, sdecl, type ORef } from './lang';
+import { lset, nf, nset, NUL, pcmp, pdecl, pset, type PExpr } from './lang';
 import { bin, call, cast, ch, decl, exec, fn, int, neg, not, print, ret, set, v, aset, arr, at, type BinOp, type Expr, type Func, type Stmt, type ParamTy } from './lang';
 import { CodeError, charFn, type Parsed } from './parse';
 
@@ -103,13 +109,14 @@ function tokenize(src: string): Tok[] {
 /** Tipo estático: 'str' es texto que solo puede imprimirse (segmentos de la impresión). */
 /** 'str': texto para imprimir; 'text': una cadena (parámetro) que se lee; 'char': uno de sus caracteres. */
 /** 'obj': un objeto (registro); 'sarr': lista de objetos; 'new': Punto(1, 2), solo como valor de una asignación. */
-type T = 'int' | 'bool' | 'arr' | 'void' | 'str' | 'text' | 'char' | 'mat' | 'obj' | 'sarr' | 'new';
-type PK = 'int' | 'bool' | 'arr' | 'str' | 'char' | 'mat' | 'st' | 'starr';
+type T = 'int' | 'bool' | 'arr' | 'void' | 'str' | 'text' | 'char' | 'mat' | 'obj' | 'sarr' | 'new' | 'ptr';
+type PK = 'int' | 'bool' | 'arr' | 'str' | 'char' | 'mat' | 'st' | 'starr' | 'nptr';
 const CHAR_METHODS: Record<string, string> = { isdigit: 'digit', isalpha: 'alpha', isalnum: 'alnum', isupper: 'upper', islower: 'lower', isspace: 'space', upper: 'toupper', lower: 'tolower' };
 /** Segmento de texto impreso: literal, valor de una expresión o repetición (cadena * n). */
 type Seg = { lit: string } | { e: Expr } | { rep: Seg[]; n: Expr } | { buf: string };
-interface E { e: Expr; t: T; tok: Tok; name?: string; lv?: 'var' | 'idx' | 'fld'; segs?: Seg[]; pure?: boolean; mixed?: boolean; o?: ORef; st?: string; f?: string; args?: Expr[] }
-interface Sig { name: string; ret: 'int' | 'bool' | 'void'; params: { t: PK; name: string; ann?: boolean; st?: string }[]; tok: Tok }
+/** Con nodos (t 'ptr'): `pe` es la referencia (sin st, None); lv 'link' es p.sig y 'nfld' p.dato, con `np` el nodo. */
+interface E { e: Expr; t: T; tok: Tok; name?: string; lv?: 'var' | 'idx' | 'fld' | 'link' | 'nfld'; segs?: Seg[]; pure?: boolean; mixed?: boolean; o?: ORef; st?: string; f?: string; args?: Expr[]; pe?: PExpr; np?: PExpr }
+interface Sig { name: string; ret: 'int' | 'bool' | 'void' | 'ptr'; rst?: string; params: { t: PK; name: string; ann?: boolean; st?: string }[]; tok: Tok }
 interface FnInfo { loops: boolean; calls: Set<string> }
 
 const BUILTIN: Record<string, Func> = {
@@ -133,13 +140,15 @@ const UNSUPPORTED: Record<string, string> = {
 };
 /** Lugares de una variable de texto. */
 const BUF = 4000;
+/** Nombres habituales de un enlace (cuando el ejercicio no dice cuáles son). */
+const LINK_NAMES = new Set(['sig', 'siguiente', 'next', 'ant', 'anterior', 'prev', 'izq', 'der', 'izquierdo', 'derecho', 'left', 'right']);
 const KEYWORDS = new Set(['def', 'return', 'if', 'elif', 'else', 'while', 'for', 'in', 'break', 'continue', 'pass', 'and', 'or', 'not', 'True', 'False', 'None', 'is', 'lambda', 'global', 'nonlocal', 'class', 'import', 'from', 'try', 'except', 'with', 'yield', 'del', 'match', 'case']);
 
 /**
  * `kinds`: tipo de cada parámetro de la función pedida ('int' o 'arr'), que en Python no se escribe; sin él
  * se deduce del uso (una lista se indexa, se mide con len o se recorre).
  */
-export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 'arr' | 'str' | 'mat' | 'st' | 'starr')[]; st?: (string | undefined)[] }): Parsed {
+export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 'arr' | 'str' | 'mat' | 'st' | 'starr' | 'nptr')[]; st?: (string | undefined)[]; links?: Record<string, string[]> }): Parsed {
   const toks = tokenize(src);
   let p = 0;
   const peek = (k = 0) => toks[Math.min(p + k, toks.length - 1)];
@@ -172,6 +181,9 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     return w;
   };
   const structs = new Map<string, string[]>();
+  /** Enlaces de cada clase nodo, y el orden de los parámetros de su __init__ (los enlaces pueden valer None por omisión). */
+  const links = new Map<string, string[]>();
+  const ctors = new Map<string, { params: string[]; min: number }>();
   /** class Punto: con def __init__(self, x, y): self.x = x … (un registro: solo guarda sus campos). */
   const pyClass = () => {
     const t0 = next();
@@ -189,11 +201,13 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     if (!is('self')) fail('el primer parámetro de __init__ es self', peek());
     next();
     const fields: string[] = [];
+    const noneDef = new Set<string>();
     while (is(',')) {
       next(); const ft = peek(); const f = ident('el nombre de un campo');
       if (fields.includes(f)) fail(`el campo ${f} está repetido`, ft);
-      if (is(':')) { next(); skipType(); }
-      if (is('=')) fail('los campos no llevan valor por omisión', peek());
+      if (is(':')) { next(); if (is('Optional') || is(name)) { next(); if (is('[')) { next(); ident('un tipo'); expect(']'); } } else skipType(); }
+      if (is('=')) { next(); if (!is('None')) fail('solo un enlace puede tener valor por omisión, y es None', peek()); next(); noneDef.add(f); }
+      else if (noneDef.size) fail('después de un parámetro con valor por omisión, los demás también lo llevan', ft);
       fields.push(f);
     }
     expect(')'); if (is('->')) { next(); expect('None'); }
@@ -203,18 +217,47 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     if (peek().t !== 'indent') fail('se esperaba el cuerpo de __init__ con sangría');
     next();
     const set0 = new Set<string>();
+    const lk: string[] = [...noneDef];
+    const order: string[] = [];
     while (peek().t !== 'dedent' && peek().t !== 'eof') {
       if (peek().t === 'nl') { next(); continue; }
       const st = peek();
       if (!(is('self') && is('.', 1))) fail('__init__ solo guarda cada campo: self.campo = campo', st);
-      next(); next(); const f = ident('el nombre del campo');
+      next(); next(); const ft = peek(); const f = ident('el nombre del campo');
+      if (is(':')) { next(); if (is('Optional') || is(name)) { next(); if (is('[')) { next(); ident('un tipo'); expect(']'); } } else skipType(); }
       expect('=', ' en self.campo = campo');
       const vt = peek();
+      if (vt.t === 'id' && vt.v === 'None' && !fields.includes(f)) {
+        // self.sig = None: un enlace que empieza sin nodo.
+        if (set0.has(f) || lk.includes(f) && order.includes(f)) fail(`el campo ${f} está repetido`, ft);
+        next(); if (!lk.includes(f)) lk.push(f); order.push(f); set0.add(f); endLine(); continue;
+      }
       if (vt.t !== 'id' || vt.v !== f || !fields.includes(f)) fail(`__init__ solo guarda cada campo con su parámetro: self.${f} = ${f}`, vt);
-      next(); set0.add(f); endLine();
+      next(); set0.add(f); order.push(f); endLine();
     }
     if (peek().t === 'dedent') next();
     for (const f of fields) if (!set0.has(f)) fail(`__init__ no guarda el campo ${f} (falta self.${f} = ${f})`, nameTok);
+    // Enlaces: los que dice el ejercicio, los que valen None por omisión o se guardan como None, y los que el
+    // código usa como nodos (x.f is None, x.f = None, x.f.otro).
+    const given = kinds?.links?.[name];
+    for (const f of fields) {
+      if (lk.includes(f)) continue;
+      const re = new RegExp(`\\.${f}\\s*(is\\b|=\\s*None\\b|\\.\\w)`);
+      if (given ? given.includes(f) : re.test(src) || LINK_NAMES.has(f)) lk.push(f);
+    }
+    if (lk.length) {
+      const ints = fields.filter(f => !lk.includes(f));
+      const ordered = [...order.filter(f => lk.includes(f))];
+      for (const f of lk) if (!ordered.includes(f)) ordered.push(f);
+      links.set(name, ordered);
+      ctors.set(name, { params: fields, min: fields.length - noneDef.size });
+      if (structs.has(name)) fail(`la clase ${name} está definida dos veces`, t0);
+      structs.set(name, ints);
+      while (peek().t === 'nl') next();
+      if (peek().t !== 'dedent' && peek().t !== 'eof') fail(`la clase ${name} solo tiene __init__: las funciones van fuera de la clase, sin sangría`, peek());
+      if (peek().t === 'dedent') next();
+      return;
+    }
     while (peek().t === 'nl') next();
     if (peek().t !== 'dedent' && peek().t !== 'eof') fail(`la clase ${name} solo tiene __init__: las funciones van fuera de la clase, sin sangría`, peek());
     if (peek().t === 'dedent') next();
@@ -264,6 +307,9 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       const prm = d.sig.params.find(x => x.name === t.v && t.t === 'id');
       // Un objeto: p.campo (un campo de alguna clase); una lista de objetos: g[i].campo.
       const ofField = (f?: Tok) => (f?.t === 'id' && !(f.v in CHAR_METHODS) ? [...structs].find(([, fs]) => fs.includes(f.v))?.[0] : undefined);
+      const ofNode = (f?: Tok) => (f?.t === 'id' ? [...links].find(([n, ls]) => ls.includes(f.v) || structs.get(n)!.includes(f.v))?.[0] : undefined);
+      if (prm && prm.t === 'int' && nx?.v === '.' && ofNode(toks[k + 2])) { prm.t = 'nptr'; prm.st = ofNode(toks[k + 2]); }
+      if (prm && prm.t === 'int' && links.size && ((nx?.v === 'is') || (pv?.v === 'is' && toks[k - 2]?.t === 'id'))) { prm.t = 'nptr'; prm.st = [...links.keys()][0]; }
       if (prm && prm.t === 'int' && nx?.v === '.' && ofField(toks[k + 2])) { prm.t = 'st'; prm.st = ofField(toks[k + 2]); }
       if (prm && (prm.t === 'int' || prm.t === 'arr') && nx?.v === '[') {
         let q = k + 2, depth = 1;
@@ -310,11 +356,85 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     }
   }
 
+  // Un parámetro que se pasa como enlace de un nodo nuevo (Nodo(x, cab)) o a un parámetro nodo de otra función
+  // también es un nodo.
+  /** Nombres de la función que se refieren a nodos (parámetros y variables), por cómo se usan. */
+  const nodeNames = (d: Def): Set<string> => {
+    const node = new Set(d.sig.params.filter(q => q.t === 'nptr').map(q => q.name));
+    const allF = new Set([...links].flatMap(([n, ls]) => [...ls, ...structs.get(n)!]));
+    const allL = new Set([...links.values()].flat());
+    const isStart = (k: number) => !toks[k - 1] || ['nl', 'indent', 'dedent'].includes(toks[k - 1].t);
+    for (let changed = true; changed;) {
+      changed = false;
+      const add = (n?: Tok) => { if (n?.t === 'id' && !KEYWORDS.has(n.v) && !node.has(n.v) && !sigs.has(n.v) && !links.has(n.v)) { node.add(n.v); changed = true; } };
+      for (let k = d.body; k < d.end; k++) {
+        const t = toks[k], nx = toks[k + 1], pv = toks[k - 1];
+        if (t.t !== 'id') continue;
+        if (nx?.v === '.' && allF.has(toks[k + 2]?.v) && pv?.v !== '.') add(t);
+        if (nx?.v === 'is' || (pv?.v === 'is' && nx?.t !== 'id') || (pv?.v === 'not' && toks[k - 2]?.v === 'is')) { if (t.v !== 'None') add(t); }
+        if (pv?.v === 'is' && t.v !== 'None') add(toks[k - 2]);
+        if (isStart(k) && nx?.v === '=' && sigs.get(toks[k + 2]?.v)?.ret === 'ptr' && toks[k + 3]?.v === '(') add(t);
+        // x.sig = nombre, nombre = x.sig, a = b entre nodos, a = Nodo(…), a = None
+        if (pv?.v === '=' && allL.has(toks[k - 2]?.v) && toks[k - 3]?.v === '.' && nx?.t === 'nl') add(t);
+        if (isStart(k) && nx?.v === '=') {
+          const r = toks[k + 2], r2 = toks[k + 3];
+          if ((r?.t === 'id' && r.v === 'None') || (r && links.has(r.v) && r2?.v === '(')) add(t);
+          else if (r?.t === 'id' && r2?.v === '.' && allL.has(toks[k + 4]?.v)) { let j = k + 5; while (toks[j]?.v === '.' && allL.has(toks[j + 1]?.v)) j += 2; if (toks[j]?.t === 'nl') add(t); }
+          else if (r?.t === 'id' && r2?.t === 'nl') { if (node.has(r.v)) add(t); else if (node.has(t.v)) add(r); }
+        }
+      }
+    }
+    return node;
+  };
+  for (let changed = links.size > 0; changed;) {
+    changed = false;
+    for (const d of defs) {
+      if (!(kinds && kinds.fn === d.sig.name)) {
+        const ns = nodeNames(d);
+        for (const q of d.sig.params) if (q.t === 'int' && ns.has(q.name)) { q.t = 'nptr'; q.st = [...links.keys()][0]; changed = true; }
+      }
+      // Regresa un nodo si algún return da None, un nodo nuevo, una función que regresa un nodo o un nombre que
+      // se refiere a un nodo (sin un campo entero al final: return p.dato es un número).
+      if (d.sig.ret !== 'ptr') {
+        const ns = nodeNames(d);
+        const allL = new Set([...links.values()].flat());
+        for (let k = d.body; k < d.end; k++) {
+          if (!(toks[k].t === 'id' && toks[k].v === 'return')) continue;
+          const r = toks[k + 1], r2 = toks[k + 2];
+          let j = k + 2; while (toks[j]?.v === '.' && allL.has(toks[j + 1]?.v)) j += 2;
+          if ((r?.v === 'None' && r.t === 'id') || (r && (links.has(r.v) || sigs.get(r.v)?.ret === 'ptr') && r2?.v === '(') || (r?.t === 'id' && ns.has(r.v) && toks[j]?.t === 'nl')) {
+            d.sig.ret = 'ptr'; d.sig.rst = [...links.keys()][0]; changed = true; break;
+          }
+        }
+      }
+      for (let k = d.body; k < d.end; k++) {
+        const nm = toks[k].v;
+        if (toks[k].t !== 'id' || toks[k + 1]?.v !== '(' || !(links.has(nm) || sigs.has(nm))) continue;
+        let arg = 0, depth = 0;
+        for (let j = k + 2; j < d.end; j++) {
+          const x = toks[j];
+          if (x.v === '(' || x.v === '[') depth++;
+          else if (x.v === ')' || x.v === ']') { if (depth === 0) break; depth--; }
+          else if (x.v === ',' && depth === 0) { arg++; continue; }
+          const before = toks[j - 1].v, after = toks[j + 1]?.v;
+          if (!(x.t === 'id' && depth === 0 && (before === '(' || before === ',') && (after === ',' || after === ')'))) continue;
+          const q = d.sig.params.find(z => z.name === x.v);
+          if (!q || q.t !== 'int') continue;
+          const st = links.has(nm) ? (links.get(nm)!.includes(ctors.get(nm)!.params[arg] ?? '') ? nm : undefined)
+            : sigs.get(nm)!.params[arg]?.t === 'nptr' ? sigs.get(nm)!.params[arg].st : undefined;
+          if (st && !(kinds && kinds.fn === d.sig.name)) { q.t = 'nptr'; q.st = st; changed = true; }
+        }
+      }
+    }
+  }
+
+  for (const d of defs) for (const q of d.sig.params) if (q.t === 'nptr' && (!q.st || !links.has(q.st))) fail(`falta la clase ${q.st ?? 'Nodo'} (está en el código inicial)`, d.sig.tok);
+
   // ── 2. Cuerpos ──
   const used = new Set<string>();
   const info = new Map<string, FnInfo>();
   let cur: Sig, curInfo: FnInfo;
-  let vars = new Map<string, 'int' | 'arr' | 'str' | 'char' | 'obj'>(); // variables de la función (en Python no se declaran)
+  let vars = new Map<string, 'int' | 'arr' | 'str' | 'char' | 'obj' | 'nptr'>(); // variables de la función (en Python no se declaran)
   let vst = new Map<string, string>(); // clase de cada objeto o lista de objetos (parámetros y variables)
   let pieces: string[] = []; // cadenas fijas que se guardan en variables de texto (su número es la posición + 1)
   let pending: { sel: Stmt; at0: Expr }[] = []; // impresiones de variables de texto, para agregarles las piezas
@@ -323,10 +443,14 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
   let loopDepth = 0;
   const tmp = (base: string) => { const n = `__${base}${temps++}`; vars.set(n, 'int'); return n; };
 
-  const needInt = (x: E, where: string) => { if (x.t === 'arr' || x.t === 'void' || x.t === 'str' || x.t === 'text' || x.t === 'char' || x.t === 'mat' || x.t === 'obj' || x.t === 'sarr' || x.t === 'new') bad(x, where); };
+  const needInt = (x: E, where: string) => { if (x.t === 'arr' || x.t === 'void' || x.t === 'str' || x.t === 'text' || x.t === 'char' || x.t === 'mat' || x.t === 'obj' || x.t === 'sarr' || x.t === 'new' || x.t === 'ptr') bad(x, where); };
+  /** Un nodo como condición: «p» es p is not None. */
+  const asBool = (x: E): E => (x.t === 'ptr' ? { e: pcmp(x.pe!, '!=', NUL), t: 'bool', tok: x.tok, pure: true } : x);
+  const defNode = () => [...links.keys()][0];
   const fieldEx = (st?: string) => (st && structs.get(st)?.[0]) || 'campo';
   const bad = (x: E, where = ''): never => fail(
-    x.t === 'obj' ? `${x.name ?? 'eso'}${x.o?.i ? '[i]' : ''} es un objeto: usa uno de sus campos, como ${x.name}${x.o?.i ? '[i]' : ''}.${fieldEx(x.st)}`
+    x.t === 'ptr' ? `${x.name ?? 'eso'} se refiere a un nodo: usa uno de sus campos, como ${x.name ?? 'p'}.${fieldEx(x.st ?? defNode())}, o compáralo con is None`
+    : x.t === 'obj' ? `${x.name ?? 'eso'}${x.o?.i ? '[i]' : ''} es un objeto: usa uno de sus campos, como ${x.name}${x.o?.i ? '[i]' : ''}.${fieldEx(x.st)}`
       : x.t === 'sarr' ? `${x.name} es una lista de objetos: usa un campo de uno de ellos, como ${x.name}[i].${fieldEx(x.st)}`
       : x.t === 'new' ? `un objeto nuevo (${x.st}(…)) solo se guarda en una variable: q = ${x.st}(…)`
       : x.t === 'arr' ? `${x.name ?? 'esa lista'} es una lista: usa uno de sus elementos, como ${x.name ?? 'a'}[i]`
@@ -339,16 +463,16 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
   // Expresiones: or < and < not < comparaciones < + - < * // % < unario < potencia < primario.
   const orExpr = (): E => {
     let a = andExpr();
-    while (is('or')) { const t = next(); const b = andExpr(); [a, b].forEach(x => needInt(x, 'un valor')); a = { e: bin('||', a.e, b.e), t: 'bool', tok: t, pure: a.pure && b.pure, mixed: a.mixed || b.mixed || a.t === 'int' || b.t === 'int' }; }
+    while (is('or')) { const t = next(); a = asBool(a); const b = asBool(andExpr()); [a, b].forEach(x => needInt(x, 'un valor')); a = { e: bin('||', a.e, b.e), t: 'bool', tok: t, pure: a.pure && b.pure, mixed: a.mixed || b.mixed || a.t === 'int' || b.t === 'int' }; }
     return a;
   };
   const andExpr = (): E => {
     let a = notExpr();
-    while (is('and')) { const t = next(); const b = notExpr(); [a, b].forEach(x => needInt(x, 'un valor')); a = { e: bin('&&', a.e, b.e), t: 'bool', tok: t, pure: a.pure && b.pure, mixed: a.mixed || b.mixed || a.t === 'int' || b.t === 'int' }; }
+    while (is('and')) { const t = next(); a = asBool(a); const b = asBool(notExpr()); [a, b].forEach(x => needInt(x, 'un valor')); a = { e: bin('&&', a.e, b.e), t: 'bool', tok: t, pure: a.pure && b.pure, mixed: a.mixed || b.mixed || a.t === 'int' || b.t === 'int' }; }
     return a;
   };
   const notExpr = (): E => {
-    if (is('not')) { const t = next(); const x = notExpr(); needInt(x, 'un valor'); return { e: not(x.e), t: 'bool', tok: t, pure: x.pure }; }
+    if (is('not') && !is('in', 1)) { const t = next(); const x = notExpr(); if (x.t === 'ptr') return { e: pcmp(x.pe!, '==', NUL), t: 'bool', tok: t, pure: true }; needInt(x, 'un valor'); return { e: not(x.e), t: 'bool', tok: t, pure: x.pure }; }
     return compare();
   };
   const CMP = ['<', '<=', '>', '>=', '==', '!='];
@@ -364,7 +488,18 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       const e = [...new Set(r.v)].map(c => bin(negd ? '!=' : '==', first.e, ch(c))).reduce((a, b) => bin(negd ? '&&' : '||', a, b));
       return { e, t: 'bool', tok: it, pure: true };
     }
-    if (is('is')) fail('is compara objetos; para comparar números usa == o !=');
+    if (is('is')) {
+      const t = next(); const negd = is('not'); if (negd) next();
+      const r = arith();
+      if (first.t !== 'ptr' || r.t !== 'ptr') fail(first.t === 'ptr' || r.t === 'ptr' ? 'is compara un nodo con None o con otro nodo' : 'is compara objetos; para comparar números usa == o !=', t);
+      return { e: pcmp(first.pe!, negd ? '!=' : '==', r.pe!), t: 'bool', tok: t, pure: true };
+    }
+    if ((first.t === 'ptr') && (is('==') || is('!='))) {
+      // p == None funciona en Python (aunque lo usual es is None): se acepta.
+      const t = next(); const r = arith();
+      if (r.t !== 'ptr') fail(`${first.name ?? 'eso'} se refiere a un nodo: se compara con None o con otro nodo`, t);
+      return { e: pcmp(first.pe!, t.v as '==' | '!=', r.pe!), t: 'bool', tok: t, pure: true };
+    }
     if (!(peek().t === 'op' && CMP.includes(peek().v))) return first;
     // a < b < c  →  a < b and b < c (la expresión de en medio se evalúa dos veces: no puede tener llamadas).
     let left = first, out: E | null = null;
@@ -472,6 +607,20 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       used.add(b);
       return { e: call(b, ...as.map(x => x.e)), t: 'int', tok, pure: as.every(x => x.pure) };
     }
+    if (links.has(name) && !sigs.has(name)) {
+      const c = ctors.get(name)!, fs = structs.get(name)!, lk = links.get(name)!;
+      const as = args();
+      if (as.length < c.min || as.length > c.params.length) fail(`${name}(…) recibe ${c.min === c.params.length ? c.min : `de ${c.min} a ${c.params.length}`} valores (${c.params.join(', ')}) y se dan ${as.length}`, tok);
+      const byName = new Map<string, E>(c.params.map((n, i) => [n, as[i]]));
+      const ea: Expr[] = [];
+      for (const f of fs) { const x = byName.get(f)!; needInt(x, 'el valor de un campo'); ea.push(x.e); }
+      for (const f of lk) {
+        const x = byName.get(f);
+        if (x && x.t !== 'ptr') fail(`${f} se refiere a otro nodo (o a None)`, x.tok);
+        ea.push({ k: 'pa', p: x ? x.pe! : NUL });
+      }
+      return { e: int(0), t: 'ptr', tok, st: name, pe: { k: 'pnew', st: name, args: ea }, name: `${name}(…)`, pure: false };
+    }
     if (structs.has(name) && !sigs.has(name)) {
       const fs = structs.get(name)!;
       const as = args();
@@ -491,10 +640,12 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       else if (pt === 'char') { if (x.t !== 'char') fail(`el argumento ${i + 1} de ${name} debe ser un carácter (como s[i])`, x.tok); }
       else if (pt === 'st') { if (x.t !== 'obj' || x.st !== sig!.params[i].st) fail(`el argumento ${i + 1} de ${name} debe ser un objeto ${sig!.params[i].st}`, x.tok); }
       else if (pt === 'starr') { if (x.t !== 'sarr' || x.st !== sig!.params[i].st) fail(`el argumento ${i + 1} de ${name} debe ser una lista de objetos ${sig!.params[i].st}`, x.tok); }
+      else if (pt === 'nptr') { if (x.t !== 'ptr') fail(`el argumento ${i + 1} de ${name} debe ser un nodo (o None)`, x.tok); }
       else needInt(x, 'un número');
     });
     curInfo.calls.add(name);
-    const argE = (x: E, i: number): Expr => (sig!.params[i].t === 'st' ? { k: 'sval', o: x.o!, st: x.st!, jcopy: false } : x.e);
+    const argE = (x: E, i: number): Expr => (sig!.params[i].t === 'st' ? { k: 'sval', o: x.o!, st: x.st!, jcopy: false } : sig!.params[i].t === 'nptr' ? { k: 'pa', p: x.pe! } : x.e);
+    if (sig!.ret === 'ptr') return { e: int(0), t: 'ptr', tok, name, st: sig!.rst, pe: { k: 'pcall', f: name, args: as.map(argE) }, pure: false };
     return { e: call(name, ...as.map(argE)), t: sig!.ret === 'void' ? 'void' : 'int', tok, name, pure: false };
   };
   /** Contenido de una f-string: texto y {expresiones}. */
@@ -546,7 +697,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     } else if (is('[')) return fail('una lista se crea en una asignación: b = [0] * n o b = [1, 2, 3]', t);
     else if (t.t === 'id') {
       if (t.v === 'True' || t.v === 'False') { next(); return { e: int(t.v === 'True' ? 1 : 0), t: 'bool', tok: t, pure: true }; }
-      if (t.v === 'None') fail('None no se admite: la función devuelve un número', t);
+      if (t.v === 'None') { if (!links.size) fail('None no se admite: la función devuelve un número', t); next(); return { e: int(0), t: 'ptr', tok: t, pe: NUL, name: 'None', pure: true }; }
       if (KEYWORDS.has(t.v)) fail(`no se esperaba ${t.v} aquí`, t);
       next();
       if (t.v === 'str' && is('(')) {
@@ -556,9 +707,10 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       } else if (is('(')) x = callExpr(t.v, t);
       else {
         const pk = cur.params.find(q => q.name === t.v)?.t;
-        const kind = vars.get(t.v) ?? (pk === 'arr' ? 'arr' : pk === 'mat' ? 'mat' : pk === 'str' ? 'text' : pk === 'char' ? 'char' : pk === 'st' ? 'obj' : pk === 'starr' ? 'sarr' : pk ? 'int' : undefined);
+        const kind = vars.get(t.v) ?? (pk === 'arr' ? 'arr' : pk === 'mat' ? 'mat' : pk === 'str' ? 'text' : pk === 'char' ? 'char' : pk === 'st' ? 'obj' : pk === 'starr' ? 'sarr' : pk === 'nptr' ? 'nptr' : pk ? 'int' : undefined);
         if (!kind) return fail(sigs.has(t.v) ? `${t.v} es una función: llámala con paréntesis, como ${t.v}(…)` : structs.has(t.v) ? `${t.v} es una clase: un objeto se crea con ${t.v}(…)` : `la variable ${t.v} no está definida`, t);
-        x = kind === 'obj' ? { e: v(t.v), t: 'obj', tok: t, name: t.v, lv: 'var', o: { obj: t.v }, st: vst.get(t.v), pure: true }
+        x = kind === 'nptr' ? { e: int(0), t: 'ptr', tok: t, name: t.v, lv: 'var', st: vst.get(t.v), pe: { k: 'pv', name: t.v }, pure: true }
+          : kind === 'obj' ? { e: v(t.v), t: 'obj', tok: t, name: t.v, lv: 'var', o: { obj: t.v }, st: vst.get(t.v), pure: true }
           : kind === 'sarr' ? { e: v(t.v), t: 'sarr', tok: t, name: t.v, st: vst.get(t.v), pure: true }
           : kind === 'mat' ? { e: v(t.v), t: 'mat', tok: t, name: t.v, pure: true }
           : kind === 'text' ? { e: v(t.v), t: 'text', tok: t, name: t.v, pure: true }
@@ -568,6 +720,18 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     } else return fail(`se esperaba un valor y hay ${what(t)}`, t);
     while (is('[') || is('.')) {
       const bt = next();
+      if (x.t === 'ptr') {
+        if (bt.v === '[') fail(`${x.name ?? 'eso'} se refiere a un nodo, no a una lista`, bt);
+        const xst = x.st;
+        if (!xst) fail('None no tiene campos', bt);
+        const ft = peek(); const f = ident('el nombre de un campo');
+        const fs = structs.get(xst!)!, lk = links.get(xst!) ?? [];
+        if (is('(')) fail(`${f} es un campo, no un método`, peek());
+        const label = `${x.name ?? 'p'}.${f}`;
+        if (fs.includes(f)) { x = { e: nf(x.pe!, f), t: 'int', tok: x.tok, name: label, lv: 'nfld', np: x.pe, f, pure: true }; if (is('.') || is('[')) fail(`${f} es un campo entero`, peek()); continue; }
+        if (lk.includes(f)) { x = { e: int(0), t: 'ptr', tok: x.tok, name: label, lv: 'link', st: x.st, np: x.pe, f, pe: { k: 'pl', p: x.pe!, f }, pure: true }; continue; }
+        fail(`${x.st} no tiene el campo ${f} (sus campos son ${[...fs, ...lk].join(', ')})`, ft);
+      }
       if (bt.v === '.' && x.t === 'obj') {
         const ft = peek(); const f = ident('el nombre de un campo');
         const fs = structs.get(x.st!)!;
@@ -690,7 +854,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       const x = orExpr();
       if (x.t === 'bool') fail('imprimir un booleano muestra True o False; en estos ejercicios se imprimen números y texto', x.tok);
       if (x.t === 'arr' || x.t === 'mat' || x.t === 'sarr') fail('imprimir una lista completa muestra corchetes y comas: imprime sus elementos con un ciclo', x.tok);
-      if (x.t === 'void' || x.t === 'obj' || x.t === 'new') bad(x);
+      if (x.t === 'void' || x.t === 'obj' || x.t === 'new' || x.t === 'ptr') bad(x);
       items.push(x);
     }
     next();
@@ -729,6 +893,23 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
 
   /** Destino de una asignación: variable (se crea si no existe) o elemento de una lista. */
   const assignTo = (target: E, rhs: E, op: string, tok: Tok): Stmt[] => {
+    if (target.lv === 'nfld') {
+      needInt(rhs, 'un número');
+      return [nset(target.np!, target.f!, rhs.e, (op === '//=' ? '/=' : op) as '=' | '+=' | '-=' | '*=' | '/=' | '%=')];
+    }
+    const tn = target.name ?? '';
+    const isNodeVar = target.lv === 'var' && (vars.get(tn) === 'nptr' || cur.params.find(q => q.name === tn)?.t === 'nptr');
+    if (rhs.t === 'ptr' || target.lv === 'link' || isNodeVar) {
+      if (op !== '=') fail(`${op} no se aplica a un nodo: para avanzar escribe p = p.${links.get(target.st ?? defNode())?.[0] ?? 'sig'}`, tok);
+      if (rhs.t !== 'ptr') fail(`${tn || 'eso'} se refiere a un nodo: a la derecha va otro nodo (o None)`, rhs.tok);
+      if (target.lv === 'link') return [lset(target.np!, target.f!, rhs.pe!)];
+      if (target.lv !== 'var') fail('a la izquierda de = debe haber una variable o un campo', tok);
+      if (vars.has(tn) && vars.get(tn) !== 'nptr') fail(`${tn} ya guarda otro valor: usa otra variable para el nodo`, tok);
+      if (cur.params.some(q => q.name === tn && q.t !== 'nptr')) fail(`${tn} es un parámetro que no es un nodo: usa otra variable`, tok);
+      const st = rhs.st ?? target.st ?? vst.get(tn) ?? defNode();
+      if (!cur.params.some(q => q.name === tn)) { vars.set(tn, 'nptr'); vst.set(tn, st); }
+      return [pset(tn, rhs.pe!)];
+    }
     // Objetos: un campo es un entero; una variable o un elemento de una lista de objetos toma otro objeto
     // (el mismo, no una copia) o uno nuevo.
     if (target.lv === 'fld') {
@@ -887,7 +1068,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
   };
 
   const ifStmt = (): Stmt[] => {
-    const c = orExpr(); needInt(c, 'una condición');
+    const c = asBool(orExpr()); needInt(c, 'una condición');
     header(' al final de la condición');
     const then = suite();
     let els: Stmt[] | undefined;
@@ -917,7 +1098,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     if (is('if')) { next(); return ifStmt(); }
     if (is('elif') || is('else')) fail(`${t.v} sin un if antes (¿la sangría es la misma que la del if?)`);
     if (is('while')) {
-      next(); const c = orExpr(); needInt(c, 'una condición'); header(' al final de la condición');
+      next(); const c = asBool(orExpr()); needInt(c, 'una condición'); header(' al final de la condición');
       curInfo.loops = true; loopDepth++; const body = suite(); loopDepth--;
       return [{ k: 'while', c: c.e, body }];
     }
@@ -928,6 +1109,8 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       const v0 = value();
       endLine();
       return lower(v0, x => {
+        if (cur.ret === 'ptr') { if (x.t !== 'ptr') fail(`${cur.name} regresa un nodo (o None) en todos sus return`, x.tok); return [{ k: 'ret', e: { k: 'pa', p: x.pe! } }]; }
+        if (x.t === 'ptr') fail(`${cur.name} devuelve un número en otros return: aquí da un nodo`, x.tok);
         if (x.t === 'arr' || x.t === 'mat' || x.t === 'sarr') fail('en estos ejercicios no se devuelve una lista: la función la modifica', x.tok);
         if (x.t === 'obj' || x.t === 'new') fail('en estos ejercicios la función devuelve un número, no un objeto (por ejemplo, su posición en la lista)', x.tok);
         if (x.t === 'str' || x.t === 'text') fail('la función devuelve un número, no una cadena', x.tok);
@@ -1001,16 +1184,19 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     // En Python las variables no se declaran: se declaran todas al inicio de la función (sin valor).
     const locals = [...vars].filter(([n, k]) => k === 'int' && !d.sig.params.some(q => q.name === n)).map(([n]) => [n] as [string]);
     const chars = [...vars].filter(([n, k]) => k === 'char' && !d.sig.params.some(q => q.name === n)).map(([n]) => [n] as [string]);
+    const nodes = [...vars].filter(([n, k]) => k === 'nptr' && !d.sig.params.some(q => q.name === n)).map(([n]) => pdecl(vst.get(n)!, n));
     const bufs = [...vars].filter(([, k]) => k === 'str').map(([n]): Stmt => ({ k: 'arr', name: n, size: BUF }));
     for (const { sel, at0 } of pending) {
       let chain: Stmt[] = [];
       pieces.forEach((pc, i) => { chain = [{ k: 'if', c: bin('==', at0, int(i + 1)), then: emitSegsRaw([{ lit: pc }]), ...(chain.length ? { els: chain } : {}) }]; });
       if (chain.length) (sel as { els?: Stmt[] }).els = chain;
     }
-    const ps: [ParamTy, string, string?][] = d.sig.params.map((q): [ParamTy, string, string?] => q.t === 'st' ? ['S', q.name, q.st] : q.t === 'starr' ? ['S[]', q.name, q.st]
+    const ps: [ParamTy, string, string?][] = d.sig.params.map((q): [ParamTy, string, string?] => q.t === 'st' ? ['S', q.name, q.st] : q.t === 'starr' ? ['S[]', q.name, q.st] : q.t === 'nptr' ? ['P', q.name, q.st]
       : [q.t === 'arr' ? 'int[]' : q.t === 'mat' ? 'int[][]' : q.t === 'str' ? 'string' : q.t === 'char' ? 'char' : 'int', q.name]);
-    return fn(d.sig.name, d.sig.ret === 'void' ? 'void' : 'int', ps, [...(locals.length ? [decl('int', ...locals)] : []), ...(chars.length ? [decl('char', ...chars)] : []), ...bufs, ...body]);
+    const fbody = [...(locals.length ? [decl('int', ...locals)] : []), ...(chars.length ? [decl('char', ...chars)] : []), ...nodes, ...bufs, ...body];
+    if (d.sig.ret === 'ptr') return { ...fn(d.sig.name, 'void', ps, fbody), ret: 'P' as const, rst: d.sig.rst };
+    return fn(d.sig.name, d.sig.ret === 'void' ? 'void' : 'int', ps, fbody);
   });
   for (const b of used) funcs.push(BUILTIN[b]);
-  return { funcs, sigs: sigs as unknown as Parsed['sigs'], info, structs };
+  return { funcs, sigs: sigs as unknown as Parsed['sigs'], info, structs, links };
 }

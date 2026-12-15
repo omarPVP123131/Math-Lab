@@ -4,6 +4,7 @@
 // solución) y el verificador (con el código del alumno).
 import type { CodeParam, CodeSpec, CodeTest } from '../types';
 import { arr, at, bin, call, decl, exec, fld, int, mat, print, run, sarr, sdecl, step, str, v, type Expr, type Func, type Stmt, type RunResult } from './lang';
+import { free, nf, NUL, pcmp, pdecl, pl, pnew, pset, pv } from './lang';
 
 /**
  * Nombre de la variable de prueba del argumento `i`: `datos` (arreglo), `matriz`, `texto`, `punto`
@@ -13,13 +14,22 @@ const argName = (i: number, spec: Pick<CodeSpec, 'params'>, tag: string) => {
   const p = spec.params[i];
   const same = (q: CodeParam) => (p.t === 'S' || p.t === 'S&' ? (q.t === 'S' || q.t === 'S&') && q.st === p.st : q.t === p.t && q.st === p.st);
   const k = spec.params.slice(0, i).filter(same).length;
-  const base = p.t === 'int[][]' ? 'matriz' : p.t === 'string' ? 'texto' : p.t === 'S' || p.t === 'S&' ? p.st!.toLowerCase() : p.t === 'S[]' ? `${p.st!.toLowerCase()}s` : 'datos';
+  const base = p.t === 'P' ? 'lista' : p.t === 'int[][]' ? 'matriz' : p.t === 'string' ? 'texto' : p.t === 'S' || p.t === 'S&' ? p.st!.toLowerCase() : p.t === 'S[]' ? `${p.st!.toLowerCase()}s` : 'datos';
   return `${base}${tag}${k === 0 ? '' : String.fromCharCode(98 + k - 1)}`;
 };
 
 type Shape = Pick<CodeSpec, 'fn' | 'ret' | 'params' | 'mode' | 'arg' | 'structs'>;
 
 const fieldsOf = (spec: Pick<CodeSpec, 'structs'>, st: string) => spec.structs?.find(s => s.name === st)?.fields ?? [];
+const linkOf = (spec: Pick<CodeSpec, 'structs'>, st: string) => spec.structs?.find(s => s.name === st)?.links?.[0] ?? 'sig';
+/** Imprime los valores de una lista en una línea (cada uno seguido de un espacio), con el apuntador `p`. */
+const listLines = (spec: Shape, st: string, head: string, p: string): Stmt[] => {
+  const f = fieldsOf(spec, st)[0], l = linkOf(spec, st);
+  return [pdecl(st, p, head), { k: 'while', c: pcmp(p, '!=', NUL), body: [print(false, nf(p, f), ' '), pset(p, pl(p, l))] }, print(true)];
+};
+/** Libera la lista nodo por nodo (en C free y en C++ delete; en Java y Python no hace falta). */
+const freeLines = (st: string, head: string, aux: string, l: string): Stmt[] =>
+  [{ k: 'while', c: pcmp(head, '!=', NUL), body: [pdecl(st, aux, head), pset(head, pl(head, l)), free(aux)] }];
 /** Los campos de un objeto separados por espacios, en una línea. */
 const fieldLine = (spec: Shape, st: string, o: { obj: string; i?: Expr; via?: 'ptr' }): Stmt =>
   print(true, ...fieldsOf(spec, st).flatMap((f, k) => (k === 0 ? [fld(o, f)] : [' ', fld(o, f)])));
@@ -30,11 +40,20 @@ const fieldLine = (spec: Shape, st: string, o: { obj: string; i?: Expr; via?: 'p
  */
 export function harness(spec: Shape, t: CodeTest, tag = ''): Stmt[] {
   const pre: Stmt[] = [];
+  const lists: { st: string; name: string }[] = [];
   const args = t.args.map((a, i): Expr => {
     const p = spec.params[i];
     if (p.t === 'int') return int(a as number);
     const name = argName(i, spec, tag);
     switch (p.t) {
+      case 'P': {
+        // La lista se arma de atrás hacia adelante, insertando cada valor al inicio.
+        const vals = a as number[];
+        pre.push(pdecl(p.st!, name, NUL));
+        for (let j = vals.length - 1; j >= 0; j--) pre.push(pset(name, pnew(p.st!, int(vals[j]), pv(name))));
+        lists.push({ st: p.st!, name });
+        return { k: 'pa', p: pv(name) };
+      }
       case 'string': pre.push(str(name, a as string)); return v(name);
       case 'int[][]': pre.push(mat(name, a as number[][])); return v(name);
       case 'S': pre.push(sdecl(p.st!, name, (a as number[]).map(x => int(x)))); return { k: 'sval', o: { obj: name }, st: p.st!, jcopy: false };
@@ -44,6 +63,20 @@ export function harness(spec: Shape, t: CodeTest, tag = ''): Stmt[] {
     }
   });
   const c = call(spec.fn, ...args);
+  if (lists.length) {
+    // Con listas: se imprime lo que se compara y después se liberan los nodos.
+    const st = lists[0].st, l = linkOf(spec, st), p = `p${tag}`, aux = `aux${tag}`;
+    const k = spec.arg ?? 0;
+    if (spec.ret === 'P') {
+      // lista = f(lista, …): la lista que regresa la función reemplaza a la original (un nodo que la función
+      // quita y no libera queda sin ningún apuntador: una fuga).
+      const head = lists[0].name;
+      return [...pre, pset(head, { k: 'pcall', f: spec.fn, args }), ...listLines(spec, st, head, p), ...lists.flatMap(x => freeLines(x.st, x.name, aux, l))];
+    }
+    const first = spec.mode === 'out' || (spec.mode === 'arr' && spec.ret === 'void') ? exec(spec.fn, ...args) : print(true, c);
+    const shown = spec.mode === 'arr' && spec.params[k].t === 'P' ? listLines(spec, st, argName(k, spec, tag), p) : [];
+    return [...pre, first, ...shown, ...lists.flatMap(x => freeLines(x.st, x.name, aux, l))];
+  }
   if (spec.mode === 'ret') return [...pre, print(true, c)];
   if (spec.mode === 'out') return [...pre, exec(spec.fn, ...args)];
   // Lo modificado se imprime (después del valor devuelto, si lo hay): un arreglo en una línea, una matriz
@@ -61,6 +94,9 @@ export function harness(spec: Shape, t: CodeTest, tag = ''): Stmt[] {
   return [...pre, first, loop('i', (x as number[]).length, [print(false, at(name, v('i')), ' ')]), print(true)];
 }
 
+/** Una lista enlazada como se dibuja: 3 → 5 → NULL (la lista vacía es NULL). */
+export const listText = (a: number[]) => [...a.map(String), 'NULL'].join(' → ');
+
 /** Una cadena como se escribe en el código: entre comillas, con \\ y \" escapados. */
 export const quoted = (s: string) => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 
@@ -70,7 +106,7 @@ const braces = (a: number[]) => `{${a.join(', ')}}`;
  * `traza({{1, 2}, {3, 4}}, 2)`, `area({3, 4})` (una estructura, con sus campos entre llaves).
  */
 export function callText(spec: Pick<CodeSpec, 'fn'> & Partial<Pick<CodeSpec, 'params'>>, t: CodeTest): string {
-  return `${spec.fn}(${t.args.map(a => (typeof a === 'number' ? String(a) : typeof a === 'string' ? quoted(a) : Array.isArray(a[0]) ? `{${(a as number[][]).map(braces).join(', ')}}` : braces(a as number[]))).join(', ')})`;
+  return `${spec.fn}(${t.args.map((a, i) => spec.params?.[i]?.t === 'P' ? listText(a as number[]) : (typeof a === 'number' ? String(a) : typeof a === 'string' ? quoted(a) : Array.isArray(a[0]) ? `{${(a as number[][]).map(braces).join(', ')}}` : braces(a as number[]))).join(', ')})`;
 }
 
 /**
@@ -78,7 +114,7 @@ export function callText(spec: Pick<CodeSpec, 'fn'> & Partial<Pick<CodeSpec, 'pa
  * `share`: las estructuras son referencias a objetos, como en Java y Python).
  */
 export function runTest(funcs: Func[], spec: Shape, t: CodeTest, student: boolean, py = false, share = false): RunResult {
-  const prog = { funcs, main: harness(spec, t), ...(spec.structs ? { structs: spec.structs.map(s => ({ name: s.name, fields: s.fields })) } : {}) };
+  const prog = { funcs, main: harness(spec, t), ...(spec.structs ? { structs: spec.structs.map(s => ({ name: s.name, fields: s.fields, ...(s.links ? { links: s.links } : {}) })) } : {}) };
   const sh = share ? { shareStructs: true } : {};
   return run(prog, student ? { lenient: true, maxSteps: 1000000, maxDepth: 300, py, ...sh } : { maxSteps: 200000, maxDepth: 300, py, ...sh });
 }
@@ -89,9 +125,10 @@ export function runTest(funcs: Func[], spec: Shape, t: CodeTest, student: boolea
  * estructuras, &[Alumno] o &mut [Alumno].
  */
 export function rustSignature(spec: Pick<CodeSpec, 'fn' | 'ret' | 'params' | 'mode'>): string {
-  const ty = (x: CodeParam) => x.t === 'int[]' ? (spec.mode === 'arr' ? '&mut [i32]' : '&[i32]')
+  const ty = (x: CodeParam) => x.t === 'P' ? (spec.ret === 'P' ? `Option<Box<${x.st}>>` : `&${spec.mode === 'arr' ? 'mut ' : ''}Option<Box<${x.st}>>`) : x.t === 'int[]' ? (spec.mode === 'arr' ? '&mut [i32]' : '&[i32]')
     : x.t === 'int[][]' ? `&${spec.mode === 'arr' ? 'mut ' : ''}[[i32; ${x.cols}]]` : x.t === 'string' ? '&str'
     : x.t === 'S' ? x.st! : x.t === 'S&' ? `&mut ${x.st}` : x.t === 'S[]' ? `&${spec.mode === 'arr' ? 'mut ' : ''}[${x.st}]` : 'i32';
   const p = spec.params.map(x => `${x.name}: ${ty(x)}`).join(', ');
-  return `fn ${spec.fn}(${p})${spec.ret === 'int' ? ' -> i32' : ''}`;
+  const rst = spec.params.find(x => x.t === 'P')?.st ?? 'Nodo';
+  return `fn ${spec.fn}(${p})${spec.ret === 'int' ? ' -> i32' : spec.ret === 'P' ? ` -> Option<Box<${rst}>>` : ''}`;
 }

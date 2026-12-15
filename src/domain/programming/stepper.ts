@@ -1,8 +1,8 @@
 // Rastreo paso a paso (0.49.0): ejecuta el programa de un listado y guarda, después de cada instrucción y en
 // cada condición, la línea que se ejecutó (en los cinco lenguajes), la pila de llamadas con sus variables y
 // arreglos, y la salida hasta ese momento. La solución lo muestra como un depurador (componente Stepper).
-import type { CodeListing, ExecFrame, ExecSpec, ViewLang } from '../types';
-import { emit, emitProgram, programOf, run, type Func, type Program, type Stmt } from './lang';
+import type { CodeListing, ExecFrame, ExecSpec, HeapView, ViewLang } from '../types';
+import { emit, emitProgram, programOf, run, type Func, type HeapSnap, type Program, type Stmt } from './lang';
 import { emitPython } from './python';
 import { emitRust } from './rust';
 import { emitPseudo } from './pseudo';
@@ -84,6 +84,12 @@ function changes(before: ExecFrame['stack'], after: ExecFrame['stack']): string[
   return outC;
 }
 
+/** Memoria con nodos para el diagrama, con los nombres de los campos del nodo. */
+export function heapView(p: Program, h: HeapSnap): HeapView {
+  const d = (p.structs ?? []).find(x => x.links);
+  return { fields: d?.fields ?? [], links: d?.links ?? [], nodes: h.nodes.map(n => ({ ...n, vals: n.vals.map(String) })), vars: h.vars };
+}
+
 /** Rastreo del programa de un listado; null si el listado no viene de un programa o el programa no corre. */
 export function traceOf(l: CodeListing): ExecSpec | null {
   const info = programOf(l);
@@ -109,7 +115,7 @@ export function traceOf(l: CodeListing): ExecSpec | null {
   try {
     run(prog, {
       ...(info.input ? { input: info.input } : {}),
-      onStep: (e, stack, out) => {
+      onStep: (e, stack, out, heapNow) => {
         if (frames.length >= MAX_FRAMES) { truncated = true; return; }
         // Una declaración sin valor inicial (int i, j;) no hace nada que se vea, y en Python no tiene línea.
         if (e.k === 'run' && e.s.k === 'decl' && e.s.vars.every(x => !x.init)) return;
@@ -157,7 +163,8 @@ export function traceOf(l: CodeListing): ExecSpec | null {
         }
         if (out.length > prevOut.length) note = `${note ? note + ' ' : ''}Imprime ${c(shown(out.slice(prevOut.length)))}.`;
         prevOut = out;
-        frames.push({ kind: e.k, line, note, stack: st, out, reads });
+        const hs = heapNow();
+        frames.push({ kind: e.k, line, note, stack: st, out, reads, ...(hs ? { heap: heapView(prog, hs) } : {}) });
       },
     });
   } catch {
@@ -165,6 +172,6 @@ export function traceOf(l: CodeListing): ExecSpec | null {
   }
   if (frames.length < 2) return null;
   const last = frames[frames.length - 1];
-  frames.push({ kind: 'end', line: {}, note: truncated ? `Aquí se corta el rastreo (más de ${MAX_FRAMES} pasos).` : 'Fin del programa.', stack: last.stack.slice(0, 1), out: last.out, reads: [] });
+  frames.push({ kind: 'end', line: {}, note: truncated ? `Aquí se corta el rastreo (más de ${MAX_FRAMES} pasos).` : 'Fin del programa.', stack: last.stack.slice(0, 1), out: last.out, reads: [], ...(last.heap ? { heap: { ...last.heap, vars: last.heap.vars.filter(x => !x.fn) } } : {}) });
   return { frames, truncated };
 }

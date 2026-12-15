@@ -9,6 +9,7 @@ import { h } from '../dom';
 import { esc, rich } from '../adapters/katex';
 import { announce, focusableWhenScrollable, speechFromHtml } from '../a11y';
 import { highlight, onPsShown, VIEW_LABEL, viewFor } from './code-view';
+import { heapSvg } from './heap-diagram';
 
 const PLAY_MS = 650;
 
@@ -47,6 +48,8 @@ export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el
   const pre = h('pre', { class: 'code stp-code', tabindex: 0, role: 'region', 'aria-label': 'Programa: la línea marcada es la que se ejecuta' });
   const stack = h('div', { class: 'stp-stack' });
   const bars = spec.bars ? h('div', { class: 'stp-bars' }) : null;
+  // Programación 2: los nodos del montón como cajas y flechas.
+  const heap = frames.some(f => f.heap) ? h('div', { class: 'stp-heap' }) : null;
   const out = h('pre', { class: 'stp-out', id: `${uid}-out` });
 
   const shownLang = (): ViewLang => (code[cur] !== undefined ? cur : 'c');
@@ -122,6 +125,7 @@ export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el
       + (fr.vars.length ? `<dl>${fr.vars.map(v => varHtml(v, k, fr.fn, prev, now, reads)).join('')}</dl>` : '<p class="stp-empty">Sin variables todavía.</p>')
       + '</section>').join('');
     if (bars) bars.innerHTML = barsHtml(f, prev, now, reads);
+    if (heap) heap.innerHTML = f.heap ? heapSvg(f.heap, prevF?.heap) : '<p class="hp-empty">No hay nodos en el montón.</p>';
     out.textContent = f.out || ' ';
     first.toggleAttribute('disabled', at === 0); back.toggleAttribute('disabled', at === 0);
     fwd.toggleAttribute('disabled', at === n - 1); last.toggleAttribute('disabled', at === n - 1);
@@ -157,9 +161,12 @@ export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el
     h('div', { class: 'stp-body' },
       h('div', { class: 'stp-left' }, codeNote, pre),
       h('div', { class: 'stp-right' },
-        h('p', { class: 'stp-h' }, 'Memoria (pila de llamadas)'),
+        h('p', { class: 'stp-h' }, heap ? 'Memoria' : 'Memoria (pila de llamadas)'),
         legend,
         bars,
+        heap ? h('p', { class: 'stp-h' }, 'Montón (nodos creados con malloc / new)') : null,
+        heap ? focusableWhenScrollable(heap, 'Montón (desplazable con las flechas)') : null,
+        heap ? h('p', { class: 'stp-h' }, 'Pila de llamadas') : null,
         focusableWhenScrollable(stack, 'Memoria (desplazable con las flechas)'),
         h('p', { class: 'stp-h', id: `${uid}-oh` }, 'Salida'),
         out)));

@@ -40,12 +40,12 @@ export const DIFFICULTY_HINT: Record<Difficulty, string> = {
  * una materia: su tipo de temas, sus etiquetas, su entrada en AREA_TOPICS y su carpeta
  * (véase docs/arquitectura.md).
  */
-export type Area = 'algebra' | 'calculus' | 'geometry' | 'intro' | 'programming' | 'music';
-export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior', calculus: 'Cálculo', geometry: 'Geometría analítica', intro: 'Introducción a la programación', programming: 'Programación 1', music: 'Teoría musical' };
+export type Area = 'algebra' | 'calculus' | 'geometry' | 'intro' | 'programming' | 'prog2' | 'music';
+export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior', calculus: 'Cálculo', geometry: 'Geometría analítica', intro: 'Introducción a la programación', programming: 'Programación 1', prog2: 'Programación 2', music: 'Teoría musical' };
 /** Nombre corto, para el selector de materia. */
-export const AREA_SHORT: Record<Area, string> = { algebra: 'Álgebra', calculus: 'Cálculo', geometry: 'Geometría', intro: 'Introducción', programming: 'Programación', music: 'Música' };
+export const AREA_SHORT: Record<Area, string> = { algebra: 'Álgebra', calculus: 'Cálculo', geometry: 'Geometría', intro: 'Introducción', programming: 'Programación', prog2: 'Programación 2', music: 'Música' };
 /** Segmento de la dirección de la página de cada materia (#materia/<segmento>). */
-export const AREA_SLUG: Record<Area, string> = { algebra: 'algebra', calculus: 'calculo', geometry: 'geometria', intro: 'introduccion-programacion', programming: 'programacion', music: 'teoria-musical' };
+export const AREA_SLUG: Record<Area, string> = { algebra: 'algebra', calculus: 'calculo', geometry: 'geometria', intro: 'introduccion-programacion', programming: 'programacion', prog2: 'programacion-2', music: 'teoria-musical' };
 /** Resumen de cada materia, para su página. */
 export const AREA_BLURB: Record<Area, string> = {
   algebra: 'Conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios.',
@@ -53,9 +53,10 @@ export const AREA_BLURB: Record<Area, string> = {
   geometry: 'Recta, circunferencia, parábola, elipse e hipérbola; vectores, producto punto y cruz; ecuaciones paramétricas; recta y plano en el espacio, con sus distancias e intersecciones. Cada solución trae su gráfica.',
   intro: 'Para quien nunca ha programado: qué es un algoritmo, cómo guarda los datos una computadora (binario, hexadecimal, tipos de dato), variables, operadores, diagramas de flujo, decisiones, ciclos, subprocesos y pseudocódigo, con cada programa también en C, C++, Java, Python y Rust; al final, traducir al lenguaje que elijas y escribir tus primeros programas, calificados con casos de prueba.',
   programming: 'Programas en C, C++, Java, Python y Rust: lectura y rastreo (expresiones, decisiones, ciclos, funciones, arreglos, apuntadores, estructuras, búsqueda y ordenamiento) y escritura de funciones verificadas con casos de prueba.',
+  prog2: 'Estructuras de datos y programación orientada a objetos en C, C++, Java, Python y Rust: memoria dinámica (malloc, new, free) y listas enlazadas, con el diagrama de cajas y flechas de la memoria en cada paso; lectura, rastreo, detección de errores (fugas, apuntadores colgantes) y escritura de funciones verificadas con casos de prueba.',
   music: 'Del pentagrama a la armonía: lectura en todas las claves, ritmo y compases, intervalos, escalas, armaduras, acordes, armonía, contrapunto, bajo cifrado y entrenamiento auditivo, con el nivel que piden los exámenes de ingreso a la Facultad de Música y a los conservatorios.',
 };
-export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'geometry', 'intro', 'programming', 'music'];
+export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'geometry', 'intro', 'programming', 'prog2', 'music'];
 export const areaBySlug = (slug: string): Area | undefined => AREA_ORDER.find(a => AREA_SLUG[a] === slug);
 
 export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial' | 'induction' | 'polynomials';
@@ -64,9 +65,11 @@ export type GeometryTopic = 'line' | 'circle' | 'parabola' | 'conics' | 'vectors
 /** Introducción a la programación (desde 0.55.0). */
 export type IntroTopic = 'algorithms' | 'numbers' | 'variables' | 'operators' | 'flowcharts' | 'decisions' | 'repetition' | 'subprocesses' | 'translate' | 'firstprogs';
 export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops' | 'routines' | 'arrays' | 'matrices' | 'pointers' | 'structs' | 'sorting' | 'writing';
+/** Programación 2 (desde 0.60.0). */
+export type Prog2Topic = 'dynmem' | 'linked';
 export type MusicTopic = 'reading' | 'rhythm' | 'intervals' | 'scales' | 'keys' | 'chords' | 'harmony' | 'chromatic' | 'counterpoint' | 'figured' | 'form' | 'ear';
-export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | IntroTopic | ProgrammingTopic | MusicTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', algorithms: 'Algoritmos', numbers: 'Datos y sistemas numéricos', variables: 'Variables, asignación, entrada y salida', operators: 'Operadores y expresiones', flowcharts: 'Diagramas de flujo', decisions: 'Decisiones', repetition: 'Estructuras de repetición', subprocesses: 'Subprocesos', translate: 'Del pseudocódigo al lenguaje', firstprogs: 'Primeros programas', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', counterpoint: 'Contrapunto por especies', figured: 'Bajo cifrado', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', quadrics: 'Superficies cuádricas', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
+export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | IntroTopic | ProgrammingTopic | Prog2Topic | MusicTopic;
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', algorithms: 'Algoritmos', numbers: 'Datos y sistemas numéricos', variables: 'Variables, asignación, entrada y salida', operators: 'Operadores y expresiones', flowcharts: 'Diagramas de flujo', decisions: 'Decisiones', repetition: 'Estructuras de repetición', subprocesses: 'Subprocesos', translate: 'Del pseudocódigo al lenguaje', firstprogs: 'Primeros programas', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', dynmem: 'Memoria dinámica', linked: 'Listas enlazadas', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', counterpoint: 'Contrapunto por especies', figured: 'Bajo cifrado', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', quadrics: 'Superficies cuádricas', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
@@ -74,6 +77,7 @@ export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   geometry: ['line', 'circle', 'parabola', 'conics', 'vectors', 'parametric', 'line3d', 'plane', 'quadrics', 'polar', 'coords3d'],
   intro: ['algorithms', 'numbers', 'variables', 'operators', 'flowcharts', 'decisions', 'repetition', 'subprocesses', 'translate', 'firstprogs'],
   programming: ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting', 'writing'],
+  prog2: ['dynmem', 'linked'],
   music: ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'harmony', 'chromatic', 'counterpoint', 'figured', 'form', 'ear'],
 };
 /**
@@ -110,6 +114,9 @@ export const AREA_UNITS: Record<Area, readonly Unit[]> = {
     { title: 'Datos en memoria', topics: ['arrays', 'matrices', 'pointers', 'structs'] },
     { title: 'Algoritmos y escritura', topics: ['sorting', 'writing'] },
   ],
+  prog2: [
+    { title: 'Memoria dinámica y listas enlazadas', topics: ['dynmem', 'linked'] },
+  ],
   music: [
     { title: 'Lectura y ritmo', topics: ['reading', 'rhythm'] },
     { title: 'Intervalos, escalas y tonalidades', topics: ['intervals', 'scales', 'keys'] },
@@ -145,6 +152,19 @@ export interface ExecFrame {
   stack: { fn: string; vars: ExecVar[] }[];
   out: string;
   reads: [number, string, number][];
+  /** Programación 2: los nodos del montón y los apuntadores, para dibujarlos como cajas y flechas */
+  heap?: HeapView;
+}
+/**
+ * Memoria con nodos (diagrama de cajas y flechas): cada nodo con los valores de sus campos enteros y a qué nodo
+ * apunta cada enlace (null: NULL); `lost`, nodos sin liberar que ya nada alcanza (fuga). Cada apuntador con a qué
+ * nodo apunta (`'x'`: a uno ya liberado); `fn`, la función de un apuntador que no es de la función actual.
+ */
+export interface HeapView {
+  fields: string[];
+  links: string[];
+  nodes: { id: number; vals: string[]; links: (number | null)[]; lost: boolean }[];
+  vars: { name: string; fn?: string; to: number | null | 'x' }[];
 }
 /** Rastreo paso a paso de un listado (el mismo `code` del ejercicio); `bars`: los arreglos de main se dibujan además como barras (ordenamientos). */
 export interface ExecSpec { frames: ExecFrame[]; truncated: boolean; bars?: boolean }
@@ -174,6 +194,8 @@ export interface Step {
   plot?: PlotSpec;
   /** Diagrama de flujo (Introducción a la programación) */
   flow?: FlowSpec;
+  /** Memoria con nodos como cajas y flechas (Programación 2) */
+  heap?: HeapView;
   /**
    * Texto y tabla del paso cuando el listado se ve en Python o en Rust (desde 0.36.0; p. ej. las opciones de un
    * ejercicio de completar el hueco escritas en ese lenguaje) y, desde 0.59.0, en C++ o Java (Introducción a la
@@ -470,9 +492,10 @@ export interface ProofPart {
  * campos int: por valor (`S`, solo se lee), por referencia (`S&`: struct X *p en C, X &p en C++, &mut X en
  * Rust; en Java y Python, el objeto) o un arreglo de estructuras (`S[]`).
  */
-export interface CodeParam { t: 'int' | 'int[]' | 'string' | 'int[][]' | 'S' | 'S&' | 'S[]'; name: string; cols?: number; st?: string }
-/** Estructura de la escritura de programas: nombre y campos (todos int). */
-export interface CodeStruct { name: string; fields: string[] }
+/** 'P' (Programación 2): una lista enlazada, el apuntador a su primer nodo (en las pruebas, sus valores en orden). */
+export interface CodeParam { t: 'int' | 'int[]' | 'string' | 'int[][]' | 'S' | 'S&' | 'S[]' | 'P'; name: string; cols?: number; st?: string }
+/** Estructura de la escritura de programas: nombre y campos (todos int); un nodo tiene además sus enlaces. */
+export interface CodeStruct { name: string; fields: string[]; links?: string[] }
 /** Caso de prueba: los argumentos (enteros, arreglos, cadenas o matrices) y la salida esperada del programa de prueba. */
 /** Una estructura es la lista de sus campos (number[]) y un arreglo de estructuras, una lista de esas listas (number[][]). */
 export interface CodeTest { args: (number | number[] | string | number[][])[]; expected: string }
@@ -480,7 +503,8 @@ export interface CodeSpec {
   kind: 'code';
   /** nombre de la función pedida */
   fn: string;
-  ret: 'int' | 'void';
+  /** 'P': regresa una lista (la nueva cabeza), que el programa de prueba imprime nodo por nodo */
+  ret: 'int' | 'void' | 'P';
   params: CodeParam[];
   /**
    * qué se compara: el valor que devuelve (`ret`), lo que imprime (`out`) o cómo queda el arreglo del
@@ -527,6 +551,8 @@ export interface Exercise {
   plot?: PlotSpec;
   /** diagrama de flujo del enunciado (Introducción a la programación) */
   flow?: FlowSpec;
+  /** memoria con nodos del enunciado, como cajas y flechas (Programación 2) */
+  heap?: HeapView;
   answer: AnswerSpec;
   /** LaTeX de la respuesta final */
   answerTex: string;

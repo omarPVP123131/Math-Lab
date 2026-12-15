@@ -55,7 +55,25 @@ export type Expr =
   /** argumento estructura por referencia: &p en C, p en C++ y Java */
   | { k: 'sref'; o: ORef }
   /** llamada a un método que devuelve int: c.saldoCon(5) en C++ y Java, saldoCon(&c, 5) en C */
-  | { k: 'mcall'; o: ORef; m: string; args: Expr[] };
+  | { k: 'mcall'; o: ORef; m: string; args: Expr[] }
+  /** Programación 2: campo entero de un nodo, p->dato (p.dato en Java y Python) */
+  | { k: 'nf'; p: PExpr; f: string }
+  /** ¿dos apuntadores señalan al mismo nodo? p == NULL, p != q */
+  | { k: 'pcmp'; a: PExpr; b: PExpr; op: '==' | '!=' }
+  /** un apuntador como argumento de una función o como valor de return */
+  | { k: 'pa'; p: PExpr };
+
+/**
+ * Apuntador a un nodo (Programación 2, desde 0.60.0): NULL, una variable apuntador, el enlace de un nodo
+ * (p->sig), un nodo nuevo con todos sus campos (los enteros y después los enlaces, en el orden de la definición;
+ * crearNodo(…) en C, new Nodo{…} en C++, new Nodo(…) en Java, Nodo(…) en Python) o lo que regresa una función.
+ */
+export type PExpr =
+  | { k: 'null' }
+  | { k: 'pv'; name: string }
+  | { k: 'pl'; p: PExpr; f: string }
+  | { k: 'pnew'; st: string; args: Expr[] }
+  | { k: 'pcall'; f: string; args: Expr[] };
 
 /**
  * Objeto (estructura) al que se refiere una expresión: una variable, un elemento de un arreglo de estructuras
@@ -68,7 +86,7 @@ export interface ORef { obj: string; i?: Expr; via?: 'ptr' | 'self' }
  * (`self`, como `struct Cuenta *c`); en C++, un struct (o una clase con todo público, si `cls`) con funciones
  * miembro; en Java, una clase anidada con constructor.
  */
-export interface StructDef { name: string; fields: string[]; methods?: Func[]; cls?: boolean; self?: string }
+export interface StructDef { name: string; fields: string[]; methods?: Func[]; cls?: boolean; self?: string; links?: string[] }
 
 export type AsgOp = '=' | '+=' | '-=' | '*=' | '/=' | '%=';
 export type Stmt =
@@ -124,17 +142,29 @@ export type Stmt =
   /** intercambio de dos elementos de un arreglo de estructuras con una variable temporal */
   | { k: 'sswap'; st: string; name: string; i: Expr; j: Expr; tmp: string }
   /** llamada a un método como instrucción */
-  | { k: 'mexec'; o: ORef; m: string; args: Expr[] };
+  | { k: 'mexec'; o: ORef; m: string; args: Expr[] }
+  /** Programación 2: struct Nodo *p = …; (Nodo *p en C++, Nodo p en Java, p = … en Python) */
+  | { k: 'pdecl'; st: string; name: string; init?: PExpr }
+  /** p = …; (otro apuntador, NULL, un nodo nuevo, p->sig) */
+  | { k: 'pset'; name: string; e: PExpr }
+  /** p->sig = …; */
+  | { k: 'lset'; p: PExpr; f: string; e: PExpr }
+  /** p->dato = …; (o +=, -=…) */
+  | { k: 'nset'; p: PExpr; f: string; op: AsgOp; e: Expr }
+  /** free(p); en C, delete p; en C++ (Java, Python y Rust liberan solos: no se escribe) */
+  | { k: 'free'; p: PExpr };
 
 /** Tipo de un parámetro: escalar, arreglo de int (se pasa su dirección o referencia) o cadena. */
 /** `int&`: int por referencia (int *x en C, int &x en C++, int[] x en Java). */
 /** `S`, `S&` y `S[]`: estructura `st` por valor, por referencia (struct X *p en C, X &p en C++, X p en Java) y arreglo de estructuras. */
-export type ParamTy = Ty | 'int[]' | 'int[][]' | 'string' | 'int&' | 'S' | 'S&' | 'S[]';
+/** `P`: apuntador a un nodo de la estructura `st` (Programación 2). */
+export type ParamTy = Ty | 'int[]' | 'int[][]' | 'string' | 'int&' | 'S' | 'S&' | 'S[]' | 'P';
 
 /** Función: los parámetros se pasan por valor (los tres lenguajes copian los int y double). */
 /** `cols`: número de columnas de un parámetro matriz (C y C++ lo exigen en la declaración: `int m[][3]`). */
 export interface Param { t: ParamTy; name: string; cols?: number; st?: string }
-export interface Func { name: string; ret: Ty | 'void'; params: Param[]; body: Stmt[] }
+/** `ret: 'P'`: regresa un apuntador a un nodo de la estructura `rst`. */
+export interface Func { name: string; ret: Ty | 'void' | 'P'; rst?: string; params: Param[]; body: Stmt[] }
 /** Programa con funciones, que se escriben antes de main (en C, cada una después de las que llama). */
 export interface Program { funcs: Func[]; main: Stmt[]; structs?: StructDef[] }
 
@@ -201,10 +231,30 @@ export const fstep = (o: ORef | string, f: string, op: '++' | '--' = '++'): Stmt
 export const scopy = (st: string, to: ORef | string, from: ORef | string, decl = true): Stmt => ({ k: 'scopy', st, to: typeof to === 'string' ? obj(to) : to, from: typeof from === 'string' ? obj(from) : from, decl });
 export const salias = (st: string, name: string, to: ORef | string): Stmt => ({ k: 'salias', st, name, to: typeof to === 'string' ? obj(to) : to });
 export const sswap = (st: string, name: string, i: Expr, j: Expr, tmp = 't'): Stmt => ({ k: 'sswap', st, name, i, j, tmp });
+// Montón (Programación 2).
+export const NUL: PExpr = { k: 'null' };
+export const pv = (name: string): PExpr => ({ k: 'pv', name });
+/** Enlace (o cadena de enlaces): pl(pv('p'), 'sig', 'sig') es p->sig->sig. */
+export const pl = (p: PExpr | string, ...fs: string[]): PExpr => fs.reduce<PExpr>((a, f) => ({ k: 'pl', p: a, f }), typeof p === 'string' ? pv(p) : p);
+export const pnew = (st: string, ...args: (Expr | PExpr)[]): PExpr => ({ k: 'pnew', st, args: args.map(toArg) });
+export const pcall = (f: string, ...args: (Expr | PExpr)[]): PExpr => ({ k: 'pcall', f, args: args.map(toArg) });
+export const pa = (p: PExpr | string): Expr => ({ k: 'pa', p: typeof p === 'string' ? pv(p) : p });
+export const nf = (p: PExpr | string, f: string): Expr => ({ k: 'nf', p: typeof p === 'string' ? pv(p) : p, f });
+export const pcmp = (a: PExpr | string, op: '==' | '!=', b: PExpr | string = NUL): Expr => ({ k: 'pcmp', a: typeof a === 'string' ? pv(a) : a, b: typeof b === 'string' ? pv(b) : b, op });
+export const pdecl = (st: string, name: string, init?: PExpr | string): Stmt => (init ? { k: 'pdecl', st, name, init: typeof init === 'string' ? pv(init) : init } : { k: 'pdecl', st, name });
+export const pset = (name: string, e: PExpr | string): Stmt => ({ k: 'pset', name, e: typeof e === 'string' ? pv(e) : e });
+export const lset = (p: PExpr | string, f: string, e: PExpr | string): Stmt => ({ k: 'lset', p: typeof p === 'string' ? pv(p) : p, f, e: typeof e === 'string' ? pv(e) : e });
+export const nset = (p: PExpr | string, f: string, e: Expr, op: AsgOp = '='): Stmt => ({ k: 'nset', p: typeof p === 'string' ? pv(p) : p, f, op, e });
+export const free = (p: PExpr | string): Stmt => ({ k: 'free', p: typeof p === 'string' ? pv(p) : p });
+const PKINDS = new Set(['null', 'pv', 'pl', 'pnew', 'pcall']);
+/** Un apuntador como argumento: las expresiones enteras pasan tal cual. */
+function toArg(a: Expr | PExpr): Expr { return PKINDS.has(a.k) ? { k: 'pa', p: a as PExpr } : a as Expr; }
+/** ¿Usa el programa nodos (Programación 2)? */
+export const usesHeap = (x: unknown): boolean => usesKinds(x, ['pdecl', 'pnew', 'P', 'nf', 'pa', 'pcmp']);
 
 // ── Escritura del código ───────────────────────────────────────────────────────────────────────
 const PREC: Record<BinOp, number> = { '*': 12, '/': 12, '%': 12, '+': 11, '-': 11, '<': 9, '<=': 9, '>': 9, '>=': 9, '==': 8, '!=': 8, '&&': 4, '||': 3 };
-const prec = (e: Expr): number => e.k === 'deref' || e.k === 'rvar' || e.k === 'rarg' || e.k === 'sref' ? 13 : e.k === 'peq' ? 9 : e.k === 'bin' ? PREC[e.op] : e.k === 'lit' && e.v.sign() < 0 ? 13 : e.k === 'neg' || e.k === 'not' || e.k === 'cast' ? 13 : e.k === 'inc' ? (e.post ? 14 : 13) : 15;
+const prec = (e: Expr): number => e.k === 'pcmp' ? 8 : e.k === 'deref' || e.k === 'rvar' || e.k === 'rarg' || e.k === 'sref' ? 13 : e.k === 'peq' ? 9 : e.k === 'bin' ? PREC[e.op] : e.k === 'lit' && e.v.sign() < 0 ? 13 : e.k === 'neg' || e.k === 'not' || e.k === 'cast' ? 13 : e.k === 'inc' ? (e.post ? 14 : 13) : 15;
 /** Literal de carácter: 'a' (solo ASCII imprimible, sin comillas ni barras). */
 const charLit = (q: Q) => `'${String.fromCharCode(Number(q.n))}'`;
 
@@ -251,12 +301,31 @@ export function code(e: Expr, lang: Lang = 'c'): string {
     }
     case 'sref': return refArg(e.o, lang);
     case 'mcall': return mcallCode(e.o, e.m, e.args, lang);
+    case 'nf': return `${pcode(e.p, lang)}${lang === 'c' || lang === 'cpp' ? '->' : '.'}${e.f}`;
+    case 'pcmp': return `${pcode(e.a, lang)} ${e.op} ${pcode(e.b, lang)}`;
+    case 'pa': return pcode(e.p, lang);
     case 'bin': {
       const p = PREC[e.op];
       return `${wrap(e.a, p, false, lang)} ${e.op} ${wrap(e.b, p, true, lang)}`;
     }
   }
 }
+/** Apuntador en código: NULL / nullptr / null, p, p->sig (p.sig en Java), crearNodo(…) / new Nodo{…} / new Nodo(…). */
+export function pcode(e: PExpr, lang: Lang = 'c'): string {
+  switch (e.k) {
+    case 'null': return lang === 'c' ? 'NULL' : lang === 'cpp' ? 'nullptr' : 'null';
+    case 'pv': return e.name;
+    case 'pl': return `${pcode(e.p, lang)}${lang === 'java' ? '.' : '->'}${e.f}`;
+    case 'pnew': {
+      const as = e.args.map(a => code(a, lang)).join(', ');
+      if (!e.args.length) return lang === 'c' ? `malloc(sizeof(struct ${e.st}))` : lang === 'cpp' ? `new ${e.st}` : `new ${e.st}()`;
+      return lang === 'c' ? `crear${e.st}(${as})` : lang === 'cpp' ? `new ${e.st}{${as}}` : `new ${e.st}(${as})`;
+    }
+    case 'pcall': return `${e.f}(${e.args.map(a => code(a, lang)).join(', ')})`;
+  }
+}
+/** Tipo de un apuntador a la estructura `st`, delante del nombre: «struct Nodo *», «Nodo *», «Nodo ». */
+export const ptrType = (st: string, lang: Lang) => (lang === 'c' ? `struct ${st} *` : lang === 'cpp' ? `${st} *` : `${st} `);
 // Estructuras: definiciones del programa que se escribe (para las copias de Java, new Punto(p.x, p.y)).
 let STRUCTS = new Map<string, StructDef>();
 const structOf = (st: string) => STRUCTS.get(st) ?? (() => { throw new Error(`estructura sin definir: ${st}`); })();
@@ -294,6 +363,18 @@ function wrap(e: Expr, p: number, right: boolean, lang: Lang): string {
   return q < p || (right && q === p && e.k === 'bin') ? `(${s})` : s;
 }
 
+/** Apuntadores a nodos declarados en un cuerpo (y los parámetros apuntador) con su estructura. */
+export function ptrTypes(body: Stmt[], params: Param[] = [], m = new Map<string, string>()): Map<string, string> {
+  for (const p of params) if (p.t === 'P') m.set(p.name, p.st!);
+  for (const s of body) {
+    if (s.k === 'pdecl') m.set(s.name, s.st);
+    if (s.k === 'if') { ptrTypes(s.then, [], m); if (s.els) ptrTypes(s.els, [], m); }
+    if (s.k === 'while' || s.k === 'do') ptrTypes(s.body, [], m);
+    if (s.k === 'for') { if (s.init) ptrTypes([s.init], [], m); ptrTypes(s.body, [], m); }
+    if (s.k === 'switch') for (const c of s.cases) ptrTypes(c.body, [], m);
+  }
+  return m;
+}
 /** Tipos de las variables declaradas (los nombres son únicos en cada programa). */
 export function declTypes(body: Stmt[], m = new Map<string, Ty>()): Map<string, Ty> {
   for (const s of body) {
@@ -311,7 +392,8 @@ export function typeOf(e: Expr, env: Map<string, Ty>): Ty | 'bool' {
     case 'var': case 'inc': return env.get(e.name) ?? 'int';
     case 'idx': case 'idx2': case 'len': case 'alen': case 'bvar': case 'deref': case 'rvar': return 'int';
     case 'peq': return 'bool';
-    case 'rarg': case 'fld': case 'mcall': case 'sval': case 'sref': return 'int';
+    case 'rarg': case 'fld': case 'mcall': case 'sval': case 'sref': case 'nf': case 'pa': return 'int';
+    case 'pcmp': return 'bool';
     case 'chr': return 'char';
     case 'neg': { const t = typeOf(e.a, env); return t === 'char' ? 'int' : t; }
     case 'not': return 'bool';
@@ -405,6 +487,11 @@ const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
       return [`${sType(s.st, lang)} ${s.tmp} = ${a};`, `${a} = ${b};`, `${b} = ${s.tmp};`].join('\n');
     }
     case 'mexec': return `${mcallCode(s.o, s.m, s.args, lang)};`;
+    case 'pdecl': return `${ptrType(s.st, lang)}${s.name}${s.init ? ` = ${pcode(s.init, lang)}` : ''};`;
+    case 'pset': return `${s.name} = ${pcode(s.e, lang)};`;
+    case 'lset': return `${pcode({ k: 'pl', p: s.p, f: s.f }, lang)} = ${pcode(s.e, lang)};`;
+    case 'nset': return `${code({ k: 'nf', p: s.p, f: s.f }, lang)} ${s.op} ${code(s.e, lang)};`;
+    case 'free': return lang === 'c' ? `free(${pcode(s.p, lang)});` : lang === 'cpp' ? `delete ${pcode(s.p, lang)};` : '';
     case 'print': return printStmt(s, lang, env);
     case 'read': return lang === 'c' ? `scanf("%d", &${s.name});` : lang === 'cpp' ? `cin >> ${s.name};` : `${s.name} = sc.nextInt();`;
     case 'break': return 'break;';
@@ -457,8 +544,11 @@ function block(body: Stmt[], lang: Lang, env: Map<string, Ty>, ind: string): str
         }
         out.push(`${ind}}`);
         break;
-      default:
-        out.push(simple(s, lang, env).split('\n').map(l => ind + l).join('\n'));
+      default: {
+        // Java no libera la memoria a mano: free no se escribe.
+        const t = simple(s, lang, env);
+        if (t) out.push(t.split('\n').map(l => ind + l).join('\n'));
+      }
     }
     if (out.length > at) out[at] = mk(s) + out[at];
   }
@@ -485,17 +575,20 @@ export function emitProgram(p: Program, lang: Lang): string {
       : x.t === 'int[]' ? (lang === 'java' ? `int[] ${x.name}` : `int ${x.name}[]`)
       : x.t === 'int[][]' ? (lang === 'java' ? `int[][] ${x.name}` : `int ${x.name}[][${x.cols ?? noCols()}]`)
       : x.t === 'string' ? (lang === 'c' ? `char ${x.name}[]` : lang === 'cpp' ? `string ${x.name}` : `String ${x.name}`)
-      : x.t === 'int&' ? (lang === 'c' ? `int *${x.name}` : lang === 'cpp' ? `int &${x.name}` : `int[] ${x.name}`) : `${x.t} ${x.name}`;
+      : x.t === 'int&' ? (lang === 'c' ? `int *${x.name}` : lang === 'cpp' ? `int &${x.name}` : `int[] ${x.name}`)
+      : x.t === 'P' ? `${ptrType(x.st!, lang)}${x.name}` : `${x.t} ${x.name}`;
   const funcs = p.funcs.flatMap(f => {
     const params = f.params.length ? f.params.map(pt).join(', ') : lang === 'c' ? 'void' : '';
-    const head = `${mk(f)}${lang === 'java' ? '    static ' : ''}${f.ret} ${f.name}(${params}) {`;
+    const rt = f.ret === 'P' ? ptrType(f.rst!, lang) : `${f.ret} `;
+    const head = `${mk(f)}${lang === 'java' ? '    static ' : ''}${rt}${f.name}(${params}) {`;
     return [head, ...block(f.body, lang, funcTypes(f), fin), lang === 'java' ? '    }' : '}', ''];
   });
-  const structs = (p.structs ?? []).flatMap(d => structLines(d, lang, pt));
+  const structs = (p.structs ?? []).flatMap(d => structLines(d, lang, pt, usesKinds(p, ['pnew'])));
   const env = declTypes(p.main);
   if (lang === 'java') {
     const note: string[] = [];
     if (usesKinds(p, ['box', 'int&'])) note.push('// Java no tiene apuntadores ni paso por referencia de un int: la variable que se comparte', '// se guarda en un arreglo de 1 elemento y se usa como a[0].');
+    if (usesKinds(p, ['free'])) note.push('// Java libera sola la memoria de un nodo cuando ya nada lo apunta (recolector de basura):', '// no se escribe free.');
     if (usesKinds(p, ['salias', 'scopy', 'sval', 'S&'])) { const st = p.structs![0].name; note.push(`// En Java un objeto se maneja por referencia: ${st} q = p; no lo copia (q y p son`, '// el mismo objeto). Una copia se crea con new.'); }
     // Leer del teclado: un Scanner sobre System.in, creado al principio de main.
     const reads = hasStmt(p.main, 'read');
@@ -504,12 +597,13 @@ export function emitProgram(p: Program, lang: Lang): string {
   }
   const usesStr = [...p.funcs.map(f => f.body), p.main].some(b => hasStmt(b, 'str')) || p.funcs.some(f => f.params.some(x => x.t === 'string'));
   const usesLen = lenUse(p).any;
-  const head = lang === 'c' ? ['#include <stdio.h>', ...(usesLen ? ['#include <string.h>'] : []), ''] : ['#include <iostream>', ...(usesStr ? ['#include <string>'] : []), 'using namespace std;', ''];
+  const head = lang === 'c' ? ['#include <stdio.h>', ...(usesHeap(p) ? ['#include <stdlib.h>'] : []), ...(usesLen ? ['#include <string.h>'] : []), ''] : ['#include <iostream>', ...(usesStr ? ['#include <string>'] : []), 'using namespace std;', ''];
   return [...head, ...structs, ...funcs, lang === 'c' ? 'int main(void) {' : 'int main() {', ...block(p.main, lang, env, '    '), '    return 0;', '}'].join('\n');
 }
 
 /** Definición de una estructura (y sus métodos) en un lenguaje. */
-function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string): string[] {
+function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates = false): string[] {
+  if (d.links) return nodeLines(d, lang, creates);
   const ms = d.methods ?? [];
   const params = (f: Func) => f.params.map(pt).join(', ');
   if (lang === 'c') {
@@ -524,6 +618,27 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string): string
   const ctor = [`        ${d.name}(${d.fields.map(f => `int ${f}`).join(', ')}) {`, ...d.fields.map(f => `            this.${f} = ${f};`), '        }'];
   const fns = ms.flatMap(f => ['', `${mk(f)}        ${f.ret} ${f.name}(${params(f)}) {`, ...block(f.body, lang, funcTypes(f), '            '), '        }']);
   return [`    static class ${d.name} {`, ...d.fields.map(f => `        int ${f};`), '', ...ctor, ...fns, '    }', ''];
+}
+
+/**
+ * Definición de un nodo (estructura con enlaces). En C, también la función que crea un nodo con malloc (si el
+ * programa crea nodos); en C++ se crea con new Nodo{…} y en Java con su constructor.
+ */
+function nodeLines(d: StructDef, lang: Lang, creates: boolean): string[] {
+  const links = d.links ?? [];
+  if (lang === 'c') {
+    const params = [...d.fields.map(f => `int ${f}`), ...links.map(f => `struct ${d.name} *${f}`)].join(', ');
+    const make = creates ? [
+      `struct ${d.name} *crear${d.name}(${params}) {`,
+      `    struct ${d.name} *nuevo = malloc(sizeof(struct ${d.name}));`,
+      ...[...d.fields, ...links].map(f => `    nuevo->${f} = ${f};`),
+      '    return nuevo;', '}', ''] : [];
+    return [`struct ${d.name} {`, ...d.fields.map(f => `    int ${f};`), ...links.map(f => `    struct ${d.name} *${f};`), '};', '', ...make];
+  }
+  if (lang === 'cpp') return [`struct ${d.name} {`, ...d.fields.map(f => `    int ${f};`), ...links.map(f => `    ${d.name} *${f};`), '};', ''];
+  const all = [...d.fields.map(f => `int ${f}`), ...links.map(f => `${d.name} ${f}`)];
+  return [`    static class ${d.name} {`, ...all.map(f => `        ${f};`), '',
+    `        ${d.name}(${all.join(', ')}) {`, ...[...d.fields, ...links].map(f => `            this.${f} = ${f};`), '        }', '    }', ''];
 }
 
 /** El programa de cada listado generado, para el rastreo paso a paso de la solución (no se serializa). */
@@ -560,6 +675,8 @@ export function pyVersion(p: Program, full: boolean, opts: RunOptions = {}): { p
     throw e;
   }
   try { run(p, { ...opts, pyCheck: true }); } catch (e) {
+    // Errores de memoria a propósito (Programación 2, dm-errors): el enunciado explica qué pasa en Python.
+    if (e instanceof HeapError) return { py: text };
     if (e instanceof InvalidProgram && /Python/.test(e.message)) return { noPy: 'Este programa no tiene versión en Python: con números negativos, // y % redondean hacia abajo en Python y darían otra salida.' };
     return { noPy: 'Este programa no tiene versión en Python: el ejercicio trata un comportamiento propio de C, C++ y Java.' };
   }
@@ -583,7 +700,8 @@ export function rsVersion(p: Program, full: boolean, opts: RunOptions = {}): { r
 }
 
 // ── Intérprete ─────────────────────────────────────────────────────────────────────────────────
-export type Val = { t: 'int' | 'double' | 'char'; v: Q } | { t: 'bool'; b: boolean };
+/** `ptr`: apuntador a un nodo del montón (su número) o NULL (Programación 2). */
+export type Val = { t: 'int' | 'double' | 'char'; v: Q } | { t: 'bool'; b: boolean } | { t: 'ptr'; p: number | null };
 /** `arrs`: contenido de los arreglos registrados, como «{3, 1, 4}». */
 export interface TraceRow { vals: (Val | null)[]; cond: boolean; out: string; arrs?: string[] }
 export interface RunResult {
@@ -606,12 +724,25 @@ export interface RunResult {
   /** objetos y arreglos de estructuras de main al terminar */
   objects: Map<string, Q[]>;
   structArrays: Map<string, Q[][]>;
+  /** Programación 2: nodos creados (en orden) y, por cada instrucción que dejó nodos sin liberar inalcanzables, cuáles */
+  heap: HeapNode[];
+  lost: { s: Stmt; ids: number[] }[];
 }
+/** Un nodo del montón: valores de sus campos enteros, a qué nodo apunta cada enlace y si ya se liberó. */
+export interface HeapNode { id: number; st: string; vals: Q[]; links: (number | null)[]; freed: boolean; unset?: Set<string> }
+/** Error de memoria de un programa con nodos: usar NULL, usar un nodo liberado o liberarlo dos veces. */
+export class HeapError extends Error { constructor(readonly kind: 'null' | 'freed' | 'double', msg: string) { super(msg); } }
+/**
+ * Memoria con nodos en un momento (diagrama de cajas y flechas): los nodos sin liberar, con sus valores, sus
+ * enlaces y si todavía se alcanzan desde alguna variable (`lost`: no), y a qué nodo apunta cada apuntador de main
+ * (`'x'`: a un nodo ya liberado, un apuntador colgante).
+ */
+export interface HeapSnap { nodes: { id: number; vals: number[]; links: (number | null)[]; lost: boolean }[]; vars: { name: string; fn?: string; to: number | null | 'x' }[] }
 /** `args`: valores de los argumentos; los arreglos y las cadenas se muestran como texto («{3, 1, 4}», «"hola"»). */
 export interface CallRow { depth: number; f: string; args: (Val | string)[]; ret: Val | null; outBefore: string; outAfter: string }
 export class InvalidProgram extends Error {}
 /** `objs`: cada objeto de main (y cada elemento de sus arreglos de estructuras, «g[0]») como «{3, 4}», o «→ p» si es un apuntador o referencia a otro. */
-export interface MemSnap { boxes: Record<string, number>; ptrs: Record<string, string>; objs: Record<string, string> }
+export interface MemSnap { boxes: Record<string, number>; ptrs: Record<string, string>; objs: Record<string, string>; heap?: HeapSnap }
 
 /** Una variable de un marco en el rastreo paso a paso: valor, arreglo, matriz, cadena, objeto o referencia a otro. */
 export interface VarView {
@@ -681,7 +812,7 @@ export interface RunOptions {
   /** datos que se escriben en el teclado, en orden: cada Leer (read) toma el siguiente */
   input?: number[];
   /** rastreo paso a paso (0.49.0): se llama después de cada instrucción simple, al evaluar cada condición, al entrar en una función y en cada return */
-  onStep?: (e: StepEvent, stack: () => FrameView[], out: string) => void;
+  onStep?: (e: StepEvent, stack: () => FrameView[], out: string, heap: () => HeapSnap | undefined) => void;
 }
 
 export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
@@ -716,6 +847,75 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   const holdAlias = (o: Q[]) => { aliased.set(o, (aliased.get(o) ?? 0) + 1); frameAliases.push(o); };
   const releaseAliases = (list: Q[][]) => { for (const o of list) { const n = aliased.get(o)! - 1; if (n) aliased.set(o, n); else aliased.delete(o); } };
   const stOf = (st: string) => structs.get(st) ?? bad(`estructura sin definir: ${st}`);
+  // ── Montón (Programación 2): los nodos viven fuera de las funciones; los apuntadores son variables (Val ptr). ──
+  const heap: HeapNode[] = [];
+  const heapProg = usesHeap(prog);
+  const lost: { s: Stmt; ids: number[] }[] = [];
+  const reported = new Set<number>();
+  /** Apuntadores de la función actual y la estructura a la que apuntan. */
+  let ptypes = ptrTypes(body);
+  const envStack: Map<string, Val>[] = [];
+  const heapBad = (kind: HeapError['kind'], m: string): never => { throw new HeapError(kind, m); };
+  const linkIx = (st: string, f: string) => { const i = (stOf(st).links ?? []).indexOf(f); return i < 0 ? bad(`${st} no tiene el enlace ${f}`) : i; };
+  const nodeAt = (p: number | null, what: string): HeapNode => {
+    if (p === null) return heapBad('null', `${what}: el apuntador vale NULL`);
+    const n = heap[p];
+    return n.freed ? heapBad('freed', `${what}: el nodo ya se liberó`) : n;
+  };
+  const pev = (e: PExpr): number | null => {
+    switch (e.k) {
+      case 'null': return null;
+      case 'pv': { const x = env.get(e.name) ?? bad(`apuntador sin valor: ${e.name}`); return x.t === 'ptr' ? x.p : bad(`${e.name} no es un apuntador`); }
+      case 'pl': { const n = nodeAt(pev(e.p), pcode(e)); R(n.links); if (n.unset?.has(e.f)) bad(`campo sin valor: ${e.f}`); return n.links[linkIx(n.st, e.f)]; }
+      case 'pnew': {
+        const d = stOf(e.st), nf = d.fields.length, nl = (d.links ?? []).length;
+        if (!d.links) bad(`${e.st} no es un nodo`);
+        // malloc(sizeof(struct Nodo)) o new Nodo: un nodo con sus campos sin valor.
+        if (!e.args.length) { heap.push({ id: heap.length, st: e.st, vals: d.fields.map(() => Q.of(0)), links: d.links!.map(() => null), freed: false, unset: new Set([...d.fields, ...d.links!]) }); return heap.length - 1; }
+        if (e.args.length !== nf + nl) bad(`${e.st} tiene ${nf + nl} campos`);
+        const vals = e.args.slice(0, nf).map(a => { const x = L(ev(a)); return x.t === 'int' ? x.v : bad('los campos son int'); });
+        const links = e.args.slice(nf).map(a => (a.k === 'pa' ? pev(a.p) : bad('un enlace es un apuntador')));
+        heap.push({ id: heap.length, st: e.st, vals, links, freed: false });
+        return heap.length - 1;
+      }
+      case 'pcall': { const r = callFn(e.f, e.args); return r && r.t === 'ptr' ? r.p : bad(`${e.f} no regresa un apuntador`); }
+    }
+  };
+  const pstore = (name: string, p: number | null) => {
+    const st = ptypes.get(name) ?? bad(`${name} no es un apuntador`);
+    if (p !== null && heap[p].st !== st) bad(`${name} apunta a ${st}`);
+    env.set(name, { t: 'ptr', p });
+  };
+  /** Texto de una lista desde un nodo: «3 → 5 → NULL» (sigue el primer enlace, hasta 12 nodos). */
+  const chainText = (p: number | null): string => {
+    const parts: string[] = [];
+    const seen = new Set<number>();
+    for (let q = p; ; ) {
+      if (q === null) { parts.push('NULL'); break; }
+      if (seen.has(q) || parts.length >= 12) { parts.push('…'); break; }
+      seen.add(q);
+      const n = heap[q];
+      if (n.freed) { parts.push('(liberado)'); break; }
+      parts.push(n.vals.map(x => x.n.toString()).join('|'));
+      q = n.links.length === 1 ? n.links[0] : null;
+      if (n.links.length !== 1) break;
+    }
+    return parts.join(' → ');
+  };
+  /** Nodos que se alcanzan desde los apuntadores de todas las funciones activas. */
+  const reachable = (): Set<number> => {
+    const seen = new Set<number>();
+    const visit = (p: number | null) => { while (p !== null && !seen.has(p) && !heap[p].freed) { seen.add(p); const n = heap[p]; n.links.slice(1).forEach(visit); p = n.links[0] ?? null; } };
+    for (const e of [...envStack, env]) for (const x of e.values()) if (x.t === 'ptr') visit(x.p);
+    return seen;
+  };
+  /** Después de cada instrucción: los nodos sin liberar que dejaron de alcanzarse son una fuga (en C y C++). */
+  const checkLost = (st: Stmt) => {
+    if (!heap.length) return;
+    const r = reachable();
+    const ids = heap.filter(n => !n.freed && !r.has(n.id) && !reported.has(n.id)).map(n => n.id);
+    if (ids.length) { ids.forEach(i => reported.add(i)); lost.push({ s: st, ids }); }
+  };
   const fieldIx = (st: string, f: string) => { const i = stOf(st).fields.indexOf(f); return i < 0 ? bad(`${st} no tiene el campo ${f}`) : i; };
   const objText = (st: string, o: Q[]) => `{${stOf(st).fields.map((f, i) => `${f} = ${o[i].n}`).join(', ')}}`;
   const resolve = (o: ORef): { obj: Q[]; st: string } => {
@@ -779,8 +979,8 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   const bad = (m: string): never => { throw new InvalidProgram(m); };
   /** Con `lenient`, un booleano vale 1 o 0 donde se espera un número. */
   const L = (x: Val): Val => (opts.lenient && x.t === 'bool' ? { t: 'int', v: Q.of(x.b ? 1 : 0) } : x);
-  const truth = (x: Val): Val => (opts.lenient && x.t !== 'bool' ? { t: 'bool', b: !x.v.isZero() } : x);
-  const num = (x: Val): Q => { const y = L(x); return y.t === 'bool' ? bad('se esperaba un número') : y.v; };
+  const truth = (x: Val): Val => (opts.lenient && 'v' in x ? { t: 'bool', b: !x.v.isZero() } : x);
+  const num = (x: Val): Q => { const y = L(x); return y.t === 'bool' || y.t === 'ptr' ? bad('se esperaba un número') : y.v; };
   const intOk = (q: Q): Val => { if (q.abs().cmp(Q.of(LIMIT - 1)) > 0) bad('desbordamiento de int'); return { t: 'int', v: q }; };
   const trunc = (q: Q): Q => { const f = q.floor(); return Q.of(q.sign() < 0 && !q.isInt() ? f + 1n : f); };
 
@@ -817,6 +1017,9 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       case 'fld': { const r = resolve(e.o); R(r.obj); if (e.o.i) R(sarrs.get(e.o.obj)!); return { t: 'int', v: r.obj[fieldIx(r.st, e.f)] }; }
       case 'mcall': return callFn(e.m, e.args, e.o) ?? bad(`se usa el valor de ${e.m}, que es void`);
       case 'sval': case 'sref': return bad('una estructura solo se pasa como argumento');
+      case 'nf': { const n = nodeAt(pev(e.p), code(e)); R(n.vals); if (n.unset?.has(e.f)) bad(`campo sin valor: ${e.f}`); return { t: 'int', v: n.vals[fieldIx(n.st, e.f)] }; }
+      case 'pcmp': { const a = pev(e.a), b = pev(e.b); return { t: 'bool', b: (a === b) === (e.op === '==') }; }
+      case 'pa': return { t: 'ptr', p: pev(e.p) };
       case 'bin': {
         if (e.op === '&&' || e.op === '||') {
           const a = truth(ev(e.a)); if (a.t !== 'bool') bad('&& o || entre números');
@@ -826,6 +1029,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           return { t: 'bool', b: e.op === '&&' ? x && y : x || y };
         }
         const a = L(ev(e.a)), b = L(ev(e.b));
+        if (a.t === 'ptr' || b.t === 'ptr') return bad('operación con un apuntador');
         if (a.t === 'bool' || b.t === 'bool') {
           if ((e.op === '==' || e.op === '!=') && a.t === 'bool' && b.t === 'bool') return { t: 'bool', b: (a.b === b.b) === (e.op === '==') };
           return bad('operación entre booleano y número');
@@ -886,6 +1090,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     const x = L(x0);
     const t = types.get(name) ?? bad(`variable sin declarar: ${name}`);
     if (x.t === 'bool') bad('se asigna un booleano');
+    if (x.t === 'ptr') bad('se asigna un apuntador a una variable entera');
     if (t === 'int' && x.t === 'double') bad('se asigna un double a un int sin conversión (no compila en Java)');
     if (t === 'char' && x.t !== 'char') bad('se asigna un número a un char sin conversión (no compila en Java)');
     env.set(name, t === 'double' ? { t: 'double', v: (x as { v: Q }).v } : t === 'int' ? { t: 'int', v: (x as { v: Q }).v } : x);
@@ -924,6 +1129,13 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         return { sarr: opts.copyArrays ? g.map(o => o.slice()) : g, st: f.params[i].st! };
       }
       if (a.k === 'sval' || a.k === 'sref') bad(`${name}: el argumento ${i + 1} no es una estructura`);
+      if (t === 'P') {
+        if (a.k !== 'pa') bad(`${name}: el argumento ${i + 1} es un apuntador`);
+        const p = pev((a as { p: PExpr }).p);
+        if (p !== null && heap[p].st !== f.params[i].st) bad(`${name}: el argumento ${i + 1} apunta a otro tipo`);
+        return { t: 'ptr', p } as Val;
+      }
+      if (a.k === 'pa') bad(`${name}: el argumento ${i + 1} no es un apuntador`);
       if (t === 'int&') {
         if (a.k !== 'rarg') bad(`${name}: el argumento ${i + 1} se pasa por referencia`);
         const b = boxOf((a as { name: string }).name);
@@ -933,10 +1145,11 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       return L(ev(a));
     }));
     if (++depth > maxDepth) bad('recursión demasiado profunda');
-    const saved = { env, types, arrs, strs, mats, boxes, ptrs, objs, otype, optrs, sarrs, self, frameAliases };
+    const saved = { env, types, arrs, strs, mats, boxes, ptrs, objs, otype, optrs, sarrs, self, frameAliases, ptypes };
+    envStack.push(env);
     const callerFn = curFn;
     if (hook) { callers.push({ fn: curFn, st: saved }); curFn = recv && recv.via !== 'self' ? `${recv.obj}.${name}` : name; }
-    env = new Map(); types = me ? funcTypes(f) : fTypes.get(name)!; arrs = new Map(); strs = new Map(); mats = new Map(); boxes = new Set(); ptrs = new Set();
+    env = new Map(); types = me ? funcTypes(f) : fTypes.get(name)!; ptypes = ptrTypes(f.body, f.params); arrs = new Map(); strs = new Map(); mats = new Map(); boxes = new Set(); ptrs = new Set();
     objs = new Map(); otype = new Map(); optrs = new Set(); sarrs = new Map(); frameAliases = [];
     self = me;
     if (me) holdAlias(me.obj);
@@ -953,17 +1166,19 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         objs.set(p.name, y.sobj); otype.set(p.name, y.st);
         if (p.t === 'S&') { optrs.add(p.name); holdAlias(y.sobj); }
       } else if (p.t === 'S[]') { const y = x as unknown as { sarr: Q[][]; st: string }; sarrs.set(p.name, y.sarr); otype.set(p.name, y.st); }
+      else if (p.t === 'P') env.set(p.name, x as Val);
       else store(p.name, x as Val);
     });
-    const shown = vals.map((x, i) => f.params[i].t === 'S' || f.params[i].t === 'S&' ? objText(f.params[i].st!, (x as unknown as SArg).src)
+    const shown = vals.map((x, i) => f.params[i].t === 'P' ? chainText((x as { p: number | null }).p) : f.params[i].t === 'S' || f.params[i].t === 'S&' ? objText(f.params[i].st!, (x as unknown as SArg).src)
       : f.params[i].t === 'S[]' ? `{${(x as unknown as { sarr: Q[][] }).sarr.map(o => objText(f.params[i].st!, o)).join(', ')}}`
       : f.params[i].t === 'int&' ? `${(args[i] as { name: string }).name} (vale ${(x as Q[])[0].n})` : (Array.isArray(x) ? (Array.isArray(x[0]) ? matText(x as Q[][]) : arrText(x as Q[])) : typeof x === 'string' ? `"${x}"` : x as Val));
     const row: CallRow = { depth, f: recv && recv.via !== 'self' ? `${recv.obj}${recv.i ? '[…]' : ''}.${name}` : name, args: shown, ret: null, outBefore: out, outAfter: '' };
     calls.push(row);
-    if (hook) hook({ k: 'call', f, label: `${row.f}(${shown.map(x => (typeof x === 'string' ? x : valStr(x))).join(', ')})` }, stackNow, out);
+    if (hook) hook({ k: 'call', f, label: `${row.f}(${shown.map(x => (typeof x === 'string' ? x : valStr(x))).join(', ')})` }, stackNow, out, heapView);
     const fl = exec(f.body);
     const local = env;
     releaseAliases(frameAliases);
+    envStack.pop(); ptypes = saved.ptypes;
     env = saved.env; types = saved.types; arrs = saved.arrs; strs = saved.strs; mats = saved.mats; boxes = saved.boxes; ptrs = saved.ptrs; depth--;
     if (hook) { callers.pop(); curFn = callerFn; }
     objs = saved.objs; otype = saved.otype; optrs = saved.optrs; sarrs = saved.sarrs; self = saved.self; frameAliases = saved.frameAliases;
@@ -978,7 +1193,12 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     let r: Val | null = null;
     if (fl && typeof fl === 'object') r = fl.ret; else if (fl) bad('break o continue fuera de un ciclo');
     if (f.ret === 'void') { if (r) bad(`return con valor en ${name}, que es void`); }
-    else {
+    else if (f.ret === 'P') {
+      if (!r || r.t !== 'ptr') bad(`${name} debe regresar un apuntador`);
+      const p = (r as { p: number | null }).p;
+      if (p !== null && heap[p].st !== f.rst) bad(`${name} regresa un apuntador a otro tipo`);
+    } else {
+      if (r && r.t === 'ptr') bad(`${name} regresa un apuntador siendo ${f.ret}`);
       if (!r) bad(`${name} termina sin return`);
       r = L(r!);
       if (r!.t === 'bool') bad('se devuelve un booleano');
@@ -1004,7 +1224,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     const qs = (a: Q[]) => a.map(q => q.n.toString());
     return all.map(({ fn, st }, at) => {
       const vars: VarView[] = [];
-      for (const [n, x] of st.env) vars.push({ name: n, kind: 'val', text: valStr(x) });
+      for (const [n, x] of st.env) vars.push(x.t === 'ptr' ? { name: n, kind: 'ref', text: `→ ${chainText(x.p)}` } : { name: n, kind: 'val', text: valStr(x) });
       for (const [n, a] of st.arrs) {
         if (st.boxes.has(n)) { owner.set(a, { name: n, at }); vars.push({ name: n, kind: 'val', text: a[0].n.toString(), shared: true }); continue; }
         if (st.ptrs.has(n) || owner.has(a)) { vars.push(ref(n, a, at)); continue; }
@@ -1054,7 +1274,8 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     for (const s of ss) {
       if (++count > maxSteps) bad('demasiados pasos');
       const f0 = exec1(s);
-      if (hook && !COMPOUND.has(s.k) && s.k !== 'ret') hook({ k: 'run', s }, stackNow, out);
+      if (!f0 && heap.length) checkLost(s);
+      if (hook && !COMPOUND.has(s.k) && s.k !== 'ret') hook({ k: 'run', s }, stackNow, out, heapView);
       if (f0) return f0;
     }
     return null;
@@ -1192,6 +1413,32 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           break;
         }
         case 'mexec': evRoot(() => callFn(s.m, s.args, s.o)); break;
+        case 'pdecl': {
+          if (s.init) { const e = s.init; pstore(s.name, evRoot(() => pev(e))); } else env.delete(s.name);
+          break;
+        }
+        case 'pset': pstore(s.name, evRoot(() => pev(s.e))); break;
+        case 'lset': evRoot(() => {
+          const n = nodeAt(pev(s.p), pcode({ k: 'pl', p: s.p, f: s.f }));
+          const k = linkIx(n.st, s.f), q = pev(s.e);
+          if (q !== null && heap[q].st !== n.st) bad('el enlace apunta a otro tipo');
+          W(n.links); n.links[k] = q; n.unset?.delete(s.f);
+        }); break;
+        case 'nset': evRoot(() => {
+          const n = nodeAt(pev(s.p), code({ k: 'nf', p: s.p, f: s.f })), k = fieldIx(n.st, s.f);
+          seq(null, s.e);
+          const x = L(s.op === '=' ? ev(s.e) : ev(bin(s.op[0] as BinOp, { k: 'lit', t: 'int', v: n.vals[k] }, s.e)));
+          if (x.t !== 'int') bad('los campos son int');
+          if (s.op !== '=' && n.unset?.has(s.f)) bad(`campo sin valor: ${s.f}`);
+          W(n.vals); n.vals[k] = (intOk((x as { v: Q }).v) as { v: Q }).v; n.unset?.delete(s.f);
+        }); break;
+        case 'free': {
+          const p = evRoot(() => pev(s.p));
+          if (p === null) break;   // free(NULL) no hace nada
+          if (heap[p].freed) heapBad('double', 'el nodo ya se había liberado');
+          heap[p].freed = true;
+          break;
+        }
         case 'ptr': {
           if (s.decl) { if (ptrs.has(s.name) || arrs.has(s.name)) bad(`${s.name} ya está declarado`); ptrs.add(s.name); }
           else if (!ptrs.has(s.name)) bad(`${s.name} no es un apuntador (un arreglo no se puede reasignar)`);
@@ -1230,7 +1477,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           if (types === mainTypes && depth === 0) bad('return en main');
           const e = s.e;
           const rv = e ? evRoot(() => { seq(null, e); return ev(e); }) : null;
-          if (hook) hook({ k: 'ret', s, value: rv ? valStr(L(rv)) : null }, stackNow, out);
+          if (hook) hook({ k: 'ret', s, value: rv ? valStr(L(rv)) : null }, stackNow, out, heapView);
           return { ret: rv };
         }
         case 'exec': evRoot(() => { seq(null, ...s.args); callFn(s.f, s.args); }); break;
@@ -1238,14 +1485,14 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           const before = new Map(env);
           const taken = cond(s.c);
           opts.onIf?.(s, taken, before);
-          if (hook) hook({ k: 'cond', s, value: taken, reads: readsOf(s.c) }, stackNow, out);
+          if (hook) hook({ k: 'cond', s, value: taken, reads: readsOf(s.c) }, stackNow, out, heapView);
           const f = exec(taken ? s.then : s.els ?? []); if (f) return f; break;
         }
         case 'while': {
           let r: Flow = null;
           for (;;) {
             const c = cond(s.c); record(s.trace, c);
-            if (hook) hook({ k: 'cond', s, value: c, reads: readsOf(s.c) }, stackNow, out);
+            if (hook) hook({ k: 'cond', s, value: c, reads: readsOf(s.c) }, stackNow, out, heapView);
             if (!c) break;
             const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
           }
@@ -1257,7 +1504,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           for (;;) {
             const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
             const c = cond(s.c); record(s.trace, c);
-            if (hook) hook({ k: 'cond', s, value: c, reads: readsOf(s.c) }, stackNow, out);
+            if (hook) hook({ k: 'cond', s, value: c, reads: readsOf(s.c) }, stackNow, out, heapView);
             if (!c) break;
           }
           if (r) return r;
@@ -1268,7 +1515,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           if (s.init) exec([s.init]);
           for (;;) {
             const c = cond(s.c); record(s.trace, c);
-            if (hook) hook({ k: 'cond', s, value: c, reads: readsOf(s.c) }, stackNow, out);
+            if (hook) hook({ k: 'cond', s, value: c, reads: readsOf(s.c) }, stackNow, out, heapView);
             if (!c) break;
             const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
             if (s.upd) exec([s.upd]);
@@ -1284,7 +1531,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           let i = s.cases.findIndex(c => c.labels.some(l => x.eq(Q.of(l))));
           if (i < 0) i = s.cases.findIndex(c => c.dflt);
           opts.onSwitch?.(s, x, i);
-          if (hook) hook({ k: 'switch', s, value: x.n.toString(), caseIndex: i }, stackNow, out);
+          if (hook) hook({ k: 'switch', s, value: x.n.toString(), caseIndex: i }, stackNow, out, heapView);
           if (i < 0) break;
           let stop = false;
           for (; i < s.cases.length && !stop; i++) {
@@ -1314,23 +1561,38 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         ...[...sarrs].flatMap(([n, g]) => g.map((o, i) => [`${n}[${i}]`, `{${o.map(q => q.n).join(', ')}}`])),
         ...[...objs].map(([n, o]) => [n, optrs.has(n) ? `→ ${target(o)}` : `{${o.map(q => q.n).join(', ')}}`]),
       ]),
+      ...(heapProg ? { heap: heapNow() } : {}),
     };
   };
+  /** Los apuntadores de cada marco (el último es la función actual; los de los demás llevan el nombre de su función). */
+  const heapNow = (frames: [string, Map<string, Val>][] = [['main', env]]): HeapSnap => {
+    const r = reachable();
+    const top = frames.length - 1;
+    return {
+      nodes: heap.filter(n => !n.freed).map(n => ({ id: n.id, vals: n.vals.map(q => Number(q.n)), links: n.links.slice(), lost: !r.has(n.id) })),
+      vars: frames.flatMap(([fn, e], k) => [...e].filter(([, x]) => x.t === 'ptr').map(([name, x]) => {
+        const p = (x as { p: number | null }).p;
+        return { name, ...(k !== top ? { fn } : {}), to: p !== null && heap[p].freed ? 'x' as const : p };
+      })),
+    };
+  };
+  const heapView = (): HeapSnap | undefined => (heapProg ? heapNow([...callers.map(c => [c.fn, c.st.env] as [string, Map<string, Val>]), [curFn, env]]) : undefined);
   for (const s of body) { const f = exec([s]); if (f) bad('break o continue fuera de un ciclo'); snaps.push(new Map(env)); mem.push(memNow()); }
-  return { out, env, types, traces, snaps, count, calls, arrays: arrs, matrices: mats, mem, objects: objs, structArrays: sarrs };
+  return { out, env, types, traces, snaps, count, calls, arrays: arrs, matrices: mats, mem, objects: objs, structArrays: sarrs, heap, lost };
 }
 
 /** Valor como literal de código: «7», «3.5», «6.0», «verdadero». */
 export function valStr(x: Val | null | undefined): string {
   if (!x) return '—';
   if (x.t === 'bool') return x.b ? 'verdadero' : 'falso';
+  if (x.t === 'ptr') return x.p === null ? 'NULL' : '→ nodo';
   if (x.t === 'char') return charLit(x.v);
   return x.t === 'double' ? decStr(x.v) : `${x.v.n}`;
 }
 
 // ── Reducción paso a paso de una expresión (para las soluciones) ───────────────────────────────
 const isLit = (e: Expr) => e.k === 'lit';
-const litOf = (x: Val): Expr => (x.t === 'bool' ? bad2() : { k: 'lit', t: x.t, v: x.v });
+const litOf = (x: Val): Expr => (x.t === 'bool' || x.t === 'ptr' ? bad2() : { k: 'lit', t: x.t, v: x.v });
 function bad2(): never { throw new InvalidProgram('reducción de un booleano'); }
 
 /** Operación evaluada en un paso de la reducción: «12 / 5» → «2», con una nota si hay algo que notar. */
@@ -1391,13 +1653,24 @@ export function varsIn(e: Expr, out: string[] = []): string[] {
   if (e.k === 'bin') { varsIn(e.a, out); varsIn(e.b, out); }
   if (e.k === 'neg' || e.k === 'not' || e.k === 'cast') varsIn(e.a, out);
   if (e.k === 'call') e.args.forEach(a => varsIn(a, out));
+  // Memoria dinámica (0.60.0): los apuntadores que se leen en p->dato o en p != NULL.
+  if (e.k === 'nf' || e.k === 'pcmp') for (const n of pvNames(e)) if (!out.includes(n)) out.push(n);
+  return out;
+}
+/** Nombres de los apuntadores (pv) que aparecen en cualquier parte de `x`. */
+function pvNames(x: unknown, out: string[] = []): string[] {
+  if (!x || typeof x !== 'object') return out;
+  if (Array.isArray(x)) { x.forEach(y => pvNames(y, out)); return out; }
+  const o = x as Record<string, unknown>;
+  if (o.k === 'pv' && typeof o.name === 'string' && !out.includes(o.name)) out.push(o.name);
+  for (const y of Object.values(o)) if (y && typeof y === 'object' && Object.getPrototypeOf(y) === Object.prototype || Array.isArray(y)) pvNames(y, out);
   return out;
 }
 
 /** Sustituye las variables por sus valores. */
 export function substitute(e: Expr, env: Map<string, Val>): Expr {
   switch (e.k) {
-    case 'var': { const x = env.get(e.name); return x && x.t !== 'bool' ? { k: 'lit', t: x.t, v: x.v } : e; }
+    case 'var': { const x = env.get(e.name); return x && 'v' in x ? { k: 'lit', t: x.t, v: x.v } : e; }
     case 'bin': return { ...e, a: substitute(e.a, env), b: substitute(e.b, env) };
     case 'neg': {
       // «-a» con a = 19 se escribe directamente «-19» (un literal), no como un paso más.
@@ -1425,7 +1698,7 @@ export function reduceSteps(e: Expr): { expr: string; op?: ReduceOp }[] {
 /** Valor de una expresión con las variables de `env` (sin modificar `env`). */
 export function evaluate(e: Expr, env: Map<string, Val>): Val {
   const body: Stmt[] = [];
-  for (const [n, x] of env) if (x.t !== 'bool') body.push({ k: 'decl', t: x.t, vars: [{ name: n, init: { k: 'lit', t: x.t, v: x.v } }] });
+  for (const [n, x] of env) if ('v' in x) body.push({ k: 'decl', t: x.t, vars: [{ name: n, init: { k: 'lit', t: x.t, v: x.v } }] });
   if (PREC[(e as { op: BinOp }).op] <= 9 || e.k === 'not') {
     body.push({ k: 'if', c: e, then: [print(false, '1')], els: [print(false, '0')] });
     return { t: 'bool', b: run(body).out === '1' };
@@ -1481,8 +1754,16 @@ export function usesVar(body: Stmt[], name: string): boolean {
       case 'switch': return inE(s.e) || s.cases.some(cs => usesVar(cs.body, name));
       case 'ret': return s.e ? inE(s.e) : false;
       case 'exec': return s.args.some(inE);
-      default: return false;
+      // Instrucciones con nodos (pdecl, pset, lset, nset, free…): cualquier mención del nombre.
+      default: return mentionsName(s, name);
     }
   });
+}
+function mentionsName(x: unknown, name: string): boolean {
+  if (!x || typeof x !== 'object') return false;
+  if (Array.isArray(x)) return x.some(y => mentionsName(y, name));
+  if (Object.getPrototypeOf(x) !== Object.prototype) return false;
+  const o = x as Record<string, unknown>;
+  return o.name === name || o.p === name || Object.values(o).some(y => mentionsName(y, name));
 }
 function noCols(): never { throw new Error('parámetro matriz sin número de columnas'); }

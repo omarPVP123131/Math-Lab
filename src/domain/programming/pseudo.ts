@@ -214,13 +214,14 @@ function funcLines(f: Func): string[] {
   ROOT = f.body;
   for (const p of f.params) if (p.t !== 'int' && p.t !== 'double' && p.t !== 'char') no('tiene parámetros que no son números ni caracteres');
   const params = f.params.map(p => p.name).join(', ');
+  if (f.ret === 'P') no('usa apuntadores a nodos, que el pseudocódigo de este curso no tiene');
   if (f.ret === 'void') return [`${mk(f)}SubProceso ${f.name}(${params})`, ...block(f.body, I, ''), 'FinSubProceso'];
   const r = retName(f);
   const lastS = f.body[f.body.length - 1];
   if (!lastS || lastS.k !== 'ret') no('no termina con su valor de regreso');
   // Tipos de los parámetros, como comentario (PSeInt no los declara en la cabecera).
-  const types = f.params.length ? [`${I}// ${f.params.map(p => `${p.name}: ${PS_TYPE[p.t as Ty]}`).join(', ')}; regresa ${PS_TYPE[f.ret]}`] : [];
-  return [`${mk(f)}Funcion ${r} <- ${f.name}(${params})`, ...types, `${I}Definir ${r} Como ${PS_TYPE[f.ret]}`, ...block(f.body, I, r), 'FinFuncion'];
+  const types = f.params.length ? [`${I}// ${f.params.map(p => `${p.name}: ${PS_TYPE[p.t as Ty]}`).join(', ')}; regresa ${PS_TYPE[f.ret as Ty]}`] : [];
+  return [`${mk(f)}Funcion ${r} <- ${f.name}(${params})`, ...types, `${I}Definir ${r} Como ${PS_TYPE[f.ret as Ty]}`, ...block(f.body, I, r), 'FinFuncion'];
 }
 
 /**

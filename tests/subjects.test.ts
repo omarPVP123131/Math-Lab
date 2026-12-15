@@ -13,7 +13,10 @@ function ok(cond: unknown, name: string, detail?: unknown) {
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 // ── Estructura ──
-ok(same(AREA_ORDER, ['algebra', 'calculus', 'geometry', 'intro', 'programming', 'music']), 'seis materias en orden');
+ok(same(AREA_ORDER, ['algebra', 'calculus', 'geometry', 'intro', 'programming', 'prog2', 'music']), 'siete materias en orden');
+ok(AREA_LABEL.prog2 === 'Programación 2', 'nombre de Programación 2');
+ok(same(AREA_TOPICS.prog2, ['dynmem', 'linked']), 'temas de Programación 2');
+ok(GENERATORS.filter(g => AREA_TOPICS.prog2.includes(g.topic)).map(g => g.id).join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write', 'tipos de Programación 2 en orden');
 ok(AREA_LABEL.algebra === 'Álgebra superior' && AREA_LABEL.calculus === 'Cálculo' && AREA_LABEL.programming === 'Programación 1' && AREA_LABEL.music === 'Teoría musical' && AREA_LABEL.geometry === 'Geometría analítica' && AREA_LABEL.intro === 'Introducción a la programación', 'nombres de las materias');
 ok(AREA_ORDER.every(areaAvailable), 'todas las materias tienen temas');
 ok(same(AREA_ORDER.flatMap(a => AREA_TOPICS[a]), [...TOPIC_ORDER]), 'el orden de los temas sigue al de las materias');

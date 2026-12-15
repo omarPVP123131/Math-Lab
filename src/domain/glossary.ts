@@ -1848,6 +1848,56 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'El caso que se resuelve sin llamarse a sí misma. Cada llamada recursiva debe acercarse a él (por ejemplo, con `n - 1`); sin caso base, o si las llamadas no lo alcanzan, la recursión no termina.',
     textPattern: /\bcaso base\b/i,
   },
+  {
+    id: 'dm-new', section: 'dynmem', tex: R`\texttt{malloc(sizeof(struct Nodo))}`, name: 'Memoria dinámica (malloc, new)',
+    meaning: 'Reserva memoria para un nodo mientras el programa corre y regresa su dirección, que se guarda en un apuntador. En C, `malloc` (aquí dentro de `crearNodo`); en C++ y Java, `new Nodo`; en Python, `Nodo(…)`; en Rust, `Box::new`. El nodo sigue existiendo aunque termine la función que lo creó, hasta que se libera.',
+    textPattern: /\bmalloc\(|\bnew Nodo\b|\bcrearNodo\(/,
+  },
+  {
+    id: 'dm-free', section: 'dynmem', tex: R`\texttt{free(p);}`, name: 'Liberar memoria (free, delete)',
+    meaning: 'Devuelve la memoria del nodo al que apunta `p`: en C, `free(p)`; en C++, `delete p`. Después, `p` sigue guardando la dirección (apuntador colgante) y usarlo o liberarlo otra vez es un error. En Java, Python y Rust la memoria se libera sola cuando ya nada apunta al nodo.',
+    textPattern: /\bfree\(|\bdelete \w/,
+  },
+  {
+    id: 'dm-null', section: 'dynmem', tex: R`\texttt{NULL}`, name: 'NULL (nullptr, null, None)',
+    meaning: 'El valor de un apuntador que no apunta a ningún nodo: `NULL` en C, `nullptr` en C++, `null` en Java, `None` en Python y en Rust. Marca el final de una lista y la lista vacía. Leer un campo con un apuntador en `NULL` (`p->dato`) detiene el programa.',
+    textPattern: /\bNULL\b|\bnullptr\b|\bNone\b/,
+  },
+  {
+    id: 'dm-arrow', section: 'dynmem', tex: R`\texttt{p->dato}`, name: 'Campo de un nodo (->)',
+    meaning: 'El campo `dato` del nodo al que apunta `p` (en C y C++; en Java, Python y Rust se escribe `p.dato`). `p->sig->dato` es el dato del nodo siguiente.',
+    textPattern: /\w->\w/,
+  },
+  {
+    id: 'dm-leak', section: 'dynmem', tex: R`\texttt{p = crearNodo(4, NULL);}`, name: 'Fuga de memoria',
+    meaning: 'Un nodo reservado que ya no tiene ningún apuntador y no se liberó: nadie puede usarlo ni liberarlo. Pasa al reasignar el único apuntador a un nodo o al quitarlo de una lista sin `free`. En el diagrama de memoria aparece aparte, sin flechas.',
+    textPattern: /\bfuga\b/i,
+  },
+  {
+    id: 'dm-chain', section: 'dynmem', tex: R`\texttt{3}\to\texttt{5}\to\texttt{NULL}`, name: 'Lista escrita con flechas',
+    meaning: 'Cada flecha es un enlace: el nodo con 3 apunta al nodo con 5, y ese a `NULL` (el final). Así se escribe el estado de la memoria en las opciones y en las soluciones; en el diagrama, las mismas flechas unen las cajas.',
+    commands: [R`\to`],
+  },
+  {
+    id: 'll-chain', section: 'linked', tex: R`\texttt{3}\to\texttt{5}\to\texttt{NULL}`, name: 'Lista escrita con flechas',
+    meaning: 'Cada flecha es un enlace al nodo siguiente y la lista termina en `NULL`. En un caso de prueba, la flecha separa la lista que recibe la función de lo que debe regresar o imprimir.',
+    commands: [R`\to`],
+  },
+  {
+    id: 'll-node', section: 'linked', tex: R`\texttt{struct Nodo \{ int dato; struct Nodo *sig; \};}`, name: 'Nodo de una lista enlazada',
+    meaning: 'Un dato y un enlace `sig` al nodo siguiente. La lista es un apuntador a su primer nodo (la cabeza, `cab`); el último nodo tiene `sig = NULL`. A diferencia de un arreglo, los nodos no están juntos en memoria: para llegar al i-ésimo hay que seguir i enlaces.',
+    textPattern: /\bstruct Nodo\b|\bclass Nodo\b/,
+  },
+  {
+    id: 'll-trav', section: 'linked', tex: R`\texttt{for (p = cab; p != NULL; p = p->sig)}`, name: 'Recorrer una lista',
+    meaning: 'Un apuntador auxiliar empieza en la cabeza y avanza con `p = p->sig` hasta `NULL`, pasando por cada nodo una vez. En Rust: `let mut p = &cab; while let Some(nodo) = p { …; p = &nodo.sig; }`. Mover el auxiliar no cambia la lista.',
+    textPattern: /\bp = p->sig\b|\bp = p\.sig\b/,
+  },
+  {
+    id: 'll-head', section: 'linked', tex: R`\texttt{cab = insertarInicio(cab, 5);}`, name: 'La nueva cabeza',
+    meaning: 'Insertar al inicio, eliminar el primero o invertir cambian el primer nodo, así que la función regresa la nueva cabeza y quien llama la guarda: `cab = f(cab, …)`. Insertar al inicio no recorre nada: el nodo nuevo apunta a la cabeza actual (`crearNodo(x, cab)`).',
+    textPattern: /\bcab = \w+\(cab/,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

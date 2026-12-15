@@ -15,7 +15,7 @@ import { icon } from '../icons';
 import { TOPIC_ICON } from '../topic-icons';
 
 /** Símbolo de cada materia (LaTeX). */
-const AREA_ICON: Record<Area, string> = { algebra: 'x^n', calculus: '\\int', geometry: '\\triangle', intro: '\\texttt{01}', programming: '\\texttt{\\{\\,\\}}', music: '\\sharp' };
+const AREA_ICON: Record<Area, string> = { algebra: 'x^n', calculus: '\\int', geometry: '\\triangle', intro: '\\texttt{01}', programming: '\\texttt{\\{\\,\\}}', prog2: '\\texttt{p->sig}', music: '\\sharp' };
 
 export function HomeView(store: Store, ctl: Controller): HTMLElement {
   const el = h('div', { class: 'home', hidden: true });

@@ -64,6 +64,8 @@ jobs:
         run: npm run test:polynomials
       - name: Programación 1 (semántica del intérprete y verificación de la salida)
         run: npm run test:programming
+      - name: Programación 2 (memoria dinámica, listas enlazadas y diagrama de la memoria)
+        run: npm run test:prog2
       - name: Progreso (pistas, repaso, exportar e importar)
         run: npm run test:progress
       - name: Simulacro de examen (plan de preguntas, sesión y calificación)

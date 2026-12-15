@@ -64,14 +64,14 @@ function divMods(e: Expr): Expr[] {
 function badValues(body: Stmt[], input: number[], allowNeg = true): boolean {
   try {
     const res = run(body, { input });
-    for (const x of res.env.values()) if (x.t !== 'bool' && x.v.abs().sub(Q.of(999)).sign() > 0) return true;
-    if (!allowNeg) for (let k = 1; k <= body.length; k++) for (const x of run(body.slice(0, k), { input }).env.values()) if (x.t !== 'bool' && x.v.sign() < 0) return true;
+    for (const x of res.env.values()) if ('v' in x && x.v.abs().sub(Q.of(999)).sign() > 0) return true;
+    if (!allowNeg) for (let k = 1; k <= body.length; k++) for (const x of run(body.slice(0, k), { input }).env.values()) if ('v' in x && x.v.sign() < 0) return true;
     for (let k = 0; k < body.length; k++) {
       const s = body[k];
       if (s.k !== 'set') continue;
       for (const a of divMods(s.e)) {
         const x = run([...body.slice(0, k), decl('int', ['zz__', a])], { input }).env.get('zz__');
-        if (!x || x.t === 'bool' || x.v.sign() < 0) return true;
+        if (!x || !('v' in x) || x.v.sign() < 0) return true;
       }
     }
     return false;
@@ -114,7 +114,7 @@ function traceProg(r: Rng, d: number): TraceProg {
           // Trampa: los valores intercambiados.
           const pre = run(body.slice(0, body.length - 2)).env;
           const va = pre.get(a)!, vb = pre.get(b)!;
-          if (va.t !== 'bool' && vb.t !== 'bool' && !va.v.eq(vb.v)) {
+          if ('v' in va && 'v' in vb && !va.v.eq(vb.v)) {
             extra.set(b, [...(extra.get(b) ?? []), { value: va.v, message: `Sin variable auxiliar no hay intercambio: cuando se ejecuta ${b} <- ${a}, ${a} ya vale lo mismo que ${b}.` }]);
           }
         }
@@ -140,7 +140,7 @@ function traceProg(r: Rng, d: number): TraceProg {
     const res = run(body, { input });
     const finals = vars.map(n => res.env.get(n)!);
     if (finals.some(x => x.t === 'bool')) continue;
-    if (d >= 1 && new Set(finals.map(x => x.t !== 'bool' && x.v.toString())).size < 2) continue;
+    if (d >= 1 && new Set(finals.map(x => 'v' in x && x.v.toString())).size < 2) continue;
     return { vars, body, input, notes, extraTraps: extra };
   }
   throw new Error('iv-trace: sin programa');
@@ -153,7 +153,7 @@ function staleTraps(p: TraceProg): Map<string, Trap<Q>[]> {
     const k = p.body.map((s, i) => ((s.k === 'set' || s.k === 'read') && s.name === n ? i : -1)).filter(i => i >= 0).pop();
     if (k === undefined) continue;
     const before = run(p.body.slice(0, k), { input: p.input }).env.get(n);
-    if (!before || before.t === 'bool') continue;
+    if (!before || !('v' in before)) continue;
     out.set(n, [{ value: before.v, message: `Ese es el valor que tenía ${n} antes de la línea ${psLine(p.body[k])}, que lo reemplaza: una variable guarda solo su último valor.` }]);
   }
   return out;
@@ -165,7 +165,7 @@ function ivTraceEx(r: Rng, base: Base, d: number): Exercise {
   const stale = staleTraps(p);
   const parts: ProofPart[] = p.vars.map(n => {
     const val = res.env.get(n)!;
-    const q = val.t === 'bool' ? Q.of(0) : val.v;
+    const q = !('v' in val) ? Q.of(0) : val.v;
     return { key: n, title: `Valor de ${n}`, prompt: `El valor final de ${c(n)}.`, spec: numberSpec(q, c(n), [...(p.extraTraps.get(n) ?? []), ...(stale.get(n) ?? [])]), answerTex: q.toString() };
   });
   const steps: Step[] = [

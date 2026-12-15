@@ -71,7 +71,7 @@ export function AnswerFields(spec: AnswerSpec, onSubmit: () => void, extra?: HTM
     for (const o of spec.options) {
       const math = o.label.includes('$');
       const b = h('button', { class: `choice${math ? ' math' : ''}`, type: 'button', 'aria-pressed': 'false', 'data-choice': o.id });
-      const paint = () => { const label = o.langLabel?.[choiceLang] ?? o.label; b.innerHTML = math && spec.options.length > 2 ? `<span class="choice-id">${o.id})</span><span class="choice-body">${rich(label)}</span>` : rich(label); };
+      const paint = () => { const label = o.langLabel?.[choiceLang] ?? o.label; b.innerHTML = math && spec.options.length > 2 ? `<span class="choice-id">${o.id})</span><span class="choice-body">${rich(label)}</span>` : `<span class="choice-body">${rich(label)}</span>`; };
       paint();
       if (o.langLabel) choiceLabels.push(paint);
       b.addEventListener('click', () => {

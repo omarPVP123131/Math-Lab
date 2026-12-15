@@ -38,7 +38,7 @@ export const LEVEL_LABEL: Record<string, string> = { 1: 'Básico', 2: 'Normal', 
  * analítica, cuyas preguntas tienen varios incisos), redondeados a 15.
  */
 export function suggestedMinutes(area: Area, n: number): number {
-  const per = area === 'programming' ? 8 : area === 'geometry' ? 12 : 6;
+  const per = area === 'programming' || area === 'prog2' ? 8 : area === 'geometry' ? 12 : 6;
   return Math.max(15, Math.round((n * per) / 15) * 15);
 }
 

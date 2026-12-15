@@ -55,7 +55,7 @@ export function outputExercise(base: Base, o: { prompt: string; body: Stmt[] | P
 
 /** Racional de un valor numérico. */
 export const qOf = (x: Val | undefined): Q => {
-  if (!x || x.t === 'bool') throw new Error('valor no numérico');
+  if (!x || !('v' in x)) throw new Error('valor no numérico');
   return x.v;
 };
 

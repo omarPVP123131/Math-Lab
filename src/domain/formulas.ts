@@ -357,6 +357,20 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Casos límite', 'Prueba el arreglo vacío o de un elemento, valores negativos, repetidos, el primero y el último, y el desbordamiento si los números crecen.'),
   ],
 
+  // ─────────────────────────────── Programación 2 ───────────────────────────────
+  dynmem: [
+    c('Crear y liberar un nodo', 'C:      struct Nodo *p = malloc(sizeof(struct Nodo));   free(p);\nC++:    Nodo *p = new Nodo{3, nullptr};   delete p;\nJava:   Nodo p = new Nodo(3, null);   (el recolector lo libera)\nPython: p = Nodo(3, None)   (se libera solo)\nRust:   let p = Some(Box::new(Nodo { dato: 3, sig: None }));'),
+    t('Fuga de memoria', 'Un nodo creado con malloc o new al que ya no apunta nada y que no se liberó: nadie puede usarlo ni liberarlo. Pasa al reasignar el único apuntador a un nodo (p = otro) o al salir de la función sin liberarlo.'),
+    t('Apuntador colgante', 'Un apuntador a un nodo ya liberado: usarlo (p->dato) o liberarlo otra vez es un error. Después de free(p), toma lo que necesites antes, o haz p = NULL.'),
+    t('NULL', 'NULL (nullptr en C++, null en Java, None en Python y Rust) no apunta a ningún nodo: p->dato con p == NULL detiene el programa. Revisa p != NULL antes de usarlo.'),
+  ],
+  linked: [
+    c('Recorrer una lista', 'C/C++:  for (p = cab; p != NULL; p = p->sig) …\nJava:   for (Nodo p = cab; p != null; p = p.sig) …\nPython: p = cab; while p is not None: …; p = p.sig\nRust:   let mut p = &cab; while let Some(n) = p { …; p = &n.sig; }'),
+    c('Insertar al inicio', 'cab = crearNodo(x, cab);   (C)\ncab = new Nodo{x, cab};   (C++)\nreturn new Nodo(x, cab);   (Java)'),
+    t('Eliminar un nodo', 'Enlaza el anterior con el siguiente (ant->sig = p->sig) y después libera p. Si es la cabeza, la nueva cabeza es cab->sig. Guarda el enlace antes de free.'),
+    t('La nueva cabeza', 'Una función que puede cambiar el primer nodo (insertar al inicio, eliminar el primero, invertir) regresa la nueva cabeza: cab = f(cab, …).'),
+  ],
+
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [
     t('Notas', 'Do = C, Re = D, Mi = E, Fa = F, Sol = G, La = A, Si = B. La octava cambia entre ⟪B⟫ y ⟪C⟫: ⟪B3⟫ → ⟪C4⟫. El Do central es ⟪C4⟫.'),

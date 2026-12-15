@@ -8,8 +8,8 @@ import { parseProgram, CodeError, type Parsed } from '../domain/programming/pars
 import { parsePython } from '../domain/programming/parse-py';
 import { parseRust } from '../domain/programming/parse-rs';
 import { callText, runTest, rustSignature } from '../domain/programming/harness';
-import { paramText } from '../domain/programming/writing/lib';
-import { InvalidProgram } from '../domain/programming/lang';
+import { signature } from '../domain/programming/writing/lib';
+import { HeapError, InvalidProgram } from '../domain/programming/lang';
 import { normalizeOutput } from './output';
 
 const LANG_NAME: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java', py: 'Python', rs: 'Rust' };
@@ -18,8 +18,20 @@ const LANG_NAME: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java', 
 export function signatureText(spec: CodeSpec, lang: CodeLang): string {
   if (lang === 'py') return `def ${spec.fn}(${spec.params.map(x => x.name).join(', ')}):`;
   if (lang === 'rs') return rustSignature(spec);
-  const p = spec.params.map(x => paramText(x, lang)).join(', ');
-  return `${spec.ret} ${spec.fn}(${p})`;
+  return signature(spec, lang).replace(/^static /, '');
+}
+
+/** Explicación de un error con apuntadores (Programación 2), en los términos de cada lenguaje. */
+function heapReason(e: HeapError, lang: CodeLang): string {
+  const what = e.message.replace(/:.*$/, '');
+  const w = lang === 'java' || lang === 'py' ? what.replace(/->/g, '.') : what;
+  if (e.kind === 'null') {
+    if (lang === 'java') return `usa \`${w}\` cuando el nodo es \`null\` (NullPointerException): revisa que no sea \`null\` antes de usarlo`;
+    if (lang === 'py') return `usa \`${w}\` cuando el nodo es \`None\` (AttributeError): revisa que no sea \`None\` antes de usarlo`;
+    return `usa \`${w}\` con un apuntador que vale \`${lang === 'cpp' ? 'nullptr' : 'NULL'}\` (el programa se detendría con un error de segmentación): revisa que no sea \`${lang === 'cpp' ? 'nullptr' : 'NULL'}\` antes de usarlo`;
+  }
+  if (e.kind === 'freed') return `usa \`${w}\` después de liberar ese nodo con \`${lang === 'cpp' ? 'delete' : 'free'}\` (un apuntador colgante): toma lo que necesites del nodo antes de liberarlo`;
+  return `libera dos veces el mismo nodo (con \`${lang === 'cpp' ? 'delete' : 'free'}\`)`;
 }
 
 /** Una salida en una sola línea, para los mensajes: los saltos se muestran como ↵. */
@@ -43,6 +55,8 @@ function runtimeReason(m: string, lang: CodeLang): string {
   if (m === 'desbordamiento de int') return 'un resultado no cabe en un int (desbordamiento)';
   if (m === 'división entre cero') return 'divide entre cero';
   if (/^variable sin valor: /.test(m)) return `usa la variable ${m.slice(19)} antes de darle un valor`;
+  if (/^apuntador sin valor: /.test(m)) return `usa el apuntador ${m.slice(21).replace(/_\d+$/, '')} antes de darle un valor`;
+  if (/^campo sin valor: /.test(m)) return `lee el campo ${m.slice(17)} de un nodo nuevo antes de darle un valor`;
   if (/^índice fuera de/.test(m)) return `se sale del arreglo (${m})`;
   if (/termina sin return$/.test(m)) return `${m.replace(/ termina sin return$/, '')} llega al final sin return`;
   return m;
@@ -66,7 +80,8 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
   if (!code.trim()) return { status: 'error', message: `Escribe la función ${spec.fn} en ${LANG_NAME[lang]}.` };
   let p: Parsed;
   try {
-    p = lang === 'py' ? parsePython(code, { fn: spec.fn, params: spec.params.map(x => (x.t === 'int[]' ? 'arr' : x.t === 'string' ? 'str' : x.t === 'int[][]' ? 'mat' : x.t === 'S' || x.t === 'S&' ? 'st' : x.t === 'S[]' ? 'starr' : 'int')), st: spec.params.map(x => x.st) }) : lang === 'rs' ? parseRust(code) : parseProgram(code, lang);
+    const links = Object.fromEntries((spec.structs ?? []).filter(s => s.links).map(s => [s.name, s.links!]));
+    p = lang === 'py' ? parsePython(code, { fn: spec.fn, params: spec.params.map(x => (x.t === 'int[]' ? 'arr' : x.t === 'string' ? 'str' : x.t === 'int[][]' ? 'mat' : x.t === 'S' || x.t === 'S&' ? 'st' : x.t === 'S[]' ? 'starr' : x.t === 'P' ? 'nptr' : 'int')), st: spec.params.map(x => x.st), links }) : lang === 'rs' ? parseRust(code) : parseProgram(code, lang);
   } catch (e) {
     if (e instanceof CodeError) return { status: 'error', message: `Error en la línea ${e.line}, columna ${e.col}: ${e.message}.`.replace(/\.\.$/, '.') };
     throw e;
@@ -79,12 +94,13 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
     const kind = lang === 'java' || lang === 'py' ? 'la clase' : 'la estructura';
     const got = p.structs.get(s.name);
     if (!got) return { status: 'error', message: `Falta ${kind} \`${s.name}\` del código inicial (con los campos ${s.fields.join(', ')}).` };
-    if (got.join() !== s.fields.join()) return { status: 'error', message: `${kind[0].toUpperCase()}${kind.slice(1)} \`${s.name}\` debe tener los campos ${s.fields.map(f => `\`${f}\``).join(', ')}, en ese orden, como en el código inicial.` };
+    if (got.join() !== s.fields.join() || (s.links ?? []).join() !== (p.links.get(s.name) ?? []).join()) return { status: 'error', message: `${kind[0].toUpperCase()}${kind.slice(1)} \`${s.name}\` debe tener los campos ${[...s.fields, ...(s.links ?? [])].map(f => `\`${f}\``).join(', ')}, en ese orden, como en el código inicial.` };
   }
   if (lang === 'py') {
     // En Python la firma no lleva tipos: se revisan el número de parámetros y que devuelva un valor si se pide.
     if (sig.params.length !== spec.params.length) return { status: 'error', message: `\`${spec.fn}\` recibe ${spec.params.length} ${spec.params.length === 1 ? 'parámetro' : 'parámetros'}: \`${want}\`.` };
     if (spec.ret !== 'void' && sig.ret === 'void') return { status: 'error', message: `\`${spec.fn}\` debe devolver el resultado con \`return\`.` };
+    if (spec.ret === 'P' && (sig.ret as string) !== 'ptr') return { status: 'error', message: `\`${spec.fn}\` debe regresar la lista (su primer nodo, o \`None\` si queda vacía) con \`return\`.` };
   }
   const sameParams = lang === 'py' || sig.params.length === spec.params.length && sig.params.every((x, i) => {
     const w = spec.params[i];
@@ -93,9 +109,10 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
     // Una estructura: en Java el parámetro es el objeto (sirve por valor y por referencia).
     if (w.t === 'S[]') return x.t === 'starr' && x.st === w.st;
     if (w.t === 'S' || w.t === 'S&') return x.st === w.st && (lang === 'java' ? x.t === 'st' : x.t === (w.t === 'S' ? 'st' : 'stref'));
+    if (w.t === 'P') return (x.t as string) === 'nptr' && x.st === w.st;
     return w.t === 'int[]' ? x.t === 'arr' : w.t === 'string' ? x.t === 'str' : x.t === 'int';
   });
-  const okRet = lang === 'py' || sig.ret === spec.ret || (spec.ret === 'int' && sig.ret === 'bool' && lang !== 'java' && lang !== 'rs');
+  const okRet = lang === 'py' || (sig.ret as string) === (spec.ret === 'P' ? 'ptr' : spec.ret) || (spec.ret === 'int' && sig.ret === 'bool' && lang !== 'java' && lang !== 'rs');
   if (!sameParams || !okRet) return { status: 'error', message: `La firma de \`${spec.fn}\` debe ser \`${want}\`.` };
 
   // En Java y Python el objeto que recibe la función es el mismo del que llama: el parámetro se ejecuta por referencia.
@@ -107,10 +124,17 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
   const tests = spec.tests;
   let passed = 0, spaceOnly = 0;
   let first: string | null = null;
+  let leak: string | null = null;
   for (const t of tests) {
     const call = callText(spec, t);
     let out: string;
-    try { out = runTest(p.funcs, spec, t, true, lang === 'py', share).out; } catch (e) {
+    try {
+      const r = runTest(p.funcs, spec, t, true, lang === 'py', share);
+      out = r.out;
+      // En C y C++ un nodo que queda sin ningún apuntador y sin liberar es memoria perdida (una fuga).
+      if ((lang === 'c' || lang === 'cpp') && r.lost?.length) leak ??= call;
+    } catch (e) {
+      if (e instanceof HeapError) { first ??= `Con \`${call}\` tu función ${heapReason(e, lang)}.`; continue; }
       // Una pila de JavaScript agotada (navegadores con poca pila) es una recursión demasiado profunda.
       const msg = e instanceof InvalidProgram ? e.message : e instanceof RangeError ? 'recursión demasiado profunda' : null;
       if (msg === null) throw e;
@@ -152,6 +176,7 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
     return { status: 'wrong', message: `${first}\n\n${count}` };
   }
   if (spec.recursion) { const issue = recursionIssue(p, spec.fn); if (issue) return { status: 'partial', message: `Pasa las ${total} pruebas, pero ${issue}.` }; }
+  if (leak) return { status: 'partial', message: `Pasa las ${total} pruebas, pero pierde memoria: con \`${leak}\` queda un nodo sin liberar al que ya no apunta nada (una fuga). Antes de soltar un nodo, libéralo con \`${lang === 'cpp' ? 'delete' : 'free'}\`.` };
   return { status: 'correct', message: total === 1 ? '¡Correcto! Tu función pasa la prueba.' : `¡Correcto! Tu función pasa las ${total} pruebas.` };
 }
 

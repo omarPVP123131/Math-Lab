@@ -52,6 +52,7 @@ export function mdExercise(v: ExerciseView, ctx: MdContext = {}): string {
   if (v.graph) out.push('', ...graphLines(v.graph, ''));
   if (v.staff) out.push('', `- Pentagrama: ${v.staff}`);
   if (v.flow) out.push('', '- Diagrama de flujo:', '', '```text', ...v.flow, '```');
+  if (v.heap) out.push('', '- Memoria (nodos y apuntadores):', '', '```text', ...v.heap, '```');
   if (v.audio) out.push('', `- Audio (en la web se escucha; aquí, sus notas): ${v.audio}`);
   out.push('', '## Cómo responder', '');
   if (v.answer.options) {
@@ -156,6 +157,7 @@ export function mdSolution(s: SolutionView): string {
     }
     if (st.staff) out.push('', `   - Pentagrama: ${st.staff}`);
     if (st.flow) out.push('', '   - Diagrama de flujo:', '', '   ```text', ...st.flow.map(l => `   ${l}`), '   ```');
+    if (st.heap) out.push('', '   - Memoria (nodos y apuntadores):', '', '   ```text', ...st.heap.map(l => `   ${l}`), '   ```');
     if (st.audio) out.push('', `   - Audio: ${st.audio}`);
     if (st.trace) out.push('', ...tableLines({ head: ['Paso', 'Línea (C)', 'Qué pasa'], rows: st.trace.rows.map((r, i) => [`${i + 1}`, r.line !== undefined ? `${r.line}` : '—', r.note]) }, '   '),
       ...(st.trace.shown < st.trace.steps ? ['', `   (se muestran ${st.trace.shown} de ${st.trace.steps} pasos)`] : []));

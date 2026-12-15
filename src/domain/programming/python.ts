@@ -8,7 +8,7 @@
 // una lista de un elemento (a[0]), un apuntador a un arreglo es otro nombre de la misma lista y un objeto
 // se maneja por referencia (una copia se crea con el constructor).
 import { markFirst, mk, mkc } from './marks';
-import { decStr, declTypes, funcTypes, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type Program, type Stmt, type StructDef, type Ty } from './lang';
+import { decStr, declTypes, funcTypes, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
 
 /** El programa no tiene una versión en Python con el mismo significado; `message` dice por qué. */
 export class NoPython extends Error {}
@@ -30,14 +30,14 @@ function prec(e: Expr): number {
   if (e.k === 'bin') return PP[e.op];
   if (e.k === 'not') return 3;
   if (e.k === 'neg' || (e.k === 'lit' && e.v.sign() < 0)) return 7;
-  if (e.k === 'peq') return 4;
+  if (e.k === 'peq' || e.k === 'pcmp') return 4;
   return 9;
 }
 
 /** El operando `e` de un operador de precedencia `p`, con paréntesis si hace falta. Una comparación dentro de otra siempre los lleva (en Python se encadenarían). */
 function wrap(e: Expr, p: number, right: boolean): string {
   const s = py(e);
-  if (p === 4 && (isCmp(e) || e.k === 'peq')) return `(${s})`;
+  if (p === 4 && (isCmp(e) || e.k === 'peq' || e.k === 'pcmp')) return `(${s})`;
   const q = prec(e);
   return q < p || (right && q === p && e.k === 'bin') ? `(${s})` : s;
 }
@@ -62,6 +62,7 @@ export function py(e: Expr): string {
     case 'not': {
       // not (a < b) se escribe como la comparación contraria: a >= b.
       if (e.a.k === 'bin' && INV[e.a.op]) return py({ ...e.a, op: INV[e.a.op]! });
+      if (e.a.k === 'pcmp') return py({ ...e.a, op: e.a.op === '==' ? '!=' : '==' });
       return `not ${wrap(e.a, 3, true)}`;
     }
     case 'cast': {
@@ -85,6 +86,9 @@ export function py(e: Expr): string {
     case 'sval': return e.jcopy ? newObj(e.st, e.o) : oref(e.o);
     case 'sref': return oref(e.o);
     case 'mcall': return `${oref(e.o)}.${e.m}(${e.args.map(py).join(', ')})`;
+    case 'nf': return `${pyP(e.p)}.${e.f}`;
+    case 'pcmp': return `${pyP(e.a)} ${e.op === '==' ? 'is' : 'is not'} ${pyP(e.b)}`;
+    case 'pa': return pyP(e.p);
     case 'bin': {
       const p = PP[e.op];
       if (p === 4) {
@@ -98,6 +102,17 @@ export function py(e: Expr): string {
       const op = e.op === '/' && ints ? '//' : e.op;
       return `${num(e.a, p, false)} ${op} ${num(e.b, p, true)}`;
     }
+  }
+}
+
+/** Apuntador en Python: None, p, p.sig, Nodo(…) o una llamada. */
+export function pyP(e: PExpr): string {
+  switch (e.k) {
+    case 'null': return 'None';
+    case 'pv': return e.name;
+    case 'pl': return `${pyP(e.p)}.${e.f}`;
+    case 'pnew': return `${e.st}(${e.args.map(py).join(', ')})`;
+    case 'pcall': return `${e.f}(${e.args.map(py).join(', ')})`;
   }
 }
 
@@ -271,6 +286,11 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
       return [`${ind}${s.tmp} = ${a}`, `${ind}${a} = ${b}`, `${ind}${b} = ${s.tmp}`];
     }
     case 'mexec': return line(`${oref(s.o)}.${s.m}(${s.args.map(py).join(', ')})`);
+    case 'pdecl': return line(`${s.name} = ${s.init ? pyP(s.init) : 'None'}`);
+    case 'pset': return line(`${s.name} = ${pyP(s.e)}`);
+    case 'lset': return line(`${pyP(s.p)}.${s.f} = ${pyP(s.e)}`);
+    case 'nset': return line(assign(`${pyP(s.p)}.${s.f}`, 'int', s.op, s.e));
+    case 'free': return [];
   }
 }
 
@@ -314,8 +334,8 @@ function funcLines(f: Func, ind: string, self = false): string[] {
 function classLines(d: StructDef): string[] {
   return [
     `class ${d.name}:`,
-    `${I}def __init__(self, ${d.fields.join(', ')}):`,
-    ...d.fields.map(f => `${I}${I}self.${f} = ${f}`),
+    `${I}def __init__(self, ${[...d.fields, ...(d.links ?? [])].join(', ')}):`,
+    ...[...d.fields, ...(d.links ?? [])].map(f => `${I}${I}self.${f} = ${f}`),
     ...(d.methods ?? []).flatMap(m => ['', ...funcLines(m, I, true)]),
     '', '',
   ];
@@ -338,6 +358,7 @@ export function emitPython(p: Program, full = true): string {
   if (!full) return main.join('\n');
   const note: string[] = [];
   if (has(p, o => o.k === 'box' || o.t === 'int&')) note.push('# Python no tiene apuntadores ni paso por referencia de un int: la variable que se', '# comparte se guarda en una lista de 1 elemento y se usa como a[0].');
+  if (has(p, o => o.k === 'free')) note.push('# Python libera solo la memoria de un nodo cuando ya nada lo apunta: no hay free.');
   if (has(p, o => o.k === 'salias' || o.k === 'scopy' || o.k === 'sval' || o.t === 'S&')) {
     const st = p.structs![0];
     note.push(`# En Python un objeto se maneja por referencia: q = p no lo copia (q y p son el mismo`, `# objeto). Una copia se crea con ${st.name}(${st.fields.map(f => `p.${f}`).join(', ')}).`);

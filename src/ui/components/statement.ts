@@ -8,6 +8,7 @@ import { vennSvg } from './venn';
 import { sagittalSvg } from './sagittal';
 import { digraphSvg } from './digraph';
 import { flowchartSvg } from './flowchart';
+import { heapSvg } from './heap-diagram';
 import { plotSvg } from './plot';
 import { CodeView } from './code-view';
 import { MusicFigure } from './staff';
@@ -38,6 +39,7 @@ export function Statement(ex: Exercise, lang: CodeLang, onLang: (l: CodeLang) =>
     MusicFigure(ex),
     ex.display ? focusableWhenScrollable(h('div', { class: `display${ex.code ? ' out' : ''}`, html: tex(ex.display, true) }), 'Expresión del enunciado (desplazable con las flechas)') : null,
     ex.plot ? h('div', { class: 'ex-figure', html: plotSvg(ex.plot) }) : null,
-    ex.flow ? flowFig(ex.flow) : null);
+    ex.flow ? flowFig(ex.flow) : null,
+    ex.heap ? focusableWhenScrollable(h('div', { class: 'ex-figure sv-heap', html: heapSvg(ex.heap) }), 'Memoria (desplazable con las flechas)') : null);
   return { el, setLang: l => code?.setLang(l) };
 }
