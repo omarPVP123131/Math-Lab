@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.60.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.60.1-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -13,9 +13,23 @@
   <img src="docs/img/captura-movil.png" alt="Math Lab en un teléfono, con tema oscuro: ejercicio de raíces n-ésimas" width="24%" />
 </p>
 
-Math Lab es una aplicación de práctica de matemáticas que genera ejercicios de forma procedural, verifica las respuestas con aritmética exacta y ofrece pistas graduales y soluciones paso a paso. Se organiza por materias: **Introducción a la programación**, para quien nunca ha programado, cubre qué es un algoritmo (entrada, proceso y salida; ordenar y seguir sus pasos), cómo guarda los datos una computadora (sistemas numéricos, bits y bytes, tipos de dato y ASCII), variables (asignación, entrada y salida), operadores y expresiones, diagramas de flujo y decisiones (`Si`, `SiNo`, `Segun`), ciclos (`Mientras`, `Repetir`, `Para`) con contadores y acumuladores, subprocesos (funciones con parámetros) y, al final, la traducción del pseudocódigo al lenguaje que se elija y los primeros programas calificados con casos de prueba, con pseudocódigo al estilo PSeInt y el mismo programa en C, C++, Java, Python y Rust; **Álgebra superior** cubre conjuntos, relaciones, funciones, progresiones, el teorema del binomio, inducción matemática, números complejos y polinomios; **Cálculo** cubre dominio de funciones, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración (los temas salen de exámenes reales de Cálculo diferencial e integral); **Programación 1** cubre la lectura y el rastreo de programas en C, C++, Java, Python y Rust (expresiones, estructuras de decisión, ciclos, funciones y recursión, arreglos, matrices, apuntadores, estructuras, búsqueda y ordenamiento) y la escritura de funciones (con números, arreglos, cadenas y matrices) calificadas con casos de prueba; **Programación 2** empieza con la memoria dinámica (`malloc`, `new`, `free`, `delete`) y las listas enlazadas en los cinco lenguajes, con el diagrama de cajas y flechas de la memoria, los errores típicos (fugas, apuntadores colgantes, liberar dos veces, perder la lista) y funciones sobre listas calificadas con casos de prueba; **Teoría musical** cubre la lectura en las claves, el ritmo, los intervalos, las escalas, las armaduras, los acordes, la armonía diatónica y cromática, el contrapunto por especies, el bajo cifrado a cuatro voces, la forma y el entrenamiento auditivo (con dictado melódico), con pentagrama dibujado y sonido en el navegador; **Geometría analítica** cubre la recta, la circunferencia, la parábola, la elipse, la hipérbola y la ecuación general de segundo grado, los vectores (producto punto y cruz, proyecciones, áreas y volúmenes), las ecuaciones paramétricas, la recta y el plano en el espacio, las superficies cuádricas y las coordenadas polares, cilíndricas y esféricas, con la gráfica en cada solución.
+**Math Lab es una plataforma gratuita de práctica de matemáticas, programación y teoría musical** para bachillerato y universidad. Genera ejercicios ilimitados en cuatro niveles, califica las respuestas al instante con aritmética exacta (o compilando y ejecutando el código) y explica cada ejercicio con pistas graduales y soluciones paso a paso. Funciona en el navegador, sin cuenta y sin conexión, y también desde la terminal o un agente de IA.
 
-Funciona por completo en el cliente: la versión web es un sitio estático, sin servidor ni cuentas reales (el inicio de sesión es una demostración, véase más abajo), y el modo sin interfaz permite que personas, scripts y agentes de inteligencia artificial utilicen todas sus funciones desde la terminal, mediante JSON-RPC o a través del Model Context Protocol.
+| Materia | Temas | Tipos | Qué se practica |
+|---|---:|---:|---|
+| [Álgebra superior](#álgebra-superior) | 8 | 53 | Conjuntos, relaciones, funciones, progresiones, binomio de Newton, inducción, números complejos y polinomios |
+| [Cálculo](#cálculo) | 5 | 26 | Dominio, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración |
+| [Geometría analítica](#geometría-analítica) | 11 | 36 | Recta, circunferencia y cónicas, vectores, paramétricas, recta y plano en el espacio, cuádricas y coordenadas polares, cilíndricas y esféricas |
+| [Introducción a la programación](#introducción-a-la-programación) | 10 | 30 | Desde cero: algoritmos, sistemas numéricos, variables, operadores, diagramas de flujo, decisiones, ciclos y subprocesos en pseudocódigo al estilo PSeInt |
+| [Programación 1](#programación-1) | 10 | 41 | Rastreo y escritura de programas en C, C++, Java, Python y Rust: decisiones, ciclos, funciones y recursión, arreglos, cadenas, matrices, apuntadores, estructuras, búsqueda y ordenamiento |
+| [Programación 2](#programación-2) | 2 | 6 | Memoria dinámica y listas enlazadas en los cinco lenguajes, con diagramas de memoria (en curso: pilas y colas, recursión, árboles, archivos y objetos) |
+| [Teoría musical](#teoría-musical) | 12 | 43 | Claves, ritmo, intervalos, escalas, armaduras, acordes, armonía, contrapunto, bajo cifrado, forma y entrenamiento auditivo, con pentagrama y sonido |
+
+En total, **235 tipos de ejercicio en 58 temas**, más un simulacro de examen, una calculadora exacta, una graficadora compatible con GeoGebra, un formulario y un glosario de notación. Es software libre (AGPL-3.0), sin servidor ni anuncios.
+
+**Para quién es:** estudiantes que preparan un examen de álgebra, cálculo, geometría o programación; quien empieza a programar desde cero; aspirantes a escuelas de música; docentes que necesitan ejercicios con solución para clase o tareas (cada ejercicio tiene un enlace reproducible); y agentes de IA que necesitan ejercicios verificables.
+
+Funciona por completo en el cliente: la versión web es un sitio estático, sin servidor ni cuentas reales (el inicio de sesión es una demostración, véase más abajo), y el [modo sin interfaz](#modo-sin-interfaz) permite que personas, scripts y agentes de inteligencia artificial utilicen todas sus funciones desde la terminal, mediante JSON-RPC o a través del Model Context Protocol (MCP).
 
 ## Características
 

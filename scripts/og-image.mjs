@@ -12,11 +12,12 @@ const tex = s => katex.renderToString(s, { throwOnError: true, displayMode: fals
 const icon = readFileSync(join(root, 'public/icon.svg'), 'utf8');
 const katexCss = pathToFileURL(join(root, 'node_modules/katex/dist/katex.min.css')).href;
 
-const formulas = [
-  String.raw`(1+i)^{8} = 16`,
-  String.raw`\{x \in \mathbb{Z} \mid x^{2} + 5x = 0\}`,
-  String.raw`A \cup (A \cap B) = A`,
-  String.raw`z^{3} = 8i \;\Rightarrow\; z_0 = 2\operatorname{cis}\tfrac{\pi}{6}`,
+// Una fila por área: matemáticas, programación, teoría musical y geometría.
+const rows = [
+  { html: tex(String.raw`\int_0^1 3x^{2}\,dx = 1`), badge: 'Correcto' },
+  { html: '<code>invertir(1→3→5)</code><span class="arrow">=</span><code>5→3→1</code>', badge: 'Correcto' },
+  { html: '<span class="txt">Sol mayor: sol · si · re</span>', badge: 'Correcto' },
+  { html: tex(String.raw`(x-2)^{2}+(y+1)^{2}=9 \;\Rightarrow\; r=3`), badge: '' },
 ];
 
 const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="${katexCss}">
@@ -32,18 +33,22 @@ const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><link r
   .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
   .chip { font-size: 19px; font-weight: 600; padding: 10px 18px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); }
   .foot { margin-top: 30px; font-size: 19px; opacity: .85; }
-  .card { background: #fff; color: #1b2232; border-radius: 28px; padding: 34px 36px; box-shadow: 0 30px 80px rgba(17, 12, 60, .45); display: grid; gap: 22px; }
+  .card { min-width: 0; background: #fff; color: #1b2232; border-radius: 28px; padding: 34px 36px; box-shadow: 0 30px 80px rgba(17, 12, 60, .45); display: grid; gap: 22px; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 25px; padding-bottom: 20px; border-bottom: 1px solid #e3e6ee; white-space: nowrap; }
   .row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .cell { display: inline-flex; align-items: center; gap: 10px; }
+  code { font: 600 19px/1.2 "DejaVu Sans Mono", Consolas, monospace; background: #f1f3f9; border-radius: 8px; padding: 4px 8px; }
+  .arrow { color: #6b7280; }
+  .txt { font-size: 24px; font-weight: 600; }
   .ok { flex: none; color: #047857; font: 700 18px/1 Inter, system-ui, sans-serif; vertical-align: middle; background: #ecfdf5; border-radius: 999px; padding: 6px 10px; }
 </style></head><body><div class="wrap">
   <div>
     <div class="brand">${icon}<h1>Math Lab</h1></div>
-    <p class="lead">Ejercicios de álgebra superior<br>con verificación exacta<br>y soluciones paso a paso</p>
-    <div class="chips"><span class="chip">Números complejos</span><span class="chip">Álgebra de conjuntos</span><span class="chip">Sin conexión</span></div>
-    <p class="foot">Gratuito · En el navegador · Software libre</p>
+    <p class="lead">Matemáticas, programación<br>y teoría musical con<br>soluciones paso a paso</p>
+    <div class="chips"><span class="chip">Álgebra · Cálculo · Geometría</span><span class="chip">C · C++ · Java · Python · Rust</span><span class="chip">Teoría musical</span><span class="chip">Sin conexión</span></div>
+    <p class="foot">Ejercicios ilimitados · Calificación exacta · Gratuito</p>
   </div>
-  <div class="card">${formulas.map((f, i) => `<div class="row">${i === 1 ? tex(f + ' = \\{-5,\\, 0\\}') : tex(f)}${i === 0 || i === 2 ? '<span class="ok">Correcto</span>' : ''}</div>`).join('')}</div>
+  <div class="card">${rows.map(r => `<div class="row"><span class="cell">${r.html}</span>${r.badge ? `<span class="ok">${r.badge}</span>` : ''}</div>`).join('')}</div>
 </div></body></html>`;
 
 const dir = mkdtempSync(join(tmpdir(), 'og-'));

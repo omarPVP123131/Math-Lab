@@ -51,7 +51,7 @@ Opciones:
   -h, --help             Muestra esta ayuda.
   -v, --version          Muestra la versión.
 
-Temas: ver math-lab types (álgebra superior, cálculo, programación y teoría musical). Dificultades: 1 (Básico), 2 (Normal), 3 (Intermedio), 4 (Difícil).
+Temas: ver math-lab types (álgebra superior, cálculo, geometría analítica, introducción a la programación, programación 1 y 2, y teoría musical). Dificultades: 1 (Básico), 2 (Normal), 3 (Intermedio), 4 (Difícil).
 Identificador de ejercicio: tipo/dificultad/semilla, por ejemplo c-eq/2/1234.
 Documentación completa: docs/headless.md`;
 

@@ -29,7 +29,7 @@ const AREA_INTRO: Record<Area, string> = {
   programming: 'Programación 1 en C, C++, Java, Python y Rust: rastreo de programas y escritura de funciones calificadas con casos de prueba.',
   prog2: 'Programación 2 en C, C++, Java, Python y Rust: memoria dinámica (malloc, new, free, delete) y listas enlazadas, con diagramas de memoria de cajas y flechas, rastreo paso a paso, errores típicos (fugas, apuntadores colgantes, perder la lista) y funciones sobre listas calificadas con casos de prueba.',
   music: 'Teoría musical desde lo básico hasta el nivel de admisión a la Facultad de Música de la UNAM y a conservatorios: lectura en claves, ritmo, intervalos, escalas, acordes, armonía y oído.',
-  geometry: 'Geometría analítica: próximamente.',
+  geometry: 'Geometría analítica en el plano y en el espacio: la recta, la circunferencia, la parábola, la elipse y la hipérbola, la ecuación general de segundo grado, vectores, ecuaciones paramétricas, la recta y el plano en el espacio, superficies cuádricas y coordenadas polares, cilíndricas y esféricas, con la gráfica en cada solución.',
 };
 
 const lang = { c: 'C', cpp: 'C++', java: 'Java', py: 'Python', rs: 'Rust' } as const;
@@ -198,7 +198,7 @@ function indexPage(c: Ctx): SeoPage {
     }).join('');
     return `      <h2>${esc(AREA_LABEL[a])}</h2>\n      <p>${esc(AREA_INTRO[a])}</p>\n      <ul class="tp-topics">${items}</ul>`;
   }).join('\n');
-  const description = 'Ejercicios resueltos paso a paso de álgebra superior, cálculo, programación y teoría musical, con práctica ilimitada y calificación exacta. Gratis.';
+  const description = 'Ejercicios resueltos paso a paso de álgebra superior, cálculo, geometría analítica, programación (C, C++, Java, Python y Rust) y teoría musical, con práctica ilimitada y calificación exacta. Gratis.';
   const body = `      <h1>Ejercicios resueltos de matemáticas, programación y música</h1>
       <p class="tp-lead">${GENERATORS.length} tipos de ejercicio con ejemplos resueltos paso a paso. En la aplicación cada ejercicio se genera al momento, en cuatro niveles, y se califica al instante.</p>
       <a class="tp-cta" href="/">Abrir Math Lab →</a>
@@ -207,7 +207,7 @@ ${areas}`;
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Ejercicios resueltos — Math Lab', description, url: `${c.siteUrl}${path}`, inLanguage: 'es',
     hasPart: AREA_ORDER.flatMap(a => AREA_TOPICS[a]).map(t => ({ '@type': 'LearningResource', name: TOPIC_LABEL[t], url: `${c.siteUrl}${topicPath(t)}` })),
   };
-  return { path, html: layout(c, { path, title: 'Ejercicios resueltos de álgebra, cálculo, programación y teoría musical | Math Lab', description, body, jsonLd }) };
+  return { path, html: layout(c, { path, title: 'Ejercicios resueltos de álgebra, cálculo, geometría, programación y teoría musical | Math Lab', description, body, jsonLd }) };
 }
 
 /** Todas las páginas: el índice y una por tema con contenido. */

@@ -6,6 +6,19 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.60.1] — 2026-12-16
+
+**Descripción y metadatos para buscadores.** Los textos que leen los buscadores y las vistas previas al compartir ahora presentan Math Lab como lo que es: práctica de matemáticas, programación en cinco lenguajes y teoría musical, no solo álgebra.
+
+### Cambiado
+
+- Título, descripción, Open Graph y Twitter de `index.html` reescritos para cubrir las siete materias; texto de presentación de la carga inicial y título de la página de inicio («Math Lab · Matemáticas, programación y teoría musical»).
+- Imagen de vista previa (`public/og-image.jpg`, generada con `scripts/og-image.mjs`): ejemplos de cálculo, listas enlazadas, teoría musical y geometría en lugar de solo álgebra, con su texto alternativo.
+- Datos estructurados (JSON-LD): descripción generada a partir de las materias, con `keywords`, `audience` y `featureList`; se quita la mención «Geometría analítica, próximamente», que ya no era cierta.
+- Páginas de ejercicios resueltos: introducción real de Geometría analítica y descripción del índice con todas las materias.
+- Descripción del manifiesto de la aplicación web, descripción y palabras clave de `package.json`, ayuda de la CLI e instrucciones del servidor MCP con todas las materias.
+- README: presentación breve con una tabla de materias (temas, tipos y contenido) y a quién va dirigida, en lugar del párrafo único.
+
 ## [0.60.0] — 2026-12-14
 
 **Programación 2: Unidad 1, memoria dinámica y listas enlazadas.** Materia nueva, la séptima: 235 tipos en 58 temas.
