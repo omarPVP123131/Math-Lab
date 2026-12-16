@@ -6,6 +6,22 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.60.2] — 2026-12-16
+
+**Descripciones generales.** Los textos escritos a mano ya no enumeran materias, lenguajes ni cifras, para que no haya que cambiarlos al crecer el proyecto; lo concreto se genera a partir del registro.
+
+### Cambiado
+
+- Título, descripción, Open Graph, Twitter y pantalla de carga de `index.html`, descripción del manifiesto y de `package.json`, y título de la página de inicio: Math Lab como plataforma para practicar «matemáticas, programación, música y más».
+- JSON-LD: descripción general con la lista de materias y palabras clave generadas a partir del registro.
+- Páginas de ejercicios resueltos: la descripción del índice enumera las materias a partir del registro y el título es general.
+- Instrucciones del servidor MCP: la lista de materias se genera a partir del registro; la ayuda de la CLI remite a `math-lab types`.
+- README: la tabla de materias ya no lleva cifras ni temas futuros, y remite al catálogo generado.
+
+### Documentación
+
+- `docs/despliegue.md`: sección «Textos para buscadores», con qué textos son generales (y dónde están) y cuáles se generan.
+
 ## [0.60.1] — 2026-12-16
 
 **Descripción y metadatos para buscadores.** Los textos que leen los buscadores y las vistas previas al compartir ahora presentan Math Lab como lo que es: práctica de matemáticas, programación en cinco lenguajes y teoría musical, no solo álgebra.

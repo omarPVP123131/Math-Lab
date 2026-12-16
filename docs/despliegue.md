@@ -65,11 +65,24 @@ Al no haber funciones sin servidor, el despliegue no consume cuota de cómputo.
 El complemento `math-lab-static-content` de `vite.config.ts` completa `index.html` durante la compilación (y en desarrollo):
 
 - **URL canónica y metadatos para compartir.** `canonical`, Open Graph (`og:url`, `og:image` con dimensiones y texto alternativo) y Twitter (`summary_large_image`), con la URL pública descrita en la sección anterior.
-- **Datos estructurados.** Un bloque JSON-LD de tipo `WebApplication` con la versión de `package.json`.
+- **Datos estructurados.** Un bloque JSON-LD de tipo `WebApplication` con la versión de `package.json` y una descripción, unas palabras clave y una lista de funciones cuyas materias y cifras (tipos y temas) se generan a partir del registro.
 - **Contenido sin JavaScript.** La pantalla de carga muestra qué es Math Lab y la lista de temas y tipos de ejercicio, generada a partir del registro de generadores, por lo que nunca queda desactualizada. Sin JavaScript se sustituye el indicador de carga por una explicación y por el enlace al modo sin interfaz.
 - **Indexación.** Escribe `robots.txt` y `sitemap.xml` en `dist/`.
 
 Los ejercicios se comparten con enlaces del tipo `#tipo/dificultad/semilla`. Los servicios que generan vistas previas no reciben el fragmento (la parte tras `#`), así que todos los enlaces muestran la misma imagen general.
+
+### Textos para buscadores
+
+Los textos escritos a mano son generales a propósito, para que no haya que cambiarlos cada vez que se añade una materia, un tema o un tipo de ejercicio: describen Math Lab como una plataforma para practicar «matemáticas, programación, música y más». Son estos:
+
+| Dónde | Qué |
+|---|---|
+| `index.html` | `<title>`, `description`, Open Graph, Twitter y el texto de la pantalla de carga |
+| `public/manifest.webmanifest` | `description` |
+| `package.json` | `description` y `keywords` |
+| Repositorio de GitHub | Descripción y temas (*About*), que se editan a mano en GitHub |
+
+Lo que nombra materias concretas o da cifras se genera en la compilación: la lista de temas de la pantalla de carga, el JSON-LD, las páginas `/ejercicios/`, `sitemap.xml`, las instrucciones del servidor MCP y el [catálogo](catalogo.md). Solo hay que cambiar los textos generales si Math Lab deja de ser «matemáticas, programación, música y más».
 
 La imagen `public/og-image.jpg` se genera con `node scripts/og-image.mjs`, que compone las fórmulas con KaTeX y hace la captura con Playwright. Requiere Playwright y su navegador (`npx playwright install chromium`).
 

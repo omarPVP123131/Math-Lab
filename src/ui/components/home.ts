@@ -179,7 +179,7 @@ export function HomeView(store: Store, ctl: Controller): HTMLElement {
     else if (areaAvailable(v.area)) el.appendChild(examCard(v.area));
     if (single && v.area === 'music') el.appendChild(instrumentsCard());
     if (single) el.appendChild(subject(v.area, true));
-    document.title = single ? `${AREA_LABEL[v.area]} · Math Lab` : 'Math Lab · Matemáticas, programación y teoría musical';
+    document.title = single ? `${AREA_LABEL[v.area]} · Math Lab` : 'Math Lab · Practica matemáticas, programación y música';
     return heading;
   }
 

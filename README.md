@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.60.1-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.60.2-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -13,21 +13,23 @@
   <img src="docs/img/captura-movil.png" alt="Math Lab en un teléfono, con tema oscuro: ejercicio de raíces n-ésimas" width="24%" />
 </p>
 
-**Math Lab es una plataforma gratuita de práctica de matemáticas, programación y teoría musical** para bachillerato y universidad. Genera ejercicios ilimitados en cuatro niveles, califica las respuestas al instante con aritmética exacta (o compilando y ejecutando el código) y explica cada ejercicio con pistas graduales y soluciones paso a paso. Funciona en el navegador, sin cuenta y sin conexión, y también desde la terminal o un agente de IA.
+**Math Lab es una plataforma libre y gratuita para practicar materias de bachillerato y universidad:** matemáticas, programación, música y más. Genera ejercicios ilimitados en cuatro niveles, califica las respuestas al instante con aritmética exacta (o compilando y ejecutando el código) y explica cada ejercicio con pistas graduales y soluciones paso a paso. Funciona en el navegador, sin cuenta y sin conexión, y también desde la terminal o un agente de IA.
 
-| Materia | Temas | Tipos | Qué se practica |
-|---|---:|---:|---|
-| [Álgebra superior](#álgebra-superior) | 8 | 53 | Conjuntos, relaciones, funciones, progresiones, binomio de Newton, inducción, números complejos y polinomios |
-| [Cálculo](#cálculo) | 5 | 26 | Dominio, límites, reglas de derivación y sus aplicaciones, integral definida y técnicas de integración |
-| [Geometría analítica](#geometría-analítica) | 11 | 36 | Recta, circunferencia y cónicas, vectores, paramétricas, recta y plano en el espacio, cuádricas y coordenadas polares, cilíndricas y esféricas |
-| [Introducción a la programación](#introducción-a-la-programación) | 10 | 30 | Desde cero: algoritmos, sistemas numéricos, variables, operadores, diagramas de flujo, decisiones, ciclos y subprocesos en pseudocódigo al estilo PSeInt |
-| [Programación 1](#programación-1) | 10 | 41 | Rastreo y escritura de programas en C, C++, Java, Python y Rust: decisiones, ciclos, funciones y recursión, arreglos, cadenas, matrices, apuntadores, estructuras, búsqueda y ordenamiento |
-| [Programación 2](#programación-2) | 2 | 6 | Memoria dinámica y listas enlazadas en los cinco lenguajes, con diagramas de memoria (en curso: pilas y colas, recursión, árboles, archivos y objetos) |
-| [Teoría musical](#teoría-musical) | 12 | 43 | Claves, ritmo, intervalos, escalas, armaduras, acordes, armonía, contrapunto, bajo cifrado, forma y entrenamiento auditivo, con pentagrama y sonido |
+Materias disponibles (el contenido detallado está en [Contenido](#contenido) y la lista completa de tipos de ejercicio, en el [catálogo](docs/catalogo.md), que se genera a partir del código):
 
-En total, **235 tipos de ejercicio en 58 temas**, más un simulacro de examen, una calculadora exacta, una graficadora compatible con GeoGebra, un formulario y un glosario de notación. Es software libre (AGPL-3.0), sin servidor ni anuncios.
+| Materia | Qué se practica |
+|---|---|
+| [Álgebra superior](#álgebra-superior) | Conjuntos, relaciones, funciones, progresiones, binomio de Newton, inducción, números complejos y polinomios |
+| [Cálculo](#cálculo) | Dominio, límites, derivadas y sus aplicaciones, integrales y técnicas de integración |
+| [Geometría analítica](#geometría-analítica) | Recta, circunferencia y cónicas, vectores, recta y plano en el espacio, superficies y otros sistemas de coordenadas |
+| [Introducción a la programación](#introducción-a-la-programación) | Programar desde cero con pseudocódigo: algoritmos, datos, decisiones, ciclos y subprocesos |
+| [Programación 1](#programación-1) | Leer y escribir programas en C, C++, Java, Python y Rust |
+| [Programación 2](#programación-2) | Estructuras de datos y programación orientada a objetos en los mismos cinco lenguajes |
+| [Teoría musical](#teoría-musical) | Lectura, ritmo, intervalos, escalas, acordes, armonía y oído, con pentagrama y sonido |
 
-**Para quién es:** estudiantes que preparan un examen de álgebra, cálculo, geometría o programación; quien empieza a programar desde cero; aspirantes a escuelas de música; docentes que necesitan ejercicios con solución para clase o tareas (cada ejercicio tiene un enlace reproducible); y agentes de IA que necesitan ejercicios verificables.
+Además: simulacro de examen, calculadora exacta, graficadora compatible con GeoGebra, formulario y glosario de notación. Es software libre (AGPL-3.0), sin servidor ni anuncios.
+
+**Para quién es:** estudiantes que preparan un examen o aprenden por su cuenta, desde quien nunca ha programado hasta quien estudia una carrera; docentes que necesitan ejercicios con solución para clase o tareas (cada ejercicio tiene un enlace reproducible); y agentes de IA que necesitan ejercicios verificables.
 
 Funciona por completo en el cliente: la versión web es un sitio estático, sin servidor ni cuentas reales (el inicio de sesión es una demostración, véase más abajo), y el [modo sin interfaz](#modo-sin-interfaz) permite que personas, scripts y agentes de inteligencia artificial utilicen todas sus funciones desde la terminal, mediante JSON-RPC o a través del Model Context Protocol (MCP).
 

@@ -22,6 +22,8 @@ const SEED = 7;
 export const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const topicPath = (t: Topic) => `/ejercicios/${slug(TOPIC_LABEL[t])}/`;
+/** «a, b y c». */
+const listaEs = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`;
 const AREA_INTRO: Record<Area, string> = {
   algebra: 'Álgebra superior para el primer semestre de ingeniería y ciencias: conjuntos, relaciones, funciones, progresiones, binomio de Newton, inducción, números complejos y polinomios.',
   calculus: 'Cálculo diferencial e integral: dominio y límites, reglas de derivación, aplicaciones de la derivada, integral definida y técnicas de integración.',
@@ -198,7 +200,7 @@ function indexPage(c: Ctx): SeoPage {
     }).join('');
     return `      <h2>${esc(AREA_LABEL[a])}</h2>\n      <p>${esc(AREA_INTRO[a])}</p>\n      <ul class="tp-topics">${items}</ul>`;
   }).join('\n');
-  const description = 'Ejercicios resueltos paso a paso de álgebra superior, cálculo, geometría analítica, programación (C, C++, Java, Python y Rust) y teoría musical, con práctica ilimitada y calificación exacta. Gratis.';
+  const description = `Ejercicios resueltos paso a paso de ${listaEs(AREA_ORDER.filter(a => AREA_TOPICS[a].length).map(a => AREA_LABEL[a].toLowerCase()))}, con práctica ilimitada y calificación exacta. Gratis.`;
   const body = `      <h1>Ejercicios resueltos de matemáticas, programación y música</h1>
       <p class="tp-lead">${GENERATORS.length} tipos de ejercicio con ejemplos resueltos paso a paso. En la aplicación cada ejercicio se genera al momento, en cuatro niveles, y se califica al instante.</p>
       <a class="tp-cta" href="/">Abrir Math Lab →</a>
@@ -207,7 +209,7 @@ ${areas}`;
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Ejercicios resueltos — Math Lab', description, url: `${c.siteUrl}${path}`, inLanguage: 'es',
     hasPart: AREA_ORDER.flatMap(a => AREA_TOPICS[a]).map(t => ({ '@type': 'LearningResource', name: TOPIC_LABEL[t], url: `${c.siteUrl}${topicPath(t)}` })),
   };
-  return { path, html: layout(c, { path, title: 'Ejercicios resueltos de álgebra, cálculo, geometría, programación y teoría musical | Math Lab', description, body, jsonLd }) };
+  return { path, html: layout(c, { path, title: 'Ejercicios resueltos de matemáticas, programación y música | Math Lab', description, body, jsonLd }) };
 }
 
 /** Todas las páginas: el índice y una por tema con contenido. */

@@ -1,8 +1,8 @@
 {
   "name": "math-lab",
-  "version": "0.60.1",
+  "version": "0.60.2",
   "private": true,
-  "description": "Práctica gratuita de matemáticas (álgebra superior, cálculo, geometría analítica), programación (C, C++, Java, Python y Rust, desde cero hasta listas enlazadas) y teoría musical: ejercicios ilimitados, calificación exacta, pistas y soluciones paso a paso; con un modo sin interfaz para agentes de IA (CLI, JSON-RPC y MCP).",
+  "description": "Plataforma libre y gratuita para practicar matemáticas, programación, música y más: ejercicios ilimitados, calificación exacta al instante, pistas y soluciones paso a paso. Funciona en el navegador, sin conexión y desde la terminal o agentes de IA (CLI, JSON-RPC y MCP).",
   "keywords": [
     "education",
     "edtech",

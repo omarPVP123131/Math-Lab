@@ -5,13 +5,14 @@ import { OPERATIONS, operationByTool, call, RpcError, RPC_ERRORS, type JsonSchem
 import { mdGlossary, toMarkdown } from './markdown';
 import { SYNTAX_GUIDE, catalog, glossary } from './api';
 import type { Session } from './session';
-import { TOPIC_ORDER } from '../domain/types';
+import { AREA_LABEL, AREA_ORDER, AREA_TOPICS, TOPIC_ORDER } from '../domain/types';
 
 export const MCP_PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'] as const;
 
 export interface ServerInfo { name: string; title: string; version: string }
 
-const INSTRUCTIONS = `Math Lab genera ejercicios de álgebra superior (conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios), cálculo (límites, derivadas e integrales), geometría analítica (recta, circunferencia, cónicas, vectores, ecuaciones paramétricas, recta y plano en el espacio, superficies cuádricas, coordenadas polares, cilíndricas y esféricas), introducción a la programación (algoritmos, sistemas numéricos y pseudocódigo), programación 1 y 2 (rastreo y escritura de programas en C, C++, Java, Python y Rust, memoria dinámica y listas enlazadas) y teoría musical (lectura, intervalos, escalas, acordes, armonía, forma y entrenamiento auditivo), en cuatro niveles: 1 Básico, 2 Normal, 3 Intermedio y 4 Difícil. Califica respuestas con aritmética exacta (y el código con casos de prueba) y ofrece pistas graduales y soluciones paso a paso.
+const MATERIAS = AREA_ORDER.filter(a => AREA_TOPICS[a].length).map(a => AREA_LABEL[a].toLowerCase());
+const INSTRUCTIONS = `Math Lab genera ejercicios de ${MATERIAS.slice(0, -1).join(', ')} y ${MATERIAS[MATERIAS.length - 1]} (la programación, en C, C++, Java, Python y Rust; véase list_exercise_types), en cuatro niveles: 1 Básico, 2 Normal, 3 Intermedio y 4 Difícil. Califica respuestas con aritmética exacta (y el código con casos de prueba) y ofrece pistas graduales y soluciones paso a paso.
 
 Flujo recomendado:
 1. list_exercise_types para conocer los tipos (opcional).
