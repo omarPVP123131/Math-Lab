@@ -28,14 +28,14 @@ export interface OtherVersions {
   pyRules?: boolean;
 }
 
-interface Hole { blanked: string; labels: string[]; count: number }
+export interface Hole { blanked: string; labels: string[]; count: number }
 
 /**
  * Huecos: las líneas en las que difieren los programas (a lo más tres, p. ej. el valor inicial, la condición y el
  * cambio de un ciclo que en Python o Rust se escribe con while). La opción es el texto de esas líneas, en orden y
  * separado por «; ». null si no se puede.
  */
-function holeOf(texts: string[], correct: number): Hole | null {
+export function holeOf(texts: string[], correct: number): Hole | null {
   const lines = texts.map(t => t.split('\n'));
   if (lines.some(l => l.length !== lines[correct].length)) return null;
   const diff = new Set<number>();

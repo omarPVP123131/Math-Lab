@@ -10,6 +10,10 @@ import { checkCode } from '../src/checking/code';
 import { check } from '../src/checking/check';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
 import { AREA_TOPICS, type Difficulty, type HeapView } from '../src/domain/types';
+import { _test as sqTest } from '../src/domain/prog2/stacks';
+import { balance, evalPostfix, toPostfix, fcfs, roundRobin } from '../src/domain/prog2/stackapps';
+import { SimpleRng } from '../src/domain/rng';
+import { Q } from '../src/core/numbers/rational';
 
 let fails = 0, checks = 0;
 const ok = (c: unknown, name: string, detail?: unknown) => { checks++; if (!c) { fails++; console.log('FALLO', name, detail === undefined ? '' : JSON.stringify(detail, (_, x) => typeof x === 'bigint' ? String(x) : x)); } };
@@ -84,7 +88,7 @@ const heapErr = (p: Program) => { try { run(p); return null; } catch (e) { retur
 
 // ── Generadores ──
 const ids = GENERATORS.filter(g => (AREA_TOPICS.prog2 as readonly string[]).includes(g.topic)).map(g => g.id);
-ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write', 'seis tipos', ids);
+ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue', 'doce tipos', ids);
 const ascii = (s: string) => /^[\x09\x0a\x20-\x7e]*$/.test(s);
 for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   const tag = `${id}/${d}/${seed}`;
@@ -104,7 +108,7 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
     ok(check(a, { main: a.expected }).status === 'correct', `la salida esperada se acepta ${tag}`);
     for (const t of a.traps ?? []) ok(check(a, { main: t.expected }).status !== 'correct', `la trampa no se acepta ${tag}`, t.expected);
     const exec = ex.steps.find(s => s.exec)?.exec;
-    if (exec) ok(exec.frames.some(f => f.heap && f.heap.nodes.length), `el rastreo muestra el montón ${tag}`);
+    if (exec && listing?.c.includes('struct Nodo')) ok(exec.frames.some(f => f.heap && f.heap.nodes.length), `el rastreo muestra el montón ${tag}`);
   } else if (a.kind === 'code') {
     const sol = ex.steps.find(s => s.code)!.code!;
     for (const lang of ['c', 'cpp', 'java', 'py'] as const) {
@@ -114,6 +118,9 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
       ok(r.status === 'correct', `la solución pasa ${tag} ${lang}`, r.message);
     }
     ok(checkCode(a, a.starter.c, 'c').status !== 'correct', `el código inicial no pasa ${tag}`);
+  } else if (a.kind === 'number') {
+    ok(check(a, { main: ex.answerTex }).status === 'correct', `el número se acepta ${tag}`, ex.answerTex);
+    for (const t of a.traps ?? []) ok(!t.value.eq(a.value), `la trampa no es la respuesta ${tag}`);
   } else ok(false, `tipo de respuesta inesperado ${tag}`, a.kind);
 }
 
@@ -130,6 +137,55 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
     const good = 'int longitud(struct Nodo *cab) {\n    int n = 0;\n    while (cab != NULL) {\n        n++;\n        cab = cab->sig;\n    }\n    return n;\n}';
     ok(checkCode(a, a.starter.c.replace(/int longitud\(struct Nodo \*cab\) \{\n {4}\n\}/, good), 'c').status === 'correct', 'avanzar el parámetro (cab = cab->sig) también vale');
   }
+}
+
+// ── Pilas y colas (0.61.0) ──
+{
+  const sim = sqTest.simulate(true, [{ put: true, x: 1 }, { put: true, x: 2 }, { put: false, x: 0 }, { put: true, x: 3 }]);
+  ok(sim.out.join() === '2' && sim.rest.join() === '3,1', 'pila: sale el último que entró', sim);
+  const q = sqTest.simulate(false, [{ put: true, x: 1 }, { put: true, x: 2 }, { put: false, x: 0 }, { put: true, x: 3 }]);
+  ok(q.out.join() === '1' && q.rest.join() === '2,3', 'cola: sale el primero que entró', q);
+  // randomOps con más sacadas que el mínimo (antes se colgaba con 4 datos y 3 sacadas)
+  const rng = new SimpleRng(5);
+  for (const [p, t] of [[4, 3], [5, 4], [3, 2]]) {
+    const ops = sqTest.randomOps(rng, p, t);
+    ok(ops.filter(o => o.put).length === p && ops.filter(o => !o.put).length === t && ops[ops.length - 1].put, `operaciones al azar ${p}/${t}`, ops);
+  }
+  // Completar la línea: las opciones en el lenguaje de la pestaña y cada una con otro resultado.
+  let javaLabel = false, pyShown = 0, total = 0;
+  for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+    const ex = makeExercise('sq-line', d, seed); total++;
+    const a = ex.answer;
+    if (a.kind !== 'choice') { ok(false, 'sq-line es de opción múltiple'); continue; }
+    ok(a.options.length === 4 && ex.code!.c.includes('__________'), `sq-line con hueco y cuatro opciones ${d}/${seed}`);
+    if (a.options.some(o => o.langLabel?.java?.includes('.sig'))) javaLabel = true;
+    if (ex.code!.py !== undefined) { pyShown++; ok(ex.code!.py.includes('__________'), `el hueco también en Python ${d}/${seed}`); }
+    const results = ex.steps[1].table!.rows.map(r => r[2]);
+    ok(new Set(results).size === 4, `cada opción da otro resultado ${d}/${seed}`, results);
+  }
+  ok(javaLabel, 'en Java la opción se escribe con punto (p.sig)');
+  ok(pyShown >= total * 0.9, 'casi todos los ejercicios de completar la línea tienen Python', `${pyShown}/${total}`);
+  // Símbolos balanceados
+  ok(balance('([]{})').kind === 'ok', 'balanceada');
+  const mm = balance('([)]');
+  ok(mm.kind === 'mismatch' && mm.pos === 3 && mm.top === '[', 'cierre que no corresponde', mm);
+  const ex2 = balance('())(');
+  ok(ex2.kind === 'extra' && ex2.pos === 3, 'cierre con la pila vacía', ex2);
+  const op = balance('{(a+b)');
+  ok(op.kind === 'open' && op.left.join('') === '{', 'apertura sin cerrar', op);
+  // Notación posfija
+  ok(evalPostfix(['3', '4', '-', '2', '*']).value!.eq(Q.of(-2)), 'posfija: (3 - 4) * 2 = -2');
+  ok(evalPostfix(['3', '4', '-'], true).value!.eq(Q.of(1)), 'posfija con los operandos al revés (trampa)');
+  ok(toPostfix('a+b*c').out.join(' ') === 'a b c * +', 'infija a posfija con precedencia');
+  ok(toPostfix('(a+b)*c').out.join(' ') === 'a b + c *', 'infija a posfija con paréntesis');
+  ok(toPostfix('a-b-c').out.join(' ') === 'a b - c -', 'entre iguales, de izquierda a derecha');
+  // Simulación de una fila
+  const cs = [{ name: 'A', arrive: 0, need: 3 }, { name: 'B', arrive: 1, need: 2 }, { name: 'C', arrive: 8, need: 1 }];
+  ok(fcfs(cs).map(x => x.end).join() === '3,5,9', 'cajero en orden de llegada, con un tiempo libre');
+  const rr = roundRobin([{ name: 'A', arrive: 0, need: 5 }, { name: 'B', arrive: 0, need: 2 }], 2);
+  ok(rr.end.join() === '7,4', 'round robin con quantum 2', rr.end);
+  const rr2 = roundRobin([{ name: 'A', arrive: 0, need: 4 }, { name: 'B', arrive: 1, need: 2 }], 2);
+  ok(rr2.turns.map(t => t.i).join() === '0,1,0', 'los que llegan durante el turno entran antes que el que vuelve', rr2.turns);
 }
 
 console.log(`programación 2: ${checks} comprobaciones, ${fails} fallos`);

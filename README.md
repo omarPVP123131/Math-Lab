@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.60.2-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.61.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -134,6 +134,8 @@ Sigue a Programación 1 con estructuras de datos y, después, programación orie
 |---|---|
 | Memoria dinámica | Qué imprime un programa que crea nodos, copia apuntadores y cambia datos o enlaces (alias: dos apuntadores al mismo nodo); cómo queda la memoria después de unas instrucciones (a qué apunta cada apuntador y qué nodos ya no tienen ninguno), con trampas como olvidar que el nodo viejo sigue ahí; qué error de memoria tiene un programa: ninguno, usar un nodo liberado, liberar dos veces, una fuga o leer un campo con `NULL` |
 | Listas enlazadas | Recorrer una lista (imprimir, sumar, contar, funciones que la leen o cambian cada nodo, comparar con el siguiente, buscar la posición, insertar después de la cabeza); operaciones que regresan la nueva cabeza (insertar al inicio, al final y en orden, eliminar el primero o un dato, invertir), con la trampa de cada error típico; escribir funciones sobre listas (longitud, suma, contiene, máximo, contar, posición, sumar a todos, insertar al inicio y al final, eliminar, invertir…) calificadas con casos de prueba |
+| Pilas y colas | Qué imprime un programa con una pila o una cola hecha con arreglo, circular o con lista enlazada (convertir a binario con una pila, pasar una pila a otra); completar la línea que falta en `push`, `pop`, `encolar` o `desencolar`, con las opciones escritas en el lenguaje de la pestaña; escribir funciones de pilas y colas enlazadas (cima, tamaño, pop, encolar, fondo, vaciar…) |
+| Aplicaciones de pilas y colas | Símbolos balanceados (el primer error y por qué), evaluar notación posfija y pasar de infija a posfija, simular una fila (cajero en orden de llegada y planificación por turnos con quantum) |
 
 Los programas en C y C++ de este tema se verifican además con AddressSanitizer: sin errores de memoria y, salvo donde la fuga es parte del ejercicio, sin fugas.
 

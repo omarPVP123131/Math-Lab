@@ -1898,6 +1898,41 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'Insertar al inicio, eliminar el primero o invertir cambian el primer nodo, así que la función regresa la nueva cabeza y quien llama la guarda: `cab = f(cab, …)`. Insertar al inicio no recorre nada: el nodo nuevo apunta a la cabeza actual (`crearNodo(x, cab)`).',
     textPattern: /\bcab = \w+\(cab/,
   },
+  {
+    id: 'sq-lifo', section: 'stacks', tex: R`\texttt{push(x)},\ \texttt{pop()}`, name: 'Pila (LIFO): push y pop',
+    meaning: 'Una pila guarda datos uno sobre otro: `push` mete un dato en la cima y `pop` saca el de la cima, así que el último que entra es el primero que sale (LIFO). Con arreglo, `tope` es el índice de la cima (-1 si está vacía); con lista enlazada, la pila es un apuntador al nodo de la cima.',
+    textPattern: /\bpush\b|\bpop\b/,
+  },
+  {
+    id: 'sq-fifo', section: 'stacks', tex: R`\texttt{encolar(x)},\ \texttt{desencolar()}`, name: 'Cola (FIFO): encolar y desencolar',
+    meaning: 'Una cola funciona como una fila: `encolar` mete el dato al final y `desencolar` saca el del frente, así que el primero que entra es el primero que sale (FIFO). Con arreglo se llevan dos índices, `frente` y `fin`; con lista enlazada, la cola es un apuntador al nodo del frente.',
+    textPattern: /\bencolar\b|\bdesencolar\b/,
+  },
+  {
+    id: 'sq-circular', section: 'stacks', tex: R`\texttt{fin = (fin + 1) \% 4;}`, name: 'Cola circular',
+    meaning: 'Un arreglo cuyas casillas se reusan: `frente` y `fin` avanzan con `(i + 1) % CAP`, así que después de la última casilla sigue la 0. Un contador `n` dice cuántos datos hay (la cola está vacía con `n == 0`).',
+    textPattern: /\(\w+ \+ 1\) % \d/,
+  },
+  {
+    id: 'sq-chain', section: 'stacks', tex: R`\texttt{3}\to\texttt{1}\to\texttt{NULL}`, name: 'Pila o cola escrita con flechas',
+    meaning: 'La lista enlazada de una pila se escribe desde la cima y la de una cola desde el frente; cada flecha es un enlace y `NULL` es el final. En un caso de prueba, la flecha separa los argumentos de lo que debe regresar la función.',
+    commands: [R`\to`],
+  },
+  {
+    id: 'sa-balance', section: 'stackapps', tex: R`(\,[\,]\,)`, name: 'Símbolos balanceados',
+    meaning: 'Cada apertura tiene su cierre del mismo tipo y los pares no se cruzan: `([])` está balanceada, `([)]` no. Se revisa con una pila: las aperturas entran y cada cierre debe corresponder con la cima, que sale.',
+    textPattern: /\bbalancead/i,
+  },
+  {
+    id: 'sa-postfix', section: 'stackapps', tex: R`\texttt{3 4 - 2 *}`, name: 'Notación posfija',
+    meaning: 'El operador va después de sus dos operandos y no hacen falta paréntesis: `3 4 - 2 *` es (3 - 4) * 2. Se evalúa con una pila de números y se obtiene de la notación usual (infija) con una pila de operadores.',
+    textPattern: /\bposfija\b/i,
+  },
+  {
+    id: 'sa-roundrobin', section: 'stackapps', tex: R`\text{quantum}`, name: 'Planificación por turnos (round robin)',
+    meaning: 'Los procesos esperan en una cola; el del frente corre a lo más el quantum y, si le falta, vuelve al final. Así ninguno espera demasiado aunque otro sea muy largo.',
+    textPattern: /\bround robin\b/i,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

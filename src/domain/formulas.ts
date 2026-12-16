@@ -370,6 +370,18 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Eliminar un nodo', 'Enlaza el anterior con el siguiente (ant->sig = p->sig) y después libera p. Si es la cabeza, la nueva cabeza es cab->sig. Guarda el enlace antes de free.'),
     t('La nueva cabeza', 'Una función que puede cambiar el primer nodo (insertar al inicio, eliminar el primero, invertir) regresa la nueva cabeza: cab = f(cab, …).'),
   ],
+  stacks: [
+    t('Pila y cola', 'Pila (LIFO): push mete arriba, pop saca de arriba; el último en entrar es el primero en salir. Cola (FIFO): encolar mete al final, desencolar saca del frente; el primero en entrar es el primero en salir.'),
+    c('Pila con arreglo', 'push:  pila[tope] = x;  tope = tope + 1;\npop:   tope = tope - 1;  x = pila[tope];\nvacía: tope == 0     llena: tope == CAP'),
+    c('Cola circular', 'encolar:     fin = (fin + 1) % CAP;  cola[fin] = x;  n = n + 1;\ndesencolar:  x = cola[frente];  frente = (frente + 1) % CAP;  n = n - 1;'),
+    t('Con lista enlazada', 'Pila: push y pop en la cabeza (insertar y eliminar al inicio). Cola: encolar después del último (apuntador fin) y desencolar en la cabeza; si la cola queda vacía, fin también vuelve a NULL.'),
+  ],
+  stackapps: [
+    t('Símbolos balanceados', 'Cada apertura entra a la pila; cada cierre debe corresponder con la cima, que sale. Error: un cierre con la pila vacía, un cierre que no corresponde o aperturas que quedan al final.'),
+    t('Evaluar posfija', 'Cada número entra a la pila; cada operador saca dos (primero el derecho), opera y mete el resultado: 3 4 - 2 * = (3 - 4) * 2 = -2.'),
+    t('Infija a posfija', 'Las letras van a la salida. Antes de meter un operador salen los de la pila con precedencia mayor o igual (* y / antes que + y -). Un ( entra y un ) saca todo hasta su (. Al final se vacía la pila.'),
+    t('Simular una fila', 'La fila es una cola: el primero en llegar es el primero en ser atendido. Por turnos (round robin), cada uno corre a lo más el quantum y, si le falta, vuelve al final.'),
+  ],
 
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [

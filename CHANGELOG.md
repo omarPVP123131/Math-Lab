@@ -6,6 +6,27 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.61.0] — 2026-12-16
+
+**Programación 2: Unidad 2, pilas y colas.** Dos temas y seis tipos nuevos: 241 tipos en 60 temas.
+
+### Añadido
+
+- **Unidad 2. Pilas y colas**, con los cuatro niveles en cada tipo:
+  - **Pilas y colas**:
+    - **Rastrear pilas y colas** (`sq-trace`): qué imprime un programa que usa una pila o una cola con arreglo (`tope`, `frente` y `fin`) o con lista enlazada (con el diagrama de la memoria). En Difícil, una cola circular de 4 casillas que da la vuelta, convertir a binario u octal con una pila y pasar los datos de una pila a otra. Las trampas son la salida con la otra disciplina (LIFO o FIFO), los índices sin el `%` y los residuos en el orden en que se calculan.
+    - **Completar la línea** (`sq-line`): la instrucción que falta en `push`, `pop`, `encolar` o `desencolar` para que el programa imprima una salida dada. Las opciones se escriben en el lenguaje de la pestaña (`p.sig` en Java y Python, `nullptr` y `new Nodo{…}` en C++, `as usize` en Rust); la solución ejecuta cada opción y dice qué hace: otra salida, no termina, usa un campo de `NULL` o se sale del arreglo.
+    - **Escribir funciones de pilas y colas** (`sq-write`): con lista enlazada, calificadas con casos de prueba (vacía, un dato, varios): push, cima, está vacía y tamaño; pop, encolar y fondo; vaciar, sacar hasta un dato y encolar sin repetir.
+  - **Aplicaciones de pilas y colas** (sin programa: la solución muestra la pila o la cola en cada paso):
+    - **Símbolos balanceados** (`sa-balance`): si los paréntesis, corchetes y llaves están balanceados o cuál es el primer error (un cierre con la pila vacía, un cierre que no corresponde con la cima, aperturas sin cerrar); en Difícil, dentro de una expresión con letras y operadores.
+    - **Notación posfija** (`sa-postfix`): evaluar con una pila (la trampa son los operandos al revés) y pasar de infija a posfija con la pila de operadores, sin y con paréntesis; las opciones equivocadas salen de ignorar la precedencia o los paréntesis.
+    - **Simulación de una fila** (`sa-queue`): un cajero que atiende en orden de llegada, con esperas y tiempos libres, y la planificación por turnos (round robin) con un quantum, con llegadas durante la simulación. Trampas: el minuto en que empieza, olvidar los tiempos libres, atender sin turnos y formar al que vuelve antes que a los que acaban de llegar.
+- Glosario (pila y cola, cola circular, pilas escritas con flechas, símbolos balanceados, notación posfija, round robin) y formulario de los dos temas.
+- Pruebas de los seis tipos en `npm run test:prog2` (simulación, operaciones al azar, opciones de completar la línea en cada lenguaje, balanceo, posfija y filas) y en el navegador (`programacion2.spec.ts`).
+
+### Cambiado
+
+- La verificación de los programas (`npm run verify:programs`) llena el hueco de C++ y Java con la opción escrita en ese lenguaje, y omite los ejercicios sin programa.
 ## [0.60.2] — 2026-12-16
 
 **Descripciones generales.** Los textos escritos a mano ya no enumeran materias, lenguajes ni cifras, para que no haya que cambiarlos al crecer el proyecto; lo concreto se genera a partir del registro.

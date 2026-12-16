@@ -4,4 +4,6 @@ import type { Generator, Prog2Topic } from '../types';
 export const prog2Loaders: Record<Prog2Topic, () => Promise<readonly Generator[]>> = {
   dynmem: () => import('./dynmem').then(m => m.dynmemGenerators),
   linked: () => import('./linked').then(m => m.linkedGenerators),
+  stacks: () => import('./stacks').then(m => m.stacksGenerators),
+  stackapps: () => import('./stackapps').then(m => m.stackappsGenerators),
 };

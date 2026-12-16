@@ -2,5 +2,7 @@
 import type { Generator } from '../types';
 import { dynmemGenerators } from './dynmem';
 import { linkedGenerators } from './linked';
+import { stacksGenerators } from './stacks';
+import { stackappsGenerators } from './stackapps';
 
-export const prog2Generators: readonly Generator[] = [...dynmemGenerators, ...linkedGenerators];
+export const prog2Generators: readonly Generator[] = [...dynmemGenerators, ...linkedGenerators, ...stacksGenerators, ...stackappsGenerators];

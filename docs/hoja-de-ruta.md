@@ -56,7 +56,8 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Introducción a la programación, Unidad 4: ciclos (cuántas vueltas, prueba de escritorio, contadores y acumuladores) y subprocesos (qué escribe, parámetros y argumentos, completar el subproceso) | Disponible | 0.58.0 |
 | Introducción a la programación, Unidad 5: del pseudocódigo al lenguaje (la línea equivalente, errores típicos de cada lenguaje, traducir una función) y primeros programas (con fórmulas, decisiones y ciclos, con plantilla guiada), en el lenguaje que se elija | Disponible | 0.59.0 |
 | Programación 2, Unidad 1: memoria dinámica (nodos y apuntadores, estado de la memoria, errores de memoria) y listas enlazadas (recorrer, operaciones, escribir funciones), con el diagrama de cajas y flechas del montón | Disponible | 0.60.0 |
-| Programación 2, Unidades 2–8: pilas y colas, recursión, árboles, archivos, clases, herencia y polimorfismo, interfaces y excepciones | Prevista | — |
+| Programación 2, Unidad 2: pilas y colas (con arreglo, circular y con lista enlazada; completar la línea en el lenguaje de la pestaña) y sus aplicaciones (símbolos balanceados, notación posfija, simulación de una fila) | Disponible | 0.61.0 |
+| Programación 2, Unidades 3–8: recursión, árboles, archivos, clases, herencia y polimorfismo, interfaces y excepciones | Prevista | — |
 
 ## Cálculo y Geometría
 
@@ -104,7 +105,8 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.38.1 (publicada) | Teoría musical sin errores | Lectura independiente de los pentagramas dibujados, oráculo que recalcula todas las respuestas de música y pruebas en el navegador por tipo y en simulacro; corrige preguntas que calificaban otra respuesta o tenían varias opciones correctas |
 | 0.39.0 (publicada) | Octavas en la escritura de notas | Toda respuesta con notas lleva su octava (Do4 = do central) y se califica por altura exacta: escalas desde una tónica fija, acordes en posición cerrada, armaduras en su línea o espacio |
 | 0.60.0 (publicada) | Programación 2, Unidad 1 | Memoria dinámica y listas enlazadas en los cinco lenguajes, con el diagrama de cajas y flechas del montón ([temario](temario-programacion2.md)) |
-| Siguiente | Programación 2, Unidad 2 | Pilas y colas |
+| 0.61.0 (publicada) | Programación 2, Unidad 2 | Pilas y colas y sus aplicaciones; entra el tipo «completar la línea» con las opciones en el lenguaje de la pestaña |
+| Siguiente | Programación 2, Unidad 3 | Recursión (sobre listas, divide y vencerás, backtracking) |
 
 ### Introducción a la programación
 
@@ -125,7 +127,7 @@ Temario aprobado por el usuario el 14 de diciembre de 2026: los cinco lenguajes 
 | Unidad | Temas | Versión |
 |---|---|---|
 | 1. Memoria dinámica y listas enlazadas | Memoria dinámica; listas enlazadas | 0.60.0 |
-| 2. Pilas y colas | — | Prevista |
+| 2. Pilas y colas | Pilas y colas; aplicaciones de pilas y colas | 0.61.0 |
 | 3. Recursión | — | Prevista |
 | 4. Árboles binarios y de búsqueda | — | Prevista |
 | 5. Archivos | — | Prevista |

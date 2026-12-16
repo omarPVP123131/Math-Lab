@@ -105,6 +105,8 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
     const code = { c: emitProgram(prog, 'c'), cpp: emitProgram(prog, 'cpp'), java: emitProgram(prog, 'java').replace('public class Main', `public class P${n}`), ...(pv && 'py' in pv ? { py: pv.py } : {}), ...(rv && 'rs' in rv ? { rs: rv.rs } : {}) };
     return { id, code, check: { kind: 'tests', expected: a.tests.map(t => t.expected) } };
   }
+  // Sin programa (Programación 2, aplicaciones de pilas y colas: se sigue el algoritmo a mano): nada que compilar.
+  if (!ex.code) return null;
   const code = ex.code!;
   if (a.kind === 'output') return { id, code: { c: code.c, cpp: code.cpp, java: code.java.replace('public class Main', `public class P${n}`), ...(code.py !== undefined ? { py: code.py } : {}), ...(code.rs !== undefined ? { rs: rsFull(code.rs) } : {}) }, check: { kind: 'exact', expected: a.expected } };
   // Estado de la memoria (Programación 2): el programa no imprime nada y debe terminar sin errores.
@@ -114,8 +116,10 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
     // Completar el ciclo: el encabezado correcto en el espacio en blanco.
     const right = a.options.find(o => o.id === a.correct)!;
     const head = ticks(right.label)!;
-    const fill = (s: string) => s.replace('__________', head);
-    const javaHead = head; // int i = …; el mismo encabezado sirve en los tres lenguajes
+    // C++ y Java: la opción escrita en ese lenguaje si difiere de C (p. ej. nullptr, new Nodo{…}, p.sig).
+    const headIn = (l: 'cpp' | 'java') => ticks(right.langLabel?.[l] ?? right.label)!;
+    const fill = (s: string, h = head) => s.replace('__________', h);
+    const javaHead = headIn('java'); // int i = …; el mismo encabezado sirve en los tres lenguajes
     // Python y Rust: la opción escrita en ese lenguaje; con varios huecos, sus partes (separadas por «; ») en orden.
     const fillIn = (src: string, label: string) => {
       const parts = src.split('__________').length - 1 > 1 ? label.split('; ') : [label];
@@ -123,7 +127,7 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
       return src.replace(/__________/g, () => parts[k++] ?? '__________');
     };
     const other = (l: 'py' | 'rs') => (code[l] !== undefined ? { [l]: (l === 'rs' ? rsFull : (x: string) => x)(fillIn(code[l]!, ticks(right.langLabel?.[l] ?? right.label)!)) } : {});
-    return { id, code: { c: fill(code.c), cpp: fill(code.cpp), java: code.java.replace('__________', javaHead).replace('public class Main', `public class P${n}`), ...other('py'), ...other('rs') }, check: { kind: 'display', display: ex.display! } };
+    return { id, code: { c: fill(code.c), cpp: fill(code.cpp, headIn('cpp')), java: code.java.replace('__________', javaHead).replace('public class Main', `public class P${n}`), ...other('py'), ...other('rs') }, check: { kind: 'display', display: ex.display! } };
   }
   const nums: string[] = [], values: number[] = [], conds: string[] = [], condVals: number[] = [];
   if (a.kind === 'number') {

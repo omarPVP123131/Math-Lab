@@ -58,10 +58,31 @@ justamente la fuga.
      apariciones, invertir; calificadas con casos de prueba (lista vacía, un nodo, el valor al inicio o al
      final), en C, C++, Java o Python.
 
-### Unidad 2. Pilas y colas
-Pila y cola con arreglo y con lista enlazada; aplicaciones (paréntesis balanceados, notación posfija,
-simulación de una fila). Aquí entra el tipo «completar la línea» (la instrucción que falta en `push`, `pop`,
-`encolar` o `desencolar`, con las opciones en el lenguaje de la pestaña).
+### Unidad 2. Pilas y colas (0.61.0)
+3. **Pilas y colas** (`stacks`):
+   - *Rastrear pilas y colas* (`sq-trace`): qué imprime un programa que usa una pila o una cola: con arreglo
+     (`tope`, `frente` y `fin`), solo push (básico) u operaciones mezcladas; con lista enlazada, con el diagrama
+     de la memoria; en Difícil, una cola circular de 4 casillas que da la vuelta, convertir a binario u octal con
+     una pila y pasar los datos de una pila a otra. La trampa es la salida con la otra disciplina (LIFO o FIFO),
+     sin el `%` o con los residuos en el orden en que se calculan.
+   - *Completar la línea* (`sq-line`): la instrucción que falta en `push`, `pop`, `encolar` o `desencolar` para
+     que el programa imprima una salida dada. Las opciones se escriben en el lenguaje de la pestaña (`p.sig` en
+     Java y Python, `nullptr` y `new Nodo{…}` en C++, `as usize` en Rust) y cada una se ejecuta: las incorrectas
+     dan otra salida, no terminan, usan un campo de `NULL` o se salen del arreglo.
+   - *Escribir funciones de pilas y colas* (`sq-write`): con lista enlazada, calificadas con casos de prueba:
+     push, cima, está vacía y tamaño; pop, encolar y fondo; vaciar, sacar hasta un dato y encolar sin repetir.
+4. **Aplicaciones de pilas y colas** (`stackapps`), sin programa: se sigue el algoritmo a mano y la solución
+   muestra la pila o la cola en cada paso.
+   - *Símbolos balanceados* (`sa-balance`): si los paréntesis, corchetes y llaves están balanceados o cuál es el
+     primer error (un cierre con la pila vacía, un cierre que no corresponde con la cima, aperturas sin cerrar);
+     en Difícil, dentro de una expresión con letras y operadores.
+   - *Notación posfija* (`sa-postfix`): evaluar una expresión posfija con una pila de números (la trampa son los
+     operandos al revés) y pasar de infija a posfija con la pila de operadores, sin y con paréntesis.
+   - *Simulación de una fila* (`sa-queue`): un cajero que atiende en orden de llegada (con esperas y tiempos
+     libres) y la planificación por turnos (round robin) con un quantum, con llegadas durante la simulación.
+
+Rust: los programas con arreglo están en Rust; los de lista enlazada que recorren con un segundo apuntador o leen
+un campo fuera de un recorrido (encolar al final, `pop` que guarda el siguiente) no, y la pestaña explica por qué.
 
 ### Unidad 3. Recursión
 Recursión sobre listas, divide y vencerás (búsqueda binaria, mergesort, quicksort) y vuelta atrás

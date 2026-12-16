@@ -5363,6 +5363,184 @@ int longitud(struct Nodo *cab) {
 `.
 - `lang`: El lenguaje del código: "c", "cpp", "java" o "py" (Python) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`.
 
+## Pilas y colas
+
+Notación del tema: [glosario](glosario.md#pilas-y-colas).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `sq-trace` | Rastrear pilas y colas | Salida de un programa (texto, línea por línea) |
+| `sq-line` | Completar la línea | Opción múltiple |
+| `sq-write` | Escribir pilas y colas | Función en C, C++ o Java (verificada con casos de prueba) |
+
+### Rastrear pilas y colas (`sq-trace`)
+
+Salida de programas que usan una pila o una cola: con arreglo (tope, frente y fin) y operaciones mezcladas (normal); con lista enlazada, con el diagrama de la memoria (intermedio); cola circular que da la vuelta, convertir a binario u octal con una pila y pasar una pila a otra (difícil). La trampa es la salida con la otra disciplina (LIFO o FIFO).
+
+**Ejemplo, nivel Básico** — `sq-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{5~9~1~}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `sq-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{4~8~6~11~} \\ \texttt{20~} \\ \texttt{frente~=~1,~fin~=~0}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Completar la línea (`sq-line`)
+
+Elegir la instrucción que falta en push, pop, encolar o desencolar para que el programa imprima una salida dada, con las opciones escritas en el lenguaje de la pestaña: pila con arreglo (básico), pila o cola con arreglo (normal), pila o cola con lista enlazada (intermedio), cola circular y encolar en una lista (difícil). Las opciones incorrectas son errores típicos que dan otra salida o detienen el programa.
+
+**Ejemplo, nivel Básico** — `sq-line/1/7`
+
+> ¿Qué instrucción falta en `pop` para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{20~} \\ \texttt{19~12~9~}\end{array}$$
+
+Respuesta: $\texttt{printf("\%d~",~pila[tope])}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `sq-line/4/7`
+
+> ¿Qué instrucción falta en `encolar` para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{20~12~17~} \\ \texttt{9~13~} \\ \texttt{frente~=~1,~fin~=~0}\end{array}$$
+
+Respuesta: $\texttt{cola[fin]~=~x}$ · 3 pasos de solución · 2 pistas
+
+### Escribir pilas y colas (`sq-write`)
+
+Escribir una función de una pila o una cola hecha con lista enlazada, verificada con casos de prueba (vacía, de un dato, varios): push, la cima, si está vacía y el tamaño (normal); pop, encolar al final y el fondo de la pila (intermedio); vaciar la pila, sacar hasta un dato y encolar sin repetir (difícil). En C y C++ se califica también que libere lo que saca.
+
+**Ejemplo, nivel Básico** — `sq-write/1/7`
+
+> - La estructura `Nodo` (un `dato` entero y el enlace `sig`) ya está definida en el código inicial. Una pila es un apuntador al nodo de la cima (cada nodo apunta al de abajo) y una cola, un apuntador al nodo del frente (cada nodo apunta al que sigue en la fila); la vacía es `NULL` (`nullptr` en C++, `null` en Java, `None` en Python).
+> - En los ejemplos, la lista se escribe desde la cima o el frente: `3 → 1 → NULL`. Si tu función crea nodos, en C usa `crearNodo` (ya escrita) y libera con `free` los que saques; en C++, `new` y `delete`.
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - En Rust una lista es `Option<Box<Nodo>>` (cada nodo tiene un solo dueño y la memoria se libera sola); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución sí se muestra también en Rust.
+> - Ejemplo: `push(1 → 9 → 5 → NULL, 3)` regresa la lista `3 → 1 → 9 → 5 → NULL`.
+> - Ejemplo: `push(NULL, 2)` regresa la lista `2 → NULL`.
+> - Ejemplo: `push(3 → NULL, 1)` regresa la lista `1 → 3 → NULL`.
+> - Además de los ejemplos, se prueba con otros casos (4 en total), incluidos los extremos.
+>
+> Escribe la función `push`, que mete el dato `x` en la pila `pila` (la lista empieza en la cima) y regresa la nueva cima.
+
+Respuesta: $\begin{array}{l}\texttt{push(1~}\to\texttt{~9~}\to\texttt{~5~}\to\texttt{~NULL,~3)}\;\to\;\texttt{3~}\to\texttt{~1~}\to\texttt{~9~}\to\texttt{~5~}\to\texttt{~NULL} \\[2pt] \texttt{push(NULL,~2)}\;\to\;\texttt{2~}\to\texttt{~NULL} \\[2pt] \texttt{push(3~}\to\texttt{~NULL,~1)}\;\to\;\texttt{1~}\to\texttt{~3~}\to\texttt{~NULL} \\[2pt] \texttt{push(4~}\to\texttt{~6~}\to\texttt{~1~}\to\texttt{~1~}\to\texttt{~NULL,~0)}\;\to\;\texttt{0~}\to\texttt{~4~}\to\texttt{~6~}\to\texttt{~1~}\to\texttt{~1~}\to\texttt{~NULL}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `sq-write/4/7`
+
+> - La estructura `Nodo` (un `dato` entero y el enlace `sig`) ya está definida en el código inicial. Una pila es un apuntador al nodo de la cima (cada nodo apunta al de abajo) y una cola, un apuntador al nodo del frente (cada nodo apunta al que sigue en la fila); la vacía es `NULL` (`nullptr` en C++, `null` en Java, `None` en Python).
+> - En los ejemplos, la lista se escribe desde la cima o el frente: `3 → 1 → NULL`. Si tu función crea nodos, en C usa `crearNodo` (ya escrita) y libera con `free` los que saques; en C++, `new` y `delete`.
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - En Rust una lista es `Option<Box<Nodo>>` (cada nodo tiene un solo dueño y la memoria se libera sola); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución sí se muestra también en Rust.
+> - Ejemplo: `vaciar(1 → 9 → 7 → NULL)` regresa la lista `NULL`.
+> - Ejemplo: `vaciar(NULL)` regresa la lista `NULL`.
+> - Ejemplo: `vaciar(4 → 5 → 3 → 5 → 7 → NULL)` regresa la lista `NULL`.
+> - Además de los ejemplos, se prueba con otros casos (4 en total), incluidos los extremos.
+>
+> Escribe la función `vaciar`, que saca todos los datos de la pila `pila`, liberando cada nodo, y regresa la pila vacía (`NULL`).
+
+Respuesta: $\begin{array}{l}\texttt{vaciar(1~}\to\texttt{~9~}\to\texttt{~7~}\to\texttt{~NULL)}\;\to\;\texttt{NULL} \\[2pt] \texttt{vaciar(NULL)}\;\to\;\texttt{NULL} \\[2pt] \texttt{vaciar(4~}\to\texttt{~5~}\to\texttt{~3~}\to\texttt{~5~}\to\texttt{~7~}\to\texttt{~NULL)}\;\to\;\texttt{NULL} \\[2pt] \texttt{vaciar(5~}\to\texttt{~NULL)}\;\to\;\texttt{NULL}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función cima en C, C++, Java o Python (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 4 casos de prueba. Ejemplos: `#include <stdio.h>
+#include <stdlib.h>
+
+struct Nodo {
+    int dato;
+    struct Nodo *sig;
+};
+
+int cima(struct Nodo *pila) {
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp", "java" o "py" (Python) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`.
+
+## Aplicaciones de pilas y colas
+
+Notación del tema: [glosario](glosario.md#aplicaciones-de-pilas-y-colas).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `sa-balance` | Símbolos balanceados | Opción múltiple |
+| `sa-postfix` | Notación posfija | Número exacto; opción múltiple |
+| `sa-queue` | Simulación de una fila | Número exacto |
+
+### Símbolos balanceados (`sa-balance`)
+
+Decidir con una pila si los paréntesis, corchetes y llaves están balanceados o encontrar el primer error (un cierre con la pila vacía, un cierre que no corresponde con la cima o aperturas sin cerrar): solo paréntesis (básico), paréntesis y corchetes (normal), con llaves (intermedio) y en expresiones con letras y operadores (difícil).
+
+**Ejemplo, nivel Básico** — `sa-balance/1/7`
+
+> ¿Están balanceados los símbolos de agrupación de esta secuencia? Las posiciones se cuentan desde 1.
+>
+> $$\begin{array}{cccccc}( & ( & ) & ) & ( & ) \\ 1 & 2 & 3 & 4 & 5 & 6\end{array}$$
+
+Respuesta: $\text{Está balanceada}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `sa-balance/4/7`
+
+> ¿Están balanceados los símbolos de agrupación de esta expresión? Las posiciones se cuentan desde 1, con todos los caracteres.
+>
+> $$\begin{array}{ccccccccc}\{ & [ & [ & a & * & b & ] & ] & \} \\ 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\end{array}$$
+
+Respuesta: $\text{Está balanceada}$ · 3 pasos de solución · 2 pistas
+
+### Notación posfija (`sa-postfix`)
+
+Evaluar con una pila una expresión en notación posfija con dos operadores (básico) o con más operadores, restas y divisiones (normal), y pasar de notación infija a posfija con la pila de operadores, sin paréntesis (intermedio) y con paréntesis (difícil). Trampas: los operandos al revés, sin precedencia o sin los paréntesis.
+
+**Ejemplo, nivel Básico** — `sa-postfix/1/7`
+
+> ¿Cuánto vale esta expresión en notación posfija?
+>
+> $$\texttt{9~4~3~-~+}$$
+
+Respuesta: $10$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `sa-postfix/4/7`
+
+> ¿Cuál es esta expresión en notación posfija?
+>
+> $$\texttt{a~/~((b~-~c~*~d)~*~e)}$$
+
+Respuesta: $\texttt{a~b~c~d~*~-~e~*~/}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Simulación de una fila (`sa-queue`)
+
+Simular una cola: un cajero que atiende en orden de llegada, con todos formados desde el inicio (básico) o llegando en minutos distintos, con esperas y tiempos libres (normal); planificación por turnos (round robin) con un quantum, todos desde el minuto 0 (intermedio) y con llegadas durante la simulación (difícil). Trampas: el minuto en que empieza, olvidar los tiempos libres y atender sin turnos.
+
+**Ejemplo, nivel Básico** — `sa-queue/1/7`
+
+> - Clientes: A (tarda 2 min), B (tarda 2 min), C (tarda 6 min), D (tarda 4 min).
+>
+> Cuatro clientes hacen fila en una caja desde el minuto 0, en el orden A, B, C, D. El cajero atiende a uno a la vez, en orden de llegada. ¿En qué minuto termina de atenderse C?
+
+Respuesta: $10$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `sa-queue/4/7`
+
+> - Procesos: A (llega en el minuto 0, necesita 2 min), B (llega en el minuto 4, necesita 6 min), C (llega en el minuto 7, necesita 4 min).
+>
+> Un procesador atiende los procesos por turnos (round robin) con un quantum de 2 minutos: el del frente de la cola corre a lo más 2 minutos y, si le falta, vuelve al final de la cola. Los que llegan durante un turno, o justo al terminar, entran a la cola antes que el que vuelve. ¿En qué minuto termina B?
+
+Respuesta: $12$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves
