@@ -220,6 +220,14 @@ export function codeFlows(prog: Program, l: CodeListing, maps: Partial<Record<Vi
               : { k: 'loop', test: 'pre', text: condText(lang, lines[kc]).text, body, ids };
           })];
         }
+        case 'feach': {
+          // Leer renglón por renglón (0.65.0): un ciclo con la condición de su línea (fscanf(…) == 1, ent >> x,
+          // ent.hasNextInt(), let Some(Ok(linea)) = ent.next()); en Python, el encabezado del for en un hexágono.
+          const ln = condLine(s);
+          if (ln === undefined) throw new NoFlow(`ciclo de lectura sin línea en ${lang}`);
+          const head = lang === 'py';
+          return [withOrphans(() => ({ k: 'loop' as const, test: head ? 'head' as const : 'pre' as const, text: head ? noComment(lang, bare(lang, ln)) : condText(lang, ln).text, body: conv(s.body), ids: [id] }))];
+        }
         case 'switch': {
           const ln = condLine(s);
           if (ln === undefined) throw new NoFlow(`switch sin línea en ${lang}`);
@@ -237,7 +245,7 @@ export function codeFlows(prog: Program, l: CodeListing, maps: Partial<Record<Vi
           const t = stmtText(lang, ln);
           if (s.k === 'ret') return [{ k: 'ret', text: t, ids: [id] }];
           if (s.k === 'break' || s.k === 'continue') return [{ k: 'jump', text: t, ids: [id], brk: s.k === 'break' }];
-          if (s.k === 'print' || s.k === 'read') return [{ k: 'io', text: t, ids: [id] }];
+          if (s.k === 'print' || s.k === 'read' || s.k === 'fprint' || s.k === 'fread') return [{ k: 'io', text: t, ids: [id] }];
           if (s.k === 'exec' || s.k === 'mexec' || callsUser(s, names)) return [{ k: 'call', text: t, ids: [id] }];
           return [{ k: 'proc', text: t, ids: [id] }];
         }

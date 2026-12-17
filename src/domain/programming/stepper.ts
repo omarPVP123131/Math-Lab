@@ -1,9 +1,9 @@
 // Rastreo paso a paso (0.49.0): ejecuta el programa de un listado y guarda, después de cada instrucción y en
 // cada condición, la línea que se ejecutó (en los cinco lenguajes), la pila de llamadas con sus variables y
 // arreglos, y la salida hasta ese momento. La solución lo muestra como un depurador (componente Stepper).
-import type { CallNode, CodeListing, ExecFrame, ExecSpec, HeapView, ViewLang } from '../types';
+import type { CallNode, CodeListing, ExecFrame, ExecSpec, FileView, HeapView, ViewLang } from '../types';
 import { codeFlows, END_ID, START_ID } from './flowcode';
-import { emit, emitProgram, programOf, run, valStr, type Func, type HeapSnap, type Program, type Stmt } from './lang';
+import { emit, emitProgram, programOf, run, usesFiles, valStr, type FileSnap, type Func, type HeapSnap, type Program, type Stmt } from './lang';
 import { emitPython } from './python';
 import { emitRust } from './rust';
 import { emitPseudo } from './pseudo';
@@ -28,7 +28,7 @@ function parents(p: Program): Map<object, object> {
     for (const s of ss) {
       par.set(s, up);
       if (s.k === 'if') { walk(s.then, s); walk(s.els ?? [], s); }
-      else if (s.k === 'while' || s.k === 'do') walk(s.body, s);
+      else if (s.k === 'while' || s.k === 'do' || s.k === 'feach') walk(s.body, s);
       else if (s.k === 'for') { if (s.init) walk([s.init], s); if (s.upd) walk([s.upd], s); walk(s.body, s); }
       else if (s.k === 'switch') for (const k of s.cases) walk(k.body, s);
     }
@@ -106,6 +106,27 @@ function printedNodes(s: Stmt, h: HeapView): number[] {
   return out;
 }
 
+/** Renglones de un texto (sin el vacío que deja el salto de línea final). */
+const linesOf = (t: string) => (t === '' ? [] : t.replace(/\n$/, '').split('\n'));
+/** Archivos para la vista (0.65.0). */
+export const filesView = (fs: FileSnap[]): FileView[] => fs.map(f => ({ name: f.name, lines: linesOf(f.text), pending: linesOf(f.pending), open: f.open.map(o => ({ ...o })) }));
+
+/** Nota de un paso con archivos (0.65.0): qué hizo la instrucción con el archivo que tiene abierto `h`. */
+function fileNote(s: Stmt, path: string | undefined, cond?: boolean): string {
+  const f = path ? c(path) : 'el archivo';
+  switch (s.k) {
+    case 'fopen':
+      return s.mode === 'r' ? `Se abre ${f} para leer: ${c(s.h)} empieza en el primer renglón.`
+        : s.mode === 'w' ? `Se abre ${f} para escribir: queda vacío (si ya tenía algo, se borra).`
+        : `Se abre ${f} para agregar: lo que se escriba va después de lo que ya tiene.`;
+    case 'fclose': return `Se cierra ${f} (${c(s.h)} ya no lo puede usar).`;
+    case 'fprint': return `Se escribe en ${f}: queda en el búfer y llega al disco al cerrarlo.`;
+    case 'fread': return `Se lee un renglón de ${f}.`;
+    case 'feach': return cond === undefined ? `Se lee el siguiente renglón de ${f}.` : cond ? `Quedan renglones en ${f}: se lee el siguiente.` : `Ya no quedan renglones en ${f}: el ciclo termina.`;
+    default: return '';
+  }
+}
+
 /** Memoria con nodos para el diagrama, con los nombres de los campos del nodo. */
 export function heapView(p: Program, h: HeapSnap): HeapView {
   const d = (p.structs ?? []).find(x => x.links);
@@ -139,15 +160,18 @@ export function traceOf(l: CodeListing): ExecSpec | null {
   // Árbol de llamadas: la pila de llamadas abiertas (sin main) y, por llamada, cuándo aparece, regresa y se borra.
   const calls: CallNode[] = [];
   const open: number[] = [];
-  const frames: StepFrame[] = [{ kind: 'start', line: {}, note: 'Inicio: todavía no se ha ejecutado nada.', stack: [{ fn: 'main', vars: [] }], out: '', reads: [], fl: START_ID, cn: -1 }];
+  const frames: StepFrame[] = [{ kind: 'start', line: {}, note: 'Inicio: todavía no se ha ejecutado nada.', stack: [{ fn: 'main', vars: [] }], out: '', reads: [], fl: START_ID, cn: -1, ...(info.files || usesFiles(prog) ? { files: Object.entries(info.files ?? {}).map(([name, t]) => ({ name, lines: linesOf(t), pending: [], open: [] })) } : {}) }];
   let truncated = false;
   let prevOut = '';
   let seen: number[] = [];
+  /** Archivo que tiene abierto cada variable de archivo («función/variable» → nombre del archivo). */
+  const hpath = new Map<string, string>();
   let res: ReturnType<typeof run>;
   try {
     res = run(prog, {
       ...(info.input ? { input: info.input } : {}),
-      onStep: (e, stack, out, heapNow) => {
+      ...(info.files ? { files: info.files } : {}),
+      onStep: (e, stack, out, heapNow, filesNow) => {
         if (frames.length >= MAX_FRAMES) { truncated = true; return; }
         // Las llamadas que ya regresaron (su marco ya no está en la pila) se cierran en este paso.
         const st = stack();
@@ -168,11 +192,19 @@ export function traceOf(l: CodeListing): ExecSpec | null {
             else if (e.s.k === 'continue') note = c('continue') + ': se pasa a la siguiente vuelta.';
             else if (e.s.k === 'read') { const x = st[top].vars.find(q => q.name === (e.s as { name: string }).name); note = `Se lee del teclado: ${c(x?.text ?? '?')} se guarda en ${c((e.s as { name: string }).name)}.`; }
             else if (e.s.k === 'exec' || e.s.k === 'mexec') note = `La llamada terminó: se sigue en ${c(st[top].fn)}.`;
+            else if (e.s.k === 'fopen' || e.s.k === 'fclose' || e.s.k === 'fprint' || e.s.k === 'fread' || e.s.k === 'feach') {
+              const h = e.s.h;
+              if (e.s.k === 'fopen') { const fv0 = filesNow(); const f0 = fv0?.find(x => x.open.some(o => o.h === h && !o.fn)); if (f0) hpath.set(`${st[top].fn}/${h}`, f0.name); }
+              note = fileNote(e.s, hpath.get(`${st[top].fn}/${h}`));
+              // Al cerrar un archivo en el que se escribió, lo del búfer llega al disco.
+              if (e.s.k === 'fclose') { const prevFiles = frames[frames.length - 1].files; const p0 = prevFiles?.find(x => x.name === hpath.get(`${st[top].fn}/${h}`)); if (p0 && p0.pending.length) note += ` Lo que estaba en el búfer (${p0.pending.length === 1 ? '1 renglón' : `${p0.pending.length} renglones`}) se guarda en el disco.`; }
+            }
             break;
           case 'cond': {
             line = lineOf(e.s, true);
             const v = e.value ? '**verdadera**' : '**falsa**';
             if (e.s.k === 'if') note = `La condición es ${v}: ${e.value ? 'se ejecuta el bloque del if' : e.s.els ? 'se ejecuta el else' : 'se salta el bloque'}.`;
+            else if (e.s.k === 'feach') note = fileNote(e.s, hpath.get(`${st[top].fn}/${e.s.h}`), e.value);
             else note = `La condición del ciclo es ${v}: ${e.value ? 'se ejecuta el cuerpo' : 'el ciclo termina'}.`;
             // Celdas leídas: en el marco actual o, si el nombre es una referencia, en el arreglo al que apunta.
             reads = e.reads.map(({ name, i }): [number, string, number] => {
@@ -222,8 +254,9 @@ export function traceOf(l: CodeListing): ExecSpec | null {
           if (seen.length) hv.seen = seen.slice();
         }
         const fl = ids.get(e.k === 'call' ? e.f : e.s);
+        const fs = filesNow();
         frames.push({
-          kind: e.k, line, note, stack: st, out, reads, ...(hv ? { heap: hv } : {}),
+          kind: e.k, line, note, stack: st, out, reads, ...(hv ? { heap: hv } : {}), ...(fs ? { files: filesView(fs) } : {}),
           ...(fl !== undefined ? { fl } : {}), ...(e.k === 'cond' ? { br: e.value ? 'y' as const : 'n' as const } : {}),
           cn: open.length ? open[open.length - 1] : -1,
         });
@@ -235,7 +268,7 @@ export function traceOf(l: CodeListing): ExecSpec | null {
   if (frames.length < 2) return null;
   const last = frames[frames.length - 1];
   while (open.length) calls[open.pop()!].to = frames.length;
-  frames.push({ kind: 'end', line: {}, note: truncated ? `Aquí se corta el rastreo (más de ${MAX_FRAMES} pasos).` : 'Fin del programa.', stack: last.stack.slice(0, 1), out: last.out, reads: [], ...(last.heap ? { heap: { ...last.heap, vars: last.heap.vars.filter(x => !x.fn) } } : {}), fl: END_ID, cn: -1 });
+  frames.push({ kind: 'end', line: {}, note: truncated ? `Aquí se corta el rastreo (más de ${MAX_FRAMES} pasos).` : 'Fin del programa.', stack: last.stack.slice(0, 1), out: last.out, reads: [], ...(last.heap ? { heap: { ...last.heap, vars: last.heap.vars.filter(x => !x.fn) } } : {}), ...(last.files ? { files: last.files } : {}), fl: END_ID, cn: -1 });
   // Lo que regresa una función de listas se escribe con la lista completa (3 → 5 → NULL), como en la tabla de llamadas.
   calls.forEach((cn, k) => { const row = res.calls[k]; if (row?.retText) cn.ret = row.retText; else if (row && row.ret !== null && cn.ret === undefined) cn.ret = valStr(row.ret); });
   const spec: ExecSpec = { frames, truncated };

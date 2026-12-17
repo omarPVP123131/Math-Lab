@@ -2,7 +2,9 @@
 // errores de memoria), los listados en los cinco lenguajes, el diagrama de la memoria (acomodo, texto y SVG) y
 // los seis generadores: respuestas coherentes, listados en ASCII y, en la escritura, la solución oficial pasa
 // sus pruebas en C, C++, Java y Python mientras que el código inicial y una solución que no avanza, no.
-import { HeapError, listingOf, run, int, v, bin, pdecl, pset, lset, nset, free, pnew, pv, pl, nf, pcmp, NUL, type Program, type Stmt } from '../src/domain/programming/lang';
+import { HeapError, listingOf, run, int, v, bin, pdecl, pset, lset, nset, free, pnew, pv, pl, nf, pcmp, NUL, decl, set, step, print, ret, fopen, fclose, fprint, fread, feach, programOf, type Program, type Stmt } from '../src/domain/programming/lang';
+import { filesText } from '../src/domain/programming/files-view';
+import { filesHtml } from '../src/ui/components/files-diagram';
 import { heapView } from '../src/domain/programming/stepper';
 import { heapLayout, heapText } from '../src/domain/programming/heap-view';
 import { heapSvg } from '../src/ui/components/heap-diagram';
@@ -95,7 +97,7 @@ const heapErr = (p: Program) => { try { run(p); return null; } catch (e) { retur
 
 // ── Generadores ──
 const ids = GENERATORS.filter(g => (AREA_TOPICS.prog2 as readonly string[]).includes(g.topic)).map(g => g.id);
-ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write', 'veinticuatro tipos', ids);
+ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write,fa-trace,fa-file,fa-errors', 'veintisiete tipos', ids);
 const ascii = (s: string) => /^[\x09\x0a\x20-\x7e]*$/.test(s);
 for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   const tag = `${id}/${d}/${seed}`;
@@ -296,6 +298,55 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
   for (let s = 1; s < 120 && !iid; s++) { const a = makeExercise('bs-write', 3, s).answer; if (a.kind === 'code' && a.fn === 'insertar') iid = s; }
   const ie = makeExercise('bs-write', 3, iid);
   if (ie.answer.kind === 'code') ok(checkCode(ie.answer, ie.steps.find(x => x.code)!.code!.c.replace('x < raiz->dato', 'x > raiz->dato'), 'c').status === 'wrong', 'insertar al revés no pasa');
+}
+
+// ── Archivos de texto (0.65.0) ──
+{
+  const P = (main: Stmt[], funcs: Program['funcs'] = []): Program => ({ funcs, main });
+  const err = (p: Program, files: Record<string, string> = {}) => { try { run(p, { files }); return null; } catch (e) { return (e as Error).message; } };
+  const W = (h: string, path: string, xs: number[], mode: 'w' | 'a' = 'w') => [fopen(h, path, mode), ...xs.map(x => fprint(h, true, int(x))), fclose(h)];
+  // "w" vacía, "a" agrega (y crea), lo escrito llega al disco al cerrar.
+  ok(run(P(W('s', 'o.txt', [1, 2])), { files: { 'o.txt': '9\n' } }).files.get('o.txt') === '1\n2\n', 'archivos: "w" vacía el archivo');
+  ok(run(P(W('s', 'o.txt', [1, 2], 'a')), { files: { 'o.txt': '9\n' } }).files.get('o.txt') === '9\n1\n2\n', 'archivos: "a" escribe al final');
+  ok(run(P(W('s', 'nuevo.txt', [5], 'a'))).files.get('nuevo.txt') === '5\n', 'archivos: "a" crea el archivo');
+  const readBack = (late: boolean) => P([decl('int', ['x'], ['n', int(0)]), fopen('s', 'o.txt', 'w'), fprint('s', true, int(4)), ...(late ? [] : [fclose('s')]),
+    fopen('e', 'o.txt', 'r'), feach('e', ['x'], [step('n')]), fclose('e'), ...(late ? [fclose('s')] : []), print(true, v('n'))]);
+  ok(run(readBack(false)).out === '1\n' && run(readBack(true)).out === '0\n', 'archivos: leer antes de cerrar no ve el búfer');
+  ok(/no existe/.test(err(P([decl('int', ['x']), fopen('e', 'no.txt', 'r'), fread('e', 'x'), fclose('e')])) ?? ''), 'archivos: abrir para leer uno que no existe');
+  ok(/después del fin/.test(err(P([decl('int', ['x']), fopen('e', 'd.txt', 'r'), fread('e', 'x'), fread('e', 'x'), fclose('e')]), { 'd.txt': '1\n' }) ?? ''), 'archivos: leer de más');
+  ok(/sin cerrar/.test(err(P([fopen('s', 'o.txt', 'w')])) ?? ''), 'archivos: el programa termina sin cerrar');
+  ok(/sumar termina sin cerrar/.test(err(P([decl('int', ['t']), set('t', { k: 'call', f: 'sumar', args: [], t: 'int' })], [{ name: 'sumar', ret: 'int', params: [], body: [fopen('e', 'd.txt', 'r'), ret(int(0))] }]), { 'd.txt': '1\n' }) ?? ''), 'archivos: la función termina sin cerrar');
+  ok(/ya está abierto/.test(err(P([fopen('a', 'o.txt', 'w'), fopen('b', 'o.txt', 'a'), fclose('b'), fclose('a')])) ?? ''), 'archivos: dos variables escriben el mismo archivo');
+  ok(/ya se usó/.test(err(P([...W('s', 'o.txt', [1]), ...W('s', 'o.txt', [2], 'a')])) ?? ''), 'archivos: no se reutiliza la variable (en C y Java no compila)');
+  ok(/se abrió para leer/.test(err(P([fopen('e', 'd.txt', 'r'), fprint('e', true, int(1)), fclose('e')]), { 'd.txt': '1\n' }) ?? ''), 'archivos: escribir en uno abierto para leer');
+  ok(/más números/.test(err(P([decl('int', ['x']), fopen('e', 'd.txt', 'r'), fread('e', 'x'), fclose('e')]), { 'd.txt': '1 2\n' }) ?? ''), 'archivos: el renglón tiene más números');
+  // El rastreo: los archivos al empezar, el búfer y lo guardado al cerrar.
+  const tp = P([fopen('s', 'o.txt', 'a'), fprint('s', true, int(7)), fclose('s')]);
+  const tr = traceOf(listingOf(tp, { files: { 'o.txt': '1\n' } }))!;
+  const fv = (i: number) => tr.frames[i].files?.find(f => f.name === 'o.txt');
+  ok(fv(0)?.lines.join() === '1' && !fv(0)!.open.length, 'rastreo: archivos al empezar', fv(0));
+  const k = tr.frames.findIndex(f => f.files?.some(x => x.pending.length));
+  ok(k > 0 && fv(k)!.pending.join() === '7' && fv(k)!.lines.join() === '1' && fv(k)!.open[0]?.mode === 'a', 'rastreo: lo escrito queda en el búfer', fv(k));
+  ok(fv(tr.frames.length - 1)?.lines.join() === '1,7' && /búfer/.test(tr.frames[tr.frames.length - 2].note ?? ''), 'rastreo: al cerrar se guarda', tr.frames.slice(-2).map(f => f.note));
+  // Vistas: texto (lectores de pantalla y modo sin interfaz) y HTML.
+  const view = { name: 'd.txt', lines: ['3', '4'], pending: ['5'], open: [{ h: 'e', mode: 'r' as const, at: 1 }] };
+  const txt = filesText([view]).join('\n');
+  ok(/sigue el renglón 2/.test(txt) && /4 {3}<- sigue/.test(txt) && /búfer.*5/.test(txt), 'archivos: texto', txt);
+  const html = filesHtml([view], [{ ...view, lines: ['3'], pending: [] }]);
+  ok(/class="fv-ln next ch"/.test(html) && /fv-pend/.test(html) && /fin del archivo/.test(html) && /<code>e<\/code> lee/.test(html), 'archivos: HTML con renglón siguiente, cambio y búfer', html);
+  ok(filesHtml([]).includes('Todavía no hay archivos'), 'archivos: sin archivos');
+  // Generadores: los archivos del enunciado, la respuesta de fa-file es el archivo final y fa-errors usa todas las clases.
+  const kinds = new Set<string>();
+  for (const id of ['fa-trace', 'fa-file', 'fa-errors']) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+    const tag = `${id}/${d}/${seed}`;
+    const ex = makeExercise(id, d, seed);
+    const info = programOf(ex.code!);
+    if (info?.files) ok(JSON.stringify(ex.files?.map(f => f.name)) === JSON.stringify(Object.keys(info.files)), `los archivos se muestran ${tag}`);
+    if (id === 'fa-file' && ex.answer.kind === 'output') ok(run(info!.prog, { files: info!.files ?? {} }).files.get('salida.txt')!.replace(/\n+$/, '') === ex.answer.expected && ex.answer.label === 'Contenido de salida.txt', `fa-file: la respuesta es el archivo ${tag}`);
+    if (ex.answer.kind === 'output' || info) ok(ex.steps.find(s => s.exec)?.exec?.frames.some(f => f.files?.length), `el rastreo muestra los archivos ${tag}`);
+    if (id === 'fa-errors' && ex.answer.kind === 'choice') { const a = ex.answer; kinds.add(a.options.find(o => o.id === a.correct)!.label); }
+  }
+  ok(kinds.size === 5, 'fa-errors: las cinco clases aparecen', [...kinds]);
 }
 
 console.log(`programación 2: ${checks} comprobaciones, ${fails} fallos`);

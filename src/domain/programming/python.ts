@@ -89,6 +89,7 @@ export function py(e: Expr): string {
     case 'nf': return `${pyP(e.p)}.${e.f}`;
     case 'pcmp': return `${pyP(e.a)} ${e.op === '==' ? 'is' : 'is not'} ${pyP(e.b)}`;
     case 'pa': return pyP(e.p);
+    case 'fnext': case 'fhas': return no('lee un archivo número por número');
     case 'bin': {
       const p = PP[e.op];
       if (p === 4) {
@@ -136,7 +137,9 @@ const stepText = (target: string, t: Ty | undefined, op: '++' | '--') =>
 
 const pyStr = (s: string) => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n');
 
-function printPy(s: Extract<Stmt, { k: 'print' }>): string {
+function printPy(s: { parts: (string | Expr)[]; nl: boolean }, file?: string): string {
+  // En un archivo (0.65.0): el mismo print con file=h al final.
+  if (file !== undefined) { const t = printPy(s); return t === 'print()' ? `print(file=${file})` : `${t.slice(0, -1)}, file=${file})`; }
   const parts = s.parts.filter(p => p !== '');
   const end = s.nl ? '' : ', end=""';
   if (!parts.length) return s.nl ? 'print()' : 'print(end="")';
@@ -155,6 +158,8 @@ function assigned(body: Stmt[], out = new Set<string>()): Set<string> {
     if (s.k === 'decl') s.vars.forEach(x => out.add(x.name));
     if (s.k === 'if') { assigned(s.then, out); assigned(s.els ?? [], out); }
     if (s.k === 'while' || s.k === 'do') assigned(s.body, out);
+    if (s.k === 'fread') s.names.forEach(n => out.add(n));
+    if (s.k === 'feach') { s.names.forEach(n => out.add(n)); assigned(s.body, out); }
     if (s.k === 'for') { if (s.init) assigned([s.init], out); if (s.upd) assigned([s.upd], out); assigned(s.body, out); }
     if (s.k === 'switch') s.cases.forEach(c => assigned(c.body, out));
   }
@@ -204,6 +209,11 @@ function block(body: Stmt[], ind: string, loop: Loop | null): string[] {
 }
 /** Líneas de una instrucción; con marcas de rastreo, la primera lleva la de la instrucción. */
 function stmt(s: Stmt, ind: string, loop: Loop | null): string[] {
+  // for linea in h: lleva la marca de la condición; la lectura del renglón, la de la instrucción (0.65.0).
+  if (s.k === 'feach') {
+    const take = s.names.length === 1 ? `${s.names[0]} = int(linea)` : `${s.names.join(', ')} = map(int, linea.split())`;
+    return [`${mkc(s)}${ind}for linea in ${s.h}:`, `${mk(s)}${ind}${I}${take}`, ...block(s.body, ind + I, { before: [], doWhile: false }).filter(l => l.trim() !== 'pass')];
+  }
   return markFirst(s, stmt0(s, ind, loop));
 }
 function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
@@ -253,6 +263,11 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
     case 'ret': return line(s.e ? `return ${py(s.e)}` : 'return');
     case 'exec': return line(`${s.f}(${s.args.map(py).join(', ')})`);
     case 'read': return line(`${s.name} = int(input())`);
+    case 'fopen': return line(`${s.h} = open(${s.pvar ? s.path : `"${pyStr(s.path)}"`}, "${s.mode}")`);
+    case 'fclose': return line(`${s.h}.close()`);
+    case 'fprint': return line(printPy(s, s.h));
+    case 'fread': return line(s.names.length === 1 ? `${s.names[0]} = int(${s.h}.readline())` : `${s.names.join(', ')} = map(int, ${s.h}.readline().split())`);
+    case 'feach': return no('feach se escribe en stmt');
     case 'arr': return line(s.init ? `${s.name} = [${s.init.join(', ')}]` : `${s.name} = [0] * ${s.size}`);
     case 'str': return line(`${s.name} = "${pyStr(s.value)}"`);
     case 'aset': return line(assign(`${s.name}[${py(s.i)}]`, 'int', s.op, s.e));

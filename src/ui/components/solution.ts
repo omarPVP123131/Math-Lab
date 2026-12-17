@@ -7,6 +7,7 @@ import { vennSvg } from './venn';
 import { sagittalSvg } from './sagittal';
 import { digraphSvg } from './digraph';
 import { flowchartSvg } from './flowchart';
+import { filesHtml } from './files-diagram';
 import { heapSvg } from './heap-diagram';
 import { plotSvg } from './plot';
 import { icon } from '../icons';
@@ -49,6 +50,7 @@ export function Solution(ex: Exercise, lang: CodeLang = 'c', onLang: (l: CodeLan
       s.arrows ? h('div', { class: 'sv', html: sagittalSvg(s.arrows) }) : null,
       s.graph ? h('div', { class: 'sv', html: digraphSvg(s.graph) }) : null,
       s.heap ? focusableWhenScrollable(h('div', { class: 'sv sv-heap', html: heapSvg(s.heap) }), 'Memoria (desplazable con las flechas)') : null,
+      s.files ? h('div', { class: 'sv sv-files', html: filesHtml(s.files) }) : null,
       s.flow ? (() => { const el = h('div', { class: 'sv', html: flowchartSvg(s.flow) }); el.querySelectorAll<HTMLElement>('.flow-scroll').forEach(x => focusableWhenScrollable(x, 'Diagrama de flujo (desplazable con las flechas)')); return el; })() : null,
       s.plot ? h('div', { class: 'sv' }, h('div', { class: 'plot-wrap' }, h('div', { html: plotSvg(s.plot) }),
         h('a', { class: 'plot-open', href: graphHash(plotToLines(s.plot)), target: '_blank', rel: 'noopener', html: `${icon('graph', 15)}<span>Abrir en la graficadora</span><span class="sr-only"> (en otra pestaña)</span>` }))) : null,

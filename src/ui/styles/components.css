@@ -1028,3 +1028,35 @@ pre.code.stp-code .ln.cur { background: color-mix(in srgb, var(--warn) 22%, tran
 .fm-text { margin: .25rem 0 0; font-size: .95rem; line-height: 1.55; }
 .fm-dialog { width: min(860px, 96vw); }
 @media (max-width: 640px) { .help.fm-dialog { width: 100vw; max-width: 100vw; } }
+
+/* Archivos de texto (Programación 2, Unidad 5, 0.65.0) */
+.stp-files, .sv-files { margin-bottom: .5rem; }
+.fv { display: flex; flex-wrap: wrap; gap: .6rem; }
+.fv-file { flex: 1 1 11rem; min-width: 0; max-width: 100%; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: var(--panel-2); padding: .4rem .5rem .45rem; }
+.fv-file.open { border-color: var(--accent); }
+.fv-head { margin: 0 0 .3rem; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; font-size: .82rem; }
+.fv-name { font-weight: 700; }
+.fv-tag { border-radius: 999px; padding: 0 .45rem; background: var(--accent-soft); color: var(--accent-strong); font-size: .76rem; white-space: nowrap; }
+.fv-tag.fv-w, .fv-tag.fv-a { background: var(--warn-bg); color: var(--warn-ink); }
+.fv-tag.fv-closed { background: transparent; color: var(--muted); border: 1px solid var(--line-2); }
+.fv-fn { color: var(--muted); }
+.fv-lines { list-style: none; margin: 0; padding: 0; font: 13px/1.5 ui-monospace, Menlo, monospace; }
+.fv-ln, .fv-eof { display: flex; gap: .45rem; padding: 0 .25rem; border-radius: 4px; position: relative; }
+.fv-ln code { white-space: pre; overflow-x: auto; }
+.fv-n { min-width: 1.4em; text-align: right; color: var(--muted); user-select: none; }
+.fv-ln.done code { color: var(--muted); }
+.fv-ln.next, .fv-eof.next { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.fv-ln.next .fv-n::before, .fv-eof.next .fv-n::before { content: '▸'; color: var(--accent-strong); margin-right: .1em; }
+.fv-eof { color: var(--muted); font-style: italic; font-family: var(--font); font-size: .78rem; }
+.fv-ln.ch { background: var(--ok-bg); }
+.fv-ln.ch code { color: var(--ok-ink); font-weight: 700; }
+.fv-ln.pend code { font-style: italic; }
+.fv-none { color: var(--muted); font-family: var(--font); font-size: .8rem; }
+.fv-buf { margin: .3rem 0 .1rem; font-size: .76rem; color: var(--warn-ink); }
+.fv-pend { border-left: 2px dashed var(--warn); padding-left: .2rem; }
+.fv-empty { margin: .2rem 0; color: var(--muted); font-size: .88rem; }
+/* En el enunciado y la solución todos los archivos están cerrados: lado a lado y sin la etiqueta «cerrado». */
+.ex-figure.sv-files, .sv.sv-files { display: block; }
+.sv-files .fv { justify-content: center; }
+.sv-files .fv-file { flex: 0 1 14rem; }
+.sv-files .fv-closed { display: none; }

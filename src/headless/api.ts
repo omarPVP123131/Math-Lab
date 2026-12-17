@@ -2,6 +2,7 @@
 // Funciones puras sobre las capas core, domain y checking. No usa el DOM ni APIs de Node.
 import { flowText } from '../domain/programming/flow';
 import { heapText } from '../domain/programming/heap-view';
+import { filesText } from '../domain/programming/files-view';
 import { answerKindsOf, byId, byTopic, GENERATORS, makeExercise } from '../domain/registry';
 import { DIFFICULTIES, DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER, type AnswerSpec, type ChoiceOption, type Difficulty, type Exercise, type Topic, type VennSpec, type ArrowSpec, type GraphSpec, type CodeListing, type TableSpec, type ExecSpec } from '../domain/types';
 import { answerFields, answerKeys, graphRoles, proofPart } from '../domain/answer-fields';
@@ -125,6 +126,8 @@ export interface ExerciseView {
   flow?: string[];
   /** memoria con nodos del enunciado (Programación 2), en texto: una fila de nodos por renglón y los apuntadores */
   heap?: string[];
+  /** archivos de texto al empezar (Programación 2, 0.65.0) */
+  files?: string[];
   /** fragmento para escuchar (Teoría musical): el modo sin interfaz no reproduce sonido, así que se dan sus notas */
   audio?: string;
   /** programa del enunciado (Programación 1): el mismo en C, C++ y Java, y en Python y Rust si tienen versión (py y rs; si no, noPy y noRs dicen por qué) */
@@ -184,6 +187,7 @@ export function exerciseView(ex: Exercise, attempt?: Attempt, webBase?: string):
   if (ex.staff) view.staff = describeStaff(ex.staff);
   if (ex.flow) view.flow = flowText(ex.flow);
   if (ex.heap) view.heap = heapText(ex.heap);
+  if (ex.files) view.files = filesText(ex.files);
   if (ex.audio) view.audio = describeAudio(ex.audio);
   if (ex.code) view.code = ex.code;
   if (webBase) view.webUrl = `${webBase.replace(/#.*$/, '').replace(/\/?$/, '/')}#${id}`;
@@ -287,18 +291,20 @@ export interface GraphView {
  * `trace`: rastreo paso a paso del programa (desde 0.49.0): en cada paso, la línea del listado en C (desde 1)
  * y qué pasa; en la interfaz se ve además la pila, los arreglos y la salida.
  */
-export interface TraceView { steps: number; shown: number; rows: { line?: number; note: string }[] }
+/** `files`: los archivos al terminar el programa (Programación 2, 0.65.0). */
+export interface TraceView { steps: number; shown: number; rows: { line?: number; note: string }[]; files?: string[] }
 export interface StepView {
   n: number; text: string; math?: string; venn?: VennView[]; arrows?: ArrowsView; graph?: GraphView; table?: TableSpec;
   code?: CodeListing; byLang?: Partial<Record<'cpp' | 'java' | 'py' | 'rs', { text?: string; table?: TableSpec }>>; staff?: string; audio?: string;
-  trace?: TraceView; flow?: string[]; heap?: string[];
+  trace?: TraceView; flow?: string[]; heap?: string[]; files?: string[];
 }
 
 /** Pasos del rastreo que se devuelven como máximo (los demás se omiten). */
 const TRACE_ROWS = 200;
 function traceView(e: ExecSpec): TraceView {
   const rows = e.frames.slice(0, TRACE_ROWS).map(f => ({ ...(f.line.c !== undefined ? { line: f.line.c + 1 } : {}), note: f.note || 'Se ejecuta la línea.' }));
-  return { steps: e.frames.length, shown: rows.length, rows };
+  const last = e.frames.at(-1)?.files;
+  return { steps: e.frames.length, shown: rows.length, rows, ...(last ? { files: filesText(last) } : {}) };
 }
 export interface SolutionView { id: string; answer: string; steps: StepView[] }
 
@@ -351,6 +357,7 @@ export function solutionView(ex: Exercise): SolutionView {
       ...(s.staff ? { staff: describeStaff(s.staff, true) } : {}),
       ...(s.flow ? { flow: flowText(s.flow) } : {}),
       ...(s.heap ? { heap: heapText(s.heap) } : {}),
+      ...(s.files ? { files: filesText(s.files) } : {}),
       ...(s.audio ? { audio: describeAudio(s.audio) } : {}),
       ...(s.exec ? { trace: traceView(s.exec) } : {}),
     })),

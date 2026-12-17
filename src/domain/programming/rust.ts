@@ -176,6 +176,7 @@ export function rs(e: Expr): string {
       });
       return `${oref(e.o)}.${e.m}(${callArgs(m, e.args, owner)})`;
     }
+    case 'fnext': case 'fhas': return no('lee un archivo número por número');
     case 'bin': {
       const p = PR[e.op];
       if (p === 9) {
@@ -281,6 +282,9 @@ function mutSet(body: unknown): Set<string> {
   const reads = new Map<string, number>();
   walk(body, o => { if (o.k === 'read') reads.set(o.name as string, (reads.get(o.name as string) ?? 0) + 1); });
   walk(body, o => { if (o.k === 'while' || o.k === 'do' || o.k === 'for') walk(o.body, q => { if (q.k === 'read') reads.set(q.name as string, 2); }); });
+  // Archivos (0.65.0): lo que se lee de un renglón cuenta como un Leer; dentro de un ciclo (o en feach), como varios.
+  walk(body, o => { if (o.k === 'fread') for (const n of o.names as string[]) reads.set(n, (reads.get(n) ?? 0) + 1); if (o.k === 'feach') for (const n of o.names as string[]) reads.set(n, 2); });
+  walk(body, o => { if (o.k === 'while' || o.k === 'do' || o.k === 'for' || o.k === 'feach') walk(o.body, q => { if (q.k === 'fread') for (const n of q.names as string[]) reads.set(n, 2); }); });
   for (const [n, c] of reads) if (c > 1) w.add(n);
   if (Array.isArray(body)) heapMut(body as Stmt[], w);
   const links: [string, string][] = [];
@@ -345,7 +349,7 @@ function checkBorrows(body: Stmt[]): void {
   });
 }
 const nested = (s: Stmt): Stmt[][] =>
-  s.k === 'if' ? [s.then, s.els ?? []] : s.k === 'while' || s.k === 'do' || s.k === 'for' ? [s.body] : s.k === 'switch' ? s.cases.map(c => c.body) : [];
+  s.k === 'if' ? [s.then, s.els ?? []] : s.k === 'while' || s.k === 'do' || s.k === 'for' || s.k === 'feach' ? [s.body] : s.k === 'switch' ? s.cases.map(c => c.body) : [];
 
 /** Variables que necesitan mut (se modifican, o se prestan con &mut). */
 let MUTV = new Set<string>();
@@ -632,6 +636,11 @@ function loopBlock(body: Stmt[], ind: string, loop: Loop | null): string[] {
 }
 /** Líneas de una instrucción; con marcas de rastreo, la primera lleva la de la instrucción. */
 function stmt(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
+  // while let Some(Ok(linea)) = h.next() lleva la marca de la condición; la lectura del renglón, la de la instrucción (0.65.0).
+  if (s.k === 'feach') {
+    const take = s.names.length === 1 ? [`${s.names[0]} = linea.trim().parse().unwrap();`] : ['let campos = numeros(&linea);', ...s.names.map((n, k) => `${n} = campos[${k}];`)];
+    return [`${mkc(s)}${ind}while let Some(Ok(linea)) = ${s.h}.next() {`, ...take.map((t, k) => `${k ? '' : mk(s)}${ind}${I}${t}`), ...loopBlock(s.body, ind + I, { before: [], doWhile: false }), `${ind}}`];
+  }
   return markFirst(s, stmt0(s, ind, loop, next));
 }
 function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
@@ -733,6 +742,25 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
     }
     case 'exec': return line(`${rs({ k: 'call', f: s.f, args: s.args, t: 'int' })};`);
     case 'read': return line(`${s.name} = leer_entero();`);
+    case 'fopen': {
+      // Leer: las líneas de un BufReader; escribir: un BufWriter (guarda lo escrito en memoria hasta cerrarlo, como los demás lenguajes).
+      const path = s.pvar ? s.path : `"${s.path}"`;
+      if (s.mode === 'r') return line(`let mut ${s.h} = BufReader::new(File::open(${path}).unwrap()).lines();`);
+      return line(`let mut ${s.h} = BufWriter::new(${s.mode === 'w' ? `File::create(${path})` : `OpenOptions::new().append(true).create(true).open(${path})`}.unwrap());`);
+    }
+    case 'fclose': return line(`drop(${s.h});`);
+    case 'fprint': {
+      const parts = s.parts.filter(p => p !== '');
+      if (!parts.length) return s.nl ? line(`writeln!(${s.h}).unwrap();`) : [];
+      const fmt = parts.map(p => (typeof p === 'string' ? rsStr(p) : '{}')).join('');
+      const args = parts.filter((p): p is Expr => typeof p !== 'string').map(rs);
+      return line(`${s.nl ? 'writeln!' : 'write!'}(${s.h}, "${fmt}"${args.map(a => `, ${a}`).join('')}).unwrap();`);
+    }
+    case 'fread': {
+      if (s.names.length === 1) return line(`${s.names[0]} = ${s.h}.next().unwrap().unwrap().trim().parse().unwrap();`);
+      return [`${ind}let campos = numeros(&${s.h}.next().unwrap().unwrap());`, ...s.names.map((n, k) => `${ind}${n} = campos[${k}];`)];
+    }
+    case 'feach': return no('feach se escribe en stmt');
     case 'arr': return line(s.init ? `let ${mutKw(s.name)}${s.name} = [${s.init.join(', ')}];` : `let ${mutKw(s.name)}${s.name} = [0; ${s.size}];`);
     case 'str': return line(`let ${s.name} = "${s.value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}";`);
     case 'aset': return line(assign(`${s.name}[${ix(s.i)}]`, 'int', s.op, s.e));
@@ -874,9 +902,19 @@ export function emitRust(p: Program, full = true): string {
   const main = ['fn main() {', ...block(p.main, I, null), '}'];
   // Leer del teclado: una función auxiliar que lee un renglón y lo convierte en i32.
   const reader = has(p, o => o.k === 'read') ? ['use std::io::{self, Write};', '', 'fn leer_entero() -> i32 {', `${I}io::stdout().flush().unwrap();`, `${I}let mut linea = String::new();`, `${I}io::stdin().read_line(&mut linea).unwrap();`, `${I}linea.trim().parse().unwrap()`, '}', ''] : [];
+  // Archivos (0.65.0): solo lo que se usa de std::fs y std::io; numeros() separa los enteros de un renglón.
+  const fileUse: string[] = [];
+  if (has(p, o => o.k === 'fopen')) {
+    if (reader.length) no('lee del teclado y de un archivo');
+    const rd = has(p, o => o.k === 'fopen' && o.mode === 'r'), wr = has(p, o => o.k === 'fopen' && o.mode !== 'r'), ap = has(p, o => o.k === 'fopen' && o.mode === 'a');
+    const io = [...(rd ? ['BufRead', 'BufReader'] : []), ...(wr ? ['BufWriter', 'Write'] : [])];
+    fileUse.push(ap ? 'use std::fs::{File, OpenOptions};' : 'use std::fs::File;', `use std::io::{${io.join(', ')}};`, '');
+    if (has(p, o => (o.k === 'fread' || o.k === 'feach') && (o.names as string[]).length > 1)) fileUse.push('fn numeros(linea: &str) -> Vec<i32> {', `${I}linea.split_whitespace().map(|t| t.parse().unwrap()).collect()`, '}', '');
+  }
   const note: string[] = [];
+  if (fileUse.length) note.push('// En Rust un archivo se cierra solo cuando su variable deja de existir; drop lo cierra antes.');
   if (has(p, o => o.t === 'int&' || o.k === 'box')) note.push('// En Rust, un i32 por referencia es &mut i32: dentro se usa como *x y se pasa como &mut a.');
   if (has(p, o => o.k === 'pnew' || o.k === 'pdecl')) note.push('// En Rust un apuntador a un nodo es Option<Box<Nodo>>: None es NULL y cada nodo tiene un', '// solo propietario (owner). La memoria se libera sola cuando el propietario deja de existir\n// (o con drop).');
   if (has(p, o => o.k === 'salias' || o.k === 'scopy' || o.k === 'sval' || o.t === 'S&')) note.push('// Con #[derive(Clone, Copy)], q = p copia la estructura (como en C); &mut p es otro nombre para p.');
-  return [...note, ...(note.length ? [''] : []), ...reader, ...structs, ...funcs, ...main].join('\n');
+  return [...note, ...(note.length ? [''] : []), ...reader, ...fileUse, ...structs, ...funcs, ...main].join('\n');
 }

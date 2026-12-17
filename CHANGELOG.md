@@ -6,6 +6,27 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.65.0] — 2026-12-17
+
+**Programación 2: Unidad 5, archivos de texto.** Un tema y tres tipos nuevos (256 tipos en 65 temas), con cada archivo visible en el rastreo paso a paso: sus renglones, el que sigue al leer, lo que espera en el búfer y quién lo tiene abierto.
+
+### Añadido
+
+- **Unidad 5. Archivos de texto** (primera parte), con los cuatro niveles en cada tipo:
+  - **Leer archivos de texto** (`fa-trace`): qué imprime un programa que lee `datos.txt` (el enunciado muestra los archivos): un primer renglón que dice cuántos números siguen, leer hasta el final del archivo, registros de dos o tres números por renglón y escribir `salida.txt`, cerrarlo y volver a leerlo. Las trampas: sumar también el renglón de la cantidad, cambiar `>` por `>=`, abrir con `"a"` en lugar de `"w"` y leer antes de cerrar (la lectura no ve nada).
+  - **Escribir archivos de texto** (`fa-file`): qué contiene `salida.txt` al terminar: un ciclo que escribe un renglón por vuelta (la trampa es olvidar el salto de línea), abrir con `"w"` o con `"a"` un archivo que ya tenía algo, copiar solo algunos registros de otro archivo y varias aperturas seguidas con `"w"` y `"a"`. La respuesta se escribe renglón por renglón, como en la salida de un programa.
+  - **Errores con archivos** (`fa-errors`): el enunciado dice qué debería hacer el programa y se elige su error: abrir para leer un archivo que no existe, leer más renglones de los que tiene, leer lo escrito antes de cerrar el archivo (sigue en el búfer), abrir con `"w"` uno que debía conservar, o ninguno; también con una función que suma el archivo después de escribirlo y de agregarle más.
+- **Archivos en el intérprete y en los cinco lenguajes:** abrir con `"r"`, `"w"` o `"a"`, escribir, leer un renglón, leer hasta el final y cerrar. En C, `fopen`, `fprintf`, `fscanf` y `fclose`; en C++, `ifstream` y `ofstream`; en Java, `Scanner` y `PrintWriter` (con `throws IOException`); en Python, `open`, `for linea in archivo` y `print(..., file=...)`; en Rust, `BufReader` y `BufWriter` con `drop` para cerrar. Lo escrito llega al disco al cerrar el archivo, igual que en los cinco lenguajes con archivos pequeños. El intérprete detiene el programa si abre para leer un archivo que no existe, lee después del final, escribe en uno abierto para leer o termina sin cerrar un archivo.
+- **Vista de los archivos:** cada archivo como una hoja con sus renglones numerados; en el rastreo, quién lo tiene abierto y para qué (lee, escribe, agrega), una flecha en el renglón que sigue al leer (lo ya leído, atenuado), el fin del archivo, lo que espera en el búfer (con «vacío en el disco» mientras no se cierra) y lo que cambió en verde. En el enunciado y en el modo sin interfaz, los archivos al empezar; en el modo sin interfaz, también los archivos al terminar el rastreo.
+- La verificación con compiladores reales crea los archivos del enunciado en una carpeta por programa y compara los archivos que quedan con los del intérprete (en Java, cada programa con archivos en su propia máquina virtual); los programas de `fa-errors` que se detienen a propósito solo se compilan.
+- Las pruebas de flujo (`test:flow`) y de la vista (`test:visual`) ahora corren en la integración continua.
+- Glosario del tema (modo de apertura, búfer, fin del archivo), resumen del tema, pruebas del intérprete con archivos, del rastreo y de las vistas, y en el navegador (`programacion2.spec.ts`).
+
+### Cambiado
+
+- El README lista todos los temas de Programación 2 (faltaban los de recursión y árboles).
+- El temario de Programación 2 deja para 0.66.0 los archivos binarios (C y C++), los registros con nombres y la escritura de funciones con archivos.
+
 ## [0.64.0] — 2026-12-17
 
 **Programación 2: Unidad 4, árboles binarios y de búsqueda.** Dos temas y seis tipos nuevos (253 tipos en 64 temas), con el árbol dibujado paso a paso.
@@ -1763,7 +1784,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.64.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.65.0...HEAD
+[0.65.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.64.0...v0.65.0
 [0.64.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.63.0...v0.64.0
 [0.63.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.62.0...v0.63.0
 [0.62.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.61.0...v0.62.0

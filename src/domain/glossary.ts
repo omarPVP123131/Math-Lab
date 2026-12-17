@@ -2028,6 +2028,21 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'El sucesor de un nodo es el mínimo de su subárbol derecho: el siguiente dato en orden. Para eliminar un nodo con dos hijos se copia el dato del sucesor y se elimina el sucesor, que tiene a lo más un hijo.',
     textPattern: /\bsucesor\b/i,
   },
+  {
+    id: 'fa-mode', section: 'files', tex: R`\texttt{"r" "w" "a"}`, name: 'Modo de apertura de un archivo',
+    meaning: 'Con "r" el archivo se lee desde el principio (y debe existir). Con "w" se escribe: el archivo queda vacío en cuanto se abre, y si no existe se crea. Con "a" también se escribe, pero se conserva lo que tenía y lo nuevo va al final.',
+    textPattern: /"w"|"a"/,
+  },
+  {
+    id: 'fa-buffer', section: 'files', tex: R`\text{búfer}`, name: 'Búfer de un archivo',
+    meaning: 'Memoria donde se junta lo que se escribe en un archivo abierto. Llega al disco al cerrar el archivo (o cuando el búfer se llena): quien lee el archivo antes de cerrarlo no ve lo que se escribió.',
+    textPattern: /\bbúfer\b/i,
+  },
+  {
+    id: 'fa-eof', section: 'files', tex: R`\text{fin de archivo}`, name: 'Fin del archivo',
+    meaning: 'Cuando ya se leyeron todos los renglones, la siguiente lectura no encuentra nada. Un ciclo que lee hasta el final se detiene ahí; leer de más es un error.',
+    textPattern: /\bfinal del archivo\b|\bfin del archivo\b/i,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

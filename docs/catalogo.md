@@ -5933,6 +5933,76 @@ int minimo(struct Nodo *raiz) {
 `.
 - `lang`: El lenguaje del código: "c", "cpp", "java" o "py" (Python) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`.
 
+## Archivos de texto
+
+Notación del tema: [glosario](glosario.md#archivos-de-texto).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `fa-trace` | Leer archivos de texto | Salida de un programa (texto, línea por línea) |
+| `fa-file` | Escribir archivos de texto | Salida de un programa (texto, línea por línea) |
+| `fa-errors` | Errores con archivos | Opción múltiple |
+
+### Leer archivos de texto (`fa-trace`)
+
+Qué imprime un programa que lee un archivo de texto con números: con un primer renglón que dice cuántos siguen (básico), leyendo hasta el final del archivo (normal), con registros de varios números por renglón (intermedio) y escribiendo un archivo, cerrándolo y volviéndolo a leer (difícil).
+
+**Ejemplo, nivel Básico** — `fa-trace/1/7`
+
+> ¿Qué imprime el programa? Al empezar, el archivo `datos.txt` tiene lo que se muestra.
+
+Respuesta: $\begin{array}{l}\texttt{suma~=~15}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `fa-trace/4/7`
+
+> ¿Qué imprime el programa? Al empezar, los archivos `datos.txt` y `salida.txt` tienen lo que se muestra.
+
+Respuesta: $\begin{array}{l}\texttt{renglones~=~3} \\ \texttt{total~=~31}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Escribir archivos de texto (`fa-file`)
+
+Qué contiene un archivo de texto cuando termina el programa: un ciclo que escribe un renglón por vuelta (básico), abrirlo con "w" (lo vacía) o con "a" (escribe al final) cuando ya tenía algo (normal), copiar solo algunos registros de otro archivo (intermedio) y varias aperturas seguidas con "w" y "a" (difícil).
+
+**Ejemplo, nivel Básico** — `fa-file/1/7`
+
+> ¿Qué contiene `salida.txt` cuando termina el programa? Al empezar, `salida.txt` no existe.
+
+Respuesta: $\begin{array}{l}\texttt{1~1} \\ \texttt{2~4} \\ \texttt{3~9}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `fa-file/4/7`
+
+> ¿Qué contiene `salida.txt` cuando termina el programa? Al empezar, `salida.txt` tiene lo que se muestra.
+
+Respuesta: $\begin{array}{l}\texttt{7} \\ \texttt{3}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Errores con archivos (`fa-errors`)
+
+Identificar el error de un programa con archivos de texto (abrir para leer un archivo que no existe, leer más renglones de los que tiene, leer lo escrito antes de cerrar el archivo o abrir con "w" uno que debía conservar) o ver que no tiene: al sumar un archivo con su cantidad en el primer renglón (básico), también al agregar a un registro y volver a leerlo (normal e intermedio) y con una función que suma el archivo después de escribirlo y de agregarle más (difícil).
+
+**Ejemplo, nivel Básico** — `fa-errors/1/7`
+
+> - Al empezar, en la carpeta del programa está `datos.txt`, con lo que se muestra.
+>
+> El programa debería sumar los números de `datos.txt`, cuyo primer renglón dice cuántos siguen. ¿Qué error tiene?
+
+Respuesta: $\text{Archivo inexistente}$ · 1 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `fa-errors/4/7`
+
+> - Al empezar, la carpeta del programa no tiene archivos.
+>
+> El programa debería escribir 1, 9 en `lista.txt`, imprimir su suma, agregar 7, 5 al final e imprimir la suma de todo (10 y luego 22). ¿Qué error tiene?
+
+Respuesta: $\text{Borra con w}$ · 3 pasos de solución · 2 pistas
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

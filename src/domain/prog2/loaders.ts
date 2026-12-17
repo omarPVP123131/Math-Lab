@@ -10,4 +10,5 @@ export const prog2Loaders: Record<Prog2Topic, () => Promise<readonly Generator[]
   divide: () => import('./divide').then(m => m.divideGenerators),
   trees: () => import('./trees').then(m => m.treesGenerators),
   bst: () => import('./bst').then(m => m.bstGenerators),
+  files: () => import('./files').then(m => m.filesGenerators),
 };

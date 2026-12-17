@@ -15,6 +15,7 @@ import { esc, rich } from '../adapters/katex';
 import { announce, focusableWhenScrollable, speechFromHtml } from '../a11y';
 import { highlight, onPsShown, VIEW_LABEL, viewFor } from './code-view';
 import { heapSvg } from './heap-diagram';
+import { filesHtml } from './files-diagram';
 import { flowchartSvg } from './flowchart';
 import { callTreeSvg, callTreeText } from './call-tree';
 import { callTreeMark, fitTree, flowMark } from './diagram-marks';
@@ -82,6 +83,8 @@ export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el
   const bars = spec.bars ? h('div', { class: 'stp-bars' }) : null;
   // Programación 2: los nodos del montón como cajas y flechas.
   const heap = frames.some(f => f.heap) ? h('div', { class: 'stp-heap' }) : null;
+  // Programación 2 (0.65.0): los archivos de texto, con sus renglones, el búfer y quién los tiene abiertos.
+  const filesBox = frames.some(f => f.files) ? h('div', { class: 'stp-files' }) : null;
   const out = h('pre', { class: 'stp-out', id: `${uid}-out` });
 
   // Diagramas (0.63.0)
@@ -224,6 +227,7 @@ export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el
       + '</section>').join('');
     if (bars) bars.innerHTML = barsHtml(f, prev, now, reads);
     if (heap) heap.innerHTML = f.heap ? heapSvg(f.heap, prevF?.heap) : '<p class="hp-empty">No hay nodos en el montón.</p>';
+    if (filesBox) filesBox.innerHTML = filesHtml(f.files ?? [], prevF?.files);
     out.textContent = f.out || ' ';
     if (flows.length) {
       // El diagrama sigue a la ejecución cuando pasa a otra función.
@@ -272,6 +276,8 @@ export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el
     h('div', { class: 'stp-body' },
       h('div', { class: 'stp-left' }, h('div', { class: 'stp-pane stp-pane-code' }, codeNote, pre)),
       h('div', { class: 'stp-right' },
+        filesBox ? h('p', { class: 'stp-h' }, 'Archivos') : null,
+        filesBox ? focusableWhenScrollable(filesBox, 'Archivos (desplazable con las flechas)') : null,
         h('p', { class: 'stp-h' }, heap ? 'Memoria' : 'Memoria (pila de llamadas)'),
         legend,
         bars,

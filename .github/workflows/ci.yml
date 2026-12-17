@@ -66,6 +66,10 @@ jobs:
         run: npm run test:programming
       - name: Programación 2 (memoria dinámica, listas enlazadas y diagrama de la memoria)
         run: npm run test:prog2
+      - name: Diagramas de flujo de Introducción (mismo árbol que el pseudocódigo, camino resaltado, ancho de celular)
+        run: npm run test:flow
+      - name: Herramientas visuales del rastreo (diagrama de flujo por lenguaje, árbol de llamadas, SVG sin NaN)
+        run: npm run test:visual
       - name: Progreso (pistas, repaso, exportar e importar)
         run: npm run test:progress
       - name: Simulacro de examen (plan de preguntas, sesión y calificación)

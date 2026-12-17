@@ -64,6 +64,7 @@ export function ps(e: Expr): string {
     case 'idx2': return `${e.name}[${ps(e.i)}, ${ps(e.j)}]`;
     case 'chr': return `Subcadena(${e.name}, ${ps(e.i)}, ${ps(e.i)})`;
     case 'len': return `Longitud(${e.name})`;
+    case 'fnext': case 'fhas': return no('usa archivos, que el pseudocódigo de este curso no tiene');
     case 'bin': {
       const p = PP[e.op];
       // División entre enteros: trunc(a / b), como en C (en PSeInt «/» da decimales).
@@ -202,6 +203,7 @@ function stmt(s: Stmt, ind: string, fnRet: string | null, last: boolean): string
     case 'astep': { const t = `${s.name}[${ps(s.i)}]`; return line(`${t} <- ${t} ${s.op === '++' ? '+' : '-'} 1`); }
     case 'break': return no('usa break, que el pseudocódigo no tiene');
     case 'continue': return no('usa continue, que el pseudocódigo no tiene');
+    case 'fopen': case 'fclose': case 'fprint': case 'fread': case 'feach': return no('usa archivos, que el pseudocódigo de este curso no tiene');
     default: return no('usa apuntadores, referencias o estructuras, que el pseudocódigo de este curso no tiene');
   }
 }

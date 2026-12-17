@@ -33,11 +33,13 @@ export function onPsShown(f: () => void): () => void { psListeners.add(f); retur
 export const viewFor = (code: CodeListing, lang: CodeLang): ViewLang => (code.ps !== undefined && psShown() ? 'ps' : lang);
 
 const KEYWORDS = new Set(['int', 'double', 'float', 'char', 'bool', 'boolean', 'long', 'void', 'return', 'if', 'else', 'for', 'while', 'do', 'switch', 'case', 'default', 'break', 'continue',
-  'public', 'static', 'class', 'new', 'true', 'false', 'using', 'namespace', 'const', 'final', 'String', 'include']);
+  'public', 'static', 'class', 'new', 'true', 'false', 'using', 'namespace', 'const', 'final', 'String', 'include',
+  'FILE', 'NULL', 'ifstream', 'ofstream', 'ios', 'Scanner', 'PrintWriter', 'File', 'FileWriter', 'throws', 'IOException', 'import']);
 const PY_KEYWORDS = new Set(['def', 'return', 'if', 'elif', 'else', 'for', 'in', 'while', 'break', 'continue', 'pass', 'and', 'or', 'not', 'is', 'True', 'False', 'None',
-  'class', 'match', 'case', 'self', 'range', 'len', 'print', 'int', 'float', 'chr', 'ord', 'abs', 'max', 'min']);
+  'class', 'match', 'case', 'self', 'range', 'len', 'print', 'int', 'float', 'chr', 'ord', 'abs', 'max', 'min', 'open', 'with', 'as']);
 const RS_KEYWORDS = new Set(['fn', 'let', 'mut', 'return', 'if', 'else', 'for', 'in', 'while', 'loop', 'match', 'break', 'continue', 'struct', 'impl', 'self', 'Self',
-  'true', 'false', 'as', 'pub', 'use', 'i32', 'f64', 'usize', 'u8', 'bool', 'char', 'str', 'derive', 'Clone', 'Copy', 'println', 'print', 'vec']);
+  'true', 'false', 'as', 'pub', 'use', 'i32', 'f64', 'usize', 'u8', 'bool', 'char', 'str', 'derive', 'Clone', 'Copy', 'println', 'print', 'vec',
+  'File', 'OpenOptions', 'BufReader', 'BufWriter', 'Some', 'Ok', 'writeln', 'write', 'drop']);
 const PS_KEYWORDS = new Set(['Algoritmo', 'FinAlgoritmo', 'Definir', 'Como', 'Entero', 'Real', 'Caracter', 'Logico', 'Cadena', 'Leer', 'Escribir', 'Sin', 'Saltar', 'Si', 'Entonces', 'SiNo', 'FinSi',
   'Mientras', 'Hacer', 'FinMientras', 'Repetir', 'Hasta', 'Que', 'Para', 'Con', 'Paso', 'FinPara', 'Segun', 'De', 'Otro', 'Modo', 'FinSegun', 'Funcion', 'FinFuncion', 'SubProceso', 'FinSubProceso',
   'Dimension', 'Y', 'O', 'NO', 'MOD', 'trunc', 'Verdadero', 'Falso']);

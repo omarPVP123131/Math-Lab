@@ -16,11 +16,15 @@
 // Programación 2 (nodos): en C y C++ se compila con AddressSanitizer, que detiene el programa si usa un nodo
 // liberado, lo libera dos veces o (salvo en dm-state, que muestra fugas a propósito) deja memoria sin liberar.
 // dm-errors no se ejecuta: sus programas tienen esos errores a propósito.
+// Archivos (Programación 2, Unidad 5): cada ejecución tiene su propia carpeta con los archivos del enunciado y,
+// al terminar, los archivos de la carpeta deben ser los que deja el intérprete (en Java, cada programa con archivos
+// se ejecuta en su propia máquina virtual, en su carpeta). En fa-errors, los programas que se detienen a propósito
+// solo se compilan; los demás deben imprimir lo que dice el intérprete.
 // Necesita gcc, g++, un JDK, python3 y rustc en el PATH (los tienen las máquinas de la integración continua).
 // Avisos que se desactivan: variables sin usar (los fragmentos declaran todas) y paréntesis alrededor de && dentro
 // de || (la precedencia es justamente lo que se pregunta).
 import { execFile, execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { cpus } from 'node:os';
@@ -30,7 +34,7 @@ import { outputTex } from '../src/domain/programming/shared';
 import { parseProgram } from '../src/domain/programming/parse';
 import { harness } from '../src/domain/programming/harness';
 import { nodeMakers } from '../src/domain/programming/writing/lib';
-import { emitProgram, print, pyVersion, rsVersion, type Stmt } from '../src/domain/programming/lang';
+import { emitProgram, print, programOf, pyVersion, rsVersion, run as interp, usesFiles, type Stmt } from '../src/domain/programming/lang';
 
 const run = promisify(execFile);
 const N = Number(process.argv[2] ?? 25);
@@ -38,10 +42,11 @@ const DIR = '/tmp/math-lab-programs';
 rmSync(DIR, { recursive: true, force: true });
 mkdirSync(join(DIR, 'java'), { recursive: true });
 
-type Check = { kind: 'exact'; expected: string } | { kind: 'tests'; expected: string[] } | { kind: 'display'; display: string } | { kind: 'values'; values: number[] };
+type Check = { kind: 'compile' } | { kind: 'exact'; expected: string } | { kind: 'tests'; expected: string[] } | { kind: 'display'; display: string } | { kind: 'values'; values: number[] };
 /** `code.py`, `code.rs`: versiones en Python y en Rust, si el ejercicio las tiene. */
 type Code = Record<BaseLang, string> & { py?: string; rs?: string };
-interface Job { id: string; code: Code; check: Check; asan?: 'full' | 'noleak' }
+/** `files`: archivos de la carpeta al empezar; `after`: los que deben quedar al terminar. */
+interface Job { id: string; code: Code; check: Check; asan?: 'full' | 'noleak'; files?: Record<string, string>; after?: Record<string, string> }
 /** Un listado de Rust como programa completo (un fragmento va dentro de main). */
 const rsFull = (rs: string) => (/^fn main\(\) \{$/m.test(rs) ? rs : `fn main() {\n${ind(rs, 4)}\n}`);
 /** Para imprimir cualquier valor como número: i32, f64, char (su código) o bool. */
@@ -88,8 +93,25 @@ function wrap(prog: Code, nums: string[], conds: string[], n: number): Job['code
   };
 }
 
+/** Archivos de un programa con archivos: los del enunciado y los que deja el intérprete. */
+function fileJob(ex: Exercise): Pick<Job, 'files' | 'after'> {
+  const info = ex.code && programOf(ex.code);
+  if (!info || !(info.files || usesFiles(info.prog))) return {};
+  const files = info.files ?? {};
+  return { files, after: Object.fromEntries(interp(info.prog, { files }).files) };
+}
+const viewText = (ex: Exercise) => Object.fromEntries((ex.files ?? []).map(f => [f.name, f.lines.length ? `${f.lines.join('\n')}\n` : '']));
+
 function jobOf(ex: Exercise, id: string, n: number): Job | null {
   const a = ex.answer;
+  // Errores con archivos: si el programa se puede ejecutar, imprime lo que dice el intérprete; si se detiene a
+  // propósito (abre un archivo que no existe, lee de más), solo se compila.
+  if (ex.type === 'fa-errors' && ex.code) {
+    const code = { c: ex.code.c, cpp: ex.code.cpp, java: ex.code.java.replace('public class Main', `public class P${n}`), ...(ex.code.py !== undefined ? { py: ex.code.py } : {}), ...(ex.code.rs !== undefined ? { rs: rsFull(ex.code.rs) } : {}) };
+    const info = programOf(ex.code);
+    if (!info) return { id, code, check: { kind: 'compile' }, files: viewText(ex) };
+    return { id, code, check: { kind: 'exact', expected: interp(info.prog, { files: info.files ?? {} }).out }, ...fileJob(ex) };
+  }
   if (a.kind === 'code') {
     // Las funciones se leen del listado de la solución (en C) y se prueban con todos los casos.
     const sol = ex.steps.find(st => st.code)!.code!;
@@ -108,7 +130,13 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
   // Sin programa (Programación 2, aplicaciones de pilas y colas: se sigue el algoritmo a mano): nada que compilar.
   if (!ex.code) return null;
   const code = ex.code!;
-  if (a.kind === 'output') return { id, code: { c: code.c, cpp: code.cpp, java: code.java.replace('public class Main', `public class P${n}`), ...(code.py !== undefined ? { py: code.py } : {}), ...(code.rs !== undefined ? { rs: rsFull(code.rs) } : {}) }, check: { kind: 'exact', expected: a.expected } };
+  if (a.kind === 'output') {
+    const fj = fileJob(ex);
+    // Si la respuesta es el contenido de un archivo, lo que se compara es ese archivo (con `after`) y la salida es
+    // la que da el intérprete.
+    const expected = fj.after && /^Contenido de /.test(a.label ?? '') ? interp(programOf(code)!.prog, { files: fj.files }).out : a.expected;
+    return { id, code: { c: code.c, cpp: code.cpp, java: code.java.replace('public class Main', `public class P${n}`), ...(code.py !== undefined ? { py: code.py } : {}), ...(code.rs !== undefined ? { rs: rsFull(code.rs) } : {}) }, check: { kind: 'exact', expected }, ...fj };
+  }
   // Estado de la memoria (Programación 2): el programa no imprime nada y debe terminar sin errores.
   if (a.kind === 'choice' && ex.type === 'dm-state') return { id, code: { c: code.c, cpp: code.cpp, java: code.java.replace('public class Main', `public class P${n}`), ...(code.py !== undefined ? { py: code.py } : {}), ...(code.rs !== undefined ? { rs: rsFull(code.rs) } : {}) }, check: { kind: 'exact', expected: '' } };
   if (a.kind === 'choice' && !ex.display) return null;
@@ -169,7 +197,25 @@ for (const g of GENERATORS.filter(g => (AREA_TOPICS.programming.includes(g.topic
 
 const strip = (s: string) => s.replace(/\r\n/g, '\n').replace(/\n+$/, '');
 
+/** Carpeta de una ejecución con archivos, con los archivos del enunciado (undefined: el programa no usa archivos). */
+function workDir(j: Job, n: number, lang: CodeLang): string | undefined {
+  if (!j.files) return undefined;
+  const dir = join(DIR, `w${n}-${lang}`);
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  for (const [name, text] of Object.entries(j.files)) writeFileSync(join(dir, name), text);
+  return dir;
+}
+/** Los archivos que quedan en la carpeta deben ser los que deja el intérprete. */
+function verifyFiles(j: Job, lang: CodeLang, dir: string | undefined) {
+  if (!dir || !j.after) return;
+  const got = Object.fromEntries(readdirSync(dir).sort().map(f => [f, readFileSync(join(dir, f), 'utf8').replace(/\r\n/g, '\n')]));
+  const want = Object.fromEntries(Object.entries(j.after).sort());
+  if (JSON.stringify(got) !== JSON.stringify(want)) fail(j.id, lang, 'archivos distintos', JSON.stringify(got), 'esperados', JSON.stringify(want));
+}
+
 function verify(j: Job, lang: CodeLang, out: string) {
+  if (j.check.kind === 'compile') return;
   const got = strip(out);
   if (j.check.kind === 'exact') { if (got !== strip(j.check.expected)) fail(j.id, lang, 'salida distinta', JSON.stringify(got), 'esperada', JSON.stringify(j.check.expected)); return; }
   if (j.check.kind === 'tests') {
@@ -203,7 +249,9 @@ for (const [lang, cc, ext, flags] of [['c', 'gcc', 'c', ['-std=c99', '-Wall', '-
       if (stderr.trim()) fail(j.id, lang, 'avisos del compilador:', stderr.trim().split('\n').slice(0, 4).join(' | '));
     } catch (e) { fail(j.id, lang, 'no compila:', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(0, 6).join(' | ')); return; }
     const env = j.asan ? { ...process.env, ASAN_OPTIONS: `detect_leaks=${j.asan === 'full' ? 1 : 0}:exitcode=23` } : process.env;
-    try { verify(j, lang, (await run(bin, [], { timeout: j.asan ? 10000 : 3000, env })).stdout); } catch (e) { fail(j.id, lang, 'error al ejecutar', String((e as { stderr?: string }).stderr || e).split('\n').filter(l => /ERROR|SUMMARY|#0|#1/.test(l)).slice(0, 4).join(' | ') || String(e).slice(0, 200)); }
+    if (j.check.kind === 'compile') return;
+    const cwd = workDir(j, n, lang);
+    try { verify(j, lang, (await run(bin, [], { timeout: j.asan ? 10000 : 3000, env, ...(cwd ? { cwd } : {}) })).stdout); verifyFiles(j, lang, cwd); } catch (e) { fail(j.id, lang, 'error al ejecutar', String((e as { stderr?: string }).stderr || e).split('\n').filter(l => /ERROR|SUMMARY|#0|#1/.test(l)).slice(0, 4).join(' | ') || String(e).slice(0, 200)); }
   });
 }
 
@@ -212,7 +260,9 @@ const pyJobs = jobs.map((j, n) => ({ j, n })).filter(({ j }) => j.code.py !== un
 await pool(pyJobs, async ({ j, n }) => {
   const src = join(DIR, `p${n}.py`);
   writeFileSync(src, j.code.py!);
-  try { verify(j, 'py', (await run('python3', [src], { timeout: 10000 })).stdout); } catch (e) { fail(j.id, 'py', 'error al ejecutar', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(-4).join(' | ')); }
+  if (j.check.kind === 'compile') { try { await run('python3', ['-m', 'py_compile', src]); } catch (e) { fail(j.id, 'py', 'no compila:', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(-4).join(' | ')); } return; }
+  const cwd = workDir(j, n, 'py');
+  try { verify(j, 'py', (await run('python3', [src], { timeout: 10000, ...(cwd ? { cwd } : {}) })).stdout); verifyFiles(j, 'py', cwd); } catch (e) { fail(j.id, 'py', 'error al ejecutar', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(-4).join(' | ')); }
 });
 
 // Rust: cada versión en Rust se compila con rustc (sin optimizar: el desbordamiento de i32 detiene el programa,
@@ -224,7 +274,9 @@ await pool(rsJobs, async ({ j, n }) => {
   writeFileSync(src, j.code.rs!);
   try {
     try { await run('rustc', ['--edition', '2021', '-A', 'warnings', '-C', 'opt-level=0', '-C', 'debuginfo=0', '-o', bin, src]); } catch (e) { fail(j.id, 'rs', 'no compila:', String((e as { stderr?: string }).stderr ?? e).split('\n').filter(l => l.trim()).slice(0, 8).join(' | ')); return; }
-    try { verify(j, 'rs', (await run(bin, [], { timeout: 5000 })).stdout); } catch (e) { fail(j.id, 'rs', 'error al ejecutar', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(-4).join(' | ')); }
+    if (j.check.kind === 'compile') return;
+    const cwd = workDir(j, n, 'rs');
+    try { verify(j, 'rs', (await run(bin, [], { timeout: 5000, ...(cwd ? { cwd } : {}) })).stdout); verifyFiles(j, 'rs', cwd); } catch (e) { fail(j.id, 'rs', 'error al ejecutar', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(-4).join(' | ')); }
   } finally { rmSync(bin, { force: true }); }
 });
 
@@ -256,8 +308,14 @@ try {
   if (!/P\d+\.java/.test(msg)) fail('javac:', msg.slice(0, 500));
 }
 if (javaOk) {
-  const out = execFileSync('java', ['-cp', join(DIR, 'java'), 'Runner', ...jobs.map((_, n) => `P${n}`)], { maxBuffer: 256 << 20 }).toString('utf8').split('\u0000');
-  jobs.forEach((j, n) => verify(j, 'java', out[n] ?? ''));
+  // Los programas con archivos, cada uno en su máquina virtual y su carpeta; los demás, todos en una.
+  const shared = jobs.map((j, n) => ({ j, n })).filter(({ j }) => !j.files);
+  const out = execFileSync('java', ['-cp', join(DIR, 'java'), 'Runner', ...shared.map(({ n }) => `P${n}`)], { maxBuffer: 256 << 20 }).toString('utf8').split('\u0000');
+  shared.forEach(({ j }, i) => verify(j, 'java', out[i] ?? ''));
+  await pool(jobs.map((j, n) => ({ j, n })).filter(({ j }) => j.files && j.check.kind !== 'compile'), async ({ j, n }) => {
+    const cwd = workDir(j, n, 'java')!;
+    try { verify(j, 'java', (await run('java', ['-Xshare:auto', '-XX:TieredStopAtLevel=1', '-cp', join(DIR, 'java'), `P${n}`], { timeout: 20000, cwd })).stdout); verifyFiles(j, 'java', cwd); } catch (e) { fail(j.id, 'java', 'error al ejecutar', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(0, 4).join(' | ')); }
+  }, 2);
 }
 
 const kinds = jobs.reduce<Record<string, number>>((m, j) => ({ ...m, [j.check.kind]: (m[j.check.kind] ?? 0) + 1 }), {});

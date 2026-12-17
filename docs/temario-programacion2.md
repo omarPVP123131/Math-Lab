@@ -142,8 +142,44 @@ y se rearma con `nodo.izq.take()` y `Some(nodo)`. Los programas que copian un en
 un cursor, el espejo) o comparan apuntadores no tienen Rust y la pestaña explica por qué; la escritura de árboles
 se califica en C, C++, Java y Python.
 
-### Unidad 5. Archivos
-Leer y escribir archivos de texto, procesar línea por línea, registros.
+### Unidad 5. Archivos (0.65.0; continúa en 0.66.0)
+9. **Archivos de texto** (`files`): abrir con un modo, leer o escribir con la variable del archivo y cerrarlo.
+   - *Leer archivos de texto* (`fa-trace`): qué imprime un programa que lee `datos.txt` (el enunciado muestra los
+     archivos): un primer renglón que dice cuántos números siguen (básico; la trampa suma también ese renglón);
+     leer hasta el final del archivo (normal); registros de dos o tres números por renglón (intermedio); escribir
+     `salida.txt`, cerrarlo y volver a leerlo (difícil; las trampas son abrirlo con `"a"` y leerlo antes de
+     cerrarlo).
+   - *Escribir archivos de texto* (`fa-file`): qué contiene `salida.txt` al terminar: un ciclo que escribe un
+     renglón por vuelta (básico; la trampa es olvidar el salto de línea); abrir con `"w"` o con `"a"` un archivo
+     que ya tenía algo (normal); copiar solo algunos registros de otro archivo (intermedio); varias aperturas
+     seguidas con `"w"` y `"a"` (difícil).
+   - *Errores con archivos* (`fa-errors`): el enunciado dice qué debería hacer el programa y se elige su error:
+     abrir para leer un archivo que no existe, leer más renglones de los que tiene, leer lo escrito antes de cerrar
+     el archivo (sigue en el búfer) o abrir con `"w"` uno que debía conservar; o ninguno.
+
+Lo que se escribe queda en el búfer y llega al disco al cerrar el archivo, igual en los cinco lenguajes con
+archivos pequeños (comprobado con gcc, g++, Java, Python y Rust: leer un archivo antes de cerrarlo no ve lo
+escrito). El intérprete detiene el programa si abre para leer un archivo que no existe, lee después del final,
+escribe en uno abierto para leer, abre para escribir uno que ya está abierto, reutiliza la variable de un archivo
+cerrado (en C, C++ y Java no compila) o termina (él o una función) sin cerrar un archivo. El rastreo paso a paso
+muestra cada archivo como una hoja con sus renglones numerados, quién lo tiene abierto y para qué, el renglón que
+sigue al leer (lo ya leído, atenuado) y lo que espera en el búfer.
+
+Cómo se escribe en cada lenguaje: en C, `FILE *` con `fopen`, `fprintf`, `fscanf` (el ciclo
+`while (fscanf(...) == n)`) y `fclose`; en C++, `ifstream`/`ofstream` (`ios::app` para agregar) con `>>` y `<<`;
+en Java, `Scanner` sobre `File` y `PrintWriter` sobre `FileWriter` (con `true` para agregar), y las funciones
+llevan `throws IOException`; en Python, `open`, `for linea in archivo`, `print(..., file=archivo)` y `close`; en
+Rust, `BufReader::new(File::open(...)).lines()` y `BufWriter` sobre `File::create` u `OpenOptions` (agregar), con
+`writeln!` y `drop` para cerrar. Un programa no lee del teclado y de archivos a la vez.
+
+Los ejercicios de esta versión no piden escribir código con archivos: los lectores de C, C++, Java, Python y Rust
+todavía no entienden las instrucciones de archivos, y se agregan en 0.66.0 junto con:
+- **Archivos binarios** (solo C y C++): `fwrite` y `fread` de estructuras completas, el tamaño en bytes y el
+  acceso directo a un registro. En Java, Python y Rust la pestaña explica que no hay una forma equivalente de
+  escribir una estructura tal como está en la memoria.
+- **Registros con texto**: renglones con nombres y números (necesita cadenas modificables en el intérprete y en
+  los cinco lectores) y la escritura de funciones que leen y escriben archivos, calificada con casos de prueba que
+  crean los archivos antes de llamar a la función.
 
 ### Unidad 6. Clases y objetos
 Clases, constructores, métodos, encapsulamiento (atributos privados, getters y setters).

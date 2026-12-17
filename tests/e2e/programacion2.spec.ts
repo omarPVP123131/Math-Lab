@@ -9,17 +9,20 @@
 // Unidad 4 (0.64.0): árboles. El diagrama del árbol en la solución y en el rastreo (el nodo de la llamada actual,
 // las llamadas que esperan y el orden de visita), la trampa del predecesor al eliminar, completar un recorrido con
 // la opción de Rust y quitar las hojas sin liberarlas (fuga).
+// Unidad 5 (0.65.0): archivos de texto. Los archivos del enunciado, la trampa de leer antes de cerrar, el rastreo
+// con el búfer y el renglón que sigue al leer, el contenido final de salida.txt y el error de leer antes de cerrar.
 import { test, expect } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
 
 const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3 | 4, Number(s)); };
 
-test('la página de Programación 2 muestra sus ocho temas', async ({ page }) => {
+test('la página de Programación 2 muestra sus nueve temas', async ({ page }) => {
   await page.goto('/#materia/programacion-2');
   await expect(page.locator('.home-title')).toHaveText('Programación 2', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(8);
-  await expect(page.locator('.subj-badge')).toHaveText('8 temas · 24 tipos');
+  await expect(page.locator('.topic-card')).toHaveCount(9);
+  await expect(page.locator('.subj-badge')).toHaveText('9 temas · 27 tipos');
+  await expect(page.locator('.topic-card').nth(8)).toContainText('Archivos de texto');
   await expect(page.locator('.topic-card').nth(7)).toContainText('Árboles binarios de búsqueda');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Pilas y colas');
   await expect(page.locator('.topic-card').nth(4)).toContainText('Recursión en listas');
@@ -349,4 +352,62 @@ test('quitar las hojas: sin liberarlas hay fuga; liberándolas es correcto', asy
   await ta.fill(a.starter.c.replace(head, body('        free(raiz);\n')));
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/, { timeout: 20_000 });
+});
+
+test('archivos: los archivos del enunciado, la trampa de leer antes de cerrar y el búfer en el rastreo', async ({ page }) => {
+  const id = 'fa-trace/4/2';
+  const a = exOf(id).answer;
+  if (a.kind !== 'output' || (a.traps?.length ?? 0) < 2) throw new Error('se esperaba salida con dos trampas');
+  await openExercise(page, id);
+  const fig = page.locator('.statement .sv-files');
+  await expect(fig.locator('.fv-file')).toHaveCount(2);
+  await expect(fig.locator('.fv-file').first()).toContainText('datos.txt');
+  const field = page.locator('textarea.output-field');
+  await field.fill(a.traps!.find(t => /búfer/.test(t.message))!.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('búfer');
+  await field.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  const st = page.locator('.stepper').last();
+  const range = st.locator('input[type=range]');
+  // Paso 13: se escribió el tercer renglón; sigue en el búfer y datos.txt va en su cuarto renglón.
+  await range.fill('12');
+  const files = st.locator('.stp-files');
+  await expect(files.locator('.fv-file')).toHaveCount(2);
+  await expect(files.locator('.fv-file').first().locator('.fv-ln.next')).toContainText('4');
+  await expect(files.locator('.fv-tag.fv-r')).toContainText('ent');
+  await expect(files.locator('.fv-pend .fv-ln')).toHaveCount(3);
+  await expect(files).toContainText('vacío en el disco');
+  // Al final, lo escrito ya está en el disco y no hay archivos abiertos.
+  await range.fill(String(Number(await range.getAttribute('max'))));
+  await expect(files.locator('.fv-pend')).toHaveCount(0);
+  await expect(files.locator('.fv-tag.fv-closed')).toHaveCount(2);
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('archivos: el contenido final de salida.txt y el error de leer antes de cerrar', async ({ page }) => {
+  const id = 'fa-file/2/1';
+  const a = exOf(id).answer;
+  if (a.kind !== 'output') throw new Error('se esperaba salida');
+  await openExercise(page, id);
+  await expect(page.locator('textarea.output-field')).toHaveAttribute('aria-label', 'Contenido de salida.txt');
+  await page.locator('textarea.output-field').fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  const eid = 'fa-errors/3/2';
+  const e = exOf(eid).answer;
+  if (e.kind !== 'choice' || !/búfer/.test(e.options.find(o => o.id === e.correct)!.label)) throw new Error('se esperaba el error del búfer');
+  await openExercise(page, eid);
+  await expect(page.locator('.choice')).toHaveCount(4);
+  await page.locator(`.choice[data-choice="${e.correct}"]`).click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await expect(page.locator('.solution')).toContainText('solo ve los renglones que ya estaban');
+  await axe(page);
 });

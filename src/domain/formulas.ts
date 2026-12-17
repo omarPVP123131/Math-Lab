@@ -406,6 +406,12 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Buscar', 'Se compara con la raíz y se baja por un solo lado: a lo más tantos pasos como la altura. Un árbol torcido (datos insertados en orden) es como una lista.'),
     t('Eliminar', 'Una hoja se libera y su padre apunta a NULL. Un nodo con un hijo se reemplaza por ese hijo. Un nodo con dos hijos toma el dato de su sucesor (el mínimo de su subárbol derecho) y se elimina el sucesor.'),
   ],
+  files: [
+    t('Abrir, usar y cerrar', 'Se abre el archivo con un modo, se lee o se escribe con la variable que lo representa y se cierra. Abrir para leer un archivo que no existe falla.'),
+    t('Modos', '"r" lee desde el principio. "w" escribe: vacía el archivo en cuanto lo abre (si no existe, lo crea). "a" escribe al final y conserva lo que tenía.'),
+    c('Leer hasta el final', 'FILE *ent = fopen("datos.txt", "r");\nwhile (fscanf(ent, "%d", &x) == 1) {\n  suma += x;\n}\nfclose(ent);'),
+    t('Búfer', 'Lo que se escribe queda primero en un búfer en la memoria y llega al disco al cerrar el archivo: para leer lo que se escribió, primero se cierra.'),
+  ],
 
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [

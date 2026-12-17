@@ -8,5 +8,6 @@ import { reclistsGenerators } from './reclists';
 import { divideGenerators } from './divide';
 import { treesGenerators } from './trees';
 import { bstGenerators } from './bst';
+import { filesGenerators } from './files';
 
-export const prog2Generators: readonly Generator[] = [...dynmemGenerators, ...linkedGenerators, ...stacksGenerators, ...stackappsGenerators, ...reclistsGenerators, ...divideGenerators, ...treesGenerators, ...bstGenerators];
+export const prog2Generators: readonly Generator[] = [...dynmemGenerators, ...linkedGenerators, ...stacksGenerators, ...stackappsGenerators, ...reclistsGenerators, ...divideGenerators, ...treesGenerators, ...bstGenerators, ...filesGenerators];

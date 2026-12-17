@@ -61,7 +61,13 @@ export type Expr =
   /** ¿dos apuntadores señalan al mismo nodo? p == NULL, p != q */
   | { k: 'pcmp'; a: PExpr; b: PExpr; op: '==' | '!=' }
   /** un apuntador como argumento de una función o como valor de return */
-  | { k: 'pa'; p: PExpr };
+  | { k: 'pa'; p: PExpr }
+  /**
+   * Archivos (0.65.0), solo en el código del alumno: el siguiente entero del archivo `h` (nextInt() en Java,
+   * int(h.readline()) en Python) y si queda alguno (hasNextInt() en Java). Los listados generados leen con fread y feach.
+   */
+  | { k: 'fnext'; h: string }
+  | { k: 'fhas'; h: string };
 
 /**
  * Apuntador a un nodo (Programación 2, desde 0.60.0): NULL, una variable apuntador, el enlace de un nodo
@@ -152,7 +158,24 @@ export type Stmt =
   /** p->dato = …; (o +=, -=…) */
   | { k: 'nset'; p: PExpr; f: string; op: AsgOp; e: Expr }
   /** free(p); en C, delete p; en C++ (Java, Python y Rust liberan solos: no se escribe) */
-  | { k: 'free'; p: PExpr };
+  | { k: 'free'; p: PExpr }
+  /**
+   * Archivos de texto (Programación 2, Unidad 5, 0.65.0). Abre el archivo `path` (o, con `pvar`, el que nombra la
+   * cadena `path`, un parámetro) en la variable `h`: para leer ('r'), para escribir desde cero ('w', lo borra) o para
+   * agregar al final ('a'). FILE *h = fopen(…) en C; ifstream / ofstream en C++; Scanner o PrintWriter en Java;
+   * h = open(…) en Python; en Rust, las líneas de un BufReader o un BufWriter.
+   */
+  | { k: 'fopen'; h: string; path: string; pvar?: boolean; mode: FMode }
+  /** fclose(h); h.close(); drop(h) en Rust: lo escrito se guarda en el disco al cerrar */
+  | { k: 'fclose'; h: string }
+  /** escribe en el archivo, como print: fprintf, <<, h.print/println, print(…, file=h), write!/writeln! */
+  | { k: 'fprint'; h: string; parts: (string | Expr)[]; nl: boolean }
+  /** lee un renglón con un entero por cada nombre: fscanf(h, "%d %d", &a, &b); h >> a >> b; a = h.nextInt(); … */
+  | { k: 'fread'; h: string; names: string[] }
+  /** mientras quede un renglón: lo lee en `names` y ejecuta el cuerpo (while (fscanf(…) == 1), while (h >> x), for linea in h) */
+  | { k: 'feach'; h: string; names: string[]; body: Stmt[] };
+/** Modo de un archivo de texto: leer, escribir (desde cero) o agregar al final. */
+export type FMode = 'r' | 'w' | 'a';
 
 /** Tipo de un parámetro: escalar, arreglo de int (se pasa su dirección o referencia) o cadena. */
 /** `int&`: int por referencia (int *x en C, int &x en C++, int[] x en Java). */
@@ -189,6 +212,14 @@ export const read = (name: string): Stmt => ({ k: 'read', name });
 export const call = (f: string, ...args: Expr[]): Expr => ({ k: 'call', f, args, t: 'int' });
 export const ret = (e?: Expr): Stmt => (e ? { k: 'ret', e } : { k: 'ret' });
 export const exec = (f: string, ...args: Expr[]): Stmt => ({ k: 'exec', f, args });
+/** Archivos (0.65.0): abrir (con `pvar`, el nombre está en la variable `path`), cerrar, escribir, leer un renglón y recorrerlos. */
+export const fopen = (h: string, path: string, mode: FMode, pvar = false): Stmt => ({ k: 'fopen', h, path, mode, ...(pvar ? { pvar: true } : {}) });
+export const fclose = (h: string): Stmt => ({ k: 'fclose', h });
+export const fprint = (h: string, nl: boolean, ...parts: (string | Expr)[]): Stmt => ({ k: 'fprint', h, parts, nl });
+export const fread = (h: string, ...names: string[]): Stmt => ({ k: 'fread', h, names });
+export const feach = (h: string, names: string[], body: Stmt[]): Stmt => ({ k: 'feach', h, names, body });
+/** ¿Usa el programa archivos? */
+export const usesFiles = (x: unknown): boolean => usesKinds(x, ['fopen']);
 export const ch = (c: string): Expr => ({ k: 'lit', t: 'char', v: Q.of(c.charCodeAt(0)) });
 export const at = (name: string, i: Expr): Expr => ({ k: 'idx', name, i });
 export const chr = (name: string, i: Expr): Expr => ({ k: 'chr', name, i });
@@ -304,6 +335,8 @@ export function code(e: Expr, lang: Lang = 'c'): string {
     case 'nf': return `${pcode(e.p, lang)}${lang === 'c' || lang === 'cpp' ? '->' : '.'}${e.f}`;
     case 'pcmp': return `${pcode(e.a, lang)} ${e.op} ${pcode(e.b, lang)}`;
     case 'pa': return pcode(e.p, lang);
+    case 'fnext': return lang === 'c' ? `leer(${e.h})` : lang === 'cpp' ? `leer(${e.h})` : `${e.h}.nextInt()`;
+    case 'fhas': return lang === 'java' ? `${e.h}.hasNextInt()` : `quedan(${e.h})`;
     case 'bin': {
       const p = PREC[e.op];
       return `${wrap(e.a, p, false, lang)} ${e.op} ${wrap(e.b, p, true, lang)}`;
@@ -369,7 +402,7 @@ export function ptrTypes(body: Stmt[], params: Param[] = [], m = new Map<string,
   for (const s of body) {
     if (s.k === 'pdecl') m.set(s.name, s.st);
     if (s.k === 'if') { ptrTypes(s.then, [], m); if (s.els) ptrTypes(s.els, [], m); }
-    if (s.k === 'while' || s.k === 'do') ptrTypes(s.body, [], m);
+    if (s.k === 'while' || s.k === 'do' || s.k === 'feach') ptrTypes(s.body, [], m);
     if (s.k === 'for') { if (s.init) ptrTypes([s.init], [], m); ptrTypes(s.body, [], m); }
     if (s.k === 'switch') for (const c of s.cases) ptrTypes(c.body, [], m);
   }
@@ -380,7 +413,7 @@ export function declTypes(body: Stmt[], m = new Map<string, Ty>()): Map<string, 
   for (const s of body) {
     if (s.k === 'decl') for (const x of s.vars) m.set(x.name, s.t);
     if (s.k === 'if') { declTypes(s.then, m); if (s.els) declTypes(s.els, m); }
-    if (s.k === 'while' || s.k === 'do') declTypes(s.body, m);
+    if (s.k === 'while' || s.k === 'do' || s.k === 'feach') declTypes(s.body, m);
     if (s.k === 'for') { if (s.init) declTypes([s.init], m); declTypes(s.body, m); }
     if (s.k === 'switch') for (const c of s.cases) declTypes(c.body, m);
   }
@@ -393,7 +426,8 @@ export function typeOf(e: Expr, env: Map<string, Ty>): Ty | 'bool' {
     case 'idx': case 'idx2': case 'len': case 'alen': case 'bvar': case 'deref': case 'rvar': return 'int';
     case 'peq': return 'bool';
     case 'rarg': case 'fld': case 'mcall': case 'sval': case 'sref': case 'nf': case 'pa': return 'int';
-    case 'pcmp': return 'bool';
+    case 'pcmp': case 'fhas': return 'bool';
+    case 'fnext': return 'int';
     case 'chr': return 'char';
     case 'neg': { const t = typeOf(e.a, env); return t === 'char' ? 'int' : t; }
     case 'not': return 'bool';
@@ -404,8 +438,18 @@ export function typeOf(e: Expr, env: Map<string, Ty>): Ty | 'bool' {
 
 const cStr = (s: string) => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 
-function printStmt(s: Extract<Stmt, { k: 'print' }>, lang: Lang, env: Map<string, Ty>): string {
+function printStmt(s: { parts: (string | Expr)[]; nl: boolean }, lang: Lang, env: Map<string, Ty>, h?: string): string {
   const parts = s.parts.filter(p => p !== '');
+  if (h !== undefined) {
+    // En un archivo (0.65.0): fprintf, << con "\n" (endl vaciaría el búfer en cada renglón) y print/println.
+    if (lang === 'c') return printStmt(s, lang, env).replace(/^printf\(/, `fprintf(${h}, `);
+    if (lang === 'cpp') {
+      const items = parts.map(p => typeof p === 'string' ? `"${cStr(p)}"` : wrapShift(p, lang));
+      if (s.nl) { const k = items.length - 1; if (k >= 0 && items[k].startsWith('"')) items[k] = items[k].slice(0, -1) + '\\n"'; else items.push('"\\n"'); }
+      return items.length ? `${h} << ${items.join(' << ')};` : '';
+    }
+    return printStmt(s, lang, env).replace(/^System\.out\./, `${h}.`);
+  }
   if (lang === 'c') {
     let fmt = '';
     const args: string[] = [];
@@ -494,6 +538,16 @@ const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
     case 'free': return lang === 'c' ? `free(${pcode(s.p, lang)});` : lang === 'cpp' ? `delete ${pcode(s.p, lang)};` : '';
     case 'print': return printStmt(s, lang, env);
     case 'read': return lang === 'c' ? `scanf("%d", &${s.name});` : lang === 'cpp' ? `cin >> ${s.name};` : `${s.name} = sc.nextInt();`;
+    case 'fopen': {
+      const path = s.pvar ? s.path : `"${cStr(s.path)}"`;
+      if (lang === 'c') return `FILE *${s.h} = fopen(${path}, "${s.mode}");`;
+      if (lang === 'cpp') return s.mode === 'r' ? `ifstream ${s.h}(${path});` : `ofstream ${s.h}(${path}${s.mode === 'a' ? ', ios::app' : ''});`;
+      return s.mode === 'r' ? `Scanner ${s.h} = new Scanner(new File(${path}));` : `PrintWriter ${s.h} = new PrintWriter(new FileWriter(${path}${s.mode === 'a' ? ', true' : ''}));`;
+    }
+    case 'fclose': return lang === 'c' ? `fclose(${s.h});` : `${s.h}.close();`;
+    case 'fprint': return printStmt(s, lang, env, s.h);
+    case 'fread': return lang === 'c' ? `fscanf(${s.h}, "${s.names.map(() => '%d').join(' ')}", ${s.names.map(n => '&' + n).join(', ')});`
+      : lang === 'cpp' ? `${s.h} >> ${s.names.join(' >> ')};` : s.names.map(n => `${n} = ${s.h}.nextInt();`).join('\n');
     case 'break': return 'break;';
     case 'continue': return 'continue;';
     case 'ret': return s.e ? `return ${code(s.e, lang)};` : 'return;';
@@ -535,6 +589,18 @@ function block(body: Stmt[], lang: Lang, env: Map<string, Ty>, ind: string): str
         out.push(`${mkc(s)}${ind}for (${init}; ${code(s.c, lang)}; ${upd}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
         break;
       }
+      case 'feach': {
+        // Leer renglón por renglón (0.65.0): en C y C++ la lectura es la condición del ciclo; en Java se pregunta si
+        // queda un entero y se lee al principio del cuerpo (esa línea lleva la marca de la lectura).
+        const n = s.names.length;
+        if (lang === 'java') {
+          out.push(`${mkc(s)}${ind}while (${s.h}.hasNextInt()) {`, ...s.names.map((x, k) => `${k ? '' : mk(s)}${ind + I}${x} = ${s.h}.nextInt();`), ...block(s.body, lang, env, ind + I), `${ind}}`);
+          break;
+        }
+        const head = lang === 'c' ? `fscanf(${s.h}, "${s.names.map(() => '%d').join(' ')}", ${s.names.map(x => '&' + x).join(', ')}) == ${n}` : `${s.h} >> ${s.names.join(' >> ')}`;
+        out.push(`${mkc(s)}${ind}while (${head}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
+        break;
+      }
       case 'switch':
         out.push(`${ind}switch (${code(s.e, lang)}) {`);
         for (const c of s.cases) {
@@ -550,7 +616,21 @@ function block(body: Stmt[], lang: Lang, env: Map<string, Ty>, ind: string): str
         if (t) out.push(t.split('\n').map(l => ind + l).join('\n'));
       }
     }
-    if (out.length > at) out[at] = mk(s) + out[at];
+    if (out.length > at && !(s.k === 'feach' && lang === 'java')) out[at] = mk(s) + out[at];
+  }
+  return out;
+}
+
+/**
+ * Funciones que usan archivos, directamente o porque llaman a otra que los usa: en Java se declaran con
+ * `throws IOException` (abrir un archivo puede fallar y Java obliga a decirlo).
+ */
+function fileFuncs(p: Program): Set<string> {
+  const out = new Set(p.funcs.filter(f => usesFiles(f.body)).map(f => f.name));
+  const calls = (f: Func) => { const names = new Set<string>(); const walk = (x: unknown) => { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) { x.forEach(walk); return; } const o = x as Record<string, unknown>; if ((o.k === 'call' || o.k === 'exec' || o.k === 'pcall') && typeof o.f === 'string') names.add(o.f); Object.values(o).forEach(walk); }; walk(f.body); return names; };
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const f of p.funcs) if (!out.has(f.name) && [...calls(f)].some(n => out.has(n))) { out.add(f.name); changed = true; }
   }
   return out;
 }
@@ -577,10 +657,11 @@ export function emitProgram(p: Program, lang: Lang): string {
       : x.t === 'string' ? (lang === 'c' ? `char ${x.name}[]` : lang === 'cpp' ? `string ${x.name}` : `String ${x.name}`)
       : x.t === 'int&' ? (lang === 'c' ? `int *${x.name}` : lang === 'cpp' ? `int &${x.name}` : `int[] ${x.name}`)
       : x.t === 'P' ? `${ptrType(x.st!, lang)}${x.name}` : `${x.t} ${x.name}`;
+  const files = usesFiles(p), ioFns = lang === 'java' && files ? fileFuncs(p) : new Set<string>();
   const funcs = p.funcs.flatMap(f => {
     const params = f.params.length ? f.params.map(pt).join(', ') : lang === 'c' ? 'void' : '';
     const rt = f.ret === 'P' ? ptrType(f.rst!, lang) : `${f.ret} `;
-    const head = `${mk(f)}${lang === 'java' ? '    static ' : ''}${rt}${f.name}(${params}) {`;
+    const head = `${mk(f)}${lang === 'java' ? '    static ' : ''}${rt}${f.name}(${params})${ioFns.has(f.name) ? ' throws IOException' : ''} {`;
     return [head, ...block(f.body, lang, funcTypes(f), fin), lang === 'java' ? '    }' : '}', ''];
   });
   const structs = (p.structs ?? []).flatMap(d => structLines(d, lang, pt, usesKinds(p, ['pnew'])));
@@ -593,11 +674,15 @@ export function emitProgram(p: Program, lang: Lang): string {
     // Leer del teclado: un Scanner sobre System.in, creado al principio de main.
     const reads = hasStmt(p.main, 'read');
     if (p.funcs.some(f => hasStmt(f.body, 'read'))) throw new InvalidProgram('se lee del teclado dentro de una función');
-    return [...note, ...(reads ? ['import java.util.Scanner;', ''] : []), 'public class Main {', ...structs, ...funcs, '    public static void main(String[] args) {', ...(reads ? ['        Scanner sc = new Scanner(System.in);'] : []), ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
+    if (files && reads) throw new InvalidProgram('lee del teclado y de un archivo');
+    // Archivos (0.65.0): java.io (File, FileWriter, PrintWriter, IOException) y Scanner para leer.
+    const fileImports = files ? ['import java.io.*;', ...(usesKinds(p, ['fread', 'feach']) ? ['import java.util.Scanner;'] : []), ''] : [];
+    const mainThrows = files && (usesFiles(p.main) || [...ioFns].length) ? ' throws IOException' : '';
+    return [...note, ...(reads ? ['import java.util.Scanner;', ''] : []), ...fileImports, 'public class Main {', ...structs, ...funcs, `    public static void main(String[] args)${mainThrows} {`, ...(reads ? ['        Scanner sc = new Scanner(System.in);'] : []), ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
   }
   const usesStr = [...p.funcs.map(f => f.body), p.main].some(b => hasStmt(b, 'str')) || p.funcs.some(f => f.params.some(x => x.t === 'string'));
   const usesLen = lenUse(p).any;
-  const head = lang === 'c' ? ['#include <stdio.h>', ...(usesHeap(p) ? ['#include <stdlib.h>'] : []), ...(usesLen ? ['#include <string.h>'] : []), ''] : ['#include <iostream>', ...(usesStr ? ['#include <string>'] : []), 'using namespace std;', ''];
+  const head = lang === 'c' ? ['#include <stdio.h>', ...(usesHeap(p) ? ['#include <stdlib.h>'] : []), ...(usesLen ? ['#include <string.h>'] : []), ''] : ['#include <iostream>', ...(files ? ['#include <fstream>'] : []), ...(usesStr ? ['#include <string>'] : []), 'using namespace std;', ''];
   return [...head, ...structs, ...funcs, lang === 'c' ? 'int main(void) {' : 'int main() {', ...block(p.main, lang, env, '    '), '    return 0;', '}'].join('\n');
 }
 
@@ -642,13 +727,13 @@ function nodeLines(d: StructDef, lang: Lang, creates: boolean): string[] {
 }
 
 /** El programa de cada listado generado, para el rastreo paso a paso de la solución (no se serializa). */
-const PROGRAMS = new WeakMap<CodeListing, { prog: Program; full: boolean; body: boolean; ps?: string; input?: number[] }>();
-const remember = (l: CodeListing, prog: Program, full: boolean, body: boolean, o: ListingOpts = {}) => { PROGRAMS.set(l, { prog, full, body, ...(l.ps !== undefined ? { ps: o.ps ?? 'Programa' } : {}), ...(o.input ? { input: o.input } : {}) }); return l; };
+const PROGRAMS = new WeakMap<CodeListing, { prog: Program; full: boolean; body: boolean; ps?: string; input?: number[]; files?: Record<string, string> }>();
+const remember = (l: CodeListing, prog: Program, full: boolean, body: boolean, o: ListingOpts = {}) => { PROGRAMS.set(l, { prog, full, body, ...(l.ps !== undefined ? { ps: o.ps ?? 'Programa' } : {}), ...(o.input ? { input: o.input } : {}), ...(o.files ? { files: o.files } : {}) }); return l; };
 /**
  * Opciones de un listado: `ps`, el nombre del algoritmo para escribirlo también en pseudocódigo (Introducción a
  * la programación); `input`, los datos que se escriben en el teclado (para el rastreo de un programa con Leer).
  */
-export interface ListingOpts { ps?: string; input?: number[] }
+export interface ListingOpts { ps?: string; input?: number[]; /** archivos que existen al empezar (0.65.0) */ files?: Record<string, string> }
 /** Pseudocódigo del programa, si lo tiene (pseudo.ts); si no, NoPseudo explica por qué. */
 export function psVersion(p: Program, full: boolean, name: string): { ps: string } | Record<string, never> {
   try { return { ps: emitPseudo(p, full, name) }; } catch (e) {
@@ -661,7 +746,7 @@ export const programOf = (l: CodeListing) => PROGRAMS.get(l);
 
 export const listing = (body: Stmt[], full: boolean, o: ListingOpts = {}): CodeListing => { const p = { funcs: [], main: body }; return remember({ c: emit(body, 'c', full), cpp: emit(body, 'cpp', full), java: emit(body, 'java', full), ...pyVersion(p, full, ro(o)), ...rsVersion(p, full, ro(o)), ...(o.ps !== undefined ? psVersion(p, full, o.ps) : {}) }, p, full, true, o); };
 export const listingOf = (p: Program, o: ListingOpts = {}): CodeListing => remember({ c: emitProgram(p, 'c'), cpp: emitProgram(p, 'cpp'), java: emitProgram(p, 'java'), ...pyVersion(p, true, ro(o)), ...rsVersion(p, true, ro(o)), ...(o.ps !== undefined ? psVersion(p, true, o.ps) : {}) }, p, true, false, o);
-const ro = (o: ListingOpts): RunOptions => (o.input ? { input: o.input } : {});
+const ro = (o: ListingOpts): RunOptions => ({ ...(o.input ? { input: o.input } : {}), ...(o.files ? { files: o.files } : {}) });
 
 /**
  * Versión en Python del programa, si la tiene: se escribe (python.ts) y se ejecuta con `pyCheck` para confirmar
@@ -727,7 +812,15 @@ export interface RunResult {
   /** Programación 2: nodos creados (en orden) y, por cada instrucción que dejó nodos sin liberar inalcanzables, cuáles */
   heap: HeapNode[];
   lost: { s: Stmt; ids: number[] }[];
+  /** archivos (0.65.0): el contenido de cada uno en el disco al terminar, en el orden en que aparecieron */
+  files: Map<string, string>;
 }
+/**
+ * Archivos en un momento del programa (0.65.0): el contenido de cada uno en el disco, lo escrito que todavía está en
+ * el búfer (se guarda al cerrar) y las variables que lo tienen abierto, con su modo y, al leer, el renglón que sigue
+ * (`at`: su índice; igual al número de renglones si ya no queda nada).
+ */
+export interface FileSnap { name: string; text: string; pending: string; open: { h: string; fn?: string; mode: FMode; at?: number }[] }
 /** Un nodo del montón: valores de sus campos enteros, a qué nodo apunta cada enlace y si ya se liberó. */
 export interface HeapNode { id: number; st: string; vals: Q[]; links: (number | null)[]; freed: boolean; unset?: Set<string> }
 /** Error de memoria de un programa con nodos: usar NULL, usar un nodo liberado o liberarlo dos veces. */
@@ -774,7 +867,7 @@ export type StepEvent =
 
 const LIMIT = 2 ** 31;
 /** Instrucciones compuestas: en el rastreo se muestran al evaluar su condición, no al terminar. */
-const COMPOUND = new Set<Stmt['k']>(['if', 'while', 'do', 'for', 'switch']);
+const COMPOUND = new Set<Stmt['k']>(['if', 'while', 'do', 'for', 'switch', 'feach']);
 const BREAK = Symbol('break'), CONTINUE = Symbol('continue');
 type Flow = typeof BREAK | typeof CONTINUE | { ret: Val | null } | null;
 
@@ -811,8 +904,10 @@ export interface RunOptions {
   pyIndex?: boolean;
   /** datos que se escriben en el teclado, en orden: cada Leer (read) toma el siguiente */
   input?: number[];
+  /** archivos que ya existen al empezar (0.65.0): nombre → contenido */
+  files?: Record<string, string>;
   /** rastreo paso a paso (0.49.0): se llama después de cada instrucción simple, al evaluar cada condición, al entrar en una función y en cada return */
-  onStep?: (e: StepEvent, stack: () => FrameView[], out: string, heap: () => HeapSnap | undefined) => void;
+  onStep?: (e: StepEvent, stack: () => FrameView[], out: string, heap: () => HeapSnap | undefined, files: () => FileSnap[] | undefined) => void;
 }
 
 export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
@@ -856,6 +951,70 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   let ptypes = ptrTypes(body);
   const envStack: Map<string, Val>[] = [];
   const heapBad = (kind: HeapError['kind'], m: string): never => { throw new HeapError(kind, m); };
+  // ── Archivos (0.65.0): el disco (nombre → texto), los archivos abiertos y, por función, sus variables de archivo. ──
+  // Lo que se escribe queda en el búfer del archivo abierto y llega al disco al cerrarlo, como en los cinco
+  // lenguajes con archivos pequeños: quien lee el archivo antes de que se cierre no lo ve.
+  const disk = new Map<string, string>(Object.entries(opts.files ?? {}));
+  const fileOrder = [...disk.keys()];
+  type OpenFile = { path: string; mode: FMode; h: string; fn: string; pos: number; buf: string; open: boolean };
+  const opened: OpenFile[] = [];
+  let fhs = new Map<string, OpenFile>();
+  const fileProg = usesFiles(prog) || !!opts.files;
+  const fh = (h: string, want: 'r' | 'w'): OpenFile => {
+    const o = fhs.get(h)?.open ? fhs.get(h)! : bad(`${h} no tiene un archivo abierto`);
+    if (want === 'r' && o.mode !== 'r') bad(`${o.path} se abrió para escribir y se intenta leer`);
+    if (want === 'w' && o.mode === 'r') bad(`${o.path} se abrió para leer y se intenta escribir`);
+    return o;
+  };
+  /** Salta espacios y saltos de línea; ¿queda un entero? */
+  const skipWs = (o: OpenFile) => { const t = disk.get(o.path) ?? ''; while (o.pos < t.length && /\s/.test(t[o.pos])) o.pos++; return o.pos < t.length; };
+  const readInt = (o: OpenFile): Q => {
+    const t = disk.get(o.path) ?? '';
+    if (!skipWs(o)) bad(`se lee después del fin de ${o.path}`);
+    const m = /^-?\d+/.exec(t.slice(o.pos));
+    if (!m) bad(`${o.path} tiene algo que no es un número entero`);
+    o.pos += m![0].length;
+    return Q.of(BigInt(m![0]));
+  };
+  /**
+   * Un renglón con un entero por nombre. Los listados generados leen siempre renglones completos (Python y Rust leen
+   * por renglón); el código del alumno (lenient) lee número por número, como fscanf, >> y nextInt.
+   */
+  const readLine = (o: OpenFile, names: string[]) => {
+    const t = disk.get(o.path) ?? '';
+    if (!opts.lenient) { skipWs(o); if (o.pos > 0 && t[o.pos - 1] !== '\n') bad('se lee a la mitad de un renglón'); }
+    for (const n of names) {
+      if (types.get(n) !== 'int') bad('solo se leen enteros de un archivo');
+      store(n, { t: 'int', v: readInt(o) });
+    }
+    if (!opts.lenient) {
+      while (o.pos < t.length && (t[o.pos] === ' ' || t[o.pos] === '\t')) o.pos++;
+      if (o.pos < t.length && t[o.pos] !== '\n') bad('el renglón tiene más números de los que se leen');
+      if (o.pos < t.length) o.pos++;
+    }
+  };
+  const closeFile = (o: OpenFile) => {
+    if (o.mode !== 'r') {
+      if (opened.some(x => x.open && x !== o && x.path === o.path)) bad(`${o.path} se guarda mientras otra variable lo tiene abierto`);
+      disk.set(o.path, (disk.get(o.path) ?? '') + o.buf);
+      o.buf = '';
+    }
+    // La variable sigue declarada (cerrada): no se vuelve a usar para otro archivo en la misma llamada, como en C,
+    // C++ y Java, donde volver a declararla no compila.
+    o.open = false;
+  };
+  const filesNow = (): FileSnap[] | undefined => {
+    if (!fileProg) return undefined;
+    return fileOrder.map(name => ({
+      name, text: disk.get(name) ?? '',
+      pending: opened.filter(o => o.open && o.path === name).map(o => o.buf).join(''),
+      open: opened.filter(o => o.open && o.path === name).map(o => {
+        const t = disk.get(name) ?? '';
+        const rest = o.mode === 'r' ? (() => { let k = o.pos; while (k < t.length && /\s/.test(t[k]) && t[k] !== '\n') k++; if (t[k] === '\n' && k > 0 && t[k - 1] !== '\n') k++; return k; })() : 0;
+        return { h: o.h, ...(o.fn !== curFn ? { fn: o.fn } : {}), mode: o.mode, ...(o.mode === 'r' ? { at: (t.slice(0, rest).match(/\n/g) ?? []).length } : {}) };
+      }),
+    }));
+  };
   const linkIx = (st: string, f: string) => { const i = (stOf(st).links ?? []).indexOf(f); return i < 0 ? bad(`${st} no tiene el enlace ${f}`) : i; };
   const nodeAt = (p: number | null, what: string): HeapNode => {
     if (p === null) return heapBad('null', `${what}: el apuntador vale NULL`);
@@ -1032,6 +1191,8 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       case 'nf': { const n = nodeAt(pev(e.p), code(e)); R(n.vals); if (n.unset?.has(e.f)) bad(`campo sin valor: ${e.f}`); return { t: 'int', v: n.vals[fieldIx(n.st, e.f)] }; }
       case 'pcmp': { const a = pev(e.a), b = pev(e.b); return { t: 'bool', b: (a === b) === (e.op === '==') }; }
       case 'pa': return { t: 'ptr', p: pev(e.p) };
+      case 'fnext': return intOk(readInt(fh(e.h, 'r')));
+      case 'fhas': return { t: 'bool', b: skipWs(fh(e.h, 'r')) };
       case 'bin': {
         if (e.op === '&&' || e.op === '||') {
           const a = truth(ev(e.a)); if (a.t !== 'bool') bad('&& o || entre números');
@@ -1157,12 +1318,12 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       return L(ev(a));
     }));
     if (++depth > maxDepth) bad('recursión demasiado profunda');
-    const saved = { env, types, arrs, strs, mats, boxes, ptrs, objs, otype, optrs, sarrs, self, frameAliases, ptypes };
+    const saved = { env, types, arrs, strs, mats, boxes, ptrs, objs, otype, optrs, sarrs, self, frameAliases, ptypes, fhs };
     envStack.push(env);
     const callerFn = curFn;
     if (hook) { callers.push({ fn: curFn, st: saved }); curFn = recv && recv.via !== 'self' ? `${recv.obj}.${name}` : name; }
     env = new Map(); types = me ? funcTypes(f) : fTypes.get(name)!; ptypes = ptrTypes(f.body, f.params); arrs = new Map(); strs = new Map(); mats = new Map(); boxes = new Set(); ptrs = new Set();
-    objs = new Map(); otype = new Map(); optrs = new Set(); sarrs = new Map(); frameAliases = [];
+    objs = new Map(); otype = new Map(); optrs = new Set(); sarrs = new Map(); frameAliases = []; fhs = new Map();
     self = me;
     if (me) holdAlias(me.obj);
     type SArg = { sobj: Q[]; src: Q[]; jcopy: boolean; st: string };
@@ -1186,8 +1347,10 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       : f.params[i].t === 'int&' ? `${(args[i] as { name: string }).name} (vale ${(x as Q[])[0].n})` : (Array.isArray(x) ? (Array.isArray(x[0]) ? matText(x as Q[][]) : arrText(x as Q[])) : typeof x === 'string' ? `"${x}"` : x as Val));
     const row: CallRow = { depth, f: recv && recv.via !== 'self' ? `${recv.obj}${recv.i ? '[…]' : ''}.${name}` : name, args: shown, ret: null, outBefore: out, outAfter: '' };
     calls.push(row);
-    if (hook) hook({ k: 'call', f, label: `${row.f}(${shown.map(x => (typeof x === 'string' ? x : valStr(x))).join(', ')})` }, stackNow, out, heapView);
+    if (hook) hook({ k: 'call', f, label: `${row.f}(${shown.map(x => (typeof x === 'string' ? x : valStr(x))).join(', ')})` }, stackNow, out, heapView, filesNow);
     const fl = exec(f.body);
+    { const left = [...fhs.values()].filter(o => o.open); if (left.length) bad(`${name} termina sin cerrar ${left.map(o => o.path).join(', ')}`); }
+    fhs = saved.fhs;
     const local = env;
     releaseAliases(frameAliases);
     envStack.pop(); ptypes = saved.ptypes;
@@ -1288,7 +1451,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       if (++count > maxSteps) bad('demasiados pasos');
       const f0 = exec1(s);
       if (!f0 && heap.length) checkLost(s);
-      if (hook && !COMPOUND.has(s.k) && s.k !== 'ret') hook({ k: 'run', s }, stackNow, out, heapView);
+      if (hook && !COMPOUND.has(s.k) && s.k !== 'ret') hook({ k: 'run', s }, stackNow, out, heapView, filesNow);
       if (f0) return f0;
     }
     return null;
@@ -1308,6 +1471,55 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           if (types.get(s.name) !== 'int') bad('solo se leen enteros');
           if (inputAt >= (opts.input?.length ?? 0)) bad('faltan datos de entrada');
           store(s.name, { t: 'int', v: Q.of(opts.input![inputAt++]) });
+          break;
+        }
+        case 'fopen': {
+          if (fhs.has(s.h)) bad(fhs.get(s.h)!.open ? `${s.h} ya tiene un archivo abierto` : `${s.h} ya se usó para otro archivo: se abre con otra variable`);
+          const path = s.pvar ? strs.get(s.path) ?? bad(`cadena sin declarar: ${s.path}`) : s.path;
+          if (!/^[\w-]+(\.[\w-]+)*$/.test(path)) bad(`nombre de archivo no admitido: ${path}`);
+          const others = opened.filter(o => o.open && o.path === path);
+          if (s.mode === 'r') { if (!disk.has(path)) bad(`el archivo ${path} no existe`); }
+          else {
+            if (others.length) bad(`${path} ya está abierto`);
+            // "w" lo deja vacío en cuanto se abre; "a" lo crea si no existe.
+            disk.set(path, s.mode === 'w' ? '' : disk.get(path) ?? '');
+          }
+          if (!fileOrder.includes(path)) fileOrder.push(path);
+          const o: OpenFile = { path, mode: s.mode, h: s.h, fn: curFn, pos: 0, buf: '', open: true };
+          opened.push(o); fhs.set(s.h, o);
+          break;
+        }
+        case 'fclose': closeFile(fh(s.h, 'r' === fhs.get(s.h)?.mode ? 'r' : 'w')); break;
+        case 'fread': readLine(fh(s.h, 'r'), s.names); break;
+        case 'fprint': evRoot(() => {
+          const o = fh(s.h, 'w');
+          seq(null, ...s.parts.filter((p): p is Expr => typeof p !== 'string'));
+          let line = '';
+          for (const p of s.parts) {
+            if (typeof p === 'string') { line += p; continue; }
+            const x = L(ev(p));
+            if (x.t === 'char') { line += String.fromCharCode(Number(x.v.n)); continue; }
+            if (x.t !== 'int') bad('solo se escriben enteros y caracteres');
+            line += (x as { v: Q }).v.n.toString();
+          }
+          o.buf += line + (s.nl ? '\n' : '');
+          // Con más texto, el búfer se vaciaría solo antes de cerrar (y el resultado dependería del lenguaje).
+          if (o.buf.length > 2000) bad('se escribe demasiado texto en un archivo');
+        }); break;
+        case 'feach': {
+          const o = fh(s.h, 'r');
+          let r: Flow = null;
+          for (;;) {
+            if (opts.lenient && ++count > maxSteps) bad('demasiados pasos');
+            const more = skipWs(o);
+            if (hook) hook({ k: 'cond', s, value: more, reads: [] }, stackNow, out, heapView, filesNow);
+            if (!more) break;
+            readLine(o, s.names);
+            if (hook) hook({ k: 'run', s }, stackNow, out, heapView, filesNow);
+            const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
+            if (++count > maxSteps) bad('demasiados pasos');
+          }
+          if (r) return r;
           break;
         }
         case 'print': evRoot(() => {
@@ -1490,7 +1702,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           if (types === mainTypes && depth === 0) bad('return en main');
           const e = s.e;
           const rv = e ? evRoot(() => { seq(null, e); return ev(e); }) : null;
-          if (hook) hook({ k: 'ret', s, value: rv ? valStr(L(rv)) : null, ...(rv && rv.t === 'ptr' ? { ptr: (rv as { p: number | null }).p } : {}) }, stackNow, out, heapView);
+          if (hook) hook({ k: 'ret', s, value: rv ? valStr(L(rv)) : null, ...(rv && rv.t === 'ptr' ? { ptr: (rv as { p: number | null }).p } : {}) }, stackNow, out, heapView, filesNow);
           return { ret: rv };
         }
         case 'exec': evRoot(() => { seq(null, ...s.args); callFn(s.f, s.args); }); break;
@@ -1498,14 +1710,14 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           const before = new Map(env);
           const taken = cond(s.c);
           opts.onIf?.(s, taken, before);
-          if (hook) hook({ k: 'cond', s, value: taken, reads: readsOf(s.c) }, stackNow, out, heapView);
+          if (hook) hook({ k: 'cond', s, value: taken, reads: readsOf(s.c) }, stackNow, out, heapView, filesNow);
           const f = exec(taken ? s.then : s.els ?? []); if (f) return f; break;
         }
         case 'while': {
           let r: Flow = null;
           for (;;) {
             const c = cond(s.c); record(s.trace, c);
-            if (hook) hook({ k: 'cond', s, value: c, reads: readsOf(s.c) }, stackNow, out, heapView);
+            if (hook) hook({ k: 'cond', s, value: c, reads: readsOf(s.c) }, stackNow, out, heapView, filesNow);
             if (!c) break;
             const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
           }
@@ -1517,7 +1729,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           for (;;) {
             const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
             const c = cond(s.c); record(s.trace, c);
-            if (hook) hook({ k: 'cond', s, value: c, reads: readsOf(s.c) }, stackNow, out, heapView);
+            if (hook) hook({ k: 'cond', s, value: c, reads: readsOf(s.c) }, stackNow, out, heapView, filesNow);
             if (!c) break;
           }
           if (r) return r;
@@ -1528,7 +1740,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           if (s.init) exec([s.init]);
           for (;;) {
             const c = cond(s.c); record(s.trace, c);
-            if (hook) hook({ k: 'cond', s, value: c, reads: readsOf(s.c) }, stackNow, out, heapView);
+            if (hook) hook({ k: 'cond', s, value: c, reads: readsOf(s.c) }, stackNow, out, heapView, filesNow);
             if (!c) break;
             const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
             if (s.upd) exec([s.upd]);
@@ -1544,7 +1756,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           let i = s.cases.findIndex(c => c.labels.some(l => x.eq(Q.of(l))));
           if (i < 0) i = s.cases.findIndex(c => c.dflt);
           opts.onSwitch?.(s, x, i);
-          if (hook) hook({ k: 'switch', s, value: x.n.toString(), caseIndex: i }, stackNow, out, heapView);
+          if (hook) hook({ k: 'switch', s, value: x.n.toString(), caseIndex: i }, stackNow, out, heapView, filesNow);
           if (i < 0) break;
           let stop = false;
           for (; i < s.cases.length && !stop; i++) {
@@ -1591,7 +1803,8 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   };
   const heapView = (): HeapSnap | undefined => (heapProg ? heapNow([...callers.map(c => [c.fn, c.st.env] as [string, Map<string, Val>]), [curFn, env]]) : undefined);
   for (const s of body) { const f = exec([s]); if (f) bad('break o continue fuera de un ciclo'); snaps.push(new Map(env)); mem.push(memNow()); }
-  return { out, env, types, traces, snaps, count, calls, arrays: arrs, matrices: mats, mem, objects: objs, structArrays: sarrs, heap, lost };
+  { const left = [...fhs.values()].filter(o => o.open); if (left.length) bad(`el programa termina sin cerrar ${left.map(o => o.path).join(', ')}`); }
+  return { out, env, types, traces, snaps, count, calls, arrays: arrs, matrices: mats, mem, objects: objs, structArrays: sarrs, heap, lost, files: new Map(fileOrder.map(n => [n, disk.get(n) ?? ''])) };
 }
 
 /** Valor como literal de código: «7», «3.5», «6.0», «verdadero». */
@@ -1749,7 +1962,7 @@ export function usesKinds(x: unknown, kinds: string[]): boolean {
 export function hasStmt(body: Stmt[], k: Stmt['k']): boolean {
   return body.some(s => s.k === k
     || (s.k === 'if' && (hasStmt(s.then, k) || hasStmt(s.els ?? [], k)))
-    || ((s.k === 'while' || s.k === 'do' || s.k === 'for') && hasStmt(s.body, k))
+    || ((s.k === 'while' || s.k === 'do' || s.k === 'for' || s.k === 'feach') && hasStmt(s.body, k))
     || (s.k === 'switch' && s.cases.some(cs => hasStmt(cs.body, k))));
 }
 /** ¿Se usa la variable `name` en alguna parte del programa? */
@@ -1767,6 +1980,10 @@ export function usesVar(body: Stmt[], name: string): boolean {
       case 'switch': return inE(s.e) || s.cases.some(cs => usesVar(cs.body, name));
       case 'ret': return s.e ? inE(s.e) : false;
       case 'exec': return s.args.some(inE);
+      case 'fread': return s.names.includes(name);
+      case 'feach': return s.names.includes(name) || usesVar(s.body, name);
+      case 'fprint': return s.parts.some(p => typeof p !== 'string' && inE(p));
+      case 'fopen': return !!s.pvar && s.path === name;
       // Instrucciones con nodos (pdecl, pset, lset, nset, free…): cualquier mención del nombre.
       default: return mentionsName(s, name);
     }
