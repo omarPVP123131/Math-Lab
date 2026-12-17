@@ -109,3 +109,116 @@ test.describe('móvil', () => {
     await axe(page);
   });
 });
+
+// Herramientas visuales (0.63.0): diagrama de flujo junto al código, sincronizado con el rastreo, y árbol de llamadas.
+test.describe('diagramas del rastreo', () => {
+  test('el diagrama de flujo resalta la instrucción y la rama de cada paso', async ({ page }) => {
+    test.setTimeout(90_000);
+    const id = 'pl-trace/4/1';
+    const exec = exOf(id).steps.find(s => s.exec)!.exec!;
+    const st = await openStepper(page, id);
+    // Lado a lado por omisión: el código y el diagrama a la vez.
+    await expect(st.getByRole('button', { name: 'Lado a lado' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(st.locator('pre.stp-code')).toBeVisible();
+    await expect(st.locator('.stp-flow svg.flowchart')).toBeVisible();
+    // Al inicio se resalta Inicio.
+    await expect(st.locator('.stp-flow .fc-n.cur')).toHaveCount(1);
+    await expect(st.locator('.stp-flow .fc-n.cur')).toHaveAttribute('data-n', '-1');
+    // En la primera condición: su símbolo (el hexágono del for) y la rama que se toma.
+    const k = exec.frames.findIndex(f => f.kind === 'cond');
+    await st.getByRole('slider', { name: 'Paso del rastreo' }).fill(String(k));
+    const f = exec.frames[k];
+    await expect(st.locator('.stp-flow .fc-n.cur')).toHaveAttribute('data-n', new RegExp(`(^| )${f.fl}( |$)`));
+    await expect(st.locator(`.stp-flow .fc-label.cur[data-b="${f.br}"]`)).toHaveCount(1);
+    await expect(st.locator('pre.stp-code .ln.cur')).toContainText('for');
+    // El símbolo anterior queda marcado como el anterior.
+    await st.getByRole('button', { name: 'Avanzar una instrucción' }).click();
+    await expect(st.locator('.stp-flow .fc-n.was')).toHaveCount(1);
+    // Con otro lenguaje, el diagrama usa sus líneas.
+    await page.getByRole('tab', { name: 'Python' }).first().click();
+    await expect(st.locator('.stp-flow svg.flowchart')).toContainText('print(');
+    await expect(st.locator('.stp-flow .fc-n.cur')).toHaveCount(1);
+    await page.evaluate(() => scrollTo(0, 0));
+    await axe(page);
+  });
+
+  test('recursión: el árbol de llamadas crece, marca la llamada actual y muestra lo que devuelve', async ({ page }) => {
+    test.setTimeout(90_000);
+    const id = 'pf-rec/2/1';
+    const exec = exOf(id).steps.find(s => s.exec)!.exec!;
+    const calls = exec.calls!;
+    expect(calls.length).toBeGreaterThanOrEqual(2);
+    const st = await openStepper(page, id);
+    // Con recursión se empieza por el árbol.
+    await expect(st.getByRole('tab', { name: 'Árbol de llamadas', exact: true })).toHaveAttribute('aria-selected', 'true');
+    const tree = st.locator('.stp-tree svg.ct-svg');
+    await expect(tree).toBeVisible();
+    await expect(tree.locator('.ct-n.fut')).toHaveCount(calls.length);
+    // En la llamada más profunda: todas las llamadas hechas se ven y la actual está marcada.
+    const k = exec.frames.findIndex(f => f.cn === calls.length - 1);
+    await st.getByRole('slider', { name: 'Paso del rastreo' }).fill(String(k));
+    await expect(tree.locator('.ct-n.cur')).toHaveCount(1);
+    await expect(tree.locator('.ct-n.cur')).toContainText(calls[calls.length - 1].label);
+    await expect(tree.locator('.ct-n.fut')).toHaveCount(0);
+    // Al final, todas terminaron y se ve lo que devolvió la primera.
+    await st.getByRole('button', { name: 'Ir al final del rastreo' }).click();
+    await expect(tree.locator('.ct-n.done')).toHaveCount(calls.length);
+    await expect(tree.locator('.ct-e.back .ct-ret').first()).toBeVisible();
+    await expect(tree.locator('.ct-e[data-i="0"] .ct-ret')).toContainText(calls[0].ret!);
+    // El diagrama de flujo sigue a la función que se ejecuta.
+    await st.getByRole('slider', { name: 'Paso del rastreo' }).fill(String(k));
+    await st.getByRole('tab', { name: 'Diagrama de flujo', exact: true }).click();
+    await expect(st.locator('.stp-flow svg.flowchart')).toBeVisible();
+    await expect(st.getByRole('button', { name: calls[0].fn, exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(st.locator('.stp-flow .fc-n.cur')).toHaveCount(1);
+    // Se puede ver otra función: el botón de main.
+    await st.getByRole('button', { name: 'main', exact: true }).click();
+    await expect(st.locator('.stp-flow svg.flowchart')).toContainText('Inicio');
+    await page.evaluate(() => scrollTo(0, 0));
+    await axe(page);
+  });
+
+  test('pestañas: una cosa a la vez, con teclado, y la preferencia se guarda', async ({ page }) => {
+    test.setTimeout(90_000);
+    const st = await openStepper(page, 'pf-rec/2/1');
+    await st.getByRole('button', { name: 'Pestañas' }).click();
+    const tabs = st.getByRole('tablist', { name: 'Vista del rastreo' });
+    await expect(tabs).toBeVisible();
+    await expect(tabs.getByRole('tab', { name: 'Código', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(st.locator('pre.stp-code')).toBeVisible();
+    await expect(st.locator('.stp-flow')).toBeHidden();
+    // Flechas del teclado entre pestañas (no mueven el rastreo).
+    await tabs.getByRole('tab', { name: 'Código', exact: true }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.getByRole('tab', { name: 'Diagrama de flujo', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(st.locator('.stp-flow svg.flowchart')).toBeVisible();
+    await expect(st.locator('pre.stp-code')).toBeHidden();
+    await expect(st.locator('.stp-count')).toHaveText(/^Paso 1 de/);
+    await page.keyboard.press('ArrowRight');
+    await expect(st.locator('.stp-tree svg.ct-svg')).toBeVisible();
+    await page.evaluate(() => scrollTo(0, 0));
+    await axe(page);
+    // La preferencia se recuerda en otro ejercicio.
+    const st2 = await openStepper(page, 'pl-trace/4/1');
+    await expect(st2.getByRole('button', { name: 'Pestañas' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(st2.getByRole('tablist', { name: 'Vista del rastreo' })).toBeVisible();
+    await st2.getByRole('button', { name: 'Lado a lado' }).click();
+    await expect(st2.locator('pre.stp-code')).toBeVisible();
+    await expect(st2.locator('.stp-flow svg.flowchart')).toBeVisible();
+  });
+});
+
+test.describe('móvil: diagramas', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test('lado a lado se apila: el diagrama debajo del código, sin desbordar', async ({ page }) => {
+    test.setTimeout(90_000);
+    const st = await openStepper(page, 'po-sort/2/1');
+    await st.getByRole('slider', { name: 'Paso del rastreo' }).fill('20');
+    const code = await st.locator('pre.stp-code').boundingBox();
+    const diag = await st.locator('.stp-diag').boundingBox();
+    expect(code && diag && diag.y >= code.y + code.height - 1).toBeTruthy();
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(over).toBeLessThanOrEqual(0);
+    await axe(page);
+  });
+});

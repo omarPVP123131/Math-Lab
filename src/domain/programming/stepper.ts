@@ -1,8 +1,9 @@
 // Rastreo paso a paso (0.49.0): ejecuta el programa de un listado y guarda, después de cada instrucción y en
 // cada condición, la línea que se ejecutó (en los cinco lenguajes), la pila de llamadas con sus variables y
 // arreglos, y la salida hasta ese momento. La solución lo muestra como un depurador (componente Stepper).
-import type { CodeListing, ExecFrame, ExecSpec, HeapView, ViewLang } from '../types';
-import { emit, emitProgram, programOf, run, type Func, type HeapSnap, type Program, type Stmt } from './lang';
+import type { CallNode, CodeListing, ExecFrame, ExecSpec, HeapView, ViewLang } from '../types';
+import { codeFlows, END_ID, START_ID } from './flowcode';
+import { emit, emitProgram, programOf, run, valStr, type Func, type HeapSnap, type Program, type Stmt } from './lang';
 import { emitPython } from './python';
 import { emitRust } from './rust';
 import { emitPseudo } from './pseudo';
@@ -15,6 +16,8 @@ type StepFrame = ExecFrame;
 
 /** Pasos como máximo (un ciclo largo se corta: el rastreo es para seguir programas cortos). */
 export const MAX_FRAMES = 500;
+/** Llamadas como máximo en el árbol de llamadas (con más, el árbol ya no se puede seguir). */
+export const MAX_CALLS = 80;
 const LANGS: ViewLang[] = ['c', 'cpp', 'java', 'py', 'rs', 'ps'];
 
 /** Padre de cada instrucción (otra instrucción o la función), para dar línea a las que no tienen la suya. */
@@ -109,17 +112,31 @@ export function traceOf(l: CodeListing): ExecSpec | null {
     }
     return r;
   };
-  const frames: StepFrame[] = [{ kind: 'start', line: {}, note: 'Inicio: todavía no se ha ejecutado nada.', stack: [{ fn: 'main', vars: [] }], out: '', reads: [] }];
+  // Cada instrucción y cada función con un número: el diagrama de flujo marca con él sus símbolos (0.63.0).
+  const ids = new Map<object, number>();
+  const idOf = (o: object) => { let k = ids.get(o); if (k === undefined) { k = ids.size; ids.set(o, k); } return k; };
+  let flows: ExecSpec['flows'];
+  try { flows = codeFlows(prog, l, maps, idOf); } catch { flows = undefined; }
+  // Árbol de llamadas: la pila de llamadas abiertas (sin main) y, por llamada, cuándo aparece, regresa y se borra.
+  const calls: CallNode[] = [];
+  const open: number[] = [];
+  const frames: StepFrame[] = [{ kind: 'start', line: {}, note: 'Inicio: todavía no se ha ejecutado nada.', stack: [{ fn: 'main', vars: [] }], out: '', reads: [], fl: START_ID, cn: -1 }];
   let truncated = false;
   let prevOut = '';
+  let res: ReturnType<typeof run>;
   try {
-    run(prog, {
+    res = run(prog, {
       ...(info.input ? { input: info.input } : {}),
       onStep: (e, stack, out, heapNow) => {
         if (frames.length >= MAX_FRAMES) { truncated = true; return; }
+        // Las llamadas que ya regresaron (su marco ya no está en la pila) se cierran en este paso.
+        const st = stack();
+        const depth = st.length - 1 - (e.k === 'call' ? 1 : 0);
+        while (open.length > depth) calls[open.pop()!].to = frames.length;
+        if (e.k === 'call') { open.push(calls.length); calls.push({ parent: open.length > 1 ? open[open.length - 2] : -1, fn: e.f.name, label: e.label, from: frames.length }); }
+        if (e.k === 'ret' && open.length) { const cn = calls[open[open.length - 1]]; cn.retAt = frames.length; if (e.value !== null) cn.ret = e.value; }
         // Una declaración sin valor inicial (int i, j;) no hace nada que se vea, y en Python no tiene línea.
         if (e.k === 'run' && e.s.k === 'decl' && e.s.vars.every(x => !x.init)) return;
-        const st = stack();
         const top = st.length - 1;
         let note = '';
         let line: Partial<Record<ViewLang, number>> = {};
@@ -164,7 +181,12 @@ export function traceOf(l: CodeListing): ExecSpec | null {
         if (out.length > prevOut.length) note = `${note ? note + ' ' : ''}Imprime ${c(shown(out.slice(prevOut.length)))}.`;
         prevOut = out;
         const hs = heapNow();
-        frames.push({ kind: e.k, line, note, stack: st, out, reads, ...(hs ? { heap: heapView(prog, hs) } : {}) });
+        const fl = ids.get(e.k === 'call' ? e.f : e.s);
+        frames.push({
+          kind: e.k, line, note, stack: st, out, reads, ...(hs ? { heap: heapView(prog, hs) } : {}),
+          ...(fl !== undefined ? { fl } : {}), ...(e.k === 'cond' ? { br: e.value ? 'y' as const : 'n' as const } : {}),
+          cn: open.length ? open[open.length - 1] : -1,
+        });
       },
     });
   } catch {
@@ -172,6 +194,14 @@ export function traceOf(l: CodeListing): ExecSpec | null {
   }
   if (frames.length < 2) return null;
   const last = frames[frames.length - 1];
-  frames.push({ kind: 'end', line: {}, note: truncated ? `Aquí se corta el rastreo (más de ${MAX_FRAMES} pasos).` : 'Fin del programa.', stack: last.stack.slice(0, 1), out: last.out, reads: [], ...(last.heap ? { heap: { ...last.heap, vars: last.heap.vars.filter(x => !x.fn) } } : {}) });
-  return { frames, truncated };
+  while (open.length) calls[open.pop()!].to = frames.length;
+  frames.push({ kind: 'end', line: {}, note: truncated ? `Aquí se corta el rastreo (más de ${MAX_FRAMES} pasos).` : 'Fin del programa.', stack: last.stack.slice(0, 1), out: last.out, reads: [], ...(last.heap ? { heap: { ...last.heap, vars: last.heap.vars.filter(x => !x.fn) } } : {}), fl: END_ID, cn: -1 });
+  // Lo que regresa una función de listas se escribe con la lista completa (3 → 5 → NULL), como en la tabla de llamadas.
+  calls.forEach((cn, k) => { const row = res.calls[k]; if (row?.retText) cn.ret = row.retText; else if (row && row.ret !== null && cn.ret === undefined) cn.ret = valStr(row.ret); });
+  const spec: ExecSpec = { frames, truncated };
+  if (flows && Object.keys(flows).length) spec.flows = flows;
+  if (calls.length >= 2 && calls.length <= MAX_CALLS) spec.calls = calls;
+  // Sin árbol (una sola llamada o demasiadas) los pasos no dicen en qué llamada van.
+  else for (const f of spec.frames) delete f.cn;
+  return spec;
 }

@@ -35,7 +35,7 @@ export function flowNodes(nodes: FlowNode[]): FlowNode[] {
   return nodes.flatMap(n => [n, ...(n.k === 'if' ? [...flowNodes(n.yes), ...flowNodes(n.no)] : n.k === 'switch' ? n.cases.flatMap(c => flowNodes(c.body)) : [])]);
 }
 
-const SHAPE: Record<FlowNode['k'], string> = { term: 'Óvalo', io: 'Paralelogramo', proc: 'Rectángulo', if: 'Rombo', switch: 'Rombo de opción múltiple' };
+const SHAPE: Record<FlowNode['k'], string> = { term: 'Óvalo', io: 'Paralelogramo', proc: 'Rectángulo', if: 'Rombo', switch: 'Rombo de opción múltiple', call: 'Proceso predefinido (llamada)', ret: 'Óvalo de return', jump: 'Salto', loop: 'Ciclo' };
 
 /** Descripción del diagrama en texto, un símbolo por renglón con sangría por rama (lectores de pantalla y modo sin interfaz). */
 export function flowText(f: FlowSpec): string[] {
@@ -51,6 +51,10 @@ export function flowText(f: FlowSpec): string[] {
       } else if (n.k === 'switch') {
         out.push(`${ind}${tag}${SHAPE.switch}: ${n.text}${mark}`);
         for (const c of n.cases) { out.push(`${ind}  ${c.label}:`); walk(c.body, ind + '    '); }
+      } else if (n.k === 'loop') {
+        const what = n.test === 'head' ? 'Hexágono (encabezado del ciclo)' : 'Rombo del ciclo';
+        if (n.test === 'post') { out.push(`${ind}Ciclo: primero el cuerpo y después la condición${mark}`); out.push(`${ind}  Cuerpo:`); walk(n.body, ind + '    '); out.push(`${ind}  ${tag}${what}: ¿${n.text}? ${n.inv ? 'Sí: termina el ciclo; No: se repite el cuerpo' : 'Sí: se repite el cuerpo; No: termina el ciclo'}`); }
+        else { out.push(`${ind}${tag}${what}: ${n.test === 'head' ? n.text : `¿${n.text}?`}${mark}`); out.push(`${ind}  ${n.test === 'head' ? 'En cada vuelta' : 'Sí'} (y se vuelve a revisar):`); walk(n.body, ind + '    '); out.push(`${ind}  ${n.test === 'head' ? 'Al terminar' : 'No'}: sigue después del ciclo`); }
       } else out.push(`${ind}${tag}${SHAPE[n.k]}: ${n.text}${mark}`);
     }
   };

@@ -4,14 +4,46 @@
 // arreglos de main se dibujan además como barras: en amarillo las casillas que compara la condición y en verde
 // las que acaban de cambiar (un intercambio). Botones para avanzar, retroceder y reproducir; un control
 // deslizante para saltar a cualquier paso.
-import type { CodeLang, CodeListing, ExecFrame, ExecSpec, ExecVar, ViewLang } from '../../domain/types';
+//
+// Desde 0.63.0, junto al listado: el diagrama de flujo de la función que se ejecuta (con las mismas líneas del
+// lenguaje elegido, el símbolo actual resaltado y la rama que se toma) y, cuando hay varias llamadas, el árbol de
+// llamadas que crece paso a paso. Se ven lado a lado (uno debajo del otro en el celular) o en pestañas; la
+// preferencia se guarda en el navegador.
+import type { CodeLang, CodeListing, ExecFrame, ExecSpec, ExecVar, FlowNode, FlowSpec, ViewLang } from '../../domain/types';
 import { h } from '../dom';
 import { esc, rich } from '../adapters/katex';
 import { announce, focusableWhenScrollable, speechFromHtml } from '../a11y';
 import { highlight, onPsShown, VIEW_LABEL, viewFor } from './code-view';
 import { heapSvg } from './heap-diagram';
+import { flowchartSvg } from './flowchart';
+import { callTreeSvg, callTreeText } from './call-tree';
+import { callTreeMark, fitTree, flowMark } from './diagram-marks';
 
 const PLAY_MS = 650;
+const LAYOUT_KEY = 'math-lab:stepper-layout';
+type Layout = 'side' | 'tabs';
+type Pane = 'code' | 'flow' | 'tree';
+const layoutPref = (): Layout => { try { return localStorage.getItem(LAYOUT_KEY) === 'tabs' ? 'tabs' : 'side'; } catch { return 'side'; } };
+const setLayoutPref = (l: Layout) => { try { localStorage.setItem(LAYOUT_KEY, l); } catch { /* sin almacenamiento: vale para esta visita */ } };
+const PANE_LABEL: Record<Pane, string> = { code: 'Código', flow: 'Diagrama de flujo', tree: 'Árbol de llamadas' };
+
+/** Las instrucciones de un diagrama (para saber en qué diagrama está la instrucción actual). */
+function idsOf(ns: FlowNode[], out: Set<number>): Set<number> {
+  for (const n of ns) {
+    n.ids?.forEach(i => out.add(i));
+    if (n.k === 'if') { idsOf(n.yes, out); idsOf(n.no, out); }
+    else if (n.k === 'loop') idsOf(n.body, out);
+    else if (n.k === 'switch') n.cases.forEach(c => idsOf(c.body, out));
+  }
+  return out;
+}
+/** Desplaza un contenedor (no la página) para que se vea el elemento. */
+function reveal(box: HTMLElement, el: Element | null) {
+  if (!el || !box.clientWidth) return;
+  const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (r.left < b.left || r.right > b.right) box.scrollLeft += r.left - b.left - (b.width - r.width) / 2;
+  if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += r.top - b.top - (b.height - r.height) / 2;
+}
 
 /** Claves «marco/variable[/casilla]» con su valor, para marcar lo que cambió respecto al paso anterior. */
 function cellsOf(f: ExecFrame): Map<string, string> {
@@ -52,6 +84,48 @@ export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el
   const heap = frames.some(f => f.heap) ? h('div', { class: 'stp-heap' }) : null;
   const out = h('pre', { class: 'stp-out', id: `${uid}-out` });
 
+  // Diagramas (0.63.0)
+  const allFlows = spec.flows ?? {};
+  const calls = spec.calls && spec.calls.length >= 2 ? spec.calls : null;
+  const hasFlow = Object.values(allFlows).some(x => x && x.length);
+  const panes: Pane[] = ['code', ...(hasFlow ? ['flow' as const] : []), ...(calls ? ['tree' as const] : [])];
+  const visual = panes.length > 1;
+  let layout: Layout = layoutPref();
+  // Con recursión (una llamada dentro de otra) se empieza por el árbol.
+  let dview: Pane = calls && calls.some(c => c.parent >= 0) ? 'tree' : hasFlow ? 'flow' : 'tree';
+  let tab: Pane = 'code';
+  let flows: FlowSpec[] = [], flowIds: Set<number>[] = [], shownFlow = -1, followed = -1;
+  const flowNote = h('p', { class: 'stp-code-note', hidden: true });
+  const fnBar = h('div', { class: 'stp-fns', role: 'group', 'aria-label': 'Función del diagrama' });
+  const flowBox = h('div', { class: 'stp-flow', tabindex: 0, role: 'region', 'aria-label': 'Diagrama de flujo: el símbolo marcado es el que se ejecuta' });
+  const flowPane = h('div', { class: 'stp-pane stp-pane-flow' }, flowNote, fnBar, flowBox);
+  const treeBox = h('div', { class: 'stp-tree', tabindex: 0, role: 'region', 'aria-label': 'Árbol de llamadas: la llamada marcada es la que se ejecuta' });
+  const treeText = h('p', { class: 'sr-only', 'aria-live': 'off' });
+  const treeLegend = h('p', { class: 'stp-legend' },
+    h('span', { class: 'stp-key ct-k-cur' }, 'se ejecuta'), h('span', { class: 'stp-key ct-k-open' }, 'espera su resultado'), h('span', { class: 'stp-key ct-k-done' }, 'ya terminó'));
+  const treePane = h('div', { class: 'stp-pane stp-pane-tree' }, treeLegend, treeBox, treeText);
+  if (calls) treeBox.innerHTML = callTreeSvg(calls);
+
+  const paneTabs = (cls: string, label: string, list: Pane[], onPick: (p: Pane) => void) => {
+    const bar = h('div', { class: `stp-tabs ${cls}`, role: 'tablist', 'aria-label': label });
+    const btns = list.map(p => h('button', { type: 'button', role: 'tab', 'data-pane': p, id: `${uid}-${cls}-${p}`, onclick: () => onPick(p) }, PANE_LABEL[p]));
+    bar.append(...btns);
+    bar.addEventListener('keydown', ev => {
+      const k = btns.indexOf(ev.target as HTMLButtonElement);
+      if (k < 0 || (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Home' && ev.key !== 'End')) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const j = ev.key === 'Home' ? 0 : ev.key === 'End' ? btns.length - 1 : (k + (ev.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length;
+      btns[j].focus(); onPick(list[j]);
+    });
+    const sync = (cur: Pane) => btns.forEach((b, j) => { const on = list[j] === cur; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    return { bar, sync };
+  };
+  const mainTabs = paneTabs('stp-main-tabs', 'Vista del rastreo', panes, p => { tab = p; arrange(); });
+  const diagTabs = paneTabs('stp-diag-tabs', 'Diagrama', panes.filter(p => p !== 'code'), p => { dview = p; arrange(); });
+  const layBtn = (l: Layout, text: string, title: string) => h('button', { type: 'button', class: 'stp-lay', 'data-layout': l, 'aria-pressed': 'false', title, onclick: () => { layout = l; setLayoutPref(l); arrange(); } }, text);
+  const layBar = h('div', { class: 'stp-layout', role: 'group', 'aria-label': 'Acomodo del código y el diagrama' },
+    layBtn('side', 'Lado a lado', 'El código y el diagrama juntos (uno debajo del otro en pantallas angostas)'), layBtn('tabs', 'Pestañas', 'Una cosa a la vez, en pestañas'));
+
   const shownLang = (): ViewLang => (code[cur] !== undefined ? cur : 'c');
   let lineEls: HTMLElement[] = [];
   function paintCode() {
@@ -61,6 +135,30 @@ export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el
     lineEls = [...pre.querySelectorAll<HTMLElement>('.ln')];
     codeNote.hidden = l === cur;
     codeNote.textContent = l === cur ? '' : `Este programa no tiene versión en ${VIEW_LABEL[cur]}: el rastreo se muestra en C.`;
+    // El diagrama usa las líneas del mismo lenguaje (o las de C si ese lenguaje no tiene diagrama).
+    const fl = allFlows[l]?.length ? l : allFlows.c?.length ? 'c' : (Object.keys(allFlows) as ViewLang[]).find(k => allFlows[k]?.length);
+    flows = fl ? allFlows[fl]! : [];
+    flowIds = flows.map(x => idsOf(x.nodes, new Set()));
+    flowNote.hidden = !fl || fl === l;
+    flowNote.textContent = fl && fl !== l ? `El diagrama se muestra con las líneas de ${VIEW_LABEL[fl]}.` : '';
+    fnBar.innerHTML = '';
+    fnBar.hidden = flows.length < 2;
+    flows.forEach((x, k) => fnBar.appendChild(h('button', { type: 'button', class: 'stp-fn-btn', 'data-k': k, 'aria-pressed': 'false', onclick: () => showFlow(k, true) }, h('code', {}, x.fn ?? (k ? `función ${k}` : 'main')))));
+    shownFlow = -1; followed = -1;
+  }
+
+  function showFlow(k: number, mark: boolean) {
+    if (k !== shownFlow && flows[k]) {
+      shownFlow = k;
+      flowBox.innerHTML = flowchartSvg(flows[k]);
+      fnBar.querySelectorAll('.stp-fn-btn').forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)));
+    }
+    if (mark) markFlow();
+  }
+  function markFlow() {
+    const f = frames[at];
+    const hit = flowMark(flowBox, f.fl, f.br);
+    if (!flowBox.hidden) reveal(flowBox, hit);
   }
 
   function varHtml(v: ExecVar, k: number, fn: string, prev: Map<string, string> | null, now: Map<string, string>, reads: Set<string>): string {
@@ -127,6 +225,18 @@ export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el
     if (bars) bars.innerHTML = barsHtml(f, prev, now, reads);
     if (heap) heap.innerHTML = f.heap ? heapSvg(f.heap, prevF?.heap) : '<p class="hp-empty">No hay nodos en el montón.</p>';
     out.textContent = f.out || ' ';
+    if (flows.length) {
+      // El diagrama sigue a la ejecución cuando pasa a otra función.
+      const k = f.fl === undefined ? -1 : flowIds.findIndex(x => x.has(f.fl!));
+      if (k >= 0 && k !== followed) { followed = k; showFlow(k, false); }
+      else if (shownFlow < 0) showFlow(0, false);
+      markFlow();
+    }
+    if (calls) {
+      const c = callTreeMark(treeBox, calls, at, f.cn);
+      reveal(treeBox, c);
+      treeText.textContent = `Llamadas hechas: ${callTreeText(calls, at).join('; ') || 'ninguna'}.`;
+    }
     first.toggleAttribute('disabled', at === 0); back.toggleAttribute('disabled', at === 0);
     fwd.toggleAttribute('disabled', at === n - 1); last.toggleAttribute('disabled', at === n - 1);
   }
@@ -158,8 +268,9 @@ export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el
     h('div', { class: 'stp-controls' }, first, back, play, fwd, last, count),
     range,
     note,
+    visual ? h('div', { class: 'stp-viewbar' }, mainTabs.bar, layBar) : null,
     h('div', { class: 'stp-body' },
-      h('div', { class: 'stp-left' }, codeNote, pre),
+      h('div', { class: 'stp-left' }, h('div', { class: 'stp-pane stp-pane-code' }, codeNote, pre)),
       h('div', { class: 'stp-right' },
         h('p', { class: 'stp-h' }, heap ? 'Memoria' : 'Memoria (pila de llamadas)'),
         legend,
@@ -171,13 +282,62 @@ export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el
         h('p', { class: 'stp-h', id: `${uid}-oh` }, 'Salida'),
         out)));
   root.addEventListener('keydown', ev => {
-    if (ev.target instanceof HTMLInputElement) return;
-    if (ev.key === 'ArrowRight' && !(ev.target instanceof HTMLPreElement)) { ev.preventDefault(); stop(); go(at + 1, true); }
-    else if (ev.key === 'ArrowLeft' && !(ev.target instanceof HTMLPreElement)) { ev.preventDefault(); stop(); go(at - 1, true); }
+    if (ev.target instanceof HTMLInputElement || (ev.target as HTMLElement).getAttribute?.('role') === 'tab') return;
+    // En el listado y en los diagramas (desplazables) las flechas desplazan.
+    const scroller = ev.target instanceof HTMLPreElement || ev.target === flowBox || ev.target === treeBox;
+    if (ev.key === 'ArrowRight' && !scroller) { ev.preventDefault(); stop(); go(at + 1, true); }
+    else if (ev.key === 'ArrowLeft' && !scroller) { ev.preventDefault(); stop(); go(at - 1, true); }
   });
   for (const b of [first, back, fwd, last]) b.addEventListener('click', () => stop(), { capture: true });
+
+  // Acomodo: lado a lado (código | diagrama, y abajo la memoria) o pestañas (código, diagrama o árbol a la
+  // izquierda y la memoria a la derecha, como antes de 0.63.0).
+  const body = root.querySelector<HTMLElement>('.stp-body')!;
+  const left = root.querySelector<HTMLElement>('.stp-left')!;
+  const codePane = root.querySelector<HTMLElement>('.stp-pane-code')!;
+  const diag = h('div', { class: 'stp-diag' }, diagTabs.bar, flowPane, treePane);
+  function arrange() {
+    if (!visual) return;
+    root.dataset.layout = layout;
+    layBar.querySelectorAll('.stp-lay').forEach(b => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.layout === layout)));
+    mainTabs.bar.hidden = layout !== 'tabs';
+    let show: Pane;
+    if (layout === 'side') {
+      if (diag.parentElement !== left) left.appendChild(diag);
+      if (flowPane.parentElement !== diag) diag.append(flowPane, treePane);
+      diagTabs.bar.hidden = panes.length < 3;
+      diagTabs.sync(dview);
+      codePane.hidden = false;
+      show = dview;
+      body.classList.add('stp-side');
+    } else {
+      if (diag.parentElement) diag.remove();
+      left.append(flowPane, treePane);
+      mainTabs.sync(tab);
+      codePane.hidden = tab !== 'code';
+      show = tab;
+      body.classList.remove('stp-side');
+    }
+    flowPane.hidden = show !== 'flow';
+    treePane.hidden = show !== 'tree';
+    for (const [p, box] of [['code', codePane], ['flow', flowPane], ['tree', treePane]] as const) {
+      if (layout === 'tabs') { box.setAttribute('role', 'tabpanel'); box.setAttribute('aria-labelledby', `${uid}-stp-main-tabs-${p}`); }
+      else if (p !== 'code' && panes.length > 2) { box.setAttribute('role', 'tabpanel'); box.setAttribute('aria-labelledby', `${uid}-stp-diag-tabs-${p}`); }
+      else { box.removeAttribute('role'); box.removeAttribute('aria-labelledby'); }
+    }
+    // Al mostrarse, se desplaza a lo que se ejecuta.
+    requestAnimationFrame(() => {
+      if (!flowPane.hidden) reveal(flowBox, flowBox.querySelector('.fc-n.cur'));
+      if (!treePane.hidden) { fitTree(treeBox); reveal(treeBox, treeBox.querySelector('.ct-n.cur')); }
+    });
+  }
+  if (calls && typeof ResizeObserver !== 'undefined') {
+    let lastW = 0;
+    new ResizeObserver(() => { if (treeBox.clientWidth && treeBox.clientWidth !== lastW) { lastW = treeBox.clientWidth; fitTree(treeBox); } }).observe(treeBox);
+  }
   paintCode();
   paint();
+  arrange();
   const relang = () => { const v = viewFor(code, pref); if (v === cur) return; cur = v; paintCode(); paint(); };
   if (code.ps !== undefined) { const off = onPsShown(() => { if (!root.isConnected && root.dataset.seen) { off(); return; } relang(); }); requestAnimationFrame(() => { root.dataset.seen = '1'; }); }
   return { el: root, setLang: l => { pref = l; relang(); } };

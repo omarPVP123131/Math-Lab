@@ -6,6 +6,27 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.63.0] — 2026-12-17
+
+**Herramientas visuales para entender los algoritmos.** El rastreo paso a paso de los programas ahora muestra, junto al código, el diagrama de flujo de la función que se ejecuta y el árbol de llamadas, sincronizados con cada instrucción.
+
+### Añadido
+
+- **Diagrama de flujo junto al código** en el rastreo paso a paso de todos los ejercicios de Programación 1 y 2 que leen un programa:
+  - Un diagrama por función: main, cada función y cada método. Cada símbolo dice la línea del lenguaje elegido (C, C++, Java, Python o Rust), así que el diagrama y el código dicen lo mismo, y cambia al cambiar de lenguaje.
+  - Ciclos con su flecha de regreso: rombo para `while`, hexágono con el encabezado completo de un `for` y do-while con la condición al final (en Python y Rust se escribe con la condición para salir, y el rombo lo dice así).
+  - Llamadas a funciones del programa como proceso predefinido, `return` como óvalo donde el camino termina, y `break` y `continue` con su flecha a la salida o al regreso del ciclo; `switch` con un renglón por caso.
+  - En cada paso se resalta el símbolo que se ejecuta (y el anterior, más tenue) y la rama que toma la condición (Sí o No, «vuelta» o «fin»). Al entrar a otra función, el diagrama cambia a esa función; los botones con el nombre de cada función permiten ver cualquier otra.
+- **Árbol de llamadas** cuando el programa hace varias llamadas (recursión, divide y vencerás, vuelta atrás, funciones que se llaman entre sí): las llamadas aparecen al hacerse, la actual se resalta, las que esperan un resultado van marcadas, lo que devuelve cada una aparece junto a su flecha al regresar y las que terminaron quedan en gris. Con recursión, el rastreo empieza mostrando el árbol. Los arreglos largos de las etiquetas se abrevian y el árbol se ajusta al ancho.
+- **Vista lado a lado o en pestañas:** por omisión el código y el diagrama van lado a lado (uno debajo del otro en el celular) y abajo la memoria y la salida; con «Pestañas», el código, el diagrama de flujo y el árbol se ven uno a la vez junto a la memoria. La elección se guarda en el navegador.
+- Accesibilidad: el diagrama tiene como nombre su descripción en texto, el árbol enumera las llamadas hechas; las pestañas siguen el patrón de WAI-ARIA y las flechas no mueven el rastreo dentro de ellas ni en los diagramas desplazables.
+- Pruebas: `npm run test:visual` (diagramas en cada lenguaje para todos los programas rastreados, cada paso cae en un símbolo, árbol consistente) y, en el navegador, el resaltado sincronizado, el árbol, las pestañas con teclado y la vista apilada en el celular (`rastreo-paso-a-paso.spec.ts`).
+
+### Cambiado
+
+- Los diagramas de flujo dibujan ciclos, llamadas, return, break y continue (antes, solo los de Introducción a la programación, sin ciclos); los de Introducción no cambian.
+- La descripción en texto de un do-while con la condición para salir dice que Sí termina el ciclo.
+
 ## [0.62.0] — 2026-12-16
 
 **Programación 2: Unidad 3, recursión.** Dos temas y seis tipos nuevos: 247 tipos en 62 temas.
@@ -1716,7 +1737,25 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.47.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.63.0...HEAD
+[0.63.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.62.0...v0.63.0
+[0.62.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.61.0...v0.62.0
+[0.61.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.60.2...v0.61.0
+[0.60.2]: https://github.com/omarPVP123131/Math-Lab/compare/v0.60.1...v0.60.2
+[0.60.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.60.0...v0.60.1
+[0.60.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.59.0...v0.60.0
+[0.59.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.58.0...v0.59.0
+[0.58.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.57.0...v0.58.0
+[0.57.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.56.0...v0.57.0
+[0.56.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.55.0...v0.56.0
+[0.55.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.54.0...v0.55.0
+[0.54.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.53.0...v0.54.0
+[0.53.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.52.0...v0.53.0
+[0.52.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.51.0...v0.52.0
+[0.51.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.50.0...v0.51.0
+[0.50.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.49.0...v0.50.0
+[0.49.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.48.0...v0.49.0
+[0.48.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.47.0...v0.48.0
 [0.47.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.44.0...v0.45.0

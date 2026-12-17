@@ -108,7 +108,8 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.60.0 (publicada) | Programación 2, Unidad 1 | Memoria dinámica y listas enlazadas en los cinco lenguajes, con el diagrama de cajas y flechas del montón ([temario](temario-programacion2.md)) |
 | 0.61.0 (publicada) | Programación 2, Unidad 2 | Pilas y colas y sus aplicaciones; entra el tipo «completar la línea» con las opciones en el lenguaje de la pestaña |
 | 0.62.0 (publicada) | Programación 2, Unidad 3 | Recursión sobre listas, divide y vencerás y vuelta atrás, con la tabla de llamadas y Rust con `Option<Box<Nodo>>` |
-| Siguiente | Programación 2, Unidad 4 | Árboles binarios y de búsqueda |
+| 0.63.0 (publicada) | Herramientas visuales del rastreo | Diagrama de flujo de cada función junto al código, con el símbolo que se ejecuta y la rama que se toma, y árbol de llamadas que crece paso a paso |
+| Siguiente | Programación 2, Unidad 4 | Árboles binarios y de búsqueda, con el árbol dibujado paso a paso al insertar, buscar, eliminar y recorrer |
 
 ### Introducción a la programación
 
@@ -183,6 +184,7 @@ La graficadora propia (0.42.0) es la primera herramienta de exploración; todas 
 | Geometría analítica | Superficies en 3D: la graficadora dibuja cualquier ecuación del espacio (esferas, conos, paraboloides…) con sus cortes por planos paralelos a los coordenados | Gráficas de las soluciones de la unidad 5 | 0.47.0 |
 | Álgebra superior | Gráficas de funciones y relaciones: puntos rellenos y huecos, flechas y asíntotas | Leer dominio y rango, valores, ceros y signos; la prueba de la recta vertical y la horizontal | 0.48.0 |
 | Programación 1 | Visualizador de memoria (pila, arreglos, punteros) y animación de ordenamientos | Rastreo paso a paso | 0.49.0 |
+| Programación 1 y 2 | Diagrama de flujo del programa con las líneas de su lenguaje (ciclos, llamadas, return, break y continue) y árbol de llamadas, sincronizados con el rastreo; lado a lado con el código o en pestañas | Rastreo paso a paso de todos los ejercicios que leen un programa | 0.63.0 |
 | Teoría musical | Teclado de piano, metrónomo y afinador de intervalos | Escribir notas tocándolas en el teclado | 0.50.0 |
 | Todas | Calculadora exacta con herramientas por materia y formulario por tema | Comprobar pasos a mano; consultar fórmulas desde el ejercicio (Alt+C, Alt+F) | 0.51.0 |
 

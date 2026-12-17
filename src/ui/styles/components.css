@@ -224,6 +224,17 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .fc-label { font: 600 12px var(--font, system-ui); fill: var(--muted); }
 .fc-tag { fill: var(--accent); }
 .fc-tag-text { font: 700 12px var(--font, system-ui); fill: #fff; text-anchor: middle; }
+.fc-loop { fill: var(--warn-bg); }
+.fc-ret { fill: var(--accent-soft); }
+.fc-call { fill: var(--panel); }
+.fc-call-bar { fill: none; }
+.fc-jump { fill: var(--bad-bg); stroke-dasharray: 4 3; }
+/* Rastreo (0.63.0): el símbolo que se ejecuta, el anterior y la rama que se toma */
+.fc-n .fc-shape { transition: stroke-width .15s, fill .15s; }
+.fc-n.cur .fc-shape { stroke: var(--warn); stroke-width: 3.4; fill: color-mix(in srgb, var(--warn) 30%, var(--panel)); }
+.fc-n.was .fc-shape { stroke: color-mix(in srgb, var(--warn) 55%, var(--v-line)); stroke-width: 2.2; }
+.fc-label.cur { fill: var(--warn-ink); font-size: 13px; text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .fc-n .fc-shape { transition: none; } }
 /* Gráficas de Geometría analítica */
 .plot { max-width: 100%; height: auto; }
 .ex-figure .plot { width: min(100%, 420px); height: auto; }
@@ -792,6 +803,60 @@ pre.code.stp-code .ln.cur { background: color-mix(in srgb, var(--warn) 22%, tran
 .stp-bars rect.rd { fill: var(--warn); }
 .stp-bars rect.ch { fill: var(--ok); }
 .stp-bars text { font: 11px ui-monospace, Menlo, monospace; fill: var(--ink); }
+
+/* Diagramas junto al rastreo (0.63.0): diagrama de flujo y árbol de llamadas, lado a lado o en pestañas. */
+.stp-viewbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: 0 0 .5rem; }
+.stp-viewbar .stp-tabs { margin-right: auto; }
+.stp-viewbar .stp-tabs[hidden] + .stp-layout { margin-left: auto; }
+.stp-tabs { display: flex; flex-wrap: wrap; gap: .25rem; }
+.stp-tabs[hidden], .stp-pane[hidden] { display: none; }
+.stp-tabs button, .stp-lay, .stp-fn-btn { min-height: 32px; padding: .25rem .65rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font: 500 .84rem var(--font); cursor: pointer; }
+.stp-tabs button[aria-selected="true"], .stp-lay[aria-pressed="true"], .stp-fn-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); font-weight: 600; }
+.stp-layout { display: inline-flex; gap: .2rem; align-items: center; }
+.stp-layout::before { content: 'Vista:'; font-size: .8rem; color: var(--muted); margin-right: .2rem; }
+.stp-fns { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0 0 .35rem; }
+.stp-fns[hidden] { display: none; }
+.stp-fn-btn code { font-size: .8rem; }
+.stp-diag .stp-tabs { margin: 0 0 .35rem; }
+.stp-flow, .stp-tree { max-height: 30rem; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); padding: .35rem; }
+.stp-flow .flow-scroll { overflow: visible; }
+.stp-flow .flowchart { max-width: none; margin: 0 auto; }
+/* Lado a lado: el código y el diagrama arriba, la memoria abajo en dos columnas. */
+.stp-body.stp-side { grid-template-columns: minmax(0, 1fr); }
+.stp-side > .stp-left { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: .8rem; align-items: start; }
+.stp-side > .stp-right { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 .8rem; align-items: start; }
+.stp-side > .stp-right > * { grid-column: 1; }
+.stp-side > .stp-right > .stp-out, .stp-side > .stp-right > .stp-h:nth-last-child(2) { grid-column: 2; }
+.stp-side > .stp-right > .stp-h:nth-last-child(2) { grid-row: 1; margin-top: 0; }
+.stp-side > .stp-right > .stp-out { grid-row: 2 / span 20; }
+.stp-side pre.code.stp-code { max-height: 30rem; }
+@media (max-width: 760px) {
+  .stp-side > .stp-left, .stp-side > .stp-right { grid-template-columns: minmax(0, 1fr); }
+  .stp-side > .stp-right > .stp-out, .stp-side > .stp-right > .stp-h:nth-last-child(2) { grid-column: 1; grid-row: auto; }
+  .stp-side > .stp-right > .stp-h:nth-last-child(2) { margin-top: .6rem; }
+  .stp-flow, .stp-tree, .stp-side pre.code.stp-code { max-height: 24rem; }
+  .stp-layout::before { content: none; }
+}
+/* Árbol de llamadas */
+.ct-svg { display: block; margin: 0 auto; max-width: none; height: auto; }
+.ct-line { stroke: var(--muted); stroke-width: 1.5; }
+.ct-box { fill: var(--panel); stroke: var(--v-line); stroke-width: 1.5; transition: fill .15s, stroke .15s; }
+.ct-text { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--ink); }
+.ct-root { font: 600 13px var(--font, system-ui); fill: var(--muted); }
+.ct-main.cur .ct-root { fill: var(--warn-ink); }
+.ct-ret { font: 700 12px ui-monospace, Menlo, monospace; fill: var(--ok-ink); visibility: hidden; }
+.ct-e.back .ct-ret { visibility: visible; }
+.ct-n.fut, .ct-e.fut { visibility: hidden; }
+.ct-n.cur .ct-box { fill: color-mix(in srgb, var(--warn) 30%, var(--panel)); stroke: var(--warn); stroke-width: 3; }
+.ct-n.open .ct-box { stroke: var(--accent); stroke-width: 2; }
+.ct-n.done .ct-box { fill: var(--panel-2); stroke: var(--line-2); stroke-dasharray: 4 3; }
+.ct-n.done .ct-text { fill: var(--muted); }
+.ct-e.done .ct-line { stroke: var(--line-2); }
+.ct-e.open .ct-line, .ct-e.cur .ct-line { stroke: var(--accent); stroke-width: 2; }
+.stp-key.ct-k-cur::before { background: var(--warn); }
+.stp-key.ct-k-open::before { background: var(--panel); box-shadow: inset 0 0 0 2px var(--accent); }
+.stp-key.ct-k-done::before { background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+@media (prefers-reduced-motion: reduce) { .ct-box { transition: none; } }
 .stp-bars text.ix { fill: var(--muted); font-size: 9px; }
 .stp-bars figcaption { font-size: .78rem; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .stp-bars rect { transition: none; } }

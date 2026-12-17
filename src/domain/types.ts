@@ -156,7 +156,18 @@ export interface ExecFrame {
   reads: [number, string, number][];
   /** Programación 2: los nodos del montón y los apuntadores, para dibujarlos como cajas y flechas */
   heap?: HeapView;
+  /** (0.63.0) instrucción que se ejecuta, para resaltar su símbolo en el diagrama de flujo (`ids` de FlowNode) */
+  fl?: number;
+  /** (0.63.0) en una condición, la rama que se toma: Sí (`y`) o No (`n`) */
+  br?: 'y' | 'n';
+  /** (0.63.0) llamada actual en el árbol de llamadas (índice en `ExecSpec.calls`; -1: main) */
+  cn?: number;
 }
+/**
+ * Una llamada del árbol de llamadas (0.63.0): quién la hizo (`parent`, -1 si fue main), cómo se escribe con sus
+ * argumentos y lo que devolvió. Aparece en el paso `from`, devuelve en el paso `retAt` y su marco se borra en `to`.
+ */
+export interface CallNode { parent: number; fn: string; label: string; ret?: string; from: number; retAt?: number; to?: number }
 /**
  * Memoria con nodos (diagrama de cajas y flechas): cada nodo con los valores de sus campos enteros y a qué nodo
  * apunta cada enlace (null: NULL); `lost`, nodos sin liberar que ya nada alcanza (fuga). Cada apuntador con a qué
@@ -169,7 +180,15 @@ export interface HeapView {
   vars: { name: string; fn?: string; to: number | null | 'x' }[];
 }
 /** Rastreo paso a paso de un listado (el mismo `code` del ejercicio); `bars`: los arreglos de main se dibujan además como barras (ordenamientos). */
-export interface ExecSpec { frames: ExecFrame[]; truncated: boolean; bars?: boolean }
+export interface ExecSpec {
+  frames: ExecFrame[];
+  truncated: boolean;
+  bars?: boolean;
+  /** (0.63.0) diagrama de flujo de main y de cada función, en cada lenguaje (con el texto de sus líneas) */
+  flows?: Partial<Record<ViewLang, FlowSpec[]>>;
+  /** (0.63.0) árbol de llamadas, en el orden en que se hacen */
+  calls?: CallNode[];
+}
 
 export interface Step {
   /** texto con LaTeX en línea entre $...$ */
@@ -240,13 +259,24 @@ export type ViewLang = CodeLang | 'ps';
  * proceso (asignaciones); if: rombo con las ramas Sí y No; switch: rombo con una rama por caso (Segun).
  * `tag`: letra en un círculo junto al símbolo (para preguntar por él); `mark`: símbolo resaltado.
  */
+/**
+ * Desde 0.63.0, el diagrama de un programa con sus líneas de código: call (proceso predefinido, una llamada a
+ * otra función), ret (óvalo de return: el camino termina ahí), loop (ciclo: `while` y `for` con la condición
+ * antes del cuerpo, `do` después; `head`, el encabezado completo de un for en un hexágono), jump (break o
+ * continue; `brk`: es break). `ids`: instrucciones del programa que representa el símbolo (para resaltarlo en el rastreo).
+ */
 export type FlowNode =
-  | { k: 'term' | 'io' | 'proc'; text: string; tag?: string; mark?: boolean }
-  | { k: 'if'; text: string; yes: FlowNode[]; no: FlowNode[]; tag?: string; mark?: boolean }
-  | { k: 'switch'; text: string; cases: { label: string; body: FlowNode[] }[]; tag?: string; mark?: boolean };
+  | { k: 'term' | 'io' | 'proc' | 'call' | 'ret' | 'jump'; text: string; tag?: string; mark?: boolean; ids?: number[]; brk?: boolean }
+  | { k: 'if'; text: string; yes: FlowNode[]; no: FlowNode[]; tag?: string; mark?: boolean; ids?: number[] }
+  | { k: 'switch'; text: string; cases: { label: string; body: FlowNode[] }[]; tag?: string; mark?: boolean; ids?: number[] }
+  | { k: 'loop'; test: 'pre' | 'post' | 'head'; text: string; body: FlowNode[]; tag?: string; mark?: boolean; ids?: number[]; /** la condición es la de salir (Sí termina el ciclo) */ inv?: boolean };
 export interface FlowSpec {
   nodes: FlowNode[];
   caption?: string;
+  /** (0.63.0) función que dibuja (main o su nombre) */
+  fn?: string;
+  /** (0.63.0) los textos son líneas de código (renglones más anchos) */
+  code?: boolean;
 }
 
 export interface GraphSpec {

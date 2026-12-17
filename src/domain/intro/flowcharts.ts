@@ -27,7 +27,12 @@ const MEANING: Record<Kind, string> = {
   if: 'Una pregunta con dos salidas, Sí y No (decisión)',
 };
 const SHAPE: Record<Kind, string> = { term: 'Óvalo', io: 'Paralelogramo', proc: 'Rectángulo', if: 'Rombo' };
-const kindOf = (n: FlowNode): Kind => (n.k === 'switch' ? 'if' : n.k);
+const kindOf = (n: FlowNode): Kind => {
+  if (n.k === 'switch' || n.k === 'loop') return 'if';
+  if (n.k === 'ret') return 'term';
+  if (n.k === 'call' || n.k === 'jump') return 'proc';
+  return n.k;
+};
 const LETTERS = ['A', 'B', 'C', 'D'];
 const lvlOf = (d: number) => (d + 1) as 1 | 2 | 3 | 4;
 
