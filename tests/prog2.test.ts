@@ -18,6 +18,9 @@ import { buildC, freeC, fromC, NODO_C } from '../src/domain/prog2/lib';
 import { emitRust, NoRust } from '../src/domain/programming/rust';
 import { callTable } from '../src/domain/programming/routines/lib';
 import { Q } from '../src/core/numbers/rational';
+import { T as TT, treeSrc } from '../src/domain/prog2/trees';
+import { isTree, treeLayout, treeText } from '../src/domain/programming/heap-view';
+import { traceOf } from '../src/domain/programming/stepper';
 
 let fails = 0, checks = 0;
 const ok = (c: unknown, name: string, detail?: unknown) => { checks++; if (!c) { fails++; console.log('FALLO', name, detail === undefined ? '' : JSON.stringify(detail, (_, x) => typeof x === 'bigint' ? String(x) : x)); } };
@@ -92,7 +95,7 @@ const heapErr = (p: Program) => { try { run(p); return null; } catch (e) { retur
 
 // ── Generadores ──
 const ids = GENERATORS.filter(g => (AREA_TOPICS.prog2 as readonly string[]).includes(g.topic)).map(g => g.id);
-ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write', 'dieciocho tipos', ids);
+ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write', 'veinticuatro tipos', ids);
 const ascii = (s: string) => /^[\x09\x0a\x20-\x7e]*$/.test(s);
 for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   const tag = `${id}/${d}/${seed}`;
@@ -245,6 +248,54 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
     const b = makeExercise('dv-back', 1, seed);
     if (b.answer.kind === 'output') { const n = b.answer.expected.split('\n').length; ok(n === 4 || n === 8, `vuelta atrás: 2^n cadenas ${seed}`, n); }
   }
+}
+
+// ── Árboles (0.64.0) ──
+{
+  // El árbol de búsqueda de 5, 3, 8, 1, 4, 9, 7: dibujo (columna = inorden), texto y orden de visita del preorden.
+  const prog = fromC(treeSrc([TT.preorden], [5, 3, 8, 1, 4, 9, 7], ['preorden(raiz);', 'printf("\\n");']));
+  ok(run(prog).out === '5 3 1 4 8 7 9 \n', 'árbol: preorden del árbol de búsqueda', run(prog).out);
+  const tr = traceOf(listingOf(prog))!;
+  const heaps = tr.frames.map(f => f.heap).filter((h): h is HeapView => !!h && h.nodes.length === 7);
+  ok(heaps.length > 0 && heaps.every(isTree), 'árbol: el montón con dos enlaces se dibuja como árbol');
+  // Al regresar un nodo nuevo, todavía sin enganchar, no se marca como fuga: lo recibe quien llamó.
+  ok(tr.frames.every(f => !f.heap || f.heap.nodes.every(n => !n.lost)), 'árbol: el nodo que regresa insertar no es una fuga');
+  const h = heaps.find(x => x.vars.length === 1)!;
+  const lay = treeLayout(h);
+  const byCol = [...lay.pos].sort((x, y) => x[1][0] - y[1][0]).map(([id]) => Number(h.nodes.find(n => n.id === id)!.vals[0]));
+  ok(byCol.join() === '1,3,4,5,7,8,9' && lay.depth === 2 && lay.roots.length === 1, 'árbol: cada nodo en la columna de su inorden', { byCol, depth: lay.depth });
+  ok(treeText(h)[0] === 'Árbol: 5(3(1, 4), 8(7, 9))', 'árbol: texto en una línea', treeText(h));
+  ok(heapSvg(h).includes('hp-tree'), 'árbol: el SVG es de árbol');
+  // Lo que ya imprimió el recorrido queda numerado en orden de visita.
+  const last = heaps.filter(x => x.seen?.length).pop();
+  const seenVals = (last?.seen ?? []).map(id => last!.nodes.find(n => n.id === id)!.vals[0]);
+  ok(seenVals.join(' ') === '5 3 1 4 8 7 9', 'árbol: orden de visita del preorden', seenVals);
+  // La tabla de llamadas muestra los árboles en una línea.
+  const ins = fromC(treeSrc([TT.preorden], [5, 3], ['raiz = insertar(raiz, 8);', 'preorden(raiz);', 'printf("\\n");'], TT.insertar));
+  const row = run(ins).calls.find(c => c.f === 'insertar' && c.args.length && /5\(3, 8\)/.test(c.retText ?? ''));
+  ok(!!row, 'árbol: la llamada que regresa el árbol lo muestra en una línea', run(ins).calls.slice(0, 3));
+  // Completar la línea: hueco y cuatro resultados distintos.
+  for (const id of ['bt-line', 'bs-line']) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+    const ex = makeExercise(id, d, seed);
+    ok(ex.code!.c.includes('__________'), `${id} con hueco ${d}/${seed}`);
+    const results = ex.steps[1].table!.rows.map(r => r[2]);
+    ok(new Set(results).size === 4, `${id}: cada opción da otro resultado ${d}/${seed}`, results);
+  }
+  // Escritura: quitar las hojas sin liberarlas pasa las pruebas pero pierde memoria.
+  let qid = 0;
+  for (let s = 1; s < 120 && !qid; s++) { const a = makeExercise('bt-write', 4, s).answer; if (a.kind === 'code' && a.fn === 'quitarHojas') qid = s; }
+  ok(qid > 0, 'hay un ejercicio de quitar las hojas');
+  const qe = makeExercise('bt-write', 4, qid);
+  if (qe.answer.kind === 'code') {
+    const sol = qe.steps.find(x => x.code)!.code!.c;
+    const r = checkCode(qe.answer, sol.replace(/\s*free\(raiz\);/, ''), 'c');
+    ok(r.status === 'partial' && /fuga/.test(r.message ?? ''), 'quitar las hojas sin free: fuga', r);
+  }
+  // Insertar del lado equivocado no pasa.
+  let iid = 0;
+  for (let s = 1; s < 120 && !iid; s++) { const a = makeExercise('bs-write', 3, s).answer; if (a.kind === 'code' && a.fn === 'insertar') iid = s; }
+  const ie = makeExercise('bs-write', 3, iid);
+  if (ie.answer.kind === 'code') ok(checkCode(ie.answer, ie.steps.find(x => x.code)!.code!.c.replace('x < raiz->dato', 'x > raiz->dato'), 'c').status === 'wrong', 'insertar al revés no pasa');
 }
 
 console.log(`programación 2: ${checks} comprobaciones, ${fails} fallos`);

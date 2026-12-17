@@ -13,6 +13,8 @@ import { c } from '../programming/shared';
 
 export const NODO: StructDef = { name: 'Nodo', fields: ['dato'], links: ['sig'] };
 export const STRUCTS = [NODO];
+/** Nodo de un árbol binario (Unidad 4, 0.64.0): un dato y los enlaces a los subárboles izquierdo y derecho. */
+export const ARBOL: StructDef = { name: 'Nodo', fields: ['dato'], links: ['izq', 'der'] };
 export const k = (x: number) => int(x);
 
 /** Nodo nuevo: crearNodo(dato, sig) en C, new Nodo{…} en C++, new Nodo(…) en Java, Nodo(…) en Python. */
@@ -123,12 +125,16 @@ export function fromC(src: string): Program {
   const fs = nodeMakers(parseProgram(src, 'c').funcs);
   const m = fs.find(f => f.name === 'programa');
   if (!m) throw new Error('fromC: falta void programa(void)');
-  return { ...(/struct Nodo/.test(src) ? { structs: STRUCTS } : {}), funcs: fs.filter(f => f !== m), main: m.body };
+  return { ...(/struct Nodo/.test(src) ? { structs: /struct Nodo \*izq;/.test(src) ? [ARBOL] : STRUCTS } : {}), funcs: fs.filter(f => f !== m), main: m.body };
 }
 
 /** Encabezado en C para fromC: la estructura Nodo y crearNodo. */
 export const NODO_C = `struct Nodo { int dato; struct Nodo *sig; };
 struct Nodo *crearNodo(int dato, struct Nodo *sig) { struct Nodo *n = malloc(sizeof(struct Nodo)); n->dato = dato; n->sig = sig; return n; }
+`;
+/** Encabezado en C para fromC con árboles: la estructura Nodo con izq y der, y crearNodo. */
+export const ARBOL_C = `struct Nodo { int dato; struct Nodo *izq; struct Nodo *der; };
+struct Nodo *crearNodo(int dato, struct Nodo *izq, struct Nodo *der) { struct Nodo *n = malloc(sizeof(struct Nodo)); n->dato = dato; n->izq = izq; n->der = der; return n; }
 `;
 /** Instrucciones en C que construyen la lista `cab` con los datos dados (en ese orden, desde la cabeza). */
 export const buildC = (xs: number[], cab = 'cab') => [`struct Nodo *${cab} = NULL;`, ...[...xs].reverse().map(x => `${cab} = crearNodo(${x}, ${cab});`)].join('\n');

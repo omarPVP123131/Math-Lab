@@ -796,6 +796,20 @@ pre.code.stp-code .ln.cur { background: color-mix(in srgb, var(--warn) 22%, tran
 .hp-loose { margin: .3rem 0 0; padding-left: 1.1rem; font-size: .88rem; }
 .hp-dang { color: var(--bad-ink); font-weight: 600; }
 .hp-empty { margin: .2rem 0; color: var(--muted); font-size: .88rem; }
+.hp-tn { fill: var(--panel-2); stroke: var(--ink); stroke-width: 1.5; }
+.hp-tn.seen { fill: var(--accent-soft); }
+.hp-tn.path { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 2.5; }
+.hp-tn.cur { stroke: var(--accent-strong); stroke-width: 2.6; }
+.hp-tn.ch { stroke: var(--ok); stroke-width: 2.6; }
+.hp-tn.lost { stroke: var(--bad); stroke-dasharray: 5 3; fill: var(--bad-bg); }
+.hp-ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: .45; }
+.hp-null.ch { stroke: var(--ok); stroke-width: 2.2; }
+.hp-ord { fill: var(--accent); }
+.hp-ordn { font: 700 10px ui-sans-serif, system-ui, sans-serif; fill: var(--accent-ink); }
+.hp-legend { margin: .25rem 0 0; font-size: .8rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.hp-lg-cur, .hp-lg-path { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; border: 2.4px solid var(--accent-strong); vertical-align: -1px; }
+.hp-lg-path { border: 2px dashed var(--accent); }
+.hp-lg-ord { display: inline-grid; place-items: center; width: 1rem; height: 1rem; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: .62rem; font-weight: 700; }
 .stp-bars { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: .5rem; }
 .stp-bars figure { margin: 0; }
 .stp-bars svg { max-width: 100%; height: auto; display: block; }

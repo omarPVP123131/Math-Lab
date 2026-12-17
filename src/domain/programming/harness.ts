@@ -4,7 +4,8 @@
 // solución) y el verificador (con el código del alumno).
 import type { CodeParam, CodeSpec, CodeTest } from '../types';
 import { arr, at, bin, call, decl, exec, fld, int, mat, print, run, sarr, sdecl, step, str, v, type Expr, type Func, type Stmt, type RunResult } from './lang';
-import { free, nf, NUL, pcmp, pdecl, pl, pnew, pset, pv } from './lang';
+import { free, nf, NUL, pcmp, pdecl, pl, pnew, pset, pv, type PExpr } from './lang';
+import { parseProgram } from './parse';
 
 /**
  * Nombre de la variable de prueba del argumento `i`: `datos` (arreglo), `matriz`, `texto`, `punto`
@@ -14,11 +15,69 @@ const argName = (i: number, spec: Pick<CodeSpec, 'params'>, tag: string) => {
   const p = spec.params[i];
   const same = (q: CodeParam) => (p.t === 'S' || p.t === 'S&' ? (q.t === 'S' || q.t === 'S&') && q.st === p.st : q.t === p.t && q.st === p.st);
   const k = spec.params.slice(0, i).filter(same).length;
-  const base = p.t === 'P' ? 'lista' : p.t === 'int[][]' ? 'matriz' : p.t === 'string' ? 'texto' : p.t === 'S' || p.t === 'S&' ? p.st!.toLowerCase() : p.t === 'S[]' ? `${p.st!.toLowerCase()}s` : 'datos';
+  const base = p.t === 'P' ? (isTreeSt(spec as Pick<CodeSpec, 'structs'>, p.st!) ? 'arbol' : 'lista') : p.t === 'int[][]' ? 'matriz' : p.t === 'string' ? 'texto' : p.t === 'S' || p.t === 'S&' ? p.st!.toLowerCase() : p.t === 'S[]' ? `${p.st!.toLowerCase()}s` : 'datos';
   return `${base}${tag}${k === 0 ? '' : String.fromCharCode(98 + k - 1)}`;
 };
 
 type Shape = Pick<CodeSpec, 'fn' | 'ret' | 'params' | 'mode' | 'arg' | 'structs'>;
+
+// ── Árboles (0.64.0) ──────────────────────────────────────────────────────────────────────────────
+// Un parámetro 'P' cuyo nodo tiene dos enlaces es un árbol binario. En las pruebas se da por el orden en que se
+// insertaron sus datos en un árbol de búsqueda (los menores a la izquierda, los demás a la derecha); el programa de
+// prueba lo arma de una vez con crearNodo anidados, lo imprime con imprimirArbol («5(3, 8(7, -))») y lo libera
+// con liberarArbol.
+
+/** ¿El nodo `st` tiene dos enlaces (es un árbol)? */
+export const isTreeSt = (spec: Partial<Pick<CodeSpec, 'structs'>>, st: string | undefined) => (spec.structs?.find(s => s.name === st)?.links?.length ?? 0) === 2;
+/** Un árbol de búsqueda: los datos insertados en ese orden (un repetido va a la derecha). */
+export interface BstNode { v: number; l: BstNode | null; r: BstNode | null }
+export function bstOf(xs: number[]): BstNode | null {
+  let root: BstNode | null = null;
+  const ins = (t: BstNode | null, x: number): BstNode => { if (!t) return { v: x, l: null, r: null }; if (x < t.v) t.l = ins(t.l, x); else t.r = ins(t.r, x); return t; };
+  for (const x of xs) root = ins(root, x);
+  return root;
+}
+/** El árbol en una línea, como lo imprime imprimirArbol: «5(3, 8(7, -))»; el árbol vacío es «-». */
+export const bstText = (t: BstNode | null): string => (!t ? '-' : !t.l && !t.r ? `${t.v}` : `${t.v}(${bstText(t.l)}, ${bstText(t.r)})`);
+/** El árbol de un caso de prueba como se escribe en los ejemplos: su forma, o NULL si está vacío. */
+export const treeArgText = (xs: number[]) => (xs.length ? bstText(bstOf(xs)) : 'NULL');
+const nodeExpr = (st: string, t: BstNode | null): PExpr => (t ? pnew(st, int(t.v), nodeExpr(st, t.l), nodeExpr(st, t.r)) : NUL);
+
+const TREE_FNS = (st: string) => `#include <stdio.h>
+#include <stdlib.h>
+struct ${st} { int dato; struct ${st} *izq; struct ${st} *der; };
+void imprimirArbol(struct ${st} *r) {
+  if (r == NULL) {
+    printf("-");
+    return;
+  }
+  printf("%d", r->dato);
+  if (r->izq != NULL || r->der != NULL) {
+    printf("(");
+    imprimirArbol(r->izq);
+    printf(", ");
+    imprimirArbol(r->der);
+    printf(")");
+  }
+}
+void liberarArbol(struct ${st} *r) {
+  if (r == NULL) return;
+  liberarArbol(r->izq);
+  liberarArbol(r->der);
+  free(r);
+}`;
+const helperCache = new Map<string, Func[]>();
+/** Funciones auxiliares del programa de prueba con árboles: imprimirArbol (si se imprime un árbol) y liberarArbol. */
+export function harnessFuncs(spec: Pick<CodeSpec, 'ret' | 'params' | 'mode' | 'arg' | 'structs'>): Func[] {
+  const tp = spec.params.find(p => p.t === 'P' && isTreeSt(spec, p.st));
+  if (!tp) return [];
+  const st = tp.st!;
+  let fs = helperCache.get(st);
+  if (!fs) { fs = parseProgram(TREE_FNS(st), 'c').funcs; helperCache.set(st, fs); }
+  const shows = spec.ret === 'P' || (spec.mode === 'arr' && spec.params[spec.arg ?? 0]?.t === 'P');
+  return shows ? fs : fs.filter(f => f.name !== 'imprimirArbol');
+}
+const showTree = (name: string): Stmt[] => [exec('imprimirArbol', { k: 'pa', p: pv(name) }), print(true)];
 
 const fieldsOf = (spec: Pick<CodeSpec, 'structs'>, st: string) => spec.structs?.find(s => s.name === st)?.fields ?? [];
 const linkOf = (spec: Pick<CodeSpec, 'structs'>, st: string) => spec.structs?.find(s => s.name === st)?.links?.[0] ?? 'sig';
@@ -40,15 +99,20 @@ const fieldLine = (spec: Shape, st: string, o: { obj: string; i?: Expr; via?: 'p
  */
 export function harness(spec: Shape, t: CodeTest, tag = ''): Stmt[] {
   const pre: Stmt[] = [];
-  const lists: { st: string; name: string }[] = [];
+  const lists: { st: string; name: string; tree?: boolean }[] = [];
   const args = t.args.map((a, i): Expr => {
     const p = spec.params[i];
     if (p.t === 'int') return int(a as number);
     const name = argName(i, spec, tag);
     switch (p.t) {
       case 'P': {
-        // La lista se arma de atrás hacia adelante, insertando cada valor al inicio.
         const vals = a as number[];
+        if (isTreeSt(spec, p.st)) {
+          pre.push(pdecl(p.st!, name, nodeExpr(p.st!, bstOf(vals))));
+          lists.push({ st: p.st!, name, tree: true });
+          return { k: 'pa', p: pv(name) };
+        }
+        // La lista se arma de atrás hacia adelante, insertando cada valor al inicio.
         pre.push(pdecl(p.st!, name, NUL));
         for (let j = vals.length - 1; j >= 0; j--) pre.push(pset(name, pnew(p.st!, int(vals[j]), pv(name))));
         lists.push({ st: p.st!, name });
@@ -63,6 +127,15 @@ export function harness(spec: Shape, t: CodeTest, tag = ''): Stmt[] {
     }
   });
   const c = call(spec.fn, ...args);
+  if (lists.some(x => x.tree)) {
+    // Con árboles: lo que se compara (el valor, o el árbol que regresa o deja la función) y después se liberan.
+    const frees = lists.map((x): Stmt => exec('liberarArbol', { k: 'pa', p: pv(x.name) }));
+    const head = lists[0].name, k = spec.arg ?? 0;
+    if (spec.ret === 'P') return [...pre, pset(head, { k: 'pcall', f: spec.fn, args }), ...showTree(head), ...frees];
+    const first = spec.mode === 'out' || (spec.mode === 'arr' && spec.ret === 'void') ? exec(spec.fn, ...args) : print(true, c);
+    const shown = spec.mode === 'arr' && spec.params[k].t === 'P' ? showTree(argName(k, spec, tag)) : [];
+    return [...pre, first, ...shown, ...frees];
+  }
   if (lists.length) {
     // Con listas: se imprime lo que se compara y después se liberan los nodos.
     const st = lists[0].st, l = linkOf(spec, st), p = `p${tag}`, aux = `aux${tag}`;
@@ -105,8 +178,8 @@ const braces = (a: number[]) => `{${a.join(', ')}}`;
  * La llamada del caso de prueba tal como se escribe: `suma({3, 1, 2}, 3)`, `vocales("hola")`,
  * `traza({{1, 2}, {3, 4}}, 2)`, `area({3, 4})` (una estructura, con sus campos entre llaves).
  */
-export function callText(spec: Pick<CodeSpec, 'fn'> & Partial<Pick<CodeSpec, 'params'>>, t: CodeTest): string {
-  return `${spec.fn}(${t.args.map((a, i) => spec.params?.[i]?.t === 'P' ? listText(a as number[]) : (typeof a === 'number' ? String(a) : typeof a === 'string' ? quoted(a) : Array.isArray(a[0]) ? `{${(a as number[][]).map(braces).join(', ')}}` : braces(a as number[]))).join(', ')})`;
+export function callText(spec: Pick<CodeSpec, 'fn'> & Partial<Pick<CodeSpec, 'params' | 'structs'>>, t: CodeTest): string {
+  return `${spec.fn}(${t.args.map((a, i) => spec.params?.[i]?.t === 'P' ? (isTreeSt(spec, spec.params[i].st) ? treeArgText(a as number[]) : listText(a as number[])) : (typeof a === 'number' ? String(a) : typeof a === 'string' ? quoted(a) : Array.isArray(a[0]) ? `{${(a as number[][]).map(braces).join(', ')}}` : braces(a as number[]))).join(', ')})`;
 }
 
 /**
@@ -114,7 +187,7 @@ export function callText(spec: Pick<CodeSpec, 'fn'> & Partial<Pick<CodeSpec, 'pa
  * `share`: las estructuras son referencias a objetos, como en Java y Python).
  */
 export function runTest(funcs: Func[], spec: Shape, t: CodeTest, student: boolean, py = false, share = false): RunResult {
-  const prog = { funcs, main: harness(spec, t), ...(spec.structs ? { structs: spec.structs.map(s => ({ name: s.name, fields: s.fields, ...(s.links ? { links: s.links } : {}) })) } : {}) };
+  const prog = { funcs: [...funcs, ...harnessFuncs(spec)], main: harness(spec, t), ...(spec.structs ? { structs: spec.structs.map(s => ({ name: s.name, fields: s.fields, ...(s.links ? { links: s.links } : {}) })) } : {}) };
   const sh = share ? { shareStructs: true } : {};
   return run(prog, student ? { lenient: true, maxSteps: 1000000, maxDepth: 300, py, ...sh } : { maxSteps: 200000, maxDepth: 300, py, ...sh });
 }

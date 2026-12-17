@@ -6,6 +6,32 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.64.0] — 2026-12-17
+
+**Programación 2: Unidad 4, árboles binarios y de búsqueda.** Dos temas y seis tipos nuevos (253 tipos en 64 temas), con el árbol dibujado paso a paso.
+
+### Añadido
+
+- **Unidad 4. Árboles binarios y de búsqueda**, con los cuatro niveles en cada tipo:
+  - **Árboles binarios**:
+    - **Rastrear recorridos de árboles** (`bt-trace`): qué imprime un programa que arma un árbol con inserciones y lo recorre con funciones recursivas, con el árbol dibujado y la tabla de llamadas: preorden, inorden y posorden; contar, sumar, la altura, las hojas y los mayores que un valor; la profundidad de cada nodo, de mayor a menor, solo las hojas y los hijos de cada nodo; por niveles, la suma de cada camino y el espejo. Las trampas salen de confundir los recorridos, contar aristas en vez de nodos o contar de más.
+    - **Completar la función del árbol** (`bt-line`): la línea que falta en una función recursiva para que el programa imprima una salida dada, con las opciones en el lenguaje de la pestaña; cada opción incorrecta da otra salida, no termina o usa un campo de `NULL`.
+    - **Escribir funciones con árboles** (`bt-write`): calificadas con casos de prueba (árbol vacío, una hoja, árboles torcidos): contar, sumar, las hojas y los mayores que un valor; la altura, la suma de las hojas, los nodos de un nivel y los que tienen un solo hijo; si dos árboles son iguales, el espejo, el camino de mayor suma y quitar las hojas.
+  - **Árboles binarios de búsqueda**:
+    - **Insertar, buscar y eliminar** (`bs-trace`): el árbol después de cada operación; insertar con la tabla del camino de cada dato, buscar imprimiendo el camino, los repetidos que no se insertan y eliminar una hoja, un nodo con un hijo y uno con dos hijos (por su sucesor; la trampa explica la salida del predecesor).
+    - **Completar la función del árbol de búsqueda** (`bs-line`): buscar, insertar, el mínimo y el máximo, imprimir y contar un rango y los casos de eliminar.
+    - **Escribir funciones de árboles de búsqueda** (`bs-write`): buscar, el mínimo y el máximo; insertar, contar en un rango y el nivel de un dato; eliminar, quitar el mínimo y el k-ésimo menor.
+- **El árbol en el diagrama de la memoria:** un nodo con dos enlaces se dibuja como árbol, cada nodo en la columna de su lugar en inorden (un árbol de búsqueda queda ordenado de izquierda a derecha). En el rastreo paso a paso cambia con cada inserción o eliminación y, en un recorrido, marca el nodo de la llamada actual, con línea punteada los nodos de las llamadas que esperan su resultado y con un número el orden en que se visitan.
+- **Árboles en una línea:** `5(3, 8(7, -))` en la tabla de llamadas, en los casos de prueba y en los mensajes de la calificación; en C y C++ quitar nodos sin liberarlos se marca como fuga con el caso que la produce.
+- Rust en los árboles: el árbol prestado como `&Option<Box<Nodo>>` y el que se regresa por valor, rearmado con `nodo.izq.take()` y `Some(nodo)`; los programas que copian un enlace en otro apuntador o comparan apuntadores explican por qué no tienen Rust.
+- Glosario de los dos temas y pruebas de los árboles (dibujo, texto, orden de visita, opciones distintas, fugas) y en el navegador (`programacion2.spec.ts`).
+
+### Cambiado
+
+- Al regresar un apuntador (el nodo nuevo, la lista o el árbol que queda), el rastreo lo señala como «devuelve» en lugar de marcarlo como fuga mientras todavía no está enganchado.
+- En «completar la línea», una opción que empieza con `} else if` muestra solo la condición.
+- Los motivos por los que un programa no tiene Rust ya no hablan solo de listas.
+
 ## [0.63.0] — 2026-12-17
 
 **Herramientas visuales para entender los algoritmos.** El rastreo paso a paso de los programas ahora muestra, junto al código, el diagrama de flujo de la función que se ejecuta y el árbol de llamadas, sincronizados con cada instrucción.
@@ -1737,7 +1763,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.63.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.64.0...HEAD
+[0.64.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.63.0...v0.64.0
 [0.63.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.62.0...v0.63.0
 [0.62.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.61.0...v0.62.0
 [0.61.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.60.2...v0.61.0

@@ -367,10 +367,17 @@ const isCursor = (n: string) => { const k = PVARS.get(n); return k === 'cref' ||
 const hasK = (x: unknown, k: string) => has(x, o => o.k === k);
 const isPv = (e: PExpr, n: string) => e.k === 'pv' && e.name === n;
 const optT = (st: string) => `Option<Box<${st}>>`;
+/**
+ * ¿Recibe `f` sus nodos para liberarlos (free del parámetro, como liberar un árbol: liberar(raiz->izq);
+ * liberar(raiz->der); free(raiz);)? En Rust el parámetro se recibe por valor (es el dueño) y se suelta con drop.
+ */
+const consumes = (f: Func | undefined): boolean => !!f && f.ret !== 'P' && has(f.body, o => o.k === 'free' && (o.p as PExpr).k === 'pv' && f.params.some(x => x.t === 'P' && x.name === (o.p as { name: string }).name));
+/** Parámetro apuntador que se recibe por valor: la función regresa la nueva cabeza o libera los nodos. */
+const owns = (f: Func | undefined) => !!f && (f.ret === 'P' || consumes(f));
 /** El nodo del recorrido actual (p->dato dentro de while let Some(nodo) = p es nodo.dato). */
 function cursorNode(p: PExpr): string {
   if (CURSOR && isPv(p, CURSOR.p)) return CURSOR.node;
-  return no('usa un campo de un nodo fuera de un recorrido de la lista (en Rust habría que desenvolver el Option)');
+  return no('usa un campo de un nodo fuera de un recorrido (en Rust habría que desenvolver el Option)');
 }
 /** ¿Se puede mover el dueño `x` aquí? Sí, si después nadie lo usa o lo primero que se hace con él es reasignarlo. */
 function canMove(x: string): boolean {
@@ -397,7 +404,7 @@ function rsP(e: PExpr): string {
     }
     case 'pl':
       if (guardedOwn(e.p)) return `${CURSOR!.node}.${e.f}.take()`;
-      return no('copia el enlace de un nodo en otro apuntador, y en Rust el enlace es el dueño del nodo siguiente (habría que sacarlo con take())');
+      return no('copia el enlace de un nodo en otro apuntador, y en Rust el enlace es el dueño del nodo al que apunta (habría que sacarlo con take())');
     case 'pnew': {
       if (!e.args.length) return no('reserva un nodo sin darle valores (malloc), y en Rust un nodo se crea con todos sus campos');
       const d = structOf(e.st), n = d.fields.length;
@@ -411,7 +418,7 @@ function rsP(e: PExpr): string {
 /** Argumento para un parámetro apuntador: se mueve si la función regresa la nueva cabeza; si no, se presta. */
 function pArg(a: Expr, f: Func): string {
   if (a.k !== 'pa') return no('pasa un número donde va un apuntador');
-  if (f.ret === 'P') return rsP(a.p);
+  if (owns(f)) return rsP(a.p);
   const mut = hasK(f.body, 'nset');
   if (a.p.k === 'null') return mut ? '&mut None' : '&None';
   // Después de let Some(nodo) = p else {…}: p->sig se presta como &nodo.sig.
@@ -488,7 +495,7 @@ function freeLoop(s: Stmt): string | null {
 }
 /** Parámetro apuntador: Option<Box<Nodo>> si la función regresa la nueva cabeza; si no, &Option<Box<Nodo>> (o &mut). */
 function pParam(f: Func, x: Param, mut: boolean): string {
-  const t = f.ret === 'P' ? optT(x.st!) : `&${hasK(f.body, 'nset') ? 'mut ' : ''}${optT(x.st!)}`;
+  const t = owns(f) ? optT(x.st!) : `&${hasK(f.body, 'nset') ? 'mut ' : ''}${optT(x.st!)}`;
   return `${mut ? 'mut ' : ''}${x.name}: ${t}`;
 }
 /** Dueños que se prestan con &mut (un recorrido que modifica los nodos o una función que los modifica): necesitan mut. */
@@ -633,7 +640,7 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
     case 'pdecl': case 'pset': {
       const name = s.name, init = s.k === 'pdecl' ? s.init : s.e;
       if (init && travLoop(next)?.p === name && next!.k === 'while') return line(cursorStart(name, init, s.k === 'pdecl', next!));
-      if (s.k === 'pset' && PVARS.get(name) !== 'own') return no(`cambia a dónde apunta ${name}, que es un préstamo de la lista`);
+      if (s.k === 'pset' && PVARS.get(name) !== 'own') return no(`cambia a dónde apunta ${name}, que es un préstamo (no es su dueño)`);
       if (CURSOR && CURSOR.p === name) return no(`cambia a dónde apunta ${name} después de usar su primer nodo`);
       if (!init) return no('declara un apuntador sin valor');
       if (s.k === 'pdecl') { PVARS.set(name, 'own'); LOOPDECL[LOOPDECL.length - 1]?.add(name); }
@@ -829,7 +836,7 @@ function funcLines(f: Func, ind: string, key: string, self?: 'ref' | 'mut'): str
   PARAMS = new Map(f.params.map(x => [x.name, x]));
   PTRS = new Map();
   CUR_RET = f.ret === 'void' || f.ret === 'P' ? undefined : f.ret;
-  PVARS = new Map(f.params.filter(x => x.t === 'P').map(x => [x.name, f.ret === 'P' ? 'own' : hasK(f.body, 'nset') ? 'mut' : 'ref'] as [string, PKind]));
+  PVARS = new Map(f.params.filter(x => x.t === 'P').map(x => [x.name, owns(f) ? 'own' : hasK(f.body, 'nset') ? 'mut' : 'ref'] as [string, PKind]));
   const mp = MUTP.get(key) ?? [];
   MUTV = mutSet(f.body);
   checkBorrows(f.body);

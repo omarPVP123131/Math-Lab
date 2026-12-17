@@ -110,9 +110,37 @@ Rust: la lista prestada se recibe como `&Option<Box<Nodo>>` y se desenvuelve con
 la que se regresa se recibe por valor y se rearma con `nodo.sig.take()` y `Some(nodo)`. Los programas que
 reenlazan nodos que ya existen (invertir, mezclar, duplicar) no tienen Rust y la pestaña explica por qué.
 
-### Unidad 4. Árboles binarios y de búsqueda
-Recorridos (preorden, inorden, posorden, por niveles), insertar, buscar y eliminar en un árbol de búsqueda,
-altura y conteos.
+### Unidad 4. Árboles binarios y de búsqueda (0.64.0)
+7. **Árboles binarios** (`trees`): un árbol es vacío o un nodo con dos subárboles; las funciones se llaman con
+   cada uno y combinan los resultados.
+   - *Rastrear recorridos de árboles* (`bt-trace`): qué imprime el programa, con el árbol dibujado y la tabla de
+     llamadas: preorden, inorden y posorden (básico); contar, sumar, la altura, las hojas y los mayores que un
+     valor (normal); la profundidad de cada nodo, de mayor a menor, imprimir las hojas y los hijos de cada nodo
+     (intermedio); por niveles, la suma de cada camino y el espejo (difícil).
+   - *Completar la función del árbol* (`bt-line`): la línea que falta en una función recursiva para que el
+     programa imprima una salida dada, con las opciones en el lenguaje de la pestaña.
+   - *Escribir funciones con árboles* (`bt-write`): con casos de prueba (árbol vacío, una hoja, árboles
+     torcidos): contar, sumar, las hojas y los mayores que un valor; la altura, la suma de las hojas, cuántos
+     nodos hay en un nivel y cuántos tienen un solo hijo; si dos árboles son iguales, el espejo, el camino de
+     mayor suma y quitar las hojas (que en C y C++ deben liberarse).
+8. **Árboles binarios de búsqueda** (`bst`): los menores a la izquierda y los mayores a la derecha.
+   - *Insertar, buscar y eliminar* (`bs-trace`): el árbol después de cada operación: insertar con la tabla del
+     camino, buscar (y el camino que recorre), los repetidos que no se insertan y eliminar una hoja, un nodo con
+     un hijo y uno con dos hijos (por su sucesor; la trampa es el predecesor).
+   - *Completar la función del árbol de búsqueda* (`bs-line`): buscar, insertar, el mínimo y el máximo, imprimir
+     un rango, contar en un rango y los casos de eliminar.
+   - *Escribir funciones de árboles de búsqueda* (`bs-write`): buscar, el mínimo y el máximo; insertar, contar en
+     un rango y el nivel de un dato; eliminar, quitar el mínimo y el k-ésimo menor.
+
+El diagrama de la memoria dibuja el árbol (cada nodo en la columna de su lugar en inorden) y, en el rastreo paso a
+paso, marca el nodo de la llamada actual, las llamadas que esperan su resultado y el orden en que un recorrido
+visita los nodos. En la tabla de llamadas y en los casos de prueba, un árbol se escribe en una línea:
+`5(3, 8(7, -))`.
+
+Rust: el árbol prestado se recibe como `&Option<Box<Nodo>>`; el que se regresa (insertar, eliminar), por valor,
+y se rearma con `nodo.izq.take()` y `Some(nodo)`. Los programas que copian un enlace en otro apuntador (buscar con
+un cursor, el espejo) o comparan apuntadores no tienen Rust y la pestaña explica por qué; la escritura de árboles
+se califica en C, C++, Java y Python.
 
 ### Unidad 5. Archivos
 Leer y escribir archivos de texto, procesar línea por línea, registros.

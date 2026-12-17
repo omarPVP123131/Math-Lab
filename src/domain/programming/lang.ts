@@ -770,7 +770,7 @@ export type StepEvent =
   | { k: 'cond'; s: Stmt; value: boolean; reads: { name: string; i: number }[] }
   | { k: 'switch'; s: Stmt; value: string; caseIndex: number }
   | { k: 'call'; f: Func; label: string }
-  | { k: 'ret'; s: Stmt; value: string | null };
+  | { k: 'ret'; s: Stmt; value: string | null; /** el nodo que regresa una función que regresa un apuntador */ ptr?: number | null };
 
 const LIMIT = 2 ** 31;
 /** Instrucciones compuestas: en el rastreo se muestran al evaluar su condición, no al terminar. */
@@ -887,7 +887,19 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     env.set(name, { t: 'ptr', p });
   };
   /** Texto de una lista desde un nodo: «3 → 5 → NULL» (sigue el primer enlace, hasta 12 nodos). */
+  // Un árbol (nodo con dos enlaces, 0.64.0): el subárbol en una línea, «5(3, 8(7, -))», como imprimirArbol.
+  const shapeText = (p: number | null, seen: Set<number>): string => {
+    if (p === null) return '-';
+    const n = heap[p];
+    if (n.freed) return '(liberado)';
+    if (seen.has(p) || seen.size >= 15) return '…';
+    seen.add(p);
+    const v = n.vals.map(x => x.n.toString()).join('|');
+    const [l, r] = n.links;
+    return l === null && r === null ? v : `${v}(${shapeText(l, seen)}, ${shapeText(r, seen)})`;
+  };
   const chainText = (p: number | null): string => {
+    if (p !== null && heap[p].links.length === 2) return shapeText(p, new Set());
     const parts: string[] = [];
     const seen = new Set<number>();
     for (let q = p; ; ) {
@@ -1478,7 +1490,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           if (types === mainTypes && depth === 0) bad('return en main');
           const e = s.e;
           const rv = e ? evRoot(() => { seq(null, e); return ev(e); }) : null;
-          if (hook) hook({ k: 'ret', s, value: rv ? valStr(L(rv)) : null }, stackNow, out, heapView);
+          if (hook) hook({ k: 'ret', s, value: rv ? valStr(L(rv)) : null, ...(rv && rv.t === 'ptr' ? { ptr: (rv as { p: number | null }).p } : {}) }, stackNow, out, heapView);
           return { ret: rv };
         }
         case 'exec': evRoot(() => { seq(null, ...s.args); callFn(s.f, s.args); }); break;

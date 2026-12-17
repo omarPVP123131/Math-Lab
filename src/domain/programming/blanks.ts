@@ -15,7 +15,7 @@ export const BLANK = '__________';
 export type OtherLang = 'py' | 'rs';
 const NAME: Record<OtherLang, string> = { py: 'Python', rs: 'Rust' };
 /** Palabras que abren la línea del hueco y se quedan en el listado (la opción es lo que sigue). */
-const LEAD = ['if ', 'elif ', 'while ', 'return '];
+const LEAD = ['} else if ', 'else if ', 'if ', 'elif ', 'while ', 'return '];
 
 export interface OtherVersions {
   /** listado en Python y Rust con el hueco, o la razón por la que no lo hay */

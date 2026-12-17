@@ -6,5 +6,7 @@ import { stacksGenerators } from './stacks';
 import { stackappsGenerators } from './stackapps';
 import { reclistsGenerators } from './reclists';
 import { divideGenerators } from './divide';
+import { treesGenerators } from './trees';
+import { bstGenerators } from './bst';
 
-export const prog2Generators: readonly Generator[] = [...dynmemGenerators, ...linkedGenerators, ...stacksGenerators, ...stackappsGenerators, ...reclistsGenerators, ...divideGenerators];
+export const prog2Generators: readonly Generator[] = [...dynmemGenerators, ...linkedGenerators, ...stacksGenerators, ...stackappsGenerators, ...reclistsGenerators, ...divideGenerators, ...treesGenerators, ...bstGenerators];

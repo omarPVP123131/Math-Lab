@@ -2,9 +2,11 @@
 // campos enteros y una casilla por enlace, de la que sale una flecha al nodo siguiente (o «NULL»); encima de
 // cada nodo, los apuntadores que lo señalan. En rojo y punteados, los nodos que ya nada alcanza (fuga); los
 // apuntadores a nodos liberados (colgantes) y los que valen NULL se listan debajo. Con el paso anterior,
-// marca en verde los nodos y enlaces que acaban de cambiar.
+// marca en verde los nodos y enlaces que acaban de cambiar. Desde 0.64.0, los nodos con dos enlaces (izq, der) se
+// dibujan como árbol (treeSvg): círculos por profundidad, el nodo de la llamada actual resaltado, los de las
+// llamadas que esperan con un aro tenue y, en un recorrido, el orden en que se visitó (imprimió) cada nodo.
 import type { HeapView } from '../../domain/types';
-import { heapLayout, heapText } from '../../domain/programming/heap-view';
+import { heapLayout, heapText, isTree, treeLayout, treeText } from '../../domain/programming/heap-view';
 
 /** Escapa texto para SVG/HTML (sin importar KaTeX: las pruebas cargan este módulo). */
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -13,6 +15,7 @@ let uid = 0;
 const CW = 34, LW = 22, BH = 30, GAP = 40, LBL = 16, PAD = 6;
 
 export function heapSvg(h: HeapView, prev?: HeapView | null): string {
+  if (isTree(h)) return treeSvg(h, prev);
   const id = `hp${++uid}`;
   const { rows, pos } = heapLayout(h);
   const byId = new Map(h.nodes.map(n => [n.id, n]));
@@ -86,4 +89,87 @@ export function heapSvg(h: HeapView, prev?: HeapView | null): string {
     ? `<ul class="hp-loose">${loose.map(v => `<li><code>${esc(v.fn ? `${v.name} (${v.fn})` : v.name)}</code> ${v.to === null ? '= <code>NULL</code>' : '→ <span class="hp-dang">nodo ya liberado (apuntador colgante)</span>'}</li>`).join('')}</ul>`
     : '';
   return `<div class="hp">${svg}${list}</div>`;
+}
+
+const TR = 16, TDX = 42, TDY = 62, CHW = 7.8, TL = 15;
+
+/** Diagrama de un árbol (o de varios, y de los nodos sueltos): cada nodo en su columna de inorden y su profundidad. */
+function treeSvg(h: HeapView, prev?: HeapView | null): string {
+  const id = `hp${++uid}`;
+  const { pos } = treeLayout(h);
+  const byId = new Map(h.nodes.map(n => [n.id, n]));
+  const old = new Map((prev?.nodes ?? []).map(n => [n.id, n]));
+  const inFn = h.vars.some(v => v.fn);
+  // Rótulos: los apuntadores de la función actual y los de main; los de las llamadas que esperan, un aro tenue.
+  const labels = new Map<number, string[]>();
+  const cur = new Set<number>(), path = new Set<number>();
+  for (const v of h.vars) {
+    if (typeof v.to !== 'number' || !byId.has(v.to)) continue;
+    if (!v.fn || v.fn === 'main') labels.set(v.to, [...(labels.get(v.to) ?? []), v.fn ? `${v.name} (main)` : v.name]);
+    if (!v.fn && inFn) cur.add(v.to);
+    if (v.fn && v.fn !== 'main') path.add(v.to);
+  }
+  const order = new Map((h.seen ?? []).map((nid, k) => [nid, k + 1] as [number, number]));
+  const side = new Map<number, 0 | 1>();
+  for (const n of h.nodes) n.links.forEach((l, k) => { if (l !== null && !side.has(l)) side.set(l, k as 0 | 1); });
+  const X = (nid: number) => pos.get(nid)![0] * TDX;
+  const Y = (nid: number) => pos.get(nid)![1] * TDY;
+  let x0 = -TR - 4, x1 = TR + 4, y0 = -TR - 4, y1 = TR + 4;
+  const fit = (ax: number, ay: number, bx = ax, by = ay) => { x0 = Math.min(x0, ax, bx); x1 = Math.max(x1, ax, bx); y0 = Math.min(y0, ay, by); y1 = Math.max(y1, ay, by); };
+  const edges: string[] = [], nodes: string[] = [], texts: string[] = [];
+  const arrow = (ax: number, ay: number, bx: number, by: number, ch: boolean) => {
+    const dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1;
+    const sx = ax + (dx / d) * TR, sy = ay + (dy / d) * TR, ex = bx - (dx / d) * (TR + 2), ey = by - (dy / d) * (TR + 2);
+    edges.push(`<path class="hp-arrow${ch ? ' ch' : ''}" d="M${sx.toFixed(1)} ${sy.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}" marker-end="url(#${id}a)"/>`);
+  };
+  for (const n of h.nodes) {
+    if (!pos.has(n.id)) continue;
+    const cx = X(n.id), cy = Y(n.id), o = old.get(n.id);
+    fit(cx - TR - 4, cy - TR - 4, cx + TR + 4, cy + TR + 4);
+    n.links.forEach((l, k) => {
+      const dir = k === 0 ? -1 : 1;
+      const chl = !!prev && !!o && o.links[k] !== l;
+      if (l === null || !pos.has(l)) {
+        // NULL: un trazo corto con una barra al final (como «tierra»).
+        const ax = cx + dir * TR * 0.72, ay = cy + TR * 0.72, bx = ax + dir * 9, by = ay + 9;
+        edges.push(`<path class="hp-null${chl ? ' ch' : ''}" d="M${ax.toFixed(1)} ${ay.toFixed(1)}L${bx.toFixed(1)} ${by.toFixed(1)}M${(bx - 4).toFixed(1)} ${(by + 4 * dir).toFixed(1)}L${(bx + 4).toFixed(1)} ${(by - 4 * dir).toFixed(1)}"/>`);
+        fit(bx - 5, by + 5);
+        return;
+      }
+      arrow(cx, cy, X(l), Y(l), chl);
+    });
+    const cls = `hp-tn${n.lost ? ' lost' : ''}${prev && !o ? ' ch' : ''}${cur.has(n.id) ? ' cur' : path.has(n.id) ? ' path' : ''}${order.has(n.id) ? ' seen' : ''}`;
+    if (cur.has(n.id)) nodes.push(`<circle class="hp-ring" cx="${cx}" cy="${cy}" r="${TR + 5}"/>`);
+    nodes.push(`<circle class="${cls}" cx="${cx}" cy="${cy}" r="${TR}"/>`);
+    const val = n.vals[0] ?? '?', chv = !!prev && (!o || o.vals[0] !== val);
+    texts.push(`<text class="hp-val${chv ? ' ch' : ''}" x="${cx}" y="${cy + 4.5}" text-anchor="middle">${esc(val)}</text>`);
+    const k = order.get(n.id);
+    if (k !== undefined) {
+      const bx = cx + TR * 0.85, by = cy - TR * 0.85;
+      texts.push(`<circle class="hp-ord" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="7.5"/><text class="hp-ordn" x="${bx.toFixed(1)}" y="${(by + 3.5).toFixed(1)}" text-anchor="middle">${k}</text>`);
+    }
+    if (n.lost) { texts.push(`<text class="hp-lost" x="${cx}" y="${cy + TR + 13}" text-anchor="middle">fuga</text>`); fit(cx, cy + TR + 16); }
+    // Rótulos del lado contrario a la flecha que llega: un hijo izquierdo los lleva a la izquierda; uno derecho, a la derecha.
+    const names = labels.get(n.id) ?? [];
+    const sd = side.get(n.id);
+    names.forEach((name, j) => {
+      const ly = cy - TR - 4 - (names.length - 1 - j) * TL;
+      const w = name.length * CHW;
+      if (sd === undefined) { texts.push(`<text class="hp-var" x="${cx}" y="${ly}" text-anchor="middle">${esc(name)}</text>`); fit(cx - w / 2, ly - 12, cx + w / 2, ly); }
+      else if (sd === 0) { const tx = cx - TR + 2; texts.push(`<text class="hp-var" x="${tx}" y="${ly}" text-anchor="end">${esc(name)}</text>`); fit(tx - w, ly - 12, tx, ly); }
+      else { const tx = cx + TR - 2; texts.push(`<text class="hp-var" x="${tx}" y="${ly}">${esc(name)}</text>`); fit(tx, ly - 12, tx + w, ly); }
+    });
+  }
+  const w = Math.ceil(x1 - x0 + 8), ht = Math.ceil(y1 - y0 + 8);
+  const svg = h.nodes.length
+    ? `<svg viewBox="${(x0 - 4).toFixed(0)} ${(y0 - 4).toFixed(0)} ${w} ${ht}" width="${w}" class="hp-svg hp-tree" role="img" aria-label="${esc(treeText(h).join('. '))}"><defs><marker id="${id}a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="hp-head"/></marker></defs>${edges.join('')}${nodes.join('')}${texts.join('')}</svg>`
+    : '<p class="hp-empty">Árbol vacío: no hay nodos en el montón.</p>';
+  const loose = h.vars.filter(v => typeof v.to !== 'number' || !byId.has(v.to));
+  const list = loose.length
+    ? `<ul class="hp-loose">${loose.map(v => `<li><code>${esc(v.fn ? `${v.name} (${v.fn})` : v.name)}</code> ${v.to === null ? '= <code>NULL</code>' : '→ <span class="hp-dang">nodo ya liberado (apuntador colgante)</span>'}</li>`).join('')}</ul>`
+    : '';
+  const legend = h.nodes.length && (cur.size || order.size)
+    ? `<p class="hp-legend">${cur.size ? '<span class="hp-lg-cur"></span> nodo de la llamada actual' : ''}${path.size ? ' · <span class="hp-lg-path"></span> llamadas que esperan' : ''}${order.size ? ' · <span class="hp-lg-ord">1</span> orden de visita' : ''}</p>`.replace('<p class="hp-legend"> · ', '<p class="hp-legend">')
+    : '';
+  return `<div class="hp">${svg}${legend}${list}</div>`;
 }

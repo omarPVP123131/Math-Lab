@@ -6,17 +6,21 @@
 // simulación de una fila).
 // Unidad 3 (0.62.0): recursión. La tabla de llamadas con las listas que regresan, completar la recursión con la
 // opción de Rust (&nodo.sig), una solución con ciclo marcada como no recursiva y el orden de la vuelta atrás.
+// Unidad 4 (0.64.0): árboles. El diagrama del árbol en la solución y en el rastreo (el nodo de la llamada actual,
+// las llamadas que esperan y el orden de visita), la trampa del predecesor al eliminar, completar un recorrido con
+// la opción de Rust y quitar las hojas sin liberarlas (fuga).
 import { test, expect } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
 
 const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3 | 4, Number(s)); };
 
-test('la página de Programación 2 muestra sus seis temas', async ({ page }) => {
+test('la página de Programación 2 muestra sus ocho temas', async ({ page }) => {
   await page.goto('/#materia/programacion-2');
   await expect(page.locator('.home-title')).toHaveText('Programación 2', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(6);
-  await expect(page.locator('.subj-badge')).toHaveText('6 temas · 18 tipos');
+  await expect(page.locator('.topic-card')).toHaveCount(8);
+  await expect(page.locator('.subj-badge')).toHaveText('8 temas · 24 tipos');
+  await expect(page.locator('.topic-card').nth(7)).toContainText('Árboles binarios de búsqueda');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Pilas y colas');
   await expect(page.locator('.topic-card').nth(4)).toContainText('Recursión en listas');
   await axe(page);
@@ -276,4 +280,73 @@ test('vuelta atrás: los subconjuntos en el orden contrario se explican y el ord
   await field.fill(a.expected);
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/);
+});
+
+test('árbol de búsqueda: la trampa del predecesor, el árbol en la solución y en el rastreo paso a paso', async ({ page }) => {
+  const id = 'bs-trace/4/1';
+  const a = exOf(id).answer;
+  if (a.kind !== 'output' || !a.traps?.length) throw new Error('se esperaba salida con trampa');
+  await openExercise(page, id);
+  const field = page.locator('textarea.output-field');
+  await field.fill(a.traps[0].expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('predecesor');
+  await field.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  // El árbol después de las inserciones y después de cada eliminación.
+  await expect(page.locator('.solution svg.hp-svg.hp-tree')).toHaveCount(3);
+  await expect(page.locator('.solution svg.hp-tree').first()).toHaveAttribute('aria-label', /19/);
+  // En el rastreo, un recorrido marca el nodo de la llamada actual, las que esperan y el orden de visita.
+  const st = page.locator('.stepper').last();
+  const range = st.locator('input[type=range]');
+  const max = Number(await range.getAttribute('max'));
+  await range.fill(String(Math.round(max * 0.55)));
+  const tree = st.locator('svg.hp-tree');
+  await expect(tree).toHaveCount(1);
+  await expect(tree.locator('.hp-tn.cur')).toHaveCount(1);
+  await expect(tree.locator('.hp-tn.path').first()).toBeVisible();
+  await expect(tree.locator('.hp-ordn').first()).toHaveText('1');
+  await expect(st.locator('.hp-legend')).toContainText('orden de visita');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('completar un recorrido: inorden con la opción de Rust que presta el subárbol', async ({ page }) => {
+  const id = 'bt-line/1/6';
+  const a = exOf(id).answer;
+  if (a.kind !== 'choice' || a.correct !== 'a') throw new Error('se esperaba la opción a');
+  await openExercise(page, id);
+  const right = page.locator('button.choice[data-choice="a"]');
+  await expect(right).toHaveText('inorden(raiz->der)');
+  const tabs = page.getByRole('tablist', { name: 'Lenguaje del programa' });
+  await tabs.getByRole('tab', { name: 'Rust' }).click();
+  await expect(right).toHaveText('inorden(&nodo.der)');
+  await expect(page.getByRole('tabpanel').first()).toContainText('fn inorden(raiz: &Option<Box<Nodo>>)');
+  await page.locator('button.choice[data-choice="b"]').click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await right.click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+});
+
+test('quitar las hojas: sin liberarlas hay fuga; liberándolas es correcto', async ({ page }) => {
+  test.setTimeout(90_000);
+  const id = 'bt-write/4/4';
+  const a = exOf(id).answer;
+  if (a.kind !== 'code' || a.fn !== 'quitarHojas') throw new Error('se esperaba la función quitarHojas');
+  await openExercise(page, id);
+  const ta = page.locator('textarea.code-input');
+  await expect(ta).toHaveValue(a.starter.c);
+  const head = 'struct Nodo *quitarHojas(struct Nodo *raiz) {\n    \n}';
+  const body = (free: string) => `struct Nodo *quitarHojas(struct Nodo *raiz) {\n    if (raiz == NULL) {\n        return NULL;\n    }\n    if (raiz->izq == NULL && raiz->der == NULL) {\n${free}        return NULL;\n    }\n    raiz->izq = quitarHojas(raiz->izq);\n    raiz->der = quitarHojas(raiz->der);\n    return raiz;\n}`;
+  await ta.fill(a.starter.c.replace(head, body('')));
+  await checkButton(page).click();
+  await expect(feedback(page)).not.toHaveClass(/correct/, { timeout: 20_000 });
+  await expect(feedback(page)).toContainText('fuga');
+  await ta.fill(a.starter.c.replace(head, body('        free(raiz);\n')));
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/, { timeout: 20_000 });
 });

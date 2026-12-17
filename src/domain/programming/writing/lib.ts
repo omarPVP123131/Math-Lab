@@ -7,7 +7,7 @@ import type { CodeListing, CodeParam, CodeSpec, CodeStruct, CodeTest, Exercise, 
 import type { Rng } from '../../rng';
 import { emitProgram, pyVersion, rsVersion, sswap, type Func, type Lang, type Stmt } from '../lang';
 import { parseProgram } from '../parse';
-import { callText, harness, listText, runTest, rustSignature } from '../harness';
+import { callText, harness, harnessFuncs, isTreeSt, listText, runTest, rustSignature } from '../harness';
 import { c, outputTex, type Base } from '../shared';
 
 export type Args = (number | number[] | string | number[][])[];
@@ -137,8 +137,10 @@ export function structText(s: CodeStruct, lang: Lang | 'py' | 'rs'): string {
  * Por qué no hay editor en Rust: lo que diga la tarea o, con listas, que en Rust la lista es Option<Box<Nodo>>
  * (cada nodo con un solo dueño) y el editor aún no lee ese código.
  */
-export function rsNote(t: Pick<Task, 'noRs' | 'params' | 'ret'>): string | undefined {
+export function rsNote(t: Pick<Task, 'noRs' | 'params' | 'ret'> & Partial<Pick<Task, 'structs'>>): string | undefined {
   if (t.noRs) return t.noRs;
+  const tree = t.params.find(x => x.t === 'P' && isTreeSt(t as Pick<Task, 'structs'>, x.st));
+  if (tree) return 'En Rust un árbol es `Option<Box<Nodo>>` en cada enlace (cada nodo tiene un solo dueño y la memoria se libera sola); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución sí se muestra también en Rust.';
   if (t.ret === 'P' || t.params.some(x => x.t === 'P')) return 'En Rust una lista es `Option<Box<Nodo>>` (cada nodo tiene un solo dueño y la memoria se libera sola); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución sí se muestra también en Rust.';
   return undefined;
 }
@@ -166,13 +168,23 @@ const oneLine = (s: string) => s.replace(/\n+$/, '').replace(/[ \t]+$/gm, '').re
 /** Texto de \texttt con llaves, espacios y símbolos escapados. */
 const tt = (s: string) => `\\texttt{${s.replace(/\\/g, '').replace(/([{}#%&_$])/g, '\\$1').replace(/\^/g, '\\textasciicircum{}').replace(/~/g, '\\textasciitilde{}').replace(/ /g, '~').replace(/→/g, '}\\to\\texttt{')}}`;
 
+/** ¿Lo que se compara es un árbol (el que regresa la función o el parámetro que modifica)? */
+const treeOut = (t: Task) => { const p = t.ret === 'P' ? t.params.find(x => x.t === 'P') : t.mode === 'arr' ? t.params[t.arg ?? 0] : undefined; return !!p && p.t === 'P' && isTreeSt(t, p.st); };
+
 /** Resultado de un caso de prueba en palabras, según lo que se compara. */
 function resultText(t: Task, out: string): string {
   const o = out.replace(/\n+$/, '');
   // Listas: el programa de prueba imprime sus valores en una línea.
   const asList = (l: string) => c(listText(l.trim() ? l.trim().split(/\s+/).map(Number) : []));
-  if (t.ret === 'P') return `regresa la lista ${asList(o)}`;
+  // Árboles: el programa de prueba los imprime en una línea («5(3, 8)»; «-» es el árbol vacío).
+  const asTree = (l: string) => (l.trim() === '-' ? `vacío (${c('NULL')})` : c(l.trim()));
   const lp = t.params[t.arg ?? 0];
+  if (treeOut(t)) {
+    const ls = o.split('\n');
+    if (t.ret === 'P') return `regresa el árbol ${asTree(o)}`;
+    return t.ret === 'void' ? `deja el árbol ${asTree(ls[ls.length - 1] ?? '')}` : `devuelve ${c(ls[0])} y deja el árbol ${asTree(ls[ls.length - 1] ?? '')}`;
+  }
+  if (t.ret === 'P') return `regresa la lista ${asList(o)}`;
   if (t.mode === 'arr' && lp?.t === 'P') {
     const ls = out.replace(/\n$/, '').split('\n');
     return t.ret === 'void' ? `deja la lista en ${asList(ls[ls.length - 1] ?? '')}` : `devuelve ${c(ls[0])} y deja la lista en ${asList(ls[ls.length - 1] ?? '')}`;
@@ -220,14 +232,14 @@ export function writingExercise(base: Base, r: Rng, t: Task, extraGiven: string[
   // Listado de la solución: las funciones y un main que la prueba con los ejemplos.
   const main = ex.flatMap((tc, i) => harness(shape, tc, shown > 1 ? String(i + 1) : ''));
   // Una lista que se compara se escribe con flechas (y, si la función también devuelve un número, antes ese número).
-  const isList = t.ret === 'P' || (t.mode === 'arr' && t.params[t.arg ?? 0]?.t === 'P');
+  const isList = !treeOut(t) && (t.ret === 'P' || (t.mode === 'arr' && t.params[t.arg ?? 0]?.t === 'P'));
   const listOut = (o: string) => {
     const ls = o.replace(/\n+$/, '').split('\n');
     const vals = (ls[ls.length - 1] ?? '').trim();
     const lt = listText(vals ? vals.split(/\s+/).map(Number) : []);
     return t.ret === 'int' && ls.length > 1 ? `${ls[0]}; ${lt}` : lt;
   };
-  const prog = { funcs, main, ...(t.structs ? { structs: t.structs.map(s => ({ name: s.name, fields: s.fields, ...(s.links ? { links: s.links } : {}) })) } : {}) };
+  const prog = { funcs: [...funcs, ...harnessFuncs(shape)], main, ...(t.structs ? { structs: t.structs.map(s => ({ name: s.name, fields: s.fields, ...(s.links ? { links: s.links } : {}) })) } : {}) };
   const listing: CodeListing = { c: '', cpp: '', java: '' };
   for (const lang of ['c', 'cpp', 'java'] as Lang[]) listing[lang] = emitProgram(prog, lang);
   if (noPy) listing.noPy = NO_PY;

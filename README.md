@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.63.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.64.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -128,7 +128,7 @@ En **Escritura de programas** la respuesta es código: un editor con la firma ya
 
 ### Programación 2
 
-Sigue a Programación 1 con estructuras de datos y, después, programación orientada a objetos; una unidad por versión (temario y decisiones en el [temario de Programación 2](docs/temario-programacion2.md)). Cada programa está en C, C++, Java y Python y, cuando el código es idiomático, en Rust con `Option<Box<Nodo>>` (si no, la pestaña explica por qué). En la solución y en el rastreo paso a paso, el **montón** se dibuja como cajas (los nodos) y flechas (los enlaces y los apuntadores), con las fugas en rojo y los apuntadores colgantes aparte.
+Sigue a Programación 1 con estructuras de datos y, después, programación orientada a objetos; una unidad por versión (temario y decisiones en el [temario de Programación 2](docs/temario-programacion2.md)). Cada programa está en C, C++, Java y Python y, cuando el código es idiomático, en Rust con `Option<Box<Nodo>>` (si no, la pestaña explica por qué). En la solución y en el rastreo paso a paso, el **montón** se dibuja como cajas (los nodos) y flechas (los enlaces y los apuntadores), con las fugas en rojo y los apuntadores colgantes aparte; los árboles se dibujan como árbol y, en un recorrido, se marcan el nodo de la llamada actual, las llamadas que esperan y el orden de visita.
 
 | Tema | Tipos de ejercicio |
 |---|---|

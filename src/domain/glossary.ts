@@ -1993,6 +1993,41 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'Cortar una rama de la vuelta atrás en cuanto se sabe que no puede llevar a una solución (la suma ya se pasó, ya no quedan elementos suficientes): ahorra todas las llamadas que habría hecho esa rama.',
     textPattern: /\bpoda\b/i,
   },
+  {
+    id: 'bt-node', section: 'trees', tex: R`\texttt{f(izq)}`, name: 'Árbol binario y sus dos llamadas',
+    meaning: 'Un árbol es vacío (`NULL`) o un nodo con un dato y dos subárboles, `izq` y `der`. Una función recursiva resuelve el árbol vacío sin llamarse y, si no, se llama con cada subárbol y combina los dos resultados con el dato del nodo.',
+    textPattern: /árbol(es)? binarios?|subárbol/i,
+  },
+  {
+    id: 'bt-orders', section: 'trees', tex: R`\text{preorden}`, name: 'Preorden, inorden y posorden',
+    meaning: 'Los tres recorridos visitan los dos subárboles (primero el izquierdo); cambia cuándo se visita la raíz: antes de los dos (preorden), entre ellos (inorden) o después de los dos (posorden).',
+    textPattern: /\b(pre|in|pos)orden\b/i,
+  },
+  {
+    id: 'bt-case', section: 'trees', tex: R`f(\ldots)\to r`, name: 'Caso de prueba con árboles',
+    meaning: 'Los argumentos con que se llama a la función y, después de la flecha, lo que debe regresar. Un árbol se escribe en una línea: la raíz y, entre paréntesis, sus subárboles izquierdo y derecho; una hoja es solo su dato, `-` es un subárbol vacío y el árbol vacío es `NULL`. `5(3, 8(7, -))` es la raíz 5 con la hoja 3 a la izquierda y el 8, que solo tiene el hijo izquierdo 7.',
+    commands: [R`\to`],
+  },
+  {
+    id: 'bt-height', section: 'trees', tex: R`\text{altura}`, name: 'Altura, hoja y nivel',
+    meaning: 'Una hoja es un nodo sin hijos. La altura cuenta los nodos del camino más largo de la raíz a una hoja (el árbol vacío tiene altura 0). El nivel de un nodo es a cuántos pasos está de la raíz, que está en el nivel 1.',
+    textPattern: /\baltura\b|\bhojas?\b/i,
+  },
+  {
+    id: 'bs-order', section: 'bst', tex: R`\texttt{izq<der}`, name: 'Árbol binario de búsqueda',
+    meaning: 'En cada nodo, los datos del subárbol izquierdo son menores que el del nodo y los del derecho, mayores (o iguales). Por eso el inorden sale ordenado, y buscar, insertar o eliminar bajan por un solo lado: a lo más tantos pasos como la altura.',
+    textPattern: /árbol(es)? (binarios? )?de búsqueda/i,
+  },
+  {
+    id: 'bs-case', section: 'bst', tex: R`f(\ldots)\to r`, name: 'Caso de prueba con árboles de búsqueda',
+    meaning: 'Los argumentos y, después de la flecha, lo que debe regresar la función. El árbol de cada prueba se arma insertando sus datos en orden y se escribe en una línea, como `5(3, 8(7, -))`: la raíz, y entre paréntesis sus subárboles izquierdo y derecho (`-` es un subárbol vacío y `NULL`, el árbol vacío).',
+    commands: [R`\to`],
+  },
+  {
+    id: 'bs-succ', section: 'bst', tex: R`\text{sucesor}`, name: 'Sucesor (al eliminar)',
+    meaning: 'El sucesor de un nodo es el mínimo de su subárbol derecho: el siguiente dato en orden. Para eliminar un nodo con dos hijos se copia el dato del sucesor y se elimina el sucesor, que tiene a lo más un hijo.',
+    textPattern: /\bsucesor\b/i,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

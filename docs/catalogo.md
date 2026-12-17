@@ -5731,6 +5731,208 @@ int maximo(int a[], int lo, int hi) {
 `.
 - `lang`: El lenguaje del código: "c", "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`, `rs`.
 
+## Árboles binarios
+
+Notación del tema: [glosario](glosario.md#árboles-binarios).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `bt-trace` | Rastrear recorridos de árboles | Salida de un programa (texto, línea por línea) |
+| `bt-line` | Completar la función del árbol | Opción múltiple |
+| `bt-write` | Escribir funciones con árboles | Función en C, C++ o Java (verificada con casos de prueba) |
+
+### Rastrear recorridos de árboles (`bt-trace`)
+
+Salida de programas que arman un árbol binario con inserciones y lo recorren con funciones recursivas, con el diagrama del árbol y la tabla de llamadas: preorden, inorden y posorden (básico); contar los nodos, sumar, la altura, las hojas y cuántos son mayores que un valor (normal); imprimir con la profundidad, de mayor a menor, solo las hojas o cuántos hijos tiene cada nodo (intermedio); por niveles, el espejo y la suma de cada camino de la raíz a una hoja (difícil).
+
+**Ejemplo, nivel Básico** — `bt-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{14~1~6~12~18~}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `bt-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{14~} \\ \texttt{1~18~} \\ \texttt{6~} \\ \texttt{12~}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Completar la función del árbol (`bt-line`)
+
+Elegir la línea que falta en una función recursiva sobre un árbol binario para que el programa imprima una salida dada, con las opciones en el lenguaje de la pestaña: el caso base de un recorrido, la llamada que falta en inorden o el paso de contar y sumar (básico); posorden, la altura, las hojas y los mayores que un valor (normal); la profundidad, de mayor a menor, imprimir las hojas y el caso base de la altura (intermedio); por niveles, la suma de los caminos, el espejo y contar los hijos (difícil).
+
+**Ejemplo, nivel Básico** — `bt-line/1/7`
+
+> ¿Qué instrucción falta en `preorden` para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{14~1~6~12~18~}\end{array}$$
+
+Respuesta: $\texttt{(raiz~==~NULL)}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `bt-line/4/7`
+
+> ¿Qué instrucción falta en `nivel` para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{14~} \\ \texttt{1~18~} \\ \texttt{6~} \\ \texttt{12~}\end{array}$$
+
+Respuesta: $\texttt{nivel(raiz->izq,~k~-~1)}$ · 3 pasos de solución · 2 pistas
+
+### Escribir funciones con árboles (`bt-write`)
+
+Escribir una función recursiva sobre un árbol binario, verificada con casos de prueba (árbol vacío, una sola hoja, árboles torcidos): contar los nodos, sumar, contar las hojas y los mayores que un valor (normal); la altura, la suma de las hojas, cuántos nodos hay en un nivel y cuántos tienen un solo hijo (intermedio); si dos árboles son iguales, el espejo, el camino de mayor suma y quitar las hojas, que regresa el árbol nuevo (difícil). En C y C++ se califica también que libere lo que quita.
+
+**Ejemplo, nivel Básico** — `bt-write/1/7`
+
+> - La estructura `Nodo` (un `dato` entero y los enlaces `izq` y `der` a los subárboles izquierdo y derecho) ya está definida en el código inicial; en Java y Python es una clase con su constructor. El árbol es un apuntador a su raíz (`raiz`), y el árbol vacío es `NULL` (`nullptr` en C++, `null` en Java, `None` en Python).
+> - En los ejemplos, un árbol se escribe con su raíz y, entre paréntesis, sus subárboles izquierdo y derecho: `5(3, 8(7, -))` es la raíz 5 con la hoja 3 a la izquierda y, a la derecha, el 8, que solo tiene el hijo izquierdo 7; `-` es un subárbol vacío. Los árboles de las pruebas son de búsqueda (los menores a la izquierda).
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - En Rust un árbol es `Option<Box<Nodo>>` en cada enlace (cada nodo tiene un solo dueño y la memoria se libera sola); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución sí se muestra también en Rust.
+> - Ejemplo: `contar(10(2(-, 6), 13(-, 14)))` devuelve `5`.
+> - Ejemplo: `contar(8(2(-, 3(-, 5)), 16(-, 17(-, 18))))` devuelve `7`.
+> - Ejemplo: `contar(2(-, 15(6(4, 10), 19)))` devuelve `6`.
+> - Además de los ejemplos, se prueba con otros casos (6 en total), incluidos los extremos.
+>
+> Escribe la función `contar`, que regresa cuántos nodos tiene el árbol `raiz` (0 si está vacío).
+
+Respuesta: $\begin{array}{l}\texttt{contar(10(2(-,~6),~13(-,~14)))}\;\to\;\texttt{5} \\[2pt] \texttt{contar(8(2(-,~3(-,~5)),~16(-,~17(-,~18))))}\;\to\;\texttt{7} \\[2pt] \texttt{contar(2(-,~15(6(4,~10),~19)))}\;\to\;\texttt{6} \\[2pt] \texttt{contar(1(-,~5(-,~15(-,~18))))}\;\to\;\texttt{4} \\[2pt] \texttt{contar(NULL)}\;\to\;\texttt{0} \\[2pt] \texttt{contar(9)}\;\to\;\texttt{1}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `bt-write/4/7`
+
+> - La estructura `Nodo` (un `dato` entero y los enlaces `izq` y `der` a los subárboles izquierdo y derecho) ya está definida en el código inicial; en Java y Python es una clase con su constructor. El árbol es un apuntador a su raíz (`raiz`), y el árbol vacío es `NULL` (`nullptr` en C++, `null` en Java, `None` en Python).
+> - En los ejemplos, un árbol se escribe con su raíz y, entre paréntesis, sus subárboles izquierdo y derecho: `5(3, 8(7, -))` es la raíz 5 con la hoja 3 a la izquierda y, a la derecha, el 8, que solo tiene el hijo izquierdo 7; `-` es un subárbol vacío. Los árboles de las pruebas son de búsqueda (los menores a la izquierda).
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - En Rust un árbol es `Option<Box<Nodo>>` en cada enlace (cada nodo tiene un solo dueño y la memoria se libera sola); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución tampoco tiene versión en Rust (la razón está en su pestaña).
+> - Ejemplo: `iguales(10(2(-, 6), 13(-, 14)), 10(2(-, 6), 13(-, 14)))` devuelve `1`.
+> - Ejemplo: `iguales(10(2(-, 6), 13(-, 14)), 13(2(-, 6(-, 10)), 14))` devuelve `0`.
+> - Ejemplo: `iguales(4, 5)` devuelve `0`.
+> - Además de los ejemplos, se prueba con otros casos (9 en total), incluidos los extremos.
+>
+> Escribe la función `iguales`, que regresa 1 si los árboles `a` y `b` son iguales (la misma forma y los mismos datos en cada lugar) y 0 si no.
+
+Respuesta: $\begin{array}{l}\texttt{iguales(10(2(-,~6),~13(-,~14)),~10(2(-,~6),~13(-,~14)))}\;\to\;\texttt{1} \\[2pt] \texttt{iguales(10(2(-,~6),~13(-,~14)),~13(2(-,~6(-,~10)),~14))}\;\to\;\texttt{0} \\[2pt] \texttt{iguales(4,~5)}\;\to\;\texttt{0} \\[2pt] \texttt{iguales(10(2(-,~6),~13(-,~14)),~10(2,~13(-,~14)))}\;\to\;\texttt{0} \\[2pt] \texttt{iguales(NULL,~NULL)}\;\to\;\texttt{1} \\[2pt] \texttt{iguales(NULL,~4)}\;\to\;\texttt{0} \\[2pt] \texttt{iguales(3(-,~12(5(-,~11),~17(16,~-))),~3(2,~14(8,~16(-,~19))))}\;\to\;\texttt{0} \\[2pt] \texttt{iguales(4,~4)}\;\to\;\texttt{1} \\[2pt] \texttt{iguales(5(3,~-),~5(-,~8))}\;\to\;\texttt{0}\end{array}$ · 3 pasos de solución · 3 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función suma en C, C++, Java o Python (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 6 casos de prueba. Ejemplos: `#include <stdio.h>
+#include <stdlib.h>
+
+struct Nodo {
+    int dato;
+    struct Nodo *izq;
+    struct Nodo *der;
+};
+
+int suma(struct Nodo *raiz) {
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp", "java" o "py" (Python) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`.
+
+## Árboles binarios de búsqueda
+
+Notación del tema: [glosario](glosario.md#árboles-binarios-de-búsqueda).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `bs-trace` | Insertar, buscar y eliminar | Salida de un programa (texto, línea por línea) |
+| `bs-line` | Completar el árbol de búsqueda | Opción múltiple |
+| `bs-write` | Escribir funciones de árboles de búsqueda | Función en C, C++ o Java (verificada con casos de prueba) |
+
+### Insertar, buscar y eliminar (`bs-trace`)
+
+Salida de programas con un árbol binario de búsqueda, con el árbol dibujado antes y después de cada cambio y la tabla del camino de cada inserción: el preorden después de insertar (básico); buscar un dato que está y uno que no, imprimiendo el camino (normal); insertar sin repetidos y después recorrer, contar o dar el mínimo y el máximo (intermedio); eliminar un nodo con dos hijos (por su sucesor) y después una hoja o un nodo con un hijo (difícil).
+
+**Ejemplo, nivel Básico** — `bs-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{10~2~6~13~14~}\end{array}$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `bs-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{12~2~6~13~14~} \\ \texttt{12~6~13~14~}\end{array}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Completar el árbol de búsqueda (`bs-line`)
+
+Elegir la línea que falta en una función de un árbol binario de búsqueda para que el programa imprima una salida dada, con las opciones en el lenguaje de la pestaña: enganchar la llamada en insertar y el paso de buscar (básico); el mínimo, el máximo e imprimir un rango (normal); insertar sin repetidos, contar en un rango con poda y bajar en eliminar (intermedio); los casos de eliminar: el sucesor de un nodo con dos hijos y el subárbol que reemplaza a un nodo con un hijo (difícil).
+
+**Ejemplo, nivel Básico** — `bs-line/1/7`
+
+> ¿Qué instrucción falta en `insertar` para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{2~11~7~6~15~17~}\end{array}$$
+
+Respuesta: $\texttt{raiz->izq~=~insertar(raiz->izq,~x)}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `bs-line/4/7`
+
+> ¿Qué instrucción falta en `eliminar` para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{13~3~2~15~14~18~}\end{array}$$
+
+Respuesta: $\texttt{raiz->dato~=~minimo(raiz->der)}$ · 3 pasos de solución · 2 pistas
+
+### Escribir funciones de árboles de búsqueda (`bs-write`)
+
+Escribir una función sobre un árbol binario de búsqueda, verificada con casos de prueba (árbol vacío, una hoja, árboles torcidos, datos que no están): buscar un dato, el mínimo y el máximo (normal); insertar, contar los datos de un rango y el nivel de un dato (intermedio); eliminar un dato (por su sucesor si tiene dos hijos), quitar el mínimo y el k-ésimo menor (difícil). En C y C++ se califica también que libere lo que quita.
+
+**Ejemplo, nivel Básico** — `bs-write/1/7`
+
+> - La estructura `Nodo` (un `dato` entero y los enlaces `izq` y `der` a los subárboles izquierdo y derecho) ya está definida en el código inicial; en Java y Python es una clase con su constructor. El árbol es un apuntador a su raíz (`raiz`), y el árbol vacío es `NULL` (`nullptr` en C++, `null` en Java, `None` en Python).
+> - En los ejemplos, un árbol se escribe con su raíz y, entre paréntesis, sus subárboles izquierdo y derecho: `5(3, 8(7, -))` es la raíz 5 con la hoja 3 a la izquierda y, a la derecha, el 8, que solo tiene el hijo izquierdo 7; `-` es un subárbol vacío. Los árboles de las pruebas son de búsqueda (los menores a la izquierda).
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - En Rust un árbol es `Option<Box<Nodo>>` en cada enlace (cada nodo tiene un solo dueño y la memoria se libera sola); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución sí se muestra también en Rust.
+> - Ejemplo: `buscar(10(2(-, 6), 13(12, 14)), 12)` devuelve `1`.
+> - Ejemplo: `buscar(10(2(-, 6), 13(12, 14)), 20)` devuelve `0`.
+> - Ejemplo: `buscar(5, 4)` devuelve `0`.
+> - Además de los ejemplos, se prueba con otros casos (8 en total), incluidos los extremos.
+>
+> Escribe la función `buscar`, que regresa 1 si el dato `x` está en el árbol de búsqueda `raiz` y 0 si no. Aprovecha el orden: baja por un solo camino.
+
+Respuesta: $\begin{array}{l}\texttt{buscar(10(2(-,~6),~13(12,~14)),~12)}\;\to\;\texttt{1} \\[2pt] \texttt{buscar(10(2(-,~6),~13(12,~14)),~20)}\;\to\;\texttt{0} \\[2pt] \texttt{buscar(5,~4)}\;\to\;\texttt{0} \\[2pt] \texttt{buscar(2(-,~11(-,~15(-,~17))),~0)}\;\to\;\texttt{0} \\[2pt] \texttt{buscar(5,~5)}\;\to\;\texttt{1} \\[2pt] \texttt{buscar(10(2(-,~6),~13(12,~14)),~10)}\;\to\;\texttt{1} \\[2pt] \texttt{buscar(8(2(-,~3(-,~5)),~16(-,~17(-,~18))),~10)}\;\to\;\texttt{0} \\[2pt] \texttt{buscar(NULL,~5)}\;\to\;\texttt{0}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `bs-write/4/7`
+
+> - La estructura `Nodo` (un `dato` entero y los enlaces `izq` y `der` a los subárboles izquierdo y derecho) ya está definida en el código inicial; en Java y Python es una clase con su constructor. El árbol es un apuntador a su raíz (`raiz`), y el árbol vacío es `NULL` (`nullptr` en C++, `null` en Java, `None` en Python).
+> - En los ejemplos, un árbol se escribe con su raíz y, entre paréntesis, sus subárboles izquierdo y derecho: `5(3, 8(7, -))` es la raíz 5 con la hoja 3 a la izquierda y, a la derecha, el 8, que solo tiene el hijo izquierdo 7; `-` es un subárbol vacío. Los árboles de las pruebas son de búsqueda (los menores a la izquierda).
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - En Rust un árbol es `Option<Box<Nodo>>` en cada enlace (cada nodo tiene un solo dueño y la memoria se libera sola); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución sí se muestra también en Rust.
+> - Ejemplo: `eliminar(10(2(-, 6(-, 8)), 13(12, 14)), 10)` regresa el árbol `12(2(-, 6(-, 8)), 13(-, 14))`.
+> - Ejemplo: `eliminar(10(2(-, 6(-, 8)), 13(12, 14)), 14)` regresa el árbol `10(2(-, 6(-, 8)), 13(12, -))`.
+> - Ejemplo: `eliminar(5(-, 8), 5)` regresa el árbol `8`.
+> - Además de los ejemplos, se prueba con otros casos (8 en total), incluidos los extremos.
+>
+> Escribe la función `eliminar`, que quita del árbol de búsqueda `raiz` el nodo con el dato `x` (liberándolo) y regresa la raíz del árbol que queda; si `x` no está, el árbol no cambia. Un nodo con dos hijos toma el dato de su sucesor (el mínimo de su subárbol derecho), y se quita ese otro nodo.
+
+Respuesta: $\begin{array}{l}\texttt{eliminar(10(2(-,~6(-,~8)),~13(12,~14)),~10)}\;\to\;\texttt{12(2(-,~6(-,~8)),~13(-,~14))} \\[2pt] \texttt{eliminar(10(2(-,~6(-,~8)),~13(12,~14)),~14)}\;\to\;\texttt{10(2(-,~6(-,~8)),~13(12,~-))} \\[2pt] \texttt{eliminar(5(-,~8),~5)}\;\to\;\texttt{8} \\[2pt] \texttt{eliminar(NULL,~4)}\;\to\;\texttt{-} \\[2pt] \texttt{eliminar(10(2(-,~6(-,~8)),~13(12,~14)),~20)}\;\to\;\texttt{10(2(-,~6(-,~8)),~13(12,~14))} \\[2pt] \texttt{eliminar(5(3,~-),~5)}\;\to\;\texttt{3} \\[2pt] \texttt{eliminar(10(2(-,~6(-,~8)),~13(12,~14)),~2)}\;\to\;\texttt{10(6(-,~8),~13(12,~14))} \\[2pt] \texttt{eliminar(5,~5)}\;\to\;\texttt{-}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función minimo en C, C++, Java o Python (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 6 casos de prueba. Ejemplos: `#include <stdio.h>
+#include <stdlib.h>
+
+struct Nodo {
+    int dato;
+    struct Nodo *izq;
+    struct Nodo *der;
+};
+
+int minimo(struct Nodo *raiz) {
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp", "java" o "py" (Python) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`.
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

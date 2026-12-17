@@ -394,6 +394,18 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Mergesort y quicksort', 'Mergesort ordena cada mitad y después mezcla las dos mitades ordenadas. Quicksort primero parte el tramo alrededor de un pivote (menores a la izquierda, mayores a la derecha) y después ordena cada lado. Ambos tardan n log n en promedio.'),
     t('Vuelta atrás', 'Se construye la solución una decisión a la vez (incluir o no un elemento, qué valor poner en la posición i). Después de explorar una opción se deshace y se prueba la siguiente. La poda corta una rama que ya no puede llevar a una solución.'),
   ],
+  trees: [
+    t('Árbol binario', 'Un árbol es vacío (NULL) o un nodo con un dato y dos subárboles: el izquierdo (izq) y el derecho (der). Una hoja es un nodo sin hijos. La altura es cuántos nodos hay en el camino más largo de la raíz a una hoja.'),
+    c('Recorridos', 'preorden:  raíz, izquierdo, derecho\ninorden:   izquierdo, raíz, derecho\nposorden:  izquierdo, derecho, raíz'),
+    c('Recursión con dos llamadas', 'int contar(struct Nodo *raiz) {\n  if (raiz == NULL) return 0;\n  return 1 + contar(raiz->izq) + contar(raiz->der);\n}'),
+    t('Por niveles', 'nivel(raiz, k) imprime los nodos a k niveles de la raíz: baja a los dos hijos con k - 1 e imprime cuando k llega a 1. Llamarla con k = 1, 2, … hasta la altura recorre el árbol renglón por renglón.'),
+  ],
+  bst: [
+    t('Árbol de búsqueda', 'En cada nodo, los datos del subárbol izquierdo son menores y los del derecho, mayores (o iguales). El inorden los da ordenados; el mínimo es el nodo más a la izquierda y el máximo, el más a la derecha.'),
+    c('Insertar', 'if (raiz == NULL) return crearNodo(x, NULL, NULL);\nif (x < raiz->dato) raiz->izq = insertar(raiz->izq, x);\nelse raiz->der = insertar(raiz->der, x);\nreturn raiz;'),
+    t('Buscar', 'Se compara con la raíz y se baja por un solo lado: a lo más tantos pasos como la altura. Un árbol torcido (datos insertados en orden) es como una lista.'),
+    t('Eliminar', 'Una hoja se libera y su padre apunta a NULL. Un nodo con un hijo se reemplaza por ese hijo. Un nodo con dos hijos toma el dato de su sucesor (el mínimo de su subárbol derecho) y se elimina el sucesor.'),
+  ],
 
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [

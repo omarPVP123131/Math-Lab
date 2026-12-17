@@ -7,7 +7,7 @@ import { setCodeChecker, type CheckResult } from './check';
 import { parseProgram, CodeError, type Parsed } from '../domain/programming/parse';
 import { parsePython } from '../domain/programming/parse-py';
 import { parseRust } from '../domain/programming/parse-rs';
-import { callText, runTest, rustSignature } from '../domain/programming/harness';
+import { callText, isTreeSt, runTest, rustSignature } from '../domain/programming/harness';
 import { signature } from '../domain/programming/writing/lib';
 import { HeapError, InvalidProgram } from '../domain/programming/lang';
 import { normalizeOutput } from './output';
@@ -100,7 +100,7 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
     // En Python la firma no lleva tipos: se revisan el número de parámetros y que devuelva un valor si se pide.
     if (sig.params.length !== spec.params.length) return { status: 'error', message: `\`${spec.fn}\` recibe ${spec.params.length} ${spec.params.length === 1 ? 'parámetro' : 'parámetros'}: \`${want}\`.` };
     if (spec.ret !== 'void' && sig.ret === 'void') return { status: 'error', message: `\`${spec.fn}\` debe devolver el resultado con \`return\`.` };
-    if (spec.ret === 'P' && (sig.ret as string) !== 'ptr') return { status: 'error', message: `\`${spec.fn}\` debe regresar la lista (su primer nodo, o \`None\` si queda vacía) con \`return\`.` };
+    if (spec.ret === 'P' && (sig.ret as string) !== 'ptr') return { status: 'error', message: spec.params.some(x => x.t === 'P' && isTreeSt(spec, x.st)) ? `\`${spec.fn}\` debe regresar el árbol (su raíz, o \`None\` si queda vacío) con \`return\`.` : `\`${spec.fn}\` debe regresar la lista (su primer nodo, o \`None\` si queda vacía) con \`return\`.` };
   }
   const sameParams = lang === 'py' || sig.params.length === spec.params.length && sig.params.every((x, i) => {
     const w = spec.params[i];

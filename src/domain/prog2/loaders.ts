@@ -8,4 +8,6 @@ export const prog2Loaders: Record<Prog2Topic, () => Promise<readonly Generator[]
   stackapps: () => import('./stackapps').then(m => m.stackappsGenerators),
   reclists: () => import('./reclists').then(m => m.reclistsGenerators),
   divide: () => import('./divide').then(m => m.divideGenerators),
+  trees: () => import('./trees').then(m => m.treesGenerators),
+  bst: () => import('./bst').then(m => m.bstGenerators),
 };

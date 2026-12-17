@@ -8,6 +8,7 @@ import { emitPython } from './python';
 import { emitRust } from './rust';
 import { emitPseudo } from './pseudo';
 import { withMarks, type LineMap } from './marks';
+import { isTree } from './heap-view';
 
 /** `código` en línea para los textos. */
 const c = (s: string) => `\`${s}\``;
@@ -87,6 +88,24 @@ function changes(before: ExecFrame['stack'], after: ExecFrame['stack']): string[
   return outC;
 }
 
+/** Nodos cuyos datos lee una impresión (p->dato con p un apuntador de la función actual), en orden. */
+function printedNodes(s: Stmt, h: HeapView): number[] {
+  const out: number[] = [];
+  const walk = (x: unknown) => {
+    if (!x || typeof x !== 'object') return;
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    const o = x as { k?: string; p?: { k?: string; name?: string } };
+    if (o.k === 'nf' && o.p?.k === 'pv') {
+      const v = h.vars.find(q => !q.fn && q.name === o.p!.name);
+      if (v && typeof v.to === 'number' && !out.includes(v.to)) out.push(v.to);
+      return;
+    }
+    if (Object.getPrototypeOf(x) === Object.prototype) for (const y of Object.values(x)) walk(y);
+  };
+  if (s.k === 'print') walk(s);
+  return out;
+}
+
 /** Memoria con nodos para el diagrama, con los nombres de los campos del nodo. */
 export function heapView(p: Program, h: HeapSnap): HeapView {
   const d = (p.structs ?? []).find(x => x.links);
@@ -123,6 +142,7 @@ export function traceOf(l: CodeListing): ExecSpec | null {
   const frames: StepFrame[] = [{ kind: 'start', line: {}, note: 'Inicio: todavía no se ha ejecutado nada.', stack: [{ fn: 'main', vars: [] }], out: '', reads: [], fl: START_ID, cn: -1 }];
   let truncated = false;
   let prevOut = '';
+  let seen: number[] = [];
   let res: ReturnType<typeof run>;
   try {
     res = run(prog, {
@@ -178,12 +198,32 @@ export function traceOf(l: CodeListing): ExecSpec | null {
           const ch = changes(frames[frames.length - 1].stack, st);
           if (ch.length) note = `${note ? note + ' ' : ''}${ch.length > 6 ? `Cambian ${ch.length} valores: ${ch.slice(0, 6).join(', ')}…` : `Ahora ${ch.join(', ')}`}.`;
         }
-        if (out.length > prevOut.length) note = `${note ? note + ' ' : ''}Imprime ${c(shown(out.slice(prevOut.length)))}.`;
+        const grew = out.length > prevOut.length;
+        if (grew) note = `${note ? note + ' ' : ''}Imprime ${c(shown(out.slice(prevOut.length)))}.`;
         prevOut = out;
         const hs = heapNow();
+        const hv = hs ? heapView(prog, hs) : undefined;
+        // Al regresar un apuntador (el nodo nuevo, la lista o el árbol que queda), lo que regresa todavía no está
+        // enganchado en ningún lado, pero no se perdió: lo recibe quien llamó a la función.
+        if (hv && e.k === 'ret' && typeof e.ptr === 'number') {
+          const byId = new Map(hv.nodes.map(n => [n.id, n]));
+          const keep = (id: number | null) => { const n = id === null ? undefined : byId.get(id); if (!n || !n.lost) return; n.lost = false; n.links.forEach(keep); };
+          keep(e.ptr);
+          hv.vars = [...hv.vars, { name: 'devuelve', to: e.ptr }];
+        }
+        // Árboles (0.64.0): los nodos que imprime un recorrido, en orden; una impresión sin datos de nodos (el salto
+        // de línea entre dos recorridos) empieza la cuenta de nuevo.
+        if (hv && isTree(hv)) {
+          if (grew && e.k === 'run') {
+            const got = printedNodes(e.s, hv);
+            if (got.length) for (const nid of got) { if (!seen.includes(nid)) seen.push(nid); }
+            else seen = [];
+          }
+          if (seen.length) hv.seen = seen.slice();
+        }
         const fl = ids.get(e.k === 'call' ? e.f : e.s);
         frames.push({
-          kind: e.k, line, note, stack: st, out, reads, ...(hs ? { heap: heapView(prog, hs) } : {}),
+          kind: e.k, line, note, stack: st, out, reads, ...(hv ? { heap: hv } : {}),
           ...(fl !== undefined ? { fl } : {}), ...(e.k === 'cond' ? { br: e.value ? 'y' as const : 'n' as const } : {}),
           cn: open.length ? open[open.length - 1] : -1,
         });
