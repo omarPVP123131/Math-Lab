@@ -152,7 +152,9 @@ export function rs(e: Expr): string {
     case 'peq': return no('compara apuntadores (en Rust, dos referencias a la misma variable no pueden existir si una modifica)');
     case 'nf': return `${cursorNode(e.p)}.${e.f}`;
     case 'pcmp': {
-      if (e.b.k === 'null' && e.a.k === 'pv' && !isCursor(e.a.name)) return `${e.a.name}.is_${e.op === '==' ? 'none' : 'some'}()`;
+      if (e.b.k === 'null' && e.a.k === 'pv' && !isCursor(e.a.name) && !(CURSOR && CURSOR.p === e.a.name)) return `${e.a.name}.is_${e.op === '==' ? 'none' : 'some'}()`;
+      // p->sig == NULL con el nodo ya desenvuelto (let Some(nodo) = p else …): nodo.sig.is_none().
+      if (e.b.k === 'null' && e.a.k === 'pl' && CURSOR && isPv(e.a.p, CURSOR.p) && !isCursor(CURSOR.p)) return `${CURSOR.node}.${e.a.f}.is_${e.op === '==' ? 'none' : 'some'}()`;
       return no('compara dos apuntadores a nodos, y en Rust cada nodo tiene un solo dueño: no hay dos apuntadores al mismo nodo');
     }
     case 'pa': return no('usa un apuntador como valor');
@@ -353,7 +355,7 @@ let MUTV = new Set<string>();
 type PKind = 'own' | 'ref' | 'mut' | 'cref' | 'cmut';
 let PVARS = new Map<string, PKind>();
 /** Recorrido que se está escribiendo: el apuntador del ciclo y el nombre del nodo en while let Some(nodo) = p. */
-let CURSOR: { p: string; node: string } | null = null;
+let CURSOR: { p: string; node: string; own?: boolean } | null = null;
 /** Lo que queda por ejecutar en cada bloque abierto (para saber si un apuntador se usa después de moverlo). */
 let REST: Stmt[][] = [];
 /** Apuntadores declarados dentro de cada ciclo abierto. */
@@ -384,11 +386,18 @@ function rsP(e: PExpr): string {
   switch (e.k) {
     case 'null': return 'None';
     case 'pv': {
+      if (guardedOwn(e)) {
+        // Some(nodo) mueve el nodo: vale al regresarlo o si después ya no se usa.
+        if (TARGET !== RETURNING && (REST[REST.length - 1] ?? []).some(t => mentions(t, e.name))) return no(`mueve ${e.name} y después lo vuelve a usar, y en Rust cada nodo tiene un solo dueño`);
+        return `Some(${CURSOR!.node})`;
+      }
       if (PVARS.get(e.name) !== 'own') return no(`copia ${e.name}, que solo recorre la lista, en otro apuntador (en Rust ${e.name} es un préstamo, no el dueño del nodo)`);
       if (!canMove(e.name)) return no(`deja dos apuntadores al mismo nodo (${e.name} sigue en uso), y en Rust cada nodo tiene un solo dueño`);
       return e.name;
     }
-    case 'pl': return no('copia el enlace de un nodo en otro apuntador, y en Rust el enlace es el dueño del nodo siguiente (habría que sacarlo con take())');
+    case 'pl':
+      if (guardedOwn(e.p)) return `${CURSOR!.node}.${e.f}.take()`;
+      return no('copia el enlace de un nodo en otro apuntador, y en Rust el enlace es el dueño del nodo siguiente (habría que sacarlo con take())');
     case 'pnew': {
       if (!e.args.length) return no('reserva un nodo sin darle valores (malloc), y en Rust un nodo se crea con todos sus campos');
       const d = structOf(e.st), n = d.fields.length;
@@ -405,7 +414,13 @@ function pArg(a: Expr, f: Func): string {
   if (f.ret === 'P') return rsP(a.p);
   const mut = hasK(f.body, 'nset');
   if (a.p.k === 'null') return mut ? '&mut None' : '&None';
+  // Después de let Some(nodo) = p else {…}: p->sig se presta como &nodo.sig.
+  if (a.p.k === 'pl' && CURSOR && isPv(a.p.p, CURSOR.p) && !isCursor(CURSOR.p)) {
+    if (mut && PVARS.get(CURSOR.p) !== 'mut') return no('modifica los nodos de una lista prestada para solo leerla');
+    return `&${mut ? 'mut ' : ''}${CURSOR.node}.${a.p.f}`;
+  }
   if (a.p.k !== 'pv') return no('presta a una función algo que no es una variable apuntador');
+  if (CURSOR && a.p.name === CURSOR.p && !isCursor(CURSOR.p) && PVARS.get(CURSOR.p) === 'mut') return no(`vuelve a prestar ${a.p.name} mientras usa su primer nodo`);
   const k = PVARS.get(a.p.name);
   if (k === 'own') return `&${mut ? 'mut ' : ''}${a.p.name}`;
   if (k === 'mut' || (k === 'ref' && !mut)) return a.p.name;
@@ -564,12 +579,45 @@ function onlyIndex(body: Stmt[], i: string): boolean {
 
 function block(body: Stmt[], ind: string, loop: Loop | null): string[] {
   const out: string[] = [];
-  body.forEach((s, i) => {
-    REST.push(body.slice(i + 1));
-    try { out.push(...stmt(s, ind, loop, body[i + 1])); } finally { REST.pop(); }
-  });
+  let guarded = false;
+  try {
+    body.forEach((s, i) => {
+      REST.push(body.slice(i + 1));
+      try {
+        const g = guardOf(s, i < body.length - 1);
+        if (g) {
+          // Recursión sobre una lista prestada (0.62.0): if (p == NULL) return …; y después p->dato, p->sig.
+          const node = [...ENV.keys(), ...PVARS.keys()].includes('nodo') ? 'n' : 'nodo';
+          // Dueño (la función regresa la nueva cabeza): el nodo se saca del Option y se modifica con take().
+          const own = PVARS.get(g) === 'own';
+          const rest = body.slice(i + 1);
+          const mutN = own && has(rest, o => (o.k === 'lset' || o.k === 'nset') && isPv(o.p as PExpr, g));
+          const takes = own && has(rest, o => o.k === 'pl' && isPv(o.p as PExpr, g));
+          out.push(`${mkc(s)}${ind}let Some(${mutN || takes ? 'mut ' : ''}${node}) = ${g} else {`, ...block((s as Extract<Stmt, { k: 'if' }>).then, ind + I, loop), `${ind}};`);
+          CURSOR = { p: g, node, own };
+          guarded = true;
+          return;
+        }
+        out.push(...stmt(s, ind, loop, body[i + 1]));
+      } finally { REST.pop(); }
+    });
+  } finally { if (guarded) CURSOR = null; }
   return out;
 }
+/**
+ * if (p == NULL) { …; return …; } al nivel de la función, con p una lista prestada (&Option<Box<Nodo>>) y más
+ * instrucciones después: en Rust es let Some(nodo) = p else { … }; y lo que sigue usa nodo. Devuelve p.
+ */
+function guardOf(s: Stmt, more: boolean): string | null {
+  if (!more || CURSOR || LOOPDECL.length || REST.length !== 1 || s.k !== 'if' || s.els || !ends(s.then)) return null;
+  const c = s.c;
+  if (c.k !== 'pcmp' || c.op !== '==' || c.a.k !== 'pv' || c.b.k !== 'null') return null;
+  const k = PVARS.get(c.a.name);
+  if (k === 'own' && !PARAMS.has(c.a.name)) return null;
+  return k === 'ref' || k === 'mut' || k === 'own' ? c.a.name : null;
+}
+/** Después de let Some(nodo) = cab else {…} con cab dueño: ¿es `e` el apuntador cab? */
+const guardedOwn = (e: PExpr) => !!CURSOR?.own && isPv(e, CURSOR.p);
 /** Cuerpo de un ciclo: los apuntadores que se declaran dentro se pueden mover en cada vuelta. */
 function loopBlock(body: Stmt[], ind: string, loop: Loop | null): string[] {
   LOOPDECL.push(new Set());
@@ -586,6 +634,7 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
       const name = s.name, init = s.k === 'pdecl' ? s.init : s.e;
       if (init && travLoop(next)?.p === name && next!.k === 'while') return line(cursorStart(name, init, s.k === 'pdecl', next!));
       if (s.k === 'pset' && PVARS.get(name) !== 'own') return no(`cambia a dónde apunta ${name}, que es un préstamo de la lista`);
+      if (CURSOR && CURSOR.p === name) return no(`cambia a dónde apunta ${name} después de usar su primer nodo`);
       if (!init) return no('declara un apuntador sin valor');
       if (s.k === 'pdecl') { PVARS.set(name, 'own'); LOOPDECL[LOOPDECL.length - 1]?.add(name); }
       TARGET = name;
@@ -595,10 +644,18 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
         return line(`let ${mutKw(name)}${name} = ${rsP(init)};`);
       } finally { TARGET = null; }
     }
-    case 'lset': return no('cambia el enlace de un nodo que ya existe, y en Rust habría que sacar el nodo siguiente de su dueño con take(): el programa sería otro');
+    case 'lset':
+      if (guardedOwn(s.p)) {
+        // cab->sig = cab o cab->sig = f(cab, …): el nodo se movería dentro de su propio enlace.
+        const whole = (o: Obj) => (o.k === 'pv' && o.name === CURSOR!.p) || (o.k === 'pa' && (o.p as PExpr).k === 'pv' && (o.p as { name: string }).name === CURSOR!.p);
+        if (whole(s.e as unknown as Obj) || has(s.e, o => o.k === 'pcall' && (o.args as Obj[]).some(whole))) return no(`guarda ${CURSOR!.p} (o lo que regresa una función que lo recibe completo) en su propio enlace, y en Rust el nodo ya se habría movido`);
+        return line(`${CURSOR!.node}.${s.f} = ${rsP(s.e)};`);
+      }
+      return no('cambia el enlace de un nodo que ya existe, y en Rust habría que sacar el nodo siguiente de su dueño con take(): el programa sería otro');
     case 'nset': return line(assign(`${cursorNode(s.p)}.${s.f}`, 'int', s.op, s.e));
     case 'free': {
       if (s.p.k === 'null') return [];
+      if (guardedOwn(s.p)) return line(`drop(${CURSOR!.node});`);
       if (s.p.k !== 'pv' || PVARS.get(s.p.name) !== 'own') return no('libera un nodo que no es el dueño de la lista');
       if (!canMove(s.p.name)) return no(`libera ${s.p.name} y después lo vuelve a usar`);
       return line(`drop(${s.p.name});`);

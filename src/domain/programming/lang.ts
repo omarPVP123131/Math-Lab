@@ -739,7 +739,7 @@ export class HeapError extends Error { constructor(readonly kind: 'null' | 'free
  */
 export interface HeapSnap { nodes: { id: number; vals: number[]; links: (number | null)[]; lost: boolean }[]; vars: { name: string; fn?: string; to: number | null | 'x' }[] }
 /** `args`: valores de los argumentos; los arreglos y las cadenas se muestran como texto («{3, 1, 4}», «"hola"»). */
-export interface CallRow { depth: number; f: string; args: (Val | string)[]; ret: Val | null; outBefore: string; outAfter: string }
+export interface CallRow { depth: number; f: string; args: (Val | string)[]; ret: Val | null; outBefore: string; outAfter: string; /** lista que regresa una función que regresa un apuntador a nodo («3 → 5 → NULL») */ retText?: string }
 export class InvalidProgram extends Error {}
 /** `objs`: cada objeto de main (y cada elemento de sus arreglos de estructuras, «g[0]») como «{3, 4}», o «→ p» si es un apuntador o referencia a otro. */
 export interface MemSnap { boxes: Record<string, number>; ptrs: Record<string, string>; objs: Record<string, string>; heap?: HeapSnap }
@@ -1209,6 +1209,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     // Trampa: como si los argumentos que son variables se pasaran por referencia.
     if (opts.byRef) args.forEach((a, i) => { if (a.k === 'var' && isScalar(f.params[i].t)) { const x = local.get(f.params[i].name); if (x) store(a.name, x); } });
     row.ret = r; row.outAfter = out;
+    if (f.ret === 'P' && r && r.t === 'ptr') row.retText = chainText(r.p);
     root.calls++;
     if (out.length > start) root.printed = true;
     return r;

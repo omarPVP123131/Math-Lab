@@ -13,6 +13,10 @@ import { AREA_TOPICS, type Difficulty, type HeapView } from '../src/domain/types
 import { _test as sqTest } from '../src/domain/prog2/stacks';
 import { balance, evalPostfix, toPostfix, fcfs, roundRobin } from '../src/domain/prog2/stackapps';
 import { SimpleRng } from '../src/domain/rng';
+import { F as rlF } from '../src/domain/prog2/reclists';
+import { buildC, freeC, fromC, NODO_C } from '../src/domain/prog2/lib';
+import { emitRust, NoRust } from '../src/domain/programming/rust';
+import { callTable } from '../src/domain/programming/routines/lib';
 import { Q } from '../src/core/numbers/rational';
 
 let fails = 0, checks = 0;
@@ -88,7 +92,7 @@ const heapErr = (p: Program) => { try { run(p); return null; } catch (e) { retur
 
 // ── Generadores ──
 const ids = GENERATORS.filter(g => (AREA_TOPICS.prog2 as readonly string[]).includes(g.topic)).map(g => g.id);
-ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue', 'doce tipos', ids);
+ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write', 'dieciocho tipos', ids);
 const ascii = (s: string) => /^[\x09\x0a\x20-\x7e]*$/.test(s);
 for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   const tag = `${id}/${d}/${seed}`;
@@ -186,6 +190,61 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
   ok(rr.end.join() === '7,4', 'round robin con quantum 2', rr.end);
   const rr2 = roundRobin([{ name: 'A', arrive: 0, need: 4 }, { name: 'B', arrive: 1, need: 2 }], 2);
   ok(rr2.turns.map(t => t.i).join() === '0,1,0', 'los que llegan durante el turno entran antes que el que vuelve', rr2.turns);
+}
+
+// ── Recursión (0.62.0) ──
+{
+  const H = `#include <stdio.h>\n#include <stdlib.h>\n${NODO_C}`;
+  // Rust: una lista prestada se desenvuelve con let Some(nodo) = cab else { … } y el resto se presta como &nodo.sig.
+  const suma = fromC(`${H}${rlF.suma}\nvoid programa(void) {\n${buildC([3, 5, 7])}\nprintf("%d\\n", suma(cab));\n${freeC()}\n}`);
+  ok(run(suma).out === '15\n', 'fromC: el programa en C se ejecuta', run(suma).out);
+  const rs = emitRust(suma);
+  ok(rs.includes('fn suma(cab: &Option<Box<Nodo>>) -> i32 {') && rs.includes('let Some(nodo) = cab else {') && rs.includes('nodo.dato + suma(&nodo.sig)'), 'Rust: recursión sobre una lista prestada', rs);
+  const dup = fromC(`${H}${rlF.sumarDesde}\nvoid programa(void) {\n${buildC([1, 1])}\nsumarDesde(cab, 2);\n${freeC()}\n}`);
+  ok(emitRust(dup).includes('sumarDesde(&mut nodo.sig, k + 1)'), 'Rust: la lista prestada para modificar se pasa con &mut', emitRust(dup));
+  // Una lista que se regresa: let Some(mut nodo) = cab else …; nodo.sig.take(); Some(nodo).
+  const el = fromC(`${H}${rlF.eliminar}\nvoid programa(void) {\n${buildC([3, 5, 3])}\ncab = eliminar(cab, 3);\n${freeC()}\n}`);
+  const rse = emitRust(el);
+  ok(rse.includes('let Some(mut nodo) = cab else {') && rse.includes('nodo.sig = eliminar(nodo.sig.take(), x);') && rse.includes('return Some(nodo);') && rse.includes('drop(nodo);'), 'Rust: recursión que regresa la lista', rse);
+  const res = run(el);
+  const row = res.calls.find(x => x.f === 'eliminar')!;
+  ok(row.retText === '5 → NULL' && callTable(res.calls).rows[0][2] === '`5 → NULL`', 'la tabla de llamadas muestra la lista que regresa', row);
+  // Reasignar cab después de desenvolverlo, o guardarlo en su propio enlace, no tiene versión en Rust.
+  for (const bad of ['cab = eliminar(cab->sig, x);', 'cab->sig = eliminar(cab, x);']) {
+    const p = fromC(`${H}${rlF.eliminar.replace('cab->sig = eliminar(cab->sig, x);', bad)}\nvoid programa(void) {\n${buildC([3, 5])}\ncab = eliminar(cab, 9);\n${freeC()}\n}`);
+    let why = '';
+    try { emitRust(p); } catch (e) { if (e instanceof NoRust) why = e.message; }
+    ok(why !== '', `sin Rust: ${bad}`, why);
+  }
+  // rl-line: hueco, cuatro opciones con resultados distintos.
+  for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+    const ex = makeExercise('rl-line', d, seed);
+    const a = ex.answer;
+    if (a.kind !== 'choice') { ok(false, 'rl-line es de opción múltiple'); continue; }
+    ok(ex.code!.c.includes('__________'), `rl-line con hueco ${d}/${seed}`);
+    const results = ex.steps[1].table!.rows.map(r => r[2]);
+    ok(new Set(results).size === 4, `rl-line: cada opción da otro resultado ${d}/${seed}`, results);
+  }
+  // rl-write: una solución con ciclo pasa las pruebas pero no es recursiva.
+  let lid = 0;
+  for (let s = 1; s < 80 && !lid; s++) { const a = makeExercise('rl-write', 2, s).answer; if (a.kind === 'code' && a.fn === 'longitud') lid = s; }
+  ok(lid > 0, 'hay un ejercicio de longitud recursiva');
+  const la = makeExercise('rl-write', 2, lid).answer;
+  if (la.kind === 'code') {
+    const loop = 'int longitud(struct Nodo *cab) {\n    int n = 0;\n    while (cab != NULL) {\n        n++;\n        cab = cab->sig;\n    }\n    return n;\n}';
+    const r = checkCode(la, la.starter.c.replace(/int longitud\(struct Nodo \*cab\) \{\n {4}\n\}/, loop), 'c');
+    ok(r.status === 'partial' && /recursiva/.test(r.message ?? ''), 'con ciclo pasa las pruebas pero se pide recursión', r);
+  }
+  // Divide y vencerás: la última línea de mergesort es el arreglo ordenado; vuelta atrás: 2^n cadenas.
+  for (let seed = 1; seed <= N; seed++) {
+    const ex = makeExercise('dv-trace', 3, seed);
+    if (ex.answer.kind !== 'output') continue;
+    const lines = ex.answer.expected.split('\n');
+    const last = lines[lines.length - 1].trim().split(' ').map(Number);
+    ok(last.every((x, i) => i === 0 || last[i - 1] <= x), `mergesort termina ordenado ${seed}`, lines);
+    const b = makeExercise('dv-back', 1, seed);
+    if (b.answer.kind === 'output') { const n = b.answer.expected.split('\n').length; ok(n === 4 || n === 8, `vuelta atrás: 2^n cadenas ${seed}`, n); }
+  }
 }
 
 console.log(`programación 2: ${checks} comprobaciones, ${fails} fallos`);

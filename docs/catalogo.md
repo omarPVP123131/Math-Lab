@@ -5541,6 +5541,196 @@ Campos de respuesta:
 
 - `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
 
+## Recursión en listas
+
+Notación del tema: [glosario](glosario.md#recursión-en-listas).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `rl-trace` | Rastrear recursión en listas | Salida de un programa (texto, línea por línea) |
+| `rl-line` | Completar la recursión | Opción múltiple |
+| `rl-write` | Escribir recursión en listas | Función en C, C++ o Java (verificada con casos de prueba) |
+
+### Rastrear recursión en listas (`rl-trace`)
+
+Salida de programas con funciones recursivas sobre listas enlazadas, con la tabla de llamadas: suma, longitud o cuántos datos cumplen algo (básico); imprimir antes o después de la llamada (normal); funciones que cambian los nodos o regresan la lista nueva: eliminar todas las apariciones, insertar en orden, quitar el último (intermedio); invertir, mezclar dos listas ordenadas, duplicar cada nodo e imprimir y devolver a la vez (difícil).
+
+**Ejemplo, nivel Básico** — `rl-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{17}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `rl-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{5~7~9~}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Completar la recursión (`rl-line`)
+
+Elegir la línea que falta en una función recursiva sobre una lista para que el programa imprima una salida dada, con las opciones escritas en el lenguaje de la pestaña: el caso base o el paso de la suma y la longitud (básico); contar, imprimir y al revés (normal); eliminar, insertar en orden y quitar el último, donde hay que enganchar lo que regresa la llamada (intermedio); invertir, mezclar, duplicar y sumas desde el final (difícil). Las opciones incorrectas no llegan al caso base, usan un campo de NULL o pierden nodos.
+
+**Ejemplo, nivel Básico** — `rl-line/1/7`
+
+> ¿Qué instrucción falta en `suma` para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{17}\end{array}$$
+
+Respuesta: $\texttt{0}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `rl-line/4/7`
+
+> ¿Qué instrucción falta en `invertir` para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{5~7~9~}\end{array}$$
+
+Respuesta: $\texttt{cab->sig->sig~=~cab}$ · 3 pasos de solución · 2 pistas
+
+### Escribir recursión en listas (`rl-write`)
+
+Escribir una función recursiva sobre una lista enlazada, sin ciclos, verificada con casos de prueba (vacía, de un nodo, varios): longitud, suma, contar y buscar un dato (normal); el máximo y el último (con caso base de un nodo), sumar a todos y comparar dos listas (intermedio); eliminar todas las apariciones, insertar en orden, quitar el último e insertar al final, que regresan la nueva cabeza (difícil).
+
+**Ejemplo, nivel Básico** — `rl-write/1/7`
+
+> - La estructura `Nodo` (un `dato` entero y el enlace `sig`) ya está definida en el código inicial; la lista vacía es `NULL` (`nullptr` en C++, `null` en Java, `None` en Python). En los ejemplos, la lista se escribe desde la cabeza: `3 → 1 → NULL`.
+> - Piensa la lista como un nodo seguido de otra lista (`cab->sig`): resuelve la lista vacía (o la de un nodo) sin llamarte y, si no, usa el primer nodo y lo que devuelve la llamada con el resto. Si tu función crea nodos, en C usa `crearNodo` (ya escrita) y libera con `free` los que quites; en C++, `new` y `delete`.
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - En Rust una lista es `Option<Box<Nodo>>` (cada nodo tiene un solo dueño y la memoria se libera sola); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución sí se muestra también en Rust.
+> - Ejemplo: `longitud(1 → 9 → 5 → NULL)` devuelve `3`.
+> - Ejemplo: `longitud(NULL)` devuelve `0`.
+> - Ejemplo: `longitud(2 → 3 → 1 → 4 → 6 → 1 → NULL)` devuelve `6`.
+> - Además de los ejemplos, se prueba con otros casos (4 en total), incluidos los extremos.
+>
+> Escribe la función `longitud`, que regresa cuántos nodos tiene la lista `cab`. Debe ser **recursiva**, sin ciclos.
+
+Respuesta: $\begin{array}{l}\texttt{longitud(1~}\to\texttt{~9~}\to\texttt{~5~}\to\texttt{~NULL)}\;\to\;\texttt{3} \\[2pt] \texttt{longitud(NULL)}\;\to\;\texttt{0} \\[2pt] \texttt{longitud(2~}\to\texttt{~3~}\to\texttt{~1~}\to\texttt{~4~}\to\texttt{~6~}\to\texttt{~1~}\to\texttt{~NULL)}\;\to\;\texttt{6} \\[2pt] \texttt{longitud(3~}\to\texttt{~NULL)}\;\to\;\texttt{1}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `rl-write/4/7`
+
+> - La estructura `Nodo` (un `dato` entero y el enlace `sig`) ya está definida en el código inicial; la lista vacía es `NULL` (`nullptr` en C++, `null` en Java, `None` en Python). En los ejemplos, la lista se escribe desde la cabeza: `3 → 1 → NULL`.
+> - Piensa la lista como un nodo seguido de otra lista (`cab->sig`): resuelve la lista vacía (o la de un nodo) sin llamarte y, si no, usa el primer nodo y lo que devuelve la llamada con el resto. Si tu función crea nodos, en C usa `crearNodo` (ya escrita) y libera con `free` los que quites; en C++, `new` y `delete`.
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - En Rust una lista es `Option<Box<Nodo>>` (cada nodo tiene un solo dueño y la memoria se libera sola); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución sí se muestra también en Rust.
+> - Ejemplo: `eliminarTodos(1 → 7 → 5 → 4 → 1 → NULL, 1)` regresa la lista `7 → 5 → 4 → NULL`.
+> - Ejemplo: `eliminarTodos(2 → 7 → 5 → NULL, 10)` regresa la lista `2 → 7 → 5 → NULL`.
+> - Ejemplo: `eliminarTodos(4 → 4 → 4 → NULL, 4)` regresa la lista `NULL`.
+> - Además de los ejemplos, se prueba con otros casos (6 en total), incluidos los extremos.
+>
+> Escribe la función `eliminarTodos`, que elimina de la lista `cab` todos los nodos con el dato `x` (liberándolos) y regresa la nueva cabeza. Debe ser **recursiva**, sin ciclos.
+
+Respuesta: $\begin{array}{l}\texttt{eliminarTodos(1~}\to\texttt{~7~}\to\texttt{~5~}\to\texttt{~4~}\to\texttt{~1~}\to\texttt{~NULL,~1)}\;\to\;\texttt{7~}\to\texttt{~5~}\to\texttt{~4~}\to\texttt{~NULL} \\[2pt] \texttt{eliminarTodos(2~}\to\texttt{~7~}\to\texttt{~5~}\to\texttt{~NULL,~10)}\;\to\;\texttt{2~}\to\texttt{~7~}\to\texttt{~5~}\to\texttt{~NULL} \\[2pt] \texttt{eliminarTodos(4~}\to\texttt{~4~}\to\texttt{~4~}\to\texttt{~NULL,~4)}\;\to\;\texttt{NULL} \\[2pt] \texttt{eliminarTodos(1~}\to\texttt{~2~}\to\texttt{~1~}\to\texttt{~NULL,~1)}\;\to\;\texttt{2~}\to\texttt{~NULL} \\[2pt] \texttt{eliminarTodos(NULL,~2)}\;\to\;\texttt{NULL} \\[2pt] \texttt{eliminarTodos(2~}\to\texttt{~4~}\to\texttt{~3~}\to\texttt{~5~}\to\texttt{~3~}\to\texttt{~9~}\to\texttt{~NULL,~3)}\;\to\;\texttt{2~}\to\texttt{~4~}\to\texttt{~5~}\to\texttt{~9~}\to\texttt{~NULL}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función suma en C, C++, Java o Python (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 4 casos de prueba. Ejemplos: `#include <stdio.h>
+#include <stdlib.h>
+
+struct Nodo {
+    int dato;
+    struct Nodo *sig;
+};
+
+int suma(struct Nodo *cab) {
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp", "java" o "py" (Python) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`.
+
+## Divide y vencerás y vuelta atrás
+
+Notación del tema: [glosario](glosario.md#divide-y-vencerás-y-vuelta-atrás).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `dv-trace` | Rastrear divide y vencerás | Salida de un programa (texto, línea por línea) |
+| `dv-back` | Rastrear vuelta atrás | Salida de un programa (texto, línea por línea) |
+| `dv-write` | Escribir divide y vencerás | Función en C, C++ o Java (verificada con casos de prueba) |
+
+### Rastrear divide y vencerás (`dv-trace`)
+
+Salida de programas que parten un arreglo en mitades, con la tabla de llamadas: búsqueda binaria recursiva que imprime lo, mid y hi (básico); un valor que no está, el máximo o la suma por mitades y la potencia rápida (normal); mergesort, que imprime cada tramo después de mezclarlo (intermedio); quicksort con el último elemento como pivote, que imprime el arreglo después de cada partición (difícil).
+
+**Ejemplo, nivel Básico** — `dv-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{0~3~6} \\ \texttt{0~1~2} \\ \texttt{1}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `dv-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{26:~19~16~1~23~26~} \\ \texttt{23:~19~16~1~23~26~} \\ \texttt{1:~1~16~19~23~26~} \\ \texttt{19:~1~16~19~23~26~}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Rastrear vuelta atrás (`dv-back`)
+
+Salida de programas de vuelta atrás (backtracking), que prueban cada opción, siguen y la deshacen: todas las cadenas de n dígitos (básico); todos los subconjuntos, incluyendo o excluyendo primero cada elemento (normal); los subconjuntos con una suma dada, con poda, y cuántos son (intermedio); permutaciones con un arreglo de usados y combinaciones con poda (difícil). La trampa es el orden que sale al probar las opciones al revés.
+
+**Ejemplo, nivel Básico** — `dv-back/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{6~6~} \\ \texttt{6~4~} \\ \texttt{4~6~} \\ \texttt{4~4~}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `dv-back/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{7~6~9~} \\ \texttt{7~9~6~} \\ \texttt{6~7~9~} \\ \texttt{6~9~7~} \\ \texttt{9~7~6~} \\ \texttt{9~6~7~}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Escribir divide y vencerás (`dv-write`)
+
+Escribir una función recursiva, sin ciclos, verificada con casos de prueba: búsqueda binaria, el máximo y la suma por mitades (normal); potencia rápida, contar por mitades y la primera aparición con búsqueda binaria (intermedio); contar los subconjuntos con una suma dada, contar caminos en una cuadrícula y decidir si existe un subconjunto con una suma (difícil).
+
+**Ejemplo, nivel Básico** — `dv-write/1/7`
+
+> - Los arreglos se pasan con los índices del tramo: `lo` y `hi` son la primera y la última posición que se consideran. Divide el problema en partes más pequeñas del mismo tipo y resuelve sin llamarte solo los casos más chicos.
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `busquedaBinaria({2, 16, 21, 25, 28, 32, 33, 35}, 0, 7, 32)` devuelve `5`.
+> - Ejemplo: `busquedaBinaria({2, 16, 21, 25, 28, 32, 33, 35}, 0, 7, 0)` devuelve `-1`.
+> - Ejemplo: `busquedaBinaria({1, 3}, 0, 1, 2)` devuelve `-1`.
+> - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
+>
+> Escribe la función `busquedaBinaria`, que regresa la posición de `x` en el tramo `a[lo..hi]` del arreglo ordenado `a`, o `-1` si no está, mirando el elemento de en medio y siguiendo solo en una mitad. Debe ser **recursiva**, sin ciclos.
+
+Respuesta: $\begin{array}{l}\texttt{busquedaBinaria(\{2,~16,~21,~25,~28,~32,~33,~35\},~0,~7,~32)}\;\to\;\texttt{5} \\[2pt] \texttt{busquedaBinaria(\{2,~16,~21,~25,~28,~32,~33,~35\},~0,~7,~0)}\;\to\;\texttt{-1} \\[2pt] \texttt{busquedaBinaria(\{1,~3\},~0,~1,~2)}\;\to\;\texttt{-1} \\[2pt] \texttt{busquedaBinaria(\{2,~16,~21,~25,~28,~32,~33,~35\},~0,~7,~35)}\;\to\;\texttt{7} \\[2pt] \texttt{busquedaBinaria(\{7\},~0,~0,~7)}\;\to\;\texttt{0} \\[2pt] \texttt{busquedaBinaria(\{2,~16,~21,~25,~28,~32,~33,~35\},~0,~7,~2)}\;\to\;\texttt{0} \\[2pt] \texttt{busquedaBinaria(\{2,~16,~21,~25,~28,~32,~33,~35\},~0,~7,~41)}\;\to\;\texttt{-1}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `dv-write/4/7`
+
+> - Los arreglos se pasan con los índices del tramo: `lo` y `hi` son la primera y la última posición que se consideran. Divide el problema en partes más pequeñas del mismo tipo y resuelve sin llamarte solo los casos más chicos.
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - Ejemplo: `contarSubconjuntos({7, 6, 9, 2, 3}, 5, 16)` devuelve `2`.
+> - Ejemplo: `contarSubconjuntos({1, 2, 3}, 3, 3)` devuelve `2`.
+> - Ejemplo: `contarSubconjuntos({4}, 1, 4)` devuelve `1`.
+> - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
+>
+> Escribe la función `contarSubconjuntos`, que regresa cuántos subconjuntos de los primeros `n` elementos de `a` (todos positivos) suman exactamente `s`. El subconjunto vacío suma 0. Debe ser **recursiva**, sin ciclos.
+
+Respuesta: $\begin{array}{l}\texttt{contarSubconjuntos(\{7,~6,~9,~2,~3\},~5,~16)}\;\to\;\texttt{2} \\[2pt] \texttt{contarSubconjuntos(\{1,~2,~3\},~3,~3)}\;\to\;\texttt{2} \\[2pt] \texttt{contarSubconjuntos(\{4\},~1,~4)}\;\to\;\texttt{1} \\[2pt] \texttt{contarSubconjuntos(\{1,~2,~3,~4,~5,~6\},~6,~7)}\;\to\;\texttt{4} \\[2pt] \texttt{contarSubconjuntos(\{7,~6,~9,~2,~3\},~5,~0)}\;\to\;\texttt{1} \\[2pt] \texttt{contarSubconjuntos(\{7,~6,~9,~2,~3\},~5,~100)}\;\to\;\texttt{0} \\[2pt] \texttt{contarSubconjuntos(\{4\},~1,~3)}\;\to\;\texttt{0}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función maximo en C, C++, Java, Python o Rust (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 6 casos de prueba. Ejemplos: `#include <stdio.h>
+
+int maximo(int a[], int lo, int hi) {
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`, `rs`.
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

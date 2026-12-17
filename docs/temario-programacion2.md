@@ -84,9 +84,31 @@ justamente la fuga.
 Rust: los programas con arreglo están en Rust; los de lista enlazada que recorren con un segundo apuntador o leen
 un campo fuera de un recorrido (encolar al final, `pop` que guarda el siguiente) no, y la pestaña explica por qué.
 
-### Unidad 3. Recursión
-Recursión sobre listas, divide y vencerás (búsqueda binaria, mergesort, quicksort) y vuelta atrás
-(backtracking).
+### Unidad 3. Recursión (0.62.0)
+5. **Recursión en listas** (`reclists`): una lista es vacía o un nodo seguido de otra lista.
+   - *Rastrear recursión en listas* (`rl-trace`): qué imprime el programa, con la tabla de llamadas (la lista que
+     recibe y lo que regresa cada una): suma, longitud y contar (básico); imprimir antes o después de la llamada
+     (normal); eliminar todas las apariciones, insertar en orden y quitar el último, que regresan la lista nueva
+     (intermedio); invertir, mezclar dos listas ordenadas, duplicar cada nodo e imprimir y devolver a la vez
+     (difícil).
+   - *Completar la recursión* (`rl-line`): la línea que falta (caso base, paso recursivo o
+     `cab->sig = f(cab->sig)`) para que el programa imprima una salida dada, con las opciones en el lenguaje de la
+     pestaña; las incorrectas dan otra salida, no llegan al caso base o usan un campo de `NULL`.
+   - *Escribir recursión en listas* (`rl-write`): sin ciclos, con casos de prueba: longitud, suma, contar y
+     buscar; máximo, último, sumar a todos y comparar dos listas; eliminar todas las apariciones, insertar en
+     orden, quitar el último e insertar al final.
+6. **Divide y vencerás y vuelta atrás** (`divide`):
+   - *Rastrear divide y vencerás* (`dv-trace`): búsqueda binaria recursiva, máximo y suma por mitades, potencia
+     rápida, mergesort y quicksort (pivote: el último), con la tabla de llamadas.
+   - *Rastrear vuelta atrás* (`dv-back`): cadenas de n dígitos, subconjuntos, subconjuntos con una suma dada (con
+     poda), permutaciones y combinaciones; la trampa es el orden al probar las opciones al revés.
+   - *Escribir divide y vencerás* (`dv-write`): búsqueda binaria, máximo y suma por mitades; potencia rápida,
+     contar por mitades y primera aparición; contar subconjuntos con una suma, caminos en una cuadrícula y si
+     existe un subconjunto con una suma.
+
+Rust: la lista prestada se recibe como `&Option<Box<Nodo>>` y se desenvuelve con `let Some(nodo) = cab else`;
+la que se regresa se recibe por valor y se rearma con `nodo.sig.take()` y `Some(nodo)`. Los programas que
+reenlazan nodos que ya existen (invertir, mezclar, duplicar) no tienen Rust y la pestaña explica por qué.
 
 ### Unidad 4. Árboles binarios y de búsqueda
 Recorridos (preorden, inorden, posorden, por niveles), insertar, buscar y eliminar en un árbol de búsqueda,

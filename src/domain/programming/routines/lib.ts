@@ -49,7 +49,7 @@ export function callTable(calls: CallRow[], o: { max?: number; out?: boolean; fr
   return {
     head,
     rows: shown.map(r => r === null ? head.map(() => '…')
-      : [`${calls.indexOf(r) + 1}`, `${'· '.repeat(r.depth - 1)}${c(`${r.f}(${argsText(r)})`)}`, r.ret ? c(valStr(r.ret)) : '(void)', ...(o.out ? [printed(r)] : [])]),
+      : [`${calls.indexOf(r) + 1}`, `${'· '.repeat(r.depth - 1)}${c(`${r.f}(${argsText(r)})`)}`, r.retText ? c(r.retText) : r.ret ? c(valStr(r.ret)) : '(void)', ...(o.out ? [printed(r)] : [])]),
   };
 }
 

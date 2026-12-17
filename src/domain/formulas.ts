@@ -382,6 +382,18 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Infija a posfija', 'Las letras van a la salida. Antes de meter un operador salen los de la pila con precedencia mayor o igual (* y / antes que + y -). Un ( entra y un ) saca todo hasta su (. Al final se vacía la pila.'),
     t('Simular una fila', 'La fila es una cola: el primero en llegar es el primero en ser atendido. Por turnos (round robin), cada uno corre a lo más el quantum y, si le falta, vuelve al final.'),
   ],
+  reclists: [
+    t('Recursión en una lista', 'Una lista es vacía (NULL) o un nodo seguido de otra lista (cab->sig). La función resuelve la lista vacía sin llamarse (caso base) y, si no, combina el primer dato con lo que devuelve la llamada con el resto.'),
+    c('Valor y recorrido', 'int suma(struct Nodo *cab) {\n  if (cab == NULL) return 0;\n  return cab->dato + suma(cab->sig);\n}'),
+    t('Antes o después de la llamada', 'Lo que se hace antes de llamarse con el resto ocurre al bajar (del primer nodo al último); lo que se hace después, al regresar (del último al primero): imprimir después de la llamada imprime la lista al revés.'),
+    c('Regresar la lista nueva', 'cab->sig = f(cab->sig, x);   // engancha el resto ya cambiado\nreturn cab;                  // o el nodo que quede al frente\n\ncab = f(cab, x);             // en main: la cabeza puede cambiar'),
+  ],
+  divide: [
+    t('Divide y vencerás', 'Se parte el problema en mitades, se resuelve cada mitad con una llamada recursiva y se combinan los resultados. Un tramo de un elemento (o vacío) es el caso base.'),
+    c('Búsqueda binaria', 'if (lo > hi) return -1;\nmid = (lo + hi) / 2;\nif (a[mid] == x) return mid;\nif (x < a[mid]) return buscar(a, lo, mid - 1, x);\nreturn buscar(a, mid + 1, hi, x);'),
+    t('Mergesort y quicksort', 'Mergesort ordena cada mitad y después mezcla las dos mitades ordenadas. Quicksort primero parte el tramo alrededor de un pivote (menores a la izquierda, mayores a la derecha) y después ordena cada lado. Ambos tardan n log n en promedio.'),
+    t('Vuelta atrás', 'Se construye la solución una decisión a la vez (incluir o no un elemento, qué valor poner en la posición i). Después de explorar una opción se deshace y se prueba la siguiente. La poda corta una rama que ya no puede llevar a una solución.'),
+  ],
 
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [

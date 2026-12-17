@@ -4,18 +4,21 @@
 // Unidad 2 (0.61.0): pilas y colas. Completar la línea con las opciones en el lenguaje de la pestaña, la salida de
 // una cola enlazada con su diagrama, pop en C y en Python, y las aplicaciones (símbolos balanceados, posfija y
 // simulación de una fila).
+// Unidad 3 (0.62.0): recursión. La tabla de llamadas con las listas que regresan, completar la recursión con la
+// opción de Rust (&nodo.sig), una solución con ciclo marcada como no recursiva y el orden de la vuelta atrás.
 import { test, expect } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
 
 const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3 | 4, Number(s)); };
 
-test('la página de Programación 2 muestra sus cuatro temas', async ({ page }) => {
+test('la página de Programación 2 muestra sus seis temas', async ({ page }) => {
   await page.goto('/#materia/programacion-2');
   await expect(page.locator('.home-title')).toHaveText('Programación 2', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(4);
-  await expect(page.locator('.subj-badge')).toHaveText('4 temas · 12 tipos');
+  await expect(page.locator('.topic-card')).toHaveCount(6);
+  await expect(page.locator('.subj-badge')).toHaveText('6 temas · 18 tipos');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Pilas y colas');
+  await expect(page.locator('.topic-card').nth(4)).toContainText('Recursión en listas');
   await axe(page);
 });
 
@@ -200,4 +203,77 @@ test('aplicaciones: símbolos balanceados, posfija con la trampa de los operando
   await typeAnswer(page, q.answerTex);
   await checkButton(page).click();
   await expect(feedback(page)).toContainText('Correcto');
+});
+
+test('recursión en listas: la trampa de eliminar una sola vez y la tabla con las listas que regresan', async ({ page }) => {
+  const id = 'rl-trace/3/12';
+  const a = exOf(id).answer;
+  if (a.kind !== 'output' || !a.traps?.length) throw new Error('se esperaba salida con trampa');
+  await openExercise(page, id);
+  const field = page.locator('textarea.output-field');
+  await field.fill(a.traps[0].expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('primera aparición');
+  await field.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  const tabs = page.getByRole('tablist', { name: 'Lenguaje del programa' });
+  await tabs.getByRole('tab', { name: 'Rust' }).click();
+  await expect(page.getByRole('tabpanel').first()).toContainText('nodo.sig.take()');
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution .st-table').first()).toContainText('2 → 1 → NULL');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('completar la recursión: el paso de la suma, con la opción de Rust que presta el resto', async ({ page }) => {
+  const id = 'rl-line/1/1';
+  const a = exOf(id).answer;
+  if (a.kind !== 'choice' || a.correct !== 'a') throw new Error('se esperaba la opción a');
+  await openExercise(page, id);
+  const right = page.locator('button.choice[data-choice="a"]');
+  await expect(right).toHaveText('cab->dato + suma(cab->sig)');
+  const tabs = page.getByRole('tablist', { name: 'Lenguaje del programa' });
+  await tabs.getByRole('tab', { name: 'Rust' }).click();
+  await expect(right).toHaveText('nodo.dato + suma(&nodo.sig)');
+  await expect(page.getByRole('tabpanel').first()).toContainText('let Some(nodo) = cab else');
+  await page.locator('button.choice[data-choice="b"]').click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await right.click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+});
+
+test('escribir recursión: con un ciclo pasa las pruebas pero se pide recursión; la recursiva es correcta', async ({ page }) => {
+  test.setTimeout(90_000);
+  const id = 'rl-write/1/3';
+  const a = exOf(id).answer;
+  if (a.kind !== 'code' || a.fn !== 'longitud') throw new Error('se esperaba la función longitud');
+  await openExercise(page, id);
+  const ta = page.locator('textarea.code-input');
+  await expect(ta).toHaveValue(a.starter.c);
+  const head = 'int longitud(struct Nodo *cab) {\n    \n}';
+  await ta.fill(a.starter.c.replace(head, 'int longitud(struct Nodo *cab) {\n    int n = 0;\n    while (cab != NULL) {\n        n++;\n        cab = cab->sig;\n    }\n    return n;\n}'));
+  await checkButton(page).click();
+  await expect(feedback(page)).not.toHaveClass(/correct/, { timeout: 20_000 });
+  await expect(feedback(page)).toContainText('recursiva');
+  await ta.fill(a.starter.c.replace(head, 'int longitud(struct Nodo *cab) {\n    if (cab == NULL) {\n        return 0;\n    }\n    return 1 + longitud(cab->sig);\n}'));
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/, { timeout: 20_000 });
+});
+
+test('vuelta atrás: los subconjuntos en el orden contrario se explican y el orden correcto se acepta', async ({ page }) => {
+  const id = 'dv-back/2/1';
+  const a = exOf(id).answer;
+  if (a.kind !== 'output' || !a.traps?.length) throw new Error('se esperaba salida con trampa');
+  await openExercise(page, id);
+  const field = page.locator('textarea.output-field');
+  await field.fill(a.traps[0].expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('no incluir');
+  await field.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
 });

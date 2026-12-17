@@ -6,4 +6,6 @@ export const prog2Loaders: Record<Prog2Topic, () => Promise<readonly Generator[]
   linked: () => import('./linked').then(m => m.linkedGenerators),
   stacks: () => import('./stacks').then(m => m.stacksGenerators),
   stackapps: () => import('./stackapps').then(m => m.stackappsGenerators),
+  reclists: () => import('./reclists').then(m => m.reclistsGenerators),
+  divide: () => import('./divide').then(m => m.divideGenerators),
 };

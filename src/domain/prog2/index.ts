@@ -4,5 +4,7 @@ import { dynmemGenerators } from './dynmem';
 import { linkedGenerators } from './linked';
 import { stacksGenerators } from './stacks';
 import { stackappsGenerators } from './stackapps';
+import { reclistsGenerators } from './reclists';
+import { divideGenerators } from './divide';
 
-export const prog2Generators: readonly Generator[] = [...dynmemGenerators, ...linkedGenerators, ...stacksGenerators, ...stackappsGenerators];
+export const prog2Generators: readonly Generator[] = [...dynmemGenerators, ...linkedGenerators, ...stacksGenerators, ...stackappsGenerators, ...reclistsGenerators, ...divideGenerators];

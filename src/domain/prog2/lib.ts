@@ -7,6 +7,8 @@ import {
   type Expr, type HeapSnap, type PExpr, type Program, type Stmt, type StructDef,
 } from '../programming/lang';
 import { heapView } from '../programming/stepper';
+import { parseProgram } from '../programming/parse';
+import { nodeMakers } from '../programming/writing/lib';
 import { c } from '../programming/shared';
 
 export const NODO: StructDef = { name: 'Nodo', fields: ['dato'], links: ['sig'] };
@@ -111,3 +113,24 @@ export const prog = (main: Stmt[], funcs: Program['funcs'] = []): Program => ({ 
 
 /** Nota sobre la memoria en Java, Python y Rust (para los enunciados que hablan de free). */
 export const GC_NOTE = `En Java y Python la memoria de un nodo se libera sola cuando ya nada lo apunta (recolector de basura), y en Rust cuando su dueño deja de existir: ahí no se escribe ${c('free')} ni ${c('delete')}.`;
+
+/**
+ * Programa a partir de su texto en C (Programación 2, desde 0.62.0): las funciones y, como main, el cuerpo de
+ * `void programa(void)` (el lector de código no ejecuta main). crearNodo(x, sig) se vuelve un nodo nuevo, que
+ * cada lenguaje escribe a su manera. El texto debe definir struct Nodo y crearNodo si usa nodos.
+ */
+export function fromC(src: string): Program {
+  const fs = nodeMakers(parseProgram(src, 'c').funcs);
+  const m = fs.find(f => f.name === 'programa');
+  if (!m) throw new Error('fromC: falta void programa(void)');
+  return { ...(/struct Nodo/.test(src) ? { structs: STRUCTS } : {}), funcs: fs.filter(f => f !== m), main: m.body };
+}
+
+/** Encabezado en C para fromC: la estructura Nodo y crearNodo. */
+export const NODO_C = `struct Nodo { int dato; struct Nodo *sig; };
+struct Nodo *crearNodo(int dato, struct Nodo *sig) { struct Nodo *n = malloc(sizeof(struct Nodo)); n->dato = dato; n->sig = sig; return n; }
+`;
+/** Instrucciones en C que construyen la lista `cab` con los datos dados (en ese orden, desde la cabeza). */
+export const buildC = (xs: number[], cab = 'cab') => [`struct Nodo *${cab} = NULL;`, ...[...xs].reverse().map(x => `${cab} = crearNodo(${x}, ${cab});`)].join('\n');
+/** Instrucciones en C que liberan la lista `cab`. */
+export const freeC = (cab = 'cab') => `while (${cab} != NULL) { struct Nodo *aux = ${cab}; ${cab} = ${cab}->sig; free(aux); }`;

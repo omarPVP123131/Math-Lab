@@ -1933,6 +1933,66 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'Los procesos esperan en una cola; el del frente corre a lo más el quantum y, si le falta, vuelve al final. Así ninguno espera demasiado aunque otro sea muy largo.',
     textPattern: /\bround robin\b/i,
   },
+  {
+    id: 'rl-list', section: 'reclists', tex: R`\texttt{f(cab->sig)}`, name: 'Recursión sobre una lista',
+    meaning: 'Una lista es vacía (`NULL`) o un nodo seguido de otra lista, `cab->sig`. La función resuelve la lista vacía sin llamarse (caso base) y, si no, combina el primer dato con lo que devuelve la llamada con el resto, que es una lista más corta.',
+    textPattern: /cab->sig\)/,
+  },
+  {
+    id: 'rl-base', section: 'reclists', tex: R`\texttt{if (cab == NULL) return 0;}`, name: 'Caso base de una recursión',
+    meaning: 'El caso que se resuelve sin llamarse a sí misma; en una lista suele ser la lista vacía (a veces, la de un solo nodo). Cada llamada debe acercarse a él: llamar con `cab` en lugar de `cab->sig` nunca termina.',
+    textPattern: /\bcaso base\b/i,
+  },
+  {
+    id: 'rl-unwind', section: 'reclists', tex: R`\text{al bajar}\ /\ \text{al regresar}`, name: 'Antes y después de la llamada',
+    meaning: 'Lo que la función hace antes de llamarse ocurre mientras las llamadas bajan (del primer nodo al último); lo que hace después, mientras regresan (del último al primero). Por eso imprimir después de la llamada recursiva imprime la lista al revés.',
+    textPattern: /\bal regresar\b/i,
+  },
+  {
+    id: 'rl-relink', section: 'reclists', tex: R`\texttt{cab->sig = f(cab->sig);}`, name: 'Enganchar lo que regresa la llamada',
+    meaning: 'Una función recursiva que cambia la lista (eliminar, insertar, quitar el último) regresa la nueva cabeza del resto; cada nodo que se queda la guarda en su `sig`, y main guarda la cabeza nueva: `cab = f(cab)`.',
+    textPattern: /->sig = \w+\(\w+->sig/,
+  },
+  {
+    id: 'rl-chain', section: 'reclists', tex: R`\texttt{3}\to\texttt{1}\to\texttt{NULL}`, name: 'Lista escrita con flechas',
+    meaning: 'La lista se escribe desde la cabeza; cada flecha es un enlace y `NULL` es el final (la lista vacía es solo `NULL`). En un caso de prueba, la flecha separa los argumentos de lo que debe regresar la función.',
+    commands: [R`\to`],
+  },
+  {
+    id: 'dv-divide', section: 'divide', tex: R`\tfrac{n}{2}`, name: 'Divide y vencerás',
+    meaning: 'Se parte el problema en partes más pequeñas del mismo tipo (casi siempre dos mitades del arreglo, `lo..mid` y `mid+1..hi`), se resuelve cada una con una llamada recursiva y se combinan los resultados. Un tramo de un elemento o vacío es el caso base.',
+    textPattern: /\bdivide y vencerás\b|\bpor mitades\b/i,
+  },
+  {
+    id: 'dv-binary', section: 'divide', tex: R`\texttt{mid = (lo + hi) / 2}`, name: 'Búsqueda binaria',
+    meaning: 'En un arreglo ordenado se mira el elemento de en medio y se sigue solo en la mitad donde puede estar el valor; cada paso descarta la mitad, así que bastan unos log₂ n pasos. Si el tramo se vacía (`lo > hi`), el valor no está.',
+    textPattern: /\bbúsqueda binaria\b/i,
+  },
+  {
+    id: 'dv-merge', section: 'divide', tex: R`\text{mergesort}`, name: 'Mergesort (ordenamiento por mezcla)',
+    meaning: 'Ordena cada mitad del arreglo con una llamada recursiva y después mezcla las dos mitades ordenadas, tomando siempre el menor de los primeros de cada una. Tarda n log n en todos los casos y usa un arreglo auxiliar.',
+    textPattern: /\bmergesort\b/i,
+  },
+  {
+    id: 'dv-quick', section: 'divide', tex: R`\text{pivote}`, name: 'Quicksort y el pivote',
+    meaning: 'Elige un pivote (aquí, el último del tramo), pasa a su izquierda los menores y lo deja en su lugar definitivo (partición); después ordena cada lado con una llamada recursiva. Tarda n log n en promedio, pero n² si los pivotes quedan siempre en un extremo.',
+    textPattern: /\bquicksort\b|\bpivote\b/i,
+  },
+  {
+    id: 'dv-back', section: 'divide', tex: R`\text{vuelta atrás}`, name: 'Vuelta atrás (backtracking)',
+    meaning: 'Se construye la solución una decisión a la vez: se prueba una opción, se sigue con la siguiente decisión y, al regresar, se deshace para probar la otra. Así se recorren todas las combinaciones (subconjuntos, permutaciones) en un orden fijo.',
+    textPattern: /\bvuelta atrás\b|\bbacktracking\b/i,
+  },
+  {
+    id: 'dv-case', section: 'divide', tex: R`f(\ldots)\to r`, name: 'Caso de prueba',
+    meaning: 'Cada caso de prueba da los argumentos con que se llama a la función y, después de la flecha, el resultado que debe regresar. La solución debe pasar todos, incluidos los tramos vacíos o de un elemento.',
+    commands: [R`\to`],
+  },
+  {
+    id: 'dv-prune', section: 'divide', tex: R`\text{poda}`, name: 'Poda',
+    meaning: 'Cortar una rama de la vuelta atrás en cuanto se sabe que no puede llevar a una solución (la suma ya se pasó, ya no quedan elementos suficientes): ahorra todas las llamadas que habría hecho esa rama.',
+    textPattern: /\bpoda\b/i,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

@@ -6,6 +6,30 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.62.0] — 2026-12-16
+
+**Programación 2: Unidad 3, recursión.** Dos temas y seis tipos nuevos: 247 tipos en 62 temas.
+
+### Añadido
+
+- **Unidad 3. Recursión**, con los cuatro niveles en cada tipo:
+  - **Recursión en listas**:
+    - **Rastrear recursión en listas** (`rl-trace`): qué imprime un programa con una función recursiva sobre una lista enlazada, con la tabla de llamadas (la lista que recibe y lo que regresa cada una) y, si la función cambia los nodos, la memoria al final: suma, longitud y contar; imprimir antes o después de la llamada; eliminar todas las apariciones, insertar en orden y quitar el último, que regresan la lista nueva; en Difícil, invertir, mezclar dos listas ordenadas, duplicar cada nodo e imprimir y devolver a la vez. Las trampas salen de imprimir en el otro momento, contar de más y olvidar enganchar lo que regresa la llamada.
+    - **Completar la recursión** (`rl-line`): la línea que falta (caso base, paso recursivo o el enganche `cab->sig = f(cab->sig)`) para que el programa imprima una salida dada, con las opciones en el lenguaje de la pestaña; la solución ejecuta cada opción y dice qué hace: otra salida, no llega al caso base o usa un campo de `NULL`.
+    - **Escribir recursión en listas** (`rl-write`): funciones recursivas sin ciclos, calificadas con casos de prueba (vacía, un nodo, varios): longitud, suma, contar y buscar; el máximo y el último (caso base de un nodo), sumar a todos y comparar dos listas; eliminar todas las apariciones, insertar en orden, quitar el último e insertar al final, que regresan la nueva cabeza. Una solución con ciclos pasa las pruebas pero se marca como no recursiva.
+  - **Divide y vencerás y vuelta atrás**:
+    - **Rastrear divide y vencerás** (`dv-trace`): búsqueda binaria recursiva que imprime `lo`, `mid` y `hi`, el máximo y la suma por mitades, potencia rápida, mergesort (cada tramo después de mezclarlo) y quicksort con el último como pivote (el arreglo después de cada partición), con la tabla de llamadas.
+    - **Rastrear vuelta atrás** (`dv-back`): todas las cadenas de n dígitos, todos los subconjuntos, los subconjuntos con una suma dada (con poda y cuántos son), permutaciones con un arreglo de usados y combinaciones con poda. La trampa es el orden que sale al probar las opciones al revés.
+    - **Escribir divide y vencerás** (`dv-write`): búsqueda binaria, máximo y suma por mitades; potencia rápida, contar por mitades y la primera aparición; contar subconjuntos con una suma, caminos en una cuadrícula y si existe un subconjunto con una suma.
+- Rust en la recursión sobre listas: la lista prestada se desenvuelve con `let Some(nodo) = cab else { … }` y el resto se presta como `&nodo.sig` (o `&mut`); la que se regresa se recibe por valor, se toma el resto con `nodo.sig.take()`, se libera con `drop` y se regresa con `Some(nodo)`. Los programas que reenlazan nodos ya existentes (invertir, mezclar, duplicar) no tienen versión en Rust y la pestaña explica por qué; los de arreglos sí.
+- Glosario (recursión sobre una lista, caso base, antes y después de la llamada, enganchar lo que regresa, divide y vencerás, búsqueda binaria, mergesort, quicksort, vuelta atrás, poda) y formulario de los dos temas.
+- Pruebas de los seis tipos en `npm run test:prog2` (programas en C convertidos a los cinco lenguajes, patrones de Rust, tabla de llamadas con listas, opciones de completar la línea, soluciones con ciclo, mergesort ordenado y número de cadenas) y en el navegador (`programacion2.spec.ts`).
+
+### Cambiado
+
+- Los programas de Programación 2 pueden escribirse como texto en C y convertirse a los cinco lenguajes; la tabla de llamadas muestra las listas que regresan las funciones (`5 → 3 → NULL`) en lugar de «→ nodo».
+- «Completar la línea» es común a las unidades 2 y 3.
+
 ## [0.61.0] — 2026-12-16
 
 **Programación 2: Unidad 2, pilas y colas.** Dos temas y seis tipos nuevos: 241 tipos en 60 temas.
@@ -27,6 +51,7 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 ### Cambiado
 
 - La verificación de los programas (`npm run verify:programs`) llena el hueco de C++ y Java con la opción escrita en ese lenguaje, y omite los ejercicios sin programa.
+
 ## [0.60.2] — 2026-12-16
 
 **Descripciones generales.** Los textos escritos a mano ya no enumeran materias, lenguajes ni cifras, para que no haya que cambiarlos al crecer el proyecto; lo concreto se genera a partir del registro.

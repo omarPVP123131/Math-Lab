@@ -11,17 +11,15 @@
 // - sq-line: la instrucción que falta en push, pop, encolar o desencolar para que el programa imprima una salida
 //   dada; cada opción se escribe en el lenguaje de la pestaña y las incorrectas dan otra salida o un error.
 // - sq-write: escribir funciones de pilas y colas con lista, verificadas con casos de prueba.
-import type { ChoiceOption, CodeLang, CodeListing, CodeParam, Exercise, Generator, Step, TableSpec } from '../types';
+import type { CodeLang, CodeParam, Exercise, Generator, Step, TableSpec } from '../types';
 import type { Rng } from '../rng';
 import { meta } from '../shared';
 import {
-  at, aset, bin, call, decl, free, HeapError, NUL, InvalidProgram, listingOf, nf, pa, pcall, pcmp, pl, print, pset, pv, ret, run, set, step, v, zeros, lset,
+  at, aset, bin, call, decl, free, NUL, nf, pa, pcall, pcmp, pl, print, pset, pv, ret, run, set, step, v, zeros, lset,
   type Expr, type Func, type Param, type Program, type Stmt,
 } from '../programming/lang';
 import { c, outputExercise, outputTex, type Base } from '../programming/shared';
-import { holeOf } from '../programming/blanks';
-import { emitPython, NoPython } from '../programming/python';
-import { emitRust, NoRust } from '../programming/rust';
+import { lineChoice, outcome, type LineEx } from './line';
 import { examplesFirst, randArr, writingExercise, basicFns, type Task } from '../programming/writing/lib';
 import { heapStep, iff, k, lineC, nd, NODO, P, snaps, STRUCTS, whileS } from './lib';
 
@@ -341,8 +339,6 @@ export const sqTrace: Generator = {
 // ── sq-line: completar la línea ───────────────────────────────────────────────────────────────────
 
 interface Blank { f: 0 | 1; at: number; wrong: Stmt[]; why: string }
-const LANGS5: CodeLang[] = ['c', 'cpp', 'java', 'py', 'rs'];
-const NAME5: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java', py: 'Python', rs: 'Rust' };
 
 /** Hueco en el return de pop o desencolar con lista: regresa el nodo que seguía (ya se liberó el de la cabeza). */
 const takeReturn = (name: string): Blank => ({
@@ -387,80 +383,10 @@ function blanksOf(kd: Kind): Blank[] {
   }
 }
 
-/** Lo que hace el programa con una opción: su salida, o el error con el que se detiene. null: no sirve como opción. */
-function outcome(p: Program, py = false): string | null {
-  try {
-    const out = run(p, { maxSteps: 20000, ...(py ? { py: true, pyIndex: true } : {}) }).out.replace(/\n+$/, '');
-    return out.trim() ? `imprime ${c(out.replace(/\n/g, ' ⏎ '))}` : 'no imprime nada';
-  } catch (e) {
-    if (e instanceof HeapError) return e.kind === 'null' ? 'se detiene: usa un campo de NULL' : null;
-    if (e instanceof InvalidProgram) {
-      if (/demasiados pasos/.test(e.message)) return 'no termina';
-      if (/índice fuera/.test(e.message)) return 'se detiene: se sale del arreglo';
-    }
-    return null;
-  }
-}
-
-interface LineEx { listing: CodeListing; options: ChoiceOption[]; correct: string; labels: Record<CodeLang, string[] | null>; results: string[]; target: string; order: number[] }
-
-/** Las opciones en cada lenguaje: el listado con el hueco y el texto de cada opción (null si no se puede). */
-function lineVersions(progs: Program[]): { listing: CodeListing; labels: Record<CodeLang, string[] | null> } | null {
-  const ls = progs.map(p => listingOf(p));
-  const labels = {} as Record<CodeLang, string[] | null>;
-  const listing: Partial<CodeListing> & Record<string, string> = {};
-  // Python y Rust se escriben directamente: listingOf los descarta si el programa se detiene, y aquí detenerse
-  // (salirse del arreglo, usar NULL) es justo lo que hace alguna opción, igual en los cinco lenguajes.
-  const other = (l: 'py' | 'rs') => progs.map(p => {
-    try { return { text: l === 'py' ? emitPython(p, true) : emitRust(p, true) }; } catch (e) {
-      if (e instanceof NoPython || e instanceof NoRust) return { why: `Este programa no tiene versión en ${NAME5[l]}: ${e.message}.` };
-      throw e;
-    }
-  });
-  const oth = { py: other('py'), rs: other('rs') };
-  for (const l of LANGS5) {
-    const texts = l === 'py' || l === 'rs' ? oth[l].map(x => x.text) : ls.map(x => x[l]);
-    const why = l === 'py' || l === 'rs' ? oth[l].find(x => x.why)?.why : undefined;
-    if (texts.some(t => t === undefined)) { labels[l] = null; listing[l === 'py' ? 'noPy' : 'noRs'] = why ?? `Este ejercicio no tiene versión en ${NAME5[l]}.`; continue; }
-    const hole = holeOf(texts as string[], 0);
-    if (!hole || hole.count !== 1) {
-      if (l === 'c' || l === 'cpp' || l === 'java') return null;
-      labels[l] = null; listing[l === 'py' ? 'noPy' : 'noRs'] = `Este ejercicio no tiene versión en ${NAME5[l]}: ahí las opciones cambian más de una línea del programa.`; continue;
-    }
-    labels[l] = hole.labels;
-    listing[l] = hole.blanked;
-  }
-  return { listing: listing as unknown as CodeListing, labels };
-}
-
 function lineEx(r: Rng, kd: Kind, b: Blank, ops: Op[]): LineEx | null {
   const right = bodies(kd)[b.f][b.at];
   const cand = [right, ...r.shuffle(b.wrong)];
-  const progs = cand.map(s => programOf(kd, ops, { f: b.f, at: b.at, s }));
-  const res = progs.map(p => outcome(p));
-  if (res.some(x => x === null) || new Set(res).size !== res.length) return null;
-  if (!res[0]!.startsWith('imprime')) return null;
-  const order = r.shuffle([0, 1, 2, 3]);
-  const shown = order.map(i => progs[i]);
-  const ver = lineVersions([progs[0], ...order.filter(i => i !== 0).map(i => progs[i])]);
-  if (!ver) return null;
-  // Las etiquetas vienen en el orden [correcta, incorrectas…]; se reordenan como se muestran.
-  const perm = [0, ...order.filter(i => i !== 0)];
-  const lab = (l: CodeLang) => (ver.labels[l] ? order.map(i => ver.labels[l]![perm.indexOf(i)]) : null);
-  const labels = Object.fromEntries(LANGS5.map(l => [l, lab(l)])) as Record<CodeLang, string[] | null>;
-  // En Python, un índice negativo lee el final de la lista: si alguna opción hace otra cosa, no hay versión en Python.
-  if (labels.py && shown.some((p, i) => outcome(p, true) !== res[order[i]])) {
-    labels.py = null;
-    delete (ver.listing as Partial<CodeListing>).py;
-    ver.listing.noPy = 'Este ejercicio no tiene versión en Python: ahí un índice negativo (a[-1]) lee el último elemento de la lista en lugar de ser un error, y alguna opción haría otra cosa.';
-  }
-  const options: ChoiceOption[] = order.map((_, i) => {
-    const langLabel: Partial<Record<CodeLang, string>> = {};
-    for (const l of LANGS5) if (l !== 'c' && labels[l] && labels[l]![i] !== labels.c![i]) langLabel[l] = c(labels[l]![i]);
-    return { id: 'abcd'[i], label: c(labels.c![i]), ...(Object.keys(langLabel).length ? { langLabel } : {}) };
-  });
-  const target = run(progs[0]).out.replace(/\n+$/, '');
-  return { listing: ver.listing, options, correct: options[order.indexOf(0)].id, labels, results: order.map(i => res[i]!), target, order };
+  return lineChoice(r, cand.map(s => programOf(kd, ops, { f: b.f, at: b.at, s })));
 }
 
 function lineKind(r: Rng, d: number): Kind {
