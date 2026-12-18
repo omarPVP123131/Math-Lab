@@ -555,6 +555,11 @@ export interface CodeStruct { name: string; fields: string[]; links?: string[] }
 /** Una estructura es la lista de sus campos (number[]) y un arreglo de estructuras, una lista de esas listas (number[][]). */
 /** `files` (0.65.0): archivos del caso, nombre → contenido; el programa de prueba los crea antes de llamar a la función. */
 export interface CodeTest { args: (number | number[] | string | number[][])[]; expected: string; files?: Record<string, string> }
+/**
+ * Un archivo que escribe la función (0.67.0): después de llamarla, el programa de prueba lo lee renglón por renglón (cada
+ * renglón con estos campos: números o una palabra) y lo imprime debajo de «--- nombre ---».
+ */
+export interface CodeShow { file: string; cols: ('int' | 'str')[] }
 export interface CodeSpec {
   kind: 'code';
   /** nombre de la función pedida */
@@ -575,8 +580,12 @@ export interface CodeSpec {
   recursion?: boolean;
   /** estructuras que usan los parámetros (su definición va en el código inicial) */
   structs?: CodeStruct[];
-  /** (0.65.0) archivos que escribe la función: después de llamarla, el programa de prueba imprime su contenido */
-  shows?: string[];
+  /**
+   * (0.67.0) la función abre archivos: cada caso de prueba trae los archivos que hay al empezar (el programa de prueba
+   * los crea antes de llamarla) y, después, el programa de prueba imprime cada archivo de `shows`
+   */
+  io?: boolean;
+  shows?: CodeShow[];
   label?: string;
 }
 

@@ -217,6 +217,7 @@ export const ANSWER_KINDS_DATA: Readonly<Record<string, readonly AnswerSpec['kin
   "fa-file": ["output"],
   "fa-errors": ["choice"],
   "fa-names": ["output"],
+  "fa-write": ["code"],
   "fb-trace": ["output"],
   "fb-pos": ["output"],
   "fb-errors": ["choice"],

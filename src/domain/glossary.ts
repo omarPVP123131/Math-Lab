@@ -2044,6 +2044,11 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     textPattern: /\bfinal del archivo\b|\bfin del archivo\b/i,
   },
   {
+    id: 'fa-case', section: 'files', tex: R`f(\ldots)~\text{con}~\texttt{datos.txt}\to r`, name: 'Caso de prueba con archivos',
+    meaning: 'La llamada, con los archivos que existen al empezar (cada renglón separado por una diagonal, `3 / 5 / 8`), y después de la flecha lo que debe regresar la función y cómo debe quedar cada archivo que escribe (`salida.txt: 5 / 8`; `(vacío)` si no tiene nada).',
+    commands: [R`\to`],
+  },
+  {
     id: 'fb-binary', section: 'binfiles', tex: R`\texttt{"rb" "wb" "ab" "r+b"}`, name: 'Archivo binario',
     meaning: 'Guarda cada estructura byte por byte, tal como está en la memoria, en lugar de escribir sus números como texto. Los modos llevan una b; "r+b" abre para leer y modificar sin borrar lo que tiene. Solo C y C++ lo hacen así.',
     textPattern: /\bbinario\b|"r\+b"/i,

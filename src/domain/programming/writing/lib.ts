@@ -3,11 +3,11 @@
 // se escribe en los tres lenguajes con el emisor de lang.ts) y los casos de prueba. La salida esperada de
 // cada caso se calcula ejecutando la solución con el intérprete en modo estricto, que también garantiza
 // que el listado de la solución sea válido y se comporte igual en C, C++ y Java.
-import type { CodeListing, CodeParam, CodeSpec, CodeStruct, CodeTest, Exercise, Step } from '../../types';
+import type { CodeListing, CodeParam, CodeShow, CodeSpec, CodeStruct, CodeTest, Exercise, Step } from '../../types';
 import type { Rng } from '../../rng';
 import { emitProgram, pyVersion, rsVersion, sswap, type Func, type Lang, type Stmt } from '../lang';
 import { parseProgram } from '../parse';
-import { callText, harness, harnessFuncs, isTreeSt, listText, runTest, rustSignature } from '../harness';
+import { callText, caseText, fileLine, harness, harnessFuncs, isTreeSt, listText, runTest, rustSignature, showHead } from '../harness';
 import { c, outputTex, type Base } from '../shared';
 
 export type Args = (number | number[] | string | number[][])[];
@@ -24,7 +24,7 @@ export interface Task {
   /** solución oficial en C (solo funciones; la primera es la pedida) */
   sol: string;
   /** casos de prueba; los primeros `shown` se muestran como ejemplos */
-  tests: (r: Rng) => Args[];
+  tests?: (r: Rng) => Args[];
   shown?: number;
   /** idea de la solución (primer paso) */
   idea: string;
@@ -36,6 +36,13 @@ export interface Task {
   alloc?: boolean;
   /** sin versión del alumno en Rust: por qué (se muestra en el enunciado) */
   noRs?: string;
+  /**
+   * (0.67.0) la función abre archivos: los casos traen sus argumentos y los archivos que existen al empezar (en lugar de
+   * `tests`), y `shows` dice qué archivos escribe (el programa de prueba los imprime después de llamarla)
+   */
+  io?: boolean;
+  cases?: (r: Rng) => { args: Args; files: Record<string, string> }[];
+  shows?: CodeShow[];
 }
 
 const parsed = new Map<string, Func[]>();
@@ -104,11 +111,12 @@ export function paramText(x: CodeParam, lang: Lang): string {
 }
 
 /** Firma de la función en un lenguaje. */
-export function signature(t: Pick<Task, 'fn' | 'ret' | 'params'>, lang: Lang): string {
+export function signature(t: Pick<Task, 'fn' | 'ret' | 'params'> & { io?: boolean }, lang: Lang): string {
   const p = t.params.map(x => paramText(x, lang));
   const rst = t.params.find(x => x.t === 'P')?.st ?? 'Nodo';
   const ret = t.ret !== 'P' ? `${t.ret} ` : lang === 'c' ? `struct ${rst} *` : lang === 'cpp' ? `${rst} *` : `${rst} `;
-  return `${lang === 'java' ? 'static ' : ''}${ret}${t.fn}(${p.length ? p.join(', ') : lang === 'c' ? 'void' : ''})`;
+  // En Java, una función que abre archivos declara la excepción que puede lanzar (0.67.0).
+  return `${lang === 'java' ? 'static ' : ''}${ret}${t.fn}(${p.length ? p.join(', ') : lang === 'c' ? 'void' : ''})${lang === 'java' && t.io ? ' throws IOException' : ''}`;
 }
 
 /** Código inicial del editor: la firma y el cuerpo vacío. */
@@ -137,8 +145,9 @@ export function structText(s: CodeStruct, lang: Lang | 'py' | 'rs'): string {
  * Por qué no hay editor en Rust: lo que diga la tarea o, con listas, que en Rust la lista es Option<Box<Nodo>>
  * (cada nodo con un solo dueño) y el editor aún no lee ese código.
  */
-export function rsNote(t: Pick<Task, 'noRs' | 'params' | 'ret'> & Partial<Pick<Task, 'structs'>>): string | undefined {
+export function rsNote(t: Pick<Task, 'noRs' | 'params' | 'ret'> & Partial<Pick<Task, 'structs' | 'io'>>): string | undefined {
   if (t.noRs) return t.noRs;
+  if ((t as { io?: boolean }).io) return 'En Rust un archivo se lee con `BufReader` y sus líneas (cada lectura devuelve un `Result` que hay que desenvolver); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución sí se muestra también en Rust.';
   const tree = t.params.find(x => x.t === 'P' && isTreeSt(t as Pick<Task, 'structs'>, x.st));
   if (tree) return 'En Rust un árbol es `Option<Box<Nodo>>` en cada enlace (cada nodo tiene un solo dueño y la memoria se libera sola); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución sí se muestra también en Rust.';
   if (t.ret === 'P' || t.params.some(x => x.t === 'P')) return 'En Rust una lista es `Option<Box<Nodo>>` (cada nodo tiene un solo dueño y la memoria se libera sola); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución sí se muestra también en Rust.';
@@ -155,7 +164,7 @@ export function starter(t: Task, py = true): CodeListing {
     ? `struct ${node.name} *crear${node.name}(${nf.join(', ')}) {\n    struct ${node.name} *nuevo = malloc(sizeof(struct ${node.name}));\n${[...node.fields, ...node.links!].map(x => `    nuevo->${x} = ${x};\n`).join('')}    return nuevo;\n}\n\n` : '';
   return {
     c: `#include <stdio.h>\n${node ? '#include <stdlib.h>\n' : ''}${t.params.some(x => x.t === 'string') ? '#include <string.h>\n' : ''}\n${defs('c')}${mk}${body('c')}`,
-    cpp: `#include <iostream>\n${t.params.some(x => x.t === 'string') ? '#include <string>\n' : ''}using namespace std;\n\n${defs('cpp')}${body('cpp')}`,
+    cpp: `#include <iostream>\n${t.io ? '#include <fstream>\n' : ''}${t.params.some(x => x.t === 'string') || (t.io && /\bchar \w+\[/.test(t.sol)) ? '#include <string>\n' : ''}using namespace std;\n\n${defs('cpp')}${body('cpp')}`,
     java: `${defs('java')}${body('java')}`,
     ...(py ? { py: `${defs('py')}def ${t.fn}(${t.params.map(x => x.name).join(', ')}):\n    \n` } : {}),
     ...(rsNote(t) ? {} : { rs: `${defs('rs')}${rustSignature(t)} {\n    \n}\n` }),
@@ -171,8 +180,33 @@ const tt = (s: string) => `\\texttt{${s.replace(/\\/g, '').replace(/([{}#%&_$])/
 /** ¿Lo que se compara es un árbol (el que regresa la función o el parámetro que modifica)? */
 const treeOut = (t: Task) => { const p = t.ret === 'P' ? t.params.find(x => x.t === 'P') : t.mode === 'arr' ? t.params[t.arg ?? 0] : undefined; return !!p && p.t === 'P' && isTreeSt(t, p.st); };
 
+/**
+ * Con archivos (0.67.0): lo que imprime el programa de prueba separado en el valor devuelto (si lo hay) y el contenido
+ * de cada archivo de `shows`.
+ */
+export function ioParts(t: Pick<Task, 'ret' | 'shows'>, out: string): { ret: string | null; files: [string, string][] } {
+  const lines = out.replace(/\n+$/, '').split('\n');
+  let k = 0;
+  const ret = t.ret === 'void' ? null : lines[k++] ?? '';
+  const heads = new Set((t.shows ?? []).map(x => showHead(x.file)));
+  const files: [string, string][] = [];
+  for (const sh of t.shows ?? []) {
+    if (lines[k] === showHead(sh.file)) k++;
+    const start = k;
+    while (k < lines.length && !heads.has(lines[k])) k++;
+    files.push([sh.file, lines.slice(start, k).join('\n')]);
+  }
+  return { ret, files };
+}
+/** Qué tienen los archivos al empezar, en palabras: «datos.txt tiene 3 ↵ 5» o «datos.txt está vacío». */
+export const filesSay = (fs: Record<string, string>) => Object.entries(fs).map(([n, x]) => (x.replace(/\n+$/, '') === '' ? `${c(n)} está vacío` : `${c(n)} tiene ${c(fileLine(x))}`)).join(' y ');
+
 /** Resultado de un caso de prueba en palabras, según lo que se compara. */
 function resultText(t: Task, out: string): string {
+  if (t.io) {
+    const { ret, files } = ioParts(t, out);
+    return [...(ret !== null ? [`devuelve ${c(ret)}`] : []), ...files.map(([f, x]) => (x === '' ? `deja ${c(f)} vacío` : `deja ${c(f)} con ${c(fileLine(x))}`))].join(' y ');
+  }
   const o = out.replace(/\n+$/, '');
   // Listas: el programa de prueba imprime sus valores en una línea.
   const asList = (l: string) => c(listText(l.trim() ? l.trim().split(/\s+/).map(Number) : []));
@@ -211,15 +245,17 @@ function resultText(t: Task, out: string): string {
 /** Ejercicio a partir de una tarea. Devuelve null si algún caso no sirve (la solución falla). */
 export function writingExercise(base: Base, r: Rng, t: Task, extraGiven: string[] = []): Exercise | null {
   const funcs = solFuncs(t.sol);
-  const shape = { fn: t.fn, ret: t.ret, params: t.params, mode: t.mode, ...(t.arg !== undefined ? { arg: t.arg } : {}), ...(t.structs ? { structs: t.structs } : {}) };
+  const shape = { fn: t.fn, ret: t.ret, params: t.params, mode: t.mode, ...(t.arg !== undefined ? { arg: t.arg } : {}), ...(t.structs ? { structs: t.structs } : {}), ...(t.io ? { io: true, shows: t.shows ?? [] } : {}) };
   const tests: CodeTest[] = [];
   let noPy = false;
   const seen = new Set<string>();
-  for (const args of t.tests(r)) {
-    const key = JSON.stringify(args);
+  const cases: { args: Args; files?: Record<string, string> }[] = t.cases ? t.cases(r) : t.tests!(r).map(args => ({ args }));
+  for (const cs of cases) {
+    const args = cs.args;
+    const key = JSON.stringify([args, cs.files ?? null]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const tc: CodeTest = { args, expected: '' };
+    const tc: CodeTest = { args, expected: '', ...(cs.files ? { files: cs.files } : {}) };
     try { tc.expected = runTest(funcs, shape, tc, false).out.replace(/\n+$/, ''); } catch { return null; }
     // En Python, // y % redondean hacia abajo: si la misma solución da otra salida, el ejercicio no se ofrece en Python.
     try { if (runTest(funcs, shape, tc, false, true).out.replace(/\n+$/, '') !== tc.expected) noPy = true; } catch { noPy = true; }
@@ -245,21 +281,28 @@ export function writingExercise(base: Base, r: Rng, t: Task, extraGiven: string[
   if (noPy) listing.noPy = NO_PY;
   else Object.assign(listing, pyVersion(prog, true, { maxSteps: 200000, maxDepth: 300, py: true }));
   Object.assign(listing, rsVersion(prog, true, { maxSteps: 200000, maxDepth: 300 }));
+  // Con archivos, una columna por cada archivo que existe al empezar.
+  const inFiles = [...new Set(tests.flatMap(tc => Object.keys(tc.files ?? {})))];
   const steps: Step[] = [
     { text: t.idea },
-    { text: `Una solución, con un ${c('main')} que la prueba con ${shown === 1 ? 'el ejemplo' : 'los ejemplos'}:`, code: listing },
+    { text: `Una solución, con un ${c('main')} que la prueba con ${shown === 1 ? 'el ejemplo' : 'los ejemplos'}${t.io ? ` (antes de cada llamada crea ${inFiles.length > 1 ? 'los archivos' : 'el archivo'} del ejemplo y después imprime lo que quedó en ${(t.shows ?? []).map(x => c(x.file)).join(' y ') || 'ellos'})` : ''}:`, code: listing },
     {
       text: `Las ${tests.length} pruebas con que se verifica (la tuya debe dar lo mismo en todas):`,
-      table: { head: ['Llamada', 'Resultado'], rows: tests.map(tc => [c(callText(t, tc)), resultText(t, tc.expected)]) },
+      table: { head: ['Llamada', ...inFiles.map(f => `${f} al empezar`), 'Resultado'], rows: tests.map(tc => [c(callText(t, tc)), ...inFiles.map(f => (tc.files?.[f] === undefined ? '(no existe)' : c(fileLine(tc.files[f])))), resultText(t, tc.expected)]) },
     },
   ];
+  const exampleText = (tc: CodeTest) => (tc.files && Object.keys(tc.files).length ? `Ejemplo: si ${filesSay(tc.files)}, ${c(callText(t, tc))} ${resultText(t, tc.expected)}.` : `Ejemplo: ${c(callText(t, tc))} ${resultText(t, tc.expected)}.`);
+  /** El resultado compacto de un caso con archivos: «2; salida.txt: 5 ↵ 7». */
+  const ioLine = (tc: CodeTest) => { const { ret, files } = ioParts(t, tc.expected); return [...(ret !== null ? [ret] : []), ...files.map(([f, x]) => `${f}: ${fileLine(x).replace(/ ↵ /g, ' / ')}`)].join('; '); };
   return {
     ...base,
     prompt: `Escribe la función ${c(t.fn)}, que ${t.what}${t.recursion ? ' Debe ser **recursiva**, sin ciclos.' : ''}`,
-    given: [...extraGiven, 'La firma de la función ya está escrita en el editor, en el lenguaje que elijas.', ...(rsNote(t) ? [listing.rs !== undefined ? rsNote(t)! : rsNote(t)!.replace(' La solución sí se muestra también en Rust.', ' La solución tampoco tiene versión en Rust (la razón está en su pestaña).')] : []), ...ex.map(tc => `Ejemplo: ${c(callText(t, tc))} ${resultText(t, tc.expected)}.`), `Además de los ejemplos, se prueba con otros casos (${tests.length} en total), incluidos los extremos.`],
+    given: [...extraGiven, 'La firma de la función ya está escrita en el editor, en el lenguaje que elijas.', ...(rsNote(t) ? [listing.rs !== undefined ? rsNote(t)! : rsNote(t)!.replace(' La solución sí se muestra también en Rust.', ' La solución tampoco tiene versión en Rust (la razón está en su pestaña).')] : []), ...ex.map(exampleText), `Además de los ejemplos, se prueba con otros casos (${tests.length} en total), incluidos los extremos${t.io ? ' (como un archivo vacío)' : ''}.`],
     answer: spec,
     // Una salida de varias líneas va en su propia columna, una línea debajo de otra.
-    answerTex: `\\begin{array}{l}${tests.map(tc => `${tt(callText(t, tc))}\\;\\to\\;${t.mode === 'out' && tc.expected.replace(/\n+$/, '').includes('\n') ? outputTex(tc.expected) : isList ? tt(listOut(tc.expected)) : tt(oneLine(tc.expected))}`).join(' \\\\[2pt] ')}\\end{array}`,
+    answerTex: t.io
+      ? `\\begin{array}{l}${tests.map(tc => `${tt(caseText(t, tc).replace(/[«»]/g, '').replace(/ ↵ /g, ' / '))}\\;\\to\\;${tt(ioLine(tc))}`).join(' \\\\[2pt] ')}\\end{array}`
+      : `\\begin{array}{l}${tests.map(tc => `${tt(callText(t, tc))}\\;\\to\\;${t.mode === 'out' && tc.expected.replace(/\n+$/, '').includes('\n') ? outputTex(tc.expected) : isList ? tt(listOut(tc.expected)) : tt(oneLine(tc.expected))}`).join(' \\\\[2pt] ')}\\end{array}`,
     hints: t.hints,
     steps,
   };

@@ -142,7 +142,7 @@ y se rearma con `nodo.izq.take()` y `Some(nodo)`. Los programas que copian un en
 un cursor, el espejo) o comparan apuntadores no tienen Rust y la pestaña explica por qué; la escritura de árboles
 se califica en C, C++, Java y Python.
 
-### Unidad 5. Archivos (0.65.0 y 0.66.0; termina en 0.67.0)
+### Unidad 5. Archivos (0.65.0 a 0.67.0)
 9. **Archivos de texto** (`files`): abrir con un modo, leer o escribir con la variable del archivo y cerrarlo.
    - *Leer archivos de texto* (`fa-trace`): qué imprime un programa que lee `datos.txt` (el enunciado muestra los
      archivos): un primer renglón que dice cuántos números siguen (básico; la trampa suma también ese renglón);
@@ -161,6 +161,11 @@ se califica en C, C++, Java y Python.
      confundirlo con otro que empieza igual, como Ana y Anabel (normal); quién tiene la mayor o la menor
      calificación, con un empate (intermedio; las trampas son `>=`, que se queda con el segundo, y copiar el nombre
      en cada vuelta); escribir en `promedios.txt` el promedio entero de cada alumno (difícil).
+   - *Escribir funciones con archivos* (`fa-write`, 0.67.0): la función abre los archivos por su nombre y se
+     califica con casos de prueba que crean los archivos antes de llamarla (incluido uno vacío): sumar, contar los
+     mayores que `k` y el máximo con negativos (básico y normal); copiar a otro archivo los que cumplen una
+     condición, escribir una tabla y los nombres de los aprobados (intermedio); el total de cada registro, agregar al
+     final con `"a"` sin borrar lo anterior y repartir en dos archivos (difícil).
 10. **Archivos binarios** (`binfiles`, 0.66.0; solo C y C++): estructuras completas, byte por byte.
    - *Leer y escribir estructuras* (`fb-trace`): escribir un arreglo de estructuras con `fwrite` y leerlo hasta
      que `fread` falla (básico; la trampa es la salida de `while (!feof(f))`); leer registros sueltos con
@@ -206,9 +211,20 @@ registro (sus bytes y sus campos), la posición de quien lee o modifica (tambié
 registros que esperan en el búfer. Los programas se comprueban con gcc y g++ (con AddressSanitizer): la salida y
 los bytes de cada archivo al terminar coinciden con el intérprete.
 
-**Pendiente para 0.67.0 (fin de la Unidad 5):** la escritura de funciones que leen y escriben archivos,
-calificada con casos de prueba que crean los archivos antes de llamar a la función. Los lectores de C, C++, Java,
-Python y Rust todavía no entienden las instrucciones de archivos.
+Escritura de funciones con archivos (0.67.0): cada caso de prueba dice qué archivos existen al empezar y con qué
+contenido. El programa de prueba los crea, llama a la función (imprime lo que devuelve) y después lee cada archivo
+que la función debía escribir y lo imprime renglón por renglón; así la solución completa se compila y se ejecuta
+en los cinco lenguajes. Al calificar, lo que dejó el alumno en cada archivo se compara renglón por renglón (los
+espacios al final no cuentan; si solo fallan los espacios o los saltos de línea, la respuesta es parcial). Los
+mensajes dicen qué caso falló, con sus archivos, y si el problema es el valor devuelto o el contenido de un archivo;
+también si la función no crea un archivo, no lo cierra, sigue leyendo después del final o imprime en la pantalla.
+Los lectores de C, C++, Java y Python entienden los archivos: en C, `FILE *`, `fopen`, `fscanf` (también de un
+valor a la vez), `fprintf` y `fclose`; en C++, `ifstream`/`ofstream` (`ios::app`) con `>>`, `<<`, `endl` y
+`string`; en Java, `Scanner` con `hasNextInt`/`hasNext`, `nextInt`/`next` y `PrintWriter` (sobre `FileWriter`, con
+`true` para agregar, o con el nombre); en Python, `open` o `with` (también con dos archivos), `for linea in
+archivo` con `int(linea)`, `map(int, linea.split())` o `campos = linea.split()`, `int(archivo.readline())`,
+`write` y `print(..., file=...)`. En Rust se muestra la solución, pero la función no se califica: el editor todavía
+no lee `BufReader` y sus `Result`, y la pestaña lo explica.
 
 ### Unidad 6. Clases y objetos
 Clases, constructores, métodos, encapsulamiento (atributos privados, getters y setters).

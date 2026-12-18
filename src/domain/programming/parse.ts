@@ -23,6 +23,7 @@
 import { fld, obj, scopy, sdecl, type ORef } from './lang';
 import { free, lset, nf, nset, NUL, pcmp, pdecl, pset, type PExpr } from './lang';
 import { bin, call, cast, ch, decl, exec, fn, inc, int, neg, not, print, ret, set, step, v, aset, astep, arr, zeros, at, type BinOp, type Expr, type Func, type Stmt, type ParamTy } from './lang';
+import { fclose, fopen, fprint, sbuf, type FMode } from './lang';
 
 export type SrcLang = 'c' | 'cpp' | 'java';
 
@@ -98,11 +99,11 @@ type T = 'int' | 'bool' | 'arr' | 'void' | 'str' | 'text' | 'mat' | 'obj' | 'sar
 /** Con nodos (t 'ptr'): `pe` es el apuntador (st: su estructura; sin st, NULL); lv 'link' es p->sig y lv 'nfld' p->dato, con `np` el nodo. */
 interface E { e: Expr; t: T; tok: Tok; name?: string; lv?: 'var' | 'idx' | 'fld' | 'link' | 'nfld'; str?: string; plus?: [E, E]; ch?: boolean; o?: ORef; st?: string; f?: string; ptr?: boolean; pe?: PExpr; np?: PExpr }
 /** 'obj': estructura (en C++ y Java también el parámetro por referencia); 'optr': apuntador a estructura (C); 'sarr': arreglo de estructuras. */
-type Kind = 'int' | 'bool' | 'arr' | 'str' | 'char' | 'mat' | 'obj' | 'optr' | 'sarr' | 'nptr';
+type Kind = 'int' | 'bool' | 'arr' | 'str' | 'char' | 'mat' | 'obj' | 'optr' | 'sarr' | 'nptr' | 'fin' | 'fout' | 'fnone' | 'sbuf';
 /** `cols`: columnas de un parámetro matriz (en Java no se escriben: 0). */
 /** Estructuras: 'st' por valor (en Java, el objeto), 'stref' por apuntador (C) o referencia (C++), 'starr' arreglo; `st` es su tipo. */
 /** 'nptr': apuntador a un nodo (Programación 2); una función que regresa un apuntador tiene ret 'ptr' y rst. */
-interface Sig { name: string; ret: 'int' | 'bool' | 'void' | 'ptr'; rst?: string; params: { t: 'int' | 'bool' | 'arr' | 'str' | 'mat' | 'st' | 'stref' | 'starr' | 'nptr'; name: string; cols?: number; st?: string }[]; tok: Tok }
+interface Sig { name: string; ret: 'int' | 'bool' | 'void' | 'ptr'; rst?: string; /** Java: declara throws (IOException…) */ throws?: boolean; params: { t: 'int' | 'bool' | 'arr' | 'str' | 'mat' | 'st' | 'stref' | 'starr' | 'nptr'; name: string; cols?: number; st?: string }[]; tok: Tok }
 interface FnInfo { loops: boolean; calls: Set<string> }
 
 export interface Parsed {
@@ -334,6 +335,18 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     expect(')');
     return ps;
   };
+  /** throws IOException (Java, 0.67.0): las excepciones que puede lanzar una función que abre archivos. */
+  const readThrows = (): boolean => {
+    if (!java || !is('throws')) return false;
+    next();
+    for (;;) {
+      const t = peek(); const x = ident('el nombre de la excepción');
+      if (!['IOException', 'FileNotFoundException', 'Exception'].includes(x)) fail(`${x} no se admite: una función que abre archivos declara throws IOException`, t);
+      if (!is(',')) break;
+      next();
+    }
+    return true;
+  };
   const readDef = () => {
     while (java && peek().t === 'id' && MODS.has(peek().v)) next();
     const t0 = peek();
@@ -342,10 +355,11 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       p += rp.len;
       const nameTok = peek(); const name = ident('el nombre de la función');
       const params = readParams();
+      const throws = readThrows();
       if (is(';') && !java) { next(); return; }
       if (!is('{')) fail('se esperaba «{» con el cuerpo de la función');
       if (defs.some(d => d.sig.name === name)) fail(`la función ${name} está definida dos veces`, nameTok);
-      defs.push({ sig: { name, ret: 'ptr', rst: rp.st, params, tok: t0 }, body: p });
+      defs.push({ sig: { name, ret: 'ptr', rst: rp.st, params, tok: t0, ...(throws ? { throws } : {}) }, body: p });
       skipBlock(); return;
     }
     const rs = stAt();
@@ -359,14 +373,16 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     if (name === 'main') {
       // main no se ejecuta: las pruebas llaman directamente a la función pedida.
       expect('('); let d = 1; while (d > 0) { const t = next(); if (t.t === 'eof') fail('falta «)»', nameTok); if (t.v === '(') d++; if (t.v === ')') d--; }
+      readThrows();
       skipBlock(); return;
     }
     if (!is('(')) fail(`se esperaba «(» después de ${name}: fuera de una función solo puede haber funciones`, peek());
     const params = readParams();
+    const throws = readThrows();
     if (is(';') && !java) { next(); return; } // prototipo
     if (!is('{')) fail('se esperaba «{» con el cuerpo de la función');
     if (defs.some(d => d.sig.name === name)) fail(`la función ${name} está definida dos veces`, nameTok);
-    defs.push({ sig: { name, ret: ret0, params, tok: t0 }, body: p });
+    defs.push({ sig: { name, ret: ret0, params, tok: t0, ...(throws ? { throws } : {}) }, body: p });
     skipBlock();
   };
   /** Enlaces de la estructura que se está leyendo (nombre y alias con typedef). */
@@ -475,6 +491,8 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
   };
   while (peek().t !== 'eof') {
     if (java) {
+      // import java.io.*; import java.util.Scanner; (lo que usa el programa completo; las pruebas ya lo tienen)
+      if (is('import')) { const it = next(); while (!is(';')) { if (peek().t === 'eof') fail('falta «;» después de import', it); next(); } next(); continue; }
       const save = p;
       while (peek().t === 'id' && MODS.has(peek().v)) next();
       if (is('class')) { javaClass(); continue; }
@@ -806,6 +824,8 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       const kind = lookup(t.v);
       if (!kind) fail(sigs.has(t.v) ? `${t.v} es una función: llámala con paréntesis, como ${t.v}(…)` : `la variable ${t.v} no está declarada`, t);
       if (kind === 'str') return strUse(t);
+      if (fileKind(kind)) return fileExpr(t);
+      if (kind === 'sbuf') return { e: { k: 'svar', name: t.v }, t: 'str', tok: t, name: t.v };
       if (kind === 'nptr') return nodeChain({ e: int(0), t: 'ptr', tok: t, name: t.v, st: vst.get(t.v), pe: { k: 'pv', name: t.v }, lv: 'var' });
       if (kind === 'obj' || kind === 'optr' || kind === 'sarr') return structUse(t, kind);
       if (is('.') && java && (kind === 'arr' || kind === 'mat')) { next(); const f = ident('un campo'); fail(f === 'length' ? `usa el parámetro de ${kind === 'mat' ? 'los renglones' : 'la longitud'} en lugar de ${t.v}.length` : `${t.v}.${f} no se admite`, t); }
@@ -916,19 +936,80 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
   };
 
   /** Instrucciones de impresión: cada \n dentro de un texto termina una línea (print con salto). */
-  const prints = (parts: (string | Expr)[], nl: boolean): Stmt[] => {
+  const prints = (parts: (string | Expr)[], nl: boolean, h?: string): Stmt[] => {
     const out: Stmt[] = [];
     let cur: (string | Expr)[] = [];
+    // Con `h` (0.67.0), lo mismo pero en el archivo h: fprintf, h << …, h.println.
+    const mk = (n: boolean, ps: (string | Expr)[]): Stmt => (h ? fprint(h, n, ...ps) : print(n, ...ps));
     for (const x of parts) {
       if (typeof x !== 'string' || !x.includes('\n')) { cur.push(x); continue; }
       const pieces = x.split('\n');
       pieces.forEach((piece, i) => {
         if (piece) cur.push(piece);
-        if (i < pieces.length - 1) { out.push(print(true, ...cur)); cur = []; }
+        if (i < pieces.length - 1) { out.push(mk(true, cur)); cur = []; }
       });
     }
-    if (cur.length || nl) out.push(print(nl, ...cur));
+    if (cur.length || nl) out.push(mk(nl, cur));
     return out;
+  };
+  /**
+   * Las partes de una cadena de formato (printf, fprintf; en Java, printf): el texto y los valores de cada %d (y de
+   * cada %s, una cadena que cambia, desde 0.67.0); en Java, %n es un salto de línea.
+   */
+  const fmtParts = (f: Tok, as: E[]): (string | Expr)[] => {
+    const parts: (string | Expr)[] = [];
+    let k = 0, lit = '';
+    for (let q = 0; q < f.v.length; q++) {
+      if (f.v[q] !== '%') { lit += f.v[q]; continue; }
+      const spec = f.v[++q];
+      if (spec === '%') { lit += '%'; continue; }
+      if (spec === 'n' && java) { lit += '\n'; continue; }
+      if (spec === 's') {
+        if (k >= as.length) fail('falta el valor de un %s', f);
+        const x = as[k++];
+        if (x.e.k !== 'svar') fail(`%s imprime una cadena${java ? '' : ' (un arreglo de char)'}; un número se imprime con %d`, x.tok);
+        if (lit) parts.push(lit); lit = '';
+        parts.push(x.e); continue;
+      }
+      if (spec !== 'd' && (java || spec !== 'i')) fail(`%${spec ?? ''}: en estos ejercicios printf solo imprime enteros con %d (y cadenas con %s)`, f);
+      if (k >= as.length) fail('falta el valor de un %d', f);
+      if (lit) parts.push(lit); lit = '';
+      if (as[k].e.k === 'svar') fail(`${as[k].name} es una cadena: se imprime con %s`, as[k].tok);
+      needInt(as[k], 'lo que se imprime con %d'); parts.push(as[k++].e);
+    }
+    if (lit) parts.push(lit);
+    if (k < as.length) fail('hay más valores que %d', as[k].tok);
+    return parts;
+  };
+  /** Lo que sigue a cout o a un archivo de salida en C++: << a << " " << b << endl. */
+  const shiftParts = (who: string): (string | Expr)[] => {
+    const parts: (string | Expr)[] = [];
+    if (!is('<<')) fail(`después de ${who} va <<`);
+    while (is('<<')) {
+      next();
+      if (is('endl') || (is('std') && is('::', 1) && is('endl', 2))) { if (is('std')) { next(); next(); } next(); parts.push('\n'); continue; }
+      const x = binary(4, true); // << tiene menor precedencia que + y -
+      if (x.t === 'str' && x.plus) fail('en C++ las cadenas no se unen con +: usa << entre cada parte', x.tok);
+      if (x.str !== undefined) parts.push(x.str);
+      else { if (x.t === 'arr' || x.t === 'void' || x.t === 'ptr') bad(x); parts.push(x.e); }
+    }
+    expect(';', ' al final de la instrucción');
+    return parts;
+  };
+  /** Los argumentos de print, println o printf en Java (System.out o un PrintWriter), ya leído el nombre del método. */
+  const javaPrint = (m: string, t: Tok, h?: string): Stmt[] => {
+    expect('(');
+    if (m === 'printf') {
+      const f = peek(); if (f.t !== 'str') fail('printf empieza con una cadena de formato entre comillas', f); next();
+      const as: E[] = []; while (is(',')) { next(); as.push(expr(true)); }
+      expect(')'); expect(';');
+      return prints(fmtParts(f, as), false, h);
+    }
+    if (is(')')) { if (m === 'print') fail(`${h ?? 'System.out'}.print necesita algo que imprimir`, t); next(); expect(';'); return prints([], true, h); }
+    const x = expr(true);
+    expect(')'); expect(';', ' al final de la instrucción');
+    if (x.t === 'bool') fail('imprimir un boolean muestra true o false; en estos ejercicios se imprimen números y texto', x.tok);
+    return prints(strParts(x), m === 'println', h);
   };
 
   // Impresión: printf, puts, cout y System.out.
@@ -950,22 +1031,9 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
         const f = peek(); if (f.t !== 'str') fail('printf empieza con una cadena de formato entre comillas', f);
         next();
         const as: E[] = [];
-        while (is(',')) { next(); as.push(expr()); }
+        while (is(',')) { next(); as.push(expr(true)); }
         expect(')'); expect(';', ' al final de la instrucción');
-        const parts: (string | Expr)[] = [];
-        let k = 0, lit = '';
-        for (let q = 0; q < f.v.length; q++) {
-          if (f.v[q] !== '%') { lit += f.v[q]; continue; }
-          const spec = f.v[++q];
-          if (spec === '%') { lit += '%'; continue; }
-          if (spec !== 'd' && spec !== 'i') fail(`%${spec ?? ''}: en estos ejercicios printf solo imprime enteros con %d`, f);
-          if (k >= as.length) fail(`falta el valor de un %d en printf`, f);
-          if (lit) parts.push(lit); lit = '';
-          needInt(as[k], 'lo que se imprime con %d'); parts.push(as[k++].e);
-        }
-        if (lit) parts.push(lit);
-        if (k < as.length) fail('printf tiene más valores que %d', as[k].tok);
-        return prints(parts, false);
+        return prints(fmtParts(f, as), false);
       }
       if (is('puts') && is('(', 1)) {
         next(); next(); const s = peek(); if (s.t !== 'str') fail('puts imprime una cadena entre comillas', s); next(); expect(')'); expect(';');
@@ -980,49 +1048,292 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       if (is('std')) { next(); next(); }
       if (!src.includes('using namespace std') && t.v === 'cout') fail('cout necesita using namespace std; (o escribe std::cout)', t);
       next();
-      const parts: (string | Expr)[] = [];
-      if (!is('<<')) fail('después de cout va <<');
-      while (is('<<')) {
-        next();
-        if (is('endl') || (is('std') && is('::', 1) && is('endl', 2))) { if (is('std')) { next(); next(); } next(); parts.push('\n'); continue; }
-        const x = binary(4, true); // << tiene menor precedencia que + y -
-        if (x.t === 'str' && x.plus) fail('en C++ las cadenas no se unen con +: usa << entre cada parte', x.tok);
-        if (x.str !== undefined) parts.push(x.str);
-        else { if (x.t === 'arr' || x.t === 'void' || x.t === 'ptr') bad(x); parts.push(x.e); }
-      }
-      expect(';', ' al final de la instrucción');
-      return prints(parts, false);
+      return prints(shiftParts('cout'), false);
     }
     if (java && is('System') && is('.', 1)) {
       next(); next(); if (!is('out')) fail('se esperaba System.out'); next(); expect('.');
       const m = ident('print, println o printf');
       if (m !== 'print' && m !== 'println' && m !== 'printf') fail(`System.out.${m} no se admite: usa print, println o printf`, t);
-      expect('(');
-      if (m === 'printf') {
-        const f = peek(); if (f.t !== 'str') fail('printf empieza con una cadena de formato entre comillas', f); next();
-        const as: E[] = []; while (is(',')) { next(); as.push(expr()); }
-        expect(')'); expect(';');
-        const parts: (string | Expr)[] = []; let k = 0, lit = '';
-        for (let q = 0; q < f.v.length; q++) {
-          if (f.v[q] !== '%') { lit += f.v[q]; continue; }
-          const spec = f.v[++q];
-          if (spec === '%') { lit += '%'; continue; }
-          if (spec === 'n') { lit += '\n'; continue; }
-          if (spec !== 'd') fail(`%${spec ?? ''}: en estos ejercicios printf solo imprime enteros con %d`, f);
-          if (k >= as.length) fail('falta el valor de un %d en printf', f);
-          if (lit) parts.push(lit); lit = '';
-          needInt(as[k], 'lo que se imprime con %d'); parts.push(as[k++].e);
-        }
-        if (lit) parts.push(lit);
-        return prints(parts, false);
-      }
-      if (is(')')) { if (m === 'print') fail('System.out.print necesita algo que imprimir'); next(); expect(';'); return prints([], true); }
-      const x = expr(true);
-      expect(')'); expect(';', ' al final de la instrucción');
-      if (x.t === 'bool') fail('imprimir un boolean muestra true o false; en estos ejercicios se imprimen números y texto', x.tok);
-      return prints(strParts(x), m === 'println');
+      return javaPrint(m, t);
     }
     return null;
+  };
+
+  // ── Archivos de texto (0.67.0): abrir, leer, escribir y cerrar en el código del alumno ──
+  // 'fin' y 'fout': variable de un archivo abierto para leer o para escribir ("w" o "a"); 'fnone': FILE *h; (C) o
+  // ifstream h; (C++) todavía sin abrir; 'sbuf': una cadena que cambia (char s[20]; string s; String s;), que solo se lee
+  // de un archivo y se imprime o se escribe.
+  const fileKind = (k: Kind | undefined) => k === 'fin' || k === 'fout' || k === 'fnone';
+  const fileOf = (t: Tok, want: 'fin' | 'fout' | 'any'): string => {
+    const k = lookup(t.v);
+    if (!fileKind(k)) fail(`${t.v} no es una variable de archivo`, t);
+    if (k === 'fnone') fail(`${t.v} todavía no tiene un archivo abierto`, t);
+    if (want === 'fin' && k !== 'fin') fail(`${t.v} se abrió para escribir: no se puede leer de él`, t);
+    if (want === 'fout' && k !== 'fout') fail(`${t.v} se abrió para leer: no se puede escribir en él`, t);
+    return t.v;
+  };
+  const strLit = (why: string): string => { const s = peek(); if (s.t !== 'str') fail(`se esperaba ${why} entre comillas`, s); next(); return s.v; };
+  /** El nombre del archivo: un texto fijo, como "datos.txt". */
+  const pathLit = () => {
+    const s = peek();
+    if (s.t !== 'str') fail('el nombre del archivo va entre comillas, como "datos.txt"', s);
+    next();
+    if (!/^[\w-]+(\.[\w-]+)*$/.test(s.v)) fail(`nombre de archivo no admitido: ${s.v} (usa solo letras, números y punto, como datos.txt)`, s);
+    return s.v;
+  };
+  const needThrows = (t: Tok) => { if (java && !cur.throws) fail(`abrir un archivo puede lanzar una excepción: la función debe declararla, como ${cur.name}(…) throws IOException`, t); };
+  const openFile = (h: string, path: string, mode: FMode, t: Tok): Stmt[] => {
+    needThrows(t);
+    declare2(h, mode === 'r' ? 'fin' : 'fout', t);
+    return [fopen(h, path, mode)];
+  };
+  /** Un destino de lectura: una variable int (en C con &) o una cadena que cambia (en C sin &). */
+  const readTarget = (amp: boolean | null): { name: string; s: boolean } => {
+    const t0 = peek();
+    if (amp === true && !is('&')) {
+      const k = peek().t === 'id' ? lookup(peek().v) : undefined;
+      fail(k === 'sbuf' ? 'una cadena se lee con %s' : `fscanf guarda el valor en la variable: lleva &, como &${peek().v}`, t0);
+    }
+    const hasAmp = is('&'); if (hasAmp) next();
+    const t = peek(); const name = ident('la variable donde se guarda lo leído');
+    const k = lookup(name);
+    if (!k) fail(`la variable ${name} no está declarada`, t);
+    if (is('[')) fail('en estos ejercicios lo leído se guarda en una variable, no en un arreglo', peek());
+    if (k === 'sbuf') { if (hasAmp && lang === 'c') fail(`${name} es un arreglo de char: con %s va sin &`, t0); return { name, s: true }; }
+    if (k !== 'int') fail(`${name} no es una variable int: solo se leen enteros (o palabras, en una cadena)`, t);
+    if (lang === 'c' && !hasAmp) fail(`fscanf guarda el valor en la variable: lleva &, como &${name}`, t);
+    return { name, s: false };
+  };
+  /** fscanf(h, "%d %d", &a, &b) (ya leído fscanf): el archivo y las variables, revisadas contra el formato. */
+  const fscanfCall = (): { h: string; names: string[] } => {
+    expect('(', ' después de fscanf');
+    const ht = peek(); const h = fileOf({ ...ht, v: ident('la variable del archivo') }, 'fin');
+    expect(',', ' después del archivo');
+    const f = peek(); const fmt = strLit('el formato, como "%d"');
+    const specs = fmt.trim().split(/\s+/);
+    if (!fmt.trim() || specs.some(x => x !== '%d' && x !== '%s')) fail('en estos ejercicios el formato de fscanf tiene solo %d (y %s para una palabra), separados por espacios, como "%d %d"', f);
+    const names: string[] = [];
+    for (const sp of specs) {
+      expect(',', ` (falta la variable de un ${sp})`);
+      const r = readTarget(sp === '%d');
+      if (sp === '%s' && !r.s) fail(`%s lee una palabra: ${r.name} debe ser un arreglo de char`, f);
+      names.push(r.name);
+    }
+    if (is(',')) fail('fscanf tiene más variables que % en el formato', peek());
+    expect(')', ' para cerrar fscanf');
+    return { h, names };
+  };
+  /** h >> a >> b (C++), con h ya leído. */
+  const shiftReads = (): string[] => {
+    const names: string[] = [];
+    while (is('>>')) { next(); names.push(readTarget(null).name); }
+    return names;
+  };
+  /** El cuerpo de un ciclo que lee el archivo (cuenta como ciclo para break y continue). */
+  const loopBody = (): Stmt[] => { curInfo.loops = true; loopDepth++; const b = block(); loopDepth--; return b; };
+  const fileStmt = (): Stmt[] | null => {
+    const t = peek();
+    // ── Ciclos que leen hasta el final ──
+    if (is('while') && is('(', 1)) {
+      if (lang === 'c' && is('!', 2) && is('feof', 3)) fail('while (!feof(h)) no se admite: feof solo es verdadero después de una lectura que falla, así que el último número se procesaría dos veces. Lee en la condición: while (fscanf(h, "%d", &x) == 1)', t);
+      if (lang === 'cpp' && is('!', 2) && peek(3).t === 'id' && fileKind(lookup(peek(3).v)) && is('.', 4) && is('eof', 5)) fail(`while (!${peek(3).v}.eof()) no se admite: eof() solo es verdadero después de una lectura que falla, así que el último número se procesaría dos veces. Lee en la condición: while (${peek(3).v} >> x)`, t);
+      if (lang === 'c' && is('fscanf', 2)) {
+        next(); next(); next();
+        const r = fscanfCall();
+        const ct = peek();
+        if (is('==')) { next(); const n = peek(); if (n.t !== 'num') fail(`fscanf devuelve cuántos valores leyó: compara con == ${r.names.length}`, n); next(); if (Number(n.v) !== r.names.length) fail(`fscanf devuelve cuántos valores leyó: aquí son ${r.names.length}, así que se compara con == ${r.names.length}`, n); }
+        else if (is('!=')) { next(); if (!is('EOF')) fail('compara lo que devuelve fscanf con == (los valores leídos) o con != EOF', peek()); next(); }
+        else fail(`el ciclo sigue mientras fscanf lea todo el renglón: while (fscanf(…) == ${r.names.length})`, ct);
+        expect(')', ' para cerrar la condición');
+        return [{ k: 'feach', h: r.h, names: r.names, body: loopBody() }];
+      }
+      if (lang === 'cpp' && peek(2).t === 'id' && fileKind(lookup(peek(2).v)) && is('>>', 3)) {
+        next(); next(); const ht = next(); const h = fileOf(ht, 'fin');
+        const names = shiftReads();
+        expect(')', ' para cerrar la condición');
+        return [{ k: 'feach', h, names, body: loopBody() }];
+      }
+      return null;
+    }
+    // ── C: FILE *h = fopen("datos.txt", "r"); ──
+    if (lang === 'c' && is('FILE')) {
+      next(); expect('*', ' (una variable de archivo es FILE *nombre)');
+      const nt = peek(); const h = ident('el nombre de la variable del archivo');
+      if (is(';')) { next(); declare2(h, 'fnone', nt); return []; }
+      expect('=', ' (abre el archivo con fopen al declararlo)');
+      if (!is('fopen')) fail('una variable de archivo se inicializa con fopen("nombre", "modo")', peek());
+      next(); expect('(');
+      const path = pathLit(); expect(','); const mt = peek(); const mode = strLit('el modo ("r", "w" o "a")'); expect(')'); expect(';', ' al final de la declaración');
+      if (mode !== 'r' && mode !== 'w' && mode !== 'a') fail(/b/.test(mode) ? 'en este ejercicio los archivos son de texto: el modo es "r", "w" o "a"' : `modo no admitido: "${mode}" (usa "r" para leer, "w" para escribir desde cero o "a" para agregar al final)`, mt);
+      return openFile(h, path, mode as FMode, nt);
+    }
+    if (lang === 'c' && peek().t === 'id' && lookup(t.v) === 'fnone' && is('=', 1)) {
+      next(); next();
+      if (!is('fopen')) fail('a una variable de archivo se le asigna fopen("nombre", "modo")', peek());
+      next(); expect('(');
+      const path = pathLit(); expect(','); const mt = peek(); const mode = strLit('el modo ("r", "w" o "a")'); expect(')'); expect(';');
+      if (mode !== 'r' && mode !== 'w' && mode !== 'a') fail(`modo no admitido: "${mode}" (usa "r", "w" o "a")`, mt);
+      scopes.find(m => m.has(t.v))!.delete(t.v);
+      return openFile(t.v, path, mode as FMode, t);
+    }
+    if (lang === 'c' && is('fscanf') && is('(', 1)) { next(); const r = fscanfCall(); expect(';', ' al final de la instrucción'); return [{ k: 'fread', h: r.h, names: r.names }]; }
+    if (lang === 'c' && is('fprintf') && is('(', 1)) {
+      next(); next();
+      const ht = peek(); const h = fileOf({ ...ht, v: ident('la variable del archivo') }, 'fout');
+      expect(',', ' después del archivo');
+      const f = peek(); if (f.t !== 'str') fail('después del archivo va la cadena de formato entre comillas', f); next();
+      const as: E[] = []; while (is(',')) { next(); as.push(expr(true)); }
+      expect(')'); expect(';', ' al final de la instrucción');
+      return prints(fmtParts(f, as), false, h);
+    }
+    if (lang === 'c' && is('fclose') && is('(', 1)) {
+      next(); next(); const ht = peek(); const h = fileOf({ ...ht, v: ident('la variable del archivo') }, 'any'); expect(')'); expect(';');
+      return [fclose(h)];
+    }
+    // ── Una cadena que cambia: char nombre[20]; (C), string nombre; (C++), String nombre; (Java) ──
+    // (Solo estas formas exactas; cualquier otra sigue con las reglas de siempre y sus mensajes.)
+    if (lang === 'c' && is('char') && peek(1).t === 'id' && is('[', 2) && peek(3).t === 'num' && is(']', 4) && is(';', 5)) {
+      next(); const nt = next(); next(); const n = Number(next().v); next();
+      if (n < 2 || n > 100) fail('el tamaño de la cadena debe estar entre 2 y 100', nt);
+      expect(';', ' al final de la declaración');
+      declare2(nt.v, 'sbuf', nt); return [sbuf(nt.v, '', n)];
+    }
+    const so = lang === 'cpp' && is('std') && is('::', 1) && is('string', 2) ? 2 : 0;
+    const strDecl = peek(so + 1).t === 'id' && ((lang === 'cpp' && is('string', so) && is(';', so + 2))
+      || (java && is('String') && (is(';', 2) || (is('=', 2) && peek(3).t === 'id' && lookup(peek(3).v) === 'fin' && is('.', 4) && is('next', 5)))));
+    if (strDecl) {
+      p += so + 1;
+      const nt = peek(); const name = ident('el nombre de la cadena');
+      if (is('=')) {
+        // String nombre = h.next(); (Java)
+        next(); const h = next().v; next(); next(); expect('('); expect(')'); expect(';');
+        declare2(name, 'sbuf', nt); return [sbuf(name, '', 100), { k: 'fread', h, names: [name] }];
+      }
+      expect(';', ' al final de la declaración');
+      declare2(name, 'sbuf', nt); return [sbuf(name, '', 100)];
+    }
+    // ── C++: ifstream h("datos.txt"); ofstream h("salida.txt", ios::app); h >> x; h << x; h.close(); ──
+    if (lang === 'cpp' && (is('ifstream') || is('ofstream') || is('fstream') || (is('std') && is('::', 1) && (is('ifstream', 2) || is('ofstream', 2))))) {
+      if (!/#include\s*<fstream>/.test(src)) fail('ifstream y ofstream necesitan #include <fstream>', t);
+      if (is('std')) { next(); next(); }
+      const kt = next();
+      if (kt.v === 'fstream') fail('en estos ejercicios se usa ifstream para leer y ofstream para escribir', kt);
+      const nt = peek(); const h = ident('el nombre de la variable del archivo');
+      if (is(';')) { next(); declare2(h, 'fnone', nt); fileTypes.set(h, kt.v === 'ifstream' ? 'r' : 'w'); return []; }
+      expect('(', ` (el archivo se abre al declararlo: ${kt.v} ${h}("nombre"))`);
+      const path = pathLit();
+      let mode: FMode = kt.v === 'ifstream' ? 'r' : 'w';
+      if (is(',')) { next(); mode = iosMode(kt.v); }
+      expect(')'); expect(';', ' al final de la declaración');
+      return openFile(h, path, mode, nt);
+    }
+    if (lang === 'cpp' && peek().t === 'id' && fileKind(lookup(t.v))) {
+      next();
+      if (is('>>')) { const h = fileOf(t, 'fin'); const names = shiftReads(); expect(';', ' al final de la instrucción'); return [{ k: 'fread', h, names }]; }
+      if (is('<<')) { const h = fileOf(t, 'fout'); return prints(shiftParts(t.v), false, h); }
+      if (is('.')) {
+        next(); const mt = peek(); const m = ident('un método del archivo');
+        if (m === 'close') { const h = fileOf(t, 'any'); expect('('); expect(')'); expect(';'); return [fclose(h)]; }
+        if (m === 'open' && lookup(t.v) === 'fnone') {
+          expect('('); const path = pathLit();
+          let mode: FMode = fileTypes.get(t.v) === 'r' ? 'r' : 'w';
+          if (is(',')) { next(); mode = iosMode(fileTypes.get(t.v) === 'r' ? 'ifstream' : 'ofstream'); }
+          expect(')'); expect(';');
+          scopes.find(m2 => m2.has(t.v))!.delete(t.v);
+          return openFile(t.v, path, mode, t);
+        }
+        fail(`${t.v}.${m} no se admite: con un archivo se usa >>, <<, y close()`, mt);
+      }
+      fail(`${t.v} es un archivo: se lee con ${t.v} >> x, se escribe con ${t.v} << x y se cierra con ${t.v}.close()`, t);
+    }
+    // ── Java: Scanner h = new Scanner(new File("datos.txt")); PrintWriter h = new PrintWriter(new FileWriter("salida.txt", true)); ──
+    if (java && (is('Scanner') || is('PrintWriter')) && peek(1).t === 'id') {
+      const kt = next(); const nt = peek(); const h = ident('el nombre de la variable del archivo');
+      expect('=', ` (el archivo se abre al declararlo: ${kt.v} ${h} = new ${kt.v}(…))`);
+      expect('new'); const ct = peek(); if (ident(kt.v) !== kt.v) fail(`se esperaba new ${kt.v}(…)`, ct);
+      expect('(');
+      let path: string, mode: FMode;
+      if (kt.v === 'Scanner') {
+        if (is('System')) fail('Scanner(System.in) lee del teclado; para un archivo: new Scanner(new File("datos.txt"))', peek());
+        if (peek().t === 'str') fail('new Scanner("…") leería el texto entre comillas, no el archivo: usa new Scanner(new File("datos.txt"))', peek());
+        expect('new'); const ft = peek(); const fk = ident('File');
+        if (fk !== 'File' && fk !== 'FileReader') fail('se esperaba new Scanner(new File("datos.txt"))', ft);
+        expect('('); path = pathLit(); expect(')'); mode = 'r';
+      } else if (peek().t === 'str') { path = pathLit(); mode = 'w'; }
+      else {
+        expect('new'); const ft = peek(); const fk = ident('FileWriter');
+        if (fk !== 'FileWriter' && fk !== 'File') fail('se esperaba new PrintWriter(new FileWriter("salida.txt"))', ft);
+        expect('('); path = pathLit(); mode = 'w';
+        if (is(',')) {
+          if (fk === 'File') fail('new File(…) solo recibe el nombre; para agregar al final usa new FileWriter("…", true)', peek());
+          next(); const b = peek(); if (!is('true') && !is('false')) fail('el segundo valor de FileWriter es true (agregar al final) o false', b); next();
+          if (b.v === 'true') mode = 'a';
+        }
+        expect(')');
+      }
+      expect(')'); expect(';', ' al final de la declaración');
+      return openFile(h, path, mode, nt);
+    }
+    if (java && (is('File') || is('FileWriter') || is('FileReader') || is('BufferedReader') || is('BufferedWriter')) && peek(1).t === 'id') fail(`en estos ejercicios se lee con Scanner y se escribe con PrintWriter: Scanner h = new Scanner(new File("datos.txt")); o PrintWriter h = new PrintWriter(new FileWriter("salida.txt"));`, t);
+    if (java && peek().t === 'id' && fileKind(lookup(t.v)) && is('.', 1)) {
+      next(); next(); const mt = peek(); const m = ident('un método del archivo');
+      if (m === 'close') { const h = fileOf(t, 'any'); expect('('); expect(')'); expect(';'); return [fclose(h)]; }
+      if (m === 'print' || m === 'println' || m === 'printf') return javaPrint(m, mt, fileOf(t, 'fout'));
+      if (m === 'write') fail(`en estos ejercicios se escribe con ${t.v}.print, ${t.v}.println o ${t.v}.printf`, mt);
+      if (m === 'nextInt' || m === 'next' || m === 'hasNextInt' || m === 'hasNext' || m === 'nextLine') fail(`${t.v}.${m}() es un valor: guárdalo en una variable (x = ${t.v}.${m}();) o úsalo en una condición`, mt);
+      fail(`${t.v}.${m} no se admite`, mt);
+    }
+    // nombre = h.next(); (Java, una cadena que cambia)
+    if (java && peek().t === 'id' && lookup(t.v) === 'sbuf' && is('=', 1)) {
+      next(); next();
+      const ht = peek();
+      if (!(ht.t === 'id' && lookup(ht.v) === 'fin' && is('.', 1) && is('next', 2))) fail(`${t.v} es una cadena: en estos ejercicios se llena al leerla del archivo, ${t.v} = h.next();`, ht);
+      next(); next(); next(); expect('('); expect(')'); expect(';');
+      return [{ k: 'fread', h: ht.v, names: [t.v] }];
+    }
+    return null;
+  };
+  /** El segundo valor de ifstream u ofstream: ios::app (agregar al final), ios::out o ios::in. */
+  const iosMode = (k: string): FMode => {
+    const t = peek();
+    if (is('std')) { next(); next(); }
+    if (!is('ios')) fail('el segundo valor es ios::app (agregar al final)', t);
+    next(); expect('::'); const m = ident('app');
+    if (k === 'ifstream') { if (m !== 'in') fail('un ifstream solo lee: ios::in', t); return 'r'; }
+    if (m === 'app') return 'a';
+    if (m === 'out' || m === 'trunc') return 'w';
+    return fail(`ios::${m} no se admite: usa ios::app para agregar al final`, t);
+  };
+  /** Declara una variable de archivo o una cadena que cambia (en el alcance actual, sin repetirla). */
+  const declare2 = (name: string, k: Kind, t: Tok) => declare(name, k, t);
+  /** Si un ifstream u ofstream se declaró sin abrir, de qué tipo es. */
+  const fileTypes = new Map<string, 'r' | 'w'>();
+  /** Expresiones con un archivo: h.nextInt(), h.hasNextInt(), h.hasNext() (Java); h == NULL (C); h.is_open(), !h (C++). */
+  const fileExpr = (t: Tok): E => {
+    const k = lookup(t.v);
+    if (java && is('.')) {
+      next(); const mt = peek(); const m = ident('un método del archivo');
+      expect('('); expect(')');
+      if (m === 'nextInt') return { e: { k: 'fnext', h: fileOf(t, 'fin') }, t: 'int', tok: t };
+      if (m === 'hasNextInt' || m === 'hasNext') return { e: { k: 'fhas', h: fileOf(t, 'fin') }, t: 'bool', tok: t };
+      if (m === 'next') fail(`${t.v}.next() lee una palabra: guárdala en una variable String (nombre = ${t.v}.next();)`, mt);
+      if (m === 'nextLine' || m === 'hasNextLine') fail(`en estos ejercicios se lee número por número, con ${t.v}.nextInt() y ${t.v}.hasNextInt()`, mt);
+      return fail(`${t.v}.${m}() no se admite`, mt);
+    }
+    if (lang === 'cpp' && is('.')) {
+      next(); const mt = peek(); const m = ident('un método del archivo'); expect('('); expect(')');
+      if (m === 'is_open') { fileOf(t, 'any'); return { e: int(1), t: 'bool', tok: t }; }
+      if (m === 'fail') { fileOf(t, 'any'); return { e: int(0), t: 'bool', tok: t }; }
+      if (m === 'eof') fail(`${t.v}.eof() solo es verdadero después de una lectura que falla: lee en la condición, while (${t.v} >> x)`, mt);
+      return fail(`${t.v}.${m}() no se admite en una expresión`, mt);
+    }
+    if (lang === 'c' && (is('==') || is('!=')) && is('NULL', 1)) {
+      // En las pruebas el archivo siempre se abre: h == NULL es falso.
+      const o = next().v; next(); fileOf(t, 'any');
+      return { e: int(o === '==' ? 0 : 1), t: 'bool', tok: t };
+    }
+    if (lang === 'cpp' && k !== 'fnone') return { e: int(1), t: 'bool', tok: t };
+    return fail(`${t.v} es un archivo: ${lang === 'c' ? `se usa con fscanf, fprintf y fclose` : `se usa con sus métodos`}`, t);
   };
 
   // Instrucciones.
@@ -1259,6 +1570,7 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     const t = peek();
     if (is(';')) { next(); return []; }
     if (is('{')) return block();
+    const fs = fileStmt(); if (fs) return fs;
     const pr = printStmt(); if (pr) return pr;
     if (is('if')) {
       next(); expect('(', ' después de if'); const c = asBool(expr(), 'la condición de un if'); needBool(c, 'la condición de un if'); expect(')', ' para cerrar la condición');

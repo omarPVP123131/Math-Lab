@@ -5943,6 +5943,7 @@ Notación del tema: [glosario](glosario.md#archivos-de-texto).
 | `fa-file` | Escribir archivos de texto | Salida de un programa (texto, línea por línea) |
 | `fa-errors` | Errores con archivos | Opción múltiple |
 | `fa-names` | Registros con nombres | Salida de un programa (texto, línea por línea) |
+| `fa-write` | Escribir funciones con archivos | Función en C, C++ o Java (verificada con casos de prueba) |
 
 ### Leer archivos de texto (`fa-trace`)
 
@@ -6023,6 +6024,46 @@ Respuesta: $\begin{array}{l}\texttt{Diego~77} \\ \texttt{Vale~70} \\ \texttt{Pab
 Campos de respuesta:
 
 - `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Escribir funciones con archivos (`fa-write`)
+
+Escribir una función que lee y escribe archivos de texto, verificada con casos de prueba que crean los archivos antes de llamarla (incluido un archivo vacío): sumar, contar los mayores que k y el máximo con negativos (básico y normal); copiar a otro archivo los que cumplen una condición, escribir una tabla y los nombres de los aprobados (intermedio); el total de cada registro, agregar al final con "a" sin borrar y repartir en dos archivos (difícil). Se califica en C, C++, Java y Python, renglón por renglón.
+
+**Ejemplo, nivel Básico** — `fa-write/1/7`
+
+> - La función abre los archivos por su nombre (en la carpeta del programa). En cada prueba, los archivos que se indican ya existen con ese contenido; los que escribe la función se revisan renglón por renglón al terminar.
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - En Rust un archivo se lee con `BufReader` y sus líneas (cada lectura devuelve un `Result` que hay que desenvolver); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución sí se muestra también en Rust.
+> - Ejemplo: si `datos.txt` tiene `1 ↵ 29 ↵ 16 ↵ 10 ↵ 6`, `sumaArchivo()` devuelve `62`.
+> - Ejemplo: si `datos.txt` tiene `5 ↵ -7 ↵ 1 ↵ 1 ↵ -2 ↵ -2`, `sumaArchivo()` devuelve `-4`.
+> - Además de los ejemplos, se prueba con otros casos (6 en total), incluidos los extremos (como un archivo vacío).
+>
+> Escribe la función `sumaArchivo`, que regresa la suma de los números de `datos.txt`, que tiene un número por renglón (si está vacío, la suma es 0).
+
+Respuesta: $\begin{array}{l}\texttt{sumaArchivo()~con~datos.txt~=~1~/~29~/~16~/~10~/~6}\;\to\;\texttt{62} \\[2pt] \texttt{sumaArchivo()~con~datos.txt~=~5~/~-7~/~1~/~1~/~-2~/~-2}\;\to\;\texttt{-4} \\[2pt] \texttt{sumaArchivo()~con~datos.txt~=~17~/~81~/~14~/~12}\;\to\;\texttt{124} \\[2pt] \texttt{sumaArchivo()~con~datos.txt~=~(vacío)}\;\to\;\texttt{0} \\[2pt] \texttt{sumaArchivo()~con~datos.txt~=~2}\;\to\;\texttt{2} \\[2pt] \texttt{sumaArchivo()~con~datos.txt~=~1~/~4~/~6~/~1~/~8~/~4~/~4}\;\to\;\texttt{28}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `fa-write/4/7`
+
+> - La función abre los archivos por su nombre (en la carpeta del programa). En cada prueba, los archivos que se indican ya existen con ese contenido; los que escribe la función se revisan renglón por renglón al terminar.
+> - La firma de la función ya está escrita en el editor, en el lenguaje que elijas.
+> - En Rust un archivo se lee con `BufReader` y sus líneas (cada lectura devuelve un `Result` que hay que desenvolver); este editor todavía no revisa ese código, así que la función se escribe en C, C++, Java o Python. La solución sí se muestra también en Rust.
+> - Ejemplo: si `datos.txt` tiene `155 49 35 26 ↵ 464 23 12 28 ↵ 756 13 7 38`, `totales()` devuelve `110` y deja `totales.txt` con `155 110 ↵ 464 63 ↵ 756 58`.
+> - Ejemplo: si `datos.txt` tiene `566 10 18 14 ↵ 581 15 49 12 ↵ 890 9 7 7 ↵ 361 27 38 3`, `totales()` devuelve `76` y deja `totales.txt` con `566 42 ↵ 581 76 ↵ 890 23 ↵ 361 68`.
+> - Además de los ejemplos, se prueba con otros casos (5 en total), incluidos los extremos (como un archivo vacío).
+>
+> Escribe la función `totales`, que lee `datos.txt`, donde cada renglón tiene una clave y tres cantidades, escribe en `totales.txt` (desde cero) un renglón por registro con su clave y la suma de sus tres cantidades, y regresa el mayor de esos totales (0 si no hay registros).
+
+Respuesta: $\begin{array}{l}\texttt{totales()~con~datos.txt~=~155~49~35~26~/~464~23~12~28~/~756~13~7~38}\;\to\;\texttt{110;~totales.txt:~155~110~/~464~63~/~756~58} \\[2pt] \texttt{totales()~con~datos.txt~=~566~10~18~14~/~581~15~49~12~/~890~9~7~7~/~361~27~38~3}\;\to\;\texttt{76;~totales.txt:~566~42~/~581~76~/~890~23~/~361~68} \\[2pt] \texttt{totales()~con~datos.txt~=~(vacío)}\;\to\;\texttt{0;~totales.txt:~(vacío)} \\[2pt] \texttt{totales()~con~datos.txt~=~921~28~31~34}\;\to\;\texttt{93;~totales.txt:~921~93} \\[2pt] \texttt{totales()~con~datos.txt~=~969~0~0~0~/~661~46~42~2}\;\to\;\texttt{90;~totales.txt:~969~0~/~661~90}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la función contarMayores en C, C++, Java o Python (con la firma del código inicial; se admiten funciones auxiliares, int, arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min y la impresión de cada lenguaje). Se ejecuta con 6 casos de prueba. Ejemplos: `#include <stdio.h>
+
+int contarMayores(int k) {
+    
+}
+`.
+- `lang`: El lenguaje del código: "c", "cpp", "java" o "py" (Python) (si falta, C). Ejemplos: `c`, `cpp`, `java`, `py`.
 
 ## Archivos binarios
 

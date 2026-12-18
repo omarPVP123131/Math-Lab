@@ -128,7 +128,8 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
     if (rv && 'noRs' in rv) fail(id, 'rs', 'la solución tiene versión en Rust, pero el programa de prueba no:', rv.noRs);
     const prog = { funcs, main, ...structs };
     const code = { c: emitProgram(prog, 'c'), cpp: emitProgram(prog, 'cpp'), java: emitProgram(prog, 'java').replace('public class Main', `public class P${n}`), ...(pv && 'py' in pv ? { py: pv.py } : {}), ...(rv && 'rs' in rv ? { rs: rv.rs } : {}) };
-    return { id, code, check: { kind: 'tests', expected: a.tests.map(t => t.expected) } };
+    // Con archivos (fa-write, 0.67.0) el programa de prueba crea los suyos: cada lenguaje corre en su propia carpeta.
+    return { id, code, check: { kind: 'tests', expected: a.tests.map(t => t.expected) }, ...(a.io ? { files: {} } : {}) };
   }
   // Sin programa (Programación 2, aplicaciones de pilas y colas: se sigue el algoritmo a mano): nada que compilar.
   if (!ex.code) return null;

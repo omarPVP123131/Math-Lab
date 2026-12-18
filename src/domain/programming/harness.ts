@@ -2,9 +2,10 @@
 // de un caso de prueba e imprime lo que se compara (el valor devuelto, o el arreglo como queda). Lo usan el
 // generador (con la solución oficial, para calcular la salida esperada y escribir el listado de la
 // solución) y el verificador (con el código del alumno).
-import type { CodeParam, CodeSpec, CodeTest } from '../types';
+import type { CodeParam, CodeShow, CodeSpec, CodeTest } from '../types';
 import { arr, at, bin, call, decl, exec, fld, int, mat, print, run, sarr, sdecl, step, str, v, type Expr, type Func, type Stmt, type RunResult } from './lang';
 import { free, nf, NUL, pcmp, pdecl, pl, pnew, pset, pv, type PExpr } from './lang';
+import { fclose, feach, fopen, fprint, sbuf } from './lang';
 import { parseProgram } from './parse';
 
 /**
@@ -19,7 +20,57 @@ const argName = (i: number, spec: Pick<CodeSpec, 'params'>, tag: string) => {
   return `${base}${tag}${k === 0 ? '' : String.fromCharCode(98 + k - 1)}`;
 };
 
-type Shape = Pick<CodeSpec, 'fn' | 'ret' | 'params' | 'mode' | 'arg' | 'structs'>;
+type Shape = Pick<CodeSpec, 'fn' | 'ret' | 'params' | 'mode' | 'arg' | 'structs' | 'io' | 'shows'>;
+
+// ── Archivos (0.67.0) ─────────────────────────────────────────────────────────────────────────────
+// Antes de llamar a la función, el programa de prueba crea los archivos del caso (abre cada uno con "w", escribe sus
+// renglones y lo cierra). Después de llamarla, lee cada archivo de `shows` renglón por renglón y lo imprime debajo de
+// «--- salida.txt ---»: así el programa completo se puede compilar y ejecutar en los cinco lenguajes. Al calificar,
+// el código del alumno se ejecuta sin esa lectura y lo que dejó en cada archivo se compara tal cual (con sus saltos
+// de línea).
+
+/** El encabezado con que el programa de prueba imprime un archivo. */
+export const showHead = (file: string) => `--- ${file} ---`;
+/** Crea los archivos del caso: un renglón por línea de su contenido. */
+const makeFiles = (t: CodeTest, tag: string): Stmt[] => Object.entries(t.files ?? {}).flatMap(([name, text], k) => {
+  const h = `prueba${tag}${k ? String.fromCharCode(97 + k) : ''}`;
+  const lines = text.replace(/\n$/, '').split('\n').filter((l, i, a) => l !== '' || i < a.length - 1);
+  return [fopen(h, name, 'w'), ...(text === '' ? [] : lines.map(l => fprint(h, true, l))), fclose(h)];
+});
+/** Lee un archivo que escribió la función y lo imprime renglón por renglón (los números separados por un espacio). */
+const showFile = (s: CodeShow, tag: string, k: number): Stmt[] => {
+  const sfx = `${tag}${k ? String.fromCharCode(97 + k) : ''}`;
+  const h = `lee${sfx}`;
+  const ints = s.cols.map((c, i) => (c === 'int' ? `${'abcdef'[i]}${sfx}` : '')).filter(Boolean);
+  const names = s.cols.map((c, i) => (c === 'int' ? `${'abcdef'[i]}${sfx}` : `nom${sfx}`));
+  const parts: (string | Expr)[] = names.flatMap((n, i) => [...(i ? [' '] : []), s.cols[i] === 'int' ? v(n) : { k: 'svar', name: n } as Expr]);
+  return [
+    print(true, showHead(s.file)),
+    ...(ints.length ? [decl('int', ...ints.map(n => [n] as [string]))] : []),
+    ...(s.cols.includes('str') ? [sbuf(`nom${sfx}`, '', 20)] : []),
+    fopen(h, s.file, 'r'), feach(h, names, [print(true, ...parts)]), fclose(h),
+  ];
+};
+/**
+ * Lo que dejó la función en los archivos de `shows`, como lo imprime el programa de prueba (para comparar la salida
+ * del alumno, que se ejecuta sin la lectura final); null en el primer archivo que no existe.
+ */
+export function fileSections(spec: Pick<CodeSpec, 'shows'>, files: Map<string, string>): { text: string; missing?: string } {
+  let text = '';
+  for (const s of spec.shows ?? []) {
+    const c = files.get(s.file);
+    if (c === undefined) return { text, missing: s.file };
+    text += `${showHead(s.file)}\n${c}${c && !c.endsWith('\n') ? '\n' : ''}`;
+  }
+  return { text };
+}
+/** Un archivo en una línea, para los mensajes y las tablas: «3 ↵ 5 ↵ 8» («vacío» si no tiene nada). */
+export const fileLine = (text: string) => { const t = text.replace(/\n+$/, ''); return t === '' ? '(vacío)' : t.replace(/\n/g, ' ↵ '); };
+/** El caso de prueba en palabras: la llamada y, si los hay, los archivos que existen al empezar. */
+export function caseText(spec: Pick<CodeSpec, 'fn'> & Partial<Pick<CodeSpec, 'params' | 'structs'>>, t: CodeTest): string {
+  const fs = Object.entries(t.files ?? {});
+  return fs.length ? `${callText(spec, t)} con ${fs.map(([n, c]) => `${n} = «${fileLine(c)}»`).join(' y ')}` : callText(spec, t);
+}
 
 // ── Árboles (0.64.0) ──────────────────────────────────────────────────────────────────────────────
 // Un parámetro 'P' cuyo nodo tiene dos enlaces es un árbol binario. En las pruebas se da por el orden en que se
@@ -97,7 +148,13 @@ const fieldLine = (spec: Shape, st: string, o: { obj: string; i?: Expr; via?: 'p
  * main del caso de prueba. Con `tag`, los arreglos se llaman datos1, datos2… (para probar varios casos en
  * el mismo main).
  */
-export function harness(spec: Shape, t: CodeTest, tag = ''): Stmt[] {
+export function harness(spec: Shape, t: CodeTest, tag = '', show = true): Stmt[] {
+  if (spec.io) {
+    // Con archivos (0.67.0): crearlos, llamar a la función (imprimiendo lo que devuelve) y leer lo que escribió.
+    const args = t.args.map(a => int(a as number));
+    const c = call(spec.fn, ...args);
+    return [...makeFiles(t, tag), spec.ret === 'void' ? exec(spec.fn, ...args) : print(true, c), ...(show ? (spec.shows ?? []).flatMap((s, k) => showFile(s, tag, k)) : [])];
+  }
   const pre: Stmt[] = [];
   const lists: { st: string; name: string; tree?: boolean }[] = [];
   const args = t.args.map((a, i): Expr => {
@@ -187,7 +244,8 @@ export function callText(spec: Pick<CodeSpec, 'fn'> & Partial<Pick<CodeSpec, 'pa
  * `share`: las estructuras son referencias a objetos, como en Java y Python).
  */
 export function runTest(funcs: Func[], spec: Shape, t: CodeTest, student: boolean, py = false, share = false): RunResult {
-  const prog = { funcs: [...funcs, ...harnessFuncs(spec)], main: harness(spec, t), ...(spec.structs ? { structs: spec.structs.map(s => ({ name: s.name, fields: s.fields, ...(s.links ? { links: s.links } : {}) })) } : {}) };
+  // El código del alumno con archivos se ejecuta sin la lectura final: lo que dejó se compara aparte (fileSections).
+  const prog = { funcs: [...funcs, ...harnessFuncs(spec)], main: harness(spec, t, '', !(student && spec.io)), ...(spec.structs ? { structs: spec.structs.map(s => ({ name: s.name, fields: s.fields, ...(s.links ? { links: s.links } : {}) })) } : {}) };
   const sh = share ? { shareStructs: true } : {};
   return run(prog, student ? { lenient: true, maxSteps: 1000000, maxDepth: 300, py, ...sh } : { maxSteps: 200000, maxDepth: 300, py, ...sh });
 }

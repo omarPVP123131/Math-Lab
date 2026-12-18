@@ -31,6 +31,7 @@ import { fld, scopy, sdecl, type ORef } from './lang';
 import { lset, nf, nset, NUL, pcmp, pdecl, pset, type PExpr } from './lang';
 import { bin, call, cast, ch, decl, exec, fn, int, neg, not, print, ret, set, v, aset, arr, at, type BinOp, type Expr, type Func, type Stmt, type ParamTy } from './lang';
 import { CodeError, charFn, type Parsed } from './parse';
+import { fclose, fopen, fprint, sbuf, type FLine, type FMode } from './lang';
 
 interface Tok { t: 'id' | 'num' | 'str' | 'fstr' | 'op' | 'nl' | 'indent' | 'dedent' | 'eof'; v: string; line: number; col: number }
 
@@ -434,7 +435,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
   const used = new Set<string>();
   const info = new Map<string, FnInfo>();
   let cur: Sig, curInfo: FnInfo;
-  let vars = new Map<string, 'int' | 'arr' | 'str' | 'char' | 'obj' | 'nptr'>(); // variables de la función (en Python no se declaran)
+  let vars = new Map<string, 'int' | 'arr' | 'str' | 'char' | 'obj' | 'nptr' | 'fin' | 'fout' | 'sbuf' | 'line' | 'fields'>(); // variables de la función (en Python no se declaran)
   let vst = new Map<string, string>(); // clase de cada objeto o lista de objetos (parámetros y variables)
   let pieces: string[] = []; // cadenas fijas que se guardan en variables de texto (su número es la posición + 1)
   let pending: { sel: Stmt; at0: Expr }[] = []; // impresiones de variables de texto, para agregarles las piezas
@@ -442,6 +443,8 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
   let temps = 0;
   let loopDepth = 0;
   const tmp = (base: string) => { const n = `__${base}${temps++}`; vars.set(n, 'int'); return n; };
+  /** for linea in h: sin conversión al principio: int(linea) dentro de una expresión es el número del renglón (0.67.0). */
+  const lineInt = new Map<string, string>();
 
   const needInt = (x: E, where: string) => { if (x.t === 'arr' || x.t === 'void' || x.t === 'str' || x.t === 'text' || x.t === 'char' || x.t === 'mat' || x.t === 'obj' || x.t === 'sarr' || x.t === 'new' || x.t === 'ptr') bad(x, where); };
   /** Un nodo como condición: «p» es p is not None. */
@@ -629,6 +632,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       return { e: int(0), t: 'new', tok, st: name, args: as.map(x => x.e) };
     }
     const sig = sigs.get(name);
+    if (!sig && name === 'open') fail('abre el archivo en su propia línea y guárdalo en una variable: ent = open("datos.txt", "r") (o with open(…) as ent:); después recórrelo con for linea in ent:', tok);
     if (!sig) fail(vars.has(name) ? `${name} es una variable, no una función` : `la función ${name} no está definida`, tok);
     const as = args();
     if (as.length !== sig!.params.length) fail(`${name} recibe ${sig!.params.length} ${sig!.params.length === 1 ? 'argumento' : 'argumentos'} y se llama con ${as.length}`, tok);
@@ -704,11 +708,19 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
         next(); const y = orExpr(); expect(')');
         if (y.t === 'bool') fail('imprimir un booleano muestra True o False; en estos ejercicios se imprimen números y texto', t);
         x = y.t === 'str' ? y : (y.t !== 'char' && needInt(y, 'un número'), { e: int(0), t: 'str', tok: t, segs: [{ e: y.e }] });
+      } else if (t.v === 'int' && is('(') && peek(1).t === 'id' && lineInt.has(peek(1).v) && is(')', 2 + stripAt(2))) {
+        // int(linea): el renglón completo es un número.
+        const h = lineInt.get(peek(1).v)!; p += 2 + stripAt(2) + 1;
+        x = { e: v(h), t: 'int', tok: t, pure: true };
       } else if (is('(')) x = callExpr(t.v, t);
       else {
         const pk = cur.params.find(q => q.name === t.v)?.t;
         const kind = vars.get(t.v) ?? (pk === 'arr' ? 'arr' : pk === 'mat' ? 'mat' : pk === 'str' ? 'text' : pk === 'char' ? 'char' : pk === 'st' ? 'obj' : pk === 'starr' ? 'sarr' : pk === 'nptr' ? 'nptr' : pk ? 'int' : undefined);
         if (!kind) return fail(sigs.has(t.v) ? `${t.v} es una función: llámala con paréntesis, como ${t.v}(…)` : structs.has(t.v) ? `${t.v} es una clase: un objeto se crea con ${t.v}(…)` : `la variable ${t.v} no está definida`, t);
+        if (kind === 'sbuf') return { e: { k: 'svar', name: t.v }, t: 'str', tok: t, name: t.v, segs: [{ e: { k: 'svar', name: t.v } }] };
+        if (kind === 'line') return fail(lineInt.has(t.v) ? `usa el renglón como número: int(${t.v})` : `${t.v} es el renglón como texto: conviértelo al principio del ciclo, con int(${t.v}), con map(int, ${t.v}.split()) o con campos = ${t.v}.split()`, t);
+        if (kind === 'fields') return fail(`toma los campos de ${t.v} al principio del ciclo, cada uno en su variable (nombre = ${t.v}[0], nota = int(${t.v}[1]))`, t);
+        if (kind === 'fin' || kind === 'fout') return fail(is('.') && (is('readline', 1) || is('read', 1)) ? `lee un renglón así: x = int(${t.v}.readline()), o recorre el archivo con for linea in ${t.v}:` : `${t.v} es un archivo: se lee con for linea in ${t.v}: o int(${t.v}.readline()), se escribe con print(…, file=${t.v}) y se cierra con ${t.v}.close()`, t);
         x = kind === 'nptr' ? { e: int(0), t: 'ptr', tok: t, name: t.v, lv: 'var', st: vst.get(t.v), pe: { k: 'pv', name: t.v }, pure: true }
           : kind === 'obj' ? { e: v(t.v), t: 'obj', tok: t, name: t.v, lv: 'var', o: { obj: t.v }, st: vst.get(t.v), pure: true }
           : kind === 'sarr' ? { e: v(t.v), t: 'sarr', tok: t, name: t.v, st: vst.get(t.v), pure: true }
@@ -800,10 +812,11 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
   const lower = (x: V, mk: (e: E) => Stmt[]): Stmt[] => ('tern' in x ? [{ k: 'if', c: x.c.e, then: lower(x.a, mk), els: lower(x.b, mk) }] : mk(x));
 
   /** Instrucciones de print a partir de segmentos: repeticiones como ciclos y los saltos de línea partidos. */
-  const emitSegs = (segs: Seg[], end: string): Stmt[] => {
+  const emitSegs = (segs: Seg[], end: string, h?: string): Stmt[] => {
     const out: Stmt[] = [];
     let curParts: (string | Expr)[] = [];
-    const flushParts = (nl: boolean) => { if (curParts.length || nl) out.push(print(nl, ...curParts)); curParts = []; };
+    // Con `h` (0.67.0), lo mismo pero en el archivo h.
+    const flushParts = (nl: boolean) => { if (curParts.length || nl) out.push(h ? fprint(h, nl, ...curParts) : print(nl, ...curParts)); curParts = []; };
     const addLit = (s: string) => {
       const pieces = s.split('\n');
       pieces.forEach((piece, i) => { if (piece) curParts.push(piece); if (i < pieces.length - 1) flushParts(true); });
@@ -815,10 +828,11 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
         else if ('rep' in s) {
           flushParts(false);
           const k = tmp('k'), lim = tmp('fin');
-          const inner = emitSegsRaw(s.rep);
+          const inner = emitSegs(s.rep, '', h);
           out.push(set(lim, s.n), { k: 'for', init: { k: 'set', name: k, op: '=', e: int(0) }, c: bin('<', v(k), v(lim)), upd: { k: 'step', name: k, op: '++' }, body: inner });
         } else {
           // Variable de texto: se recorren sus piezas.
+          if (h) fail(`en estos ejercicios una variable de texto (${s.buf}) se imprime en la pantalla; en el archivo se escribe cada parte directamente`);
           flushParts(false);
           const k = tmp('k'), b = s.buf, at0 = at(b, v(k));
           // Las piezas se conocen al terminar la función: el if de cada pieza se agrega entonces.
@@ -831,7 +845,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     walk(segs);
     addLit(end);
     flushParts(false);
-    return out.filter(s => !(s.k === 'print' && !s.nl && !s.parts.length));
+    return out.filter(s => !((s.k === 'print' || s.k === 'fprint') && !s.nl && !s.parts.length));
   };
   const emitSegsRaw = (segs: Seg[]): Stmt[] => emitSegs(segs, '');
 
@@ -839,15 +853,23 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     expect('(');
     const items: E[] = [];
     let sep = ' ', end = '\n', count = 0;
+    let fileH: string | undefined;
     while (!is(')')) {
       if (count++) expect(',', ' entre los valores de print');
       if (is(')')) break;
       if (peek().t === 'id' && is('=', 1)) {
         const kw = next(); next();
+        if (kw.v === 'file') {
+          // print(…, file=h): lo mismo, en el archivo h (0.67.0)
+          const ht = peek(); const h = ident('la variable del archivo');
+          if (!fileVar(h)) fail(`${h} no es una variable de archivo`, ht);
+          if (fileVar(h) !== 'fout') fail(`${h} se abrió para leer: no se puede escribir en él`, ht);
+          fileH = h; continue;
+        }
         const s = peek();
         if (s.t !== 'str') fail(`${kw.v}= lleva una cadena entre comillas, como ${kw.v}=" "`, s);
         next();
-        if (kw.v === 'end') end = s.v; else if (kw.v === 'sep') sep = s.v; else fail(`print no admite ${kw.v}= en estos ejercicios (solo sep= y end=)`, kw);
+        if (kw.v === 'end') end = s.v; else if (kw.v === 'sep') sep = s.v; else fail(`print no admite ${kw.v}= en estos ejercicios (solo sep=, end= y file=)`, kw);
         continue;
       }
       if (is('*')) fail('print(*…) no se admite: imprime los valores con un ciclo y end=" "');
@@ -861,7 +883,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     endLine();
     const segs: Seg[] = [];
     items.forEach((x, i) => { if (i) segs.push({ lit: sep }); if (x.t === 'str') segs.push(...x.segs!); else segs.push({ e: x.e }); });
-    return emitSegs(segs, end);
+    return emitSegs(segs, end, fileH);
   };
 
   /** Agrega texto al final de una variable de texto. */
@@ -1005,11 +1027,194 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
   };
   const header = (why: string) => { expect(':', why); };
 
+  // ── Archivos de texto (0.67.0): open, with, for linea in h, readline, print(…, file=h), h.write y close ──
+  const fileVar = (n: string) => { const k = vars.get(n); return k === 'fin' || k === 'fout' ? k : undefined; };
+  const PY_PATH = /^[\w-]+(\.[\w-]+)*$/;
+  /** open("datos.txt", "r") (ya leído open): el nombre y el modo ("r" si no se escribe). */
+  const openArgs = (): { path: string; mode: FMode } => {
+    expect('(');
+    const s = peek(); if (s.t !== 'str') fail('el nombre del archivo va entre comillas, como open("datos.txt")', s); next();
+    if (!PY_PATH.test(s.v)) fail(`nombre de archivo no admitido: ${s.v} (usa solo letras, números y punto, como datos.txt)`, s);
+    let mode = 'r';
+    if (is(',')) {
+      next();
+      if (peek().t === 'id' && is('=', 1)) fail('el modo va como segundo valor, sin nombre: open("datos.txt", "r")', peek());
+      const m = peek(); if (m.t !== 'str') fail('el modo va entre comillas: "r", "w" o "a"', m); next();
+      mode = m.v.replace('t', '');
+      if (mode !== 'r' && mode !== 'w' && mode !== 'a') fail(/b/.test(m.v) ? 'en este ejercicio los archivos son de texto: el modo es "r", "w" o "a"' : `modo no admitido: "${m.v}" (usa "r" para leer, "w" para escribir desde cero o "a" para agregar al final)`, m);
+    }
+    if (is(',')) fail('open recibe el nombre y el modo (nada más, en estos ejercicios)', peek());
+    expect(')');
+    return { path: s.v, mode: mode as FMode };
+  };
+  const openAs = (name: string, o: { path: string; mode: FMode }, t: Tok): Stmt => {
+    if (cur.params.some(q => q.name === name)) fail(`${name} es un parámetro: el archivo va en otra variable`, t);
+    const k = vars.get(name);
+    if (k && k !== 'fin' && k !== 'fout') fail(`${name} ya guarda otra cosa: el archivo va en otra variable`, t);
+    vars.set(name, o.mode === 'r' ? 'fin' : 'fout');
+    return fopen(name, o.path, o.mode);
+  };
+  /** ¿Siguen estos tokens (palabras u operadores) a partir de peek(k)? */
+  const seqAt = (k: number, ...vs: string[]) => vs.every((x, i) => is(x, k + i));
+  /** .strip() opcional (la k de donde empieza); regresa cuántos tokens ocupa. */
+  const stripAt = (k: number) => (seqAt(k, '.', 'strip', '(', ')') ? 4 : 0);
+  /** Una variable que guarda lo leído: un número o, con `s`, una palabra (una cadena que cambia). */
+  const readVar = (n: Tok, s: boolean) => {
+    if (n.t !== 'id' || KEYWORDS.has(n.v)) fail('lo leído se guarda en una variable', n);
+    if (cur.params.some(q => q.name === n.v)) fail(`${n.v} es un parámetro: guarda lo leído en otra variable`, n);
+    const k = vars.get(n.v);
+    if (k && k !== (s ? 'sbuf' : 'int')) fail(`${n.v} ya guarda ${k === 'sbuf' ? 'una palabra' : k === 'int' ? 'un número' : 'otra cosa'}: usa otra variable`, n);
+    vars.set(n.v, s ? 'sbuf' : 'int');
+    return n.v;
+  };
+  /** Cambia cada return del cuerpo de un with por: guardar el valor, cerrar el archivo y regresar (como hace with). */
+  const closeOnReturn = (ss: Stmt[], h: string): Stmt[] => ss.flatMap((s): Stmt[] => {
+    if (s.k === 'ret') {
+      if (!s.e) return [fclose(h), s];
+      const r = tmp('r');
+      return [set(r, s.e), fclose(h), ret(v(r))];
+    }
+    if (s.k === 'if') return [{ ...s, then: closeOnReturn(s.then, h), ...(s.els ? { els: closeOnReturn(s.els, h) } : {}) }];
+    if (s.k === 'while' || s.k === 'do' || s.k === 'feach') return [{ ...s, body: closeOnReturn(s.body, h) }];
+    if (s.k === 'for') return [{ ...s, body: closeOnReturn(s.body, h) }];
+    return [s];
+  });
+  const withStmt = (): Stmt[] => {
+    const t = next();
+    if (!is('open')) fail('en estos ejercicios with se usa para abrir un archivo: with open("datos.txt", "r") as ent:', peek());
+    // with open(a) as x, open(b) as y: abre los dos (en ese orden) y al salir los cierra en orden inverso.
+    const ops: Stmt[] = [], names: string[] = [];
+    for (;;) {
+      next(); const o = openArgs();
+      expect('as', ' (with open(…) as nombre:)');
+      const nt = peek(); const name = ident('el nombre de la variable del archivo');
+      ops.push(openAs(name, o, nt)); names.push(name);
+      if (!is(',')) break;
+      next();
+      if (!is('open')) fail('después de la coma va otro open(…) as nombre', peek());
+    }
+    header(' al final de la línea del with');
+    let body = suite();
+    void t;
+    for (const n of [...names].reverse()) body = [...closeOnReturn(body, n), fclose(n)];
+    return [...ops, ...body];
+  };
+  /** Las primeras líneas de for linea in h: cómo se convierte el renglón (int(linea), map(int, linea.split()) o campos = linea.split()). */
+  const lineFields = (ln: string): { names: string[]; line: FLine; pre: Stmt[] } => {
+    // x = int(linea)
+    if (peek().t === 'id' && seqAt(1, '=', 'int', '(', ln)) {
+      const k = 5 + stripAt(5);
+      if (is(')', k) && peek(k + 1).t === 'nl') { const n = next(); p += k; next(); return { names: [readVar(n, false)], line: 'exact', pre: [] }; }
+    }
+    // a, b = map(int, linea.split())
+    if (peek().t === 'id' && is(',', 1)) {
+      let k = 0; const ns: Tok[] = [];
+      while (peek(k).t === 'id' && (is(',', k + 1) || is('=', k + 1))) { ns.push(peek(k)); if (is('=', k + 1)) { k += 2; break; } k += 2; }
+      if (seqAt(k, 'map', '(', 'int', ',', ln)) {
+        let j = k + 5 + stripAt(k + 5);
+        if (seqAt(j, '.', 'split', '(', ')', ')') && peek(j + 5).t === 'nl') { p += j + 5; next(); return { names: ns.map(n => readVar(n, false)), line: 'exact', pre: [] }; }
+      }
+      if (peek(k).t === 'id' && peek(k).v === ln && is('.', k + 1)) fail(`${ns.map(n => n.v).join(', ')} = ${ln}.split() deja palabras, no números: separa el renglón en campos (campos = ${ln}.split()) y convierte cada número con int(campos[1])`, peek(k));
+    }
+    // campos = linea.split(), y después n = campos[0] o x = int(campos[1])
+    if (peek().t === 'id' && seqAt(1, '=', ln)) {
+      const j = 3 + stripAt(3);
+      if (seqAt(j, '.', 'split', '(', ')') && peek(j + 4).t === 'nl') {
+        const ct = next(); const cname = ct.v; p += j + 3; next();
+        if (cur.params.some(q => q.name === cname) || vars.has(cname)) fail(`${cname} ya se usa: los campos van en otra variable`, ct);
+        const names: string[] = [];
+        for (;;) {
+          const n = peek();
+          if (!(n.t === 'id' && is('=', 1))) break;
+          let k = 2, asInt = false;
+          if (seqAt(2, 'int', '(')) { asInt = true; k = 4; }
+          if (!(peek(k).t === 'id' && peek(k).v === cname && is('[', k + 1) && peek(k + 2).t === 'num' && is(']', k + 3))) break;
+          const idx = Number(peek(k + 2).v);
+          if (asInt && !is(')', k + 4)) break;
+          const end = k + 4 + (asInt ? 1 : 0);
+          if (peek(end).t !== 'nl') break;
+          if (idx !== names.length) fail(`toma los campos en orden, empezando por ${cname}[${names.length}]`, peek(k + 2));
+          names.push(readVar(n, !asInt));
+          p += end; next();
+        }
+        if (!names.length) fail(`después de ${cname} = ${ln}.split() toma cada campo en su variable: nombre = ${cname}[0], nota = int(${cname}[1])`, peek());
+        vars.set(cname, 'fields');
+        return { names, line: 'prefix', pre: [] };
+      }
+    }
+    return { names: [], line: 'prefix', pre: [] };
+  };
+  /** for linea in h: (ya leído «for linea in»). */
+  const forLines = (ln: Tok, h: string): Stmt[] => {
+    if (fileVar(h) !== 'fin') fail(`${h} se abrió para escribir: no se puede leer`, peek());
+    header(' al final de la línea del for');
+    if (peek().t !== 'nl') fail('el cuerpo del for va en las líneas siguientes, con sangría', peek());
+    next(); if (peek().t !== 'indent') fail('se esperaba un bloque con sangría después de «:»'); next();
+    if (vars.has(ln.v) || cur.params.some(q => q.name === ln.v)) fail(`${ln.v} ya se usa: el renglón va en otra variable`, ln);
+    vars.set(ln.v, 'line');
+    curInfo.loops = true; loopDepth++;
+    const f = lineFields(ln.v);
+    // Sin conversión al principio: cada renglón es un número, que se usa como int(linea) en el cuerpo.
+    if (!f.names.length) { const n = tmp('linea'); lineInt.set(ln.v, n); f.names = [n]; f.line = 'exact'; }
+    const body: Stmt[] = [...f.pre];
+    while (peek().t !== 'dedent' && peek().t !== 'eof') body.push(...statement());
+    if (peek().t === 'dedent') next();
+    loopDepth--;
+    vars.delete(ln.v); lineInt.delete(ln.v);
+    return [{ k: 'feach', h, names: f.names, body, line: f.line }];
+  };
+  /** Instrucciones con un archivo: abrir, leer un renglón, escribir y cerrar; null si no es una de ellas. */
+  const fileStmtPy = (): Stmt[] | null => {
+    const t = peek();
+    if (is('with')) return withStmt();
+    if (t.t !== 'id') return null;
+    // h = open("datos.txt", "r")
+    if (seqAt(1, '=', 'open', '(')) { next(); next(); next(); const o = openArgs(); endLine(); return [openAs(t.v, o, t)]; }
+    // x = int(h.readline())
+    if (seqAt(1, '=', 'int', '(') && peek(4).t === 'id' && fileVar(peek(4).v) && seqAt(5, '.', 'readline', '(', ')')) {
+      const h = peek(4).v; if (fileVar(h) !== 'fin') fail(`${h} se abrió para escribir: no se puede leer`, peek(4));
+      const k = 9 + stripAt(9);
+      if (!is(')', k)) fail('se esperaba x = int(h.readline())', peek(k));
+      const n = next(); p += k; endLine();
+      return [{ k: 'fread', h, names: [readVar(n, false)], line: 'exact' }];
+    }
+    // a, b = map(int, h.readline().split())
+    if (is(',', 1)) {
+      let k = 0; const ns: Tok[] = [];
+      while (peek(k).t === 'id' && (is(',', k + 1) || is('=', k + 1))) { ns.push(peek(k)); if (is('=', k + 1)) { k += 2; break; } k += 2; }
+      if (seqAt(k, 'map', '(', 'int', ',') && peek(k + 4).t === 'id' && fileVar(peek(k + 4).v) && seqAt(k + 5, '.', 'readline', '(', ')')) {
+        const h = peek(k + 4).v; if (fileVar(h) !== 'fin') fail(`${h} se abrió para escribir: no se puede leer`, peek(k + 4));
+        const j = k + 9 + stripAt(k + 9);
+        if (!seqAt(j, '.', 'split', '(', ')', ')')) fail('se esperaba a, b = map(int, h.readline().split())', peek(j));
+        p += j + 5; endLine();
+        return [{ k: 'fread', h, names: ns.map(n => readVar(n, false)), line: 'exact' }];
+      }
+    }
+    // h.write(…), h.close()
+    if (fileVar(t.v) && is('.', 1)) {
+      next(); next(); const mt = peek(); const m = ident('un método del archivo');
+      if (m === 'close') { expect('('); expect(')'); endLine(); return [fclose(t.v)]; }
+      if (m === 'write') {
+        if (fileVar(t.v) !== 'fout') fail(`${t.v} se abrió para leer: no se puede escribir en él`, mt);
+        expect('(');
+        const x = orExpr();
+        if (x.t !== 'str') fail(x.t === 'int' || x.t === 'bool' ? `write escribe texto: convierte el número, como ${t.v}.write(str(x) + "\\n") o ${t.v}.write(f"{x}\\n")` : 'write escribe texto', x.tok);
+        expect(')'); endLine();
+        return emitSegs(x.segs!, '', t.v);
+      }
+      if (m === 'readline' || m === 'read' || m === 'readlines') fail(m === 'readline' ? `${t.v}.readline() es un valor: x = int(${t.v}.readline())` : `en estos ejercicios se lee renglón por renglón: for linea in ${t.v}: o int(${t.v}.readline())`, mt);
+      if (m === 'writelines') fail(`en estos ejercicios se escribe con ${t.v}.write(…) o con print(…, file=${t.v})`, mt);
+      return fail(`${t.v}.${m} no se admite`, mt);
+    }
+    return null;
+  };
+
   const forStmt = (): Stmt[] => {
     const vt = peek();
     const name = ident('la variable del for');
     if (is(',')) fail('el for recorre con una sola variable', peek());
     expect('in', ' en el for');
+    if (peek().t === 'id' && fileVar(peek().v) && is(':', 1)) return forLines(vt, next().v);
     curInfo.loops = true;
     if (cur.params.find(q => q.name === name)?.t === 'arr' || vars.get(name) === 'arr') fail(`${name} es una lista`, vt);
     if (is('range')) {
@@ -1095,6 +1300,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     if (t.t === 'indent') fail('sangría inesperada');
     if (t.t === 'nl') { next(); return []; }
     if (is('pass')) { next(); endLine(); return []; }
+    const fs = fileStmtPy(); if (fs) return fs;
     if (is('if')) { next(); return ifStmt(); }
     if (is('elif') || is('else')) fail(`${t.v} sin un if antes (¿la sangría es la misma que la del if?)`);
     if (is('while')) {
@@ -1122,7 +1328,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     if (is('def')) fail('las funciones se definen sin sangría, una después de otra (no dentro de otra)', t);
     if (is('print') && is('(', 1)) { next(); return printStmt(); }
     if (is('class')) fail('las clases se definen sin sangría, fuera de las funciones', t);
-    if (['global', 'nonlocal', 'import', 'from', 'try', 'with', 'lambda', 'del', 'match'].includes(t.v) && t.t === 'id') fail(`${t.v} no se admite en estos ejercicios`, t);
+    if (['global', 'nonlocal', 'import', 'from', 'try', 'lambda', 'del', 'match'].includes(t.v) && t.t === 'id') fail(`${t.v} no se admite en estos ejercicios`, t);
     // Asignación múltiple: a, b = b, a + b (los valores se calculan antes de asignar).
     if (t.t === 'id' && multiTarget()) {
       const targets: E[] = [];
@@ -1186,6 +1392,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     const chars = [...vars].filter(([n, k]) => k === 'char' && !d.sig.params.some(q => q.name === n)).map(([n]) => [n] as [string]);
     const nodes = [...vars].filter(([n, k]) => k === 'nptr' && !d.sig.params.some(q => q.name === n)).map(([n]) => pdecl(vst.get(n)!, n));
     const bufs = [...vars].filter(([, k]) => k === 'str').map(([n]): Stmt => ({ k: 'arr', name: n, size: BUF }));
+    const words = [...vars].filter(([, k]) => k === 'sbuf').map(([n]) => sbuf(n, '', 100));
     for (const { sel, at0 } of pending) {
       let chain: Stmt[] = [];
       pieces.forEach((pc, i) => { chain = [{ k: 'if', c: bin('==', at0, int(i + 1)), then: emitSegsRaw([{ lit: pc }]), ...(chain.length ? { els: chain } : {}) }]; });
@@ -1193,7 +1400,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     }
     const ps: [ParamTy, string, string?][] = d.sig.params.map((q): [ParamTy, string, string?] => q.t === 'st' ? ['S', q.name, q.st] : q.t === 'starr' ? ['S[]', q.name, q.st] : q.t === 'nptr' ? ['P', q.name, q.st]
       : [q.t === 'arr' ? 'int[]' : q.t === 'mat' ? 'int[][]' : q.t === 'str' ? 'string' : q.t === 'char' ? 'char' : 'int', q.name]);
-    const fbody = [...(locals.length ? [decl('int', ...locals)] : []), ...(chars.length ? [decl('char', ...chars)] : []), ...nodes, ...bufs, ...body];
+    const fbody = [...(locals.length ? [decl('int', ...locals)] : []), ...(chars.length ? [decl('char', ...chars)] : []), ...nodes, ...bufs, ...words, ...body];
     if (d.sig.ret === 'ptr') return { ...fn(d.sig.name, 'void', ps, fbody), ret: 'P' as const, rst: d.sig.rst };
     return fn(d.sig.name, d.sig.ret === 'void' ? 'void' : 'int', ps, fbody);
   });

@@ -13,6 +13,8 @@
 // con el búfer y el renglón que sigue al leer, el contenido final de salida.txt y el error de leer antes de cerrar.
 // 0.66.0: archivos binarios (solo C y C++). Los registros con sus bytes en el enunciado y en el rastreo, la trampa
 // de escribir sin regresar, la nota en la pestaña de Java y un error de fb-errors.
+// 0.67.0: escribir una función con archivos (fa-write), calificada con casos de prueba que crean los archivos: el
+// error de > en lugar de >= en C, la solución en C y en Python (with con dos archivos) y la tabla de las pruebas.
 import { test, expect } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
@@ -24,7 +26,7 @@ test('la página de Programación 2 muestra sus diez temas', async ({ page }) =>
   await expect(page.locator('.home-title')).toHaveText('Programación 2', { timeout: 20_000 });
   await expect(page.locator('.topic-card')).toHaveCount(10);
   await expect(page.locator('.topic-card').nth(9)).toContainText('Archivos binarios');
-  await expect(page.locator('.subj-badge')).toHaveText('10 temas · 31 tipos');
+  await expect(page.locator('.subj-badge')).toHaveText('10 temas · 32 tipos');
   await expect(page.locator('.topic-card').nth(8)).toContainText('Archivos de texto');
   await expect(page.locator('.topic-card').nth(7)).toContainText('Árboles binarios de búsqueda');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Pilas y colas');
@@ -412,6 +414,37 @@ test('archivos: el contenido final de salida.txt y el error de leer antes de cer
   await expect(feedback(page)).toHaveClass(/correct/);
   await page.getByRole('button', { name: /Solución/ }).click();
   await expect(page.locator('.solution')).toContainText('solo ve los renglones que ya estaban');
+  await axe(page);
+});
+
+test('escribir funciones con archivos: los aprobados en C y en Python, calificados con casos de prueba', async ({ page }) => {
+  test.setTimeout(90_000);
+  const id = 'fa-write/3/2';
+  const a = exOf(id).answer;
+  if (a.kind !== 'code' || a.fn !== 'aprobados' || !a.io) throw new Error('se esperaba la función aprobados');
+  await openExercise(page, id);
+  await expect(page.locator('.statement')).toContainText('datos.txt');
+  const ta = page.locator('textarea.code-input');
+  await expect(ta).toHaveValue(a.starter.c);
+  const head = 'int aprobados(int minimo) {\n    \n}';
+  const body = (cmp: string) => `int aprobados(int minimo) {\n    int nota, n = 0;\n    char nombre[20];\n    FILE *ent = fopen("datos.txt", "r");\n    FILE *sal = fopen("aprobados.txt", "w");\n    while (fscanf(ent, "%s %d", nombre, &nota) == 2) {\n        if (nota ${cmp} minimo) {\n            fprintf(sal, "%s\\n", nombre);\n            n++;\n        }\n    }\n    fclose(ent);\n    fclose(sal);\n    return n;\n}`;
+  await ta.fill(a.starter.c.replace(head, body('>')));
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/, { timeout: 20_000 });
+  await expect(feedback(page)).toContainText('datos.txt');
+  await ta.fill(a.starter.c.replace(head, body('>=')));
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/, { timeout: 20_000 });
+  const tabs = page.getByRole('tablist', { name: 'Lenguaje de tu código' });
+  await tabs.getByRole('tab', { name: 'Python' }).click();
+  await expect(ta).toHaveValue(a.starter.py!);
+  await ta.fill('def aprobados(minimo):\n    n = 0\n    with open("datos.txt") as ent, open("aprobados.txt", "w") as sal:\n        for linea in ent:\n            campos = linea.split()\n            nombre = campos[0]\n            nota = int(campos[1])\n            if nota >= minimo:\n                print(nombre, file=sal)\n                n += 1\n    return n\n');
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/, { timeout: 20_000 });
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution table').last()).toContainText('datos.txt al empezar');
+  await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
 });
 

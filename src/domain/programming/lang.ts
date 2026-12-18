@@ -194,12 +194,12 @@ export type Stmt =
    * lee un renglón con un entero por cada nombre: fscanf(h, "%d %d", &a, &b); h >> a >> b; a = h.nextInt(); …
    * Con `rec` (0.66.0, archivo binario), lee una estructura completa: fread(&p, sizeof(struct P), 1, h); h.read((char *) &p, sizeof(P)).
    */
-  | { k: 'fread'; h: string; names: string[]; rec?: FRec }
+  | { k: 'fread'; h: string; names: string[]; rec?: FRec; /** renglón completo (Python del alumno, 0.67.0) */ line?: FLine }
   /**
    * mientras quede un renglón: lo lee en `names` y ejecuta el cuerpo (while (fscanf(…) == 1), while (h >> x), for linea in h).
    * Con `rec` (0.66.0), mientras se lea una estructura completa: while (fread(&p, …, 1, h) == 1), while (h.read(…)).
    */
-  | { k: 'feach'; h: string; names: string[]; body: Stmt[]; rec?: FRec }
+  | { k: 'feach'; h: string; names: string[]; body: Stmt[]; rec?: FRec; line?: FLine }
   /** escribe una estructura completa en un archivo binario (0.66.0): fwrite(&p, sizeof(struct P), 1, h); h.write((char *) &p, sizeof(P)) */
   | { k: 'fwrite'; h: string; rec: FRec }
   /**
@@ -207,6 +207,12 @@ export type Stmt =
    * de leer) o seekp (antes de escribir, `w`).
    */
   | { k: 'fseek'; h: string; e: Expr; from: 'set' | 'cur' | 'end'; w?: boolean };
+/**
+ * Lectura por renglón del código del alumno en Python (0.67.0): cada lectura toma un renglón completo (readline, o una
+ * vuelta de for linea in h). 'exact': deben ser justo esos valores (int(linea), map(int, linea.split())); 'prefix':
+ * los primeros del renglón (campos[0], campos[1]…), y el resto se ignora.
+ */
+export type FLine = 'exact' | 'prefix';
 /** La estructura que se lee o se escribe en un archivo binario: la variable (o el elemento de un arreglo) y su tipo. */
 export interface FRec { o: ORef; st: string }
 /** Modo de un archivo: leer, escribir (desde cero) o agregar al final; `u` (0.66.0, solo binario, "r+b"): leer y modificar. */
@@ -1172,8 +1178,23 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
    * Un renglón con un entero por nombre. Los listados generados leen siempre renglones completos (Python y Rust leen
    * por renglón); el código del alumno (lenient) lee número por número, como fscanf, >> y nextInt.
    */
-  const readLine = (o: OpenFile, names: string[]) => {
+  const readLine = (o: OpenFile, names: string[], line?: FLine) => {
     const t = disk.get(o.path) ?? '';
+    if (line) {
+      if (!skipWs(o)) bad(`se lee después del fin de ${o.path}`);
+      let e = t.indexOf('\n', o.pos); if (e < 0) e = t.length;
+      const fields = t.slice(o.pos, e).trim().split(/\s+/);
+      if (fields.length < names.length) bad('el renglón tiene menos valores de los que se leen');
+      if (line === 'exact' && fields.length > names.length) bad('el renglón tiene más valores de los que se leen');
+      names.forEach((n, i) => {
+        if (capOf.has(n) && strs.has(n)) { strSet(n, fields[i]); return; }
+        if (types.get(n) !== 'int') bad('solo se leen enteros (o palabras, en una cadena) de un archivo');
+        if (!/^-?\d+$/.test(fields[i])) bad(`${o.path} tiene algo que no es un número entero`);
+        store(n, { t: 'int', v: Q.of(BigInt(fields[i])) });
+      });
+      o.pos = Math.min(e + 1, t.length);
+      return;
+    }
     if (!opts.lenient) { skipWs(o); if (o.pos > 0 && t[o.pos - 1] !== '\n') bad('se lee a la mitad de un renglón'); }
     for (const n of names) {
       if (capOf.has(n) && strs.has(n)) {
@@ -1714,7 +1735,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           break;
         }
         case 'fclose': { const o0 = fhs.get(s.h); closeFile(fh(s.h, o0?.mode === 'r' || o0?.mode === 'u' ? 'r' : 'w', !!o0?.bin)); break; }
-        case 'fread': if (s.rec) readRec(fh(s.h, 'r', true), s.rec); else readLine(fh(s.h, 'r'), s.names); break;
+        case 'fread': if (s.rec) readRec(fh(s.h, 'r', true), s.rec); else readLine(fh(s.h, 'r'), s.names, s.line); break;
         case 'fwrite': writeRec(fh(s.h, 'w', true), s.rec); break;
         case 'fseek': evRoot(() => {
           const o = fh(s.h, 'r', true);
@@ -1763,7 +1784,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
             const more = skipWs(o);
             if (hook) hook({ k: 'cond', s, value: more, reads: [] }, stackNow, out, heapView, filesNow);
             if (!more) break;
-            readLine(o, s.names);
+            readLine(o, s.names, s.line);
             if (hook) hook({ k: 'run', s }, stackNow, out, heapView, filesNow);
             const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
             if (++count > maxSteps) bad('demasiados pasos');
@@ -1799,7 +1820,9 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           if (/[^\x20-\x7e]/.test(s.value) || /["\\]/.test(s.value)) bad('la cadena debe ser ASCII imprimible, sin comillas ni barras');
           if (s.cap !== undefined) {
             if (s.cap < 2 || s.cap > 100) bad('tamaño de cadena inválido');
-            if (strs.has(s.name)) bad(`${s.name} ya está declarada`);
+            // Declarada dentro de un ciclo, se vuelve a crear en cada vuelta (las declaraciones repetidas en el mismo
+            // bloque ya las rechaza el analizador).
+            if (strs.has(s.name) && capOf.get(s.name) !== s.cap) bad(`${s.name} ya está declarada`);
             capOf.set(s.name, s.cap); strs.set(s.name, UNSET);
             if (s.value !== '') strSet(s.name, s.value);
             break;

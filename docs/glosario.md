@@ -863,6 +863,7 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
 - $\texttt{"r" "w" "a"}$ — **Modo de apertura de un archivo.** Con "r" el archivo se lee desde el principio (y debe existir). Con "w" se escribe: el archivo queda vacío en cuanto se abre, y si no existe se crea. Con "a" también se escribe, pero se conserva lo que tenía y lo nuevo va al final.
 - $\text{búfer}$ — **Búfer de un archivo.** Memoria donde se junta lo que se escribe en un archivo abierto. Llega al disco al cerrar el archivo (o cuando el búfer se llena): quien lee el archivo antes de cerrarlo no ve lo que se escribió.
 - $\text{fin de archivo}$ — **Fin del archivo.** Cuando ya se leyeron todos los renglones, la siguiente lectura no encuentra nada. Un ciclo que lee hasta el final se detiene ahí; leer de más es un error.
+- $f(\ldots)~\text{con}~\texttt{datos.txt}\to r$ — **Caso de prueba con archivos.** La llamada, con los archivos que existen al empezar (cada renglón separado por una diagonal, `3 / 5 / 8`), y después de la flecha lo que debe regresar la función y cómo debe quedar cada archivo que escribe (`salida.txt: 5 / 8`; `(vacío)` si no tiene nada).
 
 ## Archivos binarios
 

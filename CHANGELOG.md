@@ -6,6 +6,25 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.67.0] — 2026-12-18
+
+**Programación 2: fin de la Unidad 5: escribir funciones con archivos.** Un tipo nuevo (261 tipos en 66 temas): la función abre los archivos por su nombre y se califica con casos de prueba que crean los archivos antes de llamarla y revisan, renglón por renglón, lo que deja en los que escribe.
+
+### Añadido
+
+- **Escribir funciones con archivos** (`fa-write`, en el tema de archivos de texto), en C, C++, Java y Python: sumar los números de `datos.txt`, contar los mayores que `k` y el máximo con negativos (básico y normal); copiar a `salida.txt` los mayores que `k`, escribir una tabla de cuadrados y los nombres de los aprobados (intermedio); el total de cada registro, agregar al final de `resumen.txt` con `"a"` sin borrar lo anterior y repartir en `pares.txt` e `impares.txt` (difícil). Entre los casos hay un archivo vacío y, donde importa, un archivo de salida que ya tenía algo.
+- **Casos de prueba con archivos:** cada caso dice qué archivos existen al empezar. En la solución, el `main` crea los archivos de cada ejemplo, llama a la función y después imprime cada archivo escrito bajo `--- salida.txt ---`; la tabla de las pruebas tiene una columna por archivo de entrada.
+- **Los lectores de código entienden los archivos.** En C: `FILE *`, `fopen`, `fscanf` (todo el renglón o un valor a la vez), `fprintf`, `fclose` y `char nombre[20]`. En C++: `ifstream`/`ofstream` (con `ios::app`), `>>`, `<<`, `endl` y `string`. En Java: `Scanner` con `hasNextInt`/`hasNext` y `nextInt`/`next`, `PrintWriter` (sobre `FileWriter`, con `true` para agregar, o con el nombre del archivo), `throws IOException` e `import`. En Python: `open` o `with` (también con dos archivos), `for linea in archivo` con `int(linea)`, `map(int, linea.split())` o `campos = linea.split()`, `int(archivo.readline())`, `write` y `print(..., file=...)`.
+- **Mensajes para archivos:** el caso que falla con el contenido de sus archivos y si falló el valor devuelto o un archivo (con el contenido esperado y el que quedó); también si la función no crea un archivo, no lo cierra, sigue leyendo después del final, escribe en uno abierto para leer o imprime en la pantalla lo que debía ir al archivo. Si solo fallan los saltos de línea (todo en un renglón), la respuesta es parcial. Con `open` dentro de una expresión, `sum` o `readlines` en Python, el mensaje dice cómo escribirlo.
+- En Rust se muestra la solución completa, pero la función no se califica (el editor todavía no lee `BufReader` y sus `Result`); la pestaña lo explica.
+- La verificación con compiladores reales ejecuta los programas de prueba de `fa-write` en los cinco lenguajes, cada uno en su propia carpeta.
+- Pruebas de los lectores con archivos, de la calificación (soluciones aceptadas, errores típicos rechazados con su mensaje) y en el navegador (`programacion2.spec.ts`).
+
+### Cambiado
+
+- En el intérprete, una cadena declarada dentro de un ciclo (`String nombre = ent.next();`) se vuelve a crear en cada vuelta; antes la segunda vuelta la daba por declarada dos veces.
+- El temario de Programación 2 cierra la Unidad 5 con la escritura de funciones con archivos.
+
 ## [0.66.0] — 2026-12-17
 
 **Programación 2: Unidad 5, segunda parte: registros con nombres y archivos binarios.** Un tema y cuatro tipos nuevos (260 tipos en 66 temas). En el rastreo, cada archivo binario es una tabla con sus registros, sus bytes y la posición de quien lo lee.
@@ -1813,7 +1832,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.66.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.67.0...HEAD
+[0.67.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.66.0...v0.67.0
 [0.66.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.65.0...v0.66.0
 [0.65.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.64.0...v0.65.0
 [0.64.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.63.0...v0.64.0

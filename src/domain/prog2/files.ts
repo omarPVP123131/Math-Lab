@@ -13,6 +13,7 @@
 // Lo escrito queda en el búfer y llega al disco al cerrar el archivo, como en los cinco lenguajes con archivos
 // pequeños; el rastreo muestra cada archivo con sus renglones, el búfer y quién lo tiene abierto. Los programas se
 // arman directamente con el árbol de sintaxis (fopen, fprint, fread, feach, fclose).
+import { faWrite } from './fwrite';
 import type { ChoiceOption, CodeListing, Exercise, FileView, Generator, Step, TableSpec, Tier } from '../types';
 import type { Rng } from '../rng';
 import { meta } from '../shared';
@@ -604,4 +605,4 @@ export const faNames: Generator = {
   generateBasic(r, seed) { return retry(() => traceEx(meta(this, seed, 1), filterNames(r))); },
 };
 
-export const filesGenerators: readonly Generator[] = [faTrace, faFile, faErrors, faNames];
+export const filesGenerators: readonly Generator[] = [faTrace, faFile, faErrors, faNames, faWrite];

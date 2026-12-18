@@ -7,8 +7,8 @@ import { setCodeChecker, type CheckResult } from './check';
 import { parseProgram, CodeError, type Parsed } from '../domain/programming/parse';
 import { parsePython } from '../domain/programming/parse-py';
 import { parseRust } from '../domain/programming/parse-rs';
-import { callText, isTreeSt, runTest, rustSignature } from '../domain/programming/harness';
-import { signature } from '../domain/programming/writing/lib';
+import { callText, caseText, fileSections, isTreeSt, runTest, rustSignature } from '../domain/programming/harness';
+import { ioParts, signature } from '../domain/programming/writing/lib';
 import { HeapError, InvalidProgram } from '../domain/programming/lang';
 import { normalizeOutput } from './output';
 
@@ -59,6 +59,15 @@ function runtimeReason(m: string, lang: CodeLang): string {
   if (/^campo sin valor: /.test(m)) return `lee el campo ${m.slice(17)} de un nodo nuevo antes de darle un valor`;
   if (/^índice fuera de/.test(m)) return `se sale del arreglo (${m})`;
   if (/termina sin return$/.test(m)) return `${m.replace(/ termina sin return$/, '')} llega al final sin return`;
+  // Archivos (0.67.0), en los términos de cada lenguaje.
+  const close = lang === 'c' ? 'fclose' : lang === 'java' ? 'close()' : lang === 'py' ? 'close() (o usa with)' : 'close()';
+  if (/ termina sin cerrar /.test(m)) return `termina sin cerrar ${m.replace(/^.* termina sin cerrar /, '')}: ciérralo con ${close} antes de terminar (lo escrito llega al archivo al cerrarlo)`;
+  if (/^se lee después del fin de /.test(m)) return `sigue leyendo cuando ya no hay nada en ${m.slice(26)}: lee en la condición del ciclo, para que se detenga al llegar al final${lang === 'java' ? ' (while (ent.hasNextInt()))' : lang === 'c' ? ' (while (fscanf(…) == 1))' : lang === 'cpp' ? ' (while (ent >> x))' : ''}`;
+  if (/^el archivo .* no existe$/.test(m)) return `abre ${m.slice(11, -10)} para leer, pero ese archivo no existe: revisa el nombre`;
+  if (/ se abrió para leer y se intenta escribir$/.test(m)) return `escribe en ${m.replace(/ se abrió.*$/, '')}, pero lo abrió para leer`;
+  if (/ se abrió para escribir y se intenta leer$/.test(m)) return `lee de ${m.replace(/ se abrió.*$/, '')}, pero lo abrió para escribir`;
+  if (/^se escribe demasiado/.test(m)) return 'escribe demasiado en un archivo (¿un ciclo que no termina?)';
+  if (m === 'lee del teclado y de un archivo') return 'lee del teclado: los datos están en el archivo';
   return m;
 }
 
@@ -126,11 +135,19 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
   let first: string | null = null;
   let leak: string | null = null;
   for (const t of tests) {
-    const call = callText(spec, t);
+    const call = spec.io ? caseText(spec, t) : callText(spec, t);
     let out: string;
+    let screen = '';
     try {
       const r = runTest(p.funcs, spec, t, true, lang === 'py', share);
       out = r.out;
+      if (spec.io) {
+        // Con archivos: lo que devolvió (o imprimió) y, debajo, lo que dejó en cada archivo que se revisa.
+        const fs = fileSections(spec, r.files ?? new Map());
+        if (fs.missing) { first ??= `Con \`${call}\` tu función no crea \`${fs.missing}\`: ábrelo para escribir aunque no tenga nada que guardar.`; continue; }
+        screen = out.replace(/\n+$/, '');
+        out = `${screen}${out.trim() ? '\n' : ''}${fs.text}`;
+      }
       // En C y C++ un nodo que queda sin ningún apuntador y sin liberar es memoria perdida (una fuga).
       if ((lang === 'c' || lang === 'cpp') && r.lost?.length) leak ??= call;
     } catch (e) {
@@ -145,6 +162,18 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
     if (got === exp) { passed++; continue; }
     if (got.replace(/\s+/g, '') === exp.replace(/\s+/g, '')) spaceOnly++;
     if (first) continue;
+    if (spec.io) {
+      // El primer resultado distinto: el valor devuelto o el contenido de un archivo.
+      // Lo que imprime en la pantalla, aparte del valor devuelto (el programa de prueba imprime ese valor).
+      const extra = screen === '' ? [] : screen.split('\n').slice(0, spec.ret === 'void' ? undefined : -1);
+      if (extra.length) { first = `Con \`${call}\` tu función imprime \`${shown(extra.join('\n'))}\` en la pantalla: el resultado va ${spec.ret === 'void' ? 'en los archivos' : 'en los archivos y en el return'}, sin imprimir nada.`; continue; }
+      const e = ioParts(spec, exp), g = ioParts(spec, got);
+      const bad = e.files.findIndex(([, x], k) => x !== g.files[k]?.[1]);
+      first = e.ret !== null && e.ret !== g.ret ? `Con \`${call}\` debe devolver \`${shown(e.ret)}\` y tu función devuelve \`${shown(g.ret ?? '')}\`.`
+        : bad >= 0 ? `Con \`${call}\`, \`${e.files[bad][0]}\` debe quedar con \`${shown(e.files[bad][1]).replace('(nada)', '(vacío)')}\` y queda con \`${shown(g.files[bad]?.[1] ?? '').replace('(nada)', '(vacío)')}\`.`
+        : `Con \`${call}\` la salida debe ser \`${shown(exp)}\` y la tuya es \`${shown(got)}\`.`;
+      continue;
+    }
     if (spec.mode === 'ret') first = `Con \`${call}\` debe devolver \`${shown(exp)}\` y tu función devuelve \`${shown(got)}\`.`;
     else if (spec.mode === 'arr') {
       // Una matriz se imprime renglón por renglón (después del valor devuelto, si lo hay); una estructura, con
