@@ -101,7 +101,7 @@ function make(base: Base, r: Rng, correct: Head, wrong: { h: Head; out: string |
   // Listado con el encabezado en blanco: se genera con la opción correcta y se sustituye su texto.
   const code = withOther(listing(prog(correct), true), other);
   const blank = headText(correct, true);
-  for (const k of LANGS) code[k] = code[k].replace(`for (${blank})`, `for (${BLANK})`);
+  for (const k of LANGS) code[k] = code[k]!.replace(`for (${blank})`, `for (${BLANK})`);
   const steps: Step[] = [
     langStep({ text: `Se prueba cada opción: el ${c('for')} inicializa una vez, evalúa la condición antes de cada vuelta y actualiza al final de cada una.`, table: { head: ['Opción', 'Encabezado', 'Imprime'], rows: all.map((o, i) => [options[i].id + ')', options[i].label, show(o.out)]) } }, 1, other,
       () => 'Se prueba cada opción en su lugar del programa: lo que imprime depende del primer valor, de hasta dónde llega el ciclo y del paso.', 2),

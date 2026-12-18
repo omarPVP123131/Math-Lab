@@ -63,7 +63,7 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
   const l = listing([decl('int', ['x', int(3)]), print(true, 'x = ', v('x'))], true);
   ok(l.c.includes('printf("x = %d\\n", x);') && l.c.includes('#include <stdio.h>'), 'listado en C', l.c);
   ok(l.cpp.includes('cout << "x = " << x << endl;'), 'listado en C++', l.cpp);
-  ok(l.java.includes('System.out.println("x = " + x);') && l.java.includes('public class Main'), 'listado en Java', l.java);
+  ok(l.java!.includes('System.out.println("x = " + x);') && l.java!.includes('public class Main'), 'listado en Java', l.java);
 }
 // Verificación de la salida.
 {
@@ -87,11 +87,11 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
   ok(r.calls.length === 7 && r.calls[6].depth === 6 && r.calls[1].ret?.t === 'int', 'tabla de llamadas', r.calls.length);
   const L = listingOf(p);
   ok(L.c.includes('void duplica(int x) {') && L.c.indexOf('int fact(int n)') < L.c.indexOf('int main(void)'), 'C: funciones antes de main');
-  ok(L.java.includes('    static int fact(int n) {') && L.java.includes('System.out.println(fact(6));'), 'Java: métodos static');
+  ok(L.java!.includes('    static int fact(int n) {') && L.java!.includes('System.out.println(fact(6));'), 'Java: métodos static');
   ok(L.cpp.includes('cout << fact(6) << endl;'), 'C++: llamada en cout');
   const noArgs = fn('cinco', 'int', [], [ret(int(5))]);
   const q = listingOf({ funcs: [noArgs], main: [print(true, call('cinco'))] });
-  ok(q.c.includes('int cinco(void)') && q.cpp.includes('int cinco()') && q.java.includes('static int cinco()'), 'función sin parámetros');
+  ok(q.c.includes('int cinco(void)') && q.cpp.includes('int cinco()') && q.java!.includes('static int cinco()'), 'función sin parámetros');
   const loud = fn('f', 'int', [['int', 'n']], [print(false, v('n'), ' '), ret(v('n'))]);
   const rejects = (prog: Program, msg: string, name: string) => { try { run(prog); ok(false, name, 'no se rechazó'); } catch (e) { ok((e as Error).message.includes(msg), name, (e as Error).message); } };
   rejects({ funcs: [loud], main: [print(true, call('f', int(1)))] }, 'dentro de una impresión', 'una función que imprime dentro de cout/printf');
@@ -129,9 +129,9 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
   const L = listingOf(q);
   ok(L.c.includes('#include <string.h>') && L.c.includes('char s[] = "hola";') && L.c.includes('int n = strlen(s);') && L.c.includes('printf("%c %d\\n", s[n - 1], s[0] - \'a\');'), 'cadena en C', L.c);
   ok(L.cpp.includes('#include <string>') && L.cpp.includes('string s = "hola";') && L.cpp.includes('int n = s.length();'), 'cadena en C++', L.cpp);
-  ok(L.java.includes('String s = "hola";') && L.java.includes('s.charAt(n - 1)') && L.java.includes("(s.charAt(0) - 'a')"), 'cadena en Java', L.java);
+  ok(L.java!.includes('String s = "hola";') && L.java!.includes('s.charAt(n - 1)') && L.java!.includes("(s.charAt(0) - 'a')"), 'cadena en Java', L.java);
   const z = listingOf({ funcs: [], main: [zeros('f', 26), print(true, at('f', int(0)))] });
-  ok(z.c.includes('int f[26] = {0};') && z.java.includes('int[] f = new int[26];'), 'arreglo de ceros en cada lenguaje');
+  ok(z.c.includes('int f[26] = {0};') && z.java!.includes('int[] f = new int[26];'), 'arreglo de ceros en cada lenguaje');
 }
 
 // Matrices: se comparten como los arreglos, cada índice se revisa con su propio límite (m[0][cols] está fuera
@@ -148,7 +148,7 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
   rejects({ funcs: [uno], main: [mat('m', [[1, 2], [3, 4]]), exec('uno', v('m'), int(2))] }, 'columnas', 'matriz de otro número de columnas');
   const L = listingOf(p);
   ok(L.c.includes('void uno(int m[][3], int filas)') && L.c.includes('int m[2][3] = {{1, 2, 3}, {4, 5, 6}};') && L.c.includes('int z[2][2] = {{0}};'), 'matriz en C', L.c);
-  ok(L.java.includes('static void uno(int[][] m, int filas)') && L.java.includes('int[][] m = {{1, 2, 3}, {4, 5, 6}};') && L.java.includes('int[][] z = new int[2][2];'), 'matriz en Java', L.java);
+  ok(L.java!.includes('static void uno(int[][] m, int filas)') && L.java!.includes('int[][] m = {{1, 2, 3}, {4, 5, 6}};') && L.java!.includes('int[][] z = new int[2][2];'), 'matriz en Java', L.java);
 }
 
 // Apuntadores y referencias: *p es la variable misma, p = &b cambia el destino, p == q compara direcciones; un
@@ -160,7 +160,7 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
   ok(run(p).mem[2].ptrs.p === 'a' && run(p).mem[5].ptrs.p === 'b' && run(p).mem[7].boxes.a === 17, 'tabla de memoria', run(p).mem);
   const L = listingOf(p);
   ok(L.c.includes('int *p = &a;') && L.c.includes('int *q = p;') && L.c.includes('*p += 3;') && L.c.includes('p = &b;') && L.c.includes('if (p == q)'), 'apuntadores en C', L.c);
-  ok(L.java.includes('int[] a = {5};') && L.java.includes('int[] p = a;') && L.java.includes('p[0] += 3;') && L.java.includes('p = b;') && L.java.includes('arreglo de 1 elemento'), 'apuntadores en Java', L.java);
+  ok(L.java!.includes('int[] a = {5};') && L.java!.includes('int[] p = a;') && L.java!.includes('p[0] += 3;') && L.java!.includes('p = b;') && L.java!.includes('arreglo de 1 elemento'), 'apuntadores en Java', L.java);
   const sw = fn('cambia', 'void', [['int&', 'x'], ['int', 'y']], [decl('int', ['t', rvar('x')]), rset('x', v('y')), set('y', v('t')), rstep('x')]);
   const q: Program = { funcs: [sw], main: [box('a', int(1)), decl('int', ['b', int(2)]), exec('cambia', rarg('a'), v('b')), print(true, bvar('a'), ' ', v('b'))] };
   ok(run(q).out === '3 2\n', 'parámetro por referencia y por valor');
@@ -168,7 +168,7 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
   const R = listingOf(q);
   ok(R.c.includes('void cambia(int *x, int y)') && R.c.includes('int t = *x;') && R.c.includes('(*x)++;') && R.c.includes('cambia(&a, b);'), 'referencia en C', R.c);
   ok(R.cpp.includes('void cambia(int &x, int y)') && R.cpp.includes('int t = x;') && R.cpp.includes('x++;') && R.cpp.includes('cambia(a, b);'), 'referencia en C++', R.cpp);
-  ok(R.java.includes('static void cambia(int[] x, int y)') && R.java.includes('x[0]++;') && R.java.includes('cambia(a, b);'), 'referencia en Java', R.java);
+  ok(R.java!.includes('static void cambia(int[] x, int y)') && R.java!.includes('x[0]++;') && R.java!.includes('cambia(a, b);'), 'referencia en Java', R.java);
   rejects({ funcs: [], main: [decl('int', ['a', int(1)]), ptr('p', 'a', 'addr')] }, 'variable compartida', '&a de una variable no compartida');
   rejects({ funcs: [], main: [box('a', int(1)), ptr('p', 'a', 'name')] }, 'falta el &', 'int *p = a con a entero');
   rejects({ funcs: [], main: [arr('a', [1, 2]), arr('b', [3, 4]), ptr('a', 'b', 'name', false)] }, 'no es un apuntador', 'un arreglo no se reasigna');
@@ -188,7 +188,7 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
   const L = listingOf(p);
   ok(L.c.includes('struct Punto {') && L.c.includes('struct Punto a = {3, 7};') && L.c.includes('struct Punto b = a;') && L.c.includes('struct Punto *r = &a;') && L.c.includes('r->y = 1;'), 'estructura en C', L.c);
   ok(L.cpp.includes('Punto b = a;') && L.cpp.includes('Punto &r = a;') && L.cpp.includes('r.y = 1;'), 'estructura en C++', L.cpp);
-  ok(L.java.includes('Punto a = new Punto(3, 7);') && L.java.includes('Punto b = new Punto(a.x, a.y);') && L.java.includes('Punto r = a;'), 'estructura en Java', L.java);
+  ok(L.java!.includes('Punto a = new Punto(3, 7);') && L.java!.includes('Punto b = new Punto(a.x, a.y);') && L.java!.includes('Punto r = a;'), 'estructura en Java', L.java);
   const crece = fn('crece', 'void', [['S&', 'q', 'Punto']], [fset(optr('q'), 'x', int(2), '*=')]);
   const nada = fn('nada', 'void', [['S', 'q', 'Punto']], [fset('q', 'x', int(0))]);
   const f: Program = { structs: [P], funcs: [crece, nada], main: [sdecl('Punto', 'a', [int(3), int(7)]), exec('crece', sref('a')), exec('nada', sval('a', 'Punto', true)), print(true, fld('a', 'x'))] };
@@ -196,12 +196,12 @@ ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', fa
   ok(run(f, { shareStructs: true }).out === '0\n', 'trampa: el paso por valor compartido');
   const F = listingOf(f);
   ok(F.c.includes('void crece(struct Punto *q)') && F.c.includes('crece(&a);') && F.c.includes('nada(a);'), 'parámetros de estructura en C', F.c);
-  ok(F.java.includes('nada(new Punto(a.x, a.y));'), 'copia explícita en Java', F.java);
+  ok(F.java!.includes('nada(new Punto(a.x, a.y));'), 'copia explícita en Java', F.java);
   const C = { name: 'Contador', fields: ['n'], cls: true, self: 'ct', methods: [fn('suma', 'void', [['int', 'k']], [fset(oself('ct'), 'n', v('k'), '+=')])] };
   const m: Program = { structs: [C], funcs: [], main: [sdecl('Contador', 'ct', [int(1)]), mexec('ct', 'suma', int(4)), print(true, fld('ct', 'n'))] };
   ok(run(m).out === '5\n', 'método de una clase', run(m).out);
   const M = listingOf(m);
-  ok(M.c.includes('suma(&ct, 4);') && M.cpp.includes('class Contador') && M.cpp.includes('ct.suma(4);') && M.java.includes('ct.suma(4);'), 'método en C, C++ y Java', M);
+  ok(M.c.includes('suma(&ct, 4);') && M.cpp.includes('class Contador') && M.cpp.includes('ct.suma(4);') && M.java!.includes('ct.suma(4);'), 'método en C, C++ y Java', M);
   rejects({ structs: [P], funcs: [], main: [sdecl('Punto', 'a', [int(3)])] }, '', 'faltan campos al declarar');
 }
 
@@ -231,7 +231,7 @@ for (const g of GENERATORS.filter(g => AREA_TOPICS.programming.includes(g.topic)
   ok(code, `${id}: tiene listado`);
   if (!code) continue;
   ok(code.c !== code.cpp && code.c !== code.java && code.cpp !== code.java, `${id}: el listado es distinto en cada lenguaje`);
-  ok(code.c.includes('int main(void)') && code.cpp.includes('int main()') && code.java.includes('public static void main'), `${id}: programa completo con main`);
+  ok(code.c.includes('int main(void)') && code.cpp.includes('int main()') && code.java!.includes('public static void main'), `${id}: programa completo con main`);
   // Python: o hay versión (solo ASCII, sin llaves de bloque ni punto y coma) o una razón.
   ok((code.py === undefined) !== (code.noPy === undefined), `${id}: versión en Python o la razón de que no la haya`, code.noPy);
   if (code.py !== undefined) ok(!/;\s*$/m.test(code.py) && !/[^\x00-\x7f]/.test(code.py) && !/\b(printf|cout|System\.out|int main)\b/.test(code.py), `${id}: la versión en Python parece Python`, code.py);
@@ -367,7 +367,7 @@ ok([...pyTypes.values()].filter(n => n > 0).length >= 0.75 * pyTypes.size, 'tipo
   const tr = listing([decl('int', ['a', int(7)], ['b', int(5)], ['c', int(2)]), print(true, bin('/', bin('+', v('a'), v('b')), int(3)), ' ', bin('/', v('a'), bin('*', v('b'), v('c'))), ' ', bin('/', bin('%', v('a'), int(4)), int(2)))], true, { ps: 'T' });
   ok(tr.ps!.includes('trunc((a + b) / 3), " ", trunc(a / (b * c)), " ", trunc(a MOD 4 / 2)'), 'pseudocódigo: paréntesis dentro de trunc', tr.ps);
   { let msg = ''; try { run(body, { input: [] }); } catch (e) { msg = (e as Error).message; } ok(/faltan datos de entrada/.test(msg), 'Leer sin datos: error claro', msg); }
-  ok(l.c.includes('scanf("%d", &n);') && l.cpp.includes('cin >> n;') && l.java.includes('import java.util.Scanner;') && l.java.includes('n = sc.nextInt();'), 'Leer en C, C++ y Java');
+  ok(l.c.includes('scanf("%d", &n);') && l.cpp.includes('cin >> n;') && l.java!.includes('import java.util.Scanner;') && l.java!.includes('n = sc.nextInt();'), 'Leer en C, C++ y Java');
   ok(l.py?.includes('n = int(input())') === true && l.rs?.includes('n = leer_entero();') === true && l.rs.includes('flush()'), 'Leer en Python y Rust', [l.py, l.rs]);
   // Un for cuya variable se usa después del ciclo no se escribe con Para (su valor final no es el mismo).
   const after: Stmt[] = [decl('int', ['i'], ['s', int(0)]), { k: 'for', init: set('i', int(0)), c: bin('<', v('i'), int(3)), upd: step('i'), body: [set('s', int(2), '+=')] }, print(true, v('i'), ' ', v('s'))];

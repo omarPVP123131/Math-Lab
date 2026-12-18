@@ -38,7 +38,8 @@ const lang = { c: 'C', cpp: 'C++', java: 'Java', py: 'Python', rs: 'Rust' } as c
 function codeHtml(code: CodeListing): string {
   const block = (l: keyof typeof lang, src: string, open: boolean) =>
     `<details class="tp-code"${open ? ' open' : ''}><summary>${lang[l]}</summary><pre class="code" tabindex="0">${highlight(src, l)}</pre></details>`;
-  const out = [block('c', code.c, true), block('cpp', code.cpp, false), block('java', code.java, false)];
+  const out = [block('c', code.c, true), block('cpp', code.cpp, false)];
+  if (code.java !== undefined) out.push(block('java', code.java, false));
   if (code.py !== undefined) out.push(block('py', code.py, false));
   if (code.rs !== undefined) out.push(block('rs', code.rs, false));
   return `<div class="tp-codes">${out.join('')}</div>`;

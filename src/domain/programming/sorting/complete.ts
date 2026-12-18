@@ -144,7 +144,7 @@ function make(base: Base, r: Rng, vt: Variant, target: string, wrong: { p: Piece
   const from = vt.correct.kind === 'cond' ? `(${text})` : text;
   const to = vt.correct.kind === 'cond' ? `(${BLANK})` : BLANK;
   for (const key of LANGS) {
-    const parts = listing[key].split(from);
+    const parts = listing[key]!.split(from);
     if (parts.length !== 2) throw new Error(`po-complete: «${from}» aparece ${parts.length - 1} veces en el listado`);
     listing[key] = parts.join(to);
   }

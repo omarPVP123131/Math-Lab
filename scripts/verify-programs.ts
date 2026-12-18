@@ -34,7 +34,7 @@ import { outputTex } from '../src/domain/programming/shared';
 import { parseProgram } from '../src/domain/programming/parse';
 import { harness } from '../src/domain/programming/harness';
 import { nodeMakers } from '../src/domain/programming/writing/lib';
-import { emitProgram, print, programOf, pyVersion, rsVersion, run as interp, usesFiles, type Stmt } from '../src/domain/programming/lang';
+import { emitProgram, intBytes, print, programOf, pyVersion, rsVersion, run as interp, usesFiles, type Stmt } from '../src/domain/programming/lang';
 
 const run = promisify(execFile);
 const N = Number(process.argv[2] ?? 25);
@@ -43,11 +43,13 @@ rmSync(DIR, { recursive: true, force: true });
 mkdirSync(join(DIR, 'java'), { recursive: true });
 
 type Check = { kind: 'compile' } | { kind: 'exact'; expected: string } | { kind: 'tests'; expected: string[] } | { kind: 'display'; display: string } | { kind: 'values'; values: number[] };
-/** `code.py`, `code.rs`: versiones en Python y en Rust, si el ejercicio las tiene. */
-type Code = Record<BaseLang, string> & { py?: string; rs?: string };
+/** `code.py`, `code.rs`: versiones en Python y en Rust, si el ejercicio las tiene; `code.java`, sin archivos binarios (0.66.0). */
+type Code = Record<Exclude<BaseLang, 'java'>, string> & { java?: string; py?: string; rs?: string };
 /** `files`: archivos de la carpeta al empezar; `after`: los que deben quedar al terminar. */
 interface Job { id: string; code: Code; check: Check; asan?: 'full' | 'noleak'; files?: Record<string, string>; after?: Record<string, string> }
 /** Un listado de Rust como programa completo (un fragmento va dentro de main). */
+/** El listado de Java con su clase renombrada (no hay versión en Java con archivos binarios). */
+const javaOf = (code: { java?: string }, n: number) => (code.java !== undefined ? { java: code.java.replace('public class Main', `public class P${n}`) } : {});
 const rsFull = (rs: string) => (/^fn main\(\) \{$/m.test(rs) ? rs : `fn main() {\n${ind(rs, 4)}\n}`);
 /** Para imprimir cualquier valor como número: i32, f64, char (su código) o bool. */
 const RS_V = `
@@ -89,16 +91,17 @@ function wrap(prog: Code, nums: string[], conds: string[], n: number): Job['code
     ...(rs !== undefined ? { rs } : {}),
     c: before(prog.c, '    return 0;\n}', ind(c, 4)) + '\n',
     cpp: before(prog.cpp, '    return 0;\n}', ind(cpp, 4)).replace('#include <iostream>', '#include <iostream>\n#include <iomanip>') + '\n',
-    java: before(prog.java, '    }\n}', ind(java, 8)).replace('public class Main', `public class P${n}`) + '\n',
+    java: before(prog.java!, '    }\n}', ind(java, 8)).replace('public class Main', `public class P${n}`) + '\n',
   };
 }
 
 /** Archivos de un programa con archivos: los del enunciado y los que deja el intérprete. */
 function fileJob(ex: Exercise): Pick<Job, 'files' | 'after'> {
   const info = ex.code && programOf(ex.code);
-  if (!info || !(info.files || usesFiles(info.prog))) return {};
-  const files = info.files ?? {};
-  return { files, after: Object.fromEntries(interp(info.prog, { files }).files) };
+  if (!info || !(info.files || info.bfiles || usesFiles(info.prog))) return {};
+  // Archivos binarios (0.66.0): sus bytes, un carácter por byte (como en el intérprete).
+  const files = { ...(info.files ?? {}), ...Object.fromEntries(Object.entries(info.bfiles ?? {}).map(([k, b]) => [k, intBytes(b.recs.flat())])) };
+  return { files, after: Object.fromEntries(interp(info.prog, { files: info.files ?? {}, ...(info.bfiles ? { bfiles: info.bfiles } : {}) }).files) };
 }
 const viewText = (ex: Exercise) => Object.fromEntries((ex.files ?? []).map(f => [f.name, f.lines.length ? `${f.lines.join('\n')}\n` : '']));
 
@@ -106,11 +109,11 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
   const a = ex.answer;
   // Errores con archivos: si el programa se puede ejecutar, imprime lo que dice el intérprete; si se detiene a
   // propósito (abre un archivo que no existe, lee de más), solo se compila.
-  if (ex.type === 'fa-errors' && ex.code) {
-    const code = { c: ex.code.c, cpp: ex.code.cpp, java: ex.code.java.replace('public class Main', `public class P${n}`), ...(ex.code.py !== undefined ? { py: ex.code.py } : {}), ...(ex.code.rs !== undefined ? { rs: rsFull(ex.code.rs) } : {}) };
+  if ((ex.type === 'fa-errors' || ex.type === 'fb-errors') && ex.code) {
+    const code = { c: ex.code.c, cpp: ex.code.cpp, ...javaOf(ex.code, n), ...(ex.code.py !== undefined ? { py: ex.code.py } : {}), ...(ex.code.rs !== undefined ? { rs: rsFull(ex.code.rs) } : {}) };
     const info = programOf(ex.code);
     if (!info) return { id, code, check: { kind: 'compile' }, files: viewText(ex) };
-    return { id, code, check: { kind: 'exact', expected: interp(info.prog, { files: info.files ?? {} }).out }, ...fileJob(ex) };
+    return { id, code, check: { kind: 'exact', expected: interp(info.prog, { files: info.files ?? {}, ...(info.bfiles ? { bfiles: info.bfiles } : {}) }).out }, ...fileJob(ex) };
   }
   if (a.kind === 'code') {
     // Las funciones se leen del listado de la solución (en C) y se prueban con todos los casos.
@@ -134,11 +137,11 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
     const fj = fileJob(ex);
     // Si la respuesta es el contenido de un archivo, lo que se compara es ese archivo (con `after`) y la salida es
     // la que da el intérprete.
-    const expected = fj.after && /^Contenido de /.test(a.label ?? '') ? interp(programOf(code)!.prog, { files: fj.files }).out : a.expected;
-    return { id, code: { c: code.c, cpp: code.cpp, java: code.java.replace('public class Main', `public class P${n}`), ...(code.py !== undefined ? { py: code.py } : {}), ...(code.rs !== undefined ? { rs: rsFull(code.rs) } : {}) }, check: { kind: 'exact', expected }, ...fj };
+    const expected = fj.after && /^Contenido de /.test(a.label ?? '') ? interp(programOf(code)!.prog, { files: programOf(code)!.files ?? {}, ...(programOf(code)!.bfiles ? { bfiles: programOf(code)!.bfiles } : {}) }).out : a.expected;
+    return { id, code: { c: code.c, cpp: code.cpp, ...javaOf(code, n), ...(code.py !== undefined ? { py: code.py } : {}), ...(code.rs !== undefined ? { rs: rsFull(code.rs) } : {}) }, check: { kind: 'exact', expected }, ...fj };
   }
   // Estado de la memoria (Programación 2): el programa no imprime nada y debe terminar sin errores.
-  if (a.kind === 'choice' && ex.type === 'dm-state') return { id, code: { c: code.c, cpp: code.cpp, java: code.java.replace('public class Main', `public class P${n}`), ...(code.py !== undefined ? { py: code.py } : {}), ...(code.rs !== undefined ? { rs: rsFull(code.rs) } : {}) }, check: { kind: 'exact', expected: '' } };
+  if (a.kind === 'choice' && ex.type === 'dm-state') return { id, code: { c: code.c, cpp: code.cpp, ...javaOf(code, n), ...(code.py !== undefined ? { py: code.py } : {}), ...(code.rs !== undefined ? { rs: rsFull(code.rs) } : {}) }, check: { kind: 'exact', expected: '' } };
   if (a.kind === 'choice' && !ex.display) return null;
   if (a.kind === 'choice') {
     // Completar el ciclo: el encabezado correcto en el espacio en blanco.
@@ -155,7 +158,7 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
       return src.replace(/__________/g, () => parts[k++] ?? '__________');
     };
     const other = (l: 'py' | 'rs') => (code[l] !== undefined ? { [l]: (l === 'rs' ? rsFull : (x: string) => x)(fillIn(code[l]!, ticks(right.langLabel?.[l] ?? right.label)!)) } : {});
-    return { id, code: { c: fill(code.c), cpp: fill(code.cpp, headIn('cpp')), java: code.java.replace('__________', javaHead).replace('public class Main', `public class P${n}`), ...other('py'), ...other('rs') }, check: { kind: 'display', display: ex.display! } };
+    return { id, code: { c: fill(code.c), cpp: fill(code.cpp, headIn('cpp')), java: code.java!.replace('__________', javaHead).replace('public class Main', `public class P${n}`), ...other('py'), ...other('rs') }, check: { kind: 'display', display: ex.display! } };
   }
   const nums: string[] = [], values: number[] = [], conds: string[] = [], condVals: number[] = [];
   if (a.kind === 'number') {
@@ -172,7 +175,7 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
       } else return null;
     }
   } else return null;
-  return { id, code: wrap(code, nums, conds, n), check: { kind: 'values', values: [...values, ...condVals] } };
+  return { id, code: wrap(code as Code, nums, conds, n), check: { kind: 'values', values: [...values, ...condVals] } };
 }
 
 const jobs: Job[] = [];
@@ -203,13 +206,14 @@ function workDir(j: Job, n: number, lang: CodeLang): string | undefined {
   const dir = join(DIR, `w${n}-${lang}`);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  for (const [name, text] of Object.entries(j.files)) writeFileSync(join(dir, name), text);
+  // latin1: un carácter por byte (los archivos binarios); los de texto son ASCII.
+  for (const [name, text] of Object.entries(j.files)) writeFileSync(join(dir, name), Buffer.from(text, 'latin1'));
   return dir;
 }
 /** Los archivos que quedan en la carpeta deben ser los que deja el intérprete. */
 function verifyFiles(j: Job, lang: CodeLang, dir: string | undefined) {
   if (!dir || !j.after) return;
-  const got = Object.fromEntries(readdirSync(dir).sort().map(f => [f, readFileSync(join(dir, f), 'utf8').replace(/\r\n/g, '\n')]));
+  const got = Object.fromEntries(readdirSync(dir).sort().map(f => [f, readFileSync(join(dir, f), 'latin1').replace(/\r\n/g, '\n')]));
   const want = Object.fromEntries(Object.entries(j.after).sort());
   if (JSON.stringify(got) !== JSON.stringify(want)) fail(j.id, lang, 'archivos distintos', JSON.stringify(got), 'esperados', JSON.stringify(want));
 }
@@ -281,7 +285,9 @@ await pool(rsJobs, async ({ j, n }) => {
 });
 
 // Java: una sola compilación y una sola máquina virtual, que ejecuta cada clase con su salida capturada.
-jobs.forEach((j, n) => writeFileSync(join(DIR, 'java', `P${n}.java`), j.code.java));
+// Sin versión en Java (archivos binarios): esos programas no se compilan con javac.
+const javaJobs = jobs.map((j, n) => ({ j, n })).filter(({ j }) => j.code.java !== undefined);
+javaJobs.forEach(({ j, n }) => writeFileSync(join(DIR, 'java', `P${n}.java`), j.code.java!));
 writeFileSync(join(DIR, 'java', 'Runner.java'), `import java.io.*;
 public class Runner {
   public static void main(String[] args) throws Exception {
@@ -300,7 +306,7 @@ public class Runner {
 `);
 let javaOk = true;
 try {
-  execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', join(DIR, 'java'), ...jobs.map((_, n) => join(DIR, 'java', `P${n}.java`)), join(DIR, 'java', 'Runner.java')], { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 });
+  execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', join(DIR, 'java'), ...javaJobs.map(({ n }) => join(DIR, 'java', `P${n}.java`)), join(DIR, 'java', 'Runner.java')], { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 });
 } catch (e) {
   javaOk = false;
   const msg = String((e as { stderr?: Buffer }).stderr ?? e);
@@ -309,10 +315,10 @@ try {
 }
 if (javaOk) {
   // Los programas con archivos, cada uno en su máquina virtual y su carpeta; los demás, todos en una.
-  const shared = jobs.map((j, n) => ({ j, n })).filter(({ j }) => !j.files);
+  const shared = javaJobs.filter(({ j }) => !j.files);
   const out = execFileSync('java', ['-cp', join(DIR, 'java'), 'Runner', ...shared.map(({ n }) => `P${n}`)], { maxBuffer: 256 << 20 }).toString('utf8').split('\u0000');
   shared.forEach(({ j }, i) => verify(j, 'java', out[i] ?? ''));
-  await pool(jobs.map((j, n) => ({ j, n })).filter(({ j }) => j.files && j.check.kind !== 'compile'), async ({ j, n }) => {
+  await pool(javaJobs.filter(({ j }) => j.files && j.check.kind !== 'compile'), async ({ j, n }) => {
     const cwd = workDir(j, n, 'java')!;
     try { verify(j, 'java', (await run('java', ['-Xshare:auto', '-XX:TieredStopAtLevel=1', '-cp', join(DIR, 'java'), `P${n}`], { timeout: 20000, cwd })).stdout); verifyFiles(j, 'java', cwd); } catch (e) { fail(j.id, 'java', 'error al ejecutar', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(0, 4).join(' | ')); }
   }, 2);

@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.65.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.66.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -128,7 +128,7 @@ En **Escritura de programas** la respuesta es código: un editor con la firma ya
 
 ### Programación 2
 
-Sigue a Programación 1 con estructuras de datos y, después, programación orientada a objetos; una unidad por versión (temario y decisiones en el [temario de Programación 2](docs/temario-programacion2.md)). Cada programa está en C, C++, Java y Python y, cuando el código es idiomático, en Rust con `Option<Box<Nodo>>` (si no, la pestaña explica por qué). En la solución y en el rastreo paso a paso, el **montón** se dibuja como cajas (los nodos) y flechas (los enlaces y los apuntadores), con las fugas en rojo y los apuntadores colgantes aparte; los árboles se dibujan como árbol y, en un recorrido, se marcan el nodo de la llamada actual, las llamadas que esperan y el orden de visita. Con archivos, cada archivo se muestra como una hoja con sus renglones, el que sigue al leer, lo que espera en el búfer y quién lo tiene abierto.
+Sigue a Programación 1 con estructuras de datos y, después, programación orientada a objetos; una unidad por versión (temario y decisiones en el [temario de Programación 2](docs/temario-programacion2.md)). Cada programa está en C, C++, Java y Python y, cuando el código es idiomático, en Rust con `Option<Box<Nodo>>` (si no, la pestaña explica por qué). En la solución y en el rastreo paso a paso, el **montón** se dibuja como cajas (los nodos) y flechas (los enlaces y los apuntadores), con las fugas en rojo y los apuntadores colgantes aparte; los árboles se dibujan como árbol y, en un recorrido, se marcan el nodo de la llamada actual, las llamadas que esperan y el orden de visita. Con archivos, cada archivo se muestra como una hoja con sus renglones, el que sigue al leer, lo que espera en el búfer y quién lo tiene abierto; un archivo binario, como una tabla con un renglón por registro (sus bytes y sus campos) y la posición de quien lo lee.
 
 | Tema | Tipos de ejercicio |
 |---|---|
@@ -140,7 +140,8 @@ Sigue a Programación 1 con estructuras de datos y, después, programación orie
 | Divide y vencerás y vuelta atrás | Búsqueda binaria, máximo y suma por mitades, potencia rápida, mergesort y quicksort con la tabla de llamadas; cadenas, subconjuntos, permutaciones y combinaciones por vuelta atrás; escribir la función recursiva |
 | Árboles binarios | Recorridos (preorden, inorden, posorden, por niveles) y funciones que cuentan, suman o miden el árbol; completar la función y escribir funciones con árboles |
 | Árboles binarios de búsqueda | Insertar, buscar y eliminar (por el sucesor) con el árbol después de cada operación; completar la función y escribirla |
-| Archivos de texto | Qué imprime un programa que lee un archivo (con la cantidad en el primer renglón, hasta el final, registros de varios números, escribir y volver a leer); qué contiene un archivo al terminar (`"w"` y `"a"`, copiar algunos registros, varias aperturas); qué error tiene un programa con archivos (un archivo que no existe, leer de más, leer antes de cerrar, borrar con `"w"`) |
+| Archivos de texto | Qué imprime un programa que lee un archivo (con la cantidad en el primer renglón, hasta el final, registros de varios números, escribir y volver a leer); qué contiene un archivo al terminar (`"w"` y `"a"`, copiar algunos registros, varias aperturas); qué error tiene un programa con archivos (un archivo que no existe, leer de más, leer antes de cerrar, borrar con `"w"`); registros con un nombre y calificaciones (filtrar, buscar un nombre sin confundirlo con otro que empieza igual, la mayor calificación con empate, escribir promedios) |
+| Archivos binarios | Solo C y C++: escribir y leer estructuras completas con `fwrite` y `fread`, leer un registro con `fseek`, modificarlo en su lugar con `"r+b"` y la trampa de `while (!feof(f))`; `sizeof`, `ftell`, `SEEK_SET`, `SEEK_CUR` y `SEEK_END`, y un `fseek` a la mitad de un registro; qué error tiene un programa (falta `sizeof`, no regresar antes de escribir, borrar con `"wb"`, `feof`) |
 
 Los programas en C y C++ de este tema se verifican además con AddressSanitizer: sin errores de memoria y, salvo donde la fuga es parte del ejercicio, sin fugas.
 

@@ -67,7 +67,21 @@ export type Expr =
    * int(h.readline()) en Python) y si queda alguno (hasNextInt() en Java). Los listados generados leen con fread y feach.
    */
   | { k: 'fnext'; h: string }
-  | { k: 'fhas'; h: string };
+  | { k: 'fhas'; h: string }
+  /**
+   * Registros con nombres (0.66.0): una cadena que cambia (declarada con `str` y `cap`) dentro de lo que se imprime
+   * o se escribe, y la comparación de dos cadenas, o de una con un texto fijo (`lit`): strcmp(a, b) == 0 en C,
+   * a == b en C++, Python y Rust, a.equals(b) en Java.
+   */
+  | { k: 'svar'; name: string }
+  | { k: 'scmp'; a: string; b: string; lit?: boolean; op: '==' | '!=' }
+  /**
+   * Archivos binarios (0.66.0, solo C y C++): la posición en bytes del archivo `h` (ftell(h); h.tellg() o h.tellp()),
+   * el tamaño de una estructura (sizeof(struct P); sizeof(P)) y si una lectura ya llegó al final (feof(h); h.eof()).
+   */
+  | { k: 'ftell'; h: string }
+  | { k: 'sizeof'; st: string }
+  | { k: 'feof'; h: string };
 
 /**
  * Apuntador a un nodo (Programación 2, desde 0.60.0): NULL, una variable apuntador, el enlace de un nodo
@@ -114,8 +128,14 @@ export type Stmt =
   | { k: 'exec'; f: string; args: Expr[] }
   /** arreglo de int con valores iniciales, o de `size` ceros (`sizeE`: tamaño calculado, como [0] * n en Python) */
   | { k: 'arr'; name: string; init?: number[]; size?: number; sizeE?: Expr }
-  /** cadena (char[] en C, string en C++, String en Java); solo se lee */
-  | { k: 'str'; name: string; value: string }
+  /**
+   * cadena (char[] en C, string en C++, String en Java); solo se lee. Con `cap` (0.66.0) cambia: se lee de un archivo
+   * o se copia (sset), y en C es un char[cap] (el texto tiene a lo más cap - 1 letras). Con `cap` y sin valor
+   * (value ''), se declara sin valor y usarla antes de darle uno detiene el programa.
+   */
+  | { k: 'str'; name: string; value: string; cap?: number }
+  /** copia una cadena en otra (0.66.0): strcpy(a, b) en C; a = b en C++, Java y Python; a = b.clone() en Rust */
+  | { k: 'sset'; name: string; from: string }
   | { k: 'aset'; name: string; i: Expr; op: AsgOp; e: Expr }
   | { k: 'astep'; name: string; i: Expr; op: '++' | '--' }
   /** matriz de int de rows × cols, con valores iniciales o de ceros */
@@ -165,17 +185,32 @@ export type Stmt =
    * agregar al final ('a'). FILE *h = fopen(…) en C; ifstream / ofstream en C++; Scanner o PrintWriter en Java;
    * h = open(…) en Python; en Rust, las líneas de un BufReader o un BufWriter.
    */
-  | { k: 'fopen'; h: string; path: string; pvar?: boolean; mode: FMode }
+  | { k: 'fopen'; h: string; path: string; pvar?: boolean; mode: FMode; /** archivo binario (0.66.0): "rb", "wb", "ab", "r+b" */ bin?: boolean }
   /** fclose(h); h.close(); drop(h) en Rust: lo escrito se guarda en el disco al cerrar */
   | { k: 'fclose'; h: string }
   /** escribe en el archivo, como print: fprintf, <<, h.print/println, print(…, file=h), write!/writeln! */
   | { k: 'fprint'; h: string; parts: (string | Expr)[]; nl: boolean }
-  /** lee un renglón con un entero por cada nombre: fscanf(h, "%d %d", &a, &b); h >> a >> b; a = h.nextInt(); … */
-  | { k: 'fread'; h: string; names: string[] }
-  /** mientras quede un renglón: lo lee en `names` y ejecuta el cuerpo (while (fscanf(…) == 1), while (h >> x), for linea in h) */
-  | { k: 'feach'; h: string; names: string[]; body: Stmt[] };
-/** Modo de un archivo de texto: leer, escribir (desde cero) o agregar al final. */
-export type FMode = 'r' | 'w' | 'a';
+  /**
+   * lee un renglón con un entero por cada nombre: fscanf(h, "%d %d", &a, &b); h >> a >> b; a = h.nextInt(); …
+   * Con `rec` (0.66.0, archivo binario), lee una estructura completa: fread(&p, sizeof(struct P), 1, h); h.read((char *) &p, sizeof(P)).
+   */
+  | { k: 'fread'; h: string; names: string[]; rec?: FRec }
+  /**
+   * mientras quede un renglón: lo lee en `names` y ejecuta el cuerpo (while (fscanf(…) == 1), while (h >> x), for linea in h).
+   * Con `rec` (0.66.0), mientras se lea una estructura completa: while (fread(&p, …, 1, h) == 1), while (h.read(…)).
+   */
+  | { k: 'feach'; h: string; names: string[]; body: Stmt[]; rec?: FRec }
+  /** escribe una estructura completa en un archivo binario (0.66.0): fwrite(&p, sizeof(struct P), 1, h); h.write((char *) &p, sizeof(P)) */
+  | { k: 'fwrite'; h: string; rec: FRec }
+  /**
+   * mueve la posición de un archivo binario (0.66.0): fseek(h, e, SEEK_SET / SEEK_CUR / SEEK_END); en C++, seekg (antes
+   * de leer) o seekp (antes de escribir, `w`).
+   */
+  | { k: 'fseek'; h: string; e: Expr; from: 'set' | 'cur' | 'end'; w?: boolean };
+/** La estructura que se lee o se escribe en un archivo binario: la variable (o el elemento de un arreglo) y su tipo. */
+export interface FRec { o: ORef; st: string }
+/** Modo de un archivo: leer, escribir (desde cero) o agregar al final; `u` (0.66.0, solo binario, "r+b"): leer y modificar. */
+export type FMode = 'r' | 'w' | 'a' | 'u';
 
 /** Tipo de un parámetro: escalar, arreglo de int (se pasa su dirección o referencia) o cadena. */
 /** `int&`: int por referencia (int *x en C, int &x en C++, int[] x en Java). */
@@ -220,6 +255,42 @@ export const fread = (h: string, ...names: string[]): Stmt => ({ k: 'fread', h, 
 export const feach = (h: string, names: string[], body: Stmt[]): Stmt => ({ k: 'feach', h, names, body });
 /** ¿Usa el programa archivos? */
 export const usesFiles = (x: unknown): boolean => usesKinds(x, ['fopen']);
+/** Archivos binarios (0.66.0). */
+export const bopen = (h: string, path: string, mode: FMode): Stmt => ({ k: 'fopen', h, path, mode, bin: true });
+export const bwrite = (h: string, st: string, o: ORef | string): Stmt => ({ k: 'fwrite', h, rec: { o: typeof o === 'string' ? obj(o) : o, st } });
+export const bread = (h: string, st: string, o: ORef | string): Stmt => ({ k: 'fread', h, names: [], rec: { o: typeof o === 'string' ? obj(o) : o, st } });
+export const beach = (h: string, st: string, o: ORef | string, body: Stmt[]): Stmt => ({ k: 'feach', h, names: [], body, rec: { o: typeof o === 'string' ? obj(o) : o, st } });
+export const bseek = (h: string, e: Expr, from: 'set' | 'cur' | 'end' = 'set', w = false): Stmt => ({ k: 'fseek', h, e, from, ...(w ? { w: true } : {}) });
+export const ftell = (h: string): Expr => ({ k: 'ftell', h });
+export const sizeOf = (st: string): Expr => ({ k: 'sizeof', st });
+export const feof = (h: string): Expr => ({ k: 'feof', h });
+/** ¿Usa archivos binarios? (solo C y C++) */
+export const usesBinary = (x: unknown): boolean => usesKinds(x, ['fwrite', 'fseek', 'ftell', 'sizeof', 'feof']) || hasBinOpen(x);
+/** Un fopen binario en cualquier parte (el árbol tiene literales BigInt: no se puede pasar por JSON). */
+function hasBinOpen(x: unknown): boolean {
+  if (!x || typeof x !== 'object') return false;
+  if (Array.isArray(x)) return x.some(hasBinOpen);
+  const o = x as Record<string, unknown>;
+  return (o.k === 'fopen' && o.bin === true) || Object.values(o).some(hasBinOpen);
+}
+/** Por qué un programa con archivos binarios no tiene versión en Java, Python o Rust. */
+export const NO_BINARY = 'guarda las estructuras en el archivo byte por byte, tal como están en la memoria, y ese lenguaje no tiene una forma equivalente (habría que convertir cada campo en bytes, uno por uno)';
+/** Cadena que cambia (0.66.0): `char nombre[20];` en C; sin valor si `value` es ''. */
+export const sbuf = (name: string, value = '', cap = 20): Stmt => ({ k: 'str', name, value, cap });
+export const sv = (name: string): Expr => ({ k: 'svar', name });
+export const scmp = (a: string, op: '==' | '!=', b: string, lit = false): Expr => ({ k: 'scmp', a, b, op, ...(lit ? { lit: true } : {}) });
+export const sset = (name: string, from: string): Stmt => ({ k: 'sset', name, from });
+/** Nombres de las cadenas que cambian (los nombres son únicos en cada programa). */
+export function strVars(x: unknown, out = new Set<string>()): Set<string> {
+  if (!x || typeof x !== 'object') return out;
+  if (Array.isArray(x)) { x.forEach(y => strVars(y, out)); return out; }
+  const o = x as Record<string, unknown>;
+  if (o.k === 'str' && o.cap !== undefined) out.add(o.name as string);
+  Object.values(o).forEach(y => strVars(y, out));
+  return out;
+}
+/** Cadenas que cambian en el programa que se está escribiendo (para fscanf, nextInt / next y los demás). */
+let STRV = new Set<string>();
 export const ch = (c: string): Expr => ({ k: 'lit', t: 'char', v: Q.of(c.charCodeAt(0)) });
 export const at = (name: string, i: Expr): Expr => ({ k: 'idx', name, i });
 export const chr = (name: string, i: Expr): Expr => ({ k: 'chr', name, i });
@@ -285,7 +356,7 @@ export const usesHeap = (x: unknown): boolean => usesKinds(x, ['pdecl', 'pnew', 
 
 // ── Escritura del código ───────────────────────────────────────────────────────────────────────
 const PREC: Record<BinOp, number> = { '*': 12, '/': 12, '%': 12, '+': 11, '-': 11, '<': 9, '<=': 9, '>': 9, '>=': 9, '==': 8, '!=': 8, '&&': 4, '||': 3 };
-const prec = (e: Expr): number => e.k === 'pcmp' ? 8 : e.k === 'deref' || e.k === 'rvar' || e.k === 'rarg' || e.k === 'sref' ? 13 : e.k === 'peq' ? 9 : e.k === 'bin' ? PREC[e.op] : e.k === 'lit' && e.v.sign() < 0 ? 13 : e.k === 'neg' || e.k === 'not' || e.k === 'cast' ? 13 : e.k === 'inc' ? (e.post ? 14 : 13) : 15;
+const prec = (e: Expr): number => e.k === 'pcmp' || e.k === 'scmp' ? 8 : e.k === 'deref' || e.k === 'rvar' || e.k === 'rarg' || e.k === 'sref' ? 13 : e.k === 'peq' ? 9 : e.k === 'bin' ? PREC[e.op] : e.k === 'lit' && e.v.sign() < 0 ? 13 : e.k === 'neg' || e.k === 'not' || e.k === 'cast' ? 13 : e.k === 'inc' ? (e.post ? 14 : 13) : 15;
 /** Literal de carácter: 'a' (solo ASCII imprimible, sin comillas ni barras). */
 const charLit = (q: Q) => `'${String.fromCharCode(Number(q.n))}'`;
 
@@ -337,6 +408,16 @@ export function code(e: Expr, lang: Lang = 'c'): string {
     case 'pa': return pcode(e.p, lang);
     case 'fnext': return lang === 'c' ? `leer(${e.h})` : lang === 'cpp' ? `leer(${e.h})` : `${e.h}.nextInt()`;
     case 'fhas': return lang === 'java' ? `${e.h}.hasNextInt()` : `quedan(${e.h})`;
+    case 'ftell': return lang === 'c' ? `ftell(${e.h})` : `${e.h}.${BINH.get(e.h) === 'w' || BINH.get(e.h) === 'a' ? 'tellp' : 'tellg'}()`;
+    case 'sizeof': return lang === 'c' ? `sizeof(struct ${e.st})` : `sizeof(${e.st})`;
+    case 'feof': return lang === 'c' ? `feof(${e.h})` : `${e.h}.eof()`;
+    case 'svar': return e.name;
+    case 'scmp': {
+      const b = e.lit ? `"${cStr(e.b)}"` : e.b;
+      if (lang === 'c') return `strcmp(${e.a}, ${b}) ${e.op} 0`;
+      if (lang === 'java') return `${e.op === '!=' ? '!' : ''}${e.a}.equals(${b})`;
+      return `${e.a} ${e.op} ${b}`;
+    }
     case 'bin': {
       const p = PREC[e.op];
       return `${wrap(e.a, p, false, lang)} ${e.op} ${wrap(e.b, p, true, lang)}`;
@@ -426,7 +507,10 @@ export function typeOf(e: Expr, env: Map<string, Ty>): Ty | 'bool' {
     case 'idx': case 'idx2': case 'len': case 'alen': case 'bvar': case 'deref': case 'rvar': return 'int';
     case 'peq': return 'bool';
     case 'rarg': case 'fld': case 'mcall': case 'sval': case 'sref': case 'nf': case 'pa': return 'int';
-    case 'pcmp': case 'fhas': return 'bool';
+    case 'pcmp': case 'fhas': case 'scmp': case 'feof': return 'bool';
+    case 'ftell': case 'sizeof': return 'int';
+    // Una cadena solo aparece en lo que se imprime (printStmt la escribe con %s); no es un número.
+    case 'svar': return 'int';
     case 'fnext': return 'int';
     case 'chr': return 'char';
     case 'neg': { const t = typeOf(e.a, env); return t === 'char' ? 'int' : t; }
@@ -455,6 +539,11 @@ function printStmt(s: { parts: (string | Expr)[]; nl: boolean }, lang: Lang, env
     const args: string[] = [];
     for (const p of parts) {
       if (typeof p === 'string') { fmt += cStr(p).replace(/%/g, '%%'); continue; }
+      if (p.k === 'svar') { fmt += '%s'; args.push(p.name); continue; }
+      // ftell regresa long y sizeof, size_t (0.66.0); dentro de otra expresión, primero se guardan en un int.
+      if (p.k === 'ftell') { fmt += '%ld'; args.push(code(p, lang)); continue; }
+      if (p.k === 'sizeof') { fmt += '%zu'; args.push(code(p, lang)); continue; }
+      if (usesKinds(p, ['ftell', 'sizeof'])) throw new Error('ftell y sizeof se guardan en un int antes de imprimir una expresión con ellos');
       const t = typeOf(p, env);
       if (t !== 'int' && t !== 'char') throw new Error('solo se imprimen enteros y caracteres');
       fmt += t === 'char' ? '%c' : '%d'; args.push(code(p, lang));
@@ -486,7 +575,11 @@ const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
       if (lang === 'java') return `int[] ${s.name} = ${s.init ? vals : `new int[${s.size}]`};`;
       return s.init ? `int ${s.name}[] = ${vals};` : `int ${s.name}[${s.size}] = {0};`;
     }
-    case 'str': return `${lang === 'c' ? 'char' : lang === 'cpp' ? 'string' : 'String'} ${s.name}${lang === 'c' ? '[]' : ''} = "${cStr(s.value)}";`;
+    case 'str': {
+      const init = s.cap !== undefined && s.value === '' ? '' : ` = "${cStr(s.value)}"`;
+      return `${lang === 'c' ? 'char' : lang === 'cpp' ? 'string' : 'String'} ${s.name}${lang === 'c' ? `[${s.cap ?? ''}]` : ''}${init};`;
+    }
+    case 'sset': return lang === 'c' ? `strcpy(${s.name}, ${s.from});` : `${s.name} = ${s.from};`;
     case 'aset': return `${s.name}[${code(s.i, lang)}] ${s.op} ${code(s.e, lang)};`;
     case 'astep': return `${s.name}[${code(s.i, lang)}]${s.op};`;
     case 'mat': {
@@ -540,14 +633,24 @@ const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
     case 'read': return lang === 'c' ? `scanf("%d", &${s.name});` : lang === 'cpp' ? `cin >> ${s.name};` : `${s.name} = sc.nextInt();`;
     case 'fopen': {
       const path = s.pvar ? s.path : `"${cStr(s.path)}"`;
+      if (s.bin) {
+        if (lang === 'java') throw new Error('archivo binario en Java');
+        if (lang === 'c') return `FILE *${s.h} = fopen(${path}, "${s.mode === 'u' ? 'r+b' : s.mode + 'b'}");`;
+        return s.mode === 'r' ? `ifstream ${s.h}(${path}, ios::binary);` : s.mode === 'u' ? `fstream ${s.h}(${path}, ios::in | ios::out | ios::binary);` : `ofstream ${s.h}(${path}, ios::binary${s.mode === 'a' ? ' | ios::app' : ''});`;
+      }
+      if (s.mode === 'u') throw new Error('el modo u es solo para archivos binarios');
       if (lang === 'c') return `FILE *${s.h} = fopen(${path}, "${s.mode}");`;
       if (lang === 'cpp') return s.mode === 'r' ? `ifstream ${s.h}(${path});` : `ofstream ${s.h}(${path}${s.mode === 'a' ? ', ios::app' : ''});`;
       return s.mode === 'r' ? `Scanner ${s.h} = new Scanner(new File(${path}));` : `PrintWriter ${s.h} = new PrintWriter(new FileWriter(${path}${s.mode === 'a' ? ', true' : ''}));`;
     }
     case 'fclose': return lang === 'c' ? `fclose(${s.h});` : `${s.h}.close();`;
     case 'fprint': return printStmt(s, lang, env, s.h);
-    case 'fread': return lang === 'c' ? `fscanf(${s.h}, "${s.names.map(() => '%d').join(' ')}", ${s.names.map(n => '&' + n).join(', ')});`
-      : lang === 'cpp' ? `${s.h} >> ${s.names.join(' >> ')};` : s.names.map(n => `${n} = ${s.h}.nextInt();`).join('\n');
+    case 'fwrite': return `${recIO('write', s.h, s.rec, lang)};`;
+    case 'fseek': {
+      if (lang === 'c') return `fseek(${s.h}, ${code(s.e, lang)}, SEEK_${s.from.toUpperCase()});`;
+      return `${s.h}.${s.w ? 'seekp' : 'seekg'}(${code(s.e, lang)}${s.from === 'set' ? '' : `, ios::${s.from === 'cur' ? 'cur' : 'end'}`});`;
+    }
+    case 'fread': return s.rec ? `${recIO('read', s.h, s.rec, lang)};` : lang === 'c' ? `${fscanfCall(s.h, s.names)};` : lang === 'cpp' ? `${s.h} >> ${s.names.join(' >> ')};` : s.names.map(n => javaNext(s.h, n)).join('\n');
     case 'break': return 'break;';
     case 'continue': return 'continue;';
     case 'ret': return s.e ? `return ${code(s.e, lang)};` : 'return;';
@@ -593,11 +696,16 @@ function block(body: Stmt[], lang: Lang, env: Map<string, Ty>, ind: string): str
         // Leer renglón por renglón (0.65.0): en C y C++ la lectura es la condición del ciclo; en Java se pregunta si
         // queda un entero y se lee al principio del cuerpo (esa línea lleva la marca de la lectura).
         const n = s.names.length;
-        if (lang === 'java') {
-          out.push(`${mkc(s)}${ind}while (${s.h}.hasNextInt()) {`, ...s.names.map((x, k) => `${k ? '' : mk(s)}${ind + I}${x} = ${s.h}.nextInt();`), ...block(s.body, lang, env, ind + I), `${ind}}`);
+        if (s.rec) {
+          const head = lang === 'c' ? `${recIO('read', s.h, s.rec, lang)} == 1` : recIO('read', s.h, s.rec, lang);
+          out.push(`${mkc(s)}${ind}while (${head}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
           break;
         }
-        const head = lang === 'c' ? `fscanf(${s.h}, "${s.names.map(() => '%d').join(' ')}", ${s.names.map(x => '&' + x).join(', ')}) == ${n}` : `${s.h} >> ${s.names.join(' >> ')}`;
+        if (lang === 'java') {
+          out.push(`${mkc(s)}${ind}while (${s.h}.${STRV.has(s.names[0]) ? 'hasNext' : 'hasNextInt'}()) {`, ...s.names.map((x, k) => `${k ? '' : mk(s)}${ind + I}${javaNext(s.h, x)}`), ...block(s.body, lang, env, ind + I), `${ind}}`);
+          break;
+        }
+        const head = lang === 'c' ? `${fscanfCall(s.h, s.names)} == ${n}` : `${s.h} >> ${s.names.join(' >> ')}`;
         out.push(`${mkc(s)}${ind}while (${head}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
         break;
       }
@@ -635,8 +743,21 @@ function fileFuncs(p: Program): Set<string> {
   return out;
 }
 
+/** Una estructura completa en un archivo binario: fread / fwrite en C; read / write en C++ (con un apuntador a char). */
+const recIO = (op: 'read' | 'write', h: string, r: FRec, lang: Lang) => {
+  const at = `&${orefCode(r.o, lang)}`;
+  return lang === 'c' ? `f${op}(${at}, sizeof(struct ${r.st}), 1, ${h})` : `${h}.${op}((char *) ${at}, sizeof(${r.st}))`;
+};
+/** Modo de cada archivo abierto en el programa que se está escribiendo (tellg o tellp en C++). */
+let BINH = new Map<string, FMode>();
+/** fscanf de un renglón: %s para las cadenas (sin &: el arreglo ya es una dirección) y %d para los enteros. */
+const fscanfCall = (h: string, names: string[]) => `fscanf(${h}, "${names.map(n => (STRV.has(n) ? '%s' : '%d')).join(' ')}", ${names.map(n => (STRV.has(n) ? n : '&' + n)).join(', ')})`;
+/** En Java, next() lee una palabra y nextInt() un entero. */
+const javaNext = (h: string, n: string) => `${n} = ${h}.${STRV.has(n) ? 'next' : 'nextInt'}();`;
+
 /** Código del programa en un lenguaje: completo (con main) o como fragmento. */
 export function emit(body: Stmt[], lang: Lang, full: boolean): string {
+  STRV = strVars(body);
   if (!full) return block(body, lang, declTypes(body), '').join('\n');
   return emitProgram({ funcs: [], main: body }, lang);
 }
@@ -648,6 +769,11 @@ export const funcTypes = (f: Func) => declTypes(f.body, new Map(f.params.filter(
 /** Programa completo: las funciones (en el orden dado) y después main. */
 export function emitProgram(p: Program, lang: Lang): string {
   STRUCTS = new Map((p.structs ?? []).map(d => [d.name, d]));
+  STRV = strVars(p);
+  BINH = new Map();
+  const walkOpen = (x: unknown): void => { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) { x.forEach(walkOpen); return; } const o = x as Record<string, unknown>; if (o.k === 'fopen') BINH.set(o.h as string, o.mode as FMode); Object.values(o).forEach(walkOpen); };
+  walkOpen(p);
+  if (lang === 'java' && usesBinary(p)) return '';
   const fin = lang === 'java' ? '        ' : '    ';
   const pt = (x: Param) => x.t === 'S' ? `${sType(x.st!, lang)} ${x.name}`
       : x.t === 'S&' ? (lang === 'c' ? `struct ${x.st} *${x.name}` : lang === 'cpp' ? `${x.st} &${x.name}` : `${x.st} ${x.name}`)
@@ -682,7 +808,7 @@ export function emitProgram(p: Program, lang: Lang): string {
   }
   const usesStr = [...p.funcs.map(f => f.body), p.main].some(b => hasStmt(b, 'str')) || p.funcs.some(f => f.params.some(x => x.t === 'string'));
   const usesLen = lenUse(p).any;
-  const head = lang === 'c' ? ['#include <stdio.h>', ...(usesHeap(p) ? ['#include <stdlib.h>'] : []), ...(usesLen ? ['#include <string.h>'] : []), ''] : ['#include <iostream>', ...(files ? ['#include <fstream>'] : []), ...(usesStr ? ['#include <string>'] : []), 'using namespace std;', ''];
+  const head = lang === 'c' ? ['#include <stdio.h>', ...(usesHeap(p) ? ['#include <stdlib.h>'] : []), ...(usesLen || usesKinds(p, ['scmp', 'sset']) ? ['#include <string.h>'] : []), ''] : ['#include <iostream>', ...(files ? ['#include <fstream>'] : []), ...(usesStr ? ['#include <string>'] : []), 'using namespace std;', ''];
   return [...head, ...structs, ...funcs, lang === 'c' ? 'int main(void) {' : 'int main() {', ...block(p.main, lang, env, '    '), '    return 0;', '}'].join('\n');
 }
 
@@ -727,13 +853,19 @@ function nodeLines(d: StructDef, lang: Lang, creates: boolean): string[] {
 }
 
 /** El programa de cada listado generado, para el rastreo paso a paso de la solución (no se serializa). */
-const PROGRAMS = new WeakMap<CodeListing, { prog: Program; full: boolean; body: boolean; ps?: string; input?: number[]; files?: Record<string, string> }>();
-const remember = (l: CodeListing, prog: Program, full: boolean, body: boolean, o: ListingOpts = {}) => { PROGRAMS.set(l, { prog, full, body, ...(l.ps !== undefined ? { ps: o.ps ?? 'Programa' } : {}), ...(o.input ? { input: o.input } : {}), ...(o.files ? { files: o.files } : {}) }); return l; };
+const PROGRAMS = new WeakMap<CodeListing, { prog: Program; full: boolean; body: boolean; ps?: string; input?: number[]; files?: Record<string, string>; bfiles?: BFiles }>();
+const remember = (l: CodeListing, prog: Program, full: boolean, body: boolean, o: ListingOpts = {}) => { PROGRAMS.set(l, { prog, full, body, ...(l.ps !== undefined ? { ps: o.ps ?? 'Programa' } : {}), ...(o.input ? { input: o.input } : {}), ...(o.files ? { files: o.files } : {}), ...(o.bfiles ? { bfiles: o.bfiles } : {}) }); return l; };
 /**
  * Opciones de un listado: `ps`, el nombre del algoritmo para escribirlo también en pseudocódigo (Introducción a
  * la programación); `input`, los datos que se escriben en el teclado (para el rastreo de un programa con Leer).
  */
-export interface ListingOpts { ps?: string; input?: number[]; /** archivos que existen al empezar (0.65.0) */ files?: Record<string, string> }
+export interface ListingOpts { ps?: string; input?: number[]; /** archivos que existen al empezar (0.65.0) */ files?: Record<string, string>; /** archivos binarios que existen al empezar (0.66.0) */ bfiles?: BFiles }
+/** Archivos binarios (0.66.0): nombre → estructura que guarda y los valores de cada registro, en orden. */
+export type BFiles = Record<string, { st: string; recs: number[][] }>;
+/** Los bytes de unos enteros de 32 bits, en el orden de x86 (el byte menos significativo primero): un carácter por byte. */
+export const intBytes = (vals: (number | bigint)[]): string => vals.map(x => { const u = Number(BigInt.asIntN(32, BigInt(x))) >>> 0; return String.fromCharCode(u & 255, (u >>> 8) & 255, (u >>> 16) & 255, u >>> 24); }).join('');
+/** Los enteros de 32 bits (con signo) de `n` grupos de 4 bytes desde `at`. */
+export const bytesInts = (t: string, at: number, n: number): number[] => Array.from({ length: n }, (_, i) => { const b = (k: number) => t.charCodeAt(at + 4 * i + k); return b(0) | (b(1) << 8) | (b(2) << 16) | (b(3) << 24); });
 /** Pseudocódigo del programa, si lo tiene (pseudo.ts); si no, NoPseudo explica por qué. */
 export function psVersion(p: Program, full: boolean, name: string): { ps: string } | Record<string, never> {
   try { return { ps: emitPseudo(p, full, name) }; } catch (e) {
@@ -744,9 +876,13 @@ export function psVersion(p: Program, full: boolean, name: string): { ps: string
 /** Programa de un listado hecho con `listing` o `listingOf` (undefined: el listado no viene de un programa). */
 export const programOf = (l: CodeListing) => PROGRAMS.get(l);
 
-export const listing = (body: Stmt[], full: boolean, o: ListingOpts = {}): CodeListing => { const p = { funcs: [], main: body }; return remember({ c: emit(body, 'c', full), cpp: emit(body, 'cpp', full), java: emit(body, 'java', full), ...pyVersion(p, full, ro(o)), ...rsVersion(p, full, ro(o)), ...(o.ps !== undefined ? psVersion(p, full, o.ps) : {}) }, p, full, true, o); };
-export const listingOf = (p: Program, o: ListingOpts = {}): CodeListing => remember({ c: emitProgram(p, 'c'), cpp: emitProgram(p, 'cpp'), java: emitProgram(p, 'java'), ...pyVersion(p, true, ro(o)), ...rsVersion(p, true, ro(o)), ...(o.ps !== undefined ? psVersion(p, true, o.ps) : {}) }, p, true, false, o);
-const ro = (o: ListingOpts): RunOptions => ({ ...(o.input ? { input: o.input } : {}), ...(o.files ? { files: o.files } : {}) });
+export const listing = (body: Stmt[], full: boolean, o: ListingOpts = {}): CodeListing => { const p = { funcs: [], main: body }; return remember({ c: emit(body, 'c', full), cpp: emit(body, 'cpp', full), ...javaVersion(p, () => emit(body, 'java', full)), ...pyVersion(p, full, ro(o)), ...rsVersion(p, full, ro(o)), ...(o.ps !== undefined ? psVersion(p, full, o.ps) : {}) }, p, full, true, o); };
+export const listingOf = (p: Program, o: ListingOpts = {}): CodeListing => remember({ c: emitProgram(p, 'c'), cpp: emitProgram(p, 'cpp'), ...javaVersion(p, () => emitProgram(p, 'java')), ...pyVersion(p, true, ro(o)), ...rsVersion(p, true, ro(o)), ...(o.ps !== undefined ? psVersion(p, true, o.ps) : {}) }, p, true, false, o);
+/** Versión en Java, salvo con archivos binarios (0.66.0): entonces, por qué no la hay. */
+function javaVersion(p: Program, f: () => string): { java: string } | { noJava: string } {
+  return usesBinary(p) ? { noJava: `Este programa no tiene versión en Java: ${NO_BINARY}.` } : { java: f() };
+}
+const ro = (o: ListingOpts): RunOptions => ({ ...(o.input ? { input: o.input } : {}), ...(o.files ? { files: o.files } : {}), ...(o.bfiles ? { bfiles: o.bfiles } : {}) });
 
 /**
  * Versión en Python del programa, si la tiene: se escribe (python.ts) y se ejecuta con `pyCheck` para confirmar
@@ -820,7 +956,7 @@ export interface RunResult {
  * el búfer (se guarda al cerrar) y las variables que lo tienen abierto, con su modo y, al leer, el renglón que sigue
  * (`at`: su índice; igual al número de renglones si ya no queda nada).
  */
-export interface FileSnap { name: string; text: string; pending: string; open: { h: string; fn?: string; mode: FMode; at?: number }[] }
+export interface FileSnap { name: string; text: string; pending: string; open: { h: string; fn?: string; mode: FMode; at?: number }[]; /** archivo binario (0.66.0): `text` y `pending` son bytes (un carácter por byte), `at` es la posición en bytes y `fields`, los campos de la estructura que guarda (si ya se sabe) */ bin?: { fields?: string[] } }
 /** Un nodo del montón: valores de sus campos enteros, a qué nodo apunta cada enlace y si ya se liberó. */
 export interface HeapNode { id: number; st: string; vals: Q[]; links: (number | null)[]; freed: boolean; unset?: Set<string> }
 /** Error de memoria de un programa con nodos: usar NULL, usar un nodo liberado o liberarlo dos veces. */
@@ -906,6 +1042,8 @@ export interface RunOptions {
   input?: number[];
   /** archivos que ya existen al empezar (0.65.0): nombre → contenido */
   files?: Record<string, string>;
+  /** archivos binarios que ya existen al empezar (0.66.0): nombre → la estructura y los valores de cada registro */
+  bfiles?: BFiles;
   /** rastreo paso a paso (0.49.0): se llama después de cada instrucción simple, al evaluar cada condición, al entrar en una función y en cada return */
   onStep?: (e: StepEvent, stack: () => FrameView[], out: string, heap: () => HeapSnap | undefined, files: () => FileSnap[] | undefined) => void;
 }
@@ -924,6 +1062,15 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   // pasan su dirección y Java su referencia): lo que la función le haga se ve al regresar.
   let arrs = new Map<string, Q[]>();
   let strs = new Map<string, string>();
+  // Cadena que cambia declarada sin valor (0.66.0): usarla antes de darle uno detiene el programa (en C tendría basura).
+  const UNSET = '\u0000';
+  const strOf = (name: string): string => { const t = strs.get(name) ?? bad(`cadena sin declarar: ${name}`); return t === UNSET ? bad(`la cadena ${name} se usa antes de tener valor`) : t; };
+  const capOf = new Map<string, number>();
+  const strSet = (name: string, t: string) => {
+    if (!strs.has(name) || !capOf.has(name)) bad(`${name} no es una cadena que cambia`);
+    if (t.length >= capOf.get(name)!) bad(`«${t}» no cabe en ${name} (char[${capOf.get(name)}] en C)`);
+    strs.set(name, t);
+  };
   const arrText = (a: Q[]) => `{${a.map(q => q.n.toString()).join(', ')}}`;
   const arrOf = (name: string) => arrs.get(name) ?? bad(`arreglo sin declarar: ${name}`);
   let mats = new Map<string, Q[][]>();
@@ -955,16 +1102,61 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   // Lo que se escribe queda en el búfer del archivo abierto y llega al disco al cerrarlo, como en los cinco
   // lenguajes con archivos pequeños: quien lee el archivo antes de que se cierre no lo ve.
   const disk = new Map<string, string>(Object.entries(opts.files ?? {}));
+  // Archivos binarios (0.66.0): sus bytes (un carácter por byte) y la estructura que guarda cada uno.
+  const binFiles = new Set<string>(), layout = new Map<string, string>();
+  const recSize = (st: string) => {
+    const d = structs.get(st); if (!d) throw new InvalidProgram(`estructura sin definir: ${st}`);
+    if (d.links?.length || d.methods?.length) throw new InvalidProgram(`${st} no se puede guardar en un archivo binario`);
+    return 4 * d.fields.length;
+  };
+  for (const [name, f] of Object.entries(opts.bfiles ?? {})) {
+    if (disk.has(name)) throw new InvalidProgram(`${name} está dos veces`);
+    const n = recSize(f.st) / 4;
+    if (f.recs.some(x => x.length !== n)) throw new InvalidProgram(`${name}: cada registro de ${f.st} tiene ${n} campos`);
+    disk.set(name, intBytes(f.recs.flat())); binFiles.add(name); layout.set(name, f.st);
+  }
   const fileOrder = [...disk.keys()];
-  type OpenFile = { path: string; mode: FMode; h: string; fn: string; pos: number; buf: string; open: boolean };
+  type OpenFile = { path: string; mode: FMode; h: string; fn: string; pos: number; buf: string; open: boolean; bin: boolean; eof: boolean; last?: 'r' | 'w' };
   const opened: OpenFile[] = [];
   let fhs = new Map<string, OpenFile>();
-  const fileProg = usesFiles(prog) || !!opts.files;
-  const fh = (h: string, want: 'r' | 'w'): OpenFile => {
+  const fileProg = usesFiles(prog) || !!opts.files || !!opts.bfiles;
+  const fh = (h: string, want: 'r' | 'w', bin = false): OpenFile => {
     const o = fhs.get(h)?.open ? fhs.get(h)! : bad(`${h} no tiene un archivo abierto`);
-    if (want === 'r' && o.mode !== 'r') bad(`${o.path} se abrió para escribir y se intenta leer`);
+    if (want === 'r' && o.mode !== 'r' && o.mode !== 'u') bad(`${o.path} se abrió para escribir y se intenta leer`);
     if (want === 'w' && o.mode === 'r') bad(`${o.path} se abrió para leer y se intenta escribir`);
+    if (o.bin !== bin) bad(bin ? `${o.path} se abrió como texto: fread, fwrite y fseek son para archivos binarios` : `${o.path} es un archivo binario: se lee y se escribe con fread y fwrite`);
     return o;
+  };
+  /** Lee una estructura completa (0.66.0); false si ya no queda nada (la estructura no cambia y feof empieza a ser verdadero). */
+  const readRec = (o: OpenFile, r: FRec): boolean => {
+    if (o.mode === 'u' && o.last === 'w') bad('entre escribir y leer el mismo archivo hace falta fseek');
+    const t = disk.get(o.path) ?? '', size = recSize(r.st);
+    const target = resolve(r.o);
+    if (target.st !== r.st) bad(`${r.o.obj} no es una estructura ${r.st}`);
+    if (layout.get(o.path) && layout.get(o.path) !== r.st) bad(`${o.path} guarda estructuras ${layout.get(o.path)}`);
+    o.last = 'r';
+    if (o.pos >= t.length) { o.eof = true; return false; }
+    if (o.pos + size > t.length) bad('se lee un registro incompleto: quedan menos bytes que el tamaño de la estructura');
+    bytesInts(t, o.pos, size / 4).forEach((x, i) => { target.obj[i] = Q.of(x); });
+    o.pos += size;
+    return true;
+  };
+  const writeRec = (o: OpenFile, r: FRec) => {
+    if (o.mode === 'u' && o.last === 'r') bad('entre leer y escribir el mismo archivo hace falta fseek');
+    const src = resolve(r.o);
+    if (src.st !== r.st) bad(`${r.o.obj} no es una estructura ${r.st}`);
+    if (layout.get(o.path) && layout.get(o.path) !== r.st) bad(`${o.path} guarda estructuras ${layout.get(o.path)}`);
+    layout.set(o.path, r.st);
+    const bytes = intBytes(src.obj.map(q => { if (!q.isInt()) bad('solo se guardan enteros'); return q.n; }));
+    o.last = 'w';
+    if (o.mode === 'u') {
+      const t = disk.get(o.path) ?? '';
+      disk.set(o.path, t.slice(0, o.pos) + bytes + t.slice(o.pos + bytes.length));
+      o.pos += bytes.length;
+      return;
+    }
+    o.buf += bytes;
+    if (o.buf.length > 2000) bad('se escribe demasiado en un archivo');
   };
   /** Salta espacios y saltos de línea; ¿queda un entero? */
   const skipWs = (o: OpenFile) => { const t = disk.get(o.path) ?? ''; while (o.pos < t.length && /\s/.test(t[o.pos])) o.pos++; return o.pos < t.length; };
@@ -984,7 +1176,15 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     const t = disk.get(o.path) ?? '';
     if (!opts.lenient) { skipWs(o); if (o.pos > 0 && t[o.pos - 1] !== '\n') bad('se lee a la mitad de un renglón'); }
     for (const n of names) {
-      if (types.get(n) !== 'int') bad('solo se leen enteros de un archivo');
+      if (capOf.has(n) && strs.has(n)) {
+        // Una palabra (0.66.0): hasta el siguiente espacio o salto de línea, como %s, >> y next().
+        if (!skipWs(o)) bad(`se lee después del fin de ${o.path}`);
+        const w = /^\S+/.exec(t.slice(o.pos))![0];
+        o.pos += w.length;
+        strSet(n, w);
+        continue;
+      }
+      if (types.get(n) !== 'int') bad('solo se leen enteros (o palabras, en una cadena) de un archivo');
       store(n, { t: 'int', v: readInt(o) });
     }
     if (!opts.lenient) {
@@ -1005,7 +1205,12 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   };
   const filesNow = (): FileSnap[] | undefined => {
     if (!fileProg) return undefined;
-    return fileOrder.map(name => ({
+    return fileOrder.map(name => binFiles.has(name) ? {
+      name, text: disk.get(name) ?? '',
+      pending: opened.filter(o => o.open && o.path === name).map(o => o.buf).join(''),
+      open: opened.filter(o => o.open && o.path === name).map(o => ({ h: o.h, ...(o.fn !== curFn ? { fn: o.fn } : {}), mode: o.mode, ...(o.mode === 'r' || o.mode === 'u' ? { at: o.pos } : {}) })),
+      bin: layout.has(name) ? { fields: stOf(layout.get(name)!).fields.slice() } : {},
+    } : ({
       name, text: disk.get(name) ?? '',
       pending: opened.filter(o => o.open && o.path === name).map(o => o.buf).join(''),
       open: opened.filter(o => o.open && o.path === name).map(o => {
@@ -1167,12 +1372,22 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       case 'peq': return { t: 'bool', b: arrOf(e.a) === arrOf(e.b) };
       case 'rarg': return bad('&a solo puede ser argumento de un parámetro por referencia');
       case 'chr': {
-        const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`);
+        const t = strOf(e.name);
         // El índice se evalúa una sola vez (s[i++]).
         const k = e.nul ? index({ k: 'lit', t: 'int', v: num(ev(e.i)) }, t.length + 1, 'la cadena') : index(e.i, t.length, 'la cadena');
         return { t: 'char', v: Q.of(k === t.length ? 0 : t.charCodeAt(k)) };
       }
-      case 'len': { const t = strs.get(e.name) ?? bad(`cadena sin declarar: ${e.name}`); return { t: 'int', v: Q.of(t.length) }; }
+      case 'len': return { t: 'int', v: Q.of(strOf(e.name).length) };
+      case 'svar': return bad('una cadena solo se imprime, se compara o se copia');
+      case 'sizeof': return { t: 'int', v: Q.of(recSize(e.st)) };
+      case 'feof': { const o = fhs.get(e.h)?.open ? fhs.get(e.h)! : bad(`${e.h} no tiene un archivo abierto`); return { t: 'bool', b: o.eof }; }
+      case 'ftell': {
+        const o = fhs.get(e.h)?.open ? fhs.get(e.h)! : bad(`${e.h} no tiene un archivo abierto`);
+        if (!o.bin) bad('ftell solo en archivos binarios');
+        if (o.mode === 'a') bad('ftell de un archivo abierto para agregar (cambia entre C y C++)');
+        return { t: 'int', v: Q.of(o.mode === 'w' ? o.buf.length : o.pos) };
+      }
+      case 'scmp': { const a = strOf(e.a), b = e.lit ? e.b : strOf(e.b); return { t: 'bool', b: (a === b) === (e.op === '==') }; }
       case 'alen': return { t: 'int', v: Q.of(mats.has(e.name) ? mats.get(e.name)!.length : sarrs.has(e.name) ? sarrs.get(e.name)!.length : arrOf(e.name).length) };
       case 'neg': { const x = ev(e.a); return x.t === 'int' || x.t === 'char' ? intOk(x.v.neg()) : x.t === 'double' ? { t: 'double', v: x.v.neg() } : bad('- de un booleano'); }
       case 'not': { const x = truth(ev(e.a)); return x.t === 'bool' ? { t: 'bool', b: !x.b } : bad('! de un número (no compila en Java)'); }
@@ -1412,7 +1627,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         owner.set(m, { name: n, at });
         vars.push({ name: n, kind: 'mat', text: '', rows: m.map(qs) });
       }
-      for (const [n, x] of st.strs) vars.push({ name: n, kind: 'str', text: `"${x}"` });
+      for (const [n, x] of st.strs) vars.push({ name: n, kind: 'str', text: x === UNSET ? '?' : `"${x}"` });
       for (const [n, g] of st.sarrs) {
         if (owner.has(g)) { vars.push(ref(n, g, at)); continue; }
         owner.set(g, { name: n, at });
@@ -1478,25 +1693,46 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           const path = s.pvar ? strs.get(s.path) ?? bad(`cadena sin declarar: ${s.path}`) : s.path;
           if (!/^[\w-]+(\.[\w-]+)*$/.test(path)) bad(`nombre de archivo no admitido: ${path}`);
           const others = opened.filter(o => o.open && o.path === path);
-          if (s.mode === 'r') { if (!disk.has(path)) bad(`el archivo ${path} no existe`); }
-          else {
+          const bin = !!s.bin;
+          if (s.mode === 'u' && !bin) bad('el modo para leer y modificar es solo para archivos binarios');
+          if (others.some(o => o.mode === 'u')) bad(`${path} está abierto para modificarlo`);
+          if (s.mode === 'r' || s.mode === 'u') {
+            if (!disk.has(path)) bad(`el archivo ${path} no existe`);
+            if (binFiles.has(path) !== bin) bad(bin ? `${path} es un archivo de texto` : `${path} es un archivo binario`);
+            if (s.mode === 'u' && others.length) bad(`${path} ya está abierto`);
+          } else {
             if (others.length) bad(`${path} ya está abierto`);
+            if (s.mode === 'a' && disk.has(path) && binFiles.has(path) !== bin) bad(bin ? `${path} es un archivo de texto` : `${path} es un archivo binario`);
             // "w" lo deja vacío en cuanto se abre; "a" lo crea si no existe.
             disk.set(path, s.mode === 'w' ? '' : disk.get(path) ?? '');
+            if (s.mode === 'w') layout.delete(path);
+            if (bin) binFiles.add(path); else binFiles.delete(path);
           }
           if (!fileOrder.includes(path)) fileOrder.push(path);
-          const o: OpenFile = { path, mode: s.mode, h: s.h, fn: curFn, pos: 0, buf: '', open: true };
+          const o: OpenFile = { path, mode: s.mode, h: s.h, fn: curFn, pos: 0, buf: '', open: true, bin, eof: false };
           opened.push(o); fhs.set(s.h, o);
           break;
         }
-        case 'fclose': closeFile(fh(s.h, 'r' === fhs.get(s.h)?.mode ? 'r' : 'w')); break;
-        case 'fread': readLine(fh(s.h, 'r'), s.names); break;
+        case 'fclose': { const o0 = fhs.get(s.h); closeFile(fh(s.h, o0?.mode === 'r' || o0?.mode === 'u' ? 'r' : 'w', !!o0?.bin)); break; }
+        case 'fread': if (s.rec) readRec(fh(s.h, 'r', true), s.rec); else readLine(fh(s.h, 'r'), s.names); break;
+        case 'fwrite': writeRec(fh(s.h, 'w', true), s.rec); break;
+        case 'fseek': evRoot(() => {
+          const o = fh(s.h, 'r', true);
+          if (o.eof) bad('se mueve después de llegar al final (en C++ haría falta clear())');
+          const off = num(ev(s.e));
+          if (!off.isInt()) bad('fseek con un número no entero');
+          const t = disk.get(o.path) ?? '';
+          const np = (s.from === 'set' ? 0 : s.from === 'cur' ? o.pos : t.length) + Number(off.n);
+          if (np < 0 || np > t.length) bad(`fseek fuera de ${o.path}: posición ${np} de ${t.length} bytes`);
+          o.pos = np; o.last = undefined;
+        }); break;
         case 'fprint': evRoot(() => {
           const o = fh(s.h, 'w');
           seq(null, ...s.parts.filter((p): p is Expr => typeof p !== 'string'));
           let line = '';
           for (const p of s.parts) {
             if (typeof p === 'string') { line += p; continue; }
+            if (p.k === 'svar') { line += strOf(p.name); continue; }
             const x = L(ev(p));
             if (x.t === 'char') { line += String.fromCharCode(Number(x.v.n)); continue; }
             if (x.t !== 'int') bad('solo se escriben enteros y caracteres');
@@ -1507,8 +1743,21 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           if (o.buf.length > 2000) bad('se escribe demasiado texto en un archivo');
         }); break;
         case 'feach': {
-          const o = fh(s.h, 'r');
+          const o = fh(s.h, 'r', !!s.rec);
           let r: Flow = null;
+          if (s.rec) {
+            // Archivo binario (0.66.0): la lectura de la estructura es la condición del ciclo.
+            for (;;) {
+              if (opts.lenient && ++count > maxSteps) bad('demasiados pasos');
+              const got = readRec(o, s.rec);
+              if (hook) hook({ k: 'cond', s, value: got, reads: [] }, stackNow, out, heapView, filesNow);
+              if (!got) break;
+              const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
+              if (++count > maxSteps) bad('demasiados pasos');
+            }
+            if (r) return r;
+            break;
+          }
           for (;;) {
             if (opts.lenient && ++count > maxSteps) bad('demasiados pasos');
             const more = skipWs(o);
@@ -1527,6 +1776,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           let line = '';
           for (const p of s.parts) {
             if (typeof p === 'string') { line += p; continue; }
+            if (p.k === 'svar') { line += strOf(p.name); continue; }
             const x = L(ev(p));
             if (x.t === 'char') { line += String.fromCharCode(Number(x.v.n)); continue; }
             if (x.t !== 'int') bad('solo se imprimen enteros y caracteres');
@@ -1547,8 +1797,16 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           break;
         case 'str':
           if (/[^\x20-\x7e]/.test(s.value) || /["\\]/.test(s.value)) bad('la cadena debe ser ASCII imprimible, sin comillas ni barras');
+          if (s.cap !== undefined) {
+            if (s.cap < 2 || s.cap > 100) bad('tamaño de cadena inválido');
+            if (strs.has(s.name)) bad(`${s.name} ya está declarada`);
+            capOf.set(s.name, s.cap); strs.set(s.name, UNSET);
+            if (s.value !== '') strSet(s.name, s.value);
+            break;
+          }
           strs.set(s.name, s.value);
           break;
+        case 'sset': strSet(s.name, strOf(s.from)); break;
         case 'aset': evRoot(() => {
           seq(null, s.i, s.e);
           const a = arrOf(s.name), k = index(s.i, a.length, 'rango');
@@ -1967,7 +2225,7 @@ export function hasStmt(body: Stmt[], k: Stmt['k']): boolean {
 }
 /** ¿Se usa la variable `name` en alguna parte del programa? */
 export function usesVar(body: Stmt[], name: string): boolean {
-  const inE = (e: Expr): boolean => varsIn(e).includes(name);
+  const inE = (e: Expr): boolean => varsIn(e).includes(name) || strIn(e, name);
   return body.some(s => {
     switch (s.k) {
       case 'decl': return s.vars.some(x => x.name === name || (x.init && inE(x.init)));
@@ -1984,10 +2242,20 @@ export function usesVar(body: Stmt[], name: string): boolean {
       case 'feach': return s.names.includes(name) || usesVar(s.body, name);
       case 'fprint': return s.parts.some(p => typeof p !== 'string' && inE(p));
       case 'fopen': return !!s.pvar && s.path === name;
+      case 'sset': return s.name === name || s.from === name;
+      case 'str': return s.name === name;
       // Instrucciones con nodos (pdecl, pset, lset, nset, free…): cualquier mención del nombre.
       default: return mentionsName(s, name);
     }
   });
+}
+/** ¿La expresión usa la cadena `name` (0.66.0)? */
+function strIn(e: Expr, name: string): boolean {
+  if (e.k === 'svar') return e.name === name;
+  if (e.k === 'scmp') return e.a === name || (!e.lit && e.b === name);
+  if (e.k === 'bin') return strIn(e.a, name) || strIn(e.b, name);
+  if (e.k === 'not') return strIn(e.a, name);
+  return false;
 }
 function mentionsName(x: unknown, name: string): boolean {
   if (!x || typeof x !== 'object') return false;

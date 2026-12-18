@@ -6,6 +6,35 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.66.0] — 2026-12-17
+
+**Programación 2: Unidad 5, segunda parte: registros con nombres y archivos binarios.** Un tema y cuatro tipos nuevos (260 tipos en 66 temas). En el rastreo, cada archivo binario es una tabla con sus registros, sus bytes y la posición de quien lo lee.
+
+### Añadido
+
+- **Registros con nombres** (`fa-names`, en el tema de archivos de texto): renglones con un nombre y calificaciones. Imprimir los nombres que cumplen una condición (la trampa es el límite `>=`), buscar un nombre que se repite sin confundirlo con otro que empieza igual (Ana y Anabel), quién tiene la mayor o la menor calificación con un empate (las trampas: `>=` se queda con el segundo; copiar el nombre en cada vuelta) y escribir en `promedios.txt` el promedio entero de cada alumno.
+- **Cadenas modificables en el intérprete y en los cinco lenguajes:** leerlas de un archivo, copiarlas y compararlas. En C, `char nombre[20]` con `strcpy` y `strcmp(...) == 0`; en C++, `string`; en Java, `String` con `next()` y `.equals`; en Python, `linea.split()`; en Rust, `String`.
+- **Tema nuevo: Archivos binarios** (`binfiles`, solo C y C++), con los cuatro niveles en cada tipo:
+  - **Leer y escribir estructuras** (`fb-trace`): escribir un arreglo de estructuras con `fwrite` y leerlo hasta que `fread` falla, leer registros sueltos con `fseek(f, k * sizeof(...), SEEK_SET)`, modificar un registro en su lugar con `"r+b"` (leerlo, cambiarlo, regresar y escribirlo) y el ciclo `while (!feof(f))`, que usa dos veces el último registro. Las trampas: la salida con `feof`, contar los registros desde 1, no escribir el registro, escribir sin regresar (reemplaza el siguiente) y creer que `fread` deja la estructura en ceros cuando falla.
+  - **Tamaños y posiciones** (`fb-pos`): `sizeof` y `ftell` después de cada `fwrite`, cuántos registros tiene un archivo con `fseek` al final, `SEEK_SET` contra `SEEK_CUR` y un `fseek` que no es múltiplo del tamaño y lee a la mitad de un registro. Las trampas confunden bytes con registros o con campos.
+  - **Errores con archivos binarios** (`fb-errors`): el enunciado dice qué debería hacer el programa (modificar un registro, agregar uno o las dos cosas) y se elige su error: `fseek` en bytes y no en registros (falta `sizeof`), escribir sin regresar, abrir con `"wb"` un archivo que debía conservar, `while (!feof(f))`, o ninguno.
+- **Archivos binarios en el intérprete:** cada campo es un `int` de 4 bytes y la estructura no tiene relleno (`sizeof` es 4 por campo, como en gcc y g++). En C, `fopen` con `"rb"`, `"wb"`, `"ab"` o `"r+b"`, `fwrite`, `fread`, `fseek`, `ftell` y `feof`; en C++, `ifstream`, `ofstream` y `fstream` con `ios::binary`, `read`, `write`, `seekg`/`seekp` y `tellg`/`tellp`. El intérprete detiene el programa si `fseek` sale del archivo, si pasa de leer a escribir con `"r+b"` sin un `fseek` en medio, si lee un registro incompleto, si usa `ftell` en un archivo abierto para agregar o si lee como texto un archivo binario.
+- **Sin versión en Java:** Java, Python y Rust no guardan una estructura tal como está en la memoria. La pestaña lo explica y muestra el programa en C, también en el rastreo, en la versión impresa y en el modo sin interfaz.
+- **Vista de los archivos binarios:** una tabla con un renglón por registro (sus bytes y el valor de cada campo), quién lo tiene abierto y para qué (lee, escribe, agrega, modifica), la posición de quien lee o modifica (en amarillo si está a la mitad de un registro), los registros que esperan en el búfer y lo que cambió en verde. Cada paso del rastreo dice qué hizo `fwrite`, `fread` o `fseek` y en qué posición quedó.
+- La verificación con compiladores reales escribe los archivos binarios del enunciado y compara los bytes que quedan, con gcc y g++ (con AddressSanitizer). Los programas sin versión en Java no se compilan con javac. Los errores de `fb-errors` se comprueban como salidas.
+- Glosario del tema (archivo binario, `sizeof`, `fseek` y `ftell`), resumen del tema y pruebas del intérprete, de los listados y de la vista, y en el navegador (`programacion2.spec.ts`).
+
+### Cambiado
+
+- En C, `ftell` se imprime con `%ld` y `sizeof` con `%zu`. Una expresión impresa que los contiene se rechaza: primero se guarda en un `int`.
+- En el rastreo, una variable declarada sin valor dice «todavía sin valor» en lugar de `= ?`.
+- El temario de Programación 2 deja para 0.67.0 la escritura de funciones que leen y escriben archivos, calificada con casos de prueba (los cinco lectores todavía no entienden los archivos).
+
+### Corregido
+
+- En «Errores con archivos» (`fa-errors`), cuando el programa se detiene a propósito (un archivo que no existe, leer de más), la solución dice además con qué error se detiene; antes tenía un solo paso.
+- En el diagrama de flujo, el paso del rastreo de una cadena declarada sin valor cae en el símbolo de Inicio (o en el de la función).
+
 ## [0.65.0] — 2026-12-17
 
 **Programación 2: Unidad 5, archivos de texto.** Un tema y tres tipos nuevos (256 tipos en 65 temas), con cada archivo visible en el rastreo paso a paso: sus renglones, el que sigue al leer, lo que espera en el búfer y quién lo tiene abierto.
@@ -1784,7 +1813,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.65.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.66.0...HEAD
+[0.66.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.65.0...v0.66.0
 [0.65.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.64.0...v0.65.0
 [0.64.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.63.0...v0.64.0
 [0.63.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.62.0...v0.63.0

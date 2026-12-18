@@ -2,7 +2,7 @@
 // errores de memoria), los listados en los cinco lenguajes, el diagrama de la memoria (acomodo, texto y SVG) y
 // los seis generadores: respuestas coherentes, listados en ASCII y, en la escritura, la solución oficial pasa
 // sus pruebas en C, C++, Java y Python mientras que el código inicial y una solución que no avanza, no.
-import { HeapError, listingOf, run, int, v, bin, pdecl, pset, lset, nset, free, pnew, pv, pl, nf, pcmp, NUL, decl, set, step, print, ret, fopen, fclose, fprint, fread, feach, programOf, type Program, type Stmt } from '../src/domain/programming/lang';
+import { HeapError, listingOf, run, int, v, bin, pdecl, pset, lset, nset, free, pnew, pv, pl, nf, pcmp, NUL, decl, set, step, print, ret, fopen, fclose, fprint, fread, feach, programOf, sdecl, fld, fset, not, bopen, bwrite, bread, beach, bseek, ftell, sizeOf, feof, intBytes, bytesInts, usesBinary, type BFiles, type Program, type Stmt } from '../src/domain/programming/lang';
 import { filesText } from '../src/domain/programming/files-view';
 import { filesHtml } from '../src/ui/components/files-diagram';
 import { heapView } from '../src/domain/programming/stepper';
@@ -45,8 +45,8 @@ const heapErr = (p: Program) => { try { run(p); return null; } catch (e) { retur
   ok(r.out === '30\n20\n10\n', 'insertar al inicio invierte el orden', r.out);
   ok(r.lost.length === 0, 'liberar toda la lista no deja fugas', r.lost);
   const l = listingOf(build);
-  ok(l.c.includes('free(aux);') && l.cpp.includes('delete aux;') && !l.java.includes('free('), 'free en C, delete en C++, nada en Java');
-  ok(l.c.includes('struct Nodo *crearNodo(int dato, struct Nodo *sig)') && l.java.includes('static class Nodo'), 'crearNodo en C y clase anidada en Java');
+  ok(l.c.includes('free(aux);') && l.cpp.includes('delete aux;') && !l.java!.includes('free('), 'free en C, delete en C++, nada en Java');
+  ok(l.c.includes('struct Nodo *crearNodo(int dato, struct Nodo *sig)') && l.java!.includes('static class Nodo'), 'crearNodo en C y clase anidada en Java');
   ok(l.py !== undefined && l.py.includes('class Nodo') && l.py.includes('is not None'), 'versión en Python', l.noPy);
 
   const leak: Program = { structs: [Nodo], funcs: [], main: [pdecl('Nodo', 'a', pnew('Nodo', int(3), NUL)), pset('a', pnew('Nodo', int(4), NUL)), pr(nf('a', 'dato'))] };
@@ -97,7 +97,7 @@ const heapErr = (p: Program) => { try { run(p); return null; } catch (e) { retur
 
 // ── Generadores ──
 const ids = GENERATORS.filter(g => (AREA_TOPICS.prog2 as readonly string[]).includes(g.topic)).map(g => g.id);
-ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write,fa-trace,fa-file,fa-errors', 'veintisiete tipos', ids);
+ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write,fa-trace,fa-file,fa-errors,fa-names,fb-trace,fb-pos,fb-errors', 'treinta y un tipos', ids);
 const ascii = (s: string) => /^[\x09\x0a\x20-\x7e]*$/.test(s);
 for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   const tag = `${id}/${d}/${seed}`;
@@ -347,6 +347,66 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
     if (id === 'fa-errors' && ex.answer.kind === 'choice') { const a = ex.answer; kinds.add(a.options.find(o => o.id === a.correct)!.label); }
   }
   ok(kinds.size === 5, 'fa-errors: las cinco clases aparecen', [...kinds]);
+}
+
+// ── Archivos binarios (0.66.0) ──
+{
+  const S = { name: 'R', fields: ['a', 'b'] };
+  const P = (main: Stmt[]): Program => ({ structs: [S], funcs: [], main });
+  const err = (p: Program, bfiles: BFiles = {}) => { try { run(p, { bfiles }); return null; } catch (e) { return (e as Error).message; } };
+  const reg = sdecl('R', 'r', [int(0), int(0)]);
+  const F: BFiles = { 'd.dat': { st: 'R', recs: [[1, 10], [2, 20], [3, 30]] } };
+  // Escribir: los bytes de cada estructura, int de 4 bytes en little-endian.
+  const w = run(P([sdecl('R', 'x', [int(1), int(-2)]), bopen('f', 'o.dat', 'w'), bwrite('f', 'R', 'x'), fclose('f')]));
+  ok(w.files.get('o.dat') === intBytes([1, -2]) && w.files.get('o.dat')!.length === 8, 'binarios: fwrite escribe 4 bytes por campo');
+  ok(JSON.stringify(bytesInts(intBytes([7, -1, 300]), 0, 3)) === '[7,-1,300]', 'binarios: bytes de ida y vuelta');
+  // Leer hasta que fread falla, posiciones y fseek.
+  ok(run(P([reg, bopen('f', 'd.dat', 'r'), beach('f', 'R', 'r', [pr(fld('r', 'b'))]), fclose('f')]), { bfiles: F }).out === '10\n20\n30\n', 'binarios: leer hasta el final');
+  ok(run(P([reg, bopen('f', 'd.dat', 'r'), bseek('f', bin('*', int(2), sizeOf('R'))), bread('f', 'R', 'r'), pr(fld('r', 'a'), ' ', ftell('f')), fclose('f')]), { bfiles: F }).out === '3 24\n', 'binarios: fseek al registro 2 y ftell');
+  ok(run(P([reg, bopen('f', 'd.dat', 'r'), bseek('f', int(8)), bread('f', 'R', 'r'), bseek('f', int(0), 'cur'), pr(ftell('f')), bseek('f', int(0), 'end'), pr(ftell('f')), fclose('f')]), { bfiles: F }).out === '16\n24\n', 'binarios: SEEK_CUR y SEEK_END');
+  ok(run(P([reg, bopen('f', 'd.dat', 'r'), bseek('f', int(4)), bread('f', 'R', 'r'), pr(fld('r', 'a'), ' ', fld('r', 'b')), fclose('f')]), { bfiles: F }).out === '10 2\n', 'binarios: un fseek a la mitad lee desfasado');
+  // while (!feof(f)) usa dos veces el último registro: fread que falla no cambia la estructura.
+  ok(run(P([reg, bopen('f', 'd.dat', 'r'), { k: 'while', c: not(feof('f')), body: [bread('f', 'R', 'r'), pr(fld('r', 'a'))] }, fclose('f')]), { bfiles: F }).out === '1\n2\n3\n3\n', 'binarios: while (!feof) repite el último');
+  // r+b: leer, regresar y escribir en su lugar.
+  const upd = run(P([reg, bopen('f', 'd.dat', 'u'), bseek('f', sizeOf('R')), bread('f', 'R', 'r'), fset('r', 'b', int(5), '+='), bseek('f', sizeOf('R'), 'set', true), bwrite('f', 'R', 'r'), fclose('f')]), { bfiles: F });
+  ok(upd.files.get('d.dat') === intBytes([1, 10, 2, 25, 3, 30]), 'binarios: r+b modifica un registro en su lugar');
+  ok(run(P([sdecl('R', 'x', [int(4), int(40)]), bopen('f', 'd.dat', 'a'), bwrite('f', 'R', 'x'), fclose('f')]), { bfiles: F }).files.get('d.dat') === intBytes([1, 10, 2, 20, 3, 30, 4, 40]), 'binarios: ab agrega al final');
+  // Errores.
+  ok(err(P([reg, bopen('f', 'd.dat', 'u'), bread('f', 'R', 'r'), bwrite('f', 'R', 'r'), fclose('f')]), F) !== null, 'binarios: de leer a escribir sin fseek es un error');
+  ok(err(P([reg, bopen('f', 'd.dat', 'r'), bseek('f', int(100)), fclose('f')]), F) !== null, 'binarios: fseek fuera del archivo');
+  ok(err(P([bopen('f', 'd.dat', 'a'), pr(ftell('f')), fclose('f')]), F) !== null, 'binarios: ftell con ab');
+  ok(err(P([reg, bopen('f', 'd.dat', 'r'), bseek('f', int(20)), bread('f', 'R', 'r'), fclose('f')]), F) !== null, 'binarios: un registro incompleto');
+  ok(err(P([decl('int', ['x']), bopen('f', 'd.dat', 'r'), fread('f', 'x'), fclose('f')]), F) !== null, 'binarios: no se lee como texto un archivo binario');
+  ok(err(P([reg, bopen('f', 'd.dat', 'r'), bread('f', 'R', 'r')]), F) !== null, 'binarios: termina con el archivo abierto');
+  // Listados: C y C++ con su forma binaria; Java, Python y Rust dicen por qué no tienen versión.
+  const l = listingOf(P([reg, bopen('f', 'd.dat', 'r'), beach('f', 'R', 'r', [pr(fld('r', 'a'))]), pr(ftell('f')), fclose('f')]), { bfiles: F });
+  ok(/fopen\("d\.dat", "rb"\)/.test(l.c) && /fread\(&r, sizeof\(struct R\), 1, f\) == 1/.test(l.c) && /%ld/.test(l.c), 'binarios: listado en C', l.c);
+  ok(/ifstream f\("d\.dat", ios::binary\)/.test(l.cpp) && /f\.read\(\(char \*\) &r, sizeof\(R\)\)/.test(l.cpp) && /tellg/.test(l.cpp), 'binarios: listado en C++', l.cpp);
+  ok(l.java === undefined && /Java/.test(l.noJava ?? '') && l.py === undefined && /Python/.test(l.noPy ?? '') && l.rs === undefined && /Rust/.test(l.noRs ?? ''), 'binarios: sin Java, Python ni Rust, con la razón', l);
+  ok(usesBinary(programOf(l)!.prog), 'binarios: usesBinary');
+  let threw = false;
+  try { listingOf(P([reg, bopen('f', 'd.dat', 'r'), pr(bin('+', ftell('f'), int(1))), fclose('f')]), { bfiles: F }); } catch { threw = true; }
+  ok(threw, 'binarios: ftell dentro de una expresión impresa se rechaza');
+  // Vista: registros con sus bytes, posición a la mitad y búfer.
+  const ex = traceOf(listingOf(P([reg, bopen('f', 'd.dat', 'u'), bseek('f', int(4)), pr(int(1)), fclose('f')]), { bfiles: F }))!;
+  const fr = ex.frames.find(f => f.files?.[0]?.open.length && f.files[0].open[0].at === 4)!;
+  ok(fr && fr.files![0].bin?.recs.length === 3 && fr.files![0].bin.size === 8, 'binarios: la vista tiene los registros', fr?.files);
+  const txt = filesText(fr.files!).join('\n');
+  ok(/registro 1 \| bytes 8-15/.test(txt) && /a la mitad del registro 0/.test(txt), 'binarios: texto de la vista', txt);
+  const html = filesHtml(fr.files!);
+  ok(/fv-recs/.test(html) && /class="mid"/.test(html) && /<code>a<\/code>/.test(html), 'binarios: HTML de la vista', html);
+  // Generadores: los archivos del enunciado, sin Java y todas las clases de fb-errors.
+  const kinds = new Set<string>();
+  for (const id of ['fb-trace', 'fb-pos', 'fb-errors']) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+    const tag = `${id}/${d}/${seed}`;
+    const e = makeExercise(id, d, seed);
+    const info = programOf(e.code!);
+    ok(e.code?.java === undefined && e.code?.noJava && e.code.noPy && e.code.noRs, `sin Java, Python ni Rust ${tag}`);
+    if (info?.bfiles) ok(JSON.stringify(e.files?.map(f => f.name)) === JSON.stringify(Object.keys(info.bfiles)) && e.files!.every(f => f.bin), `los archivos binarios se muestran ${tag}`);
+    ok(e.steps.find(s => s.exec)?.exec?.frames.some(f => f.files?.some(x => x.bin)), `el rastreo muestra los archivos binarios ${tag}`);
+    if (id === 'fb-errors' && e.answer.kind === 'choice') { const a = e.answer; kinds.add(a.options.find(o => o.id === a.correct)!.label); }
+  }
+  ok(kinds.size === 5, 'fb-errors: las cinco clases aparecen', [...kinds]);
 }
 
 console.log(`programación 2: ${checks} comprobaciones, ${fails} fallos`);

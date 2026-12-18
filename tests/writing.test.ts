@@ -323,9 +323,9 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as const) for (let seed = 1; 
   ok(sol && a.tests.length >= 4, `${name}: solución y al menos 4 pruebas`);
   if (!sol) continue;
   for (const lang of ['c', 'cpp', 'java'] as const) {
-    const r = checkCode(a, sol[lang], lang);
+    const r = checkCode(a, sol[lang]!, lang);
     ok(r.status === 'correct', `${name} (${lang}): la solución pasa`, r.message);
-    ok(a.starter[lang].includes(`${a.fn}(`), `${name} (${lang}): el código inicial tiene la firma`);
+    ok(a.starter[lang]!.includes(`${a.fn}(`), `${name} (${lang}): el código inicial tiene la firma`);
   }
   ok(checkCode(a, a.starter.c, 'c').status !== 'correct', `${name}: el código inicial no pasa`);
   // Python: la solución en Python pasa y el código inicial no (si el ejercicio se ofrece en Python).

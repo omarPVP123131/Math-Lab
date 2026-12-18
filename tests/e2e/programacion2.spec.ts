@@ -11,17 +11,20 @@
 // la opción de Rust y quitar las hojas sin liberarlas (fuga).
 // Unidad 5 (0.65.0): archivos de texto. Los archivos del enunciado, la trampa de leer antes de cerrar, el rastreo
 // con el búfer y el renglón que sigue al leer, el contenido final de salida.txt y el error de leer antes de cerrar.
+// 0.66.0: archivos binarios (solo C y C++). Los registros con sus bytes en el enunciado y en el rastreo, la trampa
+// de escribir sin regresar, la nota en la pestaña de Java y un error de fb-errors.
 import { test, expect } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
 
 const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3 | 4, Number(s)); };
 
-test('la página de Programación 2 muestra sus nueve temas', async ({ page }) => {
+test('la página de Programación 2 muestra sus diez temas', async ({ page }) => {
   await page.goto('/#materia/programacion-2');
   await expect(page.locator('.home-title')).toHaveText('Programación 2', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(9);
-  await expect(page.locator('.subj-badge')).toHaveText('9 temas · 27 tipos');
+  await expect(page.locator('.topic-card')).toHaveCount(10);
+  await expect(page.locator('.topic-card').nth(9)).toContainText('Archivos binarios');
+  await expect(page.locator('.subj-badge')).toHaveText('10 temas · 31 tipos');
   await expect(page.locator('.topic-card').nth(8)).toContainText('Archivos de texto');
   await expect(page.locator('.topic-card').nth(7)).toContainText('Árboles binarios de búsqueda');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Pilas y colas');
@@ -410,4 +413,46 @@ test('archivos: el contenido final de salida.txt y el error de leer antes de cer
   await page.getByRole('button', { name: /Solución/ }).click();
   await expect(page.locator('.solution')).toContainText('solo ve los renglones que ya estaban');
   await axe(page);
+});
+
+test('archivos binarios: registros con sus bytes, la trampa de no regresar y la nota de Java', async ({ page }) => {
+  const id = 'fb-trace/3/2';
+  const a = exOf(id).answer;
+  if (a.kind !== 'output' || !a.traps?.some(t => /sin regresar/.test(t.message))) throw new Error('se esperaba la trampa de no regresar');
+  await openExercise(page, id);
+  const fig = page.locator('.statement .sv-files');
+  await expect(fig.locator('.fv-binf')).toHaveCount(1);
+  await expect(fig.locator('.fv-recs tbody tr')).toHaveCount(4);
+  await expect(fig).toContainText('binario · 32 bytes');
+  // Java no tiene versión: la pestaña dice por qué y muestra el programa en C.
+  await page.locator('.statement [role=tab][data-lang=java]').first().click();
+  await expect(page.locator('.statement .code-note').first()).toContainText('byte por byte');
+  const field = page.locator('textarea.output-field');
+  await field.fill(a.traps!.find(t => /sin regresar/.test(t.message))!.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('sin regresar');
+  await field.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  const st = page.locator('.stepper').last();
+  // Paso 8: fwrite reemplazó el registro 1 (en su lugar) y la posición quedó en el registro 2.
+  await st.locator('input[type=range]').fill('7');
+  const files = st.locator('.stp-files');
+  await expect(files.locator('.fv-tag.fv-u')).toContainText('f');
+  await expect(files.locator('.fv-recs td.ch')).toHaveCount(1);
+  await expect(files.locator('.fv-recs tr.next')).toHaveCount(1);
+  await expect(files).toContainText('posición 24: el registro 3');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+  const eid = 'fb-errors/4/2';
+  const e = exOf(eid).answer;
+  if (e.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, eid);
+  await expect(page.locator('.choice')).toHaveCount(4);
+  await page.locator(`.choice[data-choice="${e.correct}"]`).click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
 });

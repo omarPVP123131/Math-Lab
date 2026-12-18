@@ -107,8 +107,8 @@ function make(base: Base, r: Rng, t: Template, wrong: { e: Expr; out: string | n
   const hole = t.at === 'if' ? `if (${code(t.correct)})` : `return ${code(t.correct)};`;
   const filled = t.at === 'if' ? `if (${BLANK})` : `return ${BLANK};`;
   for (const l of LANGS) {
-    if (listing[l].split(hole).length !== 2) throw new Error(`el hueco no es único: ${hole}`);
-    listing[l] = listing[l].replace(hole, filled);
+    if (listing[l]!.split(hole).length !== 2) throw new Error(`el hueco no es único: ${hole}`);
+    listing[l] = listing[l]!.replace(hole, filled);
   }
   const what = t.at === 'if' ? 'la condición del caso base' : 'la expresión que se devuelve';
   const steps: Step[] = [

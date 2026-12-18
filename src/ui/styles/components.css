@@ -1055,6 +1055,22 @@ pre.code.stp-code .ln.cur { background: color-mix(in srgb, var(--warn) 22%, tran
 .fv-buf { margin: .3rem 0 .1rem; font-size: .76rem; color: var(--warn-ink); }
 .fv-pend { border-left: 2px dashed var(--warn); padding-left: .2rem; }
 .fv-empty { margin: .2rem 0; color: var(--muted); font-size: .88rem; }
+/* Archivos binarios (0.66.0): un renglón por registro, con sus bytes y sus campos. */
+.fv-binf { flex-basis: 15rem; }
+.fv-kind { color: var(--muted); font-size: .76rem; }
+.fv-tw { overflow-x: auto; }
+.fv-recs { border-collapse: collapse; font: 13px/1.45 ui-monospace, Menlo, monospace; }
+.fv-recs th, .fv-recs td { padding: 0 .45rem; text-align: right; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+.fv-recs thead th { font-family: var(--font); font-size: .74rem; color: var(--muted); font-weight: 600; }
+.fv-recs tbody th { color: var(--muted); font-weight: 400; }
+.fv-recs .fv-by { color: var(--muted); font-size: .76rem; }
+.fv-recs tr.done td { color: var(--muted); }
+.fv-recs tr.next { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.fv-recs tr.mid { background: var(--warn-bg); box-shadow: inset 3px 0 0 var(--warn); }
+.fv-recs td.ch { background: var(--ok-bg); color: var(--ok-ink); font-weight: 700; }
+.fv-recs.fv-pend td { font-style: italic; }
+.fv-pos { margin: .25rem 0 0; font-size: .76rem; color: var(--accent-strong); }
+.fv-pos.mid { color: var(--warn-ink); }
 /* En el enunciado y la solución todos los archivos están cerrados: lado a lado y sin la etiqueta «cerrado». */
 .ex-figure.sv-files, .sv.sv-files { display: block; }
 .sv-files .fv { justify-content: center; }

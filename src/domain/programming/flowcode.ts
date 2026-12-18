@@ -242,6 +242,8 @@ export function codeFlows(prog: Program, l: CodeListing, maps: Partial<Record<Vi
           // Sin línea en este lenguaje (una declaración sin valor en Python, free en Java): no se dibuja.
           if (ln === undefined) { orphans[orphans.length - 1]?.push(id); return []; }
           if (s.k === 'decl' && s.vars.every(x => !x.init)) return [];
+          // Una cadena sin valor (char nombre[20];): sin símbolo, pero su paso del rastreo cae en el siguiente.
+          if (s.k === 'str' && s.cap !== undefined && s.value === '') { orphans[orphans.length - 1]?.push(id); return []; }
           const t = stmtText(lang, ln);
           if (s.k === 'ret') return [{ k: 'ret', text: t, ids: [id] }];
           if (s.k === 'break' || s.k === 'continue') return [{ k: 'jump', text: t, ids: [id], brk: s.k === 'break' }];
@@ -263,7 +265,11 @@ export function codeFlows(prog: Program, l: CodeListing, maps: Partial<Record<Vi
     };
 
     try {
-      const specs: FlowSpec[] = [{ fn: 'main', code: true, nodes: [{ k: 'term', text: 'Inicio', ids: [START_ID] }, ...conv(prog.main), { k: 'term', text: 'Fin', ids: [END_ID] }] }];
+      // Lo que no tiene símbolo al principio de main (una cadena sin valor) cae en Inicio, como en las funciones.
+      orphans.push([]);
+      const mainBody = conv(prog.main);
+      const mainExtra = orphans.pop()!;
+      const specs: FlowSpec[] = [{ fn: 'main', code: true, nodes: [{ k: 'term', text: 'Inicio', ids: [START_ID, ...mainExtra] }, ...mainBody, { k: 'term', text: 'Fin', ids: [END_ID] }] }];
       for (const f of prog.funcs) { const sp = fnFlow(f); if (sp) specs.push(sp); }
       for (const d of prog.structs ?? []) for (const meth of d.methods ?? []) { const sp = fnFlow(meth, d.name); if (sp) specs.push(sp); }
       out[lang] = specs;

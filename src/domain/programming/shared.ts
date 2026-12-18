@@ -2,9 +2,9 @@
 // partes con el valor final de una variable y tablas de rastreo.
 import type { AnswerSpec, Exercise, ProofPart, Step, TableSpec, Trap } from '../types';
 import { Q } from '../../core/numbers/rational';
-import { filesView, traceOf } from './stepper';
+import { bfilesView, filesView, traceOf } from './stepper';
 import type { CodeListing } from '../types';
-import { emit, listing, listingOf, reduceSteps, run, substitute, valStr, type Expr, type Program, type RunResult, type Stmt, type Val, type TraceRow } from './lang';
+import { emit, listing, listingOf, reduceSteps, run, substitute, valStr, type BFiles, type Expr, type Program, type RunResult, type Stmt, type Val, type TraceRow } from './lang';
 
 export type Base = Pick<Exercise, 'type' | 'seed' | 'difficulty'>;
 
@@ -27,7 +27,9 @@ export function execStep(code: CodeListing, bars = false): Step[] {
   const t = traceOf(code);
   if (!t) return [];
   return [{
-    text: t.frames.some(f => f.files)
+    text: t.frames.some(f => f.files?.some(x => x.bin))
+      ? 'Rastreo paso a paso: usa **Avanzar** (o **Reproducir**) para ver qué línea se ejecuta, cómo cambian las variables y cada archivo binario: sus registros con sus bytes, la posición de quien lee o modifica y lo que espera en el búfer.'
+      : t.frames.some(f => f.files)
       ? 'Rastreo paso a paso: usa **Avanzar** (o **Reproducir**) para ver qué línea se ejecuta, cómo cambian las variables y cada archivo: sus renglones, el que sigue al leer, lo que espera en el búfer y quién lo tiene abierto.'
       : 'Rastreo paso a paso: usa **Avanzar** (o **Reproducir**) para ver qué línea se ejecuta, cómo cambian las variables de cada función en la pila y el contenido de los arreglos en memoria.',
     exec: bars ? { ...t, bars } : t,
@@ -37,22 +39,23 @@ export function execStep(code: CodeListing, bars = false): Step[] {
 /** Ejercicio cuya respuesta es la salida del programa. */
 export function outputExercise(base: Base, o: { prompt: string; body: Stmt[] | Program; full?: boolean; given?: string[]; hints: string[]; steps: (r: RunResult) => Step[]; traps?: { expected: string; message: string }[]; bars?: boolean;
   /** archivos que existen al empezar (0.65.0): se muestran en el enunciado */ files?: Record<string, string>;
-  /** la respuesta es el contenido final de este archivo, no lo que se imprime */ file?: string }): Exercise {
-  const r = run(o.body, o.files ? { files: o.files } : {});
+  /** la respuesta es el contenido final de este archivo, no lo que se imprime */ file?: string;
+  /** archivos binarios que existen al empezar (0.66.0) */ bfiles?: BFiles }): Exercise {
+  const lo = { ...(o.files ? { files: o.files } : {}), ...(o.bfiles ? { bfiles: o.bfiles } : {}) };
+  const r = run(o.body, lo);
   const shown = o.file !== undefined ? r.files.get(o.file) ?? '' : r.out;
   if (!shown.trim()) throw new Error(o.file !== undefined ? `${o.file} queda vacío` : 'programa sin salida');
   const expected = shown.replace(/\n+$/, '');
   const norm = (x: string) => x.replace(/[ \t]+$/gm, '').replace(/\n+$/, '');
   const seen = new Set([norm(expected)]);
   const traps = (o.traps ?? []).filter(t => { const k = norm(t.expected); if (!k.trim() || seen.has(k)) return false; seen.add(k); return true; });
-  const lo = o.files ? { files: o.files } : {};
   const code = Array.isArray(o.body) ? listing(o.body, o.full ?? true, lo) : listingOf(o.body, lo);
   return {
     ...base,
     prompt: o.prompt,
     ...(o.given ? { given: o.given } : {}),
     code,
-    ...(o.files ? { files: filesView(Object.entries(o.files).map(([name, text]) => ({ name, text, pending: '', open: [] }))) } : {}),
+    ...(o.files || o.bfiles ? { files: [...filesView(Object.entries(o.files ?? {}).map(([name, text]) => ({ name, text, pending: '', open: [] }))), ...bfilesView(Array.isArray(o.body) ? { funcs: [], main: o.body } : o.body, o.bfiles ?? {})] } : {}),
     answer: { kind: 'output', expected, label: o.file !== undefined ? `Contenido de ${o.file}` : 'Salida del programa', ...(traps.length ? { traps } : {}) },
     answerTex: outputTex(expected),
     hints: o.hints,

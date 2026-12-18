@@ -66,10 +66,10 @@ export type GeometryTopic = 'line' | 'circle' | 'parabola' | 'conics' | 'vectors
 export type IntroTopic = 'algorithms' | 'numbers' | 'variables' | 'operators' | 'flowcharts' | 'decisions' | 'repetition' | 'subprocesses' | 'translate' | 'firstprogs';
 export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops' | 'routines' | 'arrays' | 'matrices' | 'pointers' | 'structs' | 'sorting' | 'writing';
 /** Programación 2 (desde 0.60.0). */
-export type Prog2Topic = 'dynmem' | 'linked' | 'stacks' | 'stackapps' | 'reclists' | 'divide' | 'trees' | 'bst' | 'files';
+export type Prog2Topic = 'dynmem' | 'linked' | 'stacks' | 'stackapps' | 'reclists' | 'divide' | 'trees' | 'bst' | 'files' | 'binfiles';
 export type MusicTopic = 'reading' | 'rhythm' | 'intervals' | 'scales' | 'keys' | 'chords' | 'harmony' | 'chromatic' | 'counterpoint' | 'figured' | 'form' | 'ear';
 export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | IntroTopic | ProgrammingTopic | Prog2Topic | MusicTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', algorithms: 'Algoritmos', numbers: 'Datos y sistemas numéricos', variables: 'Variables, asignación, entrada y salida', operators: 'Operadores y expresiones', flowcharts: 'Diagramas de flujo', decisions: 'Decisiones', repetition: 'Estructuras de repetición', subprocesses: 'Subprocesos', translate: 'Del pseudocódigo al lenguaje', firstprogs: 'Primeros programas', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', dynmem: 'Memoria dinámica', linked: 'Listas enlazadas', stacks: 'Pilas y colas', stackapps: 'Aplicaciones de pilas y colas', reclists: 'Recursión en listas', divide: 'Divide y vencerás y vuelta atrás', trees: 'Árboles binarios', bst: 'Árboles binarios de búsqueda', files: 'Archivos de texto', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', counterpoint: 'Contrapunto por especies', figured: 'Bajo cifrado', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', quadrics: 'Superficies cuádricas', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', algorithms: 'Algoritmos', numbers: 'Datos y sistemas numéricos', variables: 'Variables, asignación, entrada y salida', operators: 'Operadores y expresiones', flowcharts: 'Diagramas de flujo', decisions: 'Decisiones', repetition: 'Estructuras de repetición', subprocesses: 'Subprocesos', translate: 'Del pseudocódigo al lenguaje', firstprogs: 'Primeros programas', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', dynmem: 'Memoria dinámica', linked: 'Listas enlazadas', stacks: 'Pilas y colas', stackapps: 'Aplicaciones de pilas y colas', reclists: 'Recursión en listas', divide: 'Divide y vencerás y vuelta atrás', trees: 'Árboles binarios', bst: 'Árboles binarios de búsqueda', files: 'Archivos de texto', binfiles: 'Archivos binarios', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', counterpoint: 'Contrapunto por especies', figured: 'Bajo cifrado', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', quadrics: 'Superficies cuádricas', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
@@ -77,7 +77,7 @@ export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   geometry: ['line', 'circle', 'parabola', 'conics', 'vectors', 'parametric', 'line3d', 'plane', 'quadrics', 'polar', 'coords3d'],
   intro: ['algorithms', 'numbers', 'variables', 'operators', 'flowcharts', 'decisions', 'repetition', 'subprocesses', 'translate', 'firstprogs'],
   programming: ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting', 'writing'],
-  prog2: ['dynmem', 'linked', 'stacks', 'stackapps', 'reclists', 'divide', 'trees', 'bst', 'files'],
+  prog2: ['dynmem', 'linked', 'stacks', 'stackapps', 'reclists', 'divide', 'trees', 'bst', 'files', 'binfiles'],
   music: ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'harmony', 'chromatic', 'counterpoint', 'figured', 'form', 'ear'],
 };
 /**
@@ -119,7 +119,7 @@ export const AREA_UNITS: Record<Area, readonly Unit[]> = {
     { title: 'Pilas y colas', topics: ['stacks', 'stackapps'] },
     { title: 'Recursión', topics: ['reclists', 'divide'] },
     { title: 'Árboles binarios y de búsqueda', topics: ['trees', 'bst'] },
-    { title: 'Archivos', topics: ['files'] },
+    { title: 'Archivos', topics: ['files', 'binfiles'] },
   ],
   music: [
     { title: 'Lectura y ritmo', topics: ['reading', 'rhythm'] },
@@ -173,7 +173,15 @@ export interface ExecFrame {
  * escribir desde cero o agregar) y, al leer, el índice del renglón que sigue (igual al número de renglones: ya no
  * queda nada); `fn`, la función de una variable que no es de la función actual.
  */
-export interface FileView { name: string; lines: string[]; pending: string[]; open: { h: string; fn?: string; mode: 'r' | 'w' | 'a'; at?: number }[] }
+/**
+ * Un archivo en la vista (0.65.0). Uno binario (0.66.0) tiene `bin`: sus registros completos (los valores de cada
+ * campo, leídos cada `size` bytes desde el principio), los bytes que sobran al final y los registros que esperan
+ * en el búfer; ahí `at` es la posición en bytes de quien lee o modifica (u: "r+b").
+ */
+export interface FileView {
+  name: string; lines: string[]; pending: string[]; open: { h: string; fn?: string; mode: 'r' | 'w' | 'a' | 'u'; at?: number }[];
+  bin?: { fields?: string[]; size: number; bytes: number; recs: number[][]; extra: number; pend: number[][]; pendBytes: number };
+}
 /**
  * Una llamada del árbol de llamadas (0.63.0): quién la hizo (`parent`, -1 si fue main), cómo se escribe con sus
  * argumentos y lo que devolvió. Aparece en el paso `from`, devuelve en el paso `retAt` y su marco se borra en `to`.
@@ -263,7 +271,7 @@ export type BaseLang = 'c' | 'cpp' | 'java';
  * en Python cuando tiene un equivalente con la misma salida; si no, `noPy` explica por qué. Desde 0.30.0,
  * también en Rust (`rs`, o `noRs` con el motivo).
  */
-export interface CodeListing { c: string; cpp: string; java: string; py?: string; noPy?: string; rs?: string; noRs?: string; /** pseudocódigo (Introducción a la programación, desde 0.55.0) */ ps?: string }
+export interface CodeListing { c: string; cpp: string; /** sin versión en Java (0.66.0, archivos binarios): `noJava` dice por qué */ java?: string; noJava?: string; py?: string; noPy?: string; rs?: string; noRs?: string; /** pseudocódigo (Introducción a la programación, desde 0.55.0) */ ps?: string }
 /** Formas en que se puede ver un listado: los cinco lenguajes y, en Introducción a la programación, el pseudocódigo. */
 export type ViewLang = CodeLang | 'ps';
 

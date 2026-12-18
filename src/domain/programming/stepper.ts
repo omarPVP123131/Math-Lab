@@ -3,7 +3,8 @@
 // arreglos, y la salida hasta ese momento. La solución lo muestra como un depurador (componente Stepper).
 import type { CallNode, CodeListing, ExecFrame, ExecSpec, FileView, HeapView, ViewLang } from '../types';
 import { codeFlows, END_ID, START_ID } from './flowcode';
-import { emit, emitProgram, programOf, run, usesFiles, valStr, type FileSnap, type Func, type HeapSnap, type Program, type Stmt } from './lang';
+import { binPos } from './files-view';
+import { bytesInts, intBytes, emit, emitProgram, programOf, run, usesFiles, valStr, type BFiles, type FileSnap, type Func, type HeapSnap, type Program, type Stmt } from './lang';
 import { emitPython } from './python';
 import { emitRust } from './rust';
 import { emitPseudo } from './pseudo';
@@ -82,7 +83,8 @@ function changes(before: ExecFrame['stack'], after: ExecFrame['stack']): string[
         v.rows.forEach((r, i) => r.forEach((x, j) => { if (o.rows![i]?.[j] !== x) outC.push(c(v.kind === 'objs' ? `${v.name}[${i}].${x}` : `${v.name}[${i}][${j}] = ${x}`) + where); }));
       } else if (v.fields) {
         v.fields.forEach(([f, x], i) => { if (o?.fields?.[i]?.[1] !== x) outC.push(c(`${v.name}.${f} = ${x}`) + where); });
-      } else if (!o || o.text !== v.text) outC.push(c(v.kind === 'ref' ? `${v.name} ${v.text}` : `${v.name} = ${v.text}`) + where);
+      } else if (!o && v.text === '?') outC.push(c(v.name) + ' (todavía sin valor)' + where);
+      else if (!o || o.text !== v.text) outC.push(c(v.kind === 'ref' ? `${v.name} ${v.text}` : `${v.name} = ${v.text}`) + where);
     }
   });
   return outC;
@@ -109,20 +111,41 @@ function printedNodes(s: Stmt, h: HeapView): number[] {
 /** Renglones de un texto (sin el vacío que deja el salto de línea final). */
 const linesOf = (t: string) => (t === '' ? [] : t.replace(/\n$/, '').split('\n'));
 /** Archivos para la vista (0.65.0). */
-export const filesView = (fs: FileSnap[]): FileView[] => fs.map(f => ({ name: f.name, lines: linesOf(f.text), pending: linesOf(f.pending), open: f.open.map(o => ({ ...o })) }));
+/** Las vistas de los archivos binarios que existen al empezar (0.66.0), con los campos de su estructura. */
+export const bfilesView = (prog: Program, bf: BFiles): FileView[] => filesView(Object.entries(bf).map(([name, b]) => ({ name, text: intBytes(b.recs.flat()), pending: '', open: [], bin: { fields: (prog.structs ?? []).find(d => d.name === b.st)?.fields } })));
+export const filesView = (fs: FileSnap[]): FileView[] => fs.map(f => (f.bin ? binView(f) : { name: f.name, lines: linesOf(f.text), pending: linesOf(f.pending), open: f.open.map(o => ({ ...o })) }));
+/** Un archivo binario (0.66.0): los registros completos (si ya se sabe qué estructura guarda) y lo que sobra. */
+function binView(f: FileSnap): FileView {
+  const fields = f.bin!.fields, size = fields ? 4 * fields.length : 0;
+  const recsOf = (t: string) => (size ? Array.from({ length: Math.floor(t.length / size) }, (_, i) => bytesInts(t, i * size, size / 4)) : []);
+  return {
+    name: f.name, lines: [], pending: [], open: f.open.map(o => ({ ...o })),
+    bin: { ...(fields ? { fields } : {}), size, bytes: f.text.length, recs: recsOf(f.text), extra: size ? f.text.length % size : f.text.length, pend: recsOf(f.pending), pendBytes: f.pending.length },
+  };
+}
 
 /** Nota de un paso con archivos (0.65.0): qué hizo la instrucción con el archivo que tiene abierto `h`. */
 function fileNote(s: Stmt, path: string | undefined, cond?: boolean): string {
   const f = path ? c(path) : 'el archivo';
   switch (s.k) {
     case 'fopen':
+      if (s.bin) {
+        return s.mode === 'r' ? `Se abre ${f} (binario) para leer: ${c(s.h)} empieza en el byte 0.`
+          : s.mode === 'u' ? `Se abre ${f} (binario) para leer y modificar: conserva lo que tiene y ${c(s.h)} empieza en el byte 0.`
+          : s.mode === 'w' ? `Se abre ${f} (binario) para escribir: queda vacío (si ya tenía algo, se borra).`
+          : `Se abre ${f} (binario) para agregar: los registros que se escriban van al final.`;
+      }
       return s.mode === 'r' ? `Se abre ${f} para leer: ${c(s.h)} empieza en el primer renglón.`
         : s.mode === 'w' ? `Se abre ${f} para escribir: queda vacío (si ya tenía algo, se borra).`
         : `Se abre ${f} para agregar: lo que se escriba va después de lo que ya tiene.`;
     case 'fclose': return `Se cierra ${f} (${c(s.h)} ya no lo puede usar).`;
     case 'fprint': return `Se escribe en ${f}: queda en el búfer y llega al disco al cerrarlo.`;
-    case 'fread': return `Se lee un renglón de ${f}.`;
-    case 'feach': return cond === undefined ? `Se lee el siguiente renglón de ${f}.` : cond ? `Quedan renglones en ${f}: se lee el siguiente.` : `Ya no quedan renglones en ${f}: el ciclo termina.`;
+    case 'fread': return s.rec ? `Se leen de ${f} los bytes de una estructura completa (${c(`sizeof(${s.rec.st})`)}) y se copian en ${c(s.rec.o.obj)}.` : `Se lee un renglón de ${f}.`;
+    case 'feach':
+      if (s.rec) return cond ? `Se leyó una estructura completa de ${f}: se ejecuta el cuerpo.` : `Ya no quedan bytes en ${f}: la lectura falla (la estructura no cambia) y el ciclo termina.`;
+      return cond === undefined ? `Se lee el siguiente renglón de ${f}.` : cond ? `Quedan renglones en ${f}: se lee el siguiente.` : `Ya no quedan renglones en ${f}: el ciclo termina.`;
+    case 'fwrite': return `Se escriben en ${f} los bytes de ${c(s.rec.o.obj)} (una estructura ${c(s.rec.st)} completa).`;
+    case 'fseek': return `Se mueve la posición de ${f} ${s.from === 'set' ? 'desde el principio' : s.from === 'cur' ? 'desde donde estaba' : 'desde el final'}.`;
     default: return '';
   }
 }
@@ -160,7 +183,7 @@ export function traceOf(l: CodeListing): ExecSpec | null {
   // Árbol de llamadas: la pila de llamadas abiertas (sin main) y, por llamada, cuándo aparece, regresa y se borra.
   const calls: CallNode[] = [];
   const open: number[] = [];
-  const frames: StepFrame[] = [{ kind: 'start', line: {}, note: 'Inicio: todavía no se ha ejecutado nada.', stack: [{ fn: 'main', vars: [] }], out: '', reads: [], fl: START_ID, cn: -1, ...(info.files || usesFiles(prog) ? { files: Object.entries(info.files ?? {}).map(([name, t]) => ({ name, lines: linesOf(t), pending: [], open: [] })) } : {}) }];
+  const frames: StepFrame[] = [{ kind: 'start', line: {}, note: 'Inicio: todavía no se ha ejecutado nada.', stack: [{ fn: 'main', vars: [] }], out: '', reads: [], fl: START_ID, cn: -1, ...(info.files || info.bfiles || usesFiles(prog) ? { files: [...Object.entries(info.files ?? {}).map(([name, t]) => ({ name, lines: linesOf(t), pending: [], open: [] })), ...bfilesView(prog, info.bfiles ?? {})] } : {}) }];
   let truncated = false;
   let prevOut = '';
   let seen: number[] = [];
@@ -171,6 +194,7 @@ export function traceOf(l: CodeListing): ExecSpec | null {
     res = run(prog, {
       ...(info.input ? { input: info.input } : {}),
       ...(info.files ? { files: info.files } : {}),
+      ...(info.bfiles ? { bfiles: info.bfiles } : {}),
       onStep: (e, stack, out, heapNow, filesNow) => {
         if (frames.length >= MAX_FRAMES) { truncated = true; return; }
         // Las llamadas que ya regresaron (su marco ya no está en la pila) se cierran en este paso.
@@ -192,12 +216,14 @@ export function traceOf(l: CodeListing): ExecSpec | null {
             else if (e.s.k === 'continue') note = c('continue') + ': se pasa a la siguiente vuelta.';
             else if (e.s.k === 'read') { const x = st[top].vars.find(q => q.name === (e.s as { name: string }).name); note = `Se lee del teclado: ${c(x?.text ?? '?')} se guarda en ${c((e.s as { name: string }).name)}.`; }
             else if (e.s.k === 'exec' || e.s.k === 'mexec') note = `La llamada terminó: se sigue en ${c(st[top].fn)}.`;
-            else if (e.s.k === 'fopen' || e.s.k === 'fclose' || e.s.k === 'fprint' || e.s.k === 'fread' || e.s.k === 'feach') {
+            else if (e.s.k === 'fopen' || e.s.k === 'fclose' || e.s.k === 'fprint' || e.s.k === 'fread' || e.s.k === 'feach' || e.s.k === 'fwrite' || e.s.k === 'fseek') {
               const h = e.s.h;
               if (e.s.k === 'fopen') { const fv0 = filesNow(); const f0 = fv0?.find(x => x.open.some(o => o.h === h && !o.fn)); if (f0) hpath.set(`${st[top].fn}/${h}`, f0.name); }
               note = fileNote(e.s, hpath.get(`${st[top].fn}/${h}`));
               // Al cerrar un archivo en el que se escribió, lo del búfer llega al disco.
-              if (e.s.k === 'fclose') { const prevFiles = frames[frames.length - 1].files; const p0 = prevFiles?.find(x => x.name === hpath.get(`${st[top].fn}/${h}`)); if (p0 && p0.pending.length) note += ` Lo que estaba en el búfer (${p0.pending.length === 1 ? '1 renglón' : `${p0.pending.length} renglones`}) se guarda en el disco.`; }
+              if (e.s.k === 'fclose') { const prevFiles = frames[frames.length - 1].files; const p0 = prevFiles?.find(x => x.name === hpath.get(`${st[top].fn}/${h}`)); if (p0?.bin && p0.bin.pend.length) note += ` Lo que estaba en el búfer (${p0.bin.pend.length === 1 ? '1 registro' : `${p0.bin.pend.length} registros`}) se guarda en el disco.`; else if (p0 && p0.pending.length) note += ` Lo que estaba en el búfer (${p0.pending.length === 1 ? '1 renglón' : `${p0.pending.length} renglones`}) se guarda en el disco.`; }
+              // Archivos binarios (0.66.0): dónde quedó la posición.
+              if (e.s.k === 'fseek' || (e.s.k === 'fread' && e.s.rec)) { const fv1 = filesView(filesNow() ?? []).find(x => x.name === hpath.get(`${st[top].fn}/${h}`)); const o1 = fv1?.open.find(o => o.h === h); if (fv1?.bin && o1?.at !== undefined) note += ` Queda en la ${binPos(fv1, o1.at).text}.`; }
             }
             break;
           case 'cond': {

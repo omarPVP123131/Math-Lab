@@ -81,8 +81,8 @@ function make(base: Base, r: Rng, n: number, correct: Cond, target: string, wron
   const listing = withOther(listingOf(program(n, correct.e)), other);
   const hole = `if (${code(correct.e)})`;
   for (const l of LANGS) {
-    if (listing[l].split(hole).length !== 2) throw new Error(`el hueco no es único: ${hole}`);
-    listing[l] = listing[l].replace(hole, `if (${BLANK})`);
+    if (listing[l]!.split(hole).length !== 2) throw new Error(`el hueco no es único: ${hole}`);
+    listing[l] = listing[l]!.replace(hole, `if (${BLANK})`);
   }
   const steps: Step[] = [
     langStep({ text: `La matriz guarda ${c('i * n + j + 1')}: el número de cada casilla dice su posición (fila i, columna j, desde 0). La figura pedida es ${correct.what}. Cada opción selecciona:`, table: { head: ['Opción', 'Condición', 'Selecciona'], rows: all.map((o, i) => [options[i].id + ')', options[i].label, o.c.what]) } }, 1, other),

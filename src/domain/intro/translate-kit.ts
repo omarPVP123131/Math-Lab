@@ -21,7 +21,7 @@ export function texts(p: Program | Stmt[], input: number[], name = 'Programa'): 
   let l: CodeListing;
   try { l = introListing(p, name, input.length ? input : undefined); } catch { return null; }
   if (l.py === undefined || l.rs === undefined || l.ps === undefined) return null;
-  return { listing: l, t: { ps: l.ps, c: l.c, cpp: l.cpp, java: l.java, py: l.py, rs: l.rs } };
+  return { listing: l, t: { ps: l.ps, c: l.c, cpp: l.cpp, java: l.java!, py: l.py, rs: l.rs } };
 }
 
 /** Índice de la única línea en que difieren dos textos con el mismo número de líneas (null si no es una sola). */

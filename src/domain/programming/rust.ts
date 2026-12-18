@@ -15,7 +15,7 @@
 // o que la reciben y regresan la nueva cabeza, y liberar toda la lista (drop). Dos apuntadores al mismo nodo,
 // cambiar un enlace o usar un nodo fuera de un recorrido lanzan NoRust con el motivo.
 import { markFirst, mk, mkc } from './marks';
-import { decStr, declTypes, funcTypes, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type ParamTy, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
+import { decStr, declTypes, funcTypes, NO_BINARY, strVars, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type ParamTy, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
 
 /** El programa no tiene una versión en Rust con el mismo significado; `message` dice por qué. */
 export class NoRust extends Error {}
@@ -28,6 +28,8 @@ const RT: Record<Ty, string> = { int: 'i32', double: 'f64', char: 'char' };
 
 let ENV = new Map<string, Ty>();
 let STRUCTS = new Map<string, StructDef>();
+/** Cadenas que cambian del programa que se escribe (0.66.0). */
+let STRV_RS = new Set<string>();
 let FUNCS = new Map<string, Func>();
 /** Parámetros de la función actual (para saber si un nombre ya es una referencia). */
 let PARAMS = new Map<string, Param>();
@@ -177,6 +179,9 @@ export function rs(e: Expr): string {
       return `${oref(e.o)}.${e.m}(${callArgs(m, e.args, owner)})`;
     }
     case 'fnext': case 'fhas': return no('lee un archivo número por número');
+    case 'ftell': case 'sizeof': case 'feof': return no(NO_BINARY);
+    case 'svar': return e.name;
+    case 'scmp': return `${e.a} ${e.op} ${e.lit ? `"${e.b.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"` : e.b}`;
     case 'bin': {
       const p = PR[e.op];
       if (p === 9) {
@@ -243,6 +248,7 @@ function written(body: unknown, fnName?: string): Set<string> {
     switch (o.k) {
       case 'set': case 'step': case 'aset': case 'astep': case 'mset': case 'mstep': case 'bset': w.add(o.name as string); break;
       case 'sswap': w.add(o.name as string); break;
+      case 'sset': w.add(o.name as string); break;
       case 'inc': w.add(o.name as string); break;
       case 'fset': case 'fstep': { const r = o.o as ORef; w.add(r.via === 'self' ? '#self' : r.obj); break; }
       case 'scopy': { const r = o.to as ORef; if (!o.decl) w.add(r.via === 'self' ? '#self' : r.obj); break; }
@@ -634,11 +640,21 @@ function loopBlock(body: Stmt[], ind: string, loop: Loop | null): string[] {
   LOOPDECL.push(new Set());
   try { return block(body, ind, loop); } finally { LOOPDECL.pop(); }
 }
+/**
+ * Lo leído de un renglón (0.65.0): un entero con parse, varios con numeros(); con palabras (0.66.0), palabras()
+ * separa el renglón y cada campo va a su variable (los números, con parse).
+ */
+function takeRs(src: string, names: string[]): string[] {
+  if (!names.some(n => STRV_RS.has(n))) return names.length === 1 ? [`${names[0]} = ${src}.trim().parse().unwrap();`] : [`let campos = numeros(&${src});`, ...names.map((n, k) => `${n} = campos[${k}];`)];
+  if (names.length === 1) return [`${names[0]} = ${src}.trim().to_string();`];
+  return [`let campos = palabras(&${src});`, ...names.map((n, k) => (STRV_RS.has(n) ? `${n} = campos[${k}].clone();` : `${n} = campos[${k}].parse().unwrap();`))];
+}
 /** Líneas de una instrucción; con marcas de rastreo, la primera lleva la de la instrucción. */
 function stmt(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
   // while let Some(Ok(linea)) = h.next() lleva la marca de la condición; la lectura del renglón, la de la instrucción (0.65.0).
   if (s.k === 'feach') {
-    const take = s.names.length === 1 ? [`${s.names[0]} = linea.trim().parse().unwrap();`] : ['let campos = numeros(&linea);', ...s.names.map((n, k) => `${n} = campos[${k}];`)];
+    if (s.rec) return no(NO_BINARY);
+    const take = takeRs('linea', s.names);
     return [`${mkc(s)}${ind}while let Some(Ok(linea)) = ${s.h}.next() {`, ...take.map((t, k) => `${k ? '' : mk(s)}${ind}${I}${t}`), ...loopBlock(s.body, ind + I, { before: [], doWhile: false }), `${ind}}`];
   }
   return markFirst(s, stmt0(s, ind, loop, next));
@@ -743,6 +759,7 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
     case 'exec': return line(`${rs({ k: 'call', f: s.f, args: s.args, t: 'int' })};`);
     case 'read': return line(`${s.name} = leer_entero();`);
     case 'fopen': {
+      if (s.bin) return no(NO_BINARY);
       // Leer: las líneas de un BufReader; escribir: un BufWriter (guarda lo escrito en memoria hasta cerrarlo, como los demás lenguajes).
       const path = s.pvar ? s.path : `"${s.path}"`;
       if (s.mode === 'r') return line(`let mut ${s.h} = BufReader::new(File::open(${path}).unwrap()).lines();`);
@@ -756,13 +773,17 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
       const args = parts.filter((p): p is Expr => typeof p !== 'string').map(rs);
       return line(`${s.nl ? 'writeln!' : 'write!'}(${s.h}, "${fmt}"${args.map(a => `, ${a}`).join('')}).unwrap();`);
     }
-    case 'fread': {
-      if (s.names.length === 1) return line(`${s.names[0]} = ${s.h}.next().unwrap().unwrap().trim().parse().unwrap();`);
-      return [`${ind}let campos = numeros(&${s.h}.next().unwrap().unwrap());`, ...s.names.map((n, k) => `${ind}${n} = campos[${k}];`)];
-    }
+    case 'fread': return s.rec ? no(NO_BINARY) : takeRs(`${s.h}.next().unwrap().unwrap()`, s.names).map(t => ind + t);
     case 'feach': return no('feach se escribe en stmt');
     case 'arr': return line(s.init ? `let ${mutKw(s.name)}${s.name} = [${s.init.join(', ')}];` : `let ${mutKw(s.name)}${s.name} = [0; ${s.size}];`);
-    case 'str': return line(`let ${s.name} = "${s.value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}";`);
+    case 'str': {
+      const lit = `"${s.value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+      if (s.cap === undefined) return line(`let ${s.name} = ${lit};`);
+      // Una cadena que cambia (0.66.0) es un String: sin valor, se declara con su tipo (como un i32 sin valor).
+      return line(s.value === '' ? `let ${mutKw(s.name)}${s.name}: String;` : `let ${mutKw(s.name)}${s.name} = String::from(${lit});`);
+    }
+    case 'sset': return line(`${s.name} = ${s.from}.clone();`);
+    case 'fwrite': case 'fseek': return no(NO_BINARY);
     case 'aset': return line(assign(`${s.name}[${ix(s.i)}]`, 'int', s.op, s.e));
     case 'astep': return line(stepText(`${s.name}[${ix(s.i)}]`, 'int', s.op));
     case 'mat': {
@@ -888,6 +909,7 @@ const has = (x: unknown, pred: (o: Obj) => boolean): boolean => { let hit = fals
 
 /** Programa completo en Rust: estructuras, funciones y main. Lanza NoRust si no tiene equivalente. */
 export function emitRust(p: Program, full = true): string {
+  STRV_RS = strVars(p);
   STRUCTS = new Map((p.structs ?? []).map(d => [d.name, d]));
   FUNCS = new Map(p.funcs.map(f => [f.name, f]));
   USIZE = new Set();
@@ -909,7 +931,10 @@ export function emitRust(p: Program, full = true): string {
     const rd = has(p, o => o.k === 'fopen' && o.mode === 'r'), wr = has(p, o => o.k === 'fopen' && o.mode !== 'r'), ap = has(p, o => o.k === 'fopen' && o.mode === 'a');
     const io = [...(rd ? ['BufRead', 'BufReader'] : []), ...(wr ? ['BufWriter', 'Write'] : [])];
     fileUse.push(ap ? 'use std::fs::{File, OpenOptions};' : 'use std::fs::File;', `use std::io::{${io.join(', ')}};`, '');
-    if (has(p, o => (o.k === 'fread' || o.k === 'feach') && (o.names as string[]).length > 1)) fileUse.push('fn numeros(linea: &str) -> Vec<i32> {', `${I}linea.split_whitespace().map(|t| t.parse().unwrap()).collect()`, '}', '');
+    const many = (o: Record<string, unknown>) => (o.k === 'fread' || o.k === 'feach') && (o.names as string[]).length > 1;
+    const words = (o: Record<string, unknown>) => (o.names as string[]).some(n => STRV_RS.has(n));
+    if (has(p, o => many(o) && !words(o))) fileUse.push('fn numeros(linea: &str) -> Vec<i32> {', `${I}linea.split_whitespace().map(|t| t.parse().unwrap()).collect()`, '}', '');
+    if (has(p, o => many(o) && words(o))) fileUse.push('fn palabras(linea: &str) -> Vec<String> {', `${I}linea.split_whitespace().map(|t| t.to_string()).collect()`, '}', '');
   }
   const note: string[] = [];
   if (fileUse.length) note.push('// En Rust un archivo se cierra solo cuando su variable deja de existir; drop lo cierra antes.');

@@ -412,6 +412,12 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     c('Leer hasta el final', 'FILE *ent = fopen("datos.txt", "r");\nwhile (fscanf(ent, "%d", &x) == 1) {\n  suma += x;\n}\nfclose(ent);'),
     t('Búfer', 'Lo que se escribe queda primero en un búfer en la memoria y llega al disco al cerrar el archivo: para leer lo que se escribió, primero se cierra.'),
   ],
+  binfiles: [
+    t('Archivo binario', 'Guarda cada estructura byte por byte, tal como está en la memoria (solo C y C++). Con campos int de 4 bytes y sin relleno, sizeof(struct) es 4 por campo; el registro k empieza en el byte k * sizeof.'),
+    c('Escribir y leer', 'FILE *f = fopen("datos.dat", "rb");\nwhile (fread(&r, sizeof(struct Reg), 1, f) == 1) {\n  suma += r.valor;\n}\nfclose(f);'),
+    c('Modificar un registro', 'FILE *f = fopen("datos.dat", "r+b");\nfseek(f, k * sizeof(struct Reg), SEEK_SET);\nfread(&r, sizeof(struct Reg), 1, f);\nr.valor += 10;\nfseek(f, k * sizeof(struct Reg), SEEK_SET);\nfwrite(&r, sizeof(struct Reg), 1, f);'),
+    t('Posición', 'fseek mueve bytes: SEEK_SET desde el principio, SEEK_CUR desde la posición actual, SEEK_END desde el final. ftell da la posición en bytes; al final, el tamaño del archivo. feof solo es verdadero después de una lectura que falla.'),
+  ],
 
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [

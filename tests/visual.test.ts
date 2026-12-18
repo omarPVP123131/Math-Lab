@@ -35,7 +35,9 @@ const SEEDS = Number(process.env.SEEDS ?? 3);
 const LANGS: ViewLang[] = ['c', 'cpp', 'java', 'py', 'rs', 'ps'];
 let traced = 0, withCalls = 0, frames = 0;
 const seen = new Set<string>();
-for (const area of ['intro', 'programming', 'prog2'] as const) for (const g of GENERATORS.filter(x => (AREA_TOPICS[area] as readonly string[]).includes(x.topic))) {
+// ONLY=fa- revisa solo los tipos cuyo id empieza así.
+const ONLY = process.env.ONLY ?? '';
+for (const area of ['intro', 'programming', 'prog2'] as const) for (const g of GENERATORS.filter(x => (AREA_TOPICS[area] as readonly string[]).includes(x.topic) && x.id.startsWith(ONLY))) {
   // Además de las primeras semillas, programas con do-while (C, y en Python y Rust con la condición para salir).
   const extra: [1 | 2 | 3 | 4, number][] = g.id === 'pl-trace' ? [[4, 8]] : g.id === 'ir-trace' ? [[2, 10]] : [];
   for (const [d, s] of [...([1, 2, 3, 4] as const).flatMap(d => Array.from({ length: SEEDS }, (_, k) => [d, k + 1] as [1 | 2 | 3 | 4, number])), ...extra]) {

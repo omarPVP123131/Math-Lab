@@ -16,7 +16,7 @@
 import type { ChoiceOption, CodeListing, Exercise, FileView, Generator, Step, TableSpec, Tier } from '../types';
 import type { Rng } from '../rng';
 import { meta } from '../shared';
-import { bin, call, decl, fclose, feach, fopen, fprint, fread, int, listingOf, print, ret, run, set, step, v, InvalidProgram, type Expr, type Program, type Stmt } from '../programming/lang';
+import { bin, call, decl, fclose, feach, fopen, fprint, fread, int, listingOf, print, ret, run, sbuf, scmp, set, sset, step, sv, v, InvalidProgram, type Expr, type Program, type Stmt } from '../programming/lang';
 import { c, execStep, outputExercise, type Base } from '../programming/shared';
 import { filesView } from '../programming/stepper';
 import { emitPython, NoPython } from '../programming/python';
@@ -265,11 +265,11 @@ function phasesFile(r: Rng): Built {
   };
 }
 
-function fileEx(base: Base, b: Built): Exercise {
+function fileEx(base: Base, b: Built, out = 'salida.txt'): Exercise {
   const pre = Object.keys(b.files);
   return outputExercise(base, {
-    prompt: `¿Qué contiene ${c('salida.txt')} cuando termina el programa?${pre.length ? ` Al empezar, ${pre.map(c).join(' y ')} ${pre.length > 1 ? 'tienen' : 'tiene'} lo que se muestra.` : ` Al empezar, ${c('salida.txt')} no existe.`}`,
-    body: b.p, files: b.files, file: 'salida.txt',
+    prompt: `¿Qué contiene ${c(out)} cuando termina el programa?${pre.length ? ` Al empezar, ${pre.map(c).join(' y ')} ${pre.length > 1 ? 'tienen' : 'tiene'} lo que se muestra.` : ` Al empezar, ${c(out)} no existe.`}`,
+    body: b.p, files: b.files, file: out,
     hints: [b.hint, 'Escribe un renglón de respuesta por cada renglón del archivo.'],
     steps: () => b.explain,
     traps: b.traps,
@@ -425,6 +425,8 @@ function errorsEx(r: Rng, d: Tier | 0, base: Base): Exercise {
   const steps: Step[] = [{ text: sc.why[kind] }];
   if (kind !== 'ok' && runs) steps.push({ text: `Por eso imprime ${c(got!.replace(/\n/g, ' ⏎ '))} en lugar de ${c(good.replace(/\n/g, ' ⏎ '))}.` });
   if (runs) steps.push(...execStep(code));
+  // Un programa que se detiene no tiene rastreo: se dice dónde se detiene.
+  else steps.push({ text: `Al ejecutarlo, el programa se detiene ahí con el error «${stops.replace(/\.$/, '')}».` });
   const pre = Object.keys(sc.files);
   return {
     ...base,
@@ -450,4 +452,156 @@ export const faErrors: Generator = {
   generateBasic(r, seed) { return retry(() => errorsEx(r, 0, meta(this, seed, 1))); },
 };
 
-export const filesGenerators: readonly Generator[] = [faTrace, faFile, faErrors];
+// ── fa-names: registros con nombres (0.66.0) ───────────────────────────────────────────────────────
+
+const NAMES = ['Olga', 'Beto', 'Carla', 'Diego', 'Eva', 'Fer', 'Gabo', 'Hugo', 'Ines', 'Lalo', 'Mario', 'Nora', 'Pablo', 'Raul', 'Sofia', 'Tere', 'Vale', 'Ximena'];
+/** Un nombre y otro que empieza igual (el corto se busca; el largo no debe contar). */
+const PREFIX: [string, string][] = [['Ana', 'Anabel'], ['Juan', 'Juana'], ['Luis', 'Luisa'], ['Dani', 'Daniela']];
+type Rec = [string, ...number[]];
+const recFile = (rows: Rec[]) => rows.map(x => x.join(' ')).join('\n') + '\n';
+/** Tabla con los registros: renglón, contenido y lo que hace el programa con cada uno. */
+const recTable = (rows: Rec[], what: (row: Rec, i: number) => string, head = 'Qué hace el programa'): TableSpec => ({
+  head: ['Renglón', 'Contenido', head],
+  rows: rows.map((row, i) => [`${i + 1}`, c(row.join(' ')), what(row, i)]),
+});
+const STRCMP = `${c('strcmp(a, b)')} regresa 0 cuando las cadenas son iguales (por eso se compara con ${c('== 0')}); en C++, Python y Rust se escribe ${c('a == b')} y en Java ${c('a.equals(b)')}`;
+const WORD = 'La lectura toma el renglón completo: la primera palabra va a la cadena y cada número a su variable, en orden.';
+
+/** Básico: imprimir los nombres que cumplen una condición y contarlos. */
+function filterNames(r: Rng): Built {
+  const n = r.int(5, 6), names = r.shuffle(NAMES).slice(0, n), k = r.pick([60, 70, 80]);
+  const notes = names.map(() => r.int(k - 25, k + 20));
+  notes[r.int(0, n - 1)] = k;
+  const rows: Rec[] = names.map((x, i) => [x, notes[i]]);
+  const pass = r.bool();
+  if (notes.filter(x => x >= k).length < 2 || notes.filter(x => x < k).length < 2) throw new Error('reintentar');
+  const op = pass ? '>=' : '<', other = pass ? '>' : '<=';
+  const mk = (o: '>=' | '<' | '>' | '<=') => prog([
+    decl('int', ['nota'], ['cuantos', int(0)]),
+    sbuf('nombre'),
+    fopen('ent', 'datos.txt', 'r'),
+    feach('ent', ['nombre', 'nota'], [iff(bin(o, v('nota'), int(k)), [print(true, sv('nombre')), step('cuantos')])]),
+    fclose('ent'),
+    print(true, 'total: ', v('cuantos')),
+  ]);
+  const ok = (x: number) => (pass ? x >= k : x < k);
+  return {
+    p: mk(op), files: { 'datos.txt': recFile(rows) },
+    explain: [{ text: `${WORD} Se imprime el nombre de quien tiene ${c(`nota ${op} ${k}`)} y se cuenta:`, table: recTable(rows, ([x, nt]) => (ok(nt as number) ? `cumple: imprime ${c(x)}` : 'no cumple')) }],
+    hint: 'Cada vuelta lee un renglón: un nombre y su calificación.',
+    traps: trapOut(mk(other), { 'datos.txt': recFile(rows) }, `Esa salida usa ${c(`nota ${other} ${k}`)}: revisa a quien tiene exactamente ${k}.`),
+  };
+}
+
+/** Normal: buscar un nombre (que puede repetirse) y no confundirlo con otro que empieza igual. */
+function searchName(r: Rng): Built {
+  const [short, long] = r.pick(PREFIX);
+  const times = r.int(0, 3) === 0 ? 0 : r.int(1, 2);
+  const others = r.shuffle(NAMES).slice(0, r.int(3, 4));
+  const list = r.shuffle([...Array(times).fill(short), ...Array(r.int(1, 2)).fill(long), ...others]) as string[];
+  const rows: Rec[] = list.map(x => [x, r.int(50, 100)]);
+  const files = { 'datos.txt': recFile(rows) };
+  const mk = (op: '==' | '!=') => prog([
+    decl('int', ['nota'], ['veces', int(0)], ['suma', int(0)]),
+    sbuf('nombre'),
+    fopen('ent', 'datos.txt', 'r'),
+    feach('ent', ['nombre', 'nota'], [iff(scmp('nombre', op, short, true), [step('veces'), set('suma', v('nota'), '+=')])]),
+    fclose('ent'),
+    iff(bin('==', v('veces'), int(0)), [print(true, short, ' no aparece')], [print(true, short, ': veces = ', v('veces'), ', suma = ', v('suma'))]),
+  ]);
+  const asShort = { 'datos.txt': recFile(rows.map(([x, nt]) => [x === long ? short : x, nt] as Rec)) };
+  return {
+    p: mk('=='), files,
+    explain: [
+      { text: `${WORD} Se cuentan y suman las calificaciones de los renglones cuyo nombre es exactamente ${c(short)}:`, table: recTable(rows, ([x, nt]) => (x === short ? `es ${c(short)}: cuenta ${nt}` : x === long ? `${c(long)} empieza igual, pero es otra cadena` : 'otro nombre')) },
+      { text: `Dos cadenas son iguales solo si tienen las mismas letras y la misma longitud. ${STRCMP}.` },
+    ],
+    hint: `La comparación es de la cadena completa: ${c(long)} no es igual a ${c(short)}.`,
+    traps: [
+      ...trapOut(mk('=='), asShort, `Ese resultado cuenta también a ${c(long)}: empieza igual que ${c(short)}, pero las cadenas son distintas.`),
+      ...trapOut(mk('!='), files, `Ese resultado cuenta los renglones con otro nombre. ${STRCMP}.`),
+    ],
+  };
+}
+
+/** Intermedio: quién tiene la mayor (o menor) calificación, con un empate. */
+function bestName(r: Rng): Built {
+  const n = r.int(5, 6), names = r.shuffle(NAMES).slice(0, n), hi = r.bool();
+  const notes = names.map(() => r.int(55, 95));
+  const best = hi ? r.int(96, 100) : r.int(40, 54);
+  const [i, j] = r.shuffle(Array.from({ length: n - 1 }, (_, x) => x)).slice(0, 2).sort((a, b) => a - b);
+  notes[i] = best; notes[j] = best;
+  const rows: Rec[] = names.map((x, q) => [x, notes[q]]);
+  const files = { 'datos.txt': recFile(rows) };
+  const rel = hi ? '>' : '<', key = hi ? 'mayor' : 'menor';
+  const mk = (o: '>' | '<' | '>=' | '<=', always: boolean) => prog([
+    decl('int', ['nota'], [key, int(hi ? -1 : 101)]),
+    sbuf('nombre'), sbuf('mejor', 'nadie'),
+    fopen('ent', 'datos.txt', 'r'),
+    feach('ent', ['nombre', 'nota'], [iff(bin(o, v('nota'), v(key)), [set(key, v('nota')), ...(always ? [] : [sset('mejor', 'nombre')])]), ...(always ? [sset('mejor', 'nombre')] : [])]),
+    fclose('ent'),
+    print(true, `${hi ? 'la mayor' : 'la menor'}: `, v(key), ' (', sv('mejor'), ')'),
+  ]);
+  let cur = hi ? -1 : 101;
+  return {
+    p: mk(rel, false), files,
+    explain: [
+      { text: `${WORD} Cuando una calificación es ${hi ? 'mayor' : 'menor'} que ${c(key)}, se guarda y se copia el nombre en ${c('mejor')}. ${c(`${rel}`)} es estricto: en un empate se queda el primero.`, table: recTable(rows, ([x, nt]) => { const t = nt as number; if (hi ? t > cur : t < cur) { cur = t; return `${t} ${rel} anterior: ${c(key)} = ${t}, ${c('mejor')} = ${c(`"${x}"`)}`; } return t === cur ? `empata: ${c(rel)} no se cumple, se queda el anterior` : 'no cambia'; }) },
+      { text: `Una cadena se copia con ${c('strcpy(mejor, nombre)')} en C; en C++, Java y Python, con ${c('mejor = nombre')}, y en Rust con ${c('mejor = nombre.clone()')}.` },
+    ],
+    hint: `${names[i]} y ${names[j]} tienen la misma calificación: ¿cuál de los dos se queda con ${c(rel)}?`,
+    traps: [
+      ...trapOut(mk(hi ? '>=' : '<=', false), files, `Así sería con ${c(hi ? '>=' : '<=')}: en el empate ganaría el segundo. Con ${c(rel)} se queda el primero.`),
+      ...trapOut(mk(rel, true), files, `Así sería si el nombre se copiara en cada vuelta: ${c('mejor')} terminaría con el último nombre leído. Aquí se copia solo dentro del if.`),
+    ],
+  };
+}
+
+/** Difícil: el promedio entero de tres calificaciones de cada alumno, escrito en otro archivo. */
+function avgFile(r: Rng): Built {
+  const n = r.int(4, 5), names = r.shuffle(NAMES).slice(0, n);
+  const trio = (target: number): number[] => { for (;;) { const a = r.int(55, 95), b = r.int(55, 95), x = target - a - b; if (x >= 50 && x <= 100) return [a, b, x]; } };
+  const marks = names.map(() => [r.int(50, 100), r.int(50, 100), r.int(50, 100)]);
+  marks[r.int(0, n - 1)] = trio(r.pick([210, 211, 212]));
+  const rows: Rec[] = names.map((x, i) => [x, ...marks[i]]);
+  const sums = marks.map(m => m[0] + m[1] + m[2]);
+  if (!sums.some(x => x % 3 === 2) || sums.filter(x => Math.floor(x / 3) >= 70).length < 2 || sums.every(x => Math.floor(x / 3) >= 70)) throw new Error('reintentar');
+  const files = { 'datos.txt': recFile(rows) };
+  const mk = (round: boolean, o: '>=' | '>') => prog([
+    decl('int', ['a'], ['b'], ['c'], ['prom'], ['n', int(0)]),
+    sbuf('nombre'),
+    fopen('ent', 'datos.txt', 'r'),
+    fopen('sal', 'promedios.txt', 'w'),
+    feach('ent', ['nombre', 'a', 'b', 'c'], [
+      set('prom', bin('/', round ? bin('+', bin('+', bin('+', v('a'), v('b')), v('c')), int(1)) : bin('+', bin('+', v('a'), v('b')), v('c')), int(3))),
+      iff(bin(o, v('prom'), int(70)), [fprint('sal', true, sv('nombre'), ' ', v('prom')), step('n')]),
+    ]),
+    fclose('ent'),
+    fclose('sal'),
+    print(true, 'aprobados: ', v('n')),
+  ]);
+  return {
+    p: mk(false, '>='), files,
+    explain: [{ text: `${WORD} ${c('(a + b + c) / 3')} es una división entre enteros: se queda la parte entera (no redondea). Se escribe en ${c('promedios.txt')} el nombre y el promedio de quien tiene al menos 70:`, table: recTable(rows, ([, a, b, x]) => { const t = (a as number) + (b as number) + (x as number), q = Math.floor(t / 3); return `${t} / 3 = ${q}${t % 3 ? ` (sobra ${t % 3})` : ''}: ${q >= 70 ? 'se escribe' : 'no'}`; }, 'Promedio') }],
+    hint: 'La división entre enteros descarta la parte decimal: 209 / 3 es 69, no 69.67.',
+    traps: [
+      ...trapFile(mk(true, '>='), files, 'promedios.txt', 'Así sería si el promedio se redondeara; la división entre enteros descarta la parte decimal.'),
+      ...trapFile(mk(false, '>'), files, 'promedios.txt', `Así sería con ${c('prom > 70')}: quien tiene exactamente 70 también se escribe.`),
+    ],
+  };
+}
+
+export const faNames: Generator = {
+  id: 'fa-names',
+  topic: 'files',
+  title: 'Registros con nombres',
+  description: 'Qué hace un programa que lee renglones con un nombre y calificaciones: imprimir los nombres que cumplen una condición (básico), buscar un nombre que se repite sin confundirlo con otro que empieza igual (normal), quién tiene la mayor o la menor calificación, con un empate (intermedio) y escribir en otro archivo el promedio entero de cada alumno (difícil).',
+  generate(r, d, seed) {
+    const base = meta(this, seed, d);
+    if (d === 3) return retry(() => fileEx(base, avgFile(r), 'promedios.txt'));
+    return retry(() => traceEx(base, d === 1 ? searchName(r) : bestName(r)));
+  },
+  generateBasic(r, seed) { return retry(() => traceEx(meta(this, seed, 1), filterNames(r))); },
+};
+
+export const filesGenerators: readonly Generator[] = [faTrace, faFile, faErrors, faNames];

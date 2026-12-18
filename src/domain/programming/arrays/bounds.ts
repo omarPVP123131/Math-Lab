@@ -83,8 +83,8 @@ function make(base: Base, r: Rng, a: number[], t: Variant, target: string, wrong
   const listing = withOther(listingOf(program(a, t.correct, t.body)), other);
   const head = `for (${headText(t.correct)})`;
   for (const l of LANGS) {
-    if (listing[l].split(head).length !== 2) throw new Error(`el hueco no es único: ${head}`);
-    listing[l] = listing[l].replace(head, `for (${BLANK})`);
+    if (listing[l]!.split(head).length !== 2) throw new Error(`el hueco no es único: ${head}`);
+    listing[l] = listing[l]!.replace(head, `for (${BLANK})`);
   }
   const n = a.length;
   const steps: Step[] = [

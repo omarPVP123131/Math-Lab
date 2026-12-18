@@ -142,7 +142,7 @@ y se rearma con `nodo.izq.take()` y `Some(nodo)`. Los programas que copian un en
 un cursor, el espejo) o comparan apuntadores no tienen Rust y la pestaña explica por qué; la escritura de árboles
 se califica en C, C++, Java y Python.
 
-### Unidad 5. Archivos (0.65.0; continúa en 0.66.0)
+### Unidad 5. Archivos (0.65.0 y 0.66.0; termina en 0.67.0)
 9. **Archivos de texto** (`files`): abrir con un modo, leer o escribir con la variable del archivo y cerrarlo.
    - *Leer archivos de texto* (`fa-trace`): qué imprime un programa que lee `datos.txt` (el enunciado muestra los
      archivos): un primer renglón que dice cuántos números siguen (básico; la trampa suma también ese renglón);
@@ -156,6 +156,24 @@ se califica en C, C++, Java y Python.
    - *Errores con archivos* (`fa-errors`): el enunciado dice qué debería hacer el programa y se elige su error:
      abrir para leer un archivo que no existe, leer más renglones de los que tiene, leer lo escrito antes de cerrar
      el archivo (sigue en el búfer) o abrir con `"w"` uno que debía conservar; o ninguno.
+   - *Registros con nombres* (`fa-names`, 0.66.0): renglones con un nombre y calificaciones: imprimir los nombres
+     que cumplen una condición (básico; la trampa es el límite `>=`); buscar un nombre que se repite sin
+     confundirlo con otro que empieza igual, como Ana y Anabel (normal); quién tiene la mayor o la menor
+     calificación, con un empate (intermedio; las trampas son `>=`, que se queda con el segundo, y copiar el nombre
+     en cada vuelta); escribir en `promedios.txt` el promedio entero de cada alumno (difícil).
+10. **Archivos binarios** (`binfiles`, 0.66.0; solo C y C++): estructuras completas, byte por byte.
+   - *Leer y escribir estructuras* (`fb-trace`): escribir un arreglo de estructuras con `fwrite` y leerlo hasta
+     que `fread` falla (básico; la trampa es la salida de `while (!feof(f))`); leer registros sueltos con
+     `fseek(f, k * sizeof(...), SEEK_SET)` (normal; la trampa cuenta los registros desde 1); modificar un registro
+     en su lugar con `"r+b"`: leerlo, cambiarlo, regresar y escribirlo (intermedio; las trampas son no escribirlo y
+     escribir sin regresar, que reemplaza el siguiente); el ciclo `while (!feof(f))`, que usa dos veces el último
+     registro (difícil).
+   - *Tamaños y posiciones* (`fb-pos`): `sizeof` y `ftell` después de cada `fwrite` (básico); cuántos registros
+     tiene un archivo con `fseek` al final (normal); `SEEK_SET` contra `SEEK_CUR` (intermedio); un `fseek` que no
+     es múltiplo del tamaño y lee a la mitad de un registro (difícil).
+   - *Errores con archivos binarios* (`fb-errors`): `fseek` en bytes y no en registros (falta `sizeof`), escribir
+     sin regresar al registro que se leyó, abrir con `"wb"` un archivo que debía conservar o leer con
+     `while (!feof(f))`; o ninguno.
 
 Lo que se escribe queda en el búfer y llega al disco al cerrar el archivo, igual en los cinco lenguajes con
 archivos pequeños (comprobado con gcc, g++, Java, Python y Rust: leer un archivo antes de cerrarlo no ve lo
@@ -172,14 +190,25 @@ llevan `throws IOException`; en Python, `open`, `for linea in archivo`, `print(.
 Rust, `BufReader::new(File::open(...)).lines()` y `BufWriter` sobre `File::create` u `OpenOptions` (agregar), con
 `writeln!` y `drop` para cerrar. Un programa no lee del teclado y de archivos a la vez.
 
-Los ejercicios de esta versión no piden escribir código con archivos: los lectores de C, C++, Java, Python y Rust
-todavía no entienden las instrucciones de archivos, y se agregan en 0.66.0 junto con:
-- **Archivos binarios** (solo C y C++): `fwrite` y `fread` de estructuras completas, el tamaño en bytes y el
-  acceso directo a un registro. En Java, Python y Rust la pestaña explica que no hay una forma equivalente de
-  escribir una estructura tal como está en la memoria.
-- **Registros con texto**: renglones con nombres y números (necesita cadenas modificables en el intérprete y en
-  los cinco lectores) y la escritura de funciones que leen y escriben archivos, calificada con casos de prueba que
-  crean los archivos antes de llamar a la función.
+Registros con nombres (0.66.0): el intérprete tiene cadenas que se pueden leer, copiar y comparar. En C son
+`char nombre[20]` con `strcpy` y `strcmp(...) == 0`; en C++, `string`; en Java, `String` con `next()` y
+`.equals`; en Python, `linea.split()`; en Rust, `String` y las palabras del renglón.
+
+Archivos binarios (0.66.0): cada campo es un `int` de 4 bytes y la estructura no tiene relleno, así que `sizeof`
+es 4 por campo (como en gcc y g++). En C: `fopen` con `"rb"`, `"wb"`, `"ab"` o `"r+b"`,
+`fwrite(&r, sizeof(struct R), 1, f)`, `while (fread(...) == 1)`, `fseek`, `ftell` y `feof`; en C++: `ifstream`,
+`ofstream` y `fstream` con `ios::binary`, `read` y `write` con `(char *) &r`, `seekg`/`seekp` y `tellg`/`tellp`.
+Java, Python y Rust no guardan una estructura tal como está en la memoria: la pestaña lo explica y muestra el
+programa en C. El intérprete detiene el programa si `fseek` sale del archivo, si pasa de leer a escribir con
+`"r+b"` sin un `fseek` en medio, si lee un registro incompleto, si usa `ftell` en un archivo abierto para agregar
+o si lee como texto un archivo binario. El rastreo muestra cada archivo binario como una tabla con un renglón por
+registro (sus bytes y sus campos), la posición de quien lee o modifica (también a la mitad de un registro) y los
+registros que esperan en el búfer. Los programas se comprueban con gcc y g++ (con AddressSanitizer): la salida y
+los bytes de cada archivo al terminar coinciden con el intérprete.
+
+**Pendiente para 0.67.0 (fin de la Unidad 5):** la escritura de funciones que leen y escriben archivos,
+calificada con casos de prueba que crean los archivos antes de llamar a la función. Los lectores de C, C++, Java,
+Python y Rust todavía no entienden las instrucciones de archivos.
 
 ### Unidad 6. Clases y objetos
 Clases, constructores, métodos, encapsulamiento (atributos privados, getters y setters).

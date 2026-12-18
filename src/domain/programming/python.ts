@@ -8,7 +8,7 @@
 // una lista de un elemento (a[0]), un apuntador a un arreglo es otro nombre de la misma lista y un objeto
 // se maneja por referencia (una copia se crea con el constructor).
 import { markFirst, mk, mkc } from './marks';
-import { decStr, declTypes, funcTypes, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
+import { decStr, declTypes, funcTypes, NO_BINARY, strVars, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
 
 /** El programa no tiene una versión en Python con el mismo significado; `message` dice por qué. */
 export class NoPython extends Error {}
@@ -20,6 +20,8 @@ const INV: Partial<Record<BinOp, BinOp>> = { '<': '>=', '<=': '>', '>': '<=', '>
 
 let ENV = new Map<string, Ty>();
 let STRUCTS = new Map<string, StructDef>();
+/** Cadenas que cambian del programa que se escribe (0.66.0). */
+let STRV_PY = new Set<string>();
 
 const isCmp = (e: Expr) => e.k === 'bin' && PP[e.op] === 4;
 const tyOf = (e: Expr) => typeOf(e, ENV);
@@ -90,6 +92,9 @@ export function py(e: Expr): string {
     case 'pcmp': return `${pyP(e.a)} ${e.op === '==' ? 'is' : 'is not'} ${pyP(e.b)}`;
     case 'pa': return pyP(e.p);
     case 'fnext': case 'fhas': return no('lee un archivo número por número');
+    case 'ftell': case 'sizeof': case 'feof': return no(NO_BINARY);
+    case 'svar': return e.name;
+    case 'scmp': return `${e.a} ${e.op} ${e.lit ? `"${pyStr(e.b)}"` : e.b}`;
     case 'bin': {
       const p = PP[e.op];
       if (p === 4) {
@@ -151,6 +156,16 @@ function printPy(s: { parts: (string | Expr)[]; nl: boolean }, file?: string): s
   return `print(f"${f}"${end})`;
 }
 
+/**
+ * Lo leído de un renglón (0.65.0): un entero, varios con map, o, si hay palabras (0.66.0), los campos del renglón
+ * separados con split, cada uno en su variable (int() para los números).
+ */
+function takeLine(src: string, names: string[]): string[] {
+  const strv = STRV_PY;
+  if (!names.some(n => strv.has(n))) return [names.length === 1 ? `${names[0]} = int(${src})` : `${names.join(', ')} = map(int, ${src}.split())`];
+  if (names.length === 1) return [`${names[0]} = ${src}.strip()`];
+  return [`campos = ${src}.split()`, ...names.map((n, k) => (strv.has(n) ? `${n} = campos[${k}]` : `${n} = int(campos[${k}])`))];
+}
 /** Nombres de variables escalares que se asignan en un bloque (para decidir si un for puede ser range). */
 function assigned(body: Stmt[], out = new Set<string>()): Set<string> {
   for (const s of body) {
@@ -211,8 +226,9 @@ function block(body: Stmt[], ind: string, loop: Loop | null): string[] {
 function stmt(s: Stmt, ind: string, loop: Loop | null): string[] {
   // for linea in h: lleva la marca de la condición; la lectura del renglón, la de la instrucción (0.65.0).
   if (s.k === 'feach') {
-    const take = s.names.length === 1 ? `${s.names[0]} = int(linea)` : `${s.names.join(', ')} = map(int, linea.split())`;
-    return [`${mkc(s)}${ind}for linea in ${s.h}:`, `${mk(s)}${ind}${I}${take}`, ...block(s.body, ind + I, { before: [], doWhile: false }).filter(l => l.trim() !== 'pass')];
+    if (s.rec) return no(NO_BINARY);
+    const take = takeLine('linea', s.names);
+    return [`${mkc(s)}${ind}for linea in ${s.h}:`, ...take.map((t, k) => `${k ? '' : mk(s)}${ind}${I}${t}`), ...block(s.body, ind + I, { before: [], doWhile: false }).filter(l => l.trim() !== 'pass')];
   }
   return markFirst(s, stmt0(s, ind, loop));
 }
@@ -263,13 +279,15 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
     case 'ret': return line(s.e ? `return ${py(s.e)}` : 'return');
     case 'exec': return line(`${s.f}(${s.args.map(py).join(', ')})`);
     case 'read': return line(`${s.name} = int(input())`);
-    case 'fopen': return line(`${s.h} = open(${s.pvar ? s.path : `"${pyStr(s.path)}"`}, "${s.mode}")`);
+    case 'fopen': return s.bin ? no(NO_BINARY) : line(`${s.h} = open(${s.pvar ? s.path : `"${pyStr(s.path)}"`}, "${s.mode}")`);
     case 'fclose': return line(`${s.h}.close()`);
     case 'fprint': return line(printPy(s, s.h));
-    case 'fread': return line(s.names.length === 1 ? `${s.names[0]} = int(${s.h}.readline())` : `${s.names.join(', ')} = map(int, ${s.h}.readline().split())`);
+    case 'fread': return s.rec ? no(NO_BINARY) : takeLine(`${s.h}.readline()`, s.names).map(t => ind + t);
     case 'feach': return no('feach se escribe en stmt');
     case 'arr': return line(s.init ? `${s.name} = [${s.init.join(', ')}]` : `${s.name} = [0] * ${s.size}`);
-    case 'str': return line(`${s.name} = "${pyStr(s.value)}"`);
+    case 'str': return s.cap !== undefined && s.value === '' ? [] : line(`${s.name} = "${pyStr(s.value)}"`);
+    case 'sset': return line(`${s.name} = ${s.from}`);
+    case 'fwrite': case 'fseek': return no(NO_BINARY);
     case 'aset': return line(assign(`${s.name}[${py(s.i)}]`, 'int', s.op, s.e));
     case 'astep': return line(stepText(`${s.name}[${py(s.i)}]`, 'int', s.op));
     case 'mat': {
@@ -365,6 +383,7 @@ const has = (x: unknown, pred: (o: Record<string, unknown>) => boolean): boolean
 
 /** Programa completo en Python: clases, funciones y después las instrucciones de main. Lanza NoPython si no tiene equivalente. */
 export function emitPython(p: Program, full = true): string {
+  STRV_PY = strVars(p);
   STRUCTS = new Map((p.structs ?? []).map(d => [d.name, d]));
   const classes = (p.structs ?? []).flatMap(classLines);
   const funcs = p.funcs.flatMap(f => [...funcLines(f, ''), '', '']);

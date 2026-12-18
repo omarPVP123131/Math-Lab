@@ -5942,6 +5942,7 @@ Notación del tema: [glosario](glosario.md#archivos-de-texto).
 | `fa-trace` | Leer archivos de texto | Salida de un programa (texto, línea por línea) |
 | `fa-file` | Escribir archivos de texto | Salida de un programa (texto, línea por línea) |
 | `fa-errors` | Errores con archivos | Opción múltiple |
+| `fa-names` | Registros con nombres | Salida de un programa (texto, línea por línea) |
 
 ### Leer archivos de texto (`fa-trace`)
 
@@ -6002,6 +6003,96 @@ Respuesta: $\text{Archivo inexistente}$ · 1 pasos de solución · 2 pistas
 > El programa debería escribir 1, 9 en `lista.txt`, imprimir su suma, agregar 7, 5 al final e imprimir la suma de todo (10 y luego 22). ¿Qué error tiene?
 
 Respuesta: $\text{Borra con w}$ · 3 pasos de solución · 2 pistas
+
+### Registros con nombres (`fa-names`)
+
+Qué hace un programa que lee renglones con un nombre y calificaciones: imprimir los nombres que cumplen una condición (básico), buscar un nombre que se repite sin confundirlo con otro que empieza igual (normal), quién tiene la mayor o la menor calificación, con un empate (intermedio) y escribir en otro archivo el promedio entero de cada alumno (difícil).
+
+**Ejemplo, nivel Básico** — `fa-names/1/7`
+
+> ¿Qué imprime el programa? Al empezar, el archivo `datos.txt` tiene lo que se muestra.
+
+Respuesta: $\begin{array}{l}\texttt{Ines} \\ \texttt{Eva} \\ \texttt{total:~2}\end{array}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `fa-names/4/7`
+
+> ¿Qué contiene `promedios.txt` cuando termina el programa? Al empezar, `datos.txt` tiene lo que se muestra.
+
+Respuesta: $\begin{array}{l}\texttt{Diego~77} \\ \texttt{Vale~70} \\ \texttt{Pablo~76}\end{array}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+## Archivos binarios
+
+Notación del tema: [glosario](glosario.md#archivos-binarios).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `fb-trace` | Leer y escribir estructuras | Salida de un programa (texto, línea por línea) |
+| `fb-pos` | Tamaños y posiciones | Salida de un programa (texto, línea por línea) |
+| `fb-errors` | Errores con archivos binarios | Opción múltiple |
+
+### Leer y escribir estructuras (`fb-trace`)
+
+Qué imprime un programa en C o C++ que guarda estructuras completas en un archivo binario: escribir un arreglo de estructuras y leerlo hasta que fread falla (básico), leer registros sueltos con fseek (normal), modificar un registro en su lugar (intermedio) y el ciclo while (!feof(f)), que usa dos veces el último registro (difícil).
+
+**Ejemplo, nivel Básico** — `fb-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{registros~=~3} \\ \texttt{suma~=~59}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `fb-trace/4/7`
+
+> ¿Qué imprime el programa? Al empezar, el archivo binario `inventario.dat` tiene los registros que se muestran.
+
+Respuesta: $\begin{array}{l}\texttt{registros~=~4} \\ \texttt{suma~=~120}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Tamaños y posiciones (`fb-pos`)
+
+Tamaños y posiciones en bytes de un archivo binario en C o C++: sizeof de una estructura y ftell después de cada fwrite (básico), cuántos registros tiene un archivo con fseek al final (normal), fseek desde el principio o desde la posición actual (intermedio) y un fseek que no es múltiplo del tamaño y lee a la mitad de un registro (difícil).
+
+**Ejemplo, nivel Básico** — `fb-pos/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{tam~=~12} \\ \texttt{12} \\ \texttt{24} \\ \texttt{36}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `fb-pos/4/7`
+
+> ¿Qué imprime el programa? Al empezar, el archivo binario `inventario.dat` tiene los registros que se muestran.
+
+Respuesta: $\begin{array}{l}\texttt{clave~=~45} \\ \texttt{cantidad~=~17} \\ \texttt{precio~=~16} \\ \texttt{posicion:~16}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Errores con archivos binarios (`fb-errors`)
+
+Identificar el error de un programa en C o C++ con un archivo binario (fseek en bytes y no en registros, escribir sin regresar al registro que se leyó, abrir con "wb" un archivo que debía conservar o leer con while (!feof(f))) o ver que no tiene: al modificar un registro (básico), también al agregar uno (normal e intermedio) y al agregar uno y modificar otro (difícil).
+
+**Ejemplo, nivel Básico** — `fb-errors/1/7`
+
+> - Al empezar, el archivo binario `inventario.dat` tiene los registros que se muestran. Cada campo es un `int` de 4 bytes: `sizeof(Producto)` es 3 × 4 = 12 bytes.
+>
+> El programa debería sumar 2 a `cantidad` en el registro 1 de `inventario.dat` (contando desde 0) y después imprimir todos los registros. ¿Qué error tiene?
+
+Respuesta: $\text{Falta sizeof}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `fb-errors/4/7`
+
+> - Al empezar, el archivo binario `inventario.dat` tiene los registros que se muestran. Cada campo es un `int` de 4 bytes: `sizeof(Producto)` es 3 × 4 = 12 bytes.
+>
+> El programa debería agregar al final de `inventario.dat` el registro `{17, 23, 19}`, sumar 4 a `cantidad` en el registro 2 (contando desde 0) e imprimir todos los registros. ¿Qué error tiene?
+
+Respuesta: $\text{Falta sizeof}$ · 3 pasos de solución · 2 pistas
 
 <!-- Área: Teoría musical -->
 

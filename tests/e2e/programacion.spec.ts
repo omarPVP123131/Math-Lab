@@ -355,7 +355,7 @@ test('escritura de programas: el editor con su código inicial por lenguaje, san
   // Cada lenguaje tiene su borrador: Java empieza con su código inicial y C conserva lo escrito.
   const tabs = page.getByRole('tablist', { name: 'Lenguaje de tu código' });
   await tabs.getByRole('tab', { name: 'Java' }).click();
-  await expect(ta).toHaveValue(a.starter.java);
+  await expect(ta).toHaveValue(a.starter.java!);
   await ta.fill('static void invierte(int[] a, int n) {\n    if (a) { }\n}');
   await checkButton(page).click();
   await expect(feedback(page)).toContainText('Revise el código');
@@ -574,12 +574,12 @@ test('funciones con estructuras: la definición en el código inicial, el arregl
   await expect(feedback(page)).toHaveClass(/correct/);
   // Java: t = g[j] no copia el objeto; copiar campo por campo sobre g[j] cambia también t.
   await tabs.getByRole('tab', { name: 'Java' }).click();
-  await expect(ta).toHaveValue(a.starter.java);
+  await expect(ta).toHaveValue(a.starter.java!);
   const jbody = (t: string) => `static void ordena(Alumno[] g, int n) {\n${body(t)}`;
-  await ta.fill(a.starter.java.replace(/static void ordena[\s\S]*$/, jbody('Alumno t = g[j]; g[j].id = g[j + 1].id; g[j].nota = g[j + 1].nota; g[j + 1].id = t.id; g[j + 1].nota = t.nota;')));
+  await ta.fill(a.starter.java!.replace(/static void ordena[\s\S]*$/, jbody('Alumno t = g[j]; g[j].id = g[j + 1].id; g[j].nota = g[j + 1].nota; g[j + 1].id = t.id; g[j + 1].nota = t.nota;')));
   await checkButton(page).click();
   await expect(feedback(page)).toContainText('no copia la estructura');
-  await ta.fill(a.starter.java.replace(/static void ordena[\s\S]*$/, jbody('Alumno t = g[j]; g[j] = g[j + 1]; g[j + 1] = t;')));
+  await ta.fill(a.starter.java!.replace(/static void ordena[\s\S]*$/, jbody('Alumno t = g[j]; g[j] = g[j + 1]; g[j + 1] = t;')));
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/);
   // Python: intercambio con tuplas.

@@ -4,10 +4,10 @@
 // disco al cerrar el archivo). Lo que cambió desde el paso anterior se marca en verde. HTML (sin SVG): los renglones
 // se leen tal cual con un lector de pantalla.
 import type { FileView } from '../../domain/types';
-import { MODE_TEXT } from '../../domain/programming/files-view';
+import { binPos, MODE_TEXT, recBytes } from '../../domain/programming/files-view';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const TAG: Record<FileView['open'][number]['mode'], string> = { r: 'lee', w: 'escribe', a: 'agrega' };
+const TAG: Record<FileView['open'][number]['mode'], string> = { r: 'lee', w: 'escribe', a: 'agrega', u: 'modifica' };
 
 /** HTML de los archivos; `prev`, los del paso anterior (para marcar lo que cambió). */
 export function filesHtml(fs: FileView[], prev?: FileView[]): string {
@@ -15,10 +15,40 @@ export function filesHtml(fs: FileView[], prev?: FileView[]): string {
   return `<div class="fv">${fs.map(f => fileHtml(f, prev?.find(p => p.name === f.name), !!prev)).join('')}</div>`;
 }
 
+const tagsOf = (f: FileView) => f.open.map(o => `<span class="fv-tag fv-${o.mode}" title="Abierto en ${esc(o.h)} para ${MODE_TEXT[o.mode]}"><code>${esc(o.h)}</code>${o.fn ? ` <span class="fv-fn">(${esc(o.fn)})</span>` : ''} ${TAG[o.mode]}</span>`).join('');
+
+/**
+ * Un archivo binario (0.66.0): una tabla con un renglón por registro (su número, sus bytes y el valor de cada campo),
+ * la posición de quien lee o modifica (a la mitad de un registro si un fseek no fue múltiplo del tamaño) y los
+ * registros que esperan en el búfer.
+ */
+function binHtml(f: FileView, old: FileView | undefined, compare: boolean): string {
+  const b = f.bin!, reader = f.open.find(o => o.at !== undefined);
+  const pos = reader ? binPos(f, reader.at!) : null;
+  const head = `<tr><th scope="col">Reg.</th><th scope="col">Bytes</th>${(b.fields ?? []).map(x => `<th scope="col"><code>${esc(x)}</code></th>`).join('')}</tr>`;
+  const row = (r: number[], k: number, pend: boolean, prevRow?: number[]) => {
+    const here = !pend && pos?.rec === k;
+    const cls = [pend ? 'pend' : '', here ? (pos!.mid ? 'mid' : 'next') : '', reader && !pend && pos && (pos.rec < 0 || k < pos.rec) ? 'done' : ''].filter(Boolean).join(' ');
+    const cells = r.map((x, i) => `<td${compare && (!prevRow || prevRow[i] !== x) ? ' class="ch"' : ''}>${x}</td>`).join('');
+    return `<tr${cls ? ` class="${cls}"` : ''}><th scope="row">${pend ? '·' : k}</th><td class="fv-by">${pend ? 'búfer' : recBytes(b.size, k)}</td>${cells}</tr>`;
+  };
+  const rows = b.recs.map((r, k) => row(r, k, false, compare ? old?.bin?.recs[k] : r));
+  const pend = b.pend.map((r, k) => row(r, k, true, compare ? old?.bin?.pend[k] : r));
+  const empty = !b.recs.length && !b.extra ? `<p class="fv-none">${b.pend.length ? '(vacío en el disco)' : '(vacío)'}</p>` : '';
+  const note = [b.extra ? `y ${b.extra} bytes más` : '', pos ? pos.text : ''].filter(Boolean).join(' · ');
+  return `<section class="fv-file fv-binf${f.open.length ? ' open' : ''}" aria-label="Archivo binario ${esc(f.name)}">`
+    + `<p class="fv-head"><code class="fv-name">${esc(f.name)}</code><span class="fv-kind">binario · ${b.bytes} bytes</span>${tagsOf(f) || '<span class="fv-tag fv-closed">cerrado</span>'}</p>`
+    + (rows.length ? `<div class="fv-tw"><table class="fv-recs"><thead>${head}</thead><tbody>${rows.join('')}</tbody></table></div>` : '') + empty
+    + (note ? `<p class="fv-pos${pos?.mid ? ' mid' : ''}">${esc(note)}</p>` : '')
+    + (pend.length ? `<p class="fv-buf">En el búfer (llega al disco al cerrar):</p><div class="fv-tw"><table class="fv-recs fv-pend"><tbody>${pend.join('')}</tbody></table></div>` : '')
+    + '</section>';
+}
+
 function fileHtml(f: FileView, old: FileView | undefined, compare: boolean): string {
+  if (f.bin) return binHtml(f, old, compare);
   const reader = f.open.find(o => o.at !== undefined);
   const at = reader?.at;
-  const tags = f.open.map(o => `<span class="fv-tag fv-${o.mode}" title="Abierto en ${esc(o.h)} para ${MODE_TEXT[o.mode]}"><code>${esc(o.h)}</code>${o.fn ? ` <span class="fv-fn">(${esc(o.fn)})</span>` : ''} ${TAG[o.mode]}</span>`).join('');
+  const tags = tagsOf(f);
   const isNew = compare && !old;
   const rows = f.lines.map((l, i) => {
     const ch = compare && (isNew || old!.lines[i] !== l);

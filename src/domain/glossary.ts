@@ -2043,6 +2043,21 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'Cuando ya se leyeron todos los renglones, la siguiente lectura no encuentra nada. Un ciclo que lee hasta el final se detiene ahí; leer de más es un error.',
     textPattern: /\bfinal del archivo\b|\bfin del archivo\b/i,
   },
+  {
+    id: 'fb-binary', section: 'binfiles', tex: R`\texttt{"rb" "wb" "ab" "r+b"}`, name: 'Archivo binario',
+    meaning: 'Guarda cada estructura byte por byte, tal como está en la memoria, en lugar de escribir sus números como texto. Los modos llevan una b; "r+b" abre para leer y modificar sin borrar lo que tiene. Solo C y C++ lo hacen así.',
+    textPattern: /\bbinario\b|"r\+b"/i,
+  },
+  {
+    id: 'fb-sizeof', section: 'binfiles', tex: R`\texttt{sizeof}`, name: 'Tamaño en bytes',
+    meaning: 'sizeof da cuántos bytes ocupa un tipo o una estructura. Con campos int de 4 bytes y sin relleno, una estructura mide 4 bytes por campo. El registro k de un archivo binario empieza en el byte k * sizeof.',
+    textPattern: /\bsizeof\b/,
+  },
+  {
+    id: 'fb-seek', section: 'binfiles', tex: R`\texttt{fseek, ftell}`, name: 'Posición en un archivo',
+    meaning: 'fseek mueve la posición de lectura y escritura: SEEK_SET cuenta desde el principio, SEEK_CUR desde la posición actual y SEEK_END desde el final. ftell da la posición en bytes. En C++ son seekg / seekp y tellg / tellp.',
+    textPattern: /\bfseek\b|\bftell\b/,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',
