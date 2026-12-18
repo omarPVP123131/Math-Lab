@@ -5994,7 +5994,7 @@ Identificar el error de un programa con archivos de texto (abrir para leer un ar
 >
 > El programa debería sumar los números de `datos.txt`, cuyo primer renglón dice cuántos siguen. ¿Qué error tiene?
 
-Respuesta: $\text{Archivo inexistente}$ · 1 pasos de solución · 2 pistas
+Respuesta: $\text{Archivo inexistente}$ · 2 pasos de solución · 2 pistas
 
 **Ejemplo, nivel Difícil** — `fa-errors/4/7`
 
