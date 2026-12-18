@@ -128,7 +128,7 @@ function graphLines(g: GraphView, indent: string): string[] {
 /** Programa en cada lenguaje, como bloques de código (Python y Rust, si tienen versión; si no, la razón). */
 function codeLines(code: CodeListing, indent = ''): string[] {
   const block = (title: string, lang: string, src: string) => [`**${title}**`, '', '```' + lang, ...src.split('\n'), '```', ''];
-  const out = [...block('C', 'c', code.c), ...block('C++', 'cpp', code.cpp)];
+  const out = [...(code.noC !== undefined ? [`**C**: ${code.noC}`, ''] : block('C', 'c', code.c)), ...block('C++', 'cpp', code.cpp)];
   if (code.java !== undefined) out.push(...block('Java', 'java', code.java));
   else if (code.noJava) out.push(`**Java**: ${code.noJava}`, '');
   if (code.py !== undefined) out.push(...block('Python', 'python', code.py));

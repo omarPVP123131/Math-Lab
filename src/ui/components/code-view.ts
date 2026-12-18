@@ -92,10 +92,13 @@ export function CodeView(code: CodeListing, lang: CodeLang, onLang: (l: CodeLang
     btns.forEach(b => { const on = b.dataset.lang === current; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle('on', on); });
     pre.setAttribute('aria-labelledby', `${uid}-${current}`);
     // Sin versión en Python, en Rust o en Java (0.66.0, archivos binarios): se dice por qué y se muestra el programa en C.
-    const missing = (current === 'py' && code.py === undefined) || (current === 'rs' && code.rs === undefined) || (current === 'java' && code.java === undefined);
+    // Sin versión en C (0.68.0, clases): se dice por qué y se muestra en C++ (lo mismo cuando falta otro lenguaje).
+    const missing = (current === 'py' && code.py === undefined) || (current === 'rs' && code.rs === undefined) || (current === 'java' && code.java === undefined) || (current === 'c' && code.noC !== undefined);
+    const fb: ViewLang = code.noC !== undefined ? 'cpp' : 'c';
+    const at = `Se muestra en ${fb === 'cpp' ? 'C++' : 'C'}.`;
     note.hidden = !missing;
-    note.textContent = !missing ? '' : current === 'py' ? `${code.noPy ?? 'Este programa no tiene versión en Python.'} Se muestra en C.` : current === 'java' ? `${code.noJava ?? 'Este programa no tiene versión en Java.'} Se muestra en C.` : `${code.noRs ?? 'Este programa no tiene versión en Rust.'} Se muestra en C.`;
-    const shown: ViewLang = missing ? 'c' : current;
+    note.textContent = !missing ? '' : current === 'c' ? `${code.noC} ${at}` : current === 'py' ? `${code.noPy ?? 'Este programa no tiene versión en Python.'} ${at}` : current === 'java' ? `${code.noJava ?? 'Este programa no tiene versión en Java.'} ${at}` : `${code.noRs ?? 'Este programa no tiene versión en Rust.'} ${at}`;
+    const shown: ViewLang = missing ? fb : current;
     const lines = (code[shown] ?? code.c).split('\n');
     pre.innerHTML = `<code>${lines.map(l => `<span class="ln">${highlight(l, shown) || ' '}</span>`).join('\n')}</code>`;
   }

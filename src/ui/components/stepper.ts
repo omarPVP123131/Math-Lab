@@ -129,7 +129,8 @@ export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el
   const layBar = h('div', { class: 'stp-layout', role: 'group', 'aria-label': 'Acomodo del código y el diagrama' },
     layBtn('side', 'Lado a lado', 'El código y el diagrama juntos (uno debajo del otro en pantallas angostas)'), layBtn('tabs', 'Pestañas', 'Una cosa a la vez, en pestañas'));
 
-  const shownLang = (): ViewLang => (code[cur] !== undefined ? cur : 'c');
+  // Sin versión en C (0.68.0, clases), el rastreo se muestra en C++.
+  const shownLang = (): ViewLang => (code[cur] !== undefined && !(cur === 'c' && code.noC !== undefined) ? cur : code.noC !== undefined ? 'cpp' : 'c');
   let lineEls: HTMLElement[] = [];
   function paintCode() {
     const l = shownLang();
@@ -137,7 +138,7 @@ export function Stepper(spec: ExecSpec, code: CodeListing, lang: CodeLang): { el
     pre.innerHTML = `<code>${src.split('\n').map(x => `<span class="ln">${highlight(x, l) || ' '}</span>`).join('\n')}</code>`;
     lineEls = [...pre.querySelectorAll<HTMLElement>('.ln')];
     codeNote.hidden = l === cur;
-    codeNote.textContent = l === cur ? '' : `Este programa no tiene versión en ${VIEW_LABEL[cur]}: el rastreo se muestra en C.`;
+    codeNote.textContent = l === cur ? '' : `Este programa no tiene versión en ${VIEW_LABEL[cur]}: el rastreo se muestra en ${VIEW_LABEL[l]}.`;
     // El diagrama usa las líneas del mismo lenguaje (o las de C si ese lenguaje no tiene diagrama).
     const fl = allFlows[l]?.length ? l : allFlows.c?.length ? 'c' : (Object.keys(allFlows) as ViewLang[]).find(k => allFlows[k]?.length);
     flows = fl ? allFlows[fl]! : [];

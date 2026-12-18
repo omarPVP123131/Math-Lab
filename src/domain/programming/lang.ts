@@ -100,13 +100,13 @@ export type PExpr =
  * (`i`), un apuntador o referencia (`via: 'ptr'`: r->x en C, r.x en C++ y Java) o el objeto del método actual
  * (`via: 'self'`: en C, el parámetro apuntador `obj`, como c->saldo; en C++ y Java, el campo solo).
  */
-export interface ORef { obj: string; i?: Expr; via?: 'ptr' | 'self' }
+export interface ORef { obj: string; i?: Expr; via?: 'ptr' | 'self' | 'ref' }
 /**
  * Estructura con campos int. En C es un struct y sus métodos son funciones que reciben un apuntador
  * (`self`, como `struct Cuenta *c`); en C++, un struct (o una clase con todo público, si `cls`) con funciones
  * miembro; en Java, una clase anidada con constructor.
  */
-export interface StructDef { name: string; fields: string[]; methods?: Func[]; cls?: boolean; self?: string; links?: string[] }
+export interface StructDef { name: string; fields: string[]; methods?: Func[]; cls?: boolean; self?: string; links?: string[]; /** constructor propio (0.68.0): un método void con el nombre de la clase; sus objetos se crean con onew */ ctor?: Func }
 
 export type AsgOp = '=' | '+=' | '-=' | '*=' | '/=' | '%=';
 export type Stmt =
@@ -169,6 +169,17 @@ export type Stmt =
   | { k: 'sswap'; st: string; name: string; i: Expr; j: Expr; tmp: string }
   /** llamada a un método como instrucción */
   | { k: 'mexec'; o: ORef; m: string; args: Expr[] }
+  /**
+   * Objeto creado con el constructor de su clase (0.68.0): Cuenta a(1, 50); (C++), Cuenta a = new Cuenta(1, 50);
+   * (Java), a = Cuenta(1, 50) (Python), let a = Cuenta::new(1, 50); (Rust); en C, struct Cuenta a; y la función
+   * iniciarCuenta(&a, 1, 50).
+   */
+  | { k: 'onew'; st: string; name: string; args: Expr[] }
+  /**
+   * Variable que se refiere a un objeto o a ninguno (0.68.0): Cuenta *e = nullptr; o e = &a; (C++), Cuenta e = null;
+   * (Java), e = None (Python). Se usa con rref(e). `to`: el objeto (una variable) o null.
+   */
+  | { k: 'oset'; st: string; name: string; to: string | null; decl: boolean }
   /** Programación 2: struct Nodo *p = …; (Nodo *p en C++, Nodo p en Java, p = … en Python) */
   | { k: 'pdecl'; st: string; name: string; init?: PExpr }
   /** p = …; (otro apuntador, NULL, un nodo nuevo, p->sig) */
@@ -327,6 +338,10 @@ export const fn = (name: string, rt: Ty | 'void', params: [ParamTy, string, (num
 export const obj = (name: string, i?: Expr): ORef => (i ? { obj: name, i } : { obj: name });
 export const optr = (name: string): ORef => ({ obj: name, via: 'ptr' });
 export const oself = (name: string): ORef => ({ obj: name, via: 'self' });
+/** Una variable declarada con oset (0.68.0): e->saldo en C y C++, e.saldo en Java y Python. */
+export const rref = (name: string): ORef => ({ obj: name, via: 'ref' });
+export const onew = (st: string, name: string, ...args: Expr[]): Stmt => ({ k: 'onew', st, name, args });
+export const oset = (st: string, name: string, to: string | null, decl = true): Stmt => ({ k: 'oset', st, name, to, decl });
 export const fld = (o: ORef | string, f: string): Expr => ({ k: 'fld', o: typeof o === 'string' ? obj(o) : o, f });
 export const sval = (o: ORef | string, st: string, jcopy: boolean): Expr => ({ k: 'sval', o: typeof o === 'string' ? obj(o) : o, st, jcopy });
 export const sref = (o: ORef | string): Expr => ({ k: 'sref', o: typeof o === 'string' ? obj(o) : o });
@@ -452,8 +467,11 @@ const structOf = (st: string) => STRUCTS.get(st) ?? (() => { throw new Error(`es
 const orefCode = (o: ORef, lang: Lang) => (o.i ? `${o.obj}[${code(o.i, lang)}]` : o.obj);
 /** El objeto del método como valor: *c en C, *this en C++, this en Java. */
 const selfObj = (o: ORef, lang: Lang) => (lang === 'c' ? `*${o.obj}` : lang === 'cpp' ? '*this' : 'this');
+/** Nombres de los parámetros y variables del método que se escribe: un campo con el mismo nombre se escribe this->f (C++) o this.f (Java). */
+let SHADOW = new Set<string>();
 function fldCode(o: ORef, f: string, lang: Lang): string {
-  if (o.via === 'self') return lang === 'c' ? `${o.obj}->${f}` : f;
+  if (o.via === 'self') return lang === 'c' ? `${o.obj}->${f}` : SHADOW.has(f) ? `${lang === 'cpp' ? 'this->' : 'this.'}${f}` : f;
+  if (o.via === 'ref') return lang === 'java' ? `${o.obj}.${f}` : `${o.obj}->${f}`;
   if (o.via === 'ptr') return lang === 'c' ? `${o.obj}->${f}` : `${o.obj}.${f}`;
   return `${orefCode(o, lang)}.${f}`;
 }
@@ -462,12 +480,14 @@ const newObj = (st: string, o: ORef, lang: Lang) => `new ${st}(${structOf(st).fi
 function refArg(o: ORef, lang: Lang): string {
   if (o.via === 'self') return lang === 'c' ? o.obj : lang === 'cpp' ? '*this' : 'this';
   if (o.via === 'ptr') return o.obj;
+  if (o.via === 'ref') return lang === 'cpp' ? `*${o.obj}` : o.obj;
   return lang === 'c' ? `&${orefCode(o, lang)}` : orefCode(o, lang);
 }
 function mcallCode(o: ORef, m: string, args: Expr[], lang: Lang): string {
   const as = args.map(a => code(a, lang));
   if (lang === 'c') return `${m}(${[refArg(o, lang), ...as].join(', ')})`;
   if (o.via === 'self') return `${m}(${as.join(', ')})`;
+  if (o.via === 'ref' && lang === 'cpp') return `${o.obj}->${m}(${as.join(', ')})`;
   return `${orefCode(o, lang)}.${m}(${as.join(', ')})`;
 }
 const sType = (st: string, lang: Lang) => (lang === 'c' ? `struct ${st}` : st);
@@ -630,6 +650,17 @@ const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
       return [`${sType(s.st, lang)} ${s.tmp} = ${a};`, `${a} = ${b};`, `${b} = ${s.tmp};`].join('\n');
     }
     case 'mexec': return `${mcallCode(s.o, s.m, s.args, lang)};`;
+    case 'onew': {
+      const as = s.args.map(a => code(a, lang)).join(', ');
+      if (lang === 'c') return `struct ${s.st} ${s.name};\niniciar${s.st}(&${s.name}${as ? ', ' + as : ''});`;
+      if (lang === 'cpp') return as ? `${s.st} ${s.name}(${as});` : `${s.st} ${s.name};`;
+      return `${s.st} ${s.name} = new ${s.st}(${as});`;
+    }
+    case 'oset': {
+      const to = s.to === null ? (lang === 'c' ? 'NULL' : lang === 'cpp' ? 'nullptr' : 'null') : lang === 'java' ? s.to : `&${s.to}`;
+      const ty = lang === 'c' ? `struct ${s.st} *` : lang === 'cpp' ? `${s.st} *` : `${s.st} `;
+      return `${s.decl ? ty : ''}${s.name} = ${to};`;
+    }
     case 'pdecl': return `${ptrType(s.st, lang)}${s.name}${s.init ? ` = ${pcode(s.init, lang)}` : ''};`;
     case 'pset': return `${s.name} = ${pcode(s.e, lang)};`;
     case 'lset': return `${pcode({ k: 'pl', p: s.p, f: s.f }, lang)} = ${pcode(s.e, lang)};`;
@@ -823,17 +854,23 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates
   if (d.links) return nodeLines(d, lang, creates);
   const ms = d.methods ?? [];
   const params = (f: Func) => f.params.map(pt).join(', ');
+  // El cuerpo de un método o del constructor: un campo que comparte nombre con un parámetro o una variable lleva this.
+  const body = (f: Func, ind: string) => { const saved = SHADOW; SHADOW = new Set([...f.params.map(x => x.name), ...declTypes(f.body).keys()]); const out = block(f.body, lang, funcTypes(f), ind); SHADOW = saved; return out; };
   if (lang === 'c') {
     const self = d.self ?? 'self';
-    const fns = ms.flatMap(f => [`${mk(f)}${f.ret} ${f.name}(struct ${d.name} *${self}${f.params.length ? ', ' + params(f) : ''}) {`, ...block(f.body, lang, funcTypes(f), '    '), '}', '']);
-    return [`struct ${d.name} {`, ...d.fields.map(f => `    int ${f};`), '};', '', ...fns];
+    const head = (f: Func, name: string) => `${mk(f)}${f.ret} ${name}(struct ${d.name} *${self}${f.params.length ? ', ' + params(f) : ''}) {`;
+    const init = d.ctor ? [head(d.ctor, `iniciar${d.name}`), ...body(d.ctor, '    '), '}', ''] : [];
+    const fns = ms.flatMap(f => [head(f, f.name), ...body(f, '    '), '}', '']);
+    return [`struct ${d.name} {`, ...d.fields.map(f => `    int ${f};`), '};', '', ...init, ...fns];
   }
   if (lang === 'cpp') {
-    const fns = ms.flatMap(f => ['', `${mk(f)}    ${f.ret} ${f.name}(${params(f)}) {`, ...block(f.body, lang, funcTypes(f), '        '), '    }']);
-    return [`${d.cls ? 'class' : 'struct'} ${d.name} {`, ...(d.cls ? ['public:'] : []), ...d.fields.map(f => `    int ${f};`), ...fns, '};', ''];
+    const ctor = d.ctor ? ['', `${mk(d.ctor)}    ${d.name}(${params(d.ctor)}) {`, ...body(d.ctor, '        '), '    }'] : [];
+    const fns = ms.flatMap(f => ['', `${mk(f)}    ${f.ret} ${f.name}(${params(f)}) {`, ...body(f, '        '), '    }']);
+    return [`${d.cls ? 'class' : 'struct'} ${d.name} {`, ...(d.cls ? ['public:'] : []), ...d.fields.map(f => `    int ${f};`), ...ctor, ...fns, '};', ''];
   }
-  const ctor = [`        ${d.name}(${d.fields.map(f => `int ${f}`).join(', ')}) {`, ...d.fields.map(f => `            this.${f} = ${f};`), '        }'];
-  const fns = ms.flatMap(f => ['', `${mk(f)}        ${f.ret} ${f.name}(${params(f)}) {`, ...block(f.body, lang, funcTypes(f), '            '), '        }']);
+  const ctor = d.ctor ? [`${mk(d.ctor)}        ${d.name}(${params(d.ctor)}) {`, ...body(d.ctor, '            '), '        }']
+    : [`        ${d.name}(${d.fields.map(f => `int ${f}`).join(', ')}) {`, ...d.fields.map(f => `            this.${f} = ${f};`), '        }'];
+  const fns = ms.flatMap(f => ['', `${mk(f)}        ${f.ret} ${f.name}(${params(f)}) {`, ...body(f, '            '), '        }']);
   return [`    static class ${d.name} {`, ...d.fields.map(f => `        int ${f};`), '', ...ctor, ...fns, '    }', ''];
 }
 
@@ -903,7 +940,7 @@ export function pyVersion(p: Program, full: boolean, opts: RunOptions = {}): { p
   }
   try { run(p, { ...opts, pyCheck: true }); } catch (e) {
     // Errores de memoria a propósito (Programación 2, dm-errors): el enunciado explica qué pasa en Python.
-    if (e instanceof HeapError) return { py: text };
+    if (e instanceof HeapError || e instanceof ObjError) return { py: text };
     if (e instanceof InvalidProgram && /Python/.test(e.message)) return { noPy: 'Este programa no tiene versión en Python: con números negativos, // y % redondean hacia abajo en Python y darían otra salida.' };
     return { noPy: 'Este programa no tiene versión en Python: el ejercicio trata un comportamiento propio de C, C++ y Java.' };
   }
@@ -967,6 +1004,11 @@ export interface FileSnap { name: string; text: string; pending: string; open: {
 export interface HeapNode { id: number; st: string; vals: Q[]; links: (number | null)[]; freed: boolean; unset?: Set<string> }
 /** Error de memoria de un programa con nodos: usar NULL, usar un nodo liberado o liberarlo dos veces. */
 export class HeapError extends Error { constructor(readonly kind: 'null' | 'freed' | 'double', msg: string) { super(msg); } }
+/**
+ * Error con objetos (0.68.0): usar una variable que no se refiere a ningún objeto (null, None, nullptr) o leer un
+ * campo al que el constructor no le dio valor. `obj` y `field`: dónde pasó.
+ */
+export class ObjError extends Error { constructor(readonly kind: 'null' | 'unset', msg: string, readonly obj: string, readonly field?: string) { super(msg); } }
 /**
  * Memoria con nodos en un momento (diagrama de cajas y flechas): los nodos sin liberar, con sus valores, sus
  * enlaces y si todavía se alcanzan desde alguna variable (`lost`: no), y a qué nodo apunta cada apuntador de main
@@ -1088,6 +1130,10 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   // (optr) es el mismo arreglo que su objeto; una copia es otro. `self`: el objeto del método actual.
   let objs = new Map<string, Q[]>(), otype = new Map<string, string>(), optrs = new Set<string>(), sarrs = new Map<string, Q[][]>();
   let self: { obj: Q[]; st: string } | null = null;
+  // Objetos creados con un constructor (0.68.0): los campos a los que todavía no se les dio valor. NULLOBJ: lo que
+  // guarda una variable de oset que no se refiere a ningún objeto.
+  const unsetF = new WeakMap<Q[], Set<number>>();
+  const NULLOBJ: Q[] = [];
   // Objetos con un apuntador o referencia vivo: reemplazarlos (g[i] = …, intercambiar elementos) cambiaría la
   // salida entre C (el apuntador ve el lugar) y Java (la referencia ve el objeto anterior), así que se rechaza.
   const aliased = new Map<Q[], number>();
@@ -1314,9 +1360,16 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     if (ids.length) { ids.forEach(i => reported.add(i)); lost.push({ s: st, ids }); }
   };
   const fieldIx = (st: string, f: string) => { const i = stOf(st).fields.indexOf(f); return i < 0 ? bad(`${st} no tiene el campo ${f}`) : i; };
+  const unsetCheck = (o: Q[], k: number, at: ORef, f: string) => { if (unsetF.get(o)?.has(k)) throw new ObjError('unset', `el campo ${f} se usa sin haberle dado valor`, at.via === 'self' ? 'this' : at.obj, f); };
   const objText = (st: string, o: Q[]) => `{${stOf(st).fields.map((f, i) => `${f} = ${o[i].n}`).join(', ')}}`;
   const resolve = (o: ORef): { obj: Q[]; st: string } => {
     if (o.via === 'self') return self ?? bad('el objeto del método fuera de un método');
+    if (o.via === 'ref') {
+      const x = objs.get(o.obj) ?? bad(`objeto sin declarar: ${o.obj}`);
+      if (!optrs.has(o.obj)) bad(`${o.obj} no es una referencia`);
+      if (x === NULLOBJ) throw new ObjError('null', `${o.obj} no se refiere a ningún objeto (null)`, o.obj);
+      return { obj: x, st: otype.get(o.obj)! };
+    }
     if (o.i) {
       const g = sarrs.get(o.obj) ?? bad(`arreglo de estructuras sin declarar: ${o.obj}`);
       return { obj: g[index(o.i, g.length, 'rango')], st: otype.get(o.obj)! };
@@ -1421,7 +1474,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         return e.post ? x : y;
       }
       case 'call': return callFn(e.f, e.args) ?? bad(`se usa el valor de ${e.f}, que es void`);
-      case 'fld': { const r = resolve(e.o); R(r.obj); if (e.o.i) R(sarrs.get(e.o.obj)!); return { t: 'int', v: r.obj[fieldIx(r.st, e.f)] }; }
+      case 'fld': { const r = resolve(e.o); R(r.obj); if (e.o.i) R(sarrs.get(e.o.obj)!); const k = fieldIx(r.st, e.f); unsetCheck(r.obj, k, e.o, e.f); return { t: 'int', v: r.obj[k] }; }
       case 'mcall': return callFn(e.m, e.args, e.o) ?? bad(`se usa el valor de ${e.m}, que es void`);
       case 'sval': case 'sref': return bad('una estructura solo se pasa como argumento');
       case 'nf': { const n = nodeAt(pev(e.p), code(e)); R(n.vals); if (n.unset?.has(e.f)) bad(`campo sin valor: ${e.f}`); return { t: 'int', v: n.vals[fieldIx(n.st, e.f)] }; }
@@ -1509,7 +1562,8 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     if (opts.lenient && ++count > maxSteps) bad('demasiados pasos'); seq(null, e); const x = truth(ev(e)); return x.t === 'bool' ? x.b : bad('la condición no es booleana (no compila en Java)'); });
   function callFn(name: string, args: Expr[], recv?: ORef): Val | null {
     const me = recv ? resolve(recv) : null;
-    const f = me ? (stOf(me.st).methods ?? []).find(m => m.name === name) ?? bad(`${me.st} no tiene el método ${name}`) : funcs.get(name) ?? bad(`función sin definir: ${name}`);
+    const isCtor = !!me && name === me.st && !!stOf(me.st).ctor;
+    const f = me ? (isCtor ? stOf(me.st).ctor! : (stOf(me.st).methods ?? []).find(m => m.name === name) ?? bad(`${me.st} no tiene el método ${name}`)) : funcs.get(name) ?? bad(`función sin definir: ${name}`);
     if (args.length !== f.params.length) bad(`${name} recibe ${f.params.length} argumentos`);
     // Los argumentos se evalúan antes de la llamada en los tres lenguajes: g(f(x)) tiene un orden definido;
     // solo se revisan entre sí (f(1) + g(2) o h(f(1), g(2)) no lo tienen si alguna imprime).
@@ -1557,7 +1611,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     const saved = { env, types, arrs, strs, mats, boxes, ptrs, objs, otype, optrs, sarrs, self, frameAliases, ptypes, fhs };
     envStack.push(env);
     const callerFn = curFn;
-    if (hook) { callers.push({ fn: curFn, st: saved }); curFn = recv && recv.via !== 'self' ? `${recv.obj}.${name}` : name; }
+    if (hook) { callers.push({ fn: curFn, st: saved }); curFn = recv && recv.via !== 'self' && !isCtor ? `${recv.obj}.${name}` : name; }
     env = new Map(); types = me ? funcTypes(f) : fTypes.get(name)!; ptypes = ptrTypes(f.body, f.params); arrs = new Map(); strs = new Map(); mats = new Map(); boxes = new Set(); ptrs = new Set();
     objs = new Map(); otype = new Map(); optrs = new Set(); sarrs = new Map(); frameAliases = []; fhs = new Map();
     self = me;
@@ -1581,7 +1635,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     const shown = vals.map((x, i) => f.params[i].t === 'P' ? chainText((x as { p: number | null }).p) : f.params[i].t === 'S' || f.params[i].t === 'S&' ? objText(f.params[i].st!, (x as unknown as SArg).src)
       : f.params[i].t === 'S[]' ? `{${(x as unknown as { sarr: Q[][] }).sarr.map(o => objText(f.params[i].st!, o)).join(', ')}}`
       : f.params[i].t === 'int&' ? `${(args[i] as { name: string }).name} (vale ${(x as Q[])[0].n})` : (Array.isArray(x) ? (Array.isArray(x[0]) ? matText(x as Q[][]) : arrText(x as Q[])) : typeof x === 'string' ? `"${x}"` : x as Val));
-    const row: CallRow = { depth, f: recv && recv.via !== 'self' ? `${recv.obj}${recv.i ? '[…]' : ''}.${name}` : name, args: shown, ret: null, outBefore: out, outAfter: '' };
+    const row: CallRow = { depth, f: recv && recv.via !== 'self' && !isCtor ? `${recv.obj}${recv.i ? '[…]' : ''}.${name}` : name, args: shown, ret: null, outBefore: out, outAfter: '' };
     calls.push(row);
     if (hook) hook({ k: 'call', f, label: `${row.f}(${shown.map(x => (typeof x === 'string' ? x : valStr(x))).join(', ')})` }, stackNow, out, heapView, filesNow);
     const fl = exec(f.body);
@@ -1657,10 +1711,11 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         vars.push({ name: n, kind: 'objs', text: '', rows: g.map(o => o.map((q, i) => `${fs[i]} = ${q.n}`)) });
       }
       for (const [n, o] of st.objs) {
+        if (o === NULLOBJ) { vars.push({ name: n, kind: 'ref', text: 'null' }); continue; }
         if (st.optrs.has(n) || owner.has(o)) { vars.push(ref(n, o, at)); continue; }
         owner.set(o, { name: n, at });
         const fs = stOf(st.otype.get(n)!).fields;
-        vars.push({ name: n, kind: 'obj', text: '', fields: o.map((q, i) => [fs[i], q.n.toString()]) });
+        vars.push({ name: n, kind: 'obj', text: '', fields: o.map((q, i) => [fs[i], unsetF.get(o)?.has(i) ? '?' : q.n.toString()]) });
       }
       if (st.self) { const sn = stOf(st.self.st).self; vars.unshift({ ...ref('this', st.self.obj, at), ...(sn ? { cName: sn } : {}) }); }
       return { fn, vars };
@@ -1857,6 +1912,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         case 'sdecl': {
           newObjName(s.name, s);
           const d = stOf(s.st);
+          if (d.ctor) bad(`${s.st} tiene constructor: sus objetos se crean con él`);
           if (s.init.length !== d.fields.length) bad(`${s.st} tiene ${d.fields.length} campos`);
           const vals = evRoot(() => { seq(null, ...s.init); return s.init.map(e => { const x = ev(e); return x.t === 'int' ? x.v : bad('los campos son int'); }); });
           objs.set(s.name, vals); otype.set(s.name, s.st); declOf.set(vals, s);
@@ -1872,6 +1928,8 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         case 'fset': case 'fstep': evRoot(() => {
           const r = resolve(s.o), k = fieldIx(r.st, s.f);
           W(r.obj);
+          if (s.k === 'fstep' || s.op !== '=') unsetCheck(r.obj, k, s.o, s.f);
+          if (s.k === 'fset' && s.op === '=') { seq(null, s.e); const x = ev(s.e); if (x.t !== 'int') bad('los campos son int'); r.obj[k] = (intOk((x as { v: Q }).v) as { v: Q }).v; unsetF.get(r.obj)?.delete(k); return; }
           if (s.k === 'fstep') { r.obj[k] = (intOk(r.obj[k].add(Q.of(s.op === '++' ? 1 : -1))) as { v: Q }).v; return; }
           seq(null, s.e);
           const x = s.op === '=' ? ev(s.e) : ev(bin(s.op[0] as BinOp, { k: 'lit', t: 'int', v: r.obj[k] }, s.e));
@@ -1881,6 +1939,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         case 'scopy': {
           const src = evRoot(() => resolve(s.from));
           if (src.st !== s.st) bad('copia entre estructuras de distinto tipo');
+          if (stOf(s.st).ctor) bad(`${s.st} tiene constructor: una copia se crea con él`);
           if (s.to.via) bad('la copia se guarda en una variable o en un elemento');
           if (s.decl) {
             if (s.to.i) bad('no se declara un elemento');
@@ -1919,6 +1978,29 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           break;
         }
         case 'mexec': evRoot(() => callFn(s.m, s.args, s.o)); break;
+        case 'onew': {
+          newObjName(s.name, s);
+          const d = stOf(s.st);
+          if (!d.ctor) bad(`${s.st} no tiene constructor`);
+          const o = d.fields.map(() => Q.of(0));
+          unsetF.set(o, new Set(d.fields.map((_, i) => i)));
+          objs.set(s.name, o); otype.set(s.name, s.st); declOf.set(o, s);
+          evRoot(() => callFn(s.st, s.args, obj(s.name)));
+          break;
+        }
+        case 'oset': {
+          let to = NULLOBJ;
+          if (s.to !== null) {
+            const t = s.to;
+            if (optrs.has(t) || !objs.has(t)) bad(`${t} no es un objeto`);
+            if (otype.get(t) !== s.st) bad('referencia a un objeto de otro tipo');
+            to = objs.get(t)!;
+          }
+          if (s.decl) { newObjName(s.name); otype.set(s.name, s.st); optrs.add(s.name); }
+          else if (!optrs.has(s.name) || otype.get(s.name) !== s.st) bad(`${s.name} no es una referencia a ${s.st}`);
+          objs.set(s.name, to);
+          break;
+        }
         case 'pdecl': {
           if (s.init) { const e = s.init; pstore(s.name, evRoot(() => pev(e))); } else env.delete(s.name);
           break;
@@ -2065,7 +2147,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       ptrs: Object.fromEntries([...ptrs].map(n => [n, named.find(([, a]) => a === arrs.get(n))?.[0] ?? '?'])),
       objs: Object.fromEntries([
         ...[...sarrs].flatMap(([n, g]) => g.map((o, i) => [`${n}[${i}]`, `{${o.map(q => q.n).join(', ')}}`])),
-        ...[...objs].map(([n, o]) => [n, optrs.has(n) ? `→ ${target(o)}` : `{${o.map(q => q.n).join(', ')}}`]),
+        ...[...objs].map(([n, o]) => [n, o === NULLOBJ ? 'null' : optrs.has(n) ? `→ ${target(o)}` : `{${o.map((q, i) => (unsetF.get(o)?.has(i) ? '?' : q.n)).join(', ')}}`]),
       ]),
       ...(heapProg ? { heap: heapNow() } : {}),
     };

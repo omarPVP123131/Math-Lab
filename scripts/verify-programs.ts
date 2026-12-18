@@ -29,12 +29,12 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { cpus } from 'node:os';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
-import { AREA_TOPICS, type BaseLang, type CodeLang, type Difficulty, type Exercise } from '../src/domain/types';
+import { AREA_TOPICS, type CodeLang, type Difficulty, type Exercise } from '../src/domain/types';
 import { outputTex } from '../src/domain/programming/shared';
 import { parseProgram } from '../src/domain/programming/parse';
 import { harness } from '../src/domain/programming/harness';
 import { nodeMakers } from '../src/domain/programming/writing/lib';
-import { emitProgram, intBytes, print, programOf, pyVersion, rsVersion, run as interp, usesFiles, type Stmt } from '../src/domain/programming/lang';
+import { emitProgram, fld, intBytes, listingOf, optr, print, programOf, pyVersion, rsVersion, run as interp, usesFiles, type Stmt } from '../src/domain/programming/lang';
 
 const run = promisify(execFile);
 const N = Number(process.argv[2] ?? 25);
@@ -44,7 +44,9 @@ mkdirSync(join(DIR, 'java'), { recursive: true });
 
 type Check = { kind: 'compile' } | { kind: 'exact'; expected: string } | { kind: 'tests'; expected: string[] } | { kind: 'display'; display: string } | { kind: 'values'; values: number[] };
 /** `code.py`, `code.rs`: versiones en Python y en Rust, si el ejercicio las tiene; `code.java`, sin archivos binarios (0.66.0). */
-type Code = Record<Exclude<BaseLang, 'java'>, string> & { java?: string; py?: string; rs?: string };
+type Code = { c?: string; cpp: string; java?: string; py?: string; rs?: string };
+/** Los listados de un ejercicio que se compilan: sin C si no tiene versión en C (clases, 0.68.0). */
+const codeOf = (code: Exercise['code'] & object, n: number): Code => ({ ...(code.noC === undefined ? { c: code.c } : {}), cpp: code.cpp, ...javaOf(code, n), ...(code.py !== undefined ? { py: code.py } : {}), ...(code.rs !== undefined ? { rs: rsFull(code.rs) } : {}) });
 /** `files`: archivos de la carpeta al empezar; `after`: los que deben quedar al terminar. */
 interface Job { id: string; code: Code; check: Check; asan?: 'full' | 'noleak'; files?: Record<string, string>; after?: Record<string, string> }
 /** Un listado de Rust como programa completo (un fragmento va dentro de main). */
@@ -89,7 +91,7 @@ function wrap(prog: Code, nums: string[], conds: string[], n: number): Job['code
   return {
     ...(py !== undefined ? { py } : {}),
     ...(rs !== undefined ? { rs } : {}),
-    c: before(prog.c, '    return 0;\n}', ind(c, 4)) + '\n',
+    c: before(prog.c!, '    return 0;\n}', ind(c, 4)) + '\n',
     cpp: before(prog.cpp, '    return 0;\n}', ind(cpp, 4)).replace('#include <iostream>', '#include <iostream>\n#include <iomanip>') + '\n',
     java: before(prog.java!, '    }\n}', ind(java, 8)).replace('public class Main', `public class P${n}`) + '\n',
   };
@@ -110,10 +112,28 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
   // Errores con archivos: si el programa se puede ejecutar, imprime lo que dice el intérprete; si se detiene a
   // propósito (abre un archivo que no existe, lee de más), solo se compila.
   if ((ex.type === 'fa-errors' || ex.type === 'fb-errors') && ex.code) {
-    const code = { c: ex.code.c, cpp: ex.code.cpp, ...javaOf(ex.code, n), ...(ex.code.py !== undefined ? { py: ex.code.py } : {}), ...(ex.code.rs !== undefined ? { rs: rsFull(ex.code.rs) } : {}) };
+    const code = codeOf(ex.code, n);
     const info = programOf(ex.code);
     if (!info) return { id, code, check: { kind: 'compile' }, files: viewText(ex) };
     return { id, code, check: { kind: 'exact', expected: interp(info.prog, { files: info.files ?? {}, ...(info.bfiles ? { bfiles: info.bfiles } : {}) }).out }, ...fileJob(ex) };
+  }
+  // Errores con objetos (0.68.0): los programas que se detienen a propósito (null, un atributo sin valor) solo se
+  // compilan; los demás deben imprimir lo que dice el intérprete.
+  if (ex.type === 'cl-errors' && ex.code) {
+    const prog = programOf(ex.code)!.prog;
+    let out: string | null = null;
+    try { out = interp(prog).out; } catch { out = null; }
+    return { id, code: codeOf(ex.code, n), check: out === null ? { kind: 'compile' } : { kind: 'exact', expected: out } };
+  }
+  // Estado de los objetos (0.68.0): el mismo programa, con impresiones al final de todos los atributos de cada
+  // variable (las referencias, por su nombre), debe imprimir lo que dice el intérprete.
+  if (ex.type === 'cl-state' && ex.code) {
+    const p = programOf(ex.code)!.prog, d = p.structs![0];
+    const shows = p.main.flatMap(s => (s.k === 'onew' ? [print(true, `${s.name}:`, ...d.fields.flatMap(f => [' ', fld(s.name, f)]))] : s.k === 'salias' ? [print(true, `${s.name}:`, ...d.fields.flatMap(f => [' ', fld(optr(s.name), f)]))] : []));
+    const full = { ...p, main: [...p.main, ...shows] };
+    const l = listingOf(full);
+    l.noC = ex.code.noC;
+    return { id, code: codeOf(l, n), check: { kind: 'exact', expected: interp(full).out } };
   }
   if (a.kind === 'code') {
     // Las funciones se leen del listado de la solución (en C) y se prueban con todos los casos.
@@ -139,7 +159,7 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
     // Si la respuesta es el contenido de un archivo, lo que se compara es ese archivo (con `after`) y la salida es
     // la que da el intérprete.
     const expected = fj.after && /^Contenido de /.test(a.label ?? '') ? interp(programOf(code)!.prog, { files: programOf(code)!.files ?? {}, ...(programOf(code)!.bfiles ? { bfiles: programOf(code)!.bfiles } : {}) }).out : a.expected;
-    return { id, code: { c: code.c, cpp: code.cpp, ...javaOf(code, n), ...(code.py !== undefined ? { py: code.py } : {}), ...(code.rs !== undefined ? { rs: rsFull(code.rs) } : {}) }, check: { kind: 'exact', expected }, ...fj };
+    return { id, code: codeOf(code, n), check: { kind: 'exact', expected }, ...fj };
   }
   // Estado de la memoria (Programación 2): el programa no imprime nada y debe terminar sin errores.
   if (a.kind === 'choice' && ex.type === 'dm-state') return { id, code: { c: code.c, cpp: code.cpp, ...javaOf(code, n), ...(code.py !== undefined ? { py: code.py } : {}), ...(code.rs !== undefined ? { rs: rsFull(code.rs) } : {}) }, check: { kind: 'exact', expected: '' } };
@@ -246,9 +266,9 @@ async function pool<T>(items: T[], f: (x: T) => Promise<void>, k = Math.max(2, c
 
 const t0 = Date.now();
 for (const [lang, cc, ext, flags] of [['c', 'gcc', 'c', ['-std=c99', '-Wall', '-Werror=uninitialized', '-Wno-unused-variable', '-Wno-unused-but-set-variable', '-Wno-parentheses']], ['cpp', 'g++', 'cpp', ['-std=c++17', '-Wall', '-Wno-unused-variable', '-Wno-unused-but-set-variable', '-Wno-parentheses']]] as const) {
-  await pool(jobs.map((j, n) => ({ j, n })), async ({ j, n }) => {
+  await pool(jobs.map((j, n) => ({ j, n })).filter(({ j }) => j.code[lang] !== undefined), async ({ j, n }) => {
     const src = join(DIR, `p${n}.${ext}`), bin = join(DIR, `p${n}-${lang}`);
-    writeFileSync(src, j.code[lang]);
+    writeFileSync(src, j.code[lang]!);
     try {
       const { stderr } = await run(cc, [...flags, ...(j.asan ? ['-fsanitize=address', '-fno-omit-frame-pointer', '-g'] : []), '-o', bin, src]);
       if (stderr.trim()) fail(j.id, lang, 'avisos del compilador:', stderr.trim().split('\n').slice(0, 4).join(' | '));

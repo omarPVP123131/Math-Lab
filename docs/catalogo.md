@@ -6135,6 +6135,79 @@ Respuesta: $\text{Falta sizeof}$ · 3 pasos de solución · 2 pistas
 
 Respuesta: $\text{Falta sizeof}$ · 3 pasos de solución · 2 pistas
 
+## Clases y objetos
+
+Notación del tema: [glosario](glosario.md#clases-y-objetos).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `cl-trace` | Rastreo con objetos | Salida de un programa (texto, línea por línea) |
+| `cl-state` | Estado de los objetos | Opción múltiple |
+| `cl-errors` | Errores con objetos | Opción múltiple |
+
+### Rastreo con objetos (`cl-trace`)
+
+Salida de programas con clases: un constructor que da los valores iniciales y métodos que cambian el objeto con que se llaman. Uno o dos objetos y una secuencia de llamadas, con su equivalente en C (normal); además una referencia al mismo objeto y otro objeto creado con los datos de uno (intermedio); métodos que reciben otro objeto, ciclos de llamadas y constructores que corrigen valores no válidos (difícil).
+
+**Ejemplo, nivel Básico** — `cl-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{a:~ancho~=~25,~alto~=~13}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `cl-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{r:~saldo~=~150,~movs~=~2} \\ \texttt{a:~saldo~=~110,~movs~=~4} \\ \texttt{b:~saldo~=~150,~movs~=~2}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Estado de los objetos (`cl-state`)
+
+Elegir cómo quedan los objetos (los valores de sus atributos y a cuál se refiere cada referencia) después de unas llamadas a métodos: dos objetos y una referencia (normal); además un objeto creado con los datos de otro (intermedio); con métodos que reciben otro objeto, ciclos y constructores que corrigen valores (difícil). Las opciones incorrectas son errores típicos, como creer que r = a crea otro objeto.
+
+**Ejemplo, nivel Básico** — `cl-state/1/7`
+
+> - Cada opción da los atributos `saldo` y `movs` de cada objeto; `r → a` quiere decir que `r` no es otro objeto, sino que se refiere al mismo que `a`.
+>
+> ¿Cómo quedan los objetos al terminar el programa?
+
+Respuesta: $\begin{array}{l}\texttt{a:~saldo~=~20,~movs~=~1} \\ \texttt{b:~saldo~=~40,~movs~=~0} \\ \texttt{r}~\to~\texttt{b}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `cl-state/4/7`
+
+> - Cada opción da los atributos `nivel` y `capacidad` de cada objeto; `r → a` quiere decir que `r` no es otro objeto, sino que se refiere al mismo que `a`.
+>
+> ¿Cómo quedan los objetos al terminar el programa?
+
+Respuesta: $\begin{array}{l}\texttt{a:~nivel~=~90,~capacidad~=~90} \\ \texttt{b:~nivel~=~40,~capacidad~=~90} \\ \texttt{r}~\to~\texttt{a}\end{array}$ · 4 pasos de solución · 2 pistas
+
+### Errores con objetos (`cl-errors`)
+
+Identificar el error de un programa con clases que debería imprimir algo: el parámetro del constructor se llama igual que el atributo y falta this, el constructor no le da valor a un atributo, se llama un método con una variable en null o dos variables son el mismo objeto cuando se querían dos; o ver que no tiene. Con un objeto (normal), dos objetos (intermedio), y métodos que reciben otro objeto y ciclos (difícil).
+
+**Ejemplo, nivel Básico** — `cl-errors/1/7`
+
+> - El programa debería imprimir estos renglones:
+> - `a: saldo = 30, movs = 2`
+>
+> ¿Qué error tiene el programa?
+
+Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `cl-errors/4/7`
+
+> - El programa debería imprimir estos renglones:
+> - `a: saldo = 40, movs = 3`
+> - `b: saldo = 210, movs = 5`
+>
+> ¿Qué error tiene el programa?
+
+Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

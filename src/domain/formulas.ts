@@ -418,6 +418,12 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     c('Modificar un registro', 'FILE *f = fopen("datos.dat", "r+b");\nfseek(f, k * sizeof(struct Reg), SEEK_SET);\nfread(&r, sizeof(struct Reg), 1, f);\nr.valor += 10;\nfseek(f, k * sizeof(struct Reg), SEEK_SET);\nfwrite(&r, sizeof(struct Reg), 1, f);'),
     t('Posición', 'fseek mueve bytes: SEEK_SET desde el principio, SEEK_CUR desde la posición actual, SEEK_END desde el final. ftell da la posición en bytes; al final, el tamaño del archivo. feof solo es verdadero después de una lectura que falla.'),
   ],
+  classes: [
+    t('Clase y objeto', 'Una clase define atributos (los datos de cada objeto) y métodos (lo que se puede hacer con él). Cada objeto tiene sus propios atributos; un método trabaja sobre el objeto con que se llama: a.deposita(10) cambia a.saldo.'),
+    c('Constructor', 'Cuenta(int id, int saldo) {\n  this.id = id;\n  this.saldo = saldo;\n  movs = 0;\n}'),
+    t('this y self', 'Dentro de un método, this (C++ y Java) o self (Python y Rust) es el objeto con que se llamó. Si un parámetro se llama igual que un atributo, el nombre solo es el parámetro: el atributo se escribe this.saldo (this->saldo en C++); en Python y Rust siempre se escribe self.saldo.'),
+    t('Crear y referirse', 'C++: Cuenta a(1, 50); Java: new Cuenta(1, 50); Python: Cuenta(1, 50); Rust: Cuenta::new(1, 50). En Java y Python, r = a no crea otro objeto: r y a son el mismo (en C++ eso es Cuenta &r = a). Una variable en null (nullptr, None) no se refiere a ningún objeto.'),
+  ],
 
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [

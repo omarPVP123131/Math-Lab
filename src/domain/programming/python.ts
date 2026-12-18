@@ -7,7 +7,7 @@
 // Las equivalencias son las mismas que en Java: una variable compartida o un parámetro por referencia es
 // una lista de un elemento (a[0]), un apuntador a un arreglo es otro nombre de la misma lista y un objeto
 // se maneja por referencia (una copia se crea con el constructor).
-import { markFirst, mk, mkc } from './marks';
+import { markAs, markFirst, mk, mkc } from './marks';
 import { decStr, declTypes, funcTypes, NO_BINARY, strVars, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
 
 /** El programa no tiene una versión en Python con el mismo significado; `message` dice por qué. */
@@ -319,6 +319,8 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
       return [`${ind}${s.tmp} = ${a}`, `${ind}${a} = ${b}`, `${ind}${b} = ${s.tmp}`];
     }
     case 'mexec': return line(`${oref(s.o)}.${s.m}(${s.args.map(py).join(', ')})`);
+    case 'onew': return line(`${s.name} = ${s.st}(${s.args.map(py).join(', ')})`);
+    case 'oset': return line(`${s.name} = ${s.to ?? 'None'}`);
     case 'pdecl': return line(`${s.name} = ${s.init ? pyP(s.init) : 'None'}`);
     case 'pset': return line(`${s.name} = ${pyP(s.e)}`);
     case 'lset': return line(`${pyP(s.p)}.${s.f} = ${pyP(s.e)}`);
@@ -357,6 +359,9 @@ function matchStmt(s: Extract<Stmt, { k: 'switch' }>, ind: string, loop: Loop | 
 
 const params = (f: Func, self = false) => [...(self ? ['self'] : []), ...f.params.map((p: Param) => p.name)].join(', ');
 
+/** El constructor como __init__: es una copia, así que lleva la marca del rastreo del original. */
+function initOf(f: Func): Func { const g = { ...f, name: '__init__' }; markAs(g, f, false); return g; }
+
 function funcLines(f: Func, ind: string, self = false): string[] {
   const saved = ENV;
   ENV = funcTypes(f);
@@ -367,8 +372,9 @@ function funcLines(f: Func, ind: string, self = false): string[] {
 function classLines(d: StructDef): string[] {
   return [
     `class ${d.name}:`,
-    `${I}def __init__(self, ${[...d.fields, ...(d.links ?? [])].join(', ')}):`,
-    ...[...d.fields, ...(d.links ?? [])].map(f => `${I}${I}self.${f} = ${f}`),
+    ...(d.ctor ? funcLines(initOf(d.ctor), I, true) : [
+      `${I}def __init__(self, ${[...d.fields, ...(d.links ?? [])].join(', ')}):`,
+      ...[...d.fields, ...(d.links ?? [])].map(f => `${I}${I}self.${f} = ${f}`)]),
     ...(d.methods ?? []).flatMap(m => ['', ...funcLines(m, I, true)]),
     '', '',
   ];
@@ -395,7 +401,7 @@ export function emitPython(p: Program, full = true): string {
   if (has(p, o => o.k === 'free')) note.push('# Python libera solo la memoria de un nodo cuando ya nada lo apunta: no hay free.');
   if (has(p, o => o.k === 'salias' || o.k === 'scopy' || o.k === 'sval' || o.t === 'S&')) {
     const st = p.structs![0];
-    note.push(`# En Python un objeto se maneja por referencia: q = p no lo copia (q y p son el mismo`, `# objeto). Una copia se crea con ${st.name}(${st.fields.map(f => `p.${f}`).join(', ')}).`);
+    note.push(`# En Python un objeto se maneja por referencia: q = p no lo copia (q y p son el mismo`, st.ctor ? `# objeto). Otro objeto se crea llamando al constructor: ${st.name}(...).` : `# objeto). Una copia se crea con ${st.name}(${st.fields.map(f => `p.${f}`).join(', ')}).`);
   }
   return [...note, ...(note.length ? [''] : []), ...classes, ...funcs, ...main].join('\n').replace(/\n{3,}$/, '\n');
 }

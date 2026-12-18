@@ -2063,6 +2063,26 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'fseek mueve la posición de lectura y escritura: SEEK_SET cuenta desde el principio, SEEK_CUR desde la posición actual y SEEK_END desde el final. ftell da la posición en bytes. En C++ son seekg / seekp y tellg / tellp.',
     textPattern: /\bfseek\b|\bftell\b/,
   },
+  {
+    id: 'cl-ctor', section: 'classes', tex: R`\texttt{new Cuenta(1, 50)}`, name: 'Constructor',
+    meaning: 'Método especial con el nombre de la clase que se ejecuta al crear un objeto y da valor inicial a sus atributos. Se crea con Cuenta a(1, 50); en C++, new Cuenta(1, 50) en Java, Cuenta(1, 50) en Python (el constructor es __init__) y Cuenta::new(1, 50) en Rust.',
+    textPattern: /\bconstructor\b/i,
+  },
+  {
+    id: 'cl-this', section: 'classes', tex: R`\texttt{this, self}`, name: 'El objeto del método',
+    meaning: 'Dentro de un método, this (C++ y Java) o self (Python y Rust) es el objeto con que se llamó. Si un parámetro se llama igual que un atributo, el nombre solo es el parámetro y el atributo se escribe this.saldo (this->saldo en C++); en Python y Rust siempre se escribe self.saldo.',
+    textPattern: /\bthis\b|\bself\b/,
+  },
+  {
+    id: 'cl-ref', section: 'classes', tex: R`\texttt{r} \to \texttt{a}`, name: 'Referencia al mismo objeto',
+    meaning: 'r no es otro objeto: se refiere al mismo que a, y lo que se hace con r le pasa a a. En Java y Python r = a hace eso; en C++ se escribe Cuenta &r = a; (Cuenta r = a; copiaría) y en Rust, &mut a. Solo el constructor crea un objeto nuevo.',
+    commands: [R`\to`],
+  },
+  {
+    id: 'cl-null', section: 'classes', tex: R`\texttt{null, nullptr, None}`, name: 'Variable sin objeto',
+    meaning: 'Una variable de un objeto que no se refiere a ninguno: null en Java, nullptr en C++ (con un apuntador) y None en Python. Llamar un método con ella detiene el programa (NullPointerException, AttributeError). Rust no tiene null: usa Option.',
+    textPattern: /\bnull\b|\bnullptr\b|\bNone\b/,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

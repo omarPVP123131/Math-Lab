@@ -15,18 +15,22 @@
 // de escribir sin regresar, la nota en la pestaña de Java y un error de fb-errors.
 // 0.67.0: escribir una función con archivos (fa-write), calificada con casos de prueba que crean los archivos: el
 // error de > en lugar de >= en C, la solución en C y en Python (with con dos archivos) y la tabla de las pruebas.
+// 0.68.0: clases y objetos. La nota de la pestaña de C (C no tiene clases), la trampa de tomar una referencia como
+// otro objeto, la tabla de objetos y el rastreo, el equivalente en C del rastreo básico y el programa corregido de
+// un error (falta this).
 import { test, expect } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
 
 const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3 | 4, Number(s)); };
 
-test('la página de Programación 2 muestra sus diez temas', async ({ page }) => {
+test('la página de Programación 2 muestra sus once temas', async ({ page }) => {
   await page.goto('/#materia/programacion-2');
   await expect(page.locator('.home-title')).toHaveText('Programación 2', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(10);
+  await expect(page.locator('.topic-card')).toHaveCount(11);
   await expect(page.locator('.topic-card').nth(9)).toContainText('Archivos binarios');
-  await expect(page.locator('.subj-badge')).toHaveText('10 temas · 32 tipos');
+  await expect(page.locator('.topic-card').nth(10)).toContainText('Clases y objetos');
+  await expect(page.locator('.subj-badge')).toHaveText('11 temas · 35 tipos');
   await expect(page.locator('.topic-card').nth(8)).toContainText('Archivos de texto');
   await expect(page.locator('.topic-card').nth(7)).toContainText('Árboles binarios de búsqueda');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Pilas y colas');
@@ -488,4 +492,51 @@ test('archivos binarios: registros con sus bytes, la trampa de no regresar y la 
   await page.locator(`.choice[data-choice="${e.correct}"]`).click();
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/);
+});
+
+test('clases y objetos: la nota de C, la trampa de la referencia, los objetos y el programa corregido', async ({ page }) => {
+  const id = 'cl-trace/3/2';
+  const a = exOf(id).answer;
+  const trap = a.kind === 'output' ? a.traps?.find(t => /otro objeto/.test(t.message)) : undefined;
+  if (a.kind !== 'output' || !trap) throw new Error('se esperaba la trampa de la referencia');
+  await openExercise(page, id);
+  // C no tiene clases: la pestaña lo dice y muestra el programa en C++.
+  await page.locator('.statement [role=tab][data-lang=c]').first().click();
+  await expect(page.locator('.statement .code-note').first()).toContainText('C no tiene clases');
+  await expect(page.locator('.statement')).toContainText('Contador &r = b;');
+  const field = page.locator('textarea.output-field');
+  await field.fill(trap.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('no crean un objeto');
+  await field.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution')).toContainText('Los objetos después de cada instrucción');
+  await expect(page.locator('.solution table').filter({ hasText: '→ b' }).first()).toBeVisible();
+  await expect(page.locator('.stepper').last()).toBeVisible();
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+  // Básico: la pestaña de C muestra el equivalente con una estructura y funciones.
+  await openExercise(page, 'cl-trace/1/1');
+  await page.locator('.statement [role=tab][data-lang=c]').first().click();
+  await expect(page.locator('.statement')).toContainText('iniciarRect(&a, 7, 2);');
+  await expect(page.locator('.statement .code-note').first()).toBeHidden();
+  // Un error: falta this en el constructor; la solución muestra el programa corregido.
+  const eid = 'cl-errors/3/1';
+  const e = exOf(eid).answer;
+  if (e.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, eid);
+  await expect(page.locator('.choice')).toHaveCount(4);
+  await expect(page.locator('.statement')).toContainText('El programa debería imprimir estos renglones');
+  await page.locator(`.choice[data-choice="${e.correct}"]`).click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution')).toContainText('El programa corregido');
+  await page.locator('.solution [role=tab][data-lang=cpp]').first().click();
+  await expect(page.locator('.solution .st-code').first()).toContainText('this->');
 });

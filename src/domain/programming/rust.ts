@@ -14,7 +14,8 @@
 // recorrer la lista con while let Some(nodo) = p, funciones que reciben la lista prestada (&Option<Box<Nodo>>)
 // o que la reciben y regresan la nueva cabeza, y liberar toda la lista (drop). Dos apuntadores al mismo nodo,
 // cambiar un enlace o usar un nodo fuera de un recorrido lanzan NoRust con el motivo.
-import { markFirst, mk, mkc } from './marks';
+import { markAs, markFirst, mk, mkc } from './marks';
+import { Q } from '../../core/numbers/rational';
 import { decStr, declTypes, funcTypes, NO_BINARY, strVars, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type ParamTy, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
 
 /** El programa no tiene una versión en Rust con el mismo significado; `message` dice por qué. */
@@ -827,6 +828,8 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
       return [`${ind}let ${s.tmp} = ${a};`, `${ind}${a} = ${b};`, `${ind}${b} = ${s.tmp};`];
     }
     case 'mexec': return line(`${rs({ k: 'mcall', o: s.o, m: s.m, args: s.args })};`);
+    case 'onew': return line(`let ${mutKw(s.name)}${s.name} = ${s.st}::new(${s.args.map(a => conv('int', a)).join(', ')});`);
+    case 'oset': return no(NO_NULL);
   }
 }
 
@@ -901,8 +904,50 @@ function structLines(d: StructDef): string[] {
   const def = ['#[derive(Clone, Copy)]', `struct ${d.name} {`, ...d.fields.map(f => `${I}${f}: i32,`), '}', ''];
   const ms = d.methods ?? [];
   if (!ms.length) return def;
-  const fns = ms.flatMap((m, k) => [...(k ? [''] : []), ...funcLines(m, I, `${d.name}.${m.name}`, MUTSELF.get(`${d.name}.${m.name}`) ? 'mut' : 'ref')]);
-  return [...def, `impl ${d.name} {`, ...fns, '}', ''];
+  const ctor = d.ctor ? ctorLines(d, d.ctor) : [];
+  if (!ms.length && !ctor.length) return def;
+  const fns = ms.flatMap((m, k) => [...(k || ctor.length ? [''] : []), ...funcLines(m, I, `${d.name}.${m.name}`, MUTSELF.get(`${d.name}.${m.name}`) ? 'mut' : 'ref')]);
+  return [...def, `impl ${d.name} {`, ...ctor, ...fns, '}', ''];
+}
+/** Sin null en Rust (0.68.0). */
+const NO_NULL = 'Rust no tiene null: una variable que puede no referirse a ningún objeto es un Option (None o Some), y el compilador obliga a revisarla antes de usarla';
+/** Campos que un cuerpo asigna con = en todos los caminos (sin ciclos): en Rust, todos deben tener valor al crear la estructura. */
+function fieldsSet(body: Stmt[], acc = new Set<string>()): Set<string> {
+  for (const s of body) {
+    if (s.k === 'fset' && s.op === '=' && s.o.via === 'self') acc.add(s.f);
+    if (s.k === 'if' && s.els) { const a = fieldsSet(s.then), b = fieldsSet(s.els); for (const f of a) if (b.has(f)) acc.add(f); }
+  }
+  return acc;
+}
+/**
+ * Constructor en Rust (0.68.0): fn new(…) -> Cuenta. Si el cuerpo solo da valor a cada campo, con los parámetros,
+ * es la estructura escrita con esos valores; si no, una variable con la estructura en ceros que el cuerpo modifica.
+ */
+function ctorLines(d: StructDef, f: Func): string[] {
+  const miss = d.fields.filter(x => !fieldsSet(f.body).has(x));
+  if (miss.length) no(`en Rust todos los campos deben tener valor al crear la estructura (aquí falta ${miss.join(', ')}), así que este error no se puede escribir`);
+  const me = d.self ?? 'nuevo';
+  const simple = f.body.length === d.fields.length && f.body.every(s => s.k === 'fset' && s.op === '=' && s.o.via === 'self' && !has(s.e, o => o.k === 'fld' || o.k === 'mcall'));
+  const toMe = (x: unknown): unknown => Array.isArray(x) ? x.map(toMe) : x && typeof x === 'object' && Object.getPrototypeOf(x) === Object.prototype ? (('via' in x && (x as ORef).via === 'self') ? { ...(x as ORef), obj: me, via: undefined } : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, toMe(v)]))) : x;
+  // Las instrucciones que se escriben aquí son copias: llevan las marcas del rastreo de las originales.
+  const nf = (body: Stmt[]): Func => { const g = { ...f, name: 'new', body }; markAs(g, f, false); return g; };
+  if (simple) {
+    const vals = d.fields.map(x => (f.body.find(s => s.k === 'fset' && s.f === x) as { e: Expr }).e);
+    const lit0: Stmt = { k: 'sdecl', st: d.name, name: me, init: vals };
+    markAs(lit0, f.body[0]);
+    const lines = funcLines(nf([lit0]), I, `${d.name}::new`);
+    // Todas las asignaciones del constructor caen en el renglón de la estructura literal.
+    const marks = f.body.slice(1).map(s => mk(s)).join('');
+    const MARK = /[\u0001\u0003]\d+[\u0002\u0004]/g;
+    const lead = (lines[1].match(MARK) ?? []).join('');
+    const lit = lines[1].replace(MARK, '').trim().replace(/^let (mut )?\w+ = /, '').replace(/;$/, '').replace(/\b(\w+): \1\b/g, '$1');
+    return [lines[0].replace(/ \{$/, ` -> ${d.name} {`), `${I}${I}${lead}${marks}${lit}`, lines[lines.length - 1]];
+  }
+  const zero: Stmt = { k: 'sdecl', st: d.name, name: me, init: d.fields.map(() => ({ k: 'lit', t: 'int', v: Q.of(0) }) as Expr) };
+  const rest = toMe(f.body) as Stmt[];
+  markAs(rest, f.body);
+  const lines = funcLines(nf([zero, ...rest]), I, `${d.name}::new`);
+  return [lines[0].replace(/ \{$/, ` -> ${d.name} {`), ...lines.slice(1, -1), `${I}${I}${me}`, lines[lines.length - 1]];
 }
 
 const has = (x: unknown, pred: (o: Obj) => boolean): boolean => { let hit = false; walk(x, o => { if (pred(o)) hit = true; }); return hit; };

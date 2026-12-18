@@ -8,9 +8,20 @@ let MARKS: Map<object, number> | null = null;
 
 const RUN_A = '\u0001', RUN_B = '\u0002', COND_A = '\u0003', COND_B = '\u0004';
 
+/** Copias que se escriben en lugar de otro nodo (el constructor en Rust, 0.68.0): llevan la marca del original. */
+const ALIAS = new WeakMap<object, object>();
+/** Hace que `copy` (y, con `deep`, cada objeto dentro de él) lleve la marca del nodo que le corresponde en `orig`. */
+export function markAs(copy: unknown, orig: unknown, deep = true): void {
+  if (!copy || !orig || typeof copy !== 'object' || typeof orig !== 'object' || copy === orig) return;
+  if (Array.isArray(copy) && Array.isArray(orig)) { copy.forEach((x, i) => markAs(x, orig[i])); return; }
+  ALIAS.set(copy, ALIAS.get(orig) ?? orig);
+  if (deep) for (const [k, v] of Object.entries(copy)) markAs(v, (orig as Record<string, unknown>)[k]);
+}
+
 /** Marca de la línea donde empieza una instrucción o la cabecera de una función. */
 export function mk(node: object): string {
   if (!MARKS) return '';
+  node = ALIAS.get(node) ?? node;
   let id = MARKS.get(node);
   if (id === undefined) { id = MARKS.size; MARKS.set(node, id); }
   return `${RUN_A}${id}${RUN_B}`;
@@ -18,6 +29,7 @@ export function mk(node: object): string {
 /** Marca de la línea donde se evalúa la condición de un if, while, do o for (o la expresión de un switch). */
 export function mkc(node: object): string {
   if (!MARKS) return '';
+  node = ALIAS.get(node) ?? node;
   let id = MARKS.get(node);
   if (id === undefined) { id = MARKS.size; MARKS.set(node, id); }
   return `${COND_A}${id}${COND_B}`;

@@ -226,8 +226,44 @@ archivo` con `int(linea)`, `map(int, linea.split())` o `campos = linea.split()`,
 `write` y `print(..., file=...)`. En Rust se muestra la solución, pero la función no se califica: el editor todavía
 no lee `BufReader` y sus `Result`, y la pestaña lo explica.
 
-### Unidad 6. Clases y objetos
-Clases, constructores, métodos, encapsulamiento (atributos privados, getters y setters).
+### Unidad 6. Clases y objetos (0.68.0 y 0.69.0)
+Clases, constructores, métodos, encapsulamiento (atributos privados, getters y setters). La primera parte (0.68.0)
+trata las clases, los constructores, los métodos, `this` y las referencias; la segunda (0.69.0), el
+encapsulamiento y la escritura de clases calificada con casos de prueba.
+
+11. **Clases y objetos** (`classes`, 0.68.0): una clase con constructor propio y métodos que trabajan sobre el
+    objeto con que se llaman. Las clases de los ejercicios son una cuenta (depositar, retirar si alcanza el saldo y
+    transferir a otra), un tanque (llenar hasta su capacidad, vaciar y verter en otro), un contador circular
+    (avanzar, avanzar varias veces e igualar a otro) y un rectángulo (escalar, crecer y el área).
+   - *Rastreo con objetos* (`cl-trace`): qué imprime el programa: un objeto y una secuencia de llamadas (básico);
+     dos objetos (normal); una referencia al mismo objeto (`Cuenta &r = a;` en C++, `r = a` en Java y Python) y otro
+     objeto creado con los datos de uno (intermedio); métodos que reciben otro objeto por referencia, ciclos de
+     llamadas y un constructor que corrige un valor no válido (difícil). Las trampas: la referencia tomada como
+     otro objeto, el objeto nuevo tomado como el mismo, la referencia a otro objeto y el método con el error típico
+     de la clase (retirar sin revisar el saldo, llenar sin revisar la capacidad, el contador que no se reinicia).
+   - *Estado de los objetos* (`cl-state`): cómo quedan los atributos de cada objeto y a cuál se refiere cada
+     referencia (`r → a`), entre cuatro opciones que salen de esas mismas confusiones.
+   - *Errores con objetos* (`cl-errors`): el enunciado dice qué debería imprimir el programa y se elige su error:
+     el parámetro del constructor se llama igual que el atributo y falta `this` (`saldo = saldo;`), el constructor
+     no le da valor a un atributo, se llama un método con una variable que no se refiere a ningún objeto (`null`,
+     `nullptr`, `None`) o dos variables son el mismo objeto cuando se querían dos; o ninguno.
+
+Cómo se escribe en cada lenguaje: en C++, `class` con `public:`, el constructor `Cuenta(int id, int saldo)` (con
+`this->saldo` solo donde un parámetro tapa al atributo) y los objetos `Cuenta a(1, 50);`; en Java, una clase con su
+constructor, `this.saldo` y `new Cuenta(1, 50)`; en Python, `__init__` y `self.saldo` siempre; en Rust, `struct` con
+`impl`, el constructor `fn new(...) -> Cuenta` y `Cuenta::new(1, 50)`, y `&mut a` como referencia. C no tiene
+clases: la pestaña lo explica y muestra el programa en C++, salvo en el rastreo básico y normal, que muestra el
+equivalente con una estructura y funciones que reciben su dirección (`iniciarCuenta(&a, 1, 50)`,
+`deposita(&a, 20)`).
+
+El intérprete crea cada objeto con su constructor y detiene el programa si se lee un atributo al que el constructor
+no le dio valor (en Java valdría 0, en C++ tendría basura y en Python ni siquiera existiría) o si se usa una
+variable que no se refiere a ningún objeto. Esos dos errores no se pueden escribir en Rust (todos los campos deben
+tener valor al crear la estructura, y no hay `null`), y la pestaña lo explica; tampoco tienen versión en Rust los
+programas que usan un objeto mientras una referencia `&mut` a él sigue en uso. La tabla de la solución muestra los
+objetos después de cada instrucción y la tabla de llamadas incluye al constructor. Los programas se comprueban con
+g++, Java, Python y Rust (y gcc, el equivalente en C): la salida y los atributos de cada objeto al terminar
+coinciden con el intérprete.
 
 ### Unidad 7. Herencia y polimorfismo
 Herencia, sobrescritura, enlace dinámico.

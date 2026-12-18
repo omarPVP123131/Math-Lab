@@ -46,7 +46,8 @@ for (const area of ['intro', 'programming', 'prog2'] as const) for (const g of G
     if (!exec || !ex.code) continue;
     traced++;
     const id = `${g.id}/${d}/${s}`;
-    const langs = LANGS.filter(l => typeof ex.code![l] === 'string');
+    // Sin versión en C (noC, 0.68.0), la pestaña de C muestra el programa en C++ con su rastreo.
+    const langs = LANGS.filter(l => typeof ex.code![l] === 'string' && !(l === 'c' && ex.code!.noC !== undefined));
     ok(exec.flows, `${id}: tiene diagramas`);
     for (const l of langs) {
       const fl: FlowSpec[] | undefined = exec.flows?.[l];

@@ -23,6 +23,8 @@ import { Q } from '../src/core/numbers/rational';
 import { T as TT, treeSrc } from '../src/domain/prog2/trees';
 import { isTree, treeLayout, treeText } from '../src/domain/programming/heap-view';
 import { traceOf } from '../src/domain/programming/stepper';
+import { fn, mexec, ObjError, onew, oself, oset, rref, salias, optr, fstep } from '../src/domain/programming/lang';
+import { emitPython } from '../src/domain/programming/python';
 
 let fails = 0, checks = 0;
 const ok = (c: unknown, name: string, detail?: unknown) => { checks++; if (!c) { fails++; console.log('FALLO', name, detail === undefined ? '' : JSON.stringify(detail, (_, x) => typeof x === 'bigint' ? String(x) : x)); } };
@@ -97,7 +99,7 @@ const heapErr = (p: Program) => { try { run(p); return null; } catch (e) { retur
 
 // ── Generadores ──
 const ids = GENERATORS.filter(g => (AREA_TOPICS.prog2 as readonly string[]).includes(g.topic)).map(g => g.id);
-ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write,fa-trace,fa-file,fa-errors,fa-names,fa-write,fb-trace,fb-pos,fb-errors', 'treinta y dos tipos', ids);
+ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write,fa-trace,fa-file,fa-errors,fa-names,fa-write,fb-trace,fb-pos,fb-errors,cl-trace,cl-state,cl-errors', 'treinta y cinco tipos', ids);
 const ascii = (s: string) => /^[\x09\x0a\x20-\x7e]*$/.test(s);
 for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   const tag = `${id}/${d}/${seed}`;
@@ -407,6 +409,67 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
     if (id === 'fb-errors' && e.answer.kind === 'choice') { const a = e.answer; kinds.add(a.options.find(o => o.id === a.correct)!.label); }
   }
   ok(kinds.size === 5, 'fb-errors: las cinco clases aparecen', [...kinds]);
+}
+
+// ── Clases y objetos (0.68.0) ──
+{
+  const C = oself('c');
+  const ctor = fn('Cuenta', 'void', [['int', 'id'], ['int', 'saldo']], [fset(C, 'id', v('id')), fset(C, 'saldo', v('saldo')), fset(C, 'movs', int(0))]);
+  const dep = fn('deposita', 'void', [['int', 'm']], [fset(C, 'saldo', v('m'), '+='), fstep(C, 'movs')]);
+  const Cuenta = { name: 'Cuenta', fields: ['id', 'saldo', 'movs'], cls: true, self: 'c', ctor, methods: [dep] };
+  const P = (main: Stmt[], d = Cuenta): Program => ({ structs: [d], funcs: [], main });
+  const pr = (...xs: Parameters<typeof print>[1][]) => print(true, ...xs);
+  // Constructor, método y referencia.
+  const p1 = P([onew('Cuenta', 'a', int(1), int(100)), salias('Cuenta', 'r', 'a'), mexec(optr('r'), 'deposita', int(20)), pr(fld('a', 'saldo'), ' ', fld('a', 'movs'))]);
+  const r1 = run(p1);
+  ok(r1.out === '120 1\n', 'clases: el constructor y el método por la referencia', r1.out);
+  ok(r1.calls[0].f === 'Cuenta' && r1.calls[1].f === 'r.deposita', 'clases: la tabla de llamadas nombra al constructor', r1.calls.map(x => x.f));
+  ok(r1.mem[0].objs.a === '{1, 100, 0}' && r1.mem[1].objs.r === '→ a', 'clases: memoria de main', r1.mem);
+  const l1 = listingOf(p1);
+  ok(/Cuenta\(int id, int saldo\) \{\n {8}this->id = id;\n {8}this->saldo = saldo;\n {8}movs = 0;/.test(l1.cpp) && /Cuenta a\(1, 100\);/.test(l1.cpp) && /Cuenta &r = a;/.test(l1.cpp), 'clases: C++ con this-> solo donde el parámetro tapa al atributo', l1.cpp);
+  ok(/Cuenta\(int id, int saldo\) \{\n {12}this\.id = id;/.test(l1.java ?? '') && /Cuenta a = new Cuenta\(1, 100\);/.test(l1.java ?? ''), 'clases: Java', l1.java);
+  ok(/def __init__\(self, id, saldo\):\n {8}self\.id = id/.test(l1.py ?? '') && /a = Cuenta\(1, 100\)/.test(l1.py ?? '') && /constructor: Cuenta\(\.\.\.\)/.test(l1.py ?? ''), 'clases: Python', l1.py);
+  ok(/void iniciarCuenta\(struct Cuenta \*c, int id, int saldo\) \{\n {4}c->id = id;/.test(l1.c) && /struct Cuenta a;\n {4}iniciarCuenta\(&a, 1, 100\);/.test(l1.c), 'clases: el equivalente en C', l1.c);
+  const rs = emitRust(P([onew('Cuenta', 'a', int(1), int(100)), mexec('a', 'deposita', int(5)), pr(fld('a', 'saldo'))]));
+  ok(/fn new\(id: i32, saldo: i32\) -> Cuenta \{\n {8}Cuenta \{ id, saldo, movs: 0 \}\n {4}\}/.test(rs) && /let mut a = Cuenta::new\(1, 100\);/.test(rs), 'clases: Rust con fn new', rs);
+  // Un constructor con if: en Rust, una variable con la estructura en ceros que el cuerpo cambia.
+  const cl = { ...Cuenta, ctor: fn('Cuenta', 'void', [['int', 'id'], ['int', 's']], [fset(C, 'id', v('id')), { k: 'if', c: bin('<', v('s'), int(0)), then: [fset(C, 'saldo', int(0))], els: [fset(C, 'saldo', v('s'))] } as Stmt, fset(C, 'movs', int(0))]) };
+  const rs2 = emitRust(P([onew('Cuenta', 'a', int(1), int(-5)), pr(fld('a', 'saldo'))], cl));
+  ok(/let mut c = Cuenta \{ id: 0, saldo: 0, movs: 0 \};/.test(rs2) && /\n {8}c\n {4}\}/.test(rs2) && run(P([onew('Cuenta', 'a', int(1), int(-5)), pr(fld('a', 'saldo'))], cl)).out === '0\n', 'clases: constructor que valida', rs2);
+  // Errores: el parámetro tapa al atributo (sin this), falta un atributo, null.
+  const shadow = { ...Cuenta, ctor: fn('Cuenta', 'void', [['int', 'id'], ['int', 'saldo']], [fset(C, 'id', v('id')), set('saldo', v('saldo')), fset(C, 'movs', int(0))]) };
+  const objErr = (p: Program) => { try { run(p); return null; } catch (e) { return e instanceof ObjError ? e : null; } };
+  const e1 = objErr(P([onew('Cuenta', 'a', int(1), int(100)), pr(fld('a', 'saldo'))], shadow));
+  ok(e1?.kind === 'unset' && e1.field === 'saldo', 'clases: sin this el atributo queda sin valor', e1);
+  const ls = listingOf(P([onew('Cuenta', 'a', int(1), int(100)), pr(fld('a', 'saldo'))], shadow));
+  ok(/ {8}saldo = saldo;/.test(ls.cpp) && ls.py !== undefined && / {8}saldo = saldo\n/.test(ls.py) && /todos los campos/.test(ls.noRs ?? ''), 'clases: el error se escribe; Rust explica por qué no', ls);
+  const noMovs = { ...Cuenta, ctor: fn('Cuenta', 'void', [['int', 'id'], ['int', 'saldo']], [fset(C, 'id', v('id')), fset(C, 'saldo', v('saldo'))]) };
+  ok(objErr(P([onew('Cuenta', 'a', int(1), int(100)), mexec('a', 'deposita', int(1))], noMovs))?.field === 'movs', 'clases: movs++ sin valor inicial');
+  ok(objErr(P([onew('Cuenta', 'a', int(1), int(100)), fset('a', 'movs', int(3)), pr(fld('a', 'movs'))], noMovs)) === null, 'clases: un atributo asignado después ya tiene valor');
+  const pn = P([onew('Cuenta', 'a', int(1), int(100)), oset('Cuenta', 'e', null), mexec(rref('e'), 'deposita', int(5))]);
+  ok(objErr(pn)?.kind === 'null', 'clases: método con null');
+  const ln = listingOf(pn);
+  ok(/Cuenta \*e = nullptr;\n {4}e->deposita\(5\);/.test(ln.cpp) && /Cuenta e = null;/.test(ln.java ?? '') && /e = None\ne\.deposita\(5\)/.test(ln.py ?? '') && /null/.test(ln.noRs ?? ''), 'clases: null en cada lenguaje', ln);
+  ok(run(P([onew('Cuenta', 'a', int(1), int(100)), oset('Cuenta', 'e', null), oset('Cuenta', 'e', 'a', false), mexec(rref('e'), 'deposita', int(5)), pr(fld('a', 'saldo'))])).out === '105\n', 'clases: la referencia después de asignarle un objeto');
+  let bad = false;
+  try { run(P([sdecl('Cuenta', 'a', [int(1), int(2), int(3)])])); } catch { bad = true; }
+  ok(bad, 'clases: una clase con constructor no se crea con llaves');
+  ok(/self\.saldo \+= m/.test(emitPython(P([onew('Cuenta', 'a', int(1), int(2))]))), 'clases: Python usa self');
+  // Generadores: C solo en el rastreo normal; opciones distintas; todas las clases de errores.
+  const kinds = new Set<string>();
+  for (const id of ['cl-trace', 'cl-state', 'cl-errors']) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+    const tag = `${id}/${d}/${seed}`;
+    const e = makeExercise(id, d, seed);
+    const withC = id === 'cl-trace' && d <= 2;
+    ok(withC ? e.code!.noC === undefined && /struct /.test(e.code!.c) : /no tiene clases/.test(e.code!.noC ?? '') && e.code!.c === e.code!.cpp, `la pestaña de C ${tag}`);
+    ok(e.code!.java !== undefined && e.code!.py !== undefined, `con Java y Python ${tag}`);
+    if (e.answer.kind === 'choice') {
+      const labels = e.answer.options.map(o => o.label);
+      ok(new Set(labels).size === 4, `cuatro opciones distintas ${tag}`, labels);
+      if (id === 'cl-errors') { const a = e.answer; kinds.add(a.options.find(o => o.id === a.correct)!.label); }
+    }
+  }
+  ok(kinds.size === 5, 'cl-errors: las cinco clases aparecen', [...kinds]);
 }
 
 console.log(`programación 2: ${checks} comprobaciones, ${fails} fallos`);

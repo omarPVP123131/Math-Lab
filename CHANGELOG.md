@@ -6,6 +6,27 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.68.0] — 2026-12-18
+
+**Programación 2: Unidad 6, primera parte: clases y objetos.** Un tema y tres tipos nuevos (264 tipos en 67 temas): clases con constructor propio y métodos, `this` y `self`, y la diferencia entre una referencia al mismo objeto y otro objeto.
+
+### Añadido
+
+- **Tema nuevo: Clases y objetos** (`classes`), en C++, Java, Python y Rust, con los cuatro niveles en cada tipo y cuatro clases (una cuenta, un tanque, un contador circular y un rectángulo):
+  - **Rastreo con objetos** (`cl-trace`): qué imprime el programa con un objeto, con dos, con una referencia al mismo objeto y otro creado con los datos de uno, y con métodos que reciben otro objeto, ciclos de llamadas y un constructor que corrige un valor no válido. Las trampas toman la referencia como otro objeto (o al revés), la refieren a otro objeto o usan el método con el error típico de la clase.
+  - **Estado de los objetos** (`cl-state`): cómo quedan los atributos de cada objeto y a cuál se refiere cada referencia (`r → a`).
+  - **Errores con objetos** (`cl-errors`): el enunciado dice qué debería imprimir el programa y se elige su error: falta `this` en el constructor (`saldo = saldo;`), el constructor no le da valor a un atributo, un método llamado con `null` (`nullptr`, `None`) o dos variables que son el mismo objeto cuando se querían dos; o ninguno. La solución muestra el programa corregido.
+- **Clases en el intérprete y en los lenguajes:** constructores con cuerpo propio (valores fijos, validaciones con `if`), `this->` / `this.` solo donde un parámetro tapa al atributo (en Python, `self.` siempre), objetos creados con `Cuenta a(1, 50);`, `new Cuenta(1, 50)`, `Cuenta(1, 50)` y `Cuenta::new(1, 50)`, referencias (`Cuenta &r = a;`, `r = a`, `&mut a`) y variables sin objeto (`Cuenta *e = nullptr;`, `null`, `None`). El intérprete detiene el programa si se lee un atributo al que el constructor no le dio valor o si se usa una variable sin objeto.
+- **La pestaña de C explica que C no tiene clases** y muestra el programa en C++; en el rastreo básico y normal muestra el equivalente con una estructura y funciones que reciben su dirección (`iniciarCuenta(&a, 1, 50)`). En Rust, la pestaña explica los programas que no se pueden escribir: un atributo sin valor, `null` o usar un objeto mientras una referencia `&mut` sigue en uso.
+- La solución muestra la tabla de los objetos después de cada instrucción y la tabla de llamadas incluye al constructor.
+- Glosario: constructor, `this` y `self`, referencia al mismo objeto y variable sin objeto; formulario: clase y objeto, constructor, `this` y `self`, crear y referirse.
+- La verificación con compiladores reales ejecuta los programas de los tres tipos con g++, Java, Python y Rust (y gcc, el equivalente en C): la salida y los atributos de cada objeto al terminar coinciden con el intérprete; los programas con errores se compilan.
+- Pruebas del intérprete, de los listados en cada lenguaje y de los generadores (`prog2.test.ts`), y en el navegador (`programacion2.spec.ts`): la nota de la pestaña de C, la trampa de la referencia, la tabla de objetos y el programa corregido.
+
+### Cambiado
+
+- El temario de Programación 2 describe la primera parte de la Unidad 6.
+
 ## [0.67.0] — 2026-12-18
 
 **Programación 2: fin de la Unidad 5: escribir funciones con archivos.** Un tipo nuevo (261 tipos en 66 temas): la función abre los archivos por su nombre y se califica con casos de prueba que crean los archivos antes de llamarla y revisan, renglón por renglón, lo que deja en los que escribe.
@@ -1832,7 +1853,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.67.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.68.0...HEAD
+[0.68.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.67.0...v0.68.0
 [0.67.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.66.0...v0.67.0
 [0.66.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.65.0...v0.66.0
 [0.65.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.64.0...v0.65.0
