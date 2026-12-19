@@ -34,7 +34,7 @@ import { GENERATORS, makeExercise } from '../src/domain/registry';
 import { AREA_TOPICS, type CodeLang, type Difficulty, type Exercise } from '../src/domain/types';
 import { outputTex } from '../src/domain/programming/shared';
 import { parseProgram } from '../src/domain/programming/parse';
-import { harness } from '../src/domain/programming/harness';
+import { classMain, harness } from '../src/domain/programming/harness';
 import { nodeMakers } from '../src/domain/programming/writing/lib';
 import { emitProgram, fld, intBytes, listingOf, optr, print, programOf, pyVersion, rsVersion, run as interp, usesFiles, type Stmt } from '../src/domain/programming/lang';
 
@@ -160,6 +160,16 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
     const l = listingOf(full);
     l.noC = ex.code.noC;
     return { id, code: codeOf(l, n), check: { kind: 'exact', expected: interp(full).out } };
+  }
+  // Escribir una clase (0.70.0): la clase de la solución con un main que hace todas las pruebas (los objetos de cada una
+  // con su número: a1, b1, a2…), separadas como las de las funciones.
+  if (a.kind === 'code' && a.cls) {
+    const sol = ex.steps.find(st => st.code)!.code!;
+    const def = programOf(sol)!.prog.structs![0];
+    const main: Stmt[] = a.tests.flatMap((t, i) => [...classMain(a, { ops: t.ops!.map(op => ({ ...op, o: `${op.o}${i + 1}` })) }), print(true), print(true, '---')]);
+    const l = listingOf({ funcs: [], main, structs: [def] });
+    l.noC = sol.noC;
+    return { id, code: codeOf(l, n), check: { kind: 'tests', expected: a.tests.map(t => t.expected) } };
   }
   if (a.kind === 'code') {
     // Las funciones se leen del listado de la solución (en C) y se prueban con todos los casos.

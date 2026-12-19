@@ -26,6 +26,7 @@ import { callsStep } from '../programming/routines/lib';
 import { iff, k, loop } from '../programming/structs/lib';
 import { dropC, lineCpp, objNames, objTable, outcome as objOutcome, recv, REFS } from './classes';
 import { lineChoice, lineExerciseOf } from './line';
+import { enWrite } from './cwrite';
 
 // ── Las clases ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -388,6 +389,6 @@ export const enErrors: Generator = {
   },
 };
 
-export const encapsulationGenerators: readonly Generator[] = [enTrace, enLine, enErrors];
+export const encapsulationGenerators: readonly Generator[] = [enTrace, enLine, enErrors, enWrite];
 // (exportado para pruebas)
 export const _test = { EKLASSES, def, rejects, lineCpp };

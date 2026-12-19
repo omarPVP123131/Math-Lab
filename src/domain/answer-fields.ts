@@ -282,7 +282,20 @@ export function answerFields(a: AnswerSpec): FieldDef[] {
         plainExamples: a.octave ? ['Do#4', 'F#4 A4 C#5', 'Sib3'] : ['Do# Mi Sol#', 'Bb D F', 'Fa sostenido'],
       }];
     }
-    case 'code': return [{
+    case 'code': if (a.cls) {
+      // Escritura de clases (0.70.0): la clase completa, en C++, Java, Python o Rust (C no tiene clases).
+      const cls = a.cls;
+      return [{
+        key: 'main', label: a.label ?? 'Tu clase', placeholder: '', examples: [],
+        help: `Completa el constructor y los métodos de ${cls.name} en el lenguaje elegido; los atributos son privados. No hace falta main: las pruebas crean objetos y llaman a sus métodos.`,
+        format: `El código de la clase ${cls.name} en C++, Java, Python o Rust, como en el código inicial: los atributos privados ${cls.fields.join(', ')} (int), el constructor (${cls.ctor.length ? cls.ctor.join(', ') : 'sin parámetros'}) y los métodos ${cls.methods.map(m => `${m.name}(${m.params.join(', ')})`).join(', ')} (en Rust, en snake_case dentro de impl; new es el constructor). Dentro de los métodos se admiten int, if, while, for, return y llamadas a otros métodos del objeto. Se ejecuta con ${a.tests.length} pruebas que crean objetos y llaman a sus métodos.`,
+        plainExamples: [a.starter.cpp],
+      }, {
+        key: 'lang', label: 'Lenguaje', placeholder: '', examples: [], help: '',
+        format: 'El lenguaje del código: "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C++).',
+        plainExamples: ['cpp', 'java', 'py', 'rs'],
+      }];
+    } else return [{
       key: 'main', label: a.label ?? 'Tu función', placeholder: '', examples: [],
       help: 'Escribe la función completa en el lenguaje elegido; puedes agregar funciones auxiliares. No hace falta main: las pruebas llaman a tu función.',
       format: `El código de la función ${a.fn} en ${['C', 'C++', 'Java', ...(a.starter.py !== undefined ? ['Python'] : []), ...(a.starter.rs !== undefined ? ['Rust'] : [])].join(', ').replace(/, ([^,]+)$/, ' o $1')} (con la firma del código inicial; se admiten funciones auxiliares, int, ${'arreglos de int (listas en Python, &[i32] en Rust), if, while, do-while, for, break, continue, return, recursión, abs, max, min'} y la impresión de cada lenguaje). Se ejecuta con ${a.tests.length} casos de prueba.`,

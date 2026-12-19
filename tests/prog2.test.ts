@@ -25,6 +25,8 @@ import { isTree, treeLayout, treeText } from '../src/domain/programming/heap-vie
 import { traceOf } from '../src/domain/programming/stepper';
 import { fn, mcall, mexec, ObjError, onew, oself, oset, rref, salias, optr, fstep } from '../src/domain/programming/lang';
 import { emitPython } from '../src/domain/programming/python';
+import { parseRust } from '../src/domain/programming/parse-rs';
+import { parsePython } from '../src/domain/programming/parse-py';
 
 let fails = 0, checks = 0;
 const ok = (c: unknown, name: string, detail?: unknown) => { checks++; if (!c) { fails++; console.log('FALLO', name, detail === undefined ? '' : JSON.stringify(detail, (_, x) => typeof x === 'bigint' ? String(x) : x)); } };
@@ -99,7 +101,7 @@ const heapErr = (p: Program) => { try { run(p); return null; } catch (e) { retur
 
 // ── Generadores ──
 const ids = GENERATORS.filter(g => (AREA_TOPICS.prog2 as readonly string[]).includes(g.topic)).map(g => g.id);
-ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write,fa-trace,fa-file,fa-errors,fa-names,fa-write,fb-trace,fb-pos,fb-errors,cl-trace,cl-state,cl-errors,en-trace,en-line,en-errors', 'treinta y ocho tipos', ids);
+ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write,fa-trace,fa-file,fa-errors,fa-names,fa-write,fb-trace,fb-pos,fb-errors,cl-trace,cl-state,cl-errors,en-trace,en-line,en-errors,en-write', 'treinta y nueve tipos', ids);
 const ascii = (s: string) => /^[\x09\x0a\x20-\x7e]*$/.test(s);
 for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   const tag = `${id}/${d}/${seed}`;
@@ -122,13 +124,13 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
     if (exec && listing?.c.includes('struct Nodo')) ok(exec.frames.some(f => f.heap && f.heap.nodes.length), `el rastreo muestra el montón ${tag}`);
   } else if (a.kind === 'code') {
     const sol = ex.steps.find(s => s.code)!.code!;
-    for (const lang of ['c', 'cpp', 'java', 'py'] as const) {
+    for (const lang of a.cls ? ['cpp', 'java', 'py', 'rs'] as const : ['c', 'cpp', 'java', 'py'] as const) {
       const src = sol[lang];
       if (src === undefined) { ok(lang === 'py' && !!sol.noPy, `falta la solución ${tag} ${lang}`); continue; }
       const r = checkCode(a, src, lang);
       ok(r.status === 'correct', `la solución pasa ${tag} ${lang}`, r.message);
     }
-    ok(checkCode(a, a.starter.c, 'c').status !== 'correct', `el código inicial no pasa ${tag}`);
+    ok(checkCode(a, a.cls ? a.starter.cpp : a.starter.c, a.cls ? 'cpp' : 'c').status !== 'correct', `el código inicial no pasa ${tag}`);
   } else if (a.kind === 'number') {
     ok(check(a, { main: ex.answerTex }).status === 'correct', `el número se acepta ${tag}`, ex.answerTex);
     for (const t of a.traps ?? []) ok(!t.value.eq(a.value), `la trampa no es la respuesta ${tag}`);
@@ -511,6 +513,76 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
     }
   }
   ok(kinds.size === 5, 'en-errors: las cinco clases aparecen', [...kinds]);
+}
+
+// ── Escritura de clases (0.70.0): el analizador de cada lenguaje, la verificación y en-write ──
+{
+  const CPP = `#include <iostream>\nusing namespace std;\n\nclass Cuenta {\nprivate:\n    int saldo;\n\npublic:\n    Cuenta(int inicial) : saldo(0) {\n        setSaldo(inicial);\n    }\n\n    int getSaldo() const {\n        return saldo;\n    }\n\n    void setSaldo(int saldo) {\n        if (saldo >= 0) {\n            this->saldo = saldo;\n        }\n    }\n\n    void retira(int m) {\n        setSaldo(saldo - m);\n    }\n};\n`;
+  const JAVA = `class Cuenta {\n    private int saldo;\n\n    public Cuenta(int inicial) {\n        setSaldo(inicial);\n    }\n\n    public int getSaldo() {\n        return saldo;\n    }\n\n    public void setSaldo(int saldo) {\n        if (saldo >= 0) this.saldo = saldo;\n    }\n\n    public void retira(int m) {\n        this.setSaldo(this.saldo - m);\n    }\n}\n`;
+  const PY = `class Cuenta:\n    def __init__(self, inicial):\n        self.__saldo = 0\n        self.setSaldo(inicial)\n\n    def getSaldo(self):\n        return self.__saldo\n\n    def setSaldo(self, saldo):\n        if saldo >= 0:\n            self.__saldo = saldo\n\n    def retira(self, m):\n        self.setSaldo(self.__saldo - m)\n`;
+  const RS = `mod cuenta {\n    pub struct Cuenta {\n        saldo: i32,\n    }\n\n    impl Cuenta {\n        pub fn new(inicial: i32) -> Self {\n            let mut c = Cuenta { saldo: 0 };\n            c.set_saldo(inicial);\n            c\n        }\n\n        pub fn get_saldo(&self) -> i32 {\n            self.saldo\n        }\n\n        pub fn set_saldo(&mut self, saldo: i32) {\n            if saldo >= 0 {\n                self.saldo = saldo;\n            }\n        }\n\n        pub fn retira(&mut self, m: i32) {\n            self.set_saldo(self.saldo - m)\n        }\n    }\n}\n\nuse cuenta::Cuenta;\n`;
+  const cls = { name: 'Cuenta', fields: ['saldo'], ctor: ['inicial'], methods: [{ name: 'getSaldo', ret: 'int' as const, params: [], mut: false }, { name: 'setSaldo', ret: 'void' as const, params: ['saldo'], mut: true }, { name: 'retira', ret: 'void' as const, params: ['m'], mut: true }] };
+  const op = (o: string, m: string | undefined, args: number[], show = false) => ({ o, ...(m ? { m } : {}), args, ...(show ? { show } : {}) });
+  const tests = [
+    { args: [], ops: [op('a', undefined, [50]), op('a', 'retira', [80]), op('a', 'getSaldo', [], true), op('a', 'retira', [20]), op('a', 'getSaldo', [], true)], expected: '50\n30' },
+    { args: [], ops: [op('a', undefined, [-5]), op('a', 'getSaldo', [], true), op('b', undefined, [7]), op('a', 'setSaldo', [3]), op('b', 'retira', [2]), op('a', 'getSaldo', [], true), op('b', 'getSaldo', [], true)], expected: '0\n3\n5' },
+  ];
+  const spec = { kind: 'code' as const, fn: 'Cuenta', ret: 'void' as const, params: [], mode: 'out' as const, tests, starter: { c: '', cpp: '', java: '', py: '', rs: '' }, cls };
+  const src = { cpp: CPP, java: JAVA, py: PY, rs: RS } as const;
+  for (const l of ['cpp', 'java', 'py', 'rs'] as const) {
+    const r = checkCode(spec, src[l], l);
+    ok(r.status === 'correct', `clase: Cuenta pasa en ${l}`, r.message);
+  }
+  const msg = (l: 'cpp' | 'java' | 'py' | 'rs' | 'c', code: string) => checkCode(spec, code, l);
+  const expect = (l: 'cpp' | 'java' | 'py' | 'rs' | 'c', code: string, status: string, re: RegExp, name: string) => { const r = msg(l, code); ok(r.status === status && re.test(r.message), `clase: ${name}`, r); };
+  expect('c', CPP, 'error', /C no tiene clases/, 'C no tiene clases');
+  expect('cpp', CPP.replace('private:\n', 'public:\n'), 'partial', /`saldo` es público.*private:/, 'C++ atributo público');
+  expect('java', JAVA.replace('private int saldo', 'int saldo'), 'partial', /es público.*`private`/, 'Java atributo sin private');
+  expect('py', PY.replace(/__saldo/g, 'saldo'), 'partial', /self\.__saldo/, 'Python atributo sin __');
+  expect('rs', RS.replace('mod cuenta {\n', '').replace('}\n\nuse cuenta::Cuenta;\n', '\n'), 'partial', /mod cuenta/, 'Rust sin mod: los campos se pueden usar desde fuera');
+  expect('cpp', CPP.replace(/retira/g, 'retirar'), 'error', /Falta el método `retira`/, 'falta un método');
+  expect('cpp', CPP.replace('getSaldo', 'get_saldo'), 'error', /se llama `getSaldo`, no `get_saldo`/, 'nombre parecido');
+  expect('rs', RS.replace('get_saldo', 'getSaldo'), 'error', /se llama `get_saldo`/, 'Rust en snake_case');
+  expect('cpp', CPP.replace('void retira(int m)', 'void retira(int m, int z)'), 'error', /`retira` recibe 1 parámetro/, 'parámetros de un método');
+  expect('java', JAVA.replace('public Cuenta(int inicial)', 'public Cuenta()').replace('setSaldo(inicial);', ''), 'error', /constructor recibe 1 parámetro/, 'parámetros del constructor');
+  expect('java', JAVA.replace('public void retira', 'private void retira'), 'error', /`retira` es `private`/, 'método privado en Java');
+  expect('rs', RS.replace('pub fn retira', 'fn retira'), 'error', /no es `pub`/, 'Rust: método sin pub dentro del mod');
+  expect('py', PY.replace('return self.__saldo', 'return 0'), 'wrong', /`a.getSaldo\(\)` debe regresar `50` y con tu clase regresa `0`/, 'resultado distinto');
+  expect('cpp', CPP.replace(' : saldo(0)', ''), 'wrong', /usa el atributo `saldo` antes de darle un valor/, 'C++: atributo sin valor');
+  expect('java', JAVA.replace('if (saldo >= 0) ', ''), 'wrong', /debe regresar `50` y con tu clase regresa `-30`/, 'Java: sin validar');
+  expect('cpp', CPP.replace(/class Cuenta/, 'class Banco').replace(/Cuenta\(int/, 'Banco(int'), 'error', /se llama `Cuenta`, no `Banco`/, 'otro nombre de clase');
+  expect('cpp', CPP.replace('return saldo;', ''), 'wrong', /`getSaldo` llega al final sin `return`/, 'método sin return');
+  // Errores del analizador (con línea y columna).
+  expect('rs', RS.replace('set_saldo(&mut self', 'set_saldo(&self'), 'error', /&self, que solo lee el objeto/, 'Rust: &self no puede cambiar el objeto');
+  expect('rs', RS.replace('let mut c', 'let c'), 'error', /let mut c/, 'Rust: el objeto nuevo se cambia con let mut');
+  expect('rs', RS.replace('            c\n', ''), 'error', /new debe terminar regresando/, 'Rust: new regresa el objeto');
+  expect('rs', RS.replace('impl Cuenta {', 'impl Clone for Cuenta {'), 'error', /impl … for/, 'Rust: sin traits');
+  expect('py', PY.replace('self.setSaldo(self.__saldo - m)', 'self.__otro = m'), 'error', /se crea en retira/, 'Python: atributos en __init__');
+  expect('cpp', CPP.replace('    int getSaldo', '    Cuenta() {}\n    int getSaldo'), 'error', /dos constructores/, 'C++: un constructor');
+  expect('java', JAVA.replace('class Cuenta {', 'class Cuenta extends Object {'), 'error', /no heredan/, 'Java: sin herencia');
+  // Sin opts.classes, los analizadores siguen rechazando las clases con métodos (Escritura de programas).
+  let rej = 0;
+  try { parseRust(RS); } catch { rej++; }
+  try { parsePython(PY); } catch { rej++; }
+  ok(rej === 2, 'clase: sin opts.classes se rechazan', rej);
+  // en-write: cuatro lenguajes con código inicial, sin C; la solución pasa; pruebas que distinguen.
+  for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+    const tag = `en-write/${d}/${seed}`;
+    const e = makeExercise('en-write', d, seed);
+    const a = e.answer;
+    if (a.kind !== 'code' || !a.cls) { ok(false, `en-write es una clase ${tag}`); continue; }
+    ok(a.starter.cpp.includes(`class ${a.cls.name}`) && a.starter.java!.includes('private int') && a.starter.py!.includes(`def __init__(self`) && a.starter.rs!.includes(`mod `) && a.starter.c === undefined, `código inicial ${tag}`, a.starter);
+    ok(/no tiene clases/.test(e.steps[1].code!.noC ?? ''), `la pestaña de C ${tag}`);
+    ok(a.tests.length >= 5 && new Set(a.tests.map(t => t.expected)).size >= 3, `pruebas que distinguen ${tag}`, a.tests.length);
+    ok(a.tests.every(t => t.ops!.length >= 3 && t.ops!.some(o => o.show)), `pasos de las pruebas ${tag}`);
+    for (const l of ['cpp', 'java', 'py', 'rs'] as const) {
+      const st = checkCode(a, a.starter[l]!, l);
+      ok(st.status !== 'correct', `el código inicial no pasa ${tag} ${l}`, st);
+    }
+    if (d === 1) ok(['Contador', 'Cuenta'].includes(a.cls.name), `básico: contador o cuenta ${tag}`, a.cls.name);
+    if (d === 3) ok(a.cls.methods.some(m => /^set/.test(m.name)), `intermedio: con setter ${tag}`, a.cls.name);
+    if (d === 4) ok(a.cls.methods.some(m => m.ret === 'int' && m.mut) || a.cls.name === 'Reloj', `difícil: un método que regresa y cambia ${tag}`, a.cls.name);
+  }
 }
 
 console.log(`programación 2: ${checks} comprobaciones, ${fails} fallos`);

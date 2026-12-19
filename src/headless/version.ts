@@ -1,2 +1,2 @@
 // Versión del paquete. tests/headless.test.ts comprueba que coincide con package.json.
-export const VERSION = '0.69.1';
+export const VERSION = '0.70.0';

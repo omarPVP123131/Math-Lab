@@ -555,7 +555,17 @@ export interface CodeStruct { name: string; fields: string[]; links?: string[] }
 /** Caso de prueba: los argumentos (enteros, arreglos, cadenas o matrices) y la salida esperada del programa de prueba. */
 /** Una estructura es la lista de sus campos (number[]) y un arreglo de estructuras, una lista de esas listas (number[][]). */
 /** `files` (0.65.0): archivos del caso, nombre → contenido; el programa de prueba los crea antes de llamar a la función. */
-export interface CodeTest { args: (number | number[] | string | number[][])[]; expected: string; files?: Record<string, string> }
+/** `ops` (0.70.0, escritura de clases): los pasos de la prueba con objetos; entonces `args` va vacío. */
+export interface CodeTest { args: (number | number[] | string | number[][])[]; expected: string; files?: Record<string, string>; ops?: ClassOp[] }
+/**
+ * Escritura de clases (0.70.0): un método de la clase, con lo que regresa, sus parámetros (int) y si cambia el objeto
+ * (en Rust recibe &mut self; si no, &self).
+ */
+export interface CodeMethod { name: string; ret: 'int' | 'void'; params: string[]; mut: boolean }
+/** La clase que escribe el alumno: sus atributos (int, privados), los parámetros del constructor y sus métodos. */
+export interface CodeClass { name: string; fields: string[]; ctor: string[]; methods: CodeMethod[] }
+/** Un paso de una prueba con objetos: crear el objeto `o` (sin `m`) o llamar a su método `m`; con `show`, se imprime lo que regresa. */
+export interface ClassOp { o: string; m?: string; args: number[]; show?: boolean }
 /**
  * Un archivo que escribe la función (0.67.0): después de llamarla, el programa de prueba lo lee renglón por renglón (cada
  * renglón con estos campos: números o una palabra) y lo imprime debajo de «--- nombre ---».
@@ -587,6 +597,11 @@ export interface CodeSpec {
    */
   io?: boolean;
   shows?: CodeShow[];
+  /**
+   * (0.70.0) escritura de clases: se escribe esta clase (no una función; `fn` es su nombre) y cada prueba es una serie de
+   * pasos (`ops`) que crean objetos y llaman a sus métodos; se compara lo que regresan los que se muestran
+   */
+  cls?: CodeClass;
   label?: string;
 }
 

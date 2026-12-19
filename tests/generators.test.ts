@@ -112,7 +112,7 @@ for (const g of GENERATORS.filter(x => !ONLY.length || ONLY.some(p => x.id.start
     if (check(a, { main: handlesText(graphStart(a)) }).status === 'correct') { fails++; console.log('GRAPH FAIL (el inicio ya es la respuesta)', w); }
   }
   // Escritura de programas: la solución oficial (en el listado de la solución), en un lenguaje según la semilla.
-  else if (a.kind === 'code') { const lang = (['c', 'cpp', 'java'] as const)[seed % 3]; inputs = { main: ex.steps.find(st => st.code)!.code![lang]!, lang }; }
+  else if (a.kind === 'code') { const lang = a.cls ? (['cpp', 'java', 'py', 'rs'] as const)[seed % 4] : (['c', 'cpp', 'java'] as const)[seed % 3]; inputs = { main: ex.steps.find(st => st.code)!.code![lang]!, lang }; }
   else if (a.kind === 'proof') for (const p of a.parts) inputs[p.key] = p.spec.kind === 'choice' ? p.spec.correct : p.answerTex;
   const r = check(a, inputs);
   if (a.kind === 'regions') {

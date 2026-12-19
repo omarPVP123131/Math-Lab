@@ -20,6 +20,8 @@
 // un error (falta this).
 // 0.69.0: encapsulamiento. La nota de C (no hay private), la trampa del setter que guarda cualquier valor, las
 // opciones de «completar» escritas en Rust y el error de usar el atributo privado fuera de la clase.
+// 0.70.0: escribir una clase (en-write): el editor sin pestaña de C, un error de cálculo con la llamada que falla, el
+// atributo público (casi correcto) y la solución en C++ y en Rust.
 import { test, expect } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
@@ -33,7 +35,7 @@ test('la página de Programación 2 muestra sus doce temas', async ({ page }) =>
   await expect(page.locator('.topic-card').nth(11)).toContainText('Encapsulamiento');
   await expect(page.locator('.topic-card').nth(9)).toContainText('Archivos binarios');
   await expect(page.locator('.topic-card').nth(10)).toContainText('Clases y objetos');
-  await expect(page.locator('.subj-badge')).toHaveText('12 temas · 38 tipos');
+  await expect(page.locator('.subj-badge')).toHaveText('12 temas · 39 tipos');
   await expect(page.locator('.topic-card').nth(8)).toContainText('Archivos de texto');
   await expect(page.locator('.topic-card').nth(7)).toContainText('Árboles binarios de búsqueda');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Pilas y colas');
@@ -591,6 +593,40 @@ test('encapsulamiento: la nota de C, la trampa del setter, las opciones en Rust 
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   await expect(page.locator('.solution')).toContainText('no se puede usar');
   await expect(page.locator('.solution')).toContainText('El programa corregido');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('escribir una clase: sin C, calificada con pruebas que crean objetos, en C++ y en Rust', async ({ page }) => {
+  test.setTimeout(90_000);
+  const id = 'en-write/2/1';
+  const ex = exOf(id);
+  const a = ex.answer;
+  if (a.kind !== 'code' || !a.cls || a.cls.name !== 'Cuenta') throw new Error('se esperaba la clase Cuenta');
+  const sol = ex.steps[1].code!;
+  await openExercise(page, id);
+  const tabs = page.getByRole('tablist', { name: 'Lenguaje de tu código' });
+  await expect(tabs.getByRole('tab', { name: 'C', exact: true })).toHaveCount(0);
+  const ta = page.locator('textarea.code-input');
+  await expect(ta).toHaveValue(a.starter.cpp);
+  // Retirar sumando: la primera llamada que regresa otra cosa.
+  await ta.fill(sol.cpp.replace('saldo - m', 'saldo + m'));
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/, { timeout: 20_000 });
+  await expect(feedback(page)).toContainText('debe regresar');
+  // El atributo público pasa las pruebas, pero no está encapsulado.
+  await ta.fill(sol.cpp.replace('private:', 'public:'));
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/partial/, { timeout: 20_000 });
+  await expect(feedback(page)).toContainText('es público');
+  await ta.fill(sol.cpp);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/, { timeout: 20_000 });
+  await tabs.getByRole('tab', { name: 'Rust' }).click();
+  await expect(ta).toHaveValue(a.starter.rs!);
+  await ta.fill(sol.rs!);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/, { timeout: 20_000 });
   await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
 });

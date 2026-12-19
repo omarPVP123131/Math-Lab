@@ -2,7 +2,8 @@
 // de un caso de prueba e imprime lo que se compara (el valor devuelto, o el arreglo como queda). Lo usan el
 // generador (con la solución oficial, para calcular la salida esperada y escribir el listado de la
 // solución) y el verificador (con el código del alumno).
-import type { CodeParam, CodeShow, CodeSpec, CodeTest } from '../types';
+import type { ClassOp, CodeLang, CodeParam, CodeShow, CodeSpec, CodeTest } from '../types';
+import { mcall, mexec, obj, onew, type StructDef } from './lang';
 import { arr, at, bin, call, decl, exec, fld, int, mat, print, run, sarr, sdecl, step, str, v, type Expr, type Func, type Stmt, type RunResult } from './lang';
 import { free, nf, NUL, pcmp, pdecl, pl, pnew, pset, pv, type PExpr } from './lang';
 import { fclose, feach, fopen, fprint, sbuf } from './lang';
@@ -263,3 +264,40 @@ export function rustSignature(spec: Pick<CodeSpec, 'fn' | 'ret' | 'params' | 'mo
   const rst = spec.params.find(x => x.t === 'P')?.st ?? 'Nodo';
   return `fn ${spec.fn}(${p})${spec.ret === 'int' ? ' -> i32' : spec.ret === 'P' ? ` -> Option<Box<${rst}>>` : ''}`;
 }
+
+// ── Escritura de clases (0.70.0) ──────────────────────────────────────────────────────────────────
+// Cada prueba es una serie de pasos: crear un objeto con el constructor y llamar a sus métodos; el programa de prueba
+// imprime lo que regresa cada llamada que se muestra (una por renglón). En Rust los métodos van en snake_case.
+
+/** getSaldo → get_saldo (el nombre de un método en Rust). */
+export const snake = (m: string) => m.replace(/[A-Z]/g, x => `_${x.toLowerCase()}`);
+/** El nombre de un método en cada lenguaje. */
+export const methodIn = (m: string, lang: CodeLang) => (lang === 'rs' ? snake(m) : m);
+/** main de una prueba con objetos. */
+export function classMain(spec: Pick<CodeSpec, 'cls'>, t: Pick<CodeTest, 'ops'>, lang: CodeLang = 'cpp'): Stmt[] {
+  const cls = spec.cls!;
+  return (t.ops ?? []).map((op): Stmt => {
+    const as = op.args.map(x => int(x));
+    if (op.m === undefined) return onew(cls.name, op.o, ...as);
+    const m = methodIn(op.m, lang);
+    return op.show ? print(true, mcall(obj(op.o), m, ...as)) : mexec(obj(op.o), m, ...as);
+  });
+}
+/** Ejecuta una prueba con objetos con la clase dada (la de la solución o la del alumno, leída en `lang`). */
+export function runClassTest(def: StructDef, spec: Pick<CodeSpec, 'cls'>, t: Pick<CodeTest, 'ops'>, student: boolean, lang: CodeLang = 'cpp', funcs: Func[] = []): RunResult {
+  const lim = student ? { lenient: true, maxSteps: 1000000, maxDepth: 300 } : { maxSteps: 200000, maxDepth: 300 };
+  return run({ funcs, main: classMain(spec, t, lang), structs: [def] }, { ...lim, py: lang === 'py', zeroFields: lang === 'java' });
+}
+/** Un paso de una prueba como se escribe en cada lenguaje: «Cuenta a(50)», «a = Cuenta(50)», «a.retira(80)». */
+export function opText(spec: Pick<CodeSpec, 'cls'>, op: ClassOp, lang: CodeLang | 'any' = 'any'): string {
+  const n = spec.cls!.name, as = op.args.join(', ');
+  if (op.m === undefined) {
+    if (lang === 'cpp') return `${n} ${op.o}(${as})`;
+    if (lang === 'java') return `${n} ${op.o} = new ${n}(${as})`;
+    if (lang === 'rs') return `let mut ${op.o} = ${n}::new(${as})`;
+    return `${op.o} = ${n}(${as})`;
+  }
+  return `${op.o}.${lang === 'rs' ? snake(op.m) : op.m}(${as})`;
+}
+/** Los pasos de una prueba en una línea, separados por «;». */
+export const opsText = (spec: Pick<CodeSpec, 'cls'>, ops: ClassOp[], lang: CodeLang | 'any' = 'any') => ops.map(op => opText(spec, op, lang)).join('; ');

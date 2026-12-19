@@ -6,6 +6,25 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.70.0] — 2026-12-20
+
+**Programación 2: escribir una clase.** Un tipo nuevo en Encapsulamiento (268 tipos en 68 temas): el alumno escribe el constructor y los métodos de una clase con atributos privados en C++, Java, Python o Rust, y se califica con pruebas que crean objetos y llaman a sus métodos, todo en el navegador.
+
+### Añadido
+
+- **Escribir una clase** (`en-write`): el editor trae la clase con sus atributos privados y las firmas del constructor y de los métodos (sin pestaña de C: C no tiene clases). Siete pruebas por ejercicio crean uno o dos objetos y llaman a sus métodos; se compara lo que regresan. Básico y normal: un contador, una cuenta y un rectángulo sin validación; intermedio: las cuatro clases de Encapsulamiento, con un setter que valida y que usan el constructor y los demás métodos; difícil: un reloj que da la vuelta, una alcancía con capacidad y una cuenta que cuenta sus retiros, con métodos que regresan un resultado y cambian el objeto. La solución muestra la clase con un `main` que hace el primer ejemplo, y la tabla de las pruebas.
+- **Clases en los analizadores** (solo para este tipo): C++ con `private:`/`public:` y lista de inicialización; Java con la clase fuera de `Main`; Python con `__init__`, `self.__x` y los atributos creados en `__init__`; Rust con la estructura y su `impl` (en un `mod` o no), `new` con `Self { … }` o con una variable `let mut` que se regresa al final, `&self` y `&mut self`. Errores con línea y columna para lo que no compila o no se admite: dos constructores, herencia, `static`, `impl … for`, un método con `&self` que cambia el objeto, un atributo creado fuera de `__init__`, entre otros.
+- **La verificación de una clase** revisa el nombre de la clase, sus atributos, el constructor y cada método (nombre —con una pista si solo cambia la forma, como `get_saldo` en lugar de `getSaldo`—, parámetros, lo que regresa y que se pueda llamar desde fuera: `public:`, sin `private`, `pub fn` dentro del `mod`), ejecuta las pruebas e indica la primera llamada que regresa otra cosa, con los pasos hasta ella en el lenguaje del alumno. Un atributo que se lee sin valor detiene la prueba en C++ (basura) y en Python (`AttributeError`); en Java vale 0, como en el lenguaje. Si todo pasa pero un atributo es público (en Rust, fuera de un `mod`), la respuesta queda casi correcta, con cómo encapsularlo.
+- La interfaz sin navegador (`math-lab`) describe la respuesta de una clase (los lenguajes y el código inicial).
+- Glosario: prueba de una clase (los pasos y, después de la flecha, lo que regresan las llamadas que se revisan).
+- La verificación con compiladores reales compila la clase de la solución con un `main` que hace todas las pruebas, en C++, Java, Python y Rust, y compara cada prueba con el intérprete.
+- Pruebas de los analizadores, de los mensajes de la verificación y del generador (`prog2.test.ts`), y en el navegador (`programacion2.spec.ts`).
+
+### Cambiado
+
+- El editor de código abre en el primer lenguaje con código inicial si el ejercicio no tiene el que se eligió (una clase no tiene C), y coloca el cursor en el primer cuerpo vacío también en Python y dentro de una clase.
+- El temario de Programación 2 describe el tipo nuevo.
+
 ## [0.69.1] — 2026-12-19
 
 **Corrección: «Completar el setter» con algunas semillas.** Con la prueba de la integración continua (1000 semillas por nivel), una semilla del nivel Básico de `en-line` no encontraba opciones que se distinguieran y el ejercicio no se generaba.
@@ -1883,7 +1902,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.69.1...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.70.0...HEAD
+[0.70.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.69.1...v0.70.0
 [0.69.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.69.0...v0.69.1
 [0.69.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.68.0...v0.69.0
 [0.68.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.67.0...v0.68.0

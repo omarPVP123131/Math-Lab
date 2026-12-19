@@ -227,6 +227,7 @@ export const ANSWER_KINDS_DATA: Readonly<Record<string, readonly AnswerSpec['kin
   "en-trace": ["output"],
   "en-line": ["choice"],
   "en-errors": ["choice"],
+  "en-write": ["code"],
   "ml-name": ["notes"],
   "ml-pos": ["choice"],
   "ml-clefs": ["notes","choice"],

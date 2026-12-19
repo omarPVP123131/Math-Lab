@@ -1106,6 +1106,8 @@ export interface RunOptions {
   pyCheck?: boolean;
   /** índices negativos como en Python: a[-1] es el último elemento, a[-n] el primero (desde 0.36.0) */
   pyIndex?: boolean;
+  /** (0.70.0) los objetos nuevos (onew) empiezan con sus atributos en 0, como en Java */
+  zeroFields?: boolean;
   /** datos que se escriben en el teclado, en orden: cada Leer (read) toma el siguiente */
   input?: number[];
   /** archivos que ya existen al empezar (0.65.0): nombre → contenido */
@@ -2006,7 +2008,8 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           const d = stOf(s.st);
           if (!d.ctor) bad(`${s.st} no tiene constructor`);
           const o = d.fields.map(() => Q.of(0));
-          unsetF.set(o, new Set(d.fields.map((_, i) => i)));
+          // En Java (zeroFields) un atributo int empieza en 0; en los demás lenguajes no tiene valor hasta que se le da uno.
+          if (!opts.zeroFields) unsetF.set(o, new Set(d.fields.map((_, i) => i)));
           objs.set(s.name, o); otype.set(s.name, s.st); declOf.set(o, s);
           evRoot(() => callFn(s.st, s.args, obj(s.name)));
           break;

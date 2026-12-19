@@ -26,7 +26,9 @@ export function CodeEditor(o: { id: string; starter: CodeListing; lang: CodeLang
   // Solo los lenguajes con código inicial (Python o Rust faltan si el ejercicio no se ofrece en ellos).
   const LANGS = CODE_LANGS.filter(l => o.starter[l] !== undefined);
   const drafts = Object.fromEntries(LANGS.map(l => [l, start(l)])) as Record<CodeLang, string>;
-  let current: CodeLang = LANGS.includes(o.lang) ? o.lang : 'c';
+  // Sin el lenguaje pedido, el primero que haya (una clase no tiene C).
+  const fallback = (l: CodeLang): CodeLang => (LANGS.includes(l) ? l : LANGS.includes('c') ? 'c' : LANGS[0]);
+  let current: CodeLang = fallback(o.lang);
   const tabs = h('div', { class: 'code-tabs', role: 'tablist', 'aria-label': 'Lenguaje de tu código' });
   const gutter = h('div', { class: 'ce-gutter', 'aria-hidden': 'true' });
   const ta = h('textarea', {
@@ -55,7 +57,7 @@ export function CodeEditor(o: { id: string; starter: CodeListing; lang: CodeLang
   function set(l: CodeLang) {
     if (ready) drafts[current] = ta.value;
     ready = true;
-    current = LANGS.includes(l) ? l : 'c';
+    current = fallback(l);
     btns.forEach(b => { const on = b.dataset.lang === current; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle('on', on); });
     ta.setAttribute('aria-labelledby', `${o.id}-${current}`);
     ta.value = drafts[current];
@@ -64,8 +66,9 @@ export function CodeEditor(o: { id: string; starter: CodeListing; lang: CodeLang
   }
   // Después del cuerpo vacío del código inicial queda el cursor, listo para escribir.
   const placeCaret = () => {
-    const k = ta.value.indexOf('{\n    \n');
-    if (k >= 0) { const at = k + 6; ta.setSelectionRange(at, at); }
+    // El primer renglón vacío con sangría después de «{» o «:» (el cuerpo de una función, o de un método en una clase).
+    const m = /[{:]\n( +)\n/.exec(ta.value);
+    if (m) { const at = m.index + 2 + m[1].length; ta.setSelectionRange(at, at); }
   };
   reset.addEventListener('click', () => {
     if (ta.value !== start(current) && !confirm(`¿Borrar tu código en ${LANG_LABEL[current]} y volver al código inicial?`)) return;

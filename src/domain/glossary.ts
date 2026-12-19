@@ -2093,6 +2093,11 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'Métodos para leer (getter) y cambiar (setter) un atributo privado. El setter puede validar el valor: si no es válido, no lo guarda y el atributo se queda como estaba. En Python también se usa @property.',
     textPattern: /\bgetters?\b|\bsetters?\b/,
   },
+  {
+    id: 'en-test', section: 'encapsulation', tex: R`\texttt{a = Cuenta(50); a.getSaldo()} \to \texttt{50}`, name: 'Prueba de una clase',
+    meaning: 'Al escribir una clase, cada prueba es una serie de pasos: crear objetos con el constructor y llamar a sus métodos. Después de la flecha va lo que regresan, en orden, las llamadas que se revisan (las de los getters y las de los métodos que regresan un resultado).',
+    commands: [R`\to`],
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

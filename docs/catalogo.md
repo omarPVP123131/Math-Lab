@@ -6217,6 +6217,7 @@ Notación del tema: [glosario](glosario.md#encapsulamiento).
 | `en-trace` | Rastreo con getters y setters | Salida de un programa (texto, línea por línea) |
 | `en-line` | Completar el setter | Opción múltiple |
 | `en-errors` | Errores de encapsulamiento | Opción múltiple |
+| `en-write` | Escribir una clase | Función en C, C++ o Java (verificada con casos de prueba) |
 
 ### Rastreo con getters y setters (`en-trace`)
 
@@ -6280,6 +6281,75 @@ Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
 > ¿Qué error tiene el programa?
 
 Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
+
+### Escribir una clase (`en-write`)
+
+Escribir el constructor y los métodos de una clase con atributos privados, a partir de sus firmas, en C++, Java, Python o Rust, verificada con pruebas que crean objetos y llaman a sus métodos: un contador, una cuenta y un rectángulo (básico y normal); un setter que valida y que usan el constructor y los demás métodos (intermedio); un reloj que da la vuelta, una alcancía con capacidad y una cuenta que cuenta sus retiros, con métodos que regresan un resultado (difícil).
+
+**Ejemplo, nivel Básico** — `en-write/1/7`
+
+> - El constructor guarda `inicial` en `valor`.
+> - `getValor()` regresa `valor`.
+> - `incrementa()` le suma 1 a `valor`.
+> - `suma(n)` le suma `n` a `valor`.
+> - `reinicia()` deja `valor` en 0.
+> - Las firmas ya están escritas en el editor, en el lenguaje que elijas (C++, Java, Python o Rust). En Rust los métodos van en snake_case (`get_valor`) y el constructor es `new`.
+> - Ejemplo: `a = Contador(1); a.incrementa(); a.getValor(); a.incrementa(); a.incrementa(); a.incrementa(); a.getValor(); a.getValor()` → regresan `2, 5, 5`.
+> - Ejemplo: `a = Contador(7); a.incrementa(); a.incrementa(); a.getValor(); a.getValor()` → regresan `9, 9`.
+> - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
+>
+> Completa la clase `Contador`: sus atributos `valor` son privados (enteros) y faltan los cuerpos del constructor y de los métodos.
+
+Respuesta: $\begin{array}{l}\texttt{a = Contador(1); a.incrementa(); a.getValor(); a.incrementa(); a.incrementa(); a.incrementa(); a.getValor(); a.getValor()}\;\to\;\texttt{2, 5, 5} \\[2pt] \texttt{a = Contador(7); a.incrementa(); a.incrementa(); a.getValor(); a.getValor()}\;\to\;\texttt{9, 9} \\[2pt] \texttt{a = Contador(-4); a.getValor(); a.incrementa(); a.reinicia(); a.getValor(); a.incrementa(); a.getValor(); a.incrementa(); a.getValor()}\;\to\;\texttt{-4, 0, 1, 2} \\[2pt] \texttt{a = Contador(-5); a.getValor(); a.incrementa(); a.getValor(); a.incrementa(); a.getValor()}\;\to\;\texttt{-5, -4, -3} \\[2pt] \texttt{a = Contador(18); a.incrementa(); a.incrementa(); a.reinicia(); a.getValor()}\;\to\;\texttt{0} \\[2pt] \texttt{a = Contador(-4); a.getValor(); a.incrementa(); a.getValor(); a.suma(6); a.incrementa(); a.getValor()}\;\to\;\texttt{-4, -3, 4} \\[2pt] \texttt{a = Contador(3); a.incrementa(); a.incrementa(); a.getValor(); a.getValor()}\;\to\;\texttt{5, 5}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `en-write/4/7`
+
+> - El constructor guarda `h` en `horas` (de 0 a 23) y `m` en `minutos` (de 0 a 59).
+> - `getHoras()` regresa `horas`.
+> - `getMinutos()` regresa `minutos`.
+> - `avanza(min)` avanza `min` minutos (`min` ≥ 0): los minutos pasan de 59 a 0 sumando una hora, y las horas de 23 a 0.
+> - `totalMinutos()` regresa cuántos minutos han pasado desde las 0:00 (horas × 60 + minutos).
+> - Las firmas ya están escritas en el editor, en el lenguaje que elijas (C++, Java, Python o Rust). En Rust los métodos van en snake_case (`get_horas`) y el constructor es `new`.
+> - Ejemplo: `a = Reloj(21, 50); b = Reloj(14, 0); b.avanza(59); b.totalMinutos(); b.avanza(37); a.avanza(30); a.getHoras(); a.getMinutos(); a.totalMinutos(); b.getHoras(); b.getMinutos(); b.totalMinutos()` → regresan `899, 22, 20, 1340, 15, 36, 936`.
+> - Ejemplo: `a = Reloj(5, 8); b = Reloj(4, 17); b.avanza(138); b.avanza(57); b.avanza(3); b.getMinutos(); a.getHoras(); a.getMinutos(); a.totalMinutos(); b.getHoras(); b.getMinutos(); b.totalMinutos()` → regresan `35, 5, 8, 308, 7, 35, 455`.
+> - Además de los ejemplos, se prueba con otros casos (7 en total), incluidos los extremos.
+>
+> Completa la clase `Reloj`: sus atributos `horas` y `minutos` son privados (enteros) y faltan los cuerpos del constructor y de los métodos.
+
+Respuesta: $\begin{array}{l}\texttt{a = Reloj(21, 50); b = Reloj(14, 0); b.avanza(59); b.totalMinutos(); b.avanza(37); a.avanza(30); a.getHoras(); a.getMinutos(); a.totalMinutos(); b.getHoras(); b.getMinutos(); b.totalMinutos()}\;\to\;\texttt{899, 22, 20, 1340, 15, 36, 936} \\[2pt] \texttt{a = Reloj(5, 8); b = Reloj(4, 17); b.avanza(138); b.avanza(57); b.avanza(3); b.getMinutos(); a.getHoras(); a.getMinutos(); a.totalMinutos(); b.getHoras(); b.getMinutos(); b.totalMinutos()}\;\to\;\texttt{35, 5, 8, 308, 7, 35, 455} \\[2pt] \texttt{a = Reloj(2, 58); a.avanza(73); a.getMinutos(); a.avanza(27); a.avanza(58); a.getMinutos(); a.avanza(15); a.getHoras(); a.getMinutos(); a.totalMinutos()}\;\to\;\texttt{11, 36, 5, 51, 351} \\[2pt] \texttt{a = Reloj(23, 59); a.getHoras(); a.avanza(2920); a.avanza(1700); a.getHoras(); a.avanza(2527); a.avanza(7); a.getHoras(); a.getMinutos(); a.totalMinutos()}\;\to\;\texttt{23, 4, 23, 13, 1393} \\[2pt] \texttt{a = Reloj(0, 0); a.totalMinutos(); a.avanza(33); a.avanza(43); a.avanza(49); a.getMinutos(); a.avanza(14); a.getHoras(); a.getHoras(); a.getMinutos(); a.totalMinutos()}\;\to\;\texttt{0, 5, 2, 2, 19, 139} \\[2pt] \texttt{a = Reloj(23, 59); a.getHoras(); a.avanza(59); a.avanza(14); a.avanza(33); a.getMinutos(); a.avanza(0); a.getHoras(); a.getHoras(); a.getMinutos(); a.totalMinutos()}\;\to\;\texttt{23, 45, 1, 1, 45, 105} \\[2pt] \texttt{a = Reloj(1, 6); a.avanza(30); a.getMinutos(); a.avanza(57); a.avanza(32); a.avanza(18); a.getHoras(); a.getMinutos(); a.totalMinutos()}\;\to\;\texttt{36, 3, 23, 203}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la clase Contador en C++, Java, Python o Rust, como en el código inicial: los atributos privados valor (int), el constructor (inicial) y los métodos getValor(), incrementa(), suma(n), reinicia() (en Rust, en snake_case dentro de impl; new es el constructor). Dentro de los métodos se admiten int, if, while, for, return y llamadas a otros métodos del objeto. Se ejecuta con 7 pruebas que crean objetos y llaman a sus métodos. Ejemplos: `#include <iostream>
+using namespace std;
+
+class Contador {
+private:
+    int valor;
+
+public:
+    Contador(int inicial) {
+        
+    }
+
+    int getValor() {
+        
+    }
+
+    void incrementa() {
+        
+    }
+
+    void suma(int n) {
+        
+    }
+
+    void reinicia() {
+        
+    }
+};
+`.
+- `lang`: El lenguaje del código: "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C++). Ejemplos: `cpp`, `java`, `py`, `rs`.
 
 <!-- Área: Teoría musical -->
 

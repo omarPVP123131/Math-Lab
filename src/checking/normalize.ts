@@ -125,6 +125,8 @@ export function normalizeInput(spec: AnswerSpec, field: string, text: string): s
   if (spec.kind === 'code') {
     if (field !== 'lang') return text.replace(/\r\n?/g, '\n');
     const l = text.trim().toLowerCase();
+    // Una clase (0.70.0) no se escribe en C: sin lenguaje, es C++.
+    if (spec.cls && l === '') return 'cpp';
     return l === 'c++' || l === 'cpp' ? 'cpp' : l === 'java' ? 'java' : l === 'py' || l === 'python' ? 'py' : l === 'rs' || l === 'rust' ? 'rs' : 'c';
   }
   // Notas (Teoría musical): el verificador entiende los dos sistemas de nombres. Se quitan las marcas

@@ -19,9 +19,9 @@
 // copiarlas): parámetros por valor (p: Punto), &mut Punto, &[Punto] y &mut [Punto]; sus campos (p.x, g[i].x),
 // copias (let q = g[i];, let q = *p;), literales (Punto { x: 1, y: 2 }), g[i] = g[j], g.swap(i, j), g.len()
 // y for a in g.iter(). Como el compilador, revisa que lo que se modifica sea mut o &mut.
-import { fld, scopy, sdecl, sswap, type ORef } from './lang';
+import { fld, fset, mcall, mexec, oself, scopy, sdecl, sswap, type ORef } from './lang';
 import { at, bin, call, cast, ch, exec, fn, int, neg, not, print, ret, set, aset, arr, type BinOp, type Expr, type Func, type Stmt, type ParamTy } from './lang';
-import { CodeError, charFn, pure, type Parsed } from './parse';
+import { CodeError, charFn, pure, type ClassInfo, type Parsed } from './parse';
 
 interface Tok { t: 'id' | 'num' | 'str' | 'chr' | 'byte' | 'op' | 'eof'; v: string; line: number; col: number }
 
@@ -109,7 +109,7 @@ interface Sig { name: string; ret: 'int' | 'bool' | 'void'; params: { t: 'int' |
 interface FnInfo { loops: boolean; calls: Set<string> }
 /** Variable visible: nombre interno (único en la función), tipo y si se puede modificar. */
 /** `st`: tipo de una estructura o arreglo de estructuras; `ref`: parámetro &mut Punto. */
-interface Var { id: string; t: 'int' | 'bool' | 'arr' | 'text' | 'bytes' | 'char' | 'u8' | 'mat' | 'obj' | 'sarr'; mut: boolean; slice?: boolean; init: boolean; of?: string; st?: string; ref?: boolean }
+interface Var { id: string; t: 'int' | 'bool' | 'arr' | 'text' | 'bytes' | 'char' | 'u8' | 'mat' | 'obj' | 'sarr'; mut: boolean; slice?: boolean; init: boolean; of?: string; st?: string; ref?: boolean; /** (0.70.0) el objeto del método: self, o en new la variable con el objeto nuevo */ self?: 'self' | 'new' }
 /** Bloque que puede terminar en un valor (la expresión final sin ;). */
 interface TBlock { stmts: Stmt[]; val?: E | TIf }
 interface TIf { c: E; then: TBlock; els?: TBlock; tok: Tok }
@@ -134,7 +134,7 @@ const BAD_STMT: Record<string, string> = {
   trait: 'en estos ejercicios solo se escriben funciones (sin trait)',
 };
 
-export function parseRust(src: string): Parsed {
+export function parseRust(src: string, opts: { classes?: boolean } = {}): Parsed {
   const toks = tokenize(src);
   let p = 0;
   const peek = (k = 0) => toks[Math.min(p + k, toks.length - 1)];
@@ -239,10 +239,13 @@ export function parseRust(src: string): Parsed {
     if (is('<')) fail('las estructuras genéricas no se admiten', peek());
     expect('{');
     const fields: string[] = [];
+    const pubs: string[] = [];
     while (!is('}')) {
       if (peek().t === 'eof') fail(`falta cerrar la llave de ${name}`, t0);
-      if (is('pub')) next();
+      const isPub = is('pub'); if (isPub) next();
       const ft = peek(); const f = ident('el nombre de un campo');
+      // Fuera de un mod, los campos se pueden usar en todo el programa: es como si fueran pub (0.70.0).
+      if (isPub || (opts.classes && modDepth === 0)) pubs.push(f);
       if (fields.includes(f)) fail(`el campo ${f} está repetido`, ft);
       expect(':', ` después de ${f} (cada campo lleva su tipo: ${f}: i32)`);
       const ty = peek(); if (!is('i32')) { if (OTHER_INTS.has(ty.v) || ty.v in NO_TYPES) badType(ty); fail(`en estos ejercicios los campos son i32 y hay ${what(ty)}`, ty); }
@@ -254,9 +257,82 @@ export function parseRust(src: string): Parsed {
     if (!fields.length) fail(`${name} no tiene campos`, nameTok);
     if (structs.has(name)) fail(`la estructura ${name} está definida dos veces`, nameTok);
     structs.set(name, fields);
+    pubF.set(name, pubs);
     if (attrs.some(a => /^derive\b/.test(a) && /\bCopy\b/.test(a))) copyable.add(name);
   };
+  // Clases (0.70.0, solo con opts.classes): una estructura con su impl (new y métodos con &self o &mut self), dentro de
+  // un mod o no. `self` de cada método: 'ref' (&self), 'mut' (&mut self) o null (new, sin self).
+  const pubF = new Map<string, string[]>();
+  interface MDef { sig: Sig; body: number; self: 'ref' | 'mut' | null }
+  interface CDef { name: string; tok: Tok; ctor?: MDef; methods: MDef[]; hidden: string[] }
+  const cdefs: CDef[] = [];
+  let curCls: CDef | null = null;
+  let modDepth = 0;
+  const rsImpl = () => {
+    const t0 = next();
+    if (is('<')) fail('impl genérico no se admite', peek());
+    const nameTok = peek(); const name = ident('el nombre de la estructura');
+    if (is('for')) fail('en estos ejercicios no se implementan traits (impl … for …): escribe los métodos en impl ' + name, peek());
+    if (cdefs.some(c => c.name === name)) fail(`hay dos impl ${name}: escribe todos los métodos en uno`, t0);
+    expect('{', ` después de impl ${name}`);
+    const cd: CDef = { name, tok: nameTok, methods: [], hidden: [] };
+    while (!is('}')) {
+      if (peek().t === 'eof') fail(`falta cerrar la llave de impl ${name}`, t0);
+      if (is('#')) { skipAttr(); continue; }
+      const isPub = is('pub');
+      if (isPub) { next(); if (is('(')) { next(); while (!is(')')) next(); next(); } }
+      if (is('const')) fail('const no se admite dentro de impl', peek());
+      const ft = expect('fn', ' (dentro de impl solo van funciones: fn new y los métodos)');
+      const mt = peek(); const m = ident('el nombre del método');
+      expect('(', ` después de ${m}`);
+      let self: 'ref' | 'mut' | null = null;
+      if (is('&') && (is('self', 1) || (is('mut', 1) && is('self', 2)))) { next(); self = is('mut') ? (next(), 'mut') : 'ref'; next(); }
+      else if (is('self') || (is('mut') && is('self', 1))) fail(`${m} recibe el objeto prestado: &self (si solo lo lee) o &mut self (si lo cambia)`, peek());
+      const params: Sig['params'] = [];
+      while (!is(')')) {
+        if (self || params.length) { expect(',', ' entre parámetros'); if (is(')')) break; }
+        const pt0 = peek();
+        const pmut = is('mut') ? (next(), true) : false;
+        const pn = ident('el nombre del parámetro');
+        if (pn === 'self') fail('self va primero, como &self o &mut self', pt0);
+        expect(':', ` después de ${pn} (cada parámetro lleva su tipo: ${pn}: i32)`);
+        const ty = paramType();
+        if (ty.t !== 'int' && ty.t !== 'bool') fail(`en estos ejercicios los parámetros de los métodos son i32 (${pn} no lo es)`, pt0);
+        if (params.some(x => x.name === pn)) fail(`el parámetro ${pn} está repetido`, pt0);
+        params.push({ t: ty.t, name: pn, mut: pmut });
+      }
+      expect(')');
+      let ret: Sig['ret'] = 'void';
+      if (m === 'new' && !self) {
+        if (!is('->')) fail(`new regresa el objeto nuevo: fn new(…) -> ${name}`, peek());
+        next();
+        if (!is(name) && !is('Self')) fail(`new regresa un ${name}: -> ${name} (o -> Self)`, peek());
+        next();
+      } else {
+        if (!self) fail(`${m} no recibe self: en estos ejercicios solo new va sin self; los métodos reciben &self o &mut self`, mt);
+        if (is('->') && (is(name, 1) || is('Self', 1))) fail(`${m} no regresa otro ${name} en estos ejercicios`, peek());
+        ret = retType();
+      }
+      if (!is('{')) fail(`se esperaba «{» con el cuerpo de ${m}`);
+      const d: MDef = { sig: { name: m, ret, params, tok: ft }, body: p, self };
+      // Dentro de un mod, una función sin pub no se puede llamar desde fuera (desde main o desde las pruebas).
+      if (!isPub && modDepth > 0) cd.hidden.push(m === 'new' && !self ? '#ctor' : m);
+      if (m === 'new' && !self) { if (cd.ctor) fail('new está definida dos veces', mt); cd.ctor = d; }
+      else { if (cd.methods.some(x => x.sig.name === m)) fail(`el método ${m} está definido dos veces`, mt); cd.methods.push(d); }
+      skipBlock();
+    }
+    next();
+    cdefs.push(cd);
+  };
   while (peek().t !== 'eof') {
+    if (opts.classes && modDepth > 0 && is('}')) { next(); modDepth--; continue; }
+    if (opts.classes && (is('mod') || (is('pub') && is('mod', 1)))) {
+      if (is('pub')) next();
+      next(); ident('el nombre del módulo');
+      if (is(';')) fail('el módulo va con su contenido entre llaves: mod nombre { … }', peek());
+      expect('{', ' después del nombre del módulo'); modDepth++; continue;
+    }
+    if (opts.classes && is('impl')) { rsImpl(); attrs = []; continue; }
     if (is('#')) { attrs.push(skipAttr()); continue; }
     if (is('struct') || (is('pub') && is('struct', 1))) { if (is('pub')) next(); rsStruct(); attrs = []; continue; }
     attrs = [];
@@ -305,7 +381,12 @@ export function parseRust(src: string): Parsed {
     defs.push({ sig: { name, ret: ret0, params, tok: t0 }, body: p });
     skipBlock();
   }
-  if (!defs.length) fail('no hay ninguna función: escribe la función que pide el enunciado', toks[0]);
+  if (modDepth > 0) fail('falta cerrar la llave del módulo (mod)', toks[toks.length - 1]);
+  if (opts.classes) {
+    if (!cdefs.length) fail(structs.size ? `falta el impl con new y los métodos: impl ${[...structs.keys()][0]} { … }` : 'no hay ninguna estructura: escribe la que pide el enunciado (está en el código inicial)', toks[0]);
+    for (const cd of cdefs) if (!structs.has(cd.name)) fail(`impl ${cd.name}: falta la definición de struct ${cd.name} (está en el código inicial)`, cd.tok);
+  }
+  if (!defs.length && !opts.classes) fail('no hay ninguna función: escribe la función que pide el enunciado', toks[0]);
   for (const d of defs) for (const q of d.sig.params) if (q.st && !structs.has(q.st)) fail(`falta la definición de struct ${q.st} (está en el código inicial)`, d.sig.tok);
   const sigs = new Map(defs.map(d => [d.sig.name, d.sig]));
 
@@ -551,6 +632,18 @@ export function parseRust(src: string): Parsed {
     while (is('.')) {
       const dot = next();
       const m = ident('un método después de «.»');
+      if (x.t === 'obj' && x.o?.via === 'self' && curCls && is('(')) {
+        // Otro método del mismo objeto: self.set_saldo(x) (o, en new, c.set_saldo(x)).
+        const md = curCls.methods.find(d => d.sig.name === m);
+        if (!md) fail(m === 'new' ? 'new no se llama desde un método' : `${curCls.name} no tiene el método ${m}${curCls.methods.length ? ` (sus métodos son ${curCls.methods.map(d => d.sig.name).join(', ')})` : ''}`, dot);
+        const vr = lookup(x.name!)!;
+        if (md!.self === 'mut' && !vr.mut) fail(vr.self === 'self' ? `${m} recibe &mut self (cambia el objeto): ${cur.name} también debe recibir &mut self para llamarlo` : `${m} cambia el objeto: declara la variable con let mut ${x.name}`, dot);
+        const as = args();
+        if (as.length !== md!.sig.params.length) fail(`${m} recibe ${md!.sig.params.length} ${md!.sig.params.length === 1 ? 'argumento' : 'argumentos'} y se llama con ${as.length}`, dot);
+        as.forEach((a, i) => assignable(md!.sig.params[i].t as Scalar, a, a.tok));
+        x = { e: mcall(oself('self'), m, ...as.map(a => a.e)), t: md!.sig.ret === 'void' ? 'void' : md!.sig.ret as T, tok: x.tok };
+        continue;
+      }
       if (x.t === 'obj') {
         const fs = structs.get(x.st!)!;
         if (is('(')) fail(`en estos ejercicios las estructuras no tienen métodos: ${m} no se admite`, dot);
@@ -656,9 +749,9 @@ export function parseRust(src: string): Parsed {
       if (is('::')) return pathExpr(t.v, t);
       if (is('!')) fail(`la macro ${t.v}! no se admite (solo print!, println! y vec!)`, t);
       if (is('(')) return callExpr(t.v, t);
-      if (structs.has(t.v) && !lookup(t.v)) {
-        // Literal: Punto { x: 1, y: 2 } (los campos en cualquier orden, todos).
-        const st = t.v, fs = structs.get(st)!;
+      if ((structs.has(t.v) || (t.v === 'Self' && curCls)) && !lookup(t.v)) {
+        // Literal: Punto { x: 1, y: 2 } (los campos en cualquier orden, todos); Self { … } dentro de impl.
+        const st = t.v === 'Self' ? curCls!.name : t.v, fs = structs.get(st)!;
         if (!is('{')) fail(`${st} es una estructura: una nueva se escribe ${st} { ${fs.map(f => `${f}: …`).join(', ')} }`, t);
         next();
         const vals = new Map<string, Expr>();
@@ -691,7 +784,8 @@ export function parseRust(src: string): Parsed {
       }
       if (vr!.t === 'obj') {
         if (is('[')) fail(`${t.v} es una estructura, no un arreglo`, peek());
-        return { e: { k: 'var', name: vr!.id }, t: 'obj', tok: t, name: t.v, lv: 'var', o: vr!.ref ? { obj: vr!.id, via: 'ptr' } : { obj: vr!.id }, st: vr!.st };
+        if (vr!.self === 'self' && !is('.')) fail('self se usa con un campo o un método: self.campo o self.metodo(…)', t);
+        return { e: { k: 'var', name: vr!.id }, t: 'obj', tok: t, name: t.v, lv: 'var', o: vr!.self ? oself('self') : vr!.ref ? { obj: vr!.id, via: 'ptr' } : { obj: vr!.id }, st: vr!.st };
       }
       if (is('[') && vr!.t === 'text') fail(`en Rust una cadena no se indexa: usa ${t.v}.as_bytes()[i] (un u8) o recórrela con for c in ${t.v}.chars()`, peek());
       if (is('[') && vr!.t === 'mat') {
@@ -782,6 +876,8 @@ export function parseRust(src: string): Parsed {
   };
 
   // ── Instrucciones ──
+  /** Una llamada que se usa como instrucción (a una función o a un método); otra expresión no hace nada. */
+  const asStmt = (x: E): Stmt[] => (x.e.k === 'call' ? [exec(x.e.f, ...x.e.args)] : x.e.k === 'mcall' ? [mexec(x.e.o, x.e.m, ...x.e.args)] : []);
   const lowerT = (b: TBlock, mk: (x: E) => Stmt[]): Stmt[] => [...b.stmts, ...(b.val ? lowerV(b.val, mk) : [])];
   const lowerV = (v: E | TIf, mk: (x: E) => Stmt[]): Stmt[] =>
     'then' in v ? [{ k: 'if', c: v.c.e, then: lowerT(v.then, mk), ...(v.els ? { els: lowerT(v.els, mk) } : {}) }] : mk(v);
@@ -800,7 +896,7 @@ export function parseRust(src: string): Parsed {
       if ('val' in r) {
         if (!is('}')) {
           if (hasVal(r.val)) fail(r.val && 'then' in r.val ? 'este if produce un valor que no se usa: ¿falta return?' : 'falta «;» al final de la instrucción', peek());
-          out.stmts.push(...lowerV(r.val, x => (x.e.k === 'call' ? [exec(x.e.f, ...x.e.args)] : [])));
+          out.stmts.push(...lowerV(r.val, x => asStmt(x)));
           continue;
         }
         out.val = r.val;
@@ -816,7 +912,7 @@ export function parseRust(src: string): Parsed {
   const stmtBlock = (): Stmt[] => {
     const b = block();
     if (b.val && hasVal(b.val)) fail('falta «;» al final de la última instrucción del ciclo', toks[p - 1]);
-    return lowerT(b, x => (x.e.k === 'call' ? [exec(x.e.f, ...x.e.args)] : []));
+    return lowerT(b, x => asStmt(x));
   };
   const ifExpr = (): TIf => {
     const t = expect('if');
@@ -905,6 +1001,14 @@ export function parseRust(src: string): Parsed {
       if (tyst && v0.st !== tyst) fail(`${name} es ${tyst} y el valor es ${v0.st}`, eq);
       if (v0.t === 'obj' && v0.o?.via === 'ptr' && v0.lv === 'var') fail(`${v0.name} es una referencia: para una copia escribe let ${name} = *${v0.name};`, v0.tok);
       if (v0.borrow) fail('en estos ejercicios no se guardan referencias a estructuras en variables: usa el índice o una copia', v0.tok);
+      if (ctorMode && v0.t === 'new' && v0.st === curCls!.name) {
+        // En new: let mut c = Cuenta { … }; es el objeto nuevo (sus campos toman esos valores).
+        if (ctorMade) fail(`new ya creó el objeto: aquí no hace falta otro ${v0.st}`, v0.tok);
+        ctorMade = true;
+        const vr = declare(name, 'obj', mut, nt, true); vr.st = v0.st; vr.self = 'new'; vr.id = 'self';
+        return structs.get(v0.st!)!.map((f, i) => fset(oself('self'), f, v0.args![i]));
+      }
+      if (curCls && (v0.t === 'new' || v0.t === 'obj')) fail(ctorMode ? `en new se crea un solo objeto, el que se regresa` : `en estos ejercicios los métodos no crean otros objetos ${v0.st}`, v0.tok);
       needCopy(v0, v0.tok);
       const vr = declare(name, 'obj', mut, nt, true); vr.st = v0.st;
       return [v0.t === 'new' ? sdecl(v0.st!, vr.id, v0.args!) : scopy(v0.st!, vr.id, v0.o!, true)];
@@ -1060,6 +1164,8 @@ export function parseRust(src: string): Parsed {
     const vr = lookup(x.name!)!;
     if (vr.t === 'obj' || vr.t === 'sarr') {
       if (vr.ref) return;
+      if (!vr.mut && vr.self === 'self') fail(`${cur.name} recibe &self, que solo lee el objeto: para cambiar ${x.f ? `self.${x.f}` : 'el objeto'}, recibe &mut self`, tok);
+      if (!vr.mut && vr.self === 'new') fail(`${x.name} no se puede modificar: declárala con let mut ${x.name}`, tok);
       if (!vr.mut) {
         const prm = cur.params.find(q => q.name === x.name);
         fail(vr.t === 'sarr' ? (vr.slice ? `${x.name} es &[${vr.st}] (de solo lectura): para modificarlo, el parámetro debe ser &mut [${vr.st}]` : `${x.name} no se puede modificar: declara el arreglo con let mut ${x.name}`)
@@ -1084,7 +1190,7 @@ export function parseRust(src: string): Parsed {
       if (is(';')) {
         next();
         if (hasVal(v)) fail('este if produce un valor que no se usa: ¿falta return?', v.tok);
-        return { stmts: lowerV(v, x => (x.e.k === 'call' ? [exec(x.e.f, ...x.e.args)] : [])) };
+        return { stmts: lowerV(v, x => asStmt(x)) };
       }
       return { val: v };
     }
@@ -1101,6 +1207,13 @@ export function parseRust(src: string): Parsed {
       return { stmts: [{ k: 'while', c: bin('==', int(0), int(0)), body }] };
     }
     if (is('for')) return { stmts: forStmt() };
+    if (is('return') && ctorMode) {
+      next();
+      const x = expr();
+      if (!is('}')) expect(';', ' al final de return'); else if (is(';')) next();
+      ctorRet = true;
+      return { stmts: [...ctorResult(x), ret()] };
+    }
     if (is('return')) {
       next();
       if (is(';') || is('}')) { if (is(';')) next(); if (cur.ret !== 'void') fail(`${cur.name} debe devolver un valor: return seguido de una expresión`, t); return { stmts: [ret()] }; }
@@ -1183,32 +1296,56 @@ export function parseRust(src: string): Parsed {
     }
     if (is(';')) {
       next();
-      if (x.e.k === 'call') return { stmts: [exec(x.e.f, ...x.e.args)] };
+      if (x.e.k === 'call' || x.e.k === 'mcall') return { stmts: asStmt(x) };
       return fail('esta instrucción no hace nada: se esperaba una asignación, una llamada o println!', t);
     }
     if (is('}')) {
-      if (x.e.k === 'call' && x.t === 'void') return { stmts: [exec(x.e.f, ...x.e.args)] };
+      if ((x.e.k === 'call' || x.e.k === 'mcall') && x.t === 'void') return { stmts: asStmt(x) };
       return { val: x };
     }
     return fail(`falta «;» al final de la instrucción (y hay ${what(peek())})`, peek());
   };
 
-  const funcs: Func[] = defs.map(d => {
+  /** Lo que regresa new: el objeto nuevo (la variable que lo guarda) o un literal con sus campos. */
+  const ctorResult = (x: E): Stmt[] => {
+    const cd = curCls!;
+    if (x.t === 'new' && x.st === cd.name) {
+      if (ctorMade) fail(`new ya creó el objeto: regresa esa variable`, x.tok);
+      ctorMade = true;
+      return structs.get(cd.name)!.map((f, i) => fset(oself('self'), f, x.args![i]));
+    }
+    // La variable con el objeto nuevo (su referencia es el objeto de new; el bloque ya se cerró al leer el final).
+    if (x.t === 'obj' && x.lv === 'var' && x.o?.via === 'self') return [];
+    return fail(`new regresa el objeto nuevo: ${cd.name} { ${structs.get(cd.name)!.map(f => `${f}: …`).join(', ')} } o la variable que lo guarda`, x.tok);
+  };
+  let ctorMode = false, ctorMade = false, ctorRet = false;
+  const build = (d: Def, self: 'ref' | 'mut' | null | undefined): Func => {
     cur = d.sig; curInfo = { loops: false, calls: new Set() }; info.set(d.sig.name, curInfo);
     names = new Set(d.sig.params.map(q => q.name)); locals = []; charLocals = []; temps = 0; loopDepth = 0;
     scopes = [new Map(d.sig.params.map(q => [q.name, (q.st ? { id: q.name, t: q.t === 'starr' ? 'sarr' : 'obj', mut: q.mut, init: true, st: q.st, ...(q.t === 'starr' ? { slice: true } : {}), ...(q.t === 'stref' ? { ref: true } : {}) }
       : { id: q.name, t: q.t === 'str' ? 'text' : q.t, mut: q.mut, init: true, ...(q.t === 'arr' || q.t === 'mat' ? { slice: true } : {}) }) as Var]))];
+    if (self) { scopes[0].set('self', { id: 'self', t: 'obj', mut: self === 'mut', init: true, st: curCls!.name, self: 'self' }); names.add('self'); }
+    ctorMode = self === null; ctorMade = false; ctorRet = false;
     p = d.body;
     const b = block();
     let body = b.stmts;
-    if (b.val) {
+    if (ctorMode) {
+      // new: la expresión final es el objeto nuevo.
+      if (b.val) {
+        if ('then' in b.val) fail('new termina regresando el objeto nuevo (sin if)', b.val.tok);
+        body = [...body, ...ctorResult(b.val as E)];
+      }
+      if (!ctorMade) fail(`new debe crear el objeto: ${curCls!.name} { ${structs.get(curCls!.name)!.map(f => `${f}: …`).join(', ')} }`, d.sig.tok);
+      if (!b.val && !ctorRet) fail('new debe terminar regresando el objeto nuevo: escribe al final la variable que lo guarda (sin ;)', toks[p - 1]);
+      ctorMode = false;
+    } else if (b.val) {
       if (d.sig.ret === 'void') {
         if (hasVal(b.val)) fail(`${d.sig.name} no devuelve nada (no tiene -> i32): sobra el valor del final o falta «;»`, 'then' in b.val ? b.val.tok : b.val.tok);
-        body = [...body, ...lowerV(b.val, x => (x.e.k === 'call' ? [exec(x.e.f, ...x.e.args)] : []))];
+        body = [...body, ...lowerV(b.val, x => asStmt(x))];
       } else {
         // La expresión final (sin ;) es el valor que devuelve la función.
         body = [...body, ...lowerV(b.val, x => {
-          if (x.t === 'void') return x.e.k === 'call' ? [exec(x.e.f, ...x.e.args)] : [];
+          if (x.t === 'void') return asStmt(x);
           assignable(d.sig.ret as Scalar, x, x.tok);
           return [ret(x.e)];
         })];
@@ -1223,8 +1360,22 @@ export function parseRust(src: string): Parsed {
       ...(charLocals.length ? [{ k: 'decl', t: 'char', vars: charLocals.map(name => ({ name })) } as Stmt] : []),
     ];
     return fn(d.sig.name, d.sig.ret === 'void' ? 'void' : 'int', ps, [...decls, ...body]);
-  });
+  };
+  const funcs: Func[] = defs.map(d => build(d, undefined));
+  const classes = new Map<string, ClassInfo>();
+  for (const cd of cdefs) {
+    curCls = cd;
+    const ctor = cd.ctor ? { ...build(cd.ctor, null), name: cd.name } : undefined;
+    const methods = cd.methods.map(m => build(m, m.self));
+    classes.set(cd.name, {
+      def: { name: cd.name, fields: structs.get(cd.name)!, cls: true, self: 'self', priv: true, methods, ...(ctor ? { ctor } : {}) },
+      pub: pubF.get(cd.name) ?? [],
+      sigs: new Map(cd.methods.map(m => [m.sig.name, { ret: m.sig.ret, n: m.sig.params.length, mut: m.self === 'mut' }])),
+      ctor: cd.ctor ? cd.ctor.sig.params.length : null, line: cd.tok.line, hidden: cd.hidden,
+    });
+  }
+  curCls = null;
   for (const b of used) funcs.push(BUILTIN[b]);
   const outSigs = new Map([...sigs].map(([k, s]) => [k, { name: s.name, ret: s.ret, params: s.params.map(q => ({ t: q.t, name: q.name, ...(q.cols ? { cols: q.cols } : {}), ...(q.st ? { st: q.st } : {}) })), tok: s.tok }]));
-  return { funcs, sigs: outSigs as unknown as Parsed['sigs'], info, structs, links: new Map() };
+  return { funcs, sigs: outSigs as unknown as Parsed['sigs'], info, structs, links: new Map(), ...(opts.classes ? { classes } : {}) };
 }

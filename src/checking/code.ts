@@ -9,7 +9,9 @@ import { parsePython } from '../domain/programming/parse-py';
 import { parseRust } from '../domain/programming/parse-rs';
 import { callText, caseText, fileSections, isTreeSt, runTest, rustSignature } from '../domain/programming/harness';
 import { ioParts, signature } from '../domain/programming/writing/lib';
-import { HeapError, InvalidProgram } from '../domain/programming/lang';
+import { HeapError, InvalidProgram, ObjError } from '../domain/programming/lang';
+import { methodIn, opText, runClassTest } from '../domain/programming/harness';
+import { ctorSig, methodSig, modName, type ClassLang } from '../domain/programming/class-text';
 import { normalizeOutput } from './output';
 
 const LANG_NAME: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java', py: 'Python', rs: 'Rust' };
@@ -86,6 +88,7 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
   const l0 = lang0 === 'rust' ? 'rs' : lang0 === 'python' ? 'py' : lang0;
   const lang: CodeLang = l0 === 'cpp' || l0 === 'java' || l0 === 'py' || l0 === 'rs' ? l0 : 'c';
   const code = src.replace(/\r\n?/g, '\n');
+  if (spec.cls) return checkClass(spec, code, lang);
   if (!code.trim()) return { status: 'error', message: `Escribe la función ${spec.fn} en ${LANG_NAME[lang]}.` };
   let p: Parsed;
   try {
@@ -207,6 +210,116 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
   if (spec.recursion) { const issue = recursionIssue(p, spec.fn); if (issue) return { status: 'partial', message: `Pasa las ${total} pruebas, pero ${issue}.` }; }
   if (leak) return { status: 'partial', message: `Pasa las ${total} pruebas, pero pierde memoria: con \`${leak}\` queda un nodo sin liberar al que ya no apunta nada (una fuga). Antes de soltar un nodo, libéralo con \`${lang === 'cpp' ? 'delete' : 'free'}\`.` };
   return { status: 'correct', message: total === 1 ? '¡Correcto! Tu función pasa la prueba.' : `¡Correcto! Tu función pasa las ${total} pruebas.` };
+}
+
+// ── Escritura de clases (0.70.0) ──────────────────────────────────────────────────────────────────
+// La clase se lee con el analizador de cada lenguaje (con opts.classes); se revisan el constructor, los métodos (nombre,
+// parámetros, lo que regresan) y los atributos, y después cada prueba crea objetos y llama a sus métodos.
+
+/** «Cuenta a(50); a.retira(80); a.getSaldo()»: los pasos hasta `k`, en el lenguaje del alumno. */
+const stepsText = (spec: CodeSpec, ops: NonNullable<CodeSpec['tests'][number]['ops']>, k: number, lang: ClassLang) =>
+  ops.slice(0, k + 1).map(op => opText(spec, op, lang)).join('; ');
+
+function objReason(e: ObjError, lang: ClassLang): string {
+  const f = e.field ?? '';
+  if (e.kind === 'unset') {
+    if (lang === 'py') return `usa \`self.${f}\` antes de crearlo (AttributeError): dale su valor en \`__init__\``;
+    return `usa el atributo \`${f}\` antes de darle un valor${lang === 'cpp' ? ' (en C++ tendría basura)' : ''}: dale su valor en el constructor`;
+  }
+  return e.message;
+}
+
+export function checkClass(spec: CodeSpec, code: string, lang0: CodeLang): CheckResult {
+  const cls = spec.cls!;
+  if (lang0 === 'c') return { status: 'error', message: `C no tiene clases: escribe ${cls.name} en C++, Java, Python o Rust.` };
+  const lang = lang0 as ClassLang;
+  if (!code.trim()) return { status: 'error', message: `Escribe la clase ${cls.name} en ${LANG_NAME[lang]}.` };
+  let p: Parsed;
+  try {
+    p = lang === 'py' ? parsePython(code, undefined, { classes: true }) : lang === 'rs' ? parseRust(code, { classes: true }) : parseProgram(code, lang, { classes: true });
+  } catch (e) {
+    if (e instanceof CodeError) return { status: 'error', message: `Error en la línea ${e.line}, columna ${e.col}: ${e.message}.`.replace(/\.\.$/, '.') };
+    throw e;
+  }
+  const ci = p.classes?.get(cls.name);
+  const kind = lang === 'rs' ? 'la estructura' : 'la clase';
+  if (!ci) {
+    const other = [...(p.classes?.keys() ?? [])][0];
+    return { status: 'error', message: other ? `${kind[0].toUpperCase()}${kind.slice(1)} se llama \`${cls.name}\`, no \`${other}\`: usa el nombre del código inicial.` : `No encuentro ${kind} \`${cls.name}\`${lang === 'rs' ? ' con su impl' : ''}: escríbela como en el código inicial.` };
+  }
+  // Los atributos: los del código inicial (en Python, self.__x; en los demás, con el mismo nombre).
+  const bare = (f: string) => (lang === 'py' ? f.replace(/^__/, '') : f);
+  const got = ci.def.fields.map(bare);
+  const missing = cls.fields.filter(f => !got.includes(f));
+  const where = lang === 'py' ? ' (créalo en `__init__` con `self.__' : '';
+  if (missing.length) return { status: 'error', message: `Falta el atributo \`${missing[0]}\`${where ? `${where}${missing[0]} = …\`)` : ' del código inicial'}.` };
+  const extra = got.filter(f => !cls.fields.includes(f));
+  if (extra.length) return { status: 'error', message: `${cls.name} no lleva el atributo \`${extra[0]}\`: sus atributos son ${cls.fields.map(f => `\`${f}\``).join(', ')}.` };
+  // El constructor.
+  const cs = ctorSig(cls, lang);
+  if (ci.ctor === null) return { status: 'error', message: `Falta el constructor: \`${cs}\`.` };
+  if (ci.ctor !== cls.ctor.length) return { status: 'error', message: `El constructor recibe ${cls.ctor.length === 0 ? 'ningún parámetro' : cls.ctor.length === 1 ? '1 parámetro' : `${cls.ctor.length} parámetros`}: \`${cs}\`.` };
+  const hidden = new Set(ci.hidden ?? []);
+  const hideWhy = lang === 'cpp' ? 'está en la sección `private:`; ponlo en `public:`' : lang === 'java' ? 'es `private`; quítale `private` (o hazlo `public`)' : lang === 'py' ? 'empieza con __ (es privado)' : `no es \`pub\`: fuera del mod ${modName(cls)} no se puede llamar; escribe \`pub fn\``;
+  if (hidden.has('#ctor')) return { status: 'error', message: `El constructor ${hideWhy}: las pruebas crean objetos con él.` };
+  // Los métodos.
+  for (const m of cls.methods) {
+    const name = methodIn(m.name, lang), want = methodSig(m, lang);
+    const sig = ci.sigs.get(name);
+    if (!sig) {
+      const near = [...ci.sigs.keys()].find(k => k.toLowerCase().replace(/_/g, '') === name.toLowerCase().replace(/_/g, ''));
+      return { status: 'error', message: near ? `El método se llama \`${name}\`, no \`${near}\`: \`${want}\`.` : `Falta el método \`${name}\`: \`${want}\`.` };
+    }
+    if (sig.n !== m.params.length) return { status: 'error', message: `\`${name}\` recibe ${m.params.length === 0 ? 'ningún parámetro' : m.params.length === 1 ? '1 parámetro' : `${m.params.length} parámetros`}: \`${want}\`.` };
+    if (m.ret === 'int' && sig.ret === 'void') return { status: 'error', message: lang === 'py' ? `\`${name}\` debe regresar el resultado con \`return\`.` : `\`${name}\` regresa un ${lang === 'rs' ? 'i32' : 'int'}: \`${want}\`.` };
+    if (m.ret === 'void' && sig.ret !== 'void' && lang !== 'py') return { status: 'error', message: `\`${name}\` no regresa nada: \`${want}\`.` };
+    if (m.ret === 'int' && sig.ret === 'bool' && (lang === 'java' || lang === 'rs')) return { status: 'error', message: `\`${name}\` regresa un ${lang === 'rs' ? 'i32' : 'int'}: \`${want}\`.` };
+    if (hidden.has(name)) return { status: 'error', message: `El método \`${name}\` ${hideWhy}: las pruebas lo llaman.` };
+  }
+  // Las pruebas.
+  let passed = 0, spaceOnly = 0;
+  let first: string | null = null;
+  for (const t of spec.tests) {
+    const ops = t.ops ?? [];
+    let out: string;
+    try {
+      out = runClassTest(ci.def, spec, t, true, lang, p.funcs).out;
+    } catch (e) {
+      if (e instanceof InvalidProgram && / termina sin return$/.test(e.message)) { first ??= `Con \`${stepsText(spec, ops, ops.length - 1, lang)}\`, \`${e.message.replace(/ termina sin return$/, '')}\` llega al final sin \`return\`: debe regresar su resultado.`; continue; }
+      const msg = e instanceof InvalidProgram ? runtimeReason(e.message, lang) : e instanceof ObjError ? objReason(e, lang) : e instanceof RangeError ? runtimeReason('recursión demasiado profunda', lang) : null;
+      if (msg === null) throw e;
+      first ??= `Con \`${stepsText(spec, ops, ops.length - 1, lang)}\` tu clase ${msg}.`;
+      continue;
+    }
+    const gotT = normalizeOutput(out), exp = normalizeOutput(t.expected);
+    if (gotT === exp) { passed++; continue; }
+    if (gotT.replace(/\s+/g, '') === exp.replace(/\s+/g, '')) spaceOnly++;
+    if (first) continue;
+    // La primera llamada que regresa otra cosa (cada llamada que se muestra imprime un renglón).
+    const el = exp.split('\n'), gl = gotT.split('\n');
+    const k = el.findIndex((x, i) => x !== gl[i]);
+    const shownAt = ops.map((op, i) => (op.show ? i : -1)).filter(i => i >= 0);
+    const at = shownAt[k < 0 ? el.length - 1 : k];
+    if (at === undefined || k < 0 || k >= gl.length && gotT.length > exp.length) { first = `Con \`${stepsText(spec, ops, ops.length - 1, lang)}\` lo que regresan los métodos debe ser \`${shown(exp)}\` y con tu clase es \`${shown(gotT)}\`.`; continue; }
+    const call = opText(spec, ops[at], lang);
+    first = gl[k] === undefined
+      ? `Con \`${stepsText(spec, ops, at, lang)}\`, \`${call}\` debe regresar \`${el[k]}\` y con tu clase no regresa nada.`
+      : `Con \`${stepsText(spec, ops, at, lang)}\`, \`${call}\` debe regresar \`${el[k]}\` y con tu clase regresa \`${gl[k]}\`.`;
+  }
+  const total = spec.tests.length;
+  if (passed < total) {
+    if (passed + spaceOnly === total) return { status: 'partial', message: `Casi: los valores son correctos, pero no los espacios o los saltos de línea. ${first}` };
+    // Lo que imprime un método se mezcla con lo que regresan: avisa si el método imprime en lugar de regresar.
+    return { status: 'wrong', message: `${first}\n\nPasa ${passed} de ${total} pruebas.` };
+  }
+  // Pasa todo: los atributos deben ser privados (encapsulamiento).
+  const pub = ci.pub.map(bare).filter(f => cls.fields.includes(f));
+  if (pub.length) {
+    const one = pub.length === 1, lo = one ? 'lo' : 'los';
+    const how = lang === 'cpp' ? `pon${lo} en la sección \`private:\`` : lang === 'java' ? `declára${lo} \`private\`` : lang === 'py' ? `escríbe${lo} con dos guiones bajos (\`self.__${pub[0]}\`)` : `pon${lo} dentro de \`mod ${modName(cls)}\` sin \`pub\` (y usa \`use ${modName(cls)}::${cls.name};\`)`;
+    return { status: 'partial', message: `Pasa las ${total} pruebas, pero ${one ? `el atributo \`${pub[0]}\` es público` : `los atributos ${pub.map(f => `\`${f}\``).join(', ')} son públicos`}: desde fuera de la clase se podría${one ? '' : 'n'} cambiar sin pasar por sus métodos. Para encapsular${lo}, ${how}.` };
+  }
+  return { status: 'correct', message: `¡Correcto! Tu clase pasa las ${total} pruebas.` };
 }
 
 setCodeChecker(checkCode);

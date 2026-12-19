@@ -268,6 +268,17 @@ encapsulamiento; la tercera (0.70.0), la escritura de clases calificada con caso
    - *Errores de encapsulamiento* (`en-errors`): el enunciado dice qué debería imprimir el programa y se elige su
      error: usa el atributo privado fuera de la clase (no compila; en Python, `AttributeError`), el setter no valida,
      el constructor guarda el valor sin el setter o el setter no guarda nada porque falta `this`; o ninguno.
+   - *Escribir una clase* (`en-write`, 0.70.0): el editor trae la clase con sus atributos privados y las firmas del
+     constructor y de los métodos, y el alumno escribe los cuerpos en C++, Java, Python o Rust (C no tiene clases).
+     Se verifica con siete pruebas que crean uno o dos objetos y llaman a sus métodos, comparando lo que regresan:
+     un contador, una cuenta y un rectángulo sin validación (básico y normal); las clases de arriba, con un setter
+     que valida y que usan el constructor y los demás métodos (intermedio); un reloj que da la vuelta, una alcancía
+     con capacidad y una cuenta que cuenta sus retiros, con métodos que regresan un resultado y cambian el objeto
+     (difícil). La verificación revisa el nombre de la clase, sus atributos, el constructor y cada método (nombre,
+     parámetros, lo que regresa y que se pueda llamar desde fuera: `public:`, sin `private`, `pub fn` dentro del
+     `mod`), ejecuta las pruebas e indica la primera llamada que regresa otra cosa; si todo pasa pero un atributo es
+     público, la respuesta queda casi correcta. Un atributo que se lee sin que el constructor le dé valor detiene la
+     prueba en C++ y en Python; en Java vale 0, como en el lenguaje.
 
 Cómo se escribe en cada lenguaje: en C++, `class` con `public:`, el constructor `Cuenta(int id, int saldo)` (con
 `this->saldo` solo donde un parámetro tapa al atributo) y los objetos `Cuenta a(1, 50);`; en Java, una clase con su

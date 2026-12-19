@@ -20,7 +20,7 @@
 // C, Nodo *sig; en C++, Nodo sig; en Java), apuntadores a nodos como variables, parámetros y valor de regreso,
 // NULL / nullptr / null, p->dato y p->sig (p.dato y p.sig en Java), malloc(sizeof(struct Nodo)) y free en C,
 // new Nodo{…} y delete en C++, new Nodo(…) en Java, y las comparaciones entre apuntadores.
-import { fld, obj, scopy, sdecl, type ORef } from './lang';
+import { fld, fset, mcall, mexec, obj, oself, scopy, sdecl, type ORef, type StructDef } from './lang';
 import { free, lset, nf, nset, NUL, pcmp, pdecl, pset, type PExpr } from './lang';
 import { bin, call, cast, ch, decl, exec, fn, inc, int, neg, not, print, ret, set, step, v, aset, astep, arr, zeros, at, type BinOp, type Expr, type Func, type Stmt, type ParamTy } from './lang';
 import { fclose, fopen, fprint, sbuf, type FMode } from './lang';
@@ -116,6 +116,23 @@ export interface Parsed {
   structs: Map<string, string[]>;
   /** enlaces de cada nodo (estructura con apuntadores a su mismo tipo) */
   links: Map<string, string[]>;
+  /** (0.70.0) clases con métodos (escritura de clases): nombre → la clase lista para ejecutarse y lo que se revisa */
+  classes?: Map<string, ClassInfo>;
+}
+
+/**
+ * Una clase que escribe el alumno (0.70.0): `def` es la estructura con su constructor y sus métodos (para ejecutarla con
+ * el intérprete); `pub`, los atributos que no son privados; `sigs`, lo que regresa cada método, cuántos parámetros
+ * recibe y (en Rust) si recibe &mut self; `ctor`, cuántos parámetros recibe el constructor (null si no tiene).
+ */
+export interface ClassInfo {
+  def: StructDef;
+  pub: string[];
+  sigs: Map<string, { ret: 'int' | 'bool' | 'void'; n: number; mut?: boolean }>;
+  ctor: number | null;
+  line: number;
+  /** El constructor («#ctor») y los métodos que no se pueden llamar desde fuera de la clase (private; en Rust, sin pub dentro del mod). */
+  hidden?: string[];
 }
 
 const BUILTIN: Record<string, Func> = {
@@ -156,7 +173,7 @@ export const pure = (e: Expr): boolean => {
   return Object.values(o).every(x => (x && typeof x === 'object' && 'k' in (x as object) ? pure(x as Expr) : true));
 };
 
-export function parseProgram(src: string, lang: SrcLang): Parsed {
+export function parseProgram(src: string, lang: SrcLang, opts: { classes?: boolean } = {}): Parsed {
   const toks = tokenize(src, lang);
   let p = 0;
   const peek = (k = 0) => toks[Math.min(p + k, toks.length - 1)];
@@ -226,6 +243,12 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
   // ── 1. Firmas: se leen todas antes de los cuerpos, para poder llamar a una función escrita más abajo ──
   interface Def { sig: Sig; body: number }
   const defs: Def[] = [];
+  // Clases con métodos (0.70.0, solo con opts.classes, en C++ y Java): sus atributos (int), el constructor (en C++, con
+  // su lista de inicialización, `init`) y los métodos; los cuerpos se leen después de las funciones.
+  interface MDef { sig: Sig; body: number; init?: number }
+  interface CDef { name: string; fields: string[]; pub: string[]; tok: Tok; ctor?: MDef; methods: MDef[]; hidden: string[] }
+  const cdefs: CDef[] = [];
+  let curCls: CDef | null = null;
   const skipBlock = () => {
     const open = expect('{');
     let depth = 1;
@@ -376,6 +399,7 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       readThrows();
       skipBlock(); return;
     }
+    if (opts.classes && is('::')) fail('en estos ejercicios los métodos se escriben dentro de la clase, como en el código inicial', nameTok);
     if (!is('(')) fail(`se esperaba «(» después de ${name}: fuera de una función solo puede haber funciones`, peek());
     const params = readParams();
     const throws = readThrows();
@@ -489,7 +513,118 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       addStruct(name, fields, nameTok);
     } else if (ctor >= 0) fail(`la clase ${name} tiene constructor pero no campos`, nameTok);
   };
+  /** Los parámetros de un método o constructor son int (o boolean). */
+  const intParams = (ps: Sig['params'], t: Tok) => { for (const q of ps) if (q.t !== 'int' && q.t !== 'bool') fail(`en estos ejercicios los parámetros de los métodos son int (${q.name} no lo es)`, t); };
+  /** Un miembro de una clase con métodos: atributo int, constructor o método (con su cuerpo dentro de la clase). */
+  const member = (cd: CDef, pub: boolean) => {
+    const t0 = peek();
+    if (is(cd.name) && is('(', 1)) {
+      const ct = next();
+      if (cd.ctor) fail(`la clase ${cd.name} tiene dos constructores: en estos ejercicios tiene uno, el del código inicial`, ct);
+      const params = readParams(); intParams(params, ct);
+      let init: number | undefined;
+      if (!java && is(':')) {
+        // Lista de inicialización: Cuenta(int s) : saldo(0) { … }
+        next(); init = p;
+        while (!is('{')) { if (peek().t === 'eof' || is(';')) fail('se esperaba «{» con el cuerpo del constructor', peek()); next(); }
+      }
+      if (java && is('throws')) fail('el constructor no lanza excepciones en estos ejercicios', peek());
+      if (!is('{')) fail('se esperaba «{» con el cuerpo del constructor');
+      cd.ctor = { sig: { name: cd.name, ret: 'void', params, tok: ct }, body: p, ...(init !== undefined ? { init } : {}) };
+      if (!pub) cd.hidden.push('#ctor');
+      skipBlock(); return;
+    }
+    if (is('~')) fail('en estos ejercicios la clase no lleva destructor', t0);
+    if (is('void') && is(cd.name, 1) && is('(', 2)) fail(`el constructor no lleva tipo: se escribe ${cd.name}(…), sin void`, t0);
+    if (is('int') && peek(1).t === 'id' && !is('(', 2)) {
+      next();
+      for (;;) {
+        const ft = peek(); const f = ident('el nombre del atributo');
+        if (cd.fields.includes(f)) fail(`el atributo ${f} está repetido`, ft);
+        if (is('[')) fail('en estos ejercicios los atributos son int (sin arreglos)', peek());
+        if (is('=')) fail('el atributo no lleva valor inicial aquí: se lo da el constructor', peek());
+        cd.fields.push(f); if (pub) cd.pub.push(f);
+        if (is(',')) { next(); continue; }
+        break;
+      }
+      expect(';', ' después del atributo');
+      return;
+    }
+    if ((isType() || noType() || stAt()) && peek(1).t === 'id' && !is('(', 2)) fail(`${t0.v}: en estos ejercicios los atributos son int`, t0);
+    const rt = readType('al inicio del método');
+    if (word === 'char') fail('en estos ejercicios los métodos regresan int, boolean o void', t0);
+    const nt = peek();
+    const name = ident('el nombre del método');
+    if (!is('(')) fail(`se esperaba «(» después de ${name}`, peek());
+    const params = readParams(); intParams(params, nt);
+    if (!java && is('const')) next();
+    if (java && is('throws')) fail('los métodos no lanzan excepciones en estos ejercicios', peek());
+    if (is(';')) fail(`escribe el cuerpo de ${name} dentro de la clase, entre llaves`, nt);
+    if (!is('{')) fail(`se esperaba «{» con el cuerpo de ${name}`);
+    if (cd.methods.some(m => m.sig.name === name)) fail(`el método ${name} está definido dos veces`, nt);
+    cd.methods.push({ sig: { name, ret: rt, params, tok: t0 }, body: p });
+    if (!pub) cd.hidden.push(name);
+    skipBlock();
+  };
+  const addClass = (cd: CDef) => {
+    if (cdefs.some(x => x.name === cd.name)) fail(`la clase ${cd.name} está definida dos veces`, cd.tok);
+    cdefs.push(cd);
+  };
+  /** class Cuenta { private: int saldo; public: Cuenta(int s) { … } int getSaldo() { … } … }; (C++) */
+  const cppClass = () => {
+    const t0 = expect('class');
+    const nameTok = peek(); const name = ident('el nombre de la clase');
+    if (is(':')) fail('en estos ejercicios las clases no heredan', peek());
+    expect('{', ` con los atributos y métodos de ${name}`);
+    const cd: CDef = { name, fields: [], pub: [], tok: nameTok, methods: [], hidden: [] };
+    let pub = false;
+    while (!is('}')) {
+      if (peek().t === 'eof') fail(`falta cerrar la llave de la clase ${name}`, t0);
+      if ((is('public') || is('private') || is('protected')) && is(':', 1)) { pub = next().v === 'public'; next(); continue; }
+      if (is('public') || is('private') || is('protected')) fail(`en C++ el acceso se escribe como etiqueta, con dos puntos: ${peek().v}:`, peek());
+      if (is('static')) fail('en estos ejercicios los miembros de la clase no son static', peek());
+      member(cd, pub);
+    }
+    next();
+    expect(';', ` después de la llave de la clase ${name}`);
+    addClass(cd);
+  };
+  /**
+   * Una clase de Java con métodos (escritura de clases): sus atributos, su constructor y sus métodos. Los métodos static
+   * (como main, en la clase Main) se leen como funciones; una clase sin atributos ni constructor ni métodos no es
+   * la clase del ejercicio.
+   */
+  const javaOClass = () => {
+    const t0 = expect('class');
+    const nameTok = peek(); const name = ident('el nombre de la clase');
+    if (is('extends') || is('implements')) fail('en estos ejercicios las clases no heredan', peek());
+    expect('{');
+    const cd: CDef = { name, fields: [], pub: [], tok: nameTok, methods: [], hidden: [] };
+    while (!is('}')) {
+      if (peek().t === 'eof') fail(`falta cerrar la llave de la clase ${name}`, t0);
+      const save = p;
+      const mods = new Set<string>();
+      while (peek().t === 'id' && MODS.has(peek().v)) mods.add(next().v);
+      if (is('class')) { javaOClass(); continue; }
+      if (mods.has('static')) {
+        if (cd.fields.length || cd.ctor || cd.methods.length) fail(`los métodos de ${name} no son static: se llaman sobre un objeto`, peek());
+        p = save; readDef(); continue;
+      }
+      if (mods.has('final') && is('int')) fail('en estos ejercicios los atributos no son final: cambian con los métodos', peek());
+      member(cd, !mods.has('private'));
+    }
+    next();
+    if (cd.fields.length || cd.ctor || cd.methods.length) addClass(cd);
+  };
   while (peek().t !== 'eof') {
+    if (opts.classes && java) {
+      if (is('import')) { const it = next(); while (!is(';')) { if (peek().t === 'eof') fail('falta «;» después de import', it); next(); } next(); continue; }
+      const save = p;
+      while (peek().t === 'id' && MODS.has(peek().v)) next();
+      if (is('class')) { javaOClass(); continue; }
+      p = save; readDef(); continue;
+    }
+    if (opts.classes && lang === 'cpp' && is('class')) { cppClass(); continue; }
     if (java) {
       // import java.io.*; import java.util.Scanner; (lo que usa el programa completo; las pruebas ya lo tienen)
       if (is('import')) { const it = next(); while (!is(';')) { if (peek().t === 'eof') fail('falta «;» después de import', it); next(); } next(); continue; }
@@ -503,7 +638,8 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     readDef();
   }
   for (const d of defs) for (const q of d.sig.params) if (q.st && !structs.has(q.st)) fail(`falta la definición de ${java ? 'la clase' : 'struct'} ${q.st} (está en el código inicial)`, d.sig.tok);
-  if (!defs.length) fail('no hay ninguna función: escribe la función que pide el enunciado', toks[0]);
+  if (opts.classes && !cdefs.length) fail('no hay ninguna clase: escribe la clase que pide el enunciado (está en el código inicial)', toks[0]);
+  if (!defs.length && !opts.classes) fail('no hay ninguna función: escribe la función que pide el enunciado', toks[0]);
   const sigs = new Map(defs.map(d => [d.sig.name, d.sig]));
 
   // ── 2. Cuerpos ──
@@ -632,7 +768,26 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     // toupper/tolower dan un carácter (en C, su código como int; se guarda igual en una variable char).
     return r.bool ? { e: r.e, t: 'bool', tok } : { e: cast('char', r.e), t: 'int', tok, ch: true };
   };
+  /** Un atributo del objeto del método actual (saldo, this->saldo, this.saldo). */
+  const selfField = (f: string, tok: Tok): E => {
+    if (is('.') || is('->') || is('[')) fail(`${f} es un atributo int`, peek());
+    const o = oself('this');
+    return { e: fld(o, f), t: 'int', tok, name: f, lv: 'fld', o, f };
+  };
+  /** Llamada a otro método del mismo objeto: setSaldo(x), this->setSaldo(x), this.setSaldo(x). */
+  const methodCall = (m: string, tok: Tok): E => {
+    const cd = curCls!;
+    if (m === cd.name) fail('el constructor no se llama desde un método', tok);
+    const md = cd.methods.find(x => x.sig.name === m);
+    if (!md) fail(sigs.has(m) ? `${m} es una función, no un método de ${cd.name}` : `${cd.name} no tiene el método ${m}${cd.methods.length ? ` (sus métodos son ${cd.methods.map(x => x.sig.name).join(', ')})` : ''}`, tok);
+    const sig = md!.sig;
+    const as = args();
+    if (as.length !== sig.params.length) fail(`${m} recibe ${sig.params.length} ${sig.params.length === 1 ? 'argumento' : 'argumentos'} y se llama con ${as.length}`, tok);
+    as.forEach((x, i) => assignable(sig.params[i].t as 'int' | 'bool', x, x.tok));
+    return { e: mcall(oself('this'), m, ...as.map(x => x.e)), t: sig.ret === 'void' ? 'void' : sig.ret as 'int' | 'bool', tok };
+  };
   const callExpr = (name: string, tok: Tok): E => {
+    if (curCls && !sigs.has(name) && is('(')) return methodCall(name, tok);
     if (!sigs.has(name)) {
       if (lang === 'c' && name === 'strlen') {
         if (!/#include\s*<string\.h>/.test(src)) fail('strlen necesita #include <string.h>', tok);
@@ -818,10 +973,21 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       }
       if (t.v === 'new' && java && stNames.has(peek(1).v)) fail(`new ${peek(1).v}(…) solo se usa al declarar una variable o al asignar la estructura completa: ${peek(1).v} q = new ${peek(1).v}(…); o g[i] = new ${peek(1).v}(…);`, t);
       if (t.v === 'new') fail(java ? 'new int[…] solo se usa al declarar un arreglo: int[] b = new int[5];' : 'new no se admite en estos ejercicios', t);
+      if (t.v === 'this' && lang !== 'c') {
+        if (!curCls) fail('this solo se usa dentro de los métodos de una clase', t);
+        next();
+        if (java ? !is('.') : !is('->')) fail(java ? 'en Java se escribe this.atributo o this.metodo(…)' : is('.') ? 'en C++ this es un apuntador: se escribe this->atributo' : 'this se usa como this->atributo o this->metodo(…)', peek());
+        next();
+        const nt = peek(); const n = ident('un atributo o un método');
+        if (is('(')) return methodCall(n, nt);
+        if (!curCls!.fields.includes(n)) fail(`${curCls!.name} no tiene el atributo ${n} (sus atributos son ${curCls!.fields.join(', ')})`, nt);
+        return selfField(n, t);
+      }
       if (types[t.v] || noType()) fail(`no se esperaba el tipo ${t.v} aquí`, t);
       next();
       if (is('(') || (java && (t.v === 'Math' || t.v === 'Character') && is('.')) || (!java && t.v === 'std' && is('::'))) return callExpr(t.v, t);
       const kind = lookup(t.v);
+      if (!kind && curCls?.fields.includes(t.v)) return selfField(t.v, t);
       if (!kind) fail(sigs.has(t.v) ? `${t.v} es una función: llámala con paréntesis, como ${t.v}(…)` : `la variable ${t.v} no está declarada`, t);
       if (kind === 'str') return strUse(t);
       if (fileKind(kind)) return fileExpr(t);
@@ -1563,6 +1729,7 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
       }));
     }
     if (x.e.k === 'call') return exec(x.e.f, ...x.e.args);
+    if (x.e.k === 'mcall') return mexec(x.e.o, x.e.m, ...x.e.args);
     if (x.t === 'ptr' && x.pe?.k === 'pcall' && !x.lv) return exec(x.pe.f, ...x.pe.args);
     return fail('esta instrucción no hace nada: se esperaba una asignación, un incremento o una llamada', t);
   };
@@ -1679,6 +1846,42 @@ export function parseProgram(src: string, lang: SrcLang): Parsed {
     if (d.sig.ret === 'ptr') return { ...fn(d.sig.name, 'void', ps, body), ret: 'P' as const, rst: d.sig.rst };
     return fn(d.sig.name, d.sig.ret === 'void' ? 'void' : 'int', ps, body);
   });
+  // Las clases (0.70.0): cada constructor y método se lee como una función cuyo objeto es `this`.
+  const classes = new Map<string, ClassInfo>();
+  for (const cd of cdefs) {
+    curCls = cd;
+    const mk = (m: MDef): Func => {
+      cur = m.sig; curInfo = { loops: false, calls: new Set() };
+      scopes = [new Map(m.sig.params.map((q): [string, Kind] => [q.name, q.t as Kind]))];
+      vst = new Map();
+      const pre: Stmt[] = [];
+      if (m.init !== undefined) {
+        // Lista de inicialización: cada atributo con su valor, antes del cuerpo.
+        p = m.init;
+        for (;;) {
+          const ft = peek(); const f = ident('un atributo');
+          if (!cd.fields.includes(f)) fail(`${cd.name} no tiene el atributo ${f}`, ft);
+          const close = is('{') ? '}' : ')';
+          if (!is('(') && !is('{')) fail(`se esperaba el valor de ${f} entre paréntesis: ${f}(valor)`, peek());
+          next(); const x = expr(); assignable('int', x, x.tok); expect(close);
+          pre.push(fset(oself('this'), f, x.e));
+          if (!is(',')) break;
+          next();
+        }
+      }
+      p = m.body;
+      const body = block(true);
+      return fn(m.sig.name, m.sig.ret === 'void' ? 'void' : 'int', m.sig.params.map((q): [ParamTy, string] => ['int', q.name]), [...pre, ...body]);
+    };
+    const ctor = cd.ctor ? mk(cd.ctor) : undefined;
+    const methods = cd.methods.map(mk);
+    classes.set(cd.name, {
+      def: { name: cd.name, fields: cd.fields, cls: true, self: 'this', priv: true, methods, ...(ctor ? { ctor } : {}) },
+      pub: cd.pub, sigs: new Map(cd.methods.map(m => [m.sig.name, { ret: m.sig.ret as 'int' | 'bool' | 'void', n: m.sig.params.length }])),
+      ctor: cd.ctor ? cd.ctor.sig.params.length : null, line: cd.tok.line, hidden: cd.hidden,
+    });
+  }
+  curCls = null;
   for (const b of used) funcs.push(BUILTIN[b]);
-  return { funcs, sigs, info, structs, links };
+  return { funcs, sigs, info, structs, links, ...(opts.classes ? { classes } : {}) };
 }

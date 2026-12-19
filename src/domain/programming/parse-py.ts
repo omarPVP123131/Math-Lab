@@ -27,10 +27,10 @@
 // Una variable de texto se guarda como una lista de piezas (BUF lugares) y su longitud (__n_nombre): cada
 // cadena fija ocupa un lugar con su número en la tabla de piezas de la función; un número ocupa dos (la
 // marca -1 y el valor). Al imprimirla, un ciclo recorre las piezas e imprime cada una.
-import { fld, scopy, sdecl, type ORef } from './lang';
+import { fld, mcall, mexec, oself, scopy, sdecl, type ORef } from './lang';
 import { lset, nf, nset, NUL, pcmp, pdecl, pset, type PExpr } from './lang';
 import { bin, call, cast, ch, decl, exec, fn, int, neg, not, print, ret, set, v, aset, arr, at, type BinOp, type Expr, type Func, type Stmt, type ParamTy } from './lang';
-import { CodeError, charFn, type Parsed } from './parse';
+import { CodeError, charFn, type ClassInfo, type Parsed } from './parse';
 import { fclose, fopen, fprint, sbuf, type FLine, type FMode } from './lang';
 
 interface Tok { t: 'id' | 'num' | 'str' | 'fstr' | 'op' | 'nl' | 'indent' | 'dedent' | 'eof'; v: string; line: number; col: number }
@@ -149,7 +149,7 @@ const KEYWORDS = new Set(['def', 'return', 'if', 'elif', 'else', 'while', 'for',
  * `kinds`: tipo de cada parámetro de la función pedida ('int' o 'arr'), que en Python no se escribe; sin él
  * se deduce del uso (una lista se indexa, se mide con len o se recorre).
  */
-export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 'arr' | 'str' | 'mat' | 'st' | 'starr' | 'nptr')[]; st?: (string | undefined)[]; links?: Record<string, string[]> }): Parsed {
+export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 'arr' | 'str' | 'mat' | 'st' | 'starr' | 'nptr')[]; st?: (string | undefined)[]; links?: Record<string, string[]> }, opts: { classes?: boolean } = {}): Parsed {
   const toks = tokenize(src);
   let p = 0;
   const peek = (k = 0) => toks[Math.min(p + k, toks.length - 1)];
@@ -266,9 +266,82 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     if (structs.has(name)) fail(`la clase ${name} está definida dos veces`, t0);
     structs.set(name, fields);
   };
+  // Clases con métodos (0.70.0, solo con opts.classes): __init__ y los métodos, cada uno con self como primer parámetro;
+  // los atributos son los que se crean con self.x = … (los privados empiezan con dos guiones bajos, self.__x).
+  interface CDef { name: string; fields: string[]; tok: Tok; ctor?: Def; methods: Def[] }
+  const cdefs: CDef[] = [];
+  let curCls: CDef | null = null;
+  const pyOClass = () => {
+    const t0 = next();
+    const nameTok = peek();
+    const name = ident('el nombre de la clase');
+    if (is('(')) { next(); if (is('object')) next(); if (!is(')')) fail('en estos ejercicios las clases no heredan', peek()); next(); }
+    expect(':', ' al final de la línea de class');
+    if (peek().t !== 'nl') fail('el cuerpo de la clase va en las líneas siguientes, con sangría');
+    next();
+    if (peek().t !== 'indent') fail(`se esperaba el cuerpo de ${name} con sangría`);
+    next();
+    if (cdefs.some(c => c.name === name)) fail(`la clase ${name} está definida dos veces`, t0);
+    const cd: CDef = { name, fields: [], tok: nameTok, methods: [] };
+    while (peek().t !== 'dedent' && peek().t !== 'eof') {
+      if (peek().t === 'nl') { next(); continue; }
+      if (is('@')) fail('en estos ejercicios no se usan decoradores (@property, @staticmethod): escribe métodos normales, como en el código inicial', peek());
+      if (!is('def')) fail(peek().t === 'id' && is('=', 1) ? 'los atributos se crean en __init__, con self.atributo = valor' : `dentro de la clase solo van sus métodos (def …), con sangría`, peek());
+      const dt = next();
+      const mt = peek(); const m = ident('el nombre del método');
+      expect('(', ` después de ${m}`);
+      if (!is('self')) fail(`el primer parámetro de ${m} es self`, peek());
+      next();
+      const params: Sig['params'] = [];
+      while (is(',')) {
+        next(); const pt = peek(); const pn = ident('el nombre del parámetro');
+        if (pn === 'self') fail('self va una sola vez, como primer parámetro', pt);
+        if (is(':')) { next(); skipType(); }
+        if (is('=')) fail('los parámetros con valor por omisión no se admiten', peek());
+        if (params.some(x => x.name === pn)) fail(`el parámetro ${pn} está repetido`, pt);
+        params.push({ t: 'int', name: pn });
+      }
+      expect(')');
+      if (is('->')) { next(); if (is('None')) next(); else skipType(); }
+      expect(':', ' al final de la línea de def');
+      if (peek().t !== 'nl') fail(`el cuerpo de ${m} va en las líneas siguientes, con sangría`);
+      next();
+      if (peek().t !== 'indent') fail(`se esperaba el cuerpo de ${m} con sangría`);
+      const body = p;
+      skipBlock();
+      const d: Def = { sig: { name: m, ret: 'void', params, tok: dt }, body, end: p };
+      // Regresa un valor si algún return lleva expresión.
+      for (let k = body; k < p; k++) if (toks[k].t === 'id' && toks[k].v === 'return' && toks[k + 1] && toks[k + 1].t !== 'nl') d.sig.ret = 'int';
+      if (m === '__init__') {
+        if (cd.ctor) fail(`${name} tiene dos __init__`, mt);
+        if (d.sig.ret !== 'void') fail('__init__ no regresa nada (sin return con valor)', mt);
+        cd.ctor = d;
+      } else {
+        if (cd.methods.some(x => x.sig.name === m)) fail(`el método ${m} está definido dos veces`, mt);
+        if (m.startsWith('__') && m.endsWith('__')) fail(`${m} no se admite en estos ejercicios: escribe los métodos del código inicial`, mt);
+        cd.methods.push(d);
+      }
+    }
+    if (peek().t === 'dedent') next();
+    // Los atributos: los que se crean con self.x = … (primero los de __init__, en orden).
+    for (const d of [...(cd.ctor ? [cd.ctor] : []), ...cd.methods]) {
+      for (let k = d.body; k + 3 < d.end; k++) {
+        if (toks[k].t === 'id' && toks[k].v === 'self' && toks[k + 1].v === '.' && toks[k + 2].t === 'id' && toks[k + 3].v === '=' && ['nl', 'indent', 'dedent'].includes(toks[k - 1]?.t)) {
+          const f = toks[k + 2].v;
+          if (cd.methods.some(x => x.sig.name === f)) fail(`${f} es un método: un atributo necesita otro nombre`, toks[k + 2]);
+          if (!cd.fields.includes(f)) {
+            if (d !== cd.ctor) fail(`el atributo ${f} se crea en ${d.sig.name}: todos los atributos se crean en __init__`, toks[k + 2]);
+            cd.fields.push(f);
+          }
+        }
+      }
+    }
+    cdefs.push(cd);
+  };
   while (peek().t !== 'eof') {
     if (peek().t === 'nl') { next(); continue; }
     if (peek().t === 'indent') fail('sangría inesperada: las funciones empiezan sin sangría');
+    if (opts.classes && is('class')) { pyOClass(); continue; }
     if (is('import') || is('from')) fail('en estos ejercicios no se usa import', peek());
     if (is('class')) { pyClass(); continue; }
     if (!is('def')) { skipStatement(); continue; }
@@ -298,7 +371,8 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     skipBlock();
     defs.push({ sig: { name, ret: 'void', params, tok: t0 }, body, end: p });
   }
-  if (!defs.length) fail('no hay ninguna función: escribe la función que pide el enunciado (def …)', toks[0]);
+  if (opts.classes && !cdefs.length) fail('no hay ninguna clase: escribe la clase que pide el enunciado (está en el código inicial)', toks[0]);
+  if (!defs.length && !opts.classes) fail('no hay ninguna función: escribe la función que pide el enunciado (def …)', toks[0]);
   const sigs = new Map(defs.map(d => [d.sig.name, d.sig]));
   // Un parámetro es una lista si se indexa (a[i]), se mide (len(a)) o se recorre (for x in a); una función
   // devuelve un valor si tiene algún return con expresión.
@@ -685,6 +759,31 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     if (lit) segs.push({ lit });
     return segs;
   };
+  /** self.atributo (un entero) o self.metodo(…), dentro de un método. */
+  const selfUse = (t: Tok): E => {
+    const cd = curCls!;
+    next();
+    if (!is('.')) fail('self se usa con un atributo o un método: self.atributo o self.metodo(…)', peek());
+    next();
+    const nt = peek(); const n = ident('un atributo o un método');
+    const o = oself('self');
+    if (is('(')) {
+      if (n === '__init__') fail('__init__ no se llama desde un método', nt);
+      const md = cd.methods.find(x => x.sig.name === n);
+      if (!md) fail(`${cd.name} no tiene el método ${n}${cd.methods.length ? ` (sus métodos son ${cd.methods.map(x => x.sig.name).join(', ')})` : ''}`, nt);
+      const sig = md!.sig;
+      const as = args();
+      if (as.length !== sig.params.length) fail(`${n} recibe ${sig.params.length} ${sig.params.length === 1 ? 'argumento' : 'argumentos'} y se llama con ${as.length}`, nt);
+      as.forEach(x => needInt(x, 'un número'));
+      return { e: mcall(o, n, ...as.map(x => x.e)), t: sig.ret === 'void' ? 'void' : 'int', tok: t };
+    }
+    if (!cd.fields.includes(n)) {
+      const alt = cd.fields.find(f => f.replace(/^__/, '') === n.replace(/^__/, ''));
+      fail(alt ? `${cd.name} no tiene el atributo ${n}: se llama ${alt} (self.${alt})` : cd.methods.some(x => x.sig.name === n) ? `${n} es un método: llámalo con paréntesis, self.${n}(…)` : `${cd.name} no tiene el atributo ${n} (sus atributos son ${cd.fields.join(', ') || 'ninguno'}; se crean en __init__)`, nt);
+    }
+    if (is('.') || is('[')) fail(`${n} es un atributo entero`, peek());
+    return { e: fld(o, n), t: 'int', tok: t, name: `self.${n}`, lv: 'fld', o, f: n, pure: true };
+  };
   const primary = (): E => {
     const t = peek();
     let x: E;
@@ -703,6 +802,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       if (t.v === 'True' || t.v === 'False') { next(); return { e: int(t.v === 'True' ? 1 : 0), t: 'bool', tok: t, pure: true }; }
       if (t.v === 'None') { if (!links.size) fail('None no se admite: la función devuelve un número', t); next(); return { e: int(0), t: 'ptr', tok: t, pe: NUL, name: 'None', pure: true }; }
       if (KEYWORDS.has(t.v)) fail(`no se esperaba ${t.v} aquí`, t);
+      if (t.v === 'self' && curCls) return selfUse(t);
       next();
       if (t.v === 'str' && is('(')) {
         next(); const y = orExpr(); expect(')');
@@ -1376,10 +1476,11 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     }
     if ((is('+') && is('+', 1)) || (is('-') && is('-', 1))) fail('en Python no existen ++ ni --: usa x += 1 o x -= 1');
     if (x.e.k === 'call') { endLine(); return [exec(x.e.f, ...x.e.args)]; }
+    if (x.e.k === 'mcall') { endLine(); return [mexec(x.e.o, x.e.m, ...x.e.args)]; }
     return fail('esta instrucción no hace nada: se esperaba una asignación, una llamada o print', t);
   };
 
-  const funcs: Func[] = defs.map(d => {
+  const build = (d: Def): Func => {
     cur = d.sig; curInfo = { loops: false, calls: new Set() }; info.set(d.sig.name, curInfo);
     vars = new Map(); temps = 0; pieces = []; pending = [];
     vst = new Map(d.sig.params.filter(q => q.st).map(q => [q.name, q.st!]));
@@ -1403,7 +1504,23 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     const fbody = [...(locals.length ? [decl('int', ...locals)] : []), ...(chars.length ? [decl('char', ...chars)] : []), ...nodes, ...bufs, ...words, ...body];
     if (d.sig.ret === 'ptr') return { ...fn(d.sig.name, 'void', ps, fbody), ret: 'P' as const, rst: d.sig.rst };
     return fn(d.sig.name, d.sig.ret === 'void' ? 'void' : 'int', ps, fbody);
-  });
+  };
+  const funcs: Func[] = defs.map(build);
+  // Las clases (0.70.0): __init__ y cada método se leen como funciones cuyo objeto es self.
+  const classes = new Map<string, ClassInfo>();
+  for (const cd of cdefs) {
+    curCls = cd;
+    const ctor = cd.ctor ? { ...build(cd.ctor), name: cd.name } : undefined;
+    const methods = cd.methods.map(build);
+    classes.set(cd.name, {
+      def: { name: cd.name, fields: cd.fields, cls: true, self: 'self', priv: true, methods, ...(ctor ? { ctor } : {}) },
+      pub: cd.fields.filter(f => !f.startsWith('__')),
+      sigs: new Map(cd.methods.map(m => [m.sig.name, { ret: m.sig.ret === 'int' ? 'int' : 'void', n: m.sig.params.length }])),
+      ctor: cd.ctor ? cd.ctor.sig.params.length : null, line: cd.tok.line,
+      hidden: cd.methods.map(m => m.sig.name).filter(m => m.startsWith('__')),
+    });
+  }
+  curCls = null;
   for (const b of used) funcs.push(BUILTIN[b]);
-  return { funcs, sigs: sigs as unknown as Parsed['sigs'], info, structs, links };
+  return { funcs, sigs: sigs as unknown as Parsed['sigs'], info, structs, links, ...(opts.classes ? { classes } : {}) };
 }

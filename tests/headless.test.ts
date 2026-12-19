@@ -40,7 +40,7 @@ function officialInputs(ex: Exercise): Record<string, string> {
     case 'output': return { main: a.expected };
     case 'token': return { main: a.accept[0] };
     // Escritura de programas: la solución oficial, en un lenguaje distinto según la semilla.
-    case 'code': { const lang = (['c', 'cpp', 'java'] as const)[ex.seed % 3]; return { main: ex.steps.find(st => st.code)!.code![lang]!, lang }; }
+    case 'code': { const lang = a.cls ? (['cpp', 'java', 'py', 'rs'] as const)[ex.seed % 4] : (['c', 'cpp', 'java'] as const)[ex.seed % 3]; return { main: ex.steps.find(st => st.code)!.code![lang]!, lang }; }
     // Respuesta graficada: los puntos de la solución oficial, como los escribiría el alumno.
     case 'graph': return { main: handlesText(graphSolution(a)!) };
     // Contrapunto: el enunciado de la solución dice «Una solución: …»; se envía esa solución, nota por nota.

@@ -882,6 +882,7 @@ Temas: [Notación común](#notación-común) · [Álgebra de conjuntos](#álgebr
 
 - $\texttt{private}$ — **Atributo privado.** Atributo que solo usan el constructor y los métodos de su clase: fuera de ella, a.saldo no compila. Se escribe private en C++ y Java; en Python, self.__saldo (solo cambia el nombre, a _Cuenta__saldo); en Rust, la estructura va en un mod y el campo no lleva pub.
 - $\texttt{getSaldo(), setSaldo(x)}$ — **Getter y setter.** Métodos para leer (getter) y cambiar (setter) un atributo privado. El setter puede validar el valor: si no es válido, no lo guarda y el atributo se queda como estaba. En Python también se usa @property.
+- $\texttt{a = Cuenta(50); a.getSaldo()} \to \texttt{50}$ — **Prueba de una clase.** Al escribir una clase, cada prueba es una serie de pasos: crear objetos con el constructor y llamar a sus métodos. Después de la flecha va lo que regresan, en orden, las llamadas que se revisan (las de los getters y las de los métodos que regresan un resultado).
 
 ## Lectura en claves
 
