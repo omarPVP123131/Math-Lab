@@ -8,7 +8,7 @@
 // una lista de un elemento (a[0]), un apuntador a un arreglo es otro nombre de la misma lista y un objeto
 // se maneja por referencia (una copia se crea con el constructor).
 import { markAs, markFirst, mk, mkc } from './marks';
-import { decStr, declTypes, funcTypes, NO_BINARY, strVars, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
+import { decStr, declTypes, funcTypes, NO_BINARY, ownFields, strVars, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
 
 /** El programa no tiene una versión en Python con el mismo significado; `message` dice por qué. */
 export class NoPython extends Error {}
@@ -49,11 +49,14 @@ const charLit = (code: bigint) => { const ch = String.fromCharCode(Number(code))
 
 function oref(o: ORef): string {
   if (o.via === 'self') return 'self';
+  if (o.via === 'super') return 'super()';
   return o.i ? `${o.obj}[${py(o.i)}]` : o.obj;
 }
 /** Atributos privados (0.69.0): en Python se escriben con dos guiones bajos, self.__saldo. */
-let PRIV = new Set<string>();
-const fieldOf = (o: ORef, f: string) => `${oref(o)}.${PRIV.has(f) ? '__' : ''}${f}`;
+let PRIV = new Map<string, string>();
+const fieldOf = (o: ORef, f: string) => `${oref(o)}.${PRIV.get(f) ?? ''}${f}`;
+/** Llamada a un método; la del constructor de la base (0.71.0) es super().__init__(…). */
+const callPy = (o: ORef, m: string, args: Expr[]) => `${oref(o)}.${o.via === 'super' && m === o.obj ? '__init__' : m}(${args.map(py).join(', ')})`;
 const structOf = (st: string) => STRUCTS.get(st) ?? no(`estructura sin definir: ${st}`);
 const newObj = (st: string, o: ORef) => `${st}(${structOf(st).fields.map(f => fieldOf(o, f)).join(', ')})`;
 
@@ -89,7 +92,7 @@ export function py(e: Expr): string {
     case 'fld': return fieldOf(e.o, e.f);
     case 'sval': return e.jcopy ? newObj(e.st, e.o) : oref(e.o);
     case 'sref': return oref(e.o);
-    case 'mcall': return `${oref(e.o)}.${e.m}(${e.args.map(py).join(', ')})`;
+    case 'mcall': return callPy(e.o, e.m, e.args);
     case 'nf': return `${pyP(e.p)}.${e.f}`;
     case 'pcmp': return `${pyP(e.a)} ${e.op === '==' ? 'is' : 'is not'} ${pyP(e.b)}`;
     case 'pa': return pyP(e.p);
@@ -320,7 +323,7 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
       const a = `${s.name}[${py(s.i)}]`, b = `${s.name}[${py(s.j)}]`;
       return [`${ind}${s.tmp} = ${a}`, `${ind}${a} = ${b}`, `${ind}${b} = ${s.tmp}`];
     }
-    case 'mexec': return line(`${oref(s.o)}.${s.m}(${s.args.map(py).join(', ')})`);
+    case 'mexec': return line(callPy(s.o, s.m, s.args));
     case 'onew': return line(`${s.name} = ${s.st}(${s.args.map(py).join(', ')})`);
     case 'oset': return line(`${s.name} = ${s.to ?? 'None'}`);
     case 'pdecl': return line(`${s.name} = ${s.init ? pyP(s.init) : 'None'}`);
@@ -373,7 +376,7 @@ function funcLines(f: Func, ind: string, self = false): string[] {
 }
 function classLines(d: StructDef): string[] {
   return [
-    `class ${d.name}:`,
+    `class ${d.name}${d.base ? `(${d.base})` : ''}:`,
     ...(d.ctor ? funcLines(initOf(d.ctor), I, true) : [
       `${I}def __init__(self, ${[...d.fields, ...(d.links ?? [])].join(', ')}):`,
       ...[...d.fields, ...(d.links ?? [])].map(f => `${I}${I}self.${f} = ${f}`)]),
@@ -393,7 +396,8 @@ const has = (x: unknown, pred: (o: Record<string, unknown>) => boolean): boolean
 export function emitPython(p: Program, full = true): string {
   STRV_PY = strVars(p);
   STRUCTS = new Map((p.structs ?? []).map(d => [d.name, d]));
-  PRIV = new Set((p.structs ?? []).filter(d => d.priv).flatMap(d => d.fields));
+  // Atributos privados (self.__x) y, con herencia (0.71.0), protegidos (self._x), según la clase que los declara.
+  PRIV = new Map((p.structs ?? []).filter(d => d.priv || d.prot).flatMap(d => ownFields(d, STRUCTS).map(f => [f, d.priv ? '__' : '_'] as [string, string])));
   const classes = (p.structs ?? []).flatMap(classLines);
   const funcs = p.funcs.flatMap(f => [...funcLines(f, ''), '', '']);
   ENV = declTypes(p.main);
@@ -406,7 +410,9 @@ export function emitPython(p: Program, full = true): string {
     const st = p.structs![0];
     note.push(`# En Python un objeto se maneja por referencia: q = p no lo copia (q y p son el mismo`, st.ctor ? `# objeto). Otro objeto se crea llamando al constructor: ${st.name}(...).` : `# objeto). Una copia se crea con ${st.name}(${st.fields.map(f => `p.${f}`).join(', ')}).`);
   }
-  const pv = (p.structs ?? []).find(d => d.priv);
+  const pr = (p.structs ?? []).find(d => d.prot);
+  if (pr) note.push(`# Un guion bajo (_${ownFields(pr, STRUCTS)[0]}) indica que el atributo es protegido: lo usan la clase y sus hijas.`, '# Python no lo impide (es una costumbre); dos guiones bajos (__x) le cambian el nombre', '# dentro de su clase, y ni las hijas lo ven con ese nombre.');
+  const pv = (p.structs ?? []).find(d => d.priv && !d.base && !(p.structs ?? []).some(x => x.base === d.name));
   if (pv) note.push(`# En Python nada es privado del todo: __${pv.fields[0]} solo cambia de nombre (por dentro es`, `# _${pv.name}__${pv.fields[0]}) para que no se use por accidente fuera de la clase. Otra forma de`, '# validar al asignar es @property.');
   return [...note, ...(note.length ? [''] : []), ...classes, ...funcs, ...main].join('\n').replace(/\n{3,}$/, '\n');
 }

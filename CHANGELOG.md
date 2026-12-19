@@ -6,7 +6,30 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
-## [0.70.0] — 2026-12-20
+## [0.71.0] — 2026-12-19
+
+**Programación 2: Unidad 7, primera parte: herencia.** Un tema y tres tipos nuevos (271 tipos en 69 temas): una clase base con atributos protegidos y clases hijas que llaman a su constructor, redefinen un método usando la versión de la base y lo heredan todo lo demás, con el enlace dinámico.
+
+### Añadido
+
+- **Herencia** (`inheritance`), con tres jerarquías: una cuenta con una de ahorro (límite de retiros) y una de cheques (comisión); un empleado con un gerente (bono) y un becario (tope de horas); un contador con uno que no pasa de un tope y otro que avanza de varios en varios. En C++ con `: public`, lista de inicialización, `protected:`, `virtual`/`override` y `Cuenta::retira`; en Java con `extends`, `super(…)`, `@Override` y `super.retira`; en Python con `class Ahorro(Cuenta)`, `super().__init__` y `self._saldo`. Las pestañas de C y de Rust explican que no tienen herencia.
+  - *Rastreo con herencia* (`he-trace`): un objeto de la hija (básico); de la base y de la hija (normal); dos hijas (intermedio); un método de la base que llama al redefinido (difícil). Trampas: la hija que no redefine, el método que no usa la versión de la base y, en el difícil, el método de la base que usa siempre su propia versión (C++ sin `virtual`).
+  - *Completar la clase hija* (`he-line`): la llamada a la versión de la base dentro del método redefinido (frente a llamarse a sí mismo, que no termina) y, desde el normal, la llamada al constructor de la base.
+  - *Errores con herencia* (`he-errors`): el método redefinido que se llama a sí mismo, el atributo privado de la base usado en la hija, el método con otro nombre que no redefine nada, el constructor que no llama al de la base, o ninguno.
+- **Herencia en el intérprete y en los listados:** cada objeto guarda su clase; los métodos se buscan en la clase del objeto salvo con `super`; privado (solo la clase) y protegido (la clase y sus hijas). La tabla de llamadas incluye la llamada al constructor de la base y, dentro de un método, dice de qué clase es la versión que se usa (`Cuenta::retira`).
+- Fórmulas y glosario de Herencia (clase hija, llamada a la base, atributo protegido, redefinir y enlace dinámico).
+- La verificación con compiladores reales comprueba los programas con herencia en C++, Java y Python: los que tienen un error que no compila no compilan (y en Python se detienen), el que no termina se compila y el corregido imprime lo esperado.
+- Pruebas del intérprete, los listados y los generadores (`prog2.test.ts`) y en el navegador (`programacion2.spec.ts`, `materias.spec.ts`).
+
+### Cambiado
+
+- El temario de Programación 2 describe la Unidad 7 y la hoja de ruta marca como disponibles las Unidades 4 a 6 y la primera parte de la 7.
+
+### Corregido
+
+- La fecha de 0.70.0 en este registro (era el 19 de diciembre, no el 20).
+
+## [0.70.0] — 2026-12-19
 
 **Programación 2: escribir una clase.** Un tipo nuevo en Encapsulamiento (268 tipos en 68 temas): el alumno escribe el constructor y los métodos de una clase con atributos privados en C++, Java, Python o Rust, y se califica con pruebas que crean objetos y llaman a sus métodos, todo en el navegador.
 

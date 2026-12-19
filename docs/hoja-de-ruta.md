@@ -58,7 +58,11 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 2, Unidad 1: memoria dinámica (nodos y apuntadores, estado de la memoria, errores de memoria) y listas enlazadas (recorrer, operaciones, escribir funciones), con el diagrama de cajas y flechas del montón | Disponible | 0.60.0 |
 | Programación 2, Unidad 2: pilas y colas (con arreglo, circular y con lista enlazada; completar la línea en el lenguaje de la pestaña) y sus aplicaciones (símbolos balanceados, notación posfija, simulación de una fila) | Disponible | 0.61.0 |
 | Programación 2, Unidad 3: recursión sobre listas (rastrear con la tabla de llamadas, completar la recursión, escribir sin ciclos) y divide y vencerás y vuelta atrás (búsqueda binaria, mergesort, quicksort, subconjuntos, permutaciones) | Disponible | 0.62.0 |
-| Programación 2, Unidades 4–8: árboles, archivos, clases, herencia y polimorfismo, interfaces y excepciones | Prevista | — |
+| Programación 2, Unidad 4: árboles binarios y de búsqueda, con el árbol dibujado paso a paso | Disponible | 0.64.0 |
+| Programación 2, Unidad 5: archivos de texto, registros con nombres, archivos binarios y escribir funciones con archivos | Disponible | 0.65.0–0.67.0 |
+| Programación 2, Unidad 6: clases y objetos, encapsulamiento y escribir una clase calificada con pruebas | Disponible | 0.68.0–0.70.0 |
+| Programación 2, Unidad 7, primera parte: herencia (clase hija, constructor de la base, protegido, redefinir con `super`, enlace dinámico) | Disponible | 0.71.0 |
+| Programación 2, Unidades 7 (polimorfismo) y 8: polimorfismo, interfaces, clases abstractas y excepciones | Prevista | — |
 
 ## Cálculo y Geometría
 
@@ -109,7 +113,9 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.61.0 (publicada) | Programación 2, Unidad 2 | Pilas y colas y sus aplicaciones; entra el tipo «completar la línea» con las opciones en el lenguaje de la pestaña |
 | 0.62.0 (publicada) | Programación 2, Unidad 3 | Recursión sobre listas, divide y vencerás y vuelta atrás, con la tabla de llamadas y Rust con `Option<Box<Nodo>>` |
 | 0.63.0 (publicada) | Herramientas visuales del rastreo | Diagrama de flujo de cada función junto al código, con el símbolo que se ejecuta y la rama que se toma, y árbol de llamadas que crece paso a paso |
-| Siguiente | Programación 2, Unidad 4 | Árboles binarios y de búsqueda, con el árbol dibujado paso a paso al insertar, buscar, eliminar y recorrer |
+| 0.64.0–0.70.0 (publicadas) | Programación 2, Unidades 4–6 | Árboles, archivos de texto y binarios, clases, encapsulamiento y escribir una clase |
+| 0.71.0 (publicada) | Programación 2, Unidad 7, herencia | Clase hija, constructor de la base, atributos protegidos, redefinir un método con la versión de la base y enlace dinámico, en C++, Java y Python |
+| Siguiente | Programación 2, Unidad 7, polimorfismo | Variables y arreglos de la base con objetos de las hijas, `virtual` y escribir una jerarquía calificada con pruebas |
 
 ### Introducción a la programación
 
@@ -132,10 +138,10 @@ Temario aprobado por el usuario el 14 de diciembre de 2026: los cinco lenguajes 
 | 1. Memoria dinámica y listas enlazadas | Memoria dinámica; listas enlazadas | 0.60.0 |
 | 2. Pilas y colas | Pilas y colas; aplicaciones de pilas y colas | 0.61.0 |
 | 3. Recursión | Recursión en listas; divide y vencerás y vuelta atrás | 0.62.0 |
-| 4. Árboles binarios y de búsqueda | — | Prevista |
-| 5. Archivos | — | Prevista |
-| 6. Clases y objetos | — | Prevista |
-| 7. Herencia y polimorfismo | — | Prevista |
+| 4. Árboles binarios y de búsqueda | Árboles binarios; árboles binarios de búsqueda | 0.64.0 |
+| 5. Archivos | Archivos de texto; archivos binarios | 0.65.0–0.67.0 |
+| 6. Clases y objetos | Clases y objetos; encapsulamiento | 0.68.0–0.70.0 |
+| 7. Herencia y polimorfismo | Herencia (polimorfismo, prevista) | 0.71.0 |
 | 8. Interfaces, clases abstractas y excepciones | — | Prevista |
 
 ### Teoría musical

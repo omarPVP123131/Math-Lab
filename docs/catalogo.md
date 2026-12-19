@@ -6351,6 +6351,79 @@ public:
 `.
 - `lang`: El lenguaje del código: "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C++). Ejemplos: `cpp`, `java`, `py`, `rs`.
 
+## Herencia
+
+Notación del tema: [glosario](glosario.md#herencia).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `he-trace` | Rastreo con herencia | Salida de un programa (texto, línea por línea) |
+| `he-line` | Completar la clase hija | Opción múltiple |
+| `he-errors` | Errores con herencia | Opción múltiple |
+
+### Rastreo con herencia (`he-trace`)
+
+Salida de programas con una clase base y una clase hija que hereda sus atributos y métodos, llama al constructor de la base y redefine un método: un objeto de la hija (básico), uno de la base y uno de la hija (normal); dos hijas distintas y el método redefinido que usa la versión de la base (intermedio); un método de la base que llama al redefinido, que se busca en la clase del objeto, y ciclos (difícil).
+
+**Ejemplo, nivel Básico** — `he-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{b:~saldo~=~100,~movs~=~1}\end{array}$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `he-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{b.retiraVarias(2,~60)~=~1} \\ \texttt{c.retiraVarias(2,~60)~=~1} \\ \texttt{a:~saldo~=~200,~movs~=~1} \\ \texttt{b:~saldo~=~60,~movs~=~2} \\ \texttt{c:~saldo~=~100,~movs~=~2}\end{array}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Completar la clase hija (`he-line`)
+
+Elegir la instrucción que falta en una clase hija para que el programa imprima una salida dada: la llamada a la versión de la base dentro del método redefinido (frente a llamarse a sí mismo, que no termina, o hacer otra cosa) y, desde el nivel normal, la llamada al constructor de la base con el argumento que le toca.
+
+**Ejemplo, nivel Básico** — `he-line/1/7`
+
+> ¿Qué instrucción falta en `Becario.trabaja` para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{b:~horas~=~7,~pago~=~560}\end{array}$$
+
+Respuesta: $\texttt{Empleado::trabaja(h)}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `he-line/4/7`
+
+> ¿Qué instrucción falta en `Cheques(saldo, comision)` para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{b:~saldo~=~340,~movs~=~2} \\ \texttt{c:~saldo~=~230,~movs~=~2}\end{array}$$
+
+Respuesta: $\texttt{:~Cuenta(saldo)}$ · 3 pasos de solución · 2 pistas
+
+### Errores con herencia (`he-errors`)
+
+Identificar el error de un programa con una clase base y una hija que debería imprimir algo: el método redefinido se llama a sí mismo en lugar de a la base (no termina), la hija usa un atributo privado de la base (no compila), el método de la hija tiene otro nombre y no redefine nada, o el constructor de la hija no llama al de la base; o ver que no tiene. Con un objeto de la hija (básico), además uno de la base (normal), dos objetos (intermedio) y ciclos (difícil).
+
+**Ejemplo, nivel Básico** — `he-errors/1/7`
+
+> - El programa debería imprimir estos renglones:
+> - `b: saldo = 245, movs = 3`
+>
+> ¿Qué error tiene el programa?
+
+Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `he-errors/4/7`
+
+> - El programa debería imprimir estos renglones:
+> - `b: saldo = 110, movs = 2`
+> - `c: saldo = 320, movs = 4`
+>
+> ¿Qué error tiene el programa?
+
+Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

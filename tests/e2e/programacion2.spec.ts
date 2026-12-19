@@ -20,6 +20,8 @@
 // un error (falta this).
 // 0.69.0: encapsulamiento. La nota de C (no hay private), la trampa del setter que guarda cualquier valor, las
 // opciones de «completar» escritas en Rust y el error de usar el atributo privado fuera de la clase.
+// 0.71.0: herencia: la nota de Rust (no tiene herencia), la trampa del enlace dinámico en el rastreo difícil, las
+// opciones de la llamada a la base en Python y el método redefinido que se llama a sí mismo, con el corregido.
 // 0.70.0: escribir una clase (en-write): el editor sin pestaña de C, un error de cálculo con la llamada que falla, el
 // atributo público (casi correcto) y la solución en C++ y en Rust.
 import { test, expect } from '@playwright/test';
@@ -28,14 +30,15 @@ import { makeExercise } from '../../src/domain/registry';
 
 const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3 | 4, Number(s)); };
 
-test('la página de Programación 2 muestra sus doce temas', async ({ page }) => {
+test('la página de Programación 2 muestra sus trece temas', async ({ page }) => {
   await page.goto('/#materia/programacion-2');
   await expect(page.locator('.home-title')).toHaveText('Programación 2', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(12);
+  await expect(page.locator('.topic-card')).toHaveCount(13);
+  await expect(page.locator('.topic-card').nth(12)).toContainText('Herencia');
   await expect(page.locator('.topic-card').nth(11)).toContainText('Encapsulamiento');
   await expect(page.locator('.topic-card').nth(9)).toContainText('Archivos binarios');
   await expect(page.locator('.topic-card').nth(10)).toContainText('Clases y objetos');
-  await expect(page.locator('.subj-badge')).toHaveText('12 temas · 39 tipos');
+  await expect(page.locator('.subj-badge')).toHaveText('13 temas · 42 tipos');
   await expect(page.locator('.topic-card').nth(8)).toContainText('Archivos de texto');
   await expect(page.locator('.topic-card').nth(7)).toContainText('Árboles binarios de búsqueda');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Pilas y colas');
@@ -629,4 +632,61 @@ test('escribir una clase: sin C, calificada con pruebas que crean objetos, en C+
   await expect(feedback(page)).toHaveClass(/correct/, { timeout: 20_000 });
   await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
+});
+
+/** La primera semilla del tipo y nivel cuyo ejercicio cumple la condición. */
+const seedWhere = (t: string, d: number, pred: (e: ReturnType<typeof exOf>) => boolean) => {
+  for (let s = 1; s < 200; s++) if (pred(exOf(`${t}/${d}/${s}`))) return `${t}/${d}/${s}`;
+  throw new Error(`ninguna semilla de ${t}/${d}`);
+};
+
+test('herencia: la nota de Rust, la trampa del enlace dinámico, super en Python y el método que se llama a sí mismo', async ({ page }) => {
+  const id = seedWhere('he-trace', 4, e => e.answer.kind === 'output' && !!e.answer.traps?.some(t => /enlace dinámico/.test(t.message)));
+  const a = exOf(id).answer;
+  if (a.kind !== 'output') throw new Error('se esperaba la salida');
+  const trap = a.traps!.find(t => /enlace dinámico/.test(t.message))!;
+  await openExercise(page, id);
+  await page.locator('.statement [role=tab][data-lang=rs]').first().click();
+  await expect(page.locator('.statement .code-note').first()).toContainText('Rust no tiene herencia');
+  await page.locator('.statement [role=tab][data-lang=cpp]').first().click();
+  await expect(page.locator('.statement')).toContainText(' : public ');
+  await expect(page.locator('.statement')).toContainText('override');
+  const field = page.locator('textarea.output-field');
+  await field.fill(trap.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('enlace dinámico');
+  await field.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution')).toContainText('hereda de');
+  await expect(page.locator('.stepper').last()).toBeVisible();
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+  // Completar: la llamada a la versión de la base, escrita en Python con super().
+  const lid = seedWhere('he-line', 1, ({ answer: x }) => x.kind === 'choice' && /super\(\)\./.test(x.options.find(o => o.id === x.correct)?.langLabel?.py ?? ''));
+  const l = exOf(lid).answer;
+  if (l.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, lid);
+  await page.getByRole('tablist', { name: 'Lenguaje del programa' }).getByRole('tab', { name: 'Python' }).click();
+  await expect(page.getByRole('tabpanel')).toContainText('super().__init__(');
+  const button = page.locator(`button.choice[data-choice="${l.correct}"]`);
+  await expect(button).toContainText(l.options.find(o => o.id === l.correct)!.langLabel!.py!.replace(/`/g, ''));
+  await button.click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // Error: el método redefinido se llama a sí mismo; la solución lo explica y muestra el corregido.
+  const eid = seedWhere('he-errors', 3, ({ answer: x }) => x.kind === 'choice' && /a sí mismo/.test(x.options.find(o => o.id === x.correct)?.label ?? ''));
+  const e = exOf(eid).answer;
+  if (e.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, eid);
+  await page.locator(`.choice[data-choice="${e.correct}"]`).click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution')).toContainText('sin fin');
+  await expect(page.locator('.solution')).toContainText('El programa corregido');
 });

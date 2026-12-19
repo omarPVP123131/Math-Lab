@@ -980,11 +980,15 @@ function ctorLines(d: StructDef, f: Func): string[] {
 const has = (x: unknown, pred: (o: Obj) => boolean): boolean => { let hit = false; walk(x, o => { if (pred(o)) hit = true; }); return hit; };
 
 /** Programa completo en Rust: estructuras, funciones y main. Lanza NoRust si no tiene equivalente. */
+/** Por qué un programa con herencia no tiene versión en Rust. */
+export const NO_INHERIT = 'Rust no tiene herencia: una estructura no hereda los campos ni los métodos de otra. Lo más parecido es darle un campo con la otra estructura (composición) y que las dos implementen un mismo trait, como se verá con las interfaces';
 export function emitRust(p: Program, full = true): string {
   STRV_RS = strVars(p);
   STRUCTS = new Map((p.structs ?? []).map(d => [d.name, d]));
   FUNCS = new Map(p.funcs.map(f => [f.name, f]));
   USIZE = new Set();
+  // Herencia (0.71.0): Rust no la tiene.
+  if ((p.structs ?? []).some(d => d.base)) throw new NoRust(NO_INHERIT);
   analyze(p);
   const structs = (p.structs ?? []).flatMap(structLines);
   const funcs = p.funcs.flatMap(f => [...funcLines(f, '', f.name), '']);

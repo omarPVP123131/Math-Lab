@@ -23,7 +23,7 @@ import { Q } from '../src/core/numbers/rational';
 import { T as TT, treeSrc } from '../src/domain/prog2/trees';
 import { isTree, treeLayout, treeText } from '../src/domain/programming/heap-view';
 import { traceOf } from '../src/domain/programming/stepper';
-import { fn, mcall, mexec, ObjError, onew, oself, oset, rref, salias, optr, fstep } from '../src/domain/programming/lang';
+import { fn, mcall, mexec, ObjError, onew, oself, osuper, oset, rref, salias, optr, fstep } from '../src/domain/programming/lang';
 import { emitPython } from '../src/domain/programming/python';
 import { parseRust } from '../src/domain/programming/parse-rs';
 import { parsePython } from '../src/domain/programming/parse-py';
@@ -101,7 +101,7 @@ const heapErr = (p: Program) => { try { run(p); return null; } catch (e) { retur
 
 // ── Generadores ──
 const ids = GENERATORS.filter(g => (AREA_TOPICS.prog2 as readonly string[]).includes(g.topic)).map(g => g.id);
-ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write,fa-trace,fa-file,fa-errors,fa-names,fa-write,fb-trace,fb-pos,fb-errors,cl-trace,cl-state,cl-errors,en-trace,en-line,en-errors,en-write', 'treinta y nueve tipos', ids);
+ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write,fa-trace,fa-file,fa-errors,fa-names,fa-write,fb-trace,fb-pos,fb-errors,cl-trace,cl-state,cl-errors,en-trace,en-line,en-errors,en-write,he-trace,he-line,he-errors', 'cuarenta y dos tipos', ids);
 const ascii = (s: string) => /^[\x09\x0a\x20-\x7e]*$/.test(s);
 for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   const tag = `${id}/${d}/${seed}`;
@@ -513,6 +513,64 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
     }
   }
   ok(kinds.size === 5, 'en-errors: las cinco clases aparecen', [...kinds]);
+}
+
+// ── Herencia (0.71.0) ──
+{
+  const C = oself('c');
+  // Cuenta: valor() (virtual) y doble(), que llama a valor(). Ahorro: llama al constructor de la base y redefine
+  // valor() con la versión de la base más su atributo propio.
+  const Cuenta = {
+    name: 'Cuenta', fields: ['saldo'], cls: true, self: 'c', prot: true,
+    ctor: fn('Cuenta', 'void', [['int', 's']], [fset(C, 'saldo', v('s'))]),
+    methods: [fn('valor', 'int', [], [ret(fld(C, 'saldo'))]), fn('doble', 'int', [], [ret(bin('*', mcall(C, 'valor'), int(2)))])],
+  };
+  const Ahorro = {
+    name: 'Ahorro', base: 'Cuenta', fields: ['saldo', 'extra'], cls: true, self: 'c', priv: true,
+    ctor: fn('Ahorro', 'void', [['int', 's'], ['int', 'e']], [mexec(osuper('Cuenta'), 'Cuenta', v('s')), fset(C, 'extra', v('e'))]),
+    methods: [fn('valor', 'int', [], [ret(bin('+', mcall(osuper('Cuenta'), 'valor'), fld(C, 'extra')))])],
+  };
+  const P = (main: Stmt[], base = Cuenta): Program => ({ structs: [base, Ahorro], funcs: [], main });
+  const main = [onew('Cuenta', 'a', int(5)), onew('Ahorro', 'b', int(10), int(3)), print(true, mcall('a', 'doble')), print(true, mcall('b', 'valor')), print(true, mcall('b', 'doble'))];
+  const p1 = P(main);
+  ok(run(p1).out === '10\n13\n26\n', 'herencia: super y enlace dinámico', run(p1).out);
+  ok(run(p1, { staticSelf: true }).out === '10\n13\n20\n', 'herencia: sin virtual, doble() usa el valor() de la base', run(p1, { staticSelf: true }).out);
+  ok(run(p1).calls.some(x => x.f === 'Cuenta::valor'), 'herencia: la tabla de llamadas dice de qué clase es la versión', run(p1).calls.map(x => x.f));
+  const l1 = listingOf(p1);
+  ok(/class Ahorro : public Cuenta \{/.test(l1.cpp) && /Ahorro\(int s, int e\)\n {8}: Cuenta\(s\) \{/.test(l1.cpp) && /virtual int valor\(\)/.test(l1.cpp) && /int valor\(\) override \{/.test(l1.cpp) && /Cuenta::valor\(\) \+ extra/.test(l1.cpp) && /protected:\n {4}int saldo;/.test(l1.cpp), 'herencia: C++ con : public, la lista de inicialización, virtual y override', l1.cpp);
+  ok(/^class Ahorro extends Cuenta \{/m.test(l1.java ?? '') && /super\(s\);/.test(l1.java ?? '') && /@Override/.test(l1.java ?? '') && /super\.valor\(\) \+ extra/.test(l1.java ?? '') && /protected int saldo;/.test(l1.java ?? ''), 'herencia: Java con extends, super y @Override', l1.java);
+  ok(/^class Ahorro\(Cuenta\):/m.test(l1.py ?? '') && /super\(\)\.__init__\(s\)/.test(l1.py ?? '') && /super\(\)\.valor\(\) \+ self\.__extra/.test(l1.py ?? '') && /self\._saldo = s/.test(l1.py ?? ''), 'herencia: Python con class B(A), super() y _protegido', l1.py);
+  ok(l1.rs === undefined || /no tiene herencia/.test(l1.noRs ?? ''), 'herencia: Rust no tiene versión', l1.noRs);
+  let re: unknown = null;
+  try { emitRust(p1); } catch (e) { re = e; }
+  ok(re instanceof NoRust, 'herencia: emitRust la rechaza', String(re));
+  // Con los atributos privados en la base, la hija no los puede usar.
+  const Ahorro2 = { ...Ahorro, methods: [fn('valor', 'int', [], [ret(bin('+', fld(C, 'saldo'), fld(C, 'extra')))])] };
+  const pp: Program = { structs: [{ ...Cuenta, prot: undefined, priv: true }, Ahorro2], funcs: [], main };
+  let pe: unknown = null;
+  try { run(pp); } catch (e) { pe = e; }
+  ok(pe instanceof ObjError && pe.kind === 'private' && pe.field === 'saldo', 'herencia: el atributo privado de la base en la hija', pe);
+  ok(run({ ...pp, structs: [Cuenta, Ahorro2] }).out === '10\n13\n26\n', 'herencia: protegido, la hija sí lo usa');
+  // El método redefinido que se llama a sí mismo no termina.
+  const Ahorro3 = { ...Ahorro, methods: [fn('valor', 'int', [], [ret(bin('+', mcall(C, 'valor'), fld(C, 'extra')))])] };
+  let le: unknown = null;
+  try { run({ ...p1, structs: [Cuenta, Ahorro3] }); } catch (e) { le = e; }
+  ok(/recursión demasiado profunda/.test(String(le)), 'herencia: sin super, se llama a sí mismo', String(le));
+  // Generadores: sin C ni Rust; opciones distintas; todas las clases de errores.
+  const kinds = new Set<string>();
+  for (const id of ['he-trace', 'he-line', 'he-errors']) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+    const tag = `${id}/${d}/${seed}`;
+    const e = makeExercise(id, d, seed);
+    ok(/no tiene clases ni herencia/.test(e.code!.noC ?? '') && /no tiene herencia/.test(e.code!.noRs ?? ''), `sin C ni Rust ${tag}`, e.code!.noC);
+    ok(e.code!.java !== undefined && e.code!.py !== undefined, `con Java y Python ${tag}`);
+    ok(/ : public /.test(e.code!.cpp) && / extends /.test(e.code!.java ?? '') && /^class \w+\(\w+\):/m.test(e.code!.py ?? ''), `hay una clase hija ${tag}`);
+    if (e.answer.kind === 'choice') {
+      const labels = e.answer.options.map(o => o.label);
+      ok(new Set(labels).size === labels.length && labels.length >= 3, `opciones distintas ${tag}`, labels);
+      if (id === 'he-errors') { const a = e.answer; kinds.add(a.options.find(o => o.id === a.correct)!.label); }
+    }
+  }
+  ok(kinds.size === 5, 'he-errors: las cinco clases aparecen', [...kinds]);
 }
 
 // ── Escritura de clases (0.70.0): el analizador de cada lenguaje, la verificación y en-write ──

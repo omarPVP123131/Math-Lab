@@ -62,7 +62,7 @@ const javaOf = (code: { java?: string }, n: number) => (code.java !== undefined 
  */
 function javaRen(java: string, n: number): string {
   let out = java.replace('public class Main', `public class P${n}`);
-  for (const m of java.matchAll(/^class (\w+) \{/gm)) out = out.replace(new RegExp(`\\b${m[1]}\\b`, 'g'), `${m[1]}${n}`);
+  for (const m of java.matchAll(/^class (\w+)(?: extends \w+)? \{/gm)) out = out.replace(new RegExp(`\\b${m[1]}\\b`, 'g'), `${m[1]}${n}`);
   return out;
 }
 const rsFull = (rs: string) => (/^fn main\(\) \{$/m.test(rs) ? rs : `fn main() {\n${ind(rs, 4)}\n}`);
@@ -148,6 +148,20 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
     const fixed = ex.steps.find(st => st.code)!.code!;
     // Va justo después de este trabajo: su número es n + 1.
     EXTRA.push({ id: `${id}/corregido`, code: codeOf(fixed, n + 1), check: { kind: 'exact', expected: interp(programOf(fixed)!.prog).out } });
+    const { java, ...rest } = codeOf(ex.code, n);
+    return { id, code: { ...rest, ...(java !== undefined ? { javaFails: java } : {}) }, check: { kind: 'fails' } };
+  }
+  // Herencia (0.71.0): un programa que se detiene a propósito no debe compilar en C++ y Java (la hija usa un atributo
+  // privado de la base, o su constructor no llama al de la base) y en Python debe detenerse; si no termina (el método
+  // redefinido se llama a sí mismo), solo se compila. El corregido, que va en la solución, se ejecuta.
+  if (ex.type === 'he-errors' && ex.code) {
+    const prog = programOf(ex.code)!.prog;
+    let out: string | null = null, loops = false;
+    try { out = interp(prog).out; } catch (e) { loops = /recursión demasiado profunda/.test(String(e)); }
+    if (out !== null) return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: out } };
+    const fixed = ex.steps.find(st => st.code)!.code!;
+    EXTRA.push({ id: `${id}/corregido`, code: codeOf(fixed, n + 1), check: { kind: 'exact', expected: interp(programOf(fixed)!.prog).out } });
+    if (loops) return { id, code: codeOf(ex.code, n), check: { kind: 'compile' } };
     const { java, ...rest } = codeOf(ex.code, n);
     return { id, code: { ...rest, ...(java !== undefined ? { javaFails: java } : {}) }, check: { kind: 'fails' } };
   }

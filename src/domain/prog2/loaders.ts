@@ -14,4 +14,5 @@ export const prog2Loaders: Record<Prog2Topic, () => Promise<readonly Generator[]
   binfiles: () => import('./binfiles').then(m => m.binfilesGenerators),
   classes: () => import('./classes').then(m => m.classesGenerators),
   encapsulation: () => import('./encapsulation').then(m => m.encapsulationGenerators),
+  inheritance: () => import('./inheritance').then(m => m.inheritanceGenerators),
 };

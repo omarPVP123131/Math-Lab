@@ -430,6 +430,12 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Usar el setter', 'Si el constructor y los demás métodos guardan el valor con el setter (setSaldo(inicial), setSaldo(saldo - m)), el objeto nunca queda con un valor no válido: el setter rechaza el valor y el atributo se queda como estaba.'),
     t('Python', 'En Python nada es privado del todo: __saldo es una convención que cambia el nombre. En lugar de getters y setters también se usa @property, que deja escribir a.saldo y pasa por el método que valida.'),
   ],
+  inheritance: [
+    t('Clase hija', 'Hereda los atributos y los métodos de la base y agrega los suyos. C++: class Ahorro : public Cuenta; Java: class Ahorro extends Cuenta; Python: class Ahorro(Cuenta). Rust no tiene herencia.'),
+    c('Constructor de la hija', 'Ahorro(int saldo, int limite)\n    : Cuenta(saldo) {      // Java: super(saldo);\n  this->limite = limite;   // Python: super().__init__(saldo)\n  retiros = 0;\n}'),
+    c('Redefinir un método', 'int retira(int m) override {\n  if (retiros == limite) {\n    return 0;\n  }\n  int r = Cuenta::retira(m);  // super.retira(m)\n  retiros += r;\n  return r;\n}'),
+    t('protected y enlace dinámico', 'Un atributo protegido (protected; en Python, self._saldo) lo usan la clase y sus hijas; uno privado, solo la clase. Un método se busca en la clase del objeto: si la base llama a retira() y el objeto es de la hija, se usa el de la hija (en C++, si es virtual).'),
+  ],
 
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [

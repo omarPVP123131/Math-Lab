@@ -13,7 +13,7 @@ export const LANGS5: CodeLang[] = ['c', 'cpp', 'java', 'py', 'rs'];
 export const NAME5: Record<CodeLang, string> = { c: 'C', cpp: 'C++', java: 'Java', py: 'Python', rs: 'Rust' };
 
 /** Lo que hace el programa con una opción: su salida, o el error con el que se detiene. null: no sirve como opción. */
-export function outcome(p: Program, py = false): string | null {
+export function outcome(p: Program, py = false, rec = 'no termina: la recursión nunca llega al caso base'): string | null {
   try {
     const out = run(p, { maxSteps: 20000, maxDepth: 100, ...(py ? { py: true, pyIndex: true } : {}) }).out.replace(/\n+$/, '');
     return out.trim() ? `imprime ${c(out.replace(/\n/g, ' ⏎ '))}` : 'no imprime nada';
@@ -21,7 +21,7 @@ export function outcome(p: Program, py = false): string | null {
     if (e instanceof HeapError) return e.kind === 'null' ? 'se detiene: usa un campo de NULL' : null;
     if (e instanceof InvalidProgram) {
       if (/demasiados pasos/.test(e.message)) return 'no termina';
-      if (/recursión demasiado profunda/.test(e.message)) return 'no termina: la recursión nunca llega al caso base';
+      if (/recursión demasiado profunda/.test(e.message)) return rec;
       if (/índice fuera/.test(e.message)) return 'se detiene: se sale del arreglo';
     }
     return null;
@@ -66,10 +66,11 @@ export function lineVersions(progs: Program[], noC?: string): { listing: CodeLis
 
 /**
  * Opciones de «completar la línea» a partir de los cuatro programas (el correcto primero): cada uno se ejecuta y
- * debe hacer algo distinto; el correcto debe imprimir. null si no sirven.
+ * debe hacer algo distinto; el correcto debe imprimir. null si no sirven. `rec`: qué decir si una opción no termina por
+ * llamarse sin fin (herencia, 0.71.0: el método redefinido que se llama a sí mismo).
  */
-export function lineChoice(r: Rng, progs: Program[], noC?: string): LineEx | null {
-  const res = progs.map(p => outcome(p));
+export function lineChoice(r: Rng, progs: Program[], noC?: string, rec?: string): LineEx | null {
+  const res = progs.map(p => outcome(p, false, rec));
   if (res.some(x => x === null) || new Set(res).size !== res.length) return null;
   if (!res[0]!.startsWith('imprime')) return null;
   const order = r.shuffle([0, 1, 2, 3]);
@@ -81,7 +82,7 @@ export function lineChoice(r: Rng, progs: Program[], noC?: string): LineEx | nul
   const lab = (l: CodeLang) => (ver.labels[l] ? order.map(i => ver.labels[l]![perm.indexOf(i)]) : null);
   const labels = Object.fromEntries(LANGS5.map(l => [l, lab(l)])) as Record<CodeLang, string[] | null>;
   // En Python, un índice negativo lee el final de la lista: si alguna opción hace otra cosa, no hay versión en Python.
-  if (labels.py && shown.some((p, i) => outcome(p, true) !== res[order[i]])) {
+  if (labels.py && shown.some((p, i) => outcome(p, true, rec) !== res[order[i]])) {
     labels.py = null;
     delete (ver.listing as Partial<CodeListing>).py;
     ver.listing.noPy = 'Este ejercicio no tiene versión en Python: ahí un índice negativo (a[-1]) lee el último elemento de la lista en lugar de ser un error, y alguna opción haría otra cosa.';

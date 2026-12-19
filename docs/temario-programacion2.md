@@ -297,8 +297,47 @@ objetos después de cada instrucción y la tabla de llamadas incluye al construc
 g++, Java, Python y Rust (y gcc, el equivalente en C): la salida y los atributos de cada objeto al terminar
 coinciden con el intérprete.
 
-### Unidad 7. Herencia y polimorfismo
-Herencia, sobrescritura, enlace dinámico.
+### Unidad 7. Herencia y polimorfismo (0.71.0)
+Herencia, sobrescritura, enlace dinámico. La primera parte (0.71.0) trata la herencia: la clase hija, la llamada al
+constructor de la base, los atributos protegidos, la redefinición de un método con la versión de la base y el
+enlace dinámico.
+
+13. **Herencia** (`inheritance`, 0.71.0): una clase base con atributos protegidos y una o dos clases hijas que
+    heredan sus atributos y sus métodos, agregan los suyos, llaman primero al constructor de la base y redefinen
+    (sobrescriben) un método, casi siempre usando la versión de la base. Las jerarquías son una cuenta (depositar y
+    retirar si alcanza) con una cuenta de ahorro que limita los retiros y una de cheques que cobra comisión; un
+    empleado (horas y tarifa) con un gerente que suma un bono al pago y un becario con tope de horas; y un contador
+    con uno que no pasa de un tope y otro que avanza de varios en varios (este último reemplaza el método sin usar
+    el de la base).
+   - *Rastreo con herencia* (`he-trace`): qué imprime el programa: un objeto de la hija (básico); uno de la base y uno
+     de la hija (normal); dos hijas distintas (intermedio); un método escrito en la base que llama al método
+     redefinido, con ciclos (difícil). Las trampas: la hija que no redefine el método, el método redefinido que no
+     usa la versión de la base y, en el difícil, el método de la base que siempre usaría su propia versión (lo que
+     pasa en C++ si el método no es `virtual`).
+   - *Completar la clase hija* (`he-line`): la instrucción que falta: la llamada a la versión de la base dentro del
+     método redefinido, frente a llamarse a sí mismo (no termina) u otras dos instrucciones (básico y siguientes);
+     desde el normal, también la llamada al constructor de la base con el argumento que le toca.
+   - *Errores con herencia* (`he-errors`): el enunciado dice qué debería imprimir el programa y se elige su error: el
+     método redefinido se llama a sí mismo en lugar de a la base (no termina: `StackOverflowError`,
+     `RecursionError`), la hija usa un atributo privado de la base (no compila; en Python, `AttributeError` porque
+     `self.__saldo` cambia de nombre dentro de la hija), el método de la hija tiene otro nombre y no redefine nada
+     (la salida cambia) o el constructor de la hija no llama al de la base (no compila; en Python el atributo no
+     existe); o ninguno.
+
+Cómo se escribe en cada lenguaje: en C++, `class Ahorro : public Cuenta`, el constructor con lista de
+inicialización (`: Cuenta(saldo)`), `protected:`, el método de la base `virtual` y el de la hija con `override`, y
+`Cuenta::retira(m)` para la versión de la base; en Java, `extends`, `super(saldo);` como primera instrucción,
+`protected`, `@Override` y `super.retira(m)` (las clases van fuera de `Main`); en Python, `class Ahorro(Cuenta):`,
+`super().__init__(saldo)`, un guion bajo para los atributos protegidos (`self._saldo`, con una nota: es una
+costumbre) y `super().retira(m)`. C no tiene clases ni herencia y Rust no tiene herencia (usa composición y
+traits): sus pestañas lo explican y la de C muestra el programa en C++.
+
+El intérprete guarda la clase de cada objeto: un método se busca en la clase del objeto (enlace dinámico) salvo con
+`super`, que usa la versión de la base, y un atributo privado solo lo usa su clase, mientras que uno protegido lo
+usan también las hijas. La tabla de llamadas incluye la llamada al constructor de la base y, dentro de un método,
+dice de qué clase es la versión que se usa (`Cuenta::retira`). Los programas se comprueban con g++, Java y Python:
+la salida coincide con el intérprete; los que tienen un error que no compila no compilan en C++ ni en Java (y en
+Python se detienen), y el corregido de la solución imprime lo esperado.
 
 ### Unidad 8. Interfaces, clases abstractas y excepciones
 Interfaces, clases abstractas, lanzar y atrapar excepciones.

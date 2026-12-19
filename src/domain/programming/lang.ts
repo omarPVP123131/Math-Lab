@@ -8,7 +8,7 @@ import type { BaseLang, CodeLang, CodeListing } from '../types';
 import { emitPython, NoPython } from './python';
 import { emitRust, NoRust } from './rust';
 import { emitPseudo, NoPseudo } from './pseudo';
-import { mk, mkc } from './marks';
+import { markAs, mk, mkc } from './marks';
 
 /** Lenguajes del emisor común (Python y Rust tienen su propio emisor: python.ts y rust.ts). */
 export type Lang = BaseLang;
@@ -100,14 +100,27 @@ export type PExpr =
  * (`i`), un apuntador o referencia (`via: 'ptr'`: r->x en C, r.x en C++ y Java) o el objeto del método actual
  * (`via: 'self'`: en C, el parámetro apuntador `obj`, como c->saldo; en C++ y Java, el campo solo).
  */
-export interface ORef { obj: string; i?: Expr; via?: 'ptr' | 'self' | 'ref' }
+/**
+ * Con `via: 'super'` (herencia, 0.71.0), `obj` es la clase base y la llamada usa su versión del método sobre el objeto
+ * actual: Cuenta::retira(m) en C++, super.retira(m) en Java, super().retira(m) en Python; con el nombre de la base como
+ * método, es la llamada a su constructor (la lista de inicialización en C++, super(…) en Java, super().__init__(…) en
+ * Python), que va como primera instrucción del constructor de la clase hija.
+ */
+export interface ORef { obj: string; i?: Expr; via?: 'ptr' | 'self' | 'ref' | 'super' }
 /**
  * Estructura con campos int. En C es un struct y sus métodos son funciones que reciben un apuntador
  * (`self`, como `struct Cuenta *c`); en C++, un struct (o una clase con todo público, si `cls`) con funciones
  * miembro; en Java, una clase anidada con constructor.
  */
 export interface StructDef { name: string; fields: string[]; methods?: Func[]; cls?: boolean; self?: string; links?: string[]; /** constructor propio (0.68.0): un método void con el nombre de la clase; sus objetos se crean con onew */ ctor?: Func;
-  /** atributos privados (0.69.0): solo los usan el constructor y los métodos de la clase */ priv?: boolean }
+  /** atributos privados (0.69.0): solo los usan el constructor y los métodos de la clase */ priv?: boolean;
+  /**
+   * Herencia (0.71.0): la clase base (definida antes en el programa). `fields` lleva primero los campos de la base y
+   * después los propios; los métodos que no define se buscan en la base. Un método que una clase hija vuelve a
+   * definir se escribe `virtual` en la base (y `override` en la hija) en C++, con `@Override` en Java.
+   */
+  base?: string;
+  /** atributos protegidos (0.71.0): los usan también los métodos de las clases hijas (en Python, self._saldo) */ prot?: boolean }
 
 export type AsgOp = '=' | '+=' | '-=' | '*=' | '/=' | '%=';
 export type Stmt =
@@ -339,6 +352,24 @@ export const fn = (name: string, rt: Ty | 'void', params: [ParamTy, string, (num
 export const obj = (name: string, i?: Expr): ORef => (i ? { obj: name, i } : { obj: name });
 export const optr = (name: string): ORef => ({ obj: name, via: 'ptr' });
 export const oself = (name: string): ORef => ({ obj: name, via: 'self' });
+/** La versión de la clase base (0.71.0): osuper('Cuenta') con mexec o mcall; mexec(osuper('Cuenta'), 'Cuenta', …) llama a su constructor. */
+export const osuper = (base: string): ORef => ({ obj: base, via: 'super' });
+/** Campos que declara la propia clase (sin los heredados). */
+export const ownFields = (d: StructDef, structs: ReadonlyMap<string, StructDef> | readonly StructDef[]): string[] => {
+  if (!d.base) return d.fields;
+  const m = Array.isArray(structs) ? new Map((structs as StructDef[]).map(x => [x.name, x])) : structs as ReadonlyMap<string, StructDef>;
+  return d.fields.slice(m.get(d.base)?.fields.length ?? 0);
+};
+/** La clase y sus bases, de la propia a la más general. */
+export const chainOf = (st: string, structs: ReadonlyMap<string, StructDef>): StructDef[] => {
+  const out: StructDef[] = [];
+  for (let d = structs.get(st); d && out.length < 20; d = d.base ? structs.get(d.base) : undefined) out.push(d);
+  return out;
+};
+/** ¿Es `st` la clase `of` o una de sus hijas? */
+export const isSubclass = (st: string, of: string, structs: ReadonlyMap<string, StructDef>): boolean => chainOf(st, structs).some(d => d.name === of);
+/** La clase que declara el campo f (la más general de la cadena que lo tiene). */
+export const declarerOf = (st: string, f: string, structs: ReadonlyMap<string, StructDef>): StructDef | undefined => chainOf(st, structs).filter(d => d.fields.includes(f)).pop();
 /** Una variable declarada con oset (0.68.0): e->saldo en C y C++, e.saldo en Java y Python. */
 export const rref = (name: string): ORef => ({ obj: name, via: 'ref' });
 export const onew = (st: string, name: string, ...args: Expr[]): Stmt => ({ k: 'onew', st, name, args });
@@ -486,6 +517,11 @@ function refArg(o: ORef, lang: Lang): string {
 }
 function mcallCode(o: ORef, m: string, args: Expr[], lang: Lang): string {
   const as = args.map(a => code(a, lang));
+  // Herencia (0.71.0): la versión de la base, o su constructor (en C++ va en la lista de inicialización).
+  if (o.via === 'super') {
+    if (lang === 'cpp' || lang === 'c') return `${o.obj}${m === o.obj ? '' : `::${m}`}(${as.join(', ')})`;
+    return `super${m === o.obj ? '' : `.${m}`}(${as.join(', ')})`;
+  }
   if (lang === 'c') return `${m}(${[refArg(o, lang), ...as].join(', ')})`;
   if (o.via === 'self') return `${m}(${as.join(', ')})`;
   if (o.via === 'ref' && lang === 'cpp') return `${o.obj}->${m}(${as.join(', ')})`;
@@ -828,8 +864,10 @@ export function emitProgram(p: Program, lang: Lang): string {
     const head = `${mk(f)}${lang === 'java' ? '    static ' : ''}${rt}${f.name}(${params})${ioFns.has(f.name) ? ' throws IOException' : ''} {`;
     return [head, ...block(f.body, lang, funcTypes(f), fin), lang === 'java' ? '    }' : '}', ''];
   });
-  const structs = (p.structs ?? []).filter(d => !(lang === 'java' && d.priv)).flatMap(d => structLines(d, lang, pt, usesKinds(p, ['pnew'])));
-  const outer = lang === 'java' ? (p.structs ?? []).filter(d => d.priv).flatMap(d => structLines(d, lang, pt)) : [];
+  // Las clases con atributos privados o protegidos, o con herencia (0.71.0), van fuera de Main en Java.
+  const outerD = (d: StructDef) => !!(d.priv || d.prot || d.base || (p.structs ?? []).some(x => x.base === d.name));
+  const structs = (p.structs ?? []).filter(d => !(lang === 'java' && outerD(d))).flatMap(d => structLines(d, lang, pt, usesKinds(p, ['pnew'])));
+  const outer = lang === 'java' ? (p.structs ?? []).filter(outerD).flatMap(d => structLines(d, lang, pt)) : [];
   const env = declTypes(p.main);
   if (lang === 'java') {
     const note: string[] = [];
@@ -872,6 +910,31 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates
     // Atributos privados (0.69.0): C no los tiene.
     const note = d.priv ? [`// C no tiene private: ${d.fields.length > 1 ? 'los campos' : 'el campo'} ${d.fields.join(', ')} se puede${d.fields.length > 1 ? 'n' : ''} usar desde cualquier funcion;`, '// solo por costumbre se usan las funciones get y set.'] : [];
     return [...note, `struct ${d.name} {`, ...d.fields.map(f => `    int ${f};`), '};', '', ...protos, ...init, ...fns];
+  }
+  // Herencia (0.71.0): la clase base, los campos propios y, por método, si redefine el de una base o si una hija lo redefine.
+  const own = ownFields(d, STRUCTS);
+  const kids = [...STRUCTS.values()].filter(x => x !== d && x.base && isSubclass(x.name, d.name, STRUCTS));
+  const overrides = (f: Func) => chainOf(d.name, STRUCTS).slice(1).some(b => (b.methods ?? []).some(m => m.name === f.name));
+  const overridden = (f: Func) => kids.some(x => (x.methods ?? []).some(m => m.name === f.name));
+  const hier = !!d.base || kids.length > 0 || !!d.prot;
+  if (lang === 'cpp' && hier) {
+    // El constructor de la base va en la lista de inicialización, en su propio renglón.
+    const sup = d.ctor?.body[0];
+    const hasSup = !!sup && sup.k === 'mexec' && sup.o.via === 'super' && sup.m === sup.o.obj;
+    const ctorBody = d.ctor ? (hasSup ? { ...d.ctor, body: d.ctor.body.slice(1) } : d.ctor) : undefined;
+    if (ctorBody && ctorBody !== d.ctor) markAs(ctorBody, d.ctor, false);
+    const ctor = d.ctor ? ['', `${mk(d.ctor)}    ${d.name}(${params(d.ctor)})${hasSup ? '' : ' {'}`, ...(hasSup ? [`${mk(sup!)}        : ${mcallCode((sup as { o: ORef }).o, d.base!, (sup as { args: Expr[] }).args, lang)} {`] : []), ...body(ctorBody!, '        '), '    }'] : [];
+    const fns = ms.flatMap(f => ['', `${mk(f)}    ${overridden(f) && !overrides(f) ? 'virtual ' : ''}${f.ret} ${f.name}(${params(f)})${overrides(f) ? ' override' : ''} {`, ...body(f, '        '), '    }']);
+    const sec = d.priv ? 'private:' : d.prot ? 'protected:' : 'public:';
+    const fieldsPart = own.length ? [sec, ...own.map(f => `    int ${f};`), ''] : [];
+    const rest = [...ctor, ...fns].slice(1);
+    return [`class ${d.name}${d.base ? ` : public ${d.base}` : ''} {`, ...(sec === 'public:' ? ['public:', ...own.map(f => `    int ${f};`), '', ...rest] : [...fieldsPart, 'public:', ...rest]), '};', ''];
+  }
+  if (lang === 'java' && hier) {
+    const mod = d.priv ? 'private ' : d.prot ? 'protected ' : '';
+    const pc = d.ctor ? [`${mk(d.ctor)}    public ${d.name}(${params(d.ctor)}) {`, ...body(d.ctor, '        '), '    }'] : [];
+    const pf = ms.flatMap(f => ['', ...(overrides(f) ? ['    @Override'] : []), `${mk(f)}    public ${f.ret} ${f.name}(${params(f)}) {`, ...body(f, '        '), '    }']);
+    return [`class ${d.name}${d.base ? ` extends ${d.base}` : ''} {`, ...own.map(f => `    ${mod}int ${f};`), ...(own.length ? [''] : []), ...pc, ...(pc.length ? pf : pf.slice(1)), '}', ''];
   }
   if (lang === 'cpp') {
     const ctor = d.ctor ? ['', `${mk(d.ctor)}    ${d.name}(${params(d.ctor)}) {`, ...body(d.ctor, '        '), '    }'] : [];
@@ -959,6 +1022,8 @@ export function pyVersion(p: Program, full: boolean, opts: RunOptions = {}): { p
   try { run(p, { ...opts, pyCheck: true }); } catch (e) {
     // Errores de memoria a propósito (Programación 2, dm-errors): el enunciado explica qué pasa en Python.
     if (e instanceof HeapError || e instanceof ObjError) return { py: text };
+    // Herencia (0.71.0, he-errors): el método redefinido que se llama a sí mismo; en Python da RecursionError.
+    if (e instanceof InvalidProgram && /recursión demasiado profunda/.test(e.message) && (p.structs ?? []).some(d => d.base)) return { py: text };
     if (e instanceof InvalidProgram && /Python/.test(e.message)) return { noPy: 'Este programa no tiene versión en Python: con números negativos, // y % redondean hacia abajo en Python y darían otra salida.' };
     return { noPy: 'Este programa no tiene versión en Python: el ejercicio trata un comportamiento propio de C, C++ y Java.' };
   }
@@ -1108,6 +1173,11 @@ export interface RunOptions {
   pyIndex?: boolean;
   /** (0.70.0) los objetos nuevos (onew) empiezan con sus atributos en 0, como en Java */
   zeroFields?: boolean;
+  /**
+   * trampa (0.71.0): los métodos se buscan desde la clase con que se declaró la variable, y dentro de un método, desde
+   * la clase del método, sin enlace dinámico: lo que hace C++ cuando el método de la base no es virtual
+   */
+  staticSelf?: boolean;
   /** datos que se escriben en el teclado, en orden: cada Leer (read) toma el siguiente */
   input?: number[];
   /** archivos que ya existen al empezar (0.65.0): nombre → contenido */
@@ -1151,10 +1221,12 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   // Objetos (estructuras) de la función actual: cada uno es la lista de sus campos. Un apuntador o referencia
   // (optr) es el mismo arreglo que su objeto; una copia es otro. `self`: el objeto del método actual.
   let objs = new Map<string, Q[]>(), otype = new Map<string, string>(), optrs = new Set<string>(), sarrs = new Map<string, Q[][]>();
-  let self: { obj: Q[]; st: string } | null = null;
+  let self: { obj: Q[]; st: string; rt?: string } | null = null;
   // Objetos creados con un constructor (0.68.0): los campos a los que todavía no se les dio valor. NULLOBJ: lo que
   // guarda una variable de oset que no se refiere a ningún objeto.
   const unsetF = new WeakMap<Q[], Set<number>>();
+  // Herencia (0.71.0): la clase con que se creó cada objeto, para buscar sus métodos (enlace dinámico).
+  const rtype = new WeakMap<Q[], string>();
   const NULLOBJ: Q[] = [];
   // Objetos con un apuntador o referencia vivo: reemplazarlos (g[i] = …, intercambiar elementos) cambiaría la
   // salida entre C (el apuntador ve el lugar) y Java (la referencia ve el objeto anterior), así que se rechaza.
@@ -1383,11 +1455,26 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   };
   const fieldIx = (st: string, f: string) => { const i = stOf(st).fields.indexOf(f); return i < 0 ? bad(`${st} no tiene el campo ${f}`) : i; };
   /** Un atributo privado (0.69.0) solo se usa dentro de un método o del constructor de su clase. */
-  const privCheck = (st: string, at: ORef, f: string) => { if (at.via !== 'self' && stOf(st).priv && self?.st !== st) throw new ObjError('private', `${f} es un atributo privado de ${st}: fuera de la clase no se puede usar`, at.obj, f); };
+  // Con herencia (0.71.0): un atributo privado solo lo usan los métodos de la clase que lo declara (no los de sus
+  // hijas); uno protegido, también los de las hijas. Fuera de la clase, ninguno.
+  const privCheck = (st: string, at: ORef, f: string) => {
+    const d = declarerOf(st, f, structs) ?? stOf(st);
+    if (!d.priv && !d.prot) return;
+    if (self && (d.priv ? self.st === d.name : isSubclass(self.st, d.name, structs))) return;
+    const where = self ? `en ${self.st}, ` : 'fuera de la clase ';
+    throw new ObjError('private', `${f} es un atributo ${d.priv ? 'privado' : 'protegido'} de ${d.name}: ${where}no se puede usar`, at.via === 'self' ? 'this' : at.obj, f);
+  };
+  /** La clase con que se creó el objeto (la de una referencia a una base puede ser una hija). */
+  const rtOf = (r: { obj: Q[]; st: string }) => rtype.get(r.obj) ?? r.st;
   const unsetCheck = (o: Q[], k: number, at: ORef, f: string) => { if (unsetF.get(o)?.has(k)) throw new ObjError('unset', `el campo ${f} se usa sin haberle dado valor`, at.via === 'self' ? 'this' : at.obj, f); };
   const objText = (st: string, o: Q[]) => `{${stOf(st).fields.map((f, i) => `${f} = ${o[i].n}`).join(', ')}}`;
   const resolve = (o: ORef): { obj: Q[]; st: string } => {
     if (o.via === 'self') return self ?? bad('el objeto del método fuera de un método');
+    if (o.via === 'super') {
+      if (!self) bad('super fuera de un método');
+      if (stOf(self!.st).base !== o.obj) bad(`${o.obj} no es la base de ${self!.st}`);
+      return { obj: self!.obj, st: o.obj };
+    }
     if (o.via === 'ref') {
       const x = objs.get(o.obj) ?? bad(`objeto sin declarar: ${o.obj}`);
       if (!optrs.has(o.obj)) bad(`${o.obj} no es una referencia`);
@@ -1430,7 +1517,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   let out = '', count = 0, depth = 0;
   const hook = opts.onStep;
   let curFn = 'main';
-  const callers: { fn: string; st: { env: Map<string, Val>; arrs: Map<string, Q[]>; strs: Map<string, string>; mats: Map<string, Q[][]>; boxes: Set<string>; ptrs: Set<string>; objs: Map<string, Q[]>; otype: Map<string, string>; optrs: Set<string>; sarrs: Map<string, Q[][]>; self: { obj: Q[]; st: string } | null } }[] = [];
+  const callers: { fn: string; st: { env: Map<string, Val>; arrs: Map<string, Q[]>; strs: Map<string, string>; mats: Map<string, Q[][]>; boxes: Set<string>; ptrs: Set<string>; objs: Map<string, Q[]>; otype: Map<string, string>; optrs: Set<string>; sarrs: Map<string, Q[][]>; self: { obj: Q[]; st: string; rt?: string } | null } }[] = [];
   // Llamadas evaluadas en la expresión actual y si alguna imprimió: si hay dos o más y alguna imprime, el
   // orden de la salida no está especificado en C y C++ (operandos y argumentos sin orden definido).
   // También se registra lo que la instrucción lee (arreglos, objetos) y lo que modifican las funciones que llama:
@@ -1585,9 +1672,19 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   const cond = (e: Expr): boolean => evRoot(() => {
     if (opts.lenient && ++count > maxSteps) bad('demasiados pasos'); seq(null, e); const x = truth(ev(e)); return x.t === 'bool' ? x.b : bad('la condición no es booleana (no compila en Java)'); });
   function callFn(name: string, args: Expr[], recv?: ORef): Val | null {
-    const me = recv ? resolve(recv) : null;
-    const isCtor = !!me && name === me.st && !!stOf(me.st).ctor;
-    const f = me ? (isCtor ? stOf(me.st).ctor! : (stOf(me.st).methods ?? []).find(m => m.name === name) ?? bad(`${me.st} no tiene el método ${name}`)) : funcs.get(name) ?? bad(`función sin definir: ${name}`);
+    const me0 = recv ? resolve(recv) : null;
+    const isCtor = !!me0 && name === me0.st && !!stOf(me0.st).ctor;
+    // Herencia (0.71.0): el método se busca desde la clase con que se creó el objeto (enlace dinámico; en C++ los
+    // métodos redefinidos son virtual), salvo con super, que usa la versión de la base. Con `staticSelf` (la trampa
+    // de C++ sin virtual), desde la clase con que se declaró la variable (o la del método, para this).
+    const runtime = me0 ? (recv!.via === 'self' || recv!.via === 'super' ? self!.rt ?? self!.st : rtOf(me0)) : '';
+    const from = !me0 || isCtor ? '' : recv!.via === 'super' || opts.staticSelf ? me0.st : runtime;
+    let owner = me0?.st ?? '';
+    const f = me0 ? (isCtor ? stOf(me0.st).ctor! : (() => {
+      for (const d of chainOf(from, structs)) { const m = (d.methods ?? []).find(x => x.name === name); if (m) { owner = d.name; return m; } }
+      return bad(`${from} no tiene el método ${name}`);
+    })()) : funcs.get(name) ?? bad(`función sin definir: ${name}`);
+    const me = me0 ? { obj: me0.obj, st: owner, rt: runtime } : null;
     if (args.length !== f.params.length) bad(`${name} recibe ${f.params.length} argumentos`);
     // Los argumentos se evalúan antes de la llamada en los tres lenguajes: g(f(x)) tiene un orden definido;
     // solo se revisan entre sí (f(1) + g(2) o h(f(1), g(2)) no lo tienen si alguna imprime).
@@ -1606,7 +1703,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         const want = t === 'S' ? 'sval' : 'sref';
         if (a.k !== want) bad(`${name}: el argumento ${i + 1} es una estructura ${t === 'S' ? 'por valor' : 'por referencia'}`);
         const r = resolve((a as { o: ORef }).o);
-        if (r.st !== f.params[i].st) bad(`${name}: el argumento ${i + 1} es de otro tipo`);
+        if (!isSubclass(rtOf(r), f.params[i].st!, structs)) bad(`${name}: el argumento ${i + 1} es de otro tipo`);
         if (t === 'S') return { sobj: opts.shareStructs ? r.obj : r.obj.slice(), src: r.obj, jcopy: (a as { jcopy: boolean }).jcopy, st: r.st };
         return { sobj: opts.copyStructs ? r.obj.slice() : r.obj, src: r.obj, jcopy: true, st: r.st };
       }
@@ -1635,7 +1732,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     const saved = { env, types, arrs, strs, mats, boxes, ptrs, objs, otype, optrs, sarrs, self, frameAliases, ptypes, fhs };
     envStack.push(env);
     const callerFn = curFn;
-    if (hook) { callers.push({ fn: curFn, st: saved }); curFn = recv && recv.via !== 'self' && !isCtor ? `${recv.obj}.${name}` : name; }
+    if (hook) { callers.push({ fn: curFn, st: saved }); curFn = recv && recv.via !== 'self' && !isCtor ? `${recv.obj}${recv.via === 'super' ? '::' : '.'}${name}` : name; }
     env = new Map(); types = me ? funcTypes(f) : fTypes.get(name)!; ptypes = ptrTypes(f.body, f.params); arrs = new Map(); strs = new Map(); mats = new Map(); boxes = new Set(); ptrs = new Set();
     objs = new Map(); otype = new Map(); optrs = new Set(); sarrs = new Map(); frameAliases = []; fhs = new Map();
     self = me;
@@ -1659,7 +1756,9 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     const shown = vals.map((x, i) => f.params[i].t === 'P' ? chainText((x as { p: number | null }).p) : f.params[i].t === 'S' || f.params[i].t === 'S&' ? objText(f.params[i].st!, (x as unknown as SArg).src)
       : f.params[i].t === 'S[]' ? `{${(x as unknown as { sarr: Q[][] }).sarr.map(o => objText(f.params[i].st!, o)).join(', ')}}`
       : f.params[i].t === 'int&' ? `${(args[i] as { name: string }).name} (vale ${(x as Q[])[0].n})` : (Array.isArray(x) ? (Array.isArray(x[0]) ? matText(x as Q[][]) : arrText(x as Q[])) : typeof x === 'string' ? `"${x}"` : x as Val));
-    const row: CallRow = { depth, f: recv && recv.via !== 'self' && !isCtor ? `${recv.obj}${recv.i ? '[…]' : ''}.${name}` : name, args: shown, ret: null, outBefore: out, outAfter: '' };
+    // Con herencia (0.71.0), una llamada dentro de un método dice de qué clase es la versión que se usa (Cuenta::retira).
+    const hierSelf = !!recv && recv.via === 'self' && !isCtor && [...structs.values()].some(d => d.base);
+    const row: CallRow = { depth, f: hierSelf ? `${owner}::${name}` : recv && recv.via !== 'self' && !isCtor ? `${recv.obj}${recv.i ? '[…]' : ''}${recv.via === 'super' ? '::' : '.'}${name}` : name, args: shown, ret: null, outBefore: out, outAfter: '' };
     calls.push(row);
     if (hook) hook({ k: 'call', f, label: `${row.f}(${shown.map(x => (typeof x === 'string' ? x : valStr(x))).join(', ')})` }, stackNow, out, heapView, filesNow);
     const fl = exec(f.body);
@@ -1704,7 +1803,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     return r;
   }
   // ── Rastreo paso a paso ──
-  type State = { env: Map<string, Val>; arrs: Map<string, Q[]>; strs: Map<string, string>; mats: Map<string, Q[][]>; boxes: Set<string>; ptrs: Set<string>; objs: Map<string, Q[]>; otype: Map<string, string>; optrs: Set<string>; sarrs: Map<string, Q[][]>; self: { obj: Q[]; st: string } | null };
+  type State = { env: Map<string, Val>; arrs: Map<string, Q[]>; strs: Map<string, string>; mats: Map<string, Q[][]>; boxes: Set<string>; ptrs: Set<string>; objs: Map<string, Q[]>; otype: Map<string, string>; optrs: Set<string>; sarrs: Map<string, Q[][]>; self: { obj: Q[]; st: string; rt?: string } | null };
   /** Copia de la memoria: un marco por función activa, de main a la actual. Lo compartido se muestra una vez y lo demás como «→ nombre». */
   function stackNow(): FrameView[] {
     const all: { fn: string; st: State }[] = [...callers, { fn: curFn, st: { env, arrs, strs, mats, boxes, ptrs, objs, otype, optrs, sarrs, self } }];
@@ -1989,8 +2088,9 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         case 'salias': {
           newObjName(s.name);
           const r = evRoot(() => resolve(s.to));
-          if (r.st !== s.st) bad('referencia a una estructura de otro tipo');
+          if (!isSubclass(rtOf(r), s.st, structs)) bad('referencia a una estructura de otro tipo');
           const o = opts.copyStructs ? r.obj.slice() : r.obj;
+          if (o !== r.obj) rtype.set(o, rtOf(r));
           objs.set(s.name, o); otype.set(s.name, s.st); optrs.add(s.name); holdAlias(o);
           break;
         }
@@ -2010,7 +2110,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           const o = d.fields.map(() => Q.of(0));
           // En Java (zeroFields) un atributo int empieza en 0; en los demás lenguajes no tiene valor hasta que se le da uno.
           if (!opts.zeroFields) unsetF.set(o, new Set(d.fields.map((_, i) => i)));
-          objs.set(s.name, o); otype.set(s.name, s.st); declOf.set(o, s);
+          objs.set(s.name, o); otype.set(s.name, s.st); declOf.set(o, s); rtype.set(o, s.st);
           evRoot(() => callFn(s.st, s.args, obj(s.name)));
           break;
         }
@@ -2019,7 +2119,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           if (s.to !== null) {
             const t = s.to;
             if (optrs.has(t) || !objs.has(t)) bad(`${t} no es un objeto`);
-            if (otype.get(t) !== s.st) bad('referencia a un objeto de otro tipo');
+            if (!isSubclass(rtype.get(objs.get(t)!) ?? otype.get(t)!, s.st, structs)) bad('referencia a un objeto de otro tipo');
             to = objs.get(t)!;
           }
           if (s.decl) { newObjName(s.name); otype.set(s.name, s.st); optrs.add(s.name); }

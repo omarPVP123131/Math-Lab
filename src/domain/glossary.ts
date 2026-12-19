@@ -2098,6 +2098,26 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'Al escribir una clase, cada prueba es una serie de pasos: crear objetos con el constructor y llamar a sus métodos. Después de la flecha va lo que regresan, en orden, las llamadas que se revisan (las de los getters y las de los métodos que regresan un resultado).',
     commands: [R`\to`],
   },
+  {
+    id: 'he-extends', section: 'inheritance', tex: R`\texttt{class Ahorro : public Cuenta}`, name: 'Clase hija (herencia)',
+    meaning: 'Una clase que hereda de otra (la base o clase padre) tiene sus atributos y sus métodos y agrega los suyos. Se escribe class Ahorro : public Cuenta en C++, class Ahorro extends Cuenta en Java y class Ahorro(Cuenta) en Python. Rust no tiene herencia (usa composición y traits); C, tampoco.',
+    textPattern: /\bhereda\b|\bextends\b|\bhija\b/,
+  },
+  {
+    id: 'he-super', section: 'inheritance', tex: R`\texttt{super(saldo)}`, name: 'Llamada a la base (super)',
+    meaning: 'El constructor de la hija primero llama al de la base: : Cuenta(saldo) en C++, super(saldo); en Java (primera instrucción) y super().__init__(saldo) en Python. Dentro de un método, Cuenta::retira(m) en C++, super.retira(m) en Java y super().retira(m) en Python usan la versión de la base.',
+    textPattern: /\bsuper\b|\w+::\w+/,
+  },
+  {
+    id: 'he-protected', section: 'inheritance', tex: R`\texttt{protected}`, name: 'Atributo protegido',
+    meaning: 'Atributo que usan su clase y las clases hijas, pero no main: protected en C++ y Java; en Python, por costumbre, un guion bajo (self._saldo). Uno privado solo lo usa su propia clase: ni las hijas.',
+    textPattern: /\bprotegidos?\b|\bprotected\b/,
+  },
+  {
+    id: 'he-override', section: 'inheritance', tex: R`\texttt{@Override}`, name: 'Redefinir un método y enlace dinámico',
+    meaning: 'La hija vuelve a definir (redefine o sobrescribe) un método de la base: para sus objetos se usa su versión. El método se busca en la clase del objeto, aunque la llamada esté escrita en la base (enlace dinámico). En C++ el método de la base debe ser virtual (en la hija se marca override); en Java se marca @Override; en Python basta con definirlo.',
+    textPattern: /\bredefin\w*|\bsobrescrib\w*|@Override|\bvirtual\b|\benlace dinámico\b/,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',
