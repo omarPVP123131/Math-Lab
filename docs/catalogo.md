@@ -6208,6 +6208,79 @@ Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
 
 Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
 
+## Encapsulamiento
+
+Notación del tema: [glosario](glosario.md#encapsulamiento).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `en-trace` | Rastreo con getters y setters | Salida de un programa (texto, línea por línea) |
+| `en-line` | Completar el setter | Opción múltiple |
+| `en-errors` | Errores de encapsulamiento | Opción múltiple |
+
+### Rastreo con getters y setters (`en-trace`)
+
+Salida de programas con un atributo privado que solo cambia con un setter que valida (si el valor no es válido, no cambia nada): un objeto y llamadas al setter y a métodos que lo usan, con su equivalente en C (normal); además un constructor que recibe un valor no válido y dos objetos (intermedio); una referencia al mismo objeto (difícil: también ciclos y métodos que reciben otro objeto).
+
+**Ejemplo, nivel Básico** — `en-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{a:~volumen~=~9}\end{array}$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `en-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{r:~saldo~=~360} \\ \texttt{a:~saldo~=~100} \\ \texttt{b:~saldo~=~360}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Completar el setter (`en-line`)
+
+Elegir la instrucción que falta en una clase con un atributo privado para que el programa imprima una salida dada: la asignación del setter (con this) o un método que debe usar el setter (básico y normal); la condición que valida el valor y el constructor que usa el setter (intermedio y difícil). Las opciones incorrectas se saltan la validación, revisan el atributo en lugar del parámetro u olvidan this.
+
+**Ejemplo, nivel Básico** — `en-line/1/7`
+
+> ¿Qué instrucción falta en `setSaldo` para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{a:~saldo~=~180}\end{array}$$
+
+Respuesta: $\texttt{this->saldo~=~saldo}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `en-line/4/7`
+
+> ¿Qué instrucción falta en `setSaldo` para que el programa imprima la salida de abajo?
+>
+> $$\begin{array}{l}\texttt{a:~saldo~=~60} \\ \texttt{b:~saldo~=~0} \\ \texttt{a:~saldo~=~60} \\ \texttt{b:~saldo~=~0}\end{array}$$
+
+Respuesta: $\texttt{(saldo~>=~0)}$ · 3 pasos de solución · 2 pistas
+
+### Errores de encapsulamiento (`en-errors`)
+
+Identificar el error de un programa con un atributo privado que debería imprimir algo: lo usa fuera de la clase (no compila), el setter no valida, el constructor guarda el valor sin el setter o el setter no guarda nada porque falta this; o ver que no tiene. Con un objeto (normal e intermedio), dos objetos y métodos que reciben otro objeto y ciclos (difícil).
+
+**Ejemplo, nivel Básico** — `en-errors/1/7`
+
+> - El programa debería imprimir estos renglones:
+> - `a: saldo = 70`
+>
+> ¿Qué error tiene el programa?
+
+Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `en-errors/4/7`
+
+> - El programa debería imprimir estos renglones:
+> - `a: saldo = 110`
+> - `b: saldo = 20`
+>
+> ¿Qué error tiene el programa?
+
+Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

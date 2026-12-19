@@ -51,7 +51,9 @@ function oref(o: ORef): string {
   if (o.via === 'self') return 'self';
   return o.i ? `${o.obj}[${py(o.i)}]` : o.obj;
 }
-const fieldOf = (o: ORef, f: string) => `${oref(o)}.${f}`;
+/** Atributos privados (0.69.0): en Python se escriben con dos guiones bajos, self.__saldo. */
+let PRIV = new Set<string>();
+const fieldOf = (o: ORef, f: string) => `${oref(o)}.${PRIV.has(f) ? '__' : ''}${f}`;
 const structOf = (st: string) => STRUCTS.get(st) ?? no(`estructura sin definir: ${st}`);
 const newObj = (st: string, o: ORef) => `${st}(${structOf(st).fields.map(f => fieldOf(o, f)).join(', ')})`;
 
@@ -391,6 +393,7 @@ const has = (x: unknown, pred: (o: Record<string, unknown>) => boolean): boolean
 export function emitPython(p: Program, full = true): string {
   STRV_PY = strVars(p);
   STRUCTS = new Map((p.structs ?? []).map(d => [d.name, d]));
+  PRIV = new Set((p.structs ?? []).filter(d => d.priv).flatMap(d => d.fields));
   const classes = (p.structs ?? []).flatMap(classLines);
   const funcs = p.funcs.flatMap(f => [...funcLines(f, ''), '', '']);
   ENV = declTypes(p.main);
@@ -403,5 +406,7 @@ export function emitPython(p: Program, full = true): string {
     const st = p.structs![0];
     note.push(`# En Python un objeto se maneja por referencia: q = p no lo copia (q y p son el mismo`, st.ctor ? `# objeto). Otro objeto se crea llamando al constructor: ${st.name}(...).` : `# objeto). Una copia se crea con ${st.name}(${st.fields.map(f => `p.${f}`).join(', ')}).`);
   }
+  const pv = (p.structs ?? []).find(d => d.priv);
+  if (pv) note.push(`# En Python nada es privado del todo: __${pv.fields[0]} solo cambia de nombre (por dentro es`, `# _${pv.name}__${pv.fields[0]}) para que no se use por accidente fuera de la clase. Otra forma de`, '# validar al asignar es @property.');
   return [...note, ...(note.length ? [''] : []), ...classes, ...funcs, ...main].join('\n').replace(/\n{3,}$/, '\n');
 }

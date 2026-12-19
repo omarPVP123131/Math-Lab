@@ -23,7 +23,7 @@ import { Q } from '../src/core/numbers/rational';
 import { T as TT, treeSrc } from '../src/domain/prog2/trees';
 import { isTree, treeLayout, treeText } from '../src/domain/programming/heap-view';
 import { traceOf } from '../src/domain/programming/stepper';
-import { fn, mexec, ObjError, onew, oself, oset, rref, salias, optr, fstep } from '../src/domain/programming/lang';
+import { fn, mcall, mexec, ObjError, onew, oself, oset, rref, salias, optr, fstep } from '../src/domain/programming/lang';
 import { emitPython } from '../src/domain/programming/python';
 
 let fails = 0, checks = 0;
@@ -99,7 +99,7 @@ const heapErr = (p: Program) => { try { run(p); return null; } catch (e) { retur
 
 // ── Generadores ──
 const ids = GENERATORS.filter(g => (AREA_TOPICS.prog2 as readonly string[]).includes(g.topic)).map(g => g.id);
-ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write,fa-trace,fa-file,fa-errors,fa-names,fa-write,fb-trace,fb-pos,fb-errors,cl-trace,cl-state,cl-errors', 'treinta y cinco tipos', ids);
+ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write,fa-trace,fa-file,fa-errors,fa-names,fa-write,fb-trace,fb-pos,fb-errors,cl-trace,cl-state,cl-errors,en-trace,en-line,en-errors', 'treinta y ocho tipos', ids);
 const ascii = (s: string) => /^[\x09\x0a\x20-\x7e]*$/.test(s);
 for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   const tag = `${id}/${d}/${seed}`;
@@ -470,6 +470,47 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
     }
   }
   ok(kinds.size === 5, 'cl-errors: las cinco clases aparecen', [...kinds]);
+}
+
+// ── Encapsulamiento (0.69.0) ──
+{
+  const C = oself('c');
+  const setS = fn('setSaldo', 'void', [['int', 'saldo']], [{ k: 'if', c: bin('>=', v('saldo'), int(0)), then: [fset(C, 'saldo', v('saldo'))] } as Stmt]);
+  const getS = fn('getSaldo', 'int', [], [ret(fld(C, 'saldo'))]);
+  const ctor = fn('Cuenta', 'void', [['int', 'inicial']], [fset(C, 'saldo', int(0)), mexec(C, 'setSaldo', v('inicial'))]);
+  const Cuenta = { name: 'Cuenta', fields: ['saldo'], cls: true, self: 'c', priv: true, ctor, methods: [getS, setS] };
+  const P = (main: Stmt[]): Program => ({ structs: [Cuenta], funcs: [], main });
+  const p1 = P([onew('Cuenta', 'a', int(-20)), mexec('a', 'setSaldo', int(30)), mexec('a', 'setSaldo', int(-5)), print(true, mcall('a', 'getSaldo'))]);
+  ok(run(p1).out === '30\n', 'encapsulamiento: el setter rechaza los valores no válidos', run(p1).out);
+  const l1 = listingOf(p1);
+  ok(/class Cuenta \{\nprivate:\n {4}int saldo;\n\npublic:\n {4}Cuenta\(int inicial\) \{/.test(l1.cpp) && / {12}this->saldo = saldo;/.test(l1.cpp), 'encapsulamiento: C++ con private: y public:', l1.cpp);
+  ok(/^class Cuenta \{\n {4}private int saldo;\n\n {4}public Cuenta\(int inicial\) \{/m.test(l1.java ?? '') && /\n\npublic class Main \{/.test(l1.java ?? '') && !/static class/.test(l1.java ?? ''), 'encapsulamiento: en Java la clase va fuera de Main', l1.java);
+  ok(/self\.__saldo = 0\n {8}self\.setSaldo\(inicial\)/.test(l1.py ?? '') && /_Cuenta__saldo/.test(l1.py ?? '') && /@property/.test(l1.py ?? ''), 'encapsulamiento: Python con __saldo y la nota', l1.py);
+  ok(/^mod cuenta \{\n {4}#\[derive\(Clone, Copy\)\]\n {4}pub struct Cuenta \{\n {8}saldo: i32,/m.test(l1.rs ?? '') && /pub fn set_saldo\(&mut self, saldo: i32\)/.test(l1.rs ?? '') && /use cuenta::Cuenta;/.test(l1.rs ?? '') && /a\.get_saldo\(\)/.test(l1.rs ?? ''), 'encapsulamiento: Rust con mod, pub y snake_case', l1.rs);
+  ok(/C no tiene private/.test(l1.c) && /void setSaldo\(struct Cuenta \*c, int saldo\);\n/.test(l1.c), 'encapsulamiento: C con la nota y los prototipos', l1.c);
+  // Usar el atributo privado fuera de la clase.
+  const pp = P([onew('Cuenta', 'a', int(5)), print(true, fld('a', 'saldo'))]);
+  let pe: unknown = null;
+  try { run(pp); } catch (e) { pe = e; }
+  ok(pe instanceof ObjError && pe.kind === 'private' && pe.field === 'saldo', 'encapsulamiento: el atributo privado fuera de la clase', pe);
+  const lp = listingOf(pp);
+  ok(/print\(a\.__saldo\)/.test(lp.py ?? '') && /println!\("\{\}", a\.saldo\);/.test(lp.rs ?? ''), 'encapsulamiento: el error se escribe en Python y en Rust', lp);
+  // Generadores: C solo en el rastreo normal; opciones distintas; todas las clases de errores.
+  const kinds = new Set<string>();
+  for (const id of ['en-trace', 'en-line', 'en-errors']) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+    const tag = `${id}/${d}/${seed}`;
+    const e = makeExercise(id, d, seed);
+    const withC = id === 'en-trace' && d <= 2;
+    ok(withC ? e.code!.noC === undefined && /C no tiene private/.test(e.code!.c) : /no tiene clases ni private/.test(e.code!.noC ?? '') && /class /.test(e.code!.c), `la pestaña de C ${tag}`);
+    ok(e.code!.java !== undefined && e.code!.py !== undefined, `con Java y Python ${tag}`);
+    ok(/private/.test(e.code!.cpp) && /__/.test(e.code!.py ?? ''), `atributo privado ${tag}`);
+    if (e.answer.kind === 'choice') {
+      const labels = e.answer.options.map(o => o.label);
+      ok(new Set(labels).size === 4, `cuatro opciones distintas ${tag}`, labels);
+      if (id === 'en-errors') { const a = e.answer; kinds.add(a.options.find(o => o.id === a.correct)!.label); }
+    }
+  }
+  ok(kinds.size === 5, 'en-errors: las cinco clases aparecen', [...kinds]);
 }
 
 console.log(`programación 2: ${checks} comprobaciones, ${fails} fallos`);

@@ -2083,6 +2083,16 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'Una variable de un objeto que no se refiere a ninguno: null en Java, nullptr en C++ (con un apuntador) y None en Python. Llamar un método con ella detiene el programa (NullPointerException, AttributeError). Rust no tiene null: usa Option.',
     textPattern: /\bnull\b|\bnullptr\b|\bNone\b/,
   },
+  {
+    id: 'en-private', section: 'encapsulation', tex: R`\texttt{private}`, name: 'Atributo privado',
+    meaning: 'Atributo que solo usan el constructor y los métodos de su clase: fuera de ella, a.saldo no compila. Se escribe private en C++ y Java; en Python, self.__saldo (solo cambia el nombre, a _Cuenta__saldo); en Rust, la estructura va en un mod y el campo no lleva pub.',
+    textPattern: /\bprivad[oa]s?\b|\bprivate\b/,
+  },
+  {
+    id: 'en-getset', section: 'encapsulation', tex: R`\texttt{getSaldo(), setSaldo(x)}`, name: 'Getter y setter',
+    meaning: 'Métodos para leer (getter) y cambiar (setter) un atributo privado. El setter puede validar el valor: si no es válido, no lo guarda y el atributo se queda como estaba. En Python también se usa @property.',
+    textPattern: /\bgetters?\b|\bsetters?\b/,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

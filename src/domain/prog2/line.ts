@@ -30,8 +30,11 @@ export function outcome(p: Program, py = false): string | null {
 
 export interface LineEx { listing: CodeListing; options: ChoiceOption[]; correct: string; labels: Record<CodeLang, string[] | null>; results: string[]; target: string; order: number[] }
 
-/** Las opciones en cada lenguaje: el listado con el hueco y el texto de cada opción (null si no se puede). */
-export function lineVersions(progs: Program[]): { listing: CodeListing; labels: Record<CodeLang, string[] | null> } | null {
+/**
+ * Las opciones en cada lenguaje: el listado con el hueco y el texto de cada opción (null si no se puede). Con `noC`
+ * (clases, 0.69.0) no hay versión en C: la pestaña de C muestra esa nota y el programa en C++.
+ */
+export function lineVersions(progs: Program[], noC?: string): { listing: CodeListing; labels: Record<CodeLang, string[] | null> } | null {
   const ls = progs.map(p => listingOf(p));
   const labels = {} as Record<CodeLang, string[] | null>;
   const listing: Partial<CodeListing> & Record<string, string> = {};
@@ -45,6 +48,7 @@ export function lineVersions(progs: Program[]): { listing: CodeListing; labels: 
   });
   const oth = { py: other('py'), rs: other('rs') };
   for (const l of LANGS5) {
+    if (l === 'c' && noC) { labels.c = null; continue; }
     const texts = l === 'py' || l === 'rs' ? oth[l].map(x => x.text) : ls.map(x => x[l]);
     const why = l === 'py' || l === 'rs' ? oth[l].find(x => x.why)?.why : undefined;
     if (texts.some(t => t === undefined)) { labels[l] = null; listing[l === 'py' ? 'noPy' : 'noRs'] = why ?? `Este ejercicio no tiene versión en ${NAME5[l]}.`; continue; }
@@ -56,6 +60,7 @@ export function lineVersions(progs: Program[]): { listing: CodeListing; labels: 
     labels[l] = hole.labels;
     listing[l] = hole.blanked;
   }
+  if (noC) { listing.c = listing.cpp; listing.noC = noC; }
   return { listing: listing as unknown as CodeListing, labels };
 }
 
@@ -63,13 +68,13 @@ export function lineVersions(progs: Program[]): { listing: CodeListing; labels: 
  * Opciones de «completar la línea» a partir de los cuatro programas (el correcto primero): cada uno se ejecuta y
  * debe hacer algo distinto; el correcto debe imprimir. null si no sirven.
  */
-export function lineChoice(r: Rng, progs: Program[]): LineEx | null {
+export function lineChoice(r: Rng, progs: Program[], noC?: string): LineEx | null {
   const res = progs.map(p => outcome(p));
   if (res.some(x => x === null) || new Set(res).size !== res.length) return null;
   if (!res[0]!.startsWith('imprime')) return null;
   const order = r.shuffle([0, 1, 2, 3]);
   const shown = order.map(i => progs[i]);
-  const ver = lineVersions([progs[0], ...order.filter(i => i !== 0).map(i => progs[i])]);
+  const ver = lineVersions([progs[0], ...order.filter(i => i !== 0).map(i => progs[i])], noC);
   if (!ver) return null;
   // Las etiquetas vienen en el orden [correcta, incorrectas…]; se reordenan como se muestran.
   const perm = [0, ...order.filter(i => i !== 0)];
@@ -81,10 +86,12 @@ export function lineChoice(r: Rng, progs: Program[]): LineEx | null {
     delete (ver.listing as Partial<CodeListing>).py;
     ver.listing.noPy = 'Este ejercicio no tiene versión en Python: ahí un índice negativo (a[-1]) lee el último elemento de la lista en lugar de ser un error, y alguna opción haría otra cosa.';
   }
+  // Las opciones se escriben como en C (o en C++, si no hay versión en C) y cambian con la pestaña.
+  const b: CodeLang = labels.c ? 'c' : 'cpp';
   const options: ChoiceOption[] = order.map((_, i) => {
     const langLabel: Partial<Record<CodeLang, string>> = {};
-    for (const l of LANGS5) if (l !== 'c' && labels[l] && labels[l]![i] !== labels.c![i]) langLabel[l] = c(labels[l]![i]);
-    return { id: 'abcd'[i], label: c(labels.c![i]), ...(Object.keys(langLabel).length ? { langLabel } : {}) };
+    for (const l of LANGS5) if (l !== b && labels[l] && labels[l]![i] !== labels[b]![i]) langLabel[l] = c(labels[l]![i]);
+    return { id: 'abcd'[i], label: c(labels[b]![i]), ...(Object.keys(langLabel).length ? { langLabel } : {}) };
   });
   const target = run(progs[0]).out.replace(/\n+$/, '');
   return { listing: ver.listing, options, correct: options[order.indexOf(0)].id, labels, results: order.map(i => res[i]!), target, order };
@@ -98,15 +105,16 @@ export function lineChoice(r: Rng, progs: Program[]): LineEx | null {
  */
 export function lineExerciseOf(base: Base, e: LineEx, o: { fname: string; why: string; intro?: string; outro?: string; hints: string[] }): Exercise {
   const okIx = e.options.findIndex(x => x.id === e.correct);
+  const b: CodeLang = e.labels.c ? 'c' : 'cpp';
   const head = ['Opción', 'Código', 'Con esa línea, el programa'];
   const rows = (l: CodeLang) => e.options.map((x, i) => [`${x.id})`, c(e.labels[l]![i]), e.results[i]]);
   const byLang: NonNullable<Step['byLang']> = {};
   for (const l of ['cpp', 'java', 'py', 'rs'] as const) {
-    if (e.labels[l] && e.labels[l]!.some((x, i) => x !== e.labels.c![i])) byLang[l] = { table: { head, rows: rows(l) } };
+    if (l !== b && e.labels[l] && e.labels[l]!.some((x, i) => x !== e.labels[b]![i])) byLang[l] = { table: { head, rows: rows(l) } };
   }
   const steps: Step[] = [
     { text: `${o.intro ? `${o.intro} ` : ''}En el hueco, ${o.why}.` },
-    { text: 'Se prueba cada opción en el hueco:', table: { head, rows: rows('c') }, ...(Object.keys(byLang).length ? { byLang } : {}) },
+    { text: 'Se prueba cada opción en el hueco:', table: { head, rows: rows(b) }, ...(Object.keys(byLang).length ? { byLang } : {}) },
     { text: `Solo la opción ${e.correct}) da exactamente la salida pedida.${o.outro ? ` ${o.outro}` : ''}` },
   ];
   return {
@@ -115,7 +123,7 @@ export function lineExerciseOf(base: Base, e: LineEx, o: { fname: string; why: s
     display: outputTex(e.target),
     code: e.listing,
     answer: { kind: 'choice', options: e.options, correct: e.correct },
-    answerTex: `\\texttt{${e.labels.c![okIx].replace(/[{}%&#_]/g, m => `\\${m}`).replace(/ /g, '~')}}`,
+    answerTex: `\\texttt{${e.labels[b]![okIx].replace(/[{}%&#_]/g, m => `\\${m}`).replace(/ /g, '~')}}`,
     hints: o.hints,
     steps,
   };

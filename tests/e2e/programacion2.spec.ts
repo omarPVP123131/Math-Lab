@@ -18,19 +18,22 @@
 // 0.68.0: clases y objetos. La nota de la pestaña de C (C no tiene clases), la trampa de tomar una referencia como
 // otro objeto, la tabla de objetos y el rastreo, el equivalente en C del rastreo básico y el programa corregido de
 // un error (falta this).
+// 0.69.0: encapsulamiento. La nota de C (no hay private), la trampa del setter que guarda cualquier valor, las
+// opciones de «completar» escritas en Rust y el error de usar el atributo privado fuera de la clase.
 import { test, expect } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
 
 const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3 | 4, Number(s)); };
 
-test('la página de Programación 2 muestra sus once temas', async ({ page }) => {
+test('la página de Programación 2 muestra sus doce temas', async ({ page }) => {
   await page.goto('/#materia/programacion-2');
   await expect(page.locator('.home-title')).toHaveText('Programación 2', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(11);
+  await expect(page.locator('.topic-card')).toHaveCount(12);
+  await expect(page.locator('.topic-card').nth(11)).toContainText('Encapsulamiento');
   await expect(page.locator('.topic-card').nth(9)).toContainText('Archivos binarios');
   await expect(page.locator('.topic-card').nth(10)).toContainText('Clases y objetos');
-  await expect(page.locator('.subj-badge')).toHaveText('11 temas · 35 tipos');
+  await expect(page.locator('.subj-badge')).toHaveText('12 temas · 38 tipos');
   await expect(page.locator('.topic-card').nth(8)).toContainText('Archivos de texto');
   await expect(page.locator('.topic-card').nth(7)).toContainText('Árboles binarios de búsqueda');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Pilas y colas');
@@ -539,4 +542,55 @@ test('clases y objetos: la nota de C, la trampa de la referencia, los objetos y 
   await expect(page.locator('.solution')).toContainText('El programa corregido');
   await page.locator('.solution [role=tab][data-lang=cpp]').first().click();
   await expect(page.locator('.solution .st-code').first()).toContainText('this->');
+});
+
+test('encapsulamiento: la nota de C, la trampa del setter, las opciones en Rust y el atributo privado fuera de la clase', async ({ page }) => {
+  // Rastreo normal: la pestaña de C muestra el equivalente con una estructura y la nota de que no hay private.
+  const id = 'en-trace/2/1';
+  const a = exOf(id).answer;
+  const trap = a.kind === 'output' ? a.traps?.find(t => /cualquier valor/.test(t.message)) : undefined;
+  if (a.kind !== 'output' || !trap) throw new Error('se esperaba la trampa del setter');
+  await openExercise(page, id);
+  await page.locator('.statement [role=tab][data-lang=c]').first().click();
+  await expect(page.locator('.statement')).toContainText('C no tiene private');
+  await page.locator('.statement [role=tab][data-lang=cpp]').first().click();
+  await expect(page.locator('.statement')).toContainText('private:');
+  const field = page.locator('textarea.output-field');
+  await field.fill(trap.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('solo si es válido');
+  await field.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // Completar: las opciones siguen a la pestaña (en Rust, self.set_...).
+  const lid = 'en-line/2/2';
+  const l = exOf(lid).answer;
+  if (l.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  const right = l.options.find(o => o.id === l.correct)!;
+  await openExercise(page, lid);
+  const tabs = page.getByRole('tablist', { name: 'Lenguaje del programa' });
+  await tabs.getByRole('tab', { name: 'Rust' }).click();
+  await expect(page.getByRole('tabpanel')).toContainText('mod ');
+  const button = page.locator(`button.choice[data-choice="${l.correct}"]`);
+  await expect(button).toContainText(right.langLabel!.rs!.replace(/`/g, ''));
+  await button.click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // Error: el atributo privado fuera de la clase; la pestaña de C lo explica y la solución muestra el corregido.
+  const eid = 'en-errors/3/1';
+  const e = exOf(eid).answer;
+  if (e.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, eid);
+  await page.locator('.statement [role=tab][data-lang=c]').first().click();
+  await expect(page.locator('.statement .code-note').first()).toContainText('no tiene clases ni private');
+  await page.locator(`.choice[data-choice="${e.correct}"]`).click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution')).toContainText('no se puede usar');
+  await expect(page.locator('.solution')).toContainText('El programa corregido');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
 });

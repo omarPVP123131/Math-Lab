@@ -226,10 +226,10 @@ archivo` con `int(linea)`, `map(int, linea.split())` o `campos = linea.split()`,
 `write` y `print(..., file=...)`. En Rust se muestra la solución, pero la función no se califica: el editor todavía
 no lee `BufReader` y sus `Result`, y la pestaña lo explica.
 
-### Unidad 6. Clases y objetos (0.68.0 y 0.69.0)
+### Unidad 6. Clases y objetos (0.68.0, 0.69.0 y 0.70.0)
 Clases, constructores, métodos, encapsulamiento (atributos privados, getters y setters). La primera parte (0.68.0)
 trata las clases, los constructores, los métodos, `this` y las referencias; la segunda (0.69.0), el
-encapsulamiento y la escritura de clases calificada con casos de prueba.
+encapsulamiento; la tercera (0.70.0), la escritura de clases calificada con casos de prueba.
 
 11. **Clases y objetos** (`classes`, 0.68.0): una clase con constructor propio y métodos que trabajan sobre el
     objeto con que se llaman. Las clases de los ejercicios son una cuenta (depositar, retirar si alcanza el saldo y
@@ -247,6 +247,27 @@ encapsulamiento y la escritura de clases calificada con casos de prueba.
      el parámetro del constructor se llama igual que el atributo y falta `this` (`saldo = saldo;`), el constructor
      no le da valor a un atributo, se llama un método con una variable que no se refiere a ningún objeto (`null`,
      `nullptr`, `None`) o dos variables son el mismo objeto cuando se querían dos; o ninguno.
+
+12. **Encapsulamiento** (`encapsulation`, 0.69.0): una clase con un atributo privado que solo se lee con su getter
+    y solo cambia con su setter, que lo guarda si es válido (si no, no cambia nada). El constructor empieza con un
+    valor fijo y llama al setter con el valor inicial, y los demás métodos calculan el valor nuevo y también lo
+    guardan con el setter. Las clases son una cuenta (saldo no negativo; depositar, retirar y transferir), un
+    termostato (entre 10 y 30; subir, bajar e igualar a otro), un alumno (calificación entre 0 y 100) y una bocina
+    (volumen entre 0 y 10). Privado se escribe `private:` en C++, `private int` en Java (la clase va fuera de
+    `Main`), `self.__saldo` en Python (con una nota: Python solo cambia el nombre, y existe `@property`) y, en Rust,
+    con la estructura dentro de un `mod` y `pub` solo en la estructura, el constructor y los métodos. La pestaña de C
+    explica que C no tiene `private`; el rastreo básico y normal muestra el equivalente con una estructura.
+   - *Rastreo con getters y setters* (`en-trace`): qué imprime el programa: un objeto (básico); uno o dos, con un
+     constructor que puede recibir un valor no válido (normal); una referencia al mismo objeto (intermedio); ciclos y
+     métodos que reciben otro objeto (difícil). Las trampas: el setter que guarda cualquier valor, el constructor que
+     no valida, el setter que ajusta al límite en lugar de rechazar y la referencia tomada como otro objeto.
+   - *Completar el setter* (`en-line`): la instrucción que falta para que el programa imprima una salida dada: la
+     asignación del setter (`this->saldo = saldo;` frente a `saldo = saldo;`) o un método que debe usar el setter
+     (básico y normal); la condición que valida (con los límites incluidos, sobre el parámetro y no sobre el
+     atributo) y el constructor que usa el setter (intermedio y difícil).
+   - *Errores de encapsulamiento* (`en-errors`): el enunciado dice qué debería imprimir el programa y se elige su
+     error: usa el atributo privado fuera de la clase (no compila; en Python, `AttributeError`), el setter no valida,
+     el constructor guarda el valor sin el setter o el setter no guarda nada porque falta `this`; o ninguno.
 
 Cómo se escribe en cada lenguaje: en C++, `class` con `public:`, el constructor `Cuenta(int id, int saldo)` (con
 `this->saldo` solo donde un parámetro tapa al atributo) y los objetos `Cuenta a(1, 50);`; en Java, una clase con su

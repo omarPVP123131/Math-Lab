@@ -424,6 +424,12 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('this y self', 'Dentro de un método, this (C++ y Java) o self (Python y Rust) es el objeto con que se llamó. Si un parámetro se llama igual que un atributo, el nombre solo es el parámetro: el atributo se escribe this.saldo (this->saldo en C++); en Python y Rust siempre se escribe self.saldo.'),
     t('Crear y referirse', 'C++: Cuenta a(1, 50); Java: new Cuenta(1, 50); Python: Cuenta(1, 50); Rust: Cuenta::new(1, 50). En Java y Python, r = a no crea otro objeto: r y a son el mismo (en C++ eso es Cuenta &r = a). Una variable en null (nullptr, None) no se refiere a ningún objeto.'),
   ],
+  encapsulation: [
+    t('Atributo privado', 'Solo lo usan el constructor y los métodos de la clase; desde fuera, a.saldo no compila. C++: private: int saldo; Java: private int saldo; Python: self.__saldo (solo cambia el nombre a _Cuenta__saldo); Rust: la estructura en un mod, sin pub en el campo.'),
+    c('Getter y setter que valida', 'int getSaldo() {\n  return saldo;\n}\n\nvoid setSaldo(int saldo) {\n  if (saldo >= 0) {\n    this.saldo = saldo;\n  }\n}'),
+    t('Usar el setter', 'Si el constructor y los demás métodos guardan el valor con el setter (setSaldo(inicial), setSaldo(saldo - m)), el objeto nunca queda con un valor no válido: el setter rechaza el valor y el atributo se queda como estaba.'),
+    t('Python', 'En Python nada es privado del todo: __saldo es una convención que cambia el nombre. En lugar de getters y setters también se usa @property, que deja escribir a.saldo y pasa por el método que valida.'),
+  ],
 
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [

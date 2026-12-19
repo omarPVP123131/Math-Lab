@@ -106,7 +106,8 @@ export interface ORef { obj: string; i?: Expr; via?: 'ptr' | 'self' | 'ref' }
  * (`self`, como `struct Cuenta *c`); en C++, un struct (o una clase con todo público, si `cls`) con funciones
  * miembro; en Java, una clase anidada con constructor.
  */
-export interface StructDef { name: string; fields: string[]; methods?: Func[]; cls?: boolean; self?: string; links?: string[]; /** constructor propio (0.68.0): un método void con el nombre de la clase; sus objetos se crean con onew */ ctor?: Func }
+export interface StructDef { name: string; fields: string[]; methods?: Func[]; cls?: boolean; self?: string; links?: string[]; /** constructor propio (0.68.0): un método void con el nombre de la clase; sus objetos se crean con onew */ ctor?: Func;
+  /** atributos privados (0.69.0): solo los usan el constructor y los métodos de la clase */ priv?: boolean }
 
 export type AsgOp = '=' | '+=' | '-=' | '*=' | '/=' | '%=';
 export type Stmt =
@@ -827,7 +828,8 @@ export function emitProgram(p: Program, lang: Lang): string {
     const head = `${mk(f)}${lang === 'java' ? '    static ' : ''}${rt}${f.name}(${params})${ioFns.has(f.name) ? ' throws IOException' : ''} {`;
     return [head, ...block(f.body, lang, funcTypes(f), fin), lang === 'java' ? '    }' : '}', ''];
   });
-  const structs = (p.structs ?? []).flatMap(d => structLines(d, lang, pt, usesKinds(p, ['pnew'])));
+  const structs = (p.structs ?? []).filter(d => !(lang === 'java' && d.priv)).flatMap(d => structLines(d, lang, pt, usesKinds(p, ['pnew'])));
+  const outer = lang === 'java' ? (p.structs ?? []).filter(d => d.priv).flatMap(d => structLines(d, lang, pt)) : [];
   const env = declTypes(p.main);
   if (lang === 'java') {
     const note: string[] = [];
@@ -841,7 +843,7 @@ export function emitProgram(p: Program, lang: Lang): string {
     // Archivos (0.65.0): java.io (File, FileWriter, PrintWriter, IOException) y Scanner para leer.
     const fileImports = files ? ['import java.io.*;', ...(usesKinds(p, ['fread', 'feach']) ? ['import java.util.Scanner;'] : []), ''] : [];
     const mainThrows = files && (usesFiles(p.main) || [...ioFns].length) ? ' throws IOException' : '';
-    return [...note, ...(reads ? ['import java.util.Scanner;', ''] : []), ...fileImports, 'public class Main {', ...structs, ...funcs, `    public static void main(String[] args)${mainThrows} {`, ...(reads ? ['        Scanner sc = new Scanner(System.in);'] : []), ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
+    return [...note, ...(reads ? ['import java.util.Scanner;', ''] : []), ...fileImports, ...outer, 'public class Main {', ...structs, ...funcs, `    public static void main(String[] args)${mainThrows} {`, ...(reads ? ['        Scanner sc = new Scanner(System.in);'] : []), ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
   }
   const usesStr = [...p.funcs.map(f => f.body), p.main].some(b => hasStmt(b, 'str')) || p.funcs.some(f => f.params.some(x => x.t === 'string'));
   const usesLen = lenUse(p).any;
@@ -861,12 +863,28 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates
     const head = (f: Func, name: string) => `${mk(f)}${f.ret} ${name}(struct ${d.name} *${self}${f.params.length ? ', ' + params(f) : ''}) {`;
     const init = d.ctor ? [head(d.ctor, `iniciar${d.name}`), ...body(d.ctor, '    '), '}', ''] : [];
     const fns = ms.flatMap(f => [head(f, f.name), ...body(f, '    '), '}', '']);
-    return [`struct ${d.name} {`, ...d.fields.map(f => `    int ${f};`), '};', '', ...init, ...fns];
+    // Si una función llama a otra que se escribe después (el constructor que usa el setter), van los prototipos.
+    const order = [...(d.ctor ? [d.ctor] : []), ...ms];
+    const calls = (x: unknown, names: Set<string>): boolean => !!x && typeof x === 'object' && (Array.isArray(x) ? x.some(y => calls(y, names))
+      : (((x as { k?: string }).k === 'mexec' || (x as { k?: string }).k === 'mcall') && names.has((x as { m: string }).m)) || Object.values(x).some(y => calls(y, names)));
+    const later = order.some((f, i) => calls(f.body, new Set(order.slice(i + 1).map(g => g.name))));
+    const protos = later ? [...ms.map(f => `${f.ret} ${f.name}(struct ${d.name} *${self}${f.params.length ? ', ' + params(f) : ''});`), ''] : [];
+    // Atributos privados (0.69.0): C no los tiene.
+    const note = d.priv ? [`// C no tiene private: ${d.fields.length > 1 ? 'los campos' : 'el campo'} ${d.fields.join(', ')} se puede${d.fields.length > 1 ? 'n' : ''} usar desde cualquier funcion;`, '// solo por costumbre se usan las funciones get y set.'] : [];
+    return [...note, `struct ${d.name} {`, ...d.fields.map(f => `    int ${f};`), '};', '', ...protos, ...init, ...fns];
   }
   if (lang === 'cpp') {
     const ctor = d.ctor ? ['', `${mk(d.ctor)}    ${d.name}(${params(d.ctor)}) {`, ...body(d.ctor, '        '), '    }'] : [];
     const fns = ms.flatMap(f => ['', `${mk(f)}    ${f.ret} ${f.name}(${params(f)}) {`, ...body(f, '        '), '    }']);
+    // Atributos privados (0.69.0): primero private: con los atributos y después public: con el constructor y los métodos.
+    if (d.priv) return [`class ${d.name} {`, 'private:', ...d.fields.map(f => `    int ${f};`), '', 'public:', ...[...ctor, ...fns].slice(1), '};', ''];
     return [`${d.cls ? 'class' : 'struct'} ${d.name} {`, ...(d.cls ? ['public:'] : []), ...d.fields.map(f => `    int ${f};`), ...ctor, ...fns, '};', ''];
+  }
+  // Atributos privados (0.69.0): la clase va fuera de Main (dentro, Main podría usar sus atributos privados).
+  if (d.priv) {
+    const pc = d.ctor ? [`${mk(d.ctor)}    public ${d.name}(${params(d.ctor)}) {`, ...body(d.ctor, '        '), '    }'] : [];
+    const pf = ms.flatMap(f => ['', `${mk(f)}    public ${f.ret} ${f.name}(${params(f)}) {`, ...body(f, '        '), '    }']);
+    return [`class ${d.name} {`, ...d.fields.map(f => `    private int ${f};`), '', ...pc, ...(pc.length ? pf : pf.slice(1)), '}', ''];
   }
   const ctor = d.ctor ? [`${mk(d.ctor)}        ${d.name}(${params(d.ctor)}) {`, ...body(d.ctor, '            '), '        }']
     : [`        ${d.name}(${d.fields.map(f => `int ${f}`).join(', ')}) {`, ...d.fields.map(f => `            this.${f} = ${f};`), '        }'];
@@ -957,7 +975,9 @@ export function rsVersion(p: Program, full: boolean, opts: RunOptions = {}): { r
     if (e instanceof NoRust) return { noRs: `Este programa no tiene versión en Rust: ${e.message}.` };
     throw e;
   }
-  try { run(p, opts); } catch {
+  try { run(p, opts); } catch (e) {
+    // Usar un atributo privado fuera de la clase (0.69.0) tampoco compila en Rust: el listado muestra el error.
+    if (e instanceof ObjError && e.kind === 'private') return { rs: text };
     return { noRs: 'Este programa no tiene versión en Rust: el ejercicio trata un comportamiento propio de C, C++ y Java.' };
   }
   return { rs: text };
@@ -1008,7 +1028,7 @@ export class HeapError extends Error { constructor(readonly kind: 'null' | 'free
  * Error con objetos (0.68.0): usar una variable que no se refiere a ningún objeto (null, None, nullptr) o leer un
  * campo al que el constructor no le dio valor. `obj` y `field`: dónde pasó.
  */
-export class ObjError extends Error { constructor(readonly kind: 'null' | 'unset', msg: string, readonly obj: string, readonly field?: string) { super(msg); } }
+export class ObjError extends Error { constructor(readonly kind: 'null' | 'unset' | 'private', msg: string, readonly obj: string, readonly field?: string) { super(msg); } }
 /**
  * Memoria con nodos en un momento (diagrama de cajas y flechas): los nodos sin liberar, con sus valores, sus
  * enlaces y si todavía se alcanzan desde alguna variable (`lost`: no), y a qué nodo apunta cada apuntador de main
@@ -1360,6 +1380,8 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     if (ids.length) { ids.forEach(i => reported.add(i)); lost.push({ s: st, ids }); }
   };
   const fieldIx = (st: string, f: string) => { const i = stOf(st).fields.indexOf(f); return i < 0 ? bad(`${st} no tiene el campo ${f}`) : i; };
+  /** Un atributo privado (0.69.0) solo se usa dentro de un método o del constructor de su clase. */
+  const privCheck = (st: string, at: ORef, f: string) => { if (at.via !== 'self' && stOf(st).priv && self?.st !== st) throw new ObjError('private', `${f} es un atributo privado de ${st}: fuera de la clase no se puede usar`, at.obj, f); };
   const unsetCheck = (o: Q[], k: number, at: ORef, f: string) => { if (unsetF.get(o)?.has(k)) throw new ObjError('unset', `el campo ${f} se usa sin haberle dado valor`, at.via === 'self' ? 'this' : at.obj, f); };
   const objText = (st: string, o: Q[]) => `{${stOf(st).fields.map((f, i) => `${f} = ${o[i].n}`).join(', ')}}`;
   const resolve = (o: ORef): { obj: Q[]; st: string } => {
@@ -1474,7 +1496,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         return e.post ? x : y;
       }
       case 'call': return callFn(e.f, e.args) ?? bad(`se usa el valor de ${e.f}, que es void`);
-      case 'fld': { const r = resolve(e.o); R(r.obj); if (e.o.i) R(sarrs.get(e.o.obj)!); const k = fieldIx(r.st, e.f); unsetCheck(r.obj, k, e.o, e.f); return { t: 'int', v: r.obj[k] }; }
+      case 'fld': { const r = resolve(e.o); privCheck(r.st, e.o, e.f); R(r.obj); if (e.o.i) R(sarrs.get(e.o.obj)!); const k = fieldIx(r.st, e.f); unsetCheck(r.obj, k, e.o, e.f); return { t: 'int', v: r.obj[k] }; }
       case 'mcall': return callFn(e.m, e.args, e.o) ?? bad(`se usa el valor de ${e.m}, que es void`);
       case 'sval': case 'sref': return bad('una estructura solo se pasa como argumento');
       case 'nf': { const n = nodeAt(pev(e.p), code(e)); R(n.vals); if (n.unset?.has(e.f)) bad(`campo sin valor: ${e.f}`); return { t: 'int', v: n.vals[fieldIx(n.st, e.f)] }; }
@@ -1927,6 +1949,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         }
         case 'fset': case 'fstep': evRoot(() => {
           const r = resolve(s.o), k = fieldIx(r.st, s.f);
+          privCheck(r.st, s.o, s.f);
           W(r.obj);
           if (s.k === 'fstep' || s.op !== '=') unsetCheck(r.obj, k, s.o, s.f);
           if (s.k === 'fset' && s.op === '=') { seq(null, s.e); const x = ev(s.e); if (x.t !== 'int') bad('los campos son int'); r.obj[k] = (intOk((x as { v: Q }).v) as { v: Q }).v; unsetF.get(r.obj)?.delete(k); return; }

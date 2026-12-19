@@ -154,9 +154,9 @@ const CLASSES = [CUENTA, TANQUE, CONTADOR, RECT];
 // ── Programas ──────────────────────────────────────────────────────────────────────────────────────
 
 /** Variables de main que son objetos o referencias, en orden. */
-const objNames = (main: Stmt[]) => main.flatMap(s => (s.k === 'onew' || s.k === 'salias' || (s.k === 'oset' && s.decl) ? [s.name] : []));
+export const objNames = (main: Stmt[]) => main.flatMap(s => (s.k === 'onew' || s.k === 'salias' || (s.k === 'oset' && s.decl) ? [s.name] : []));
 /** Una variable como receptor: los alias (salias) se usan como optr. */
-const recv = (main: Stmt[], n: string): ORef => (main.some(s => s.k === 'salias' && s.name === n) ? optr(n) : obj(n));
+export const recv = (main: Stmt[], n: string): ORef => (main.some(s => s.k === 'salias' && s.name === n) ? optr(n) : obj(n));
 /** El objeto al que se refiere cada variable (el nombre de la que lo creó). */
 function targets(main: Stmt[]): Map<string, string> {
   const t = new Map<string, string>();
@@ -263,10 +263,10 @@ function stateText(p: Program, opts: RunOptions = {}): string | null {
 }
 
 /** Código en C++ de una instrucción, en su primera línea. */
-const lineCpp = (s: Stmt) => emit([s], 'cpp', false).split('\n')[0].replace(/ \{$/, '');
+export const lineCpp = (s: Stmt) => emit([s], 'cpp', false).split('\n')[0].replace(/ \{$/, '');
 
 /** Tabla de los objetos después de cada instrucción de main (salvo impresiones), en C++. */
-function objTable(p: Program): TableSpec {
+export function objTable(p: Program): TableSpec {
   const res = run(p);
   const names = objNames(p.main);
   const d = p.structs![0];
@@ -281,10 +281,10 @@ function objTable(p: Program): TableSpec {
 
 const NO_C = 'C no tiene clases: no hay constructores, métodos ni this. Lo más parecido es una struct con funciones que reciben su dirección (struct Cuenta *c), pero este ejercicio trata de las clases de C++, Java, Python y Rust.';
 /** Sin versión en C: la pestaña de C lo explica y muestra el programa en C++. */
-function dropC(code: CodeListing): CodeListing { code.noC = NO_C; code.c = code.cpp; return code; }
+export function dropC(code: CodeListing, note = NO_C): CodeListing { code.noC = note; code.c = code.cpp; return code; }
 
 const THIS = (K: Kls) => { const [call, f] = K.say; return `Dentro de un método, los atributos son los del objeto con que se llamó: en ${c(call)}, ${c(f)} es ${c(`a.${f}`)}. Ese objeto es ${c('this')} en C++ y Java (${c(`this->${f}`)}, ${c(`this.${f}`)}) y ${c('self')} en Python y Rust, donde siempre se escribe (${c(`self.${f}`)}).`; };
-const REFS = (st: string) => `En Java y Python una variable de un objeto guarda una referencia: ${c('r = a')} no crea otro objeto. En C++ eso se escribe ${c(`${st} &r = a;`)} (${c(`${st} r = a;`)} sí copiaría), y en Rust, ${c('&mut a')}.`;
+export const REFS = (st: string) => `En Java y Python una variable de un objeto guarda una referencia: ${c('r = a')} no crea otro objeto. En C++ eso se escribe ${c(`${st} &r = a;`)} (${c(`${st} r = a;`)} sí copiaría), y en Rust, ${c('&mut a')}.`;
 
 function sceneExplain(s: Scene): string {
   const parts = [s.K.idea];
@@ -471,7 +471,7 @@ function errT(r: Rng, d: number, kind: Kind): ErrT | null {
 }
 
 /** Qué pasa con el programa: el error con objetos o la salida. */
-function outcome(p: Program): { kind: 'null' | 'unset' | 'out' | 'invalid'; out?: string } {
+export function outcome(p: Program): { kind: 'null' | 'unset' | 'private' | 'out' | 'invalid'; out?: string } {
   try { return { kind: 'out', out: run(p).out.replace(/\n+$/, '') }; } catch (e) {
     return { kind: e instanceof ObjError ? e.kind : 'invalid' };
   }

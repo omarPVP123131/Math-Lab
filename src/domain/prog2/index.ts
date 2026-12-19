@@ -11,5 +11,6 @@ import { bstGenerators } from './bst';
 import { filesGenerators } from './files';
 import { binfilesGenerators } from './binfiles';
 import { classesGenerators } from './classes';
+import { encapsulationGenerators } from './encapsulation';
 
-export const prog2Generators: readonly Generator[] = [...dynmemGenerators, ...linkedGenerators, ...stacksGenerators, ...stackappsGenerators, ...reclistsGenerators, ...divideGenerators, ...treesGenerators, ...bstGenerators, ...filesGenerators, ...binfilesGenerators, ...classesGenerators];
+export const prog2Generators: readonly Generator[] = [...dynmemGenerators, ...linkedGenerators, ...stacksGenerators, ...stackappsGenerators, ...reclistsGenerators, ...divideGenerators, ...treesGenerators, ...bstGenerators, ...filesGenerators, ...binfilesGenerators, ...classesGenerators, ...encapsulationGenerators];

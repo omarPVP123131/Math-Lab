@@ -20,6 +20,8 @@
 // al terminar, los archivos de la carpeta deben ser los que deja el intérprete (en Java, cada programa con archivos
 // se ejecuta en su propia máquina virtual, en su carpeta). En fa-errors, los programas que se detienen a propósito
 // solo se compilan; los demás deben imprimir lo que dice el intérprete.
+// En en-errors (0.69.0), un programa que usa un atributo privado fuera de la clase no debe compilar en C++, Java y
+// Rust, y en Python debe detenerse (AttributeError); el programa corregido debe imprimir lo que dice el intérprete.
 // Necesita gcc, g++, un JDK, python3 y rustc en el PATH (los tienen las máquinas de la integración continua).
 // Avisos que se desactivan: variables sin usar (los fragmentos declaran todas) y paréntesis alrededor de && dentro
 // de || (la precedencia es justamente lo que se pregunta).
@@ -42,16 +44,27 @@ const DIR = '/tmp/math-lab-programs';
 rmSync(DIR, { recursive: true, force: true });
 mkdirSync(join(DIR, 'java'), { recursive: true });
 
-type Check = { kind: 'compile' } | { kind: 'exact'; expected: string } | { kind: 'tests'; expected: string[] } | { kind: 'display'; display: string } | { kind: 'values'; values: number[] };
+type Check = { kind: 'compile' } | { kind: 'fails' } | { kind: 'exact'; expected: string } | { kind: 'tests'; expected: string[] } | { kind: 'display'; display: string } | { kind: 'values'; values: number[] };
 /** `code.py`, `code.rs`: versiones en Python y en Rust, si el ejercicio las tiene; `code.java`, sin archivos binarios (0.66.0). */
-type Code = { c?: string; cpp: string; java?: string; py?: string; rs?: string };
+type Code = { c?: string; cpp: string; java?: string; py?: string; rs?: string; /** Java que no debe compilar (se compila aparte) */ javaFails?: string };
+/** Trabajos de más que agrega jobOf (el programa corregido de en-errors). */
+const EXTRA: Job[] = [];
 /** Los listados de un ejercicio que se compilan: sin C si no tiene versión en C (clases, 0.68.0). */
 const codeOf = (code: Exercise['code'] & object, n: number): Code => ({ ...(code.noC === undefined ? { c: code.c } : {}), cpp: code.cpp, ...javaOf(code, n), ...(code.py !== undefined ? { py: code.py } : {}), ...(code.rs !== undefined ? { rs: rsFull(code.rs) } : {}) });
 /** `files`: archivos de la carpeta al empezar; `after`: los que deben quedar al terminar. */
 interface Job { id: string; code: Code; check: Check; asan?: 'full' | 'noleak'; files?: Record<string, string>; after?: Record<string, string> }
 /** Un listado de Rust como programa completo (un fragmento va dentro de main). */
 /** El listado de Java con su clase renombrada (no hay versión en Java con archivos binarios). */
-const javaOf = (code: { java?: string }, n: number) => (code.java !== undefined ? { java: code.java.replace('public class Main', `public class P${n}`) } : {});
+const javaOf = (code: { java?: string }, n: number) => (code.java !== undefined ? { java: javaRen(code.java, n) } : {});
+/**
+ * Main pasa a ser P<n>; las clases fuera de Main (con atributos privados, 0.69.0) también se renombran, porque todos
+ * los programas se compilan juntos y no puede haber dos clases Cuenta.
+ */
+function javaRen(java: string, n: number): string {
+  let out = java.replace('public class Main', `public class P${n}`);
+  for (const m of java.matchAll(/^class (\w+) \{/gm)) out = out.replace(new RegExp(`\\b${m[1]}\\b`, 'g'), `${m[1]}${n}`);
+  return out;
+}
 const rsFull = (rs: string) => (/^fn main\(\) \{$/m.test(rs) ? rs : `fn main() {\n${ind(rs, 4)}\n}`);
 /** Para imprimir cualquier valor como número: i32, f64, char (su código) o bool. */
 const RS_V = `
@@ -125,6 +138,19 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
     try { out = interp(prog).out; } catch { out = null; }
     return { id, code: codeOf(ex.code, n), check: out === null ? { kind: 'compile' } : { kind: 'exact', expected: out } };
   }
+  // Encapsulamiento (0.69.0): un programa que usa el atributo privado fuera de la clase no debe compilar (en Python,
+  // debe detenerse); el corregido, que va en la solución, se ejecuta. Los demás deben imprimir lo que dice el intérprete.
+  if (ex.type === 'en-errors' && ex.code) {
+    const prog = programOf(ex.code)!.prog;
+    let out: string | null = null;
+    try { out = interp(prog).out; } catch { out = null; }
+    if (out !== null) return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: out } };
+    const fixed = ex.steps.find(st => st.code)!.code!;
+    // Va justo después de este trabajo: su número es n + 1.
+    EXTRA.push({ id: `${id}/corregido`, code: codeOf(fixed, n + 1), check: { kind: 'exact', expected: interp(programOf(fixed)!.prog).out } });
+    const { java, ...rest } = codeOf(ex.code, n);
+    return { id, code: { ...rest, ...(java !== undefined ? { javaFails: java } : {}) }, check: { kind: 'fails' } };
+  }
   // Estado de los objetos (0.68.0): el mismo programa, con impresiones al final de todos los atributos de cada
   // variable (las referencias, por su nombre), debe imprimir lo que dice el intérprete.
   if (ex.type === 'cl-state' && ex.code) {
@@ -179,7 +205,7 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
       return src.replace(/__________/g, () => parts[k++] ?? '__________');
     };
     const other = (l: 'py' | 'rs') => (code[l] !== undefined ? { [l]: (l === 'rs' ? rsFull : (x: string) => x)(fillIn(code[l]!, ticks(right.langLabel?.[l] ?? right.label)!)) } : {});
-    return { id, code: { c: fill(code.c), cpp: fill(code.cpp, headIn('cpp')), java: code.java!.replace('__________', javaHead).replace('public class Main', `public class P${n}`), ...other('py'), ...other('rs') }, check: { kind: 'display', display: ex.display! } };
+    return { id, code: { ...(code.noC === undefined ? { c: fill(code.c) } : {}), cpp: fill(code.cpp, headIn('cpp')), java: javaRen(code.java!.replace('__________', javaHead), n), ...other('py'), ...other('rs') }, check: { kind: 'display', display: ex.display! } };
   }
   const nums: string[] = [], values: number[] = [], conds: string[] = [], condVals: number[] = [];
   if (a.kind === 'number') {
@@ -216,6 +242,7 @@ for (const g of GENERATORS.filter(g => (AREA_TOPICS.programming.includes(g.topic
     const j = jobOf(ex, id, jobs.length);
     if (j && P2.includes(g.topic)) j.asan = g.id === 'dm-state' ? 'noleak' : 'full';
     if (j) jobs.push(j); else skipped++;
+    for (const x of EXTRA.splice(0)) { if (P2.includes(g.topic)) x.asan = 'full'; jobs.push(x); }
   }
 }
 
@@ -240,7 +267,7 @@ function verifyFiles(j: Job, lang: CodeLang, dir: string | undefined) {
 }
 
 function verify(j: Job, lang: CodeLang, out: string) {
-  if (j.check.kind === 'compile') return;
+  if (j.check.kind === 'compile' || j.check.kind === 'fails') return;
   const got = strip(out);
   if (j.check.kind === 'exact') { if (got !== strip(j.check.expected)) fail(j.id, lang, 'salida distinta', JSON.stringify(got), 'esperada', JSON.stringify(j.check.expected)); return; }
   if (j.check.kind === 'tests') {
@@ -269,6 +296,10 @@ for (const [lang, cc, ext, flags] of [['c', 'gcc', 'c', ['-std=c99', '-Wall', '-
   await pool(jobs.map((j, n) => ({ j, n })).filter(({ j }) => j.code[lang] !== undefined), async ({ j, n }) => {
     const src = join(DIR, `p${n}.${ext}`), bin = join(DIR, `p${n}-${lang}`);
     writeFileSync(src, j.code[lang]!);
+    if (j.check.kind === 'fails') {
+      try { await run(cc, [...flags, '-fsyntax-only', src]); fail(j.id, lang, 'compila, y no debería'); } catch { /* no compila: bien */ }
+      return;
+    }
     try {
       const { stderr } = await run(cc, [...flags, ...(j.asan ? ['-fsanitize=address', '-fno-omit-frame-pointer', '-g'] : []), '-o', bin, src]);
       if (stderr.trim()) fail(j.id, lang, 'avisos del compilador:', stderr.trim().split('\n').slice(0, 4).join(' | '));
@@ -285,6 +316,7 @@ const pyJobs = jobs.map((j, n) => ({ j, n })).filter(({ j }) => j.code.py !== un
 await pool(pyJobs, async ({ j, n }) => {
   const src = join(DIR, `p${n}.py`);
   writeFileSync(src, j.code.py!);
+  if (j.check.kind === 'fails') { try { await run('python3', [src], { timeout: 10000 }); fail(j.id, 'py', 'termina sin error, y debería detenerse'); } catch { /* se detiene: bien */ } return; }
   if (j.check.kind === 'compile') { try { await run('python3', ['-m', 'py_compile', src]); } catch (e) { fail(j.id, 'py', 'no compila:', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(-4).join(' | ')); } return; }
   const cwd = workDir(j, n, 'py');
   try { verify(j, 'py', (await run('python3', [src], { timeout: 10000, ...(cwd ? { cwd } : {}) })).stdout); verifyFiles(j, 'py', cwd); } catch (e) { fail(j.id, 'py', 'error al ejecutar', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(-4).join(' | ')); }
@@ -298,11 +330,23 @@ await pool(rsJobs, async ({ j, n }) => {
   const src = join(DIR, `p${n}.rs`), bin = join(DIR, `p${n}-rs`);
   writeFileSync(src, j.code.rs!);
   try {
+    if (j.check.kind === 'fails') {
+      try { await run('rustc', ['--edition', '2021', '-A', 'warnings', '-o', bin, src]); fail(j.id, 'rs', 'compila, y no debería'); } catch { /* no compila: bien */ }
+      return;
+    }
     try { await run('rustc', ['--edition', '2021', '-A', 'warnings', '-C', 'opt-level=0', '-C', 'debuginfo=0', '-o', bin, src]); } catch (e) { fail(j.id, 'rs', 'no compila:', String((e as { stderr?: string }).stderr ?? e).split('\n').filter(l => l.trim()).slice(0, 8).join(' | ')); return; }
     if (j.check.kind === 'compile') return;
     const cwd = workDir(j, n, 'rs');
     try { verify(j, 'rs', (await run(bin, [], { timeout: 5000, ...(cwd ? { cwd } : {}) })).stdout); verifyFiles(j, 'rs', cwd); } catch (e) { fail(j.id, 'rs', 'error al ejecutar', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(-4).join(' | ')); }
   } finally { rmSync(bin, { force: true }); }
+});
+
+// Java que no debe compilar: cada uno aparte, en su carpeta.
+await pool(jobs.map((j, n) => ({ j, n })).filter(({ j }) => j.code.javaFails !== undefined), async ({ j, n }) => {
+  const dir = join(DIR, `jf${n}`);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, `P${n}.java`), j.code.javaFails!);
+  try { await run('javac', ['-nowarn', '-d', dir, join(dir, `P${n}.java`)]); fail(j.id, 'java', 'compila, y no debería'); } catch { /* no compila: bien */ }
 });
 
 // Java: una sola compilación y una sola máquina virtual, que ejecuta cada clase con su salida capturada.

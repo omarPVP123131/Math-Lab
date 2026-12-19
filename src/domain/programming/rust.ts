@@ -177,7 +177,7 @@ export function rs(e: Expr): string {
         const self = a.k === 'sref' && a.o.via === 'self' && e.o.via === 'self';
         if ((self || (recv && byRef && mentions(a, recv))) && (MUTSELF.get(key) || mp[i])) no(`llama a ${e.m} sobre ${recv ?? 'el objeto'} y le pasa ${recv ?? 'el objeto'} (o uno de sus elementos) para modificarlo, y Rust no permite dos referencias a la vez si una modifica`);
       });
-      return `${oref(e.o)}.${e.m}(${callArgs(m, e.args, owner)})`;
+      return `${oref(e.o)}.${snake(e.m)}(${callArgs(m, e.args, owner)})`;
     }
     case 'fnext': case 'fhas': return no('lee un archivo número por número');
     case 'ftell': case 'sizeof': case 'feof': return no(NO_BINARY);
@@ -894,7 +894,7 @@ function funcLines(f: Func, ind: string, key: string, self?: 'ref' | 'mut'): str
   checkBorrows(f.body);
   const ps = f.params.map((x, i) => (x.t === 'P' ? pParam(f, x, MUTV.has(x.name)) : paramText(x, !!mp[i] || MUTV.has(x.name))));
   const rt = f.ret === 'void' ? '' : f.ret === 'P' ? ` -> ${optT(f.rst!)}` : ` -> ${RT[f.ret]}`;
-  const head = `${mk(f)}${ind}fn ${f.name}(${[...(self ? [self === 'mut' ? '&mut self' : '&self'] : []), ...ps].join(', ')})${rt} {`;
+  const head = `${mk(f)}${ind}fn ${self ? snake(f.name) : f.name}(${[...(self ? [self === 'mut' ? '&mut self' : '&self'] : []), ...ps].join(', ')})${rt} {`;
   const out = [head, ...block(f.body, ind + I, null), `${ind}}`];
   ({ ENV, PARAMS, PTRS, MUTV, CUR_RET, USIZE, PVARS } = saved);
   return out;
@@ -904,11 +904,28 @@ function structLines(d: StructDef): string[] {
   const def = ['#[derive(Clone, Copy)]', `struct ${d.name} {`, ...d.fields.map(f => `${I}${f}: i32,`), '}', ''];
   const ms = d.methods ?? [];
   if (!ms.length) return def;
+  // Un método que asigna a un parámetro que se llama como un atributo (falta this): en Rust el atributo siempre es
+  // self.f, y el parámetro no se puede cambiar.
+  // (En el constructor, ctorLines ya explica que en Rust todos los campos deben tener valor.)
+  for (const m of ms) {
+    if (has(m.body, o => o.k === 'set' && d.fields.includes(o.name as string) && m.params.some(x => x.name === o.name))) no(`en Rust el atributo siempre se escribe self.${m.params.find(x => d.fields.includes(x.name))!.name}, así que el error de olvidar this no se puede escribir`);
+  }
   const ctor = d.ctor ? ctorLines(d, d.ctor) : [];
   if (!ms.length && !ctor.length) return def;
   const fns = ms.flatMap((m, k) => [...(k || ctor.length ? [''] : []), ...funcLines(m, I, `${d.name}.${m.name}`, MUTSELF.get(`${d.name}.${m.name}`) ? 'mut' : 'ref')]);
-  return [...def, `impl ${d.name} {`, ...ctor, ...fns, '}', ''];
+  if (!d.priv) return [...def, `impl ${d.name} {`, ...ctor, ...fns, '}', ''];
+  // Atributos privados (0.69.0): en Rust lo privado se decide por módulo. La estructura y sus métodos van en un mod;
+  // fuera solo se usa lo que lleva pub (la estructura, el constructor y los métodos, no los campos).
+  const pub = (l: string) => l.replace(/^((?:[\u0001\u0003]\d+[\u0002\u0004])*)(\s*)(fn |struct )/, '$1$2pub $3');
+  const inner = [...def.slice(0, -1).map(pub), '', `impl ${d.name} {`, ...[...ctor, ...fns].map(pub), '}'];
+  const MK = /^((?:[\u0001\u0003]\d+[\u0002\u0004])*)/;
+  const indent = (l: string) => (l.trim() === '' ? l : l.replace(MK, `$1${I}`));
+  return [`mod ${modOf(d)} {`, ...inner.map(indent), '}', '', `use ${modOf(d)}::${d.name};`, ''];
 }
+/** El módulo de una clase con atributos privados: su nombre en minúsculas. */
+const modOf = (d: StructDef) => d.name.toLowerCase();
+/** Nombre de un método en Rust (0.69.0): en snake_case, como getSaldo → get_saldo. */
+export const snake = (m: string) => m.replace(/[A-Z]/g, x => `_${x.toLowerCase()}`);
 /** Sin null en Rust (0.68.0). */
 const NO_NULL = 'Rust no tiene null: una variable que puede no referirse a ningún objeto es un Option (None o Some), y el compilador obliga a revisarla antes de usarla';
 /** Campos que un cuerpo asigna con = en todos los caminos (sin ciclos): en Rust, todos deben tener valor al crear la estructura. */
@@ -927,27 +944,37 @@ function ctorLines(d: StructDef, f: Func): string[] {
   const miss = d.fields.filter(x => !fieldsSet(f.body).has(x));
   if (miss.length) no(`en Rust todos los campos deben tener valor al crear la estructura (aquí falta ${miss.join(', ')}), así que este error no se puede escribir`);
   const me = d.self ?? 'nuevo';
-  const simple = f.body.length === d.fields.length && f.body.every(s => s.k === 'fset' && s.op === '=' && s.o.via === 'self' && !has(s.e, o => o.k === 'fld' || o.k === 'mcall'));
+  // Las primeras instrucciones que dan valor a cada campo (con valores que no usan otros campos ni métodos) son la
+  // estructura escrita con esos valores; si son todo el cuerpo, eso es lo que regresa.
+  const plain = (x: Stmt) => x.k === 'fset' && x.op === '=' && x.o.via === 'self' && !has(x.e, o => o.k === 'fld' || o.k === 'mcall');
+  let n = 0;
+  const seen = new Set<string>();
+  while (n < f.body.length && plain(f.body[n]) && !seen.has((f.body[n] as { f: string }).f)) { seen.add((f.body[n] as { f: string }).f); n++; }
+  const lit = seen.size === d.fields.length;
   const toMe = (x: unknown): unknown => Array.isArray(x) ? x.map(toMe) : x && typeof x === 'object' && Object.getPrototypeOf(x) === Object.prototype ? (('via' in x && (x as ORef).via === 'self') ? { ...(x as ORef), obj: me, via: undefined } : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, toMe(v)]))) : x;
   // Las instrucciones que se escriben aquí son copias: llevan las marcas del rastreo de las originales.
   const nf = (body: Stmt[]): Func => { const g = { ...f, name: 'new', body }; markAs(g, f, false); return g; };
-  if (simple) {
-    const vals = d.fields.map(x => (f.body.find(s => s.k === 'fset' && s.f === x) as { e: Expr }).e);
+  const head = (l: string) => l.replace(/ \{$/, ` -> ${d.name} {`);
+  const MARK = /[\u0001\u0003]\d+[\u0002\u0004]/g;
+  if (lit) {
+    const vals = d.fields.map(x => (f.body.slice(0, n).find(s => s.k === 'fset' && s.f === x) as { e: Expr }).e);
     const lit0: Stmt = { k: 'sdecl', st: d.name, name: me, init: vals };
     markAs(lit0, f.body[0]);
-    const lines = funcLines(nf([lit0]), I, `${d.name}::new`);
-    // Todas las asignaciones del constructor caen en el renglón de la estructura literal.
-    const marks = f.body.slice(1).map(s => mk(s)).join('');
-    const MARK = /[\u0001\u0003]\d+[\u0002\u0004]/g;
+    const rest = toMe(f.body.slice(n)) as Stmt[];
+    markAs(rest, f.body.slice(n));
+    const lines = funcLines(nf([lit0, ...rest]), I, `${d.name}::new`);
+    // Todas las asignaciones de la estructura literal caen en su renglón.
+    const marks = f.body.slice(1, n).map(s => mk(s)).join('');
     const lead = (lines[1].match(MARK) ?? []).join('');
-    const lit = lines[1].replace(MARK, '').trim().replace(/^let (mut )?\w+ = /, '').replace(/;$/, '').replace(/\b(\w+): \1\b/g, '$1');
-    return [lines[0].replace(/ \{$/, ` -> ${d.name} {`), `${I}${I}${lead}${marks}${lit}`, lines[lines.length - 1]];
+    const text = lines[1].replace(MARK, '').trim().replace(/\b(\w+): \1\b/g, '$1');
+    if (!rest.length) return [head(lines[0]), `${I}${I}${lead}${marks}${text.replace(/^let (mut )?\w+ = /, '').replace(/;$/, '')}`, lines[lines.length - 1]];
+    return [head(lines[0]), `${I}${I}${lead}${marks}${text}`, ...lines.slice(2, -1), `${I}${I}${me}`, lines[lines.length - 1]];
   }
   const zero: Stmt = { k: 'sdecl', st: d.name, name: me, init: d.fields.map(() => ({ k: 'lit', t: 'int', v: Q.of(0) }) as Expr) };
   const rest = toMe(f.body) as Stmt[];
   markAs(rest, f.body);
   const lines = funcLines(nf([zero, ...rest]), I, `${d.name}::new`);
-  return [lines[0].replace(/ \{$/, ` -> ${d.name} {`), ...lines.slice(1, -1), `${I}${I}${me}`, lines[lines.length - 1]];
+  return [head(lines[0]), ...lines.slice(1, -1), `${I}${I}${me}`, lines[lines.length - 1]];
 }
 
 const has = (x: unknown, pred: (o: Obj) => boolean): boolean => { let hit = false; walk(x, o => { if (pred(o)) hit = true; }); return hit; };

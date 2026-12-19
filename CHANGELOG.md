@@ -6,6 +6,28 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.69.0] — 2026-12-19
+
+**Programación 2: Unidad 6, segunda parte: encapsulamiento.** Un tema y tres tipos nuevos (267 tipos en 68 temas): atributos privados, getters y setters que validan, y los errores típicos al encapsular.
+
+### Añadido
+
+- **Tema nuevo: Encapsulamiento** (`encapsulation`), en C++, Java, Python y Rust, con los cuatro niveles en cada tipo y cuatro clases con un atributo privado y un setter que lo guarda solo si es válido (una cuenta, un termostato, un alumno y una bocina). El constructor y los demás métodos guardan el valor con el setter:
+  - **Rastreo con getters y setters** (`en-trace`): qué imprime el programa con un objeto, con dos y un constructor que recibe un valor no válido, con una referencia al mismo objeto, y con ciclos y métodos que reciben otro objeto. Las trampas: el setter que guarda cualquier valor, el constructor que no valida, el setter que ajusta al límite en lugar de rechazar y la referencia tomada como otro objeto.
+  - **Completar el setter** (`en-line`): la instrucción que falta para que el programa imprima una salida dada: la asignación del setter (con `this`), un método que debe usar el setter en lugar de cambiar el atributo directamente, la condición que valida y el constructor que usa el setter. Las opciones cambian con la pestaña (`self.set_saldo(...)` en Rust).
+  - **Errores de encapsulamiento** (`en-errors`): el enunciado dice qué debería imprimir el programa y se elige su error: usa el atributo privado fuera de la clase (no compila), el setter no valida, el constructor guarda el valor sin el setter o el setter no guarda nada porque falta `this`; o ninguno. La solución muestra el programa corregido.
+- **Atributos privados en el intérprete y en los lenguajes:** `private:` y `public:` en C++; `private int` y métodos `public` en Java, con la clase fuera de `Main` (dentro, `Main` podría usar sus atributos privados); `self.__saldo` en Python, con una nota sobre lo que hace Python (solo cambia el nombre, a `_Cuenta__saldo`) y `@property`; en Rust, la estructura y su `impl` dentro de un `mod`, con `pub` en la estructura, el constructor y los métodos, y `use cuenta::Cuenta;`. El intérprete detiene el programa si un atributo privado se usa fuera de su clase.
+- La pestaña de C explica que C no tiene `private`; en el rastreo básico y normal muestra el equivalente con una estructura, una nota en el programa y los prototipos de las funciones (el constructor llama al setter, que se escribe después).
+- Glosario: atributo privado, getter y setter; formulario: atributo privado, getter y setter que valida, usar el setter y Python.
+- La verificación con compiladores reales ejecuta los programas de los tres tipos con g++, Java, Python y Rust (y gcc, el equivalente en C), y comprueba que un programa que usa el atributo privado fuera de la clase no compila en C++, Java y Rust y se detiene en Python; el programa corregido imprime lo que dice el intérprete.
+- Pruebas del intérprete, de los listados en cada lenguaje y de los generadores (`prog2.test.ts`), y en el navegador (`programacion2.spec.ts`).
+
+### Cambiado
+
+- En Rust, los métodos se escriben en snake_case (`get_saldo`, `avanza_varias`), y el constructor escribe la estructura con sus valores aunque después llame a otros métodos.
+- «Completar la línea» admite ejercicios sin versión en C: las opciones se escriben como en C++.
+- El temario de Programación 2 describe la segunda parte de la Unidad 6.
+
 ## [0.68.0] — 2026-12-18
 
 **Programación 2: Unidad 6, primera parte: clases y objetos.** Un tema y tres tipos nuevos (264 tipos en 67 temas): clases con constructor propio y métodos, `this` y `self`, y la diferencia entre una referencia al mismo objeto y otro objeto.
@@ -1853,7 +1875,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.68.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.69.0...HEAD
+[0.69.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.68.0...v0.69.0
 [0.68.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.67.0...v0.68.0
 [0.67.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.66.0...v0.67.0
 [0.66.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.65.0...v0.66.0

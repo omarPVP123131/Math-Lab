@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.68.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.69.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -143,6 +143,7 @@ Sigue a Programación 1 con estructuras de datos y, después, programación orie
 | Archivos de texto | Qué imprime un programa que lee un archivo (con la cantidad en el primer renglón, hasta el final, registros de varios números, escribir y volver a leer); qué contiene un archivo al terminar (`"w"` y `"a"`, copiar algunos registros, varias aperturas); qué error tiene un programa con archivos (un archivo que no existe, leer de más, leer antes de cerrar, borrar con `"w"`); registros con un nombre y calificaciones (filtrar, buscar un nombre sin confundirlo con otro que empieza igual, la mayor calificación con empate, escribir promedios); escribir funciones que leen y escriben archivos, calificadas con casos de prueba que crean los archivos (sumar, copiar los que cumplen una condición, los nombres de los aprobados, agregar al final con `"a"`, repartir en dos archivos) |
 | Archivos binarios | Solo C y C++: escribir y leer estructuras completas con `fwrite` y `fread`, leer un registro con `fseek`, modificarlo en su lugar con `"r+b"` y la trampa de `while (!feof(f))`; `sizeof`, `ftell`, `SEEK_SET`, `SEEK_CUR` y `SEEK_END`, y un `fseek` a la mitad de un registro; qué error tiene un programa (falta `sizeof`, no regresar antes de escribir, borrar con `"wb"`, `feof`) |
 | Clases y objetos | Clases con constructor propio y métodos en C++, Java, Python y Rust (`struct` con `impl`; C no tiene clases y la pestaña lo explica): qué imprime un programa con objetos (cuentas, tanques, contadores, rectángulos), referencias al mismo objeto (`Cuenta &r = a;`, `r = a`) frente a otro objeto creado con el constructor, y métodos que reciben otro objeto; cómo quedan los atributos de cada objeto; qué error tiene un programa (falta `this` en el constructor, un atributo sin valor, un método con `null`, dos variables que son el mismo objeto) |
+| Encapsulamiento | Un atributo privado con getter y un setter que valida, en C++ (`private:`), Java (`private int`), Python (`self.__saldo`, con una nota sobre lo que hace Python y `@property`) y Rust (la estructura en un `mod`, con `pub` en lo que se usa desde fuera): qué imprime un programa cuyo setter rechaza los valores no válidos (cuentas, termostatos, calificaciones, volúmenes), con el constructor y los métodos usando el setter; la instrucción que falta en el setter, su condición o un método; qué error tiene un programa (usa el atributo privado fuera de la clase, el setter no valida, el constructor se salta el setter, falta `this` en el setter) |
 
 Los programas en C y C++ de este tema se verifican además con AddressSanitizer: sin errores de memoria y, salvo donde la fuga es parte del ejercicio, sin fugas.
 
