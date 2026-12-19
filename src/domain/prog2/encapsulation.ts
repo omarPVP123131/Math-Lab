@@ -296,12 +296,16 @@ export const enLine: Generator = {
   title: 'Completar el setter',
   description: 'Elegir la instrucción que falta en una clase con un atributo privado para que el programa imprima una salida dada: la asignación del setter (con this) o un método que debe usar el setter (básico y normal); la condición que valida el valor y el constructor que usa el setter (intermedio y difícil). Las opciones incorrectas se saltan la validación, revisan el atributo en lugar del parámetro u olvidan this.',
   generate(r, d, seed) {
-    const base = meta(this, seed, d), at = r.pick(lineAts(d));
-    for (let i = 0; ; i++) { const ex = lineExercise(r, d, base, at); if (ex) return ex; if (i > 300) throw new Error('en-line sin opciones'); }
+    const base = meta(this, seed, d);
+    let at = r.pick(lineAts(d));
+    // Si con ese hueco no salen opciones que se distingan, se cambia el hueco.
+    for (let i = 1; ; i++) { const ex = lineExercise(r, d, base, at); if (ex) return ex; if (i % 150 === 0) at = r.pick(lineAts(d)); if (i > 1500) throw new Error('en-line sin opciones'); }
   },
   generateBasic(r, seed) {
-    const base = meta(this, seed, 1), at = r.pick(lineAts(0));
-    for (let i = 0; ; i++) { const ex = lineExercise(r, 0, base, at); if (ex) return ex; if (i > 300) throw new Error('en-line sin opciones'); }
+    const base = meta(this, seed, 1);
+    let at = r.pick(lineAts(0));
+    // Si con ese hueco no salen opciones que se distingan, se cambia el hueco.
+    for (let i = 1; ; i++) { const ex = lineExercise(r, 0, base, at); if (ex) return ex; if (i % 150 === 0) at = r.pick(lineAts(0)); if (i > 1500) throw new Error('en-line sin opciones'); }
   },
 };
 

@@ -6,6 +6,14 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.69.1] — 2026-12-19
+
+**Corrección: «Completar el setter» con algunas semillas.** Con la prueba de la integración continua (1000 semillas por nivel), una semilla del nivel Básico de `en-line` no encontraba opciones que se distinguieran y el ejercicio no se generaba.
+
+### Corregido
+
+- `en-line`: si con el hueco elegido no salen cuatro opciones que hagan cosas distintas, se cambia el hueco (antes se rendía después de 300 intentos con el mismo).
+
 ## [0.69.0] — 2026-12-19
 
 **Programación 2: Unidad 6, segunda parte: encapsulamiento.** Un tema y tres tipos nuevos (267 tipos en 68 temas): atributos privados, getters y setters que validan, y los errores típicos al encapsular.
@@ -1875,7 +1883,8 @@ Versión de consolidación, sin temas nuevos.
 - Estadísticas y racha en `localStorage`; ejercicios reproducibles por URL.
 - Despliegue estático en Vercel.
 
-[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.69.0...HEAD
+[Sin publicar]: https://github.com/omarPVP123131/Math-Lab/compare/v0.69.1...HEAD
+[0.69.1]: https://github.com/omarPVP123131/Math-Lab/compare/v0.69.0...v0.69.1
 [0.69.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.68.0...v0.69.0
 [0.68.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.67.0...v0.68.0
 [0.67.0]: https://github.com/omarPVP123131/Math-Lab/compare/v0.66.0...v0.67.0
