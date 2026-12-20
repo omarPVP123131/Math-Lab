@@ -2184,6 +2184,21 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'C++ genera al compilar una versión de la función genérica para cada tipo con que se usa (mayor<int>, mayor<double>), no una por cada llamada; Rust hace lo mismo (monomorfización). Java genera una sola (borrado de tipos: los int viajan como objetos Integer) y Python también tiene una sola función.',
     textPattern: /\bversi[oó]n(es)? de `mayor`|instanciaci[oó]n|monomorfizaci[oó]n/,
   },
+  {
+    id: 'li-list', section: 'lists', tex: R`\texttt{vector<int>, ArrayList<Integer>}`, name: 'Lista (colección que crece)',
+    meaning: 'Una lista guarda valores en orden y crece o se encoge mientras el programa corre: vector<int> en C++, ArrayList<Integer> en Java (el tipo entre < > debe ser una clase), una lista de Python ([3, 8]) y Vec<i32> en Rust. Son clases genéricas de la biblioteca. Agregar al final: push_back, add, append, push; el tamaño: size(), len(v), v.len(). C no tiene listas: se usa un arreglo con realloc o una lista enlazada.',
+    textPattern: /`vector<int>`|\bArrayList\b|`Vec<i32>`/,
+  },
+  {
+    id: 'li-shift', section: 'lists', tex: R`\texttt{v.insert(v.begin() + i, x)}`, name: 'Insertar y quitar por posición',
+    meaning: 'Al insertar en la posición i (insert, add(i, x)), el que estaba en i y los de después se recorren un lugar a la derecha; al quitar el de la posición i (erase, remove(i), del v[i]), los de después se recorren a la izquierda. Por eso, al quitar dentro de un ciclo con índices, i solo avanza si no se quitó nada. En Java, remove(i) con un int quita la posición; remove(Integer.valueOf(x)) quita el valor.',
+    textPattern: /se recorren?\b/,
+  },
+  {
+    id: 'li-range', section: 'lists', tex: R`\texttt{v.at(v.size())}`, name: 'Posición fuera de rango',
+    meaning: 'Las posiciones de una lista van de 0 a tamaño - 1. Usar otra detiene el programa: v.at(i) lanza out_of_range en C++ (v[i] no lo revisa y el resultado no está definido), Java lanza IndexOutOfBoundsException, Python IndexError y Rust entra en pánico (index out of bounds). El error típico es i <= v.size() en vez de i < v.size().',
+    textPattern: /out_of_range|IndexOutOfBoundsException|IndexError/,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

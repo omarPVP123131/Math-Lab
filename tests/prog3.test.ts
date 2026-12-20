@@ -8,6 +8,9 @@
 // Genéricos (0.76.0): funciones con el parámetro de tipo T en el intérprete (T toma el tipo de los argumentos; dos tipos
 // no compilan), los listados (template, <T extends Comparable<T>> con compareTo, Python sin tipos, Rust con PartialOrd),
 // los double que se imprimen y los generadores gn-trace, gn-type y gn-inst.
+// Listas (0.77.0): vector / ArrayList / list / Vec en el intérprete (insertar y quitar recorren a los demás, la posición
+// que no existe detiene el programa y ningún catch la atrapa, no se cambia una lista mientras se recorre, Integer == Integer
+// en Java), los cuatro listados, el paso a paso y los generadores li-trace, li-final y li-errors.
 import { bin, decl, fld, fn, fset, isAbstract, listingOf, mcall, missingAbs, obj, ObjError, oself, oset, osuper, mexec, print, rarr, relem, ret, rref, run, sref, type Program, type Stmt, type StructDef } from '../src/domain/programming/lang';
 import { k, loop } from '../src/domain/programming/structs/lib';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
@@ -22,6 +25,8 @@ import { emitPython } from '../src/domain/programming/python';
 import { ch, dbl, dblOut, programOf, type Expr } from '../src/domain/programming/lang';
 import { _test as _gn } from '../src/domain/prog3/generics';
 import { Q } from '../src/core/numbers/rational';
+import { ladd, ldel, lfor, lget, list, lput, lsize, RANGE } from '../src/domain/programming/lang';
+import { _test as _li } from '../src/domain/prog3/lists';
 
 let fails = 0, checks = 0;
 const ok = (c: unknown, name: string, detail?: unknown) => { checks++; if (!c) { fails++; console.log('FALLO', name, detail === undefined ? '' : JSON.stringify(detail, (_, x) => typeof x === 'bigint' ? String(x) : x)); } };
@@ -30,9 +35,9 @@ const v = (name: string) => ({ k: 'var', name } as const);
 
 // ── La materia ──
 ok(AREA_LABEL.prog3 === 'Programación 3' && AREA_SLUG.prog3 === 'programacion-3', 'nombre y dirección de Programación 3');
-ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics']), 'temas de Programación 3');
+ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists']), 'temas de Programación 3');
 ok(AREA_UNITS.prog3.flatMap(u => u.topics).join() === AREA_TOPICS.prog3.join(), 'las unidades cubren los temas');
-ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst', 'tipos de Programación 3 en orden');
+ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors', 'tipos de Programación 3 en orden');
 
 // ── Intérprete ──
 const S = oself('f');
@@ -300,6 +305,64 @@ for (const id of ['gn-trace', 'gn-type', 'gn-inst']) {
   }
   if (id === 'gn-type') ok(answers.size === 4, 'gn-type: int, double, char y no compila', [...answers]);
   if (id === 'gn-inst') ok([...answers].some(x => x.startsWith('1:')) && [...answers].some(x => x.startsWith('3:')), 'gn-inst: una y tres versiones', [...answers]);
+}
+
+// ── Listas (0.77.0) ──
+{
+  const P: Program = { funcs: [], main: [
+    list('v', [5, 8, 2]), ladd('v', k(9)), ladd('v', k(7), k(1)), ldel('v', k(3)), lput('v', k(0), bin('+', lget('v', k(0)), k(10))),
+    print(true, lsize('v')), lfor('x', 'v', [print(false, v('x'), ' ')]), print(true, ''),
+  ] };
+  ok(run(P).out === '4\n15 7 8 9 \n', 'listas: agregar, insertar (los demás se recorren), quitar y cambiar', run(P).out);
+  const l = listingOf(P);
+  ok(l.cpp.includes('#include <vector>') && l.cpp.includes('vector<int> v = {5, 8, 2};') && l.cpp.includes('v.push_back(9);') && l.cpp.includes('v.insert(v.begin() + 1, 7);') && l.cpp.includes('v.erase(v.begin() + 3);') && l.cpp.includes('v.at(0) = v.at(0) + 10;') && l.cpp.includes('for (int x : v) {'), 'C++: vector', l.cpp);
+  ok(l.java!.includes('import java.util.ArrayList;') && l.java!.includes('ArrayList<Integer> v = new ArrayList<>(List.of(5, 8, 2));') && l.java!.includes('v.add(1, 7);') && l.java!.includes('v.remove(3);') && l.java!.includes('v.set(0, v.get(0) + 10);'), 'Java: ArrayList<Integer>', l.java);
+  ok(l.py!.includes('v = [5, 8, 2]') && l.py!.includes('v.append(9)') && l.py!.includes('v.insert(1, 7)') && l.py!.includes('del v[3]') && l.py!.includes('print(len(v))'), 'Python: list', l.py);
+  ok(l.rs!.includes('let mut v: Vec<i32> = vec![5, 8, 2];') && l.rs!.includes('v.push(9);') && l.rs!.includes('v.insert(1, 7);') && l.rs!.includes('v.remove(3);') && l.rs!.includes('for &x in &v {'), 'Rust: Vec<i32>', l.rs);
+  for (const lang of ['cpp', 'java', 'py', 'rs'] as const) ok(!/[^\x00-\x7f]/.test(l[lang] ?? ''), `listas: ${lang} en ASCII`);
+  // La posición que no existe detiene el programa (ningún catch la atrapa) y lo explica.
+  const out: Program = { funcs: [], main: [list('v', [1, 2]), print(true, lget('v', k(0))), print(true, lget('v', k(2))), print(true, 'fin')] };
+  let stop: Uncaught | null = null;
+  try { run(out); } catch (e) { if (e instanceof Uncaught) stop = e; }
+  ok(stop?.ex === RANGE && stop.out === '1\n' && /no existe: la lista tiene 2 elementos/.test(stop.message), 'listas: fuera de rango se detiene', stop?.message);
+  const t = traceOf(listingOf(out))!;
+  ok(/no existe/.test(JSON.stringify(t.frames[t.frames.length - 1])) && !/Ninguna función atrapó/.test(JSON.stringify(t.frames[t.frames.length - 1])), 'listas: el paso a paso explica por qué se detiene');
+  const bad = (p: Program) => { try { run(p); return false; } catch (e) { return e instanceof InvalidProgram; } };
+  ok(bad({ funcs: [], main: [list('v', [1, 2]), lfor('x', 'v', [ladd('v', v('x'))])] }), 'listas: no se cambia una lista mientras se recorre');
+  ok(bad({ funcs: [], main: [list('v', [1, 2]), ldel('v', k(2))] }), 'listas: quitar una posición que no existe no está definido en C++');
+  ok(bad({ funcs: [], main: [list('v', [1, 2]), print(true, bin('==', lget('v', k(0)), lget('v', k(1))))] }), 'listas: Integer == Integer en Java');
+  ok(listingOf({ funcs: [], main: [list('v', [1, 2]), lput('v', bin('-', lsize('v'), k(1)), k(5))] }).rs === undefined, 'listas: v[v.len() - 1] = x no compila en Rust');
+  // Los modelos de quien se equivoca en li-final.
+  const ops = [{ op: 'ins', i: 1, x: 40 }, { op: 'del', i: 2 }] as Parameters<typeof _li.simulate>[1];
+  ok(_li.simulate([3, 2, 9], ops, 'ok')!.join() === '3,40,9' && _li.simulate([3, 2, 9], ops, 'noShift')!.join() === '3,40,2' && _li.simulate([3, 2, 9], ops, 'after')!.join() === '3,2,9' && _li.simulate([3, 2, 9], ops, 'byValue')!.join() === '3,40,9', 'li-final: los modelos', ['ok', 'noShift', 'after', 'byValue'].map(m => _li.simulate([3, 2, 9], ops, m as 'ok')));
+}
+for (const id of ['li-trace', 'li-final', 'li-errors']) {
+  const answers = new Set<string>();
+  for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= N; s++) {
+    const ex = makeExercise(id, d, s);
+    const tag = `${id}/${d}/${s}`;
+    ok(ex.code && ex.code.noC && ex.code.c === ex.code.cpp && /listas/.test(ex.code.noC), `${tag}: la pestaña de C explica y muestra C++`);
+    ok(ex.code?.py !== undefined && ex.code?.rs !== undefined && ex.code?.java !== undefined, `${tag}: versiones en Java, Python y Rust`, { noPy: ex.code?.noPy, noRs: ex.code?.noRs });
+    for (const lang of ['cpp', 'java', 'py', 'rs'] as const) ok(!/[^\x00-\x7f]/.test((ex.code?.[lang] ?? '').replace(/[\x01-\x04][0-9]*[\x01-\x04]/g, '')), `${tag}: ${lang} en ASCII`);
+    ok(ex.steps.some(st => st.exec), `${tag}: paso a paso`);
+    const a = ex.answer;
+    if (id === 'li-trace') { ok(a.kind === 'output' && a.expected === run(programOf(ex.code!)!.prog).out.replace(/\n+$/, ''), `${tag}: la salida es la del intérprete`); continue; }
+    if (a.kind !== 'choice') { ok(false, `${tag}: opción múltiple`); continue; }
+    ok(new Set(a.options.map(o => o.label)).size === a.options.length, `${tag}: opciones distintas`);
+    const right = a.options.find(o => o.id === a.correct)!;
+    answers.add(right.label.slice(0, 14));
+    if (id === 'li-final') {
+      let cells: string[] = [];
+      run(programOf(ex.code!)!.prog, { onStep: (e, stack) => { if (e.k === 'run') cells = stack()[0].vars.find(x => x.name === 'v')?.cells ?? cells; } });
+      ok(right.label === `\`[${cells.join(', ')}]\``, `${tag}: la opción correcta es la lista que queda`, { right: right.label, cells });
+    } else {
+      let stops = false;
+      try { run(programOf(ex.code!)!.prog); } catch (e) { stops = e instanceof Uncaught; }
+      ok(stops === /no existe/.test(right.label), `${tag}: se detiene si y solo si la respuesta es «se sale»`, right.label);
+      if (!/^Ninguno/.test(right.label)) ok(ex.steps.some(st => st.code), `${tag}: el programa corregido`);
+    }
+  }
+  if (id === 'li-errors') ok(answers.size === 4, 'li-errors: los cuatro errores', [...answers]);
 }
 
 console.log(`prog3: ${checks - fails}/${checks} comprobaciones`);

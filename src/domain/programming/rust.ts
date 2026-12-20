@@ -21,6 +21,13 @@ import { decStr, declTypes, funcTypes, isAbstract, missingAbs, NO_BINARY, strVar
 /** El programa no tiene una versión en Rust con el mismo significado; `message` dice por qué. */
 export class NoRust extends Error {}
 const no = (why: string): never => { throw new NoRust(why); };
+/** La expresión usa la lista (su tamaño o un elemento). */
+const usesList = (e: unknown, name: string): boolean => {
+  if (!e || typeof e !== 'object' || Object.getPrototypeOf(e) !== Object.prototype && !Array.isArray(e)) return false;
+  const o = e as Record<string, unknown>;
+  if ((o.k === 'lsize' || o.k === 'lget') && o.name === name) return true;
+  return Object.values(o).some(x => usesList(x, name));
+};
 
 // Precedencia en Rust: || < && < comparaciones (no se encadenan) < + - < * / % < as < unarios.
 const PR: Record<BinOp, number> = { '||': 3, '&&': 4, '<': 9, '<=': 9, '>': 9, '>=': 9, '==': 9, '!=': 9, '+': 11, '-': 11, '*': 12, '/': 12, '%': 12 };
@@ -52,7 +59,7 @@ function prec(e: Expr): number {
   if (e.k === 'bin') return PR[e.op];
   if (e.k === 'cast') return 13;
   if (e.k === 'neg' || e.k === 'not' || e.k === 'rvar' || (e.k === 'deref' && !e.i && !isArrPtr(e.name)) || (e.k === 'lit' && e.v.sign() < 0)) return 14;
-  if (e.k === 'len' || e.k === 'alen' || e.k === 'chr') return 13; // terminan en «as i32» o «as char»
+  if (e.k === 'len' || e.k === 'alen' || e.k === 'chr' || e.k === 'lsize') return 13; // terminan en «as i32» o «as char»
   return 16;
 }
 /** El operando `e` de un operador de precedencia `p`, con paréntesis si hace falta. */
@@ -70,6 +77,8 @@ let USIZE = new Set<string>();
 /** Índice de un arreglo: los literales y los contadores usize tal cual; lo demás, convertido a usize. */
 function ix(e: Expr): string {
   if (e.k === 'lit' && e.t === 'int' && e.v.sign() >= 0) return `${e.v.n}`;
+  // (0.77.0) v.len() - 1: ya es usize (con la lista vacía sería un pánico, como v[-1] fuera de rango)
+  if (e.k === 'bin' && e.op === '-' && e.a.k === 'lsize' && e.b.k === 'lit' && e.b.t === 'int' && e.b.v.sign() > 0) return `${e.a.name}.len() - ${e.b.v.n}`;
   if (e.k === 'var' && USIZE.has(e.name)) return e.name;
   const s = rs(e);
   return `${prec(e) < 13 || prec(e) === 13 ? `(${s})` : s} as usize`;
@@ -165,6 +174,9 @@ export function rs(e: Expr): string {
     case 'pa': return no('usa un apuntador como valor');
     case 'chr': return `${e.name}.as_bytes()[${ix(e.i)}] as char`;
     case 'len': case 'alen': return `${e.name}.len() as i32`;
+    // Listas (0.77.0): Vec<i32>; una posición que no existe detiene el programa (pánico).
+    case 'lget': return `${e.name}[${ix(e.i)}]`;
+    case 'lsize': return `${e.name}.len() as i32`;
     case 'fld': return fieldOf(e.o, e.f);
     case 'sval': return sValue(e.o);
     case 'sref': return sRef(e.o, true);
@@ -251,6 +263,7 @@ function written(body: unknown, fnName?: string): Set<string> {
     switch (o.k) {
       case 'set': case 'step': case 'aset': case 'astep': case 'mset': case 'mstep': case 'bset': w.add(o.name as string); break;
       case 'sswap': w.add(o.name as string); break;
+      case 'ladd': case 'ldel': case 'lput': w.add(o.name as string); break;
       case 'sset': w.add(o.name as string); break;
       case 'inc': w.add(o.name as string); break;
       case 'fset': case 'fstep': { const r = o.o as ORef; w.add(r.via === 'self' ? '#self' : r.obj); break; }
@@ -358,7 +371,7 @@ function checkBorrows(body: Stmt[]): void {
   });
 }
 const nested = (s: Stmt): Stmt[][] =>
-  s.k === 'if' ? [s.then, s.els ?? []] : s.k === 'while' || s.k === 'do' || s.k === 'for' || s.k === 'feach' ? [s.body] : s.k === 'switch' ? s.cases.map(c => c.body) : [];
+  s.k === 'if' ? [s.then, s.els ?? []] : s.k === 'while' || s.k === 'do' || s.k === 'for' || s.k === 'feach' || s.k === 'lfor' ? [s.body] : s.k === 'switch' ? s.cases.map(c => c.body) : [];
 
 /** Variables que necesitan mut (se modifican, o se prestan con &mut). */
 let MUTV = new Set<string>();
@@ -546,7 +559,7 @@ function assigned(body: Stmt[], out = new Set<string>()): Set<string> {
 function stable(e: Expr, changed: Set<string>): boolean {
   switch (e.k) {
     case 'lit': case 'len': return true;
-    case 'var': return !changed.has(e.name);
+    case 'var': case 'lsize': return !changed.has(e.name);
     case 'neg': return stable(e.a, changed);
     case 'bin': return PR[e.op] >= 11 && stable(e.a, changed) && stable(e.b, changed);
     default: return false;
@@ -569,10 +582,10 @@ function rangeFor(s: Extract<Stmt, { k: 'for' }>): string | null {
   if (up !== k > 0) return null;
   const changed = assigned(s.body);
   if (changed.has(i) || !stable(c.b, changed) || tyOf(c.b) !== 'int' || tyOf(a) !== 'int') return null;
-  const usize = onlyIndex(s.body, i) && [a, c.b].every(x => (x.k === 'lit' && x.v.sign() >= 0) || x.k === 'alen' || x.k === 'len');
+  const usize = onlyIndex(s.body, i) && [a, c.b].every(x => (x.k === 'lit' && x.v.sign() >= 0) || x.k === 'alen' || x.k === 'len' || x.k === 'lsize');
   if (usize) USIZE.add(i); else USIZE.delete(i);
   // a..b: los extremos con + y - no necesitan paréntesis; con un contador usize, len() va sin convertir.
-  const lo = (x: Expr) => (usize && (x.k === 'alen' || x.k === 'len') ? `${x.name}.len()` : wrap(rs(x), x, 10, false));
+  const lo = (x: Expr) => (usize && (x.k === 'alen' || x.k === 'len' || x.k === 'lsize') ? `${x.name}.len()` : wrap(rs(x), x, 10, false));
   const step = Math.abs(k) === 1 ? '' : `.step_by(${Math.abs(k)})`;
   if (up) {
     const range = `${lo(a)}..${c.op === '<=' ? '=' : ''}${lo(c.b)}`;
@@ -589,7 +602,7 @@ function onlyIndex(body: Stmt[], i: string): boolean {
   const isI = (x: unknown) => !!x && typeof x === 'object' && (x as Obj).k === 'var' && (x as Obj).name === i;
   walk(body, o => {
     if (o.k === 'var' && o.name === i) uses++;
-    if (['idx', 'idx2', 'aset', 'astep', 'mset', 'mstep', 'deref', 'dset'].includes(o.k as string) || (typeof o.obj === 'string' && o.k === undefined)) {
+    if (['idx', 'idx2', 'aset', 'astep', 'mset', 'mstep', 'deref', 'dset', 'lget', 'lput', 'ldel'].includes(o.k as string) || (typeof o.obj === 'string' && o.k === undefined)) {
       if (isI(o.i)) asIndex++;
       if (isI(o.j)) asIndex++;
     }
@@ -789,6 +802,16 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
     case 'sset': return line(`${s.name} = ${s.from}.clone();`);
     case 'fwrite': case 'fseek': return no(NO_BINARY);
     case 'aset': return line(assign(`${s.name}[${ix(s.i)}]`, 'int', s.op, s.e));
+    // Listas (0.77.0): Vec<i32> (con mut si cambia).
+    case 'list': return line(`let ${mutKw(s.name)}${s.name}: Vec<i32> = ${s.init.length ? `vec![${s.init.join(', ')}]` : 'Vec::new()'};`);
+    case 'ladd': return line(s.i ? `${s.name}.insert(${ix(s.i)}, ${conv('int', s.e)});` : `${s.name}.push(${conv('int', s.e)});`);
+    case 'ldel': return line(`${s.name}.remove(${ix(s.i)});`);
+    case 'lput': {
+      // (v[v.len() - 1] = x no compila: el índice pide v prestado mientras v[..] ya lo tiene para cambiarlo, error E0502)
+      if (usesList(s.i, s.name)) no(`en Rust, ${s.name}[${s.name}.len() - 1] = x no compila (el índice usa ${s.name} mientras se cambia)`);
+      return line(assign(`${s.name}[${ix(s.i)}]`, 'int', '=', s.e));
+    }
+    case 'lfor': return [`${mkc(s)}${ind}for &${s.x} in &${s.name} {`, ...loopBlock(s.body, ind + I, { before: [], doWhile: false }), `${ind}}`];
     case 'astep': return line(stepText(`${s.name}[${ix(s.i)}]`, 'int', s.op));
     case 'mat': {
       if (!s.init) return line(`let ${mutKw(s.name)}${s.name} = [[0; ${s.cols}]; ${s.rows}];`);

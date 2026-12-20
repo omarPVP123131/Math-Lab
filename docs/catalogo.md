@@ -6807,6 +6807,68 @@ Respuesta: $\text{1}$ · 3 pasos de solución · 2 pistas
 
 Respuesta: $\text{2}$ · 3 pasos de solución · 2 pistas
 
+## Colecciones: listas
+
+Notación del tema: [glosario](glosario.md#colecciones-listas).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `li-trace` | Rastreo con listas | Salida de un programa (texto, línea por línea) |
+| `li-final` | ¿Cómo queda la lista? | Opción múltiple |
+| `li-errors` | Errores al recorrer una lista | Opción múltiple |
+
+### Rastreo con listas (`li-trace`)
+
+Salida de programas que usan listas (vector, ArrayList, list, Vec): agregar al final y leer posiciones (básico); insertar, quitar y cambiar en una posición (normal); recorrer con un for de cada elemento y llenar otra lista (intermedio), y quitar elementos dentro de un ciclo sin saltarse ninguno (difícil).
+
+**Ejemplo, nivel Básico** — `li-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{tam~=~4} \\ \texttt{v[0]~=~18} \\ \texttt{ultimo~=~51} \\ \texttt{tam~=~5}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `li-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{se~quitaron~2} \\ \texttt{7~3~23~5~9~}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### ¿Cómo queda la lista? (`li-final`)
+
+Elegir cómo queda una lista después de agregar, insertar, quitar y cambiar elementos por su posición (al insertar o quitar, los de después se recorren): dos operaciones con posiciones fijas (básico), tres (normal), posiciones calculadas con el tamaño (intermedio) y también valores tomados de la lista (difícil).
+
+**Ejemplo, nivel Básico** — `li-final/1/7`
+
+> ¿Cómo queda la lista `v` al final del programa?
+
+Respuesta: $\texttt{[8, 1, 56]}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `li-final/4/7`
+
+> ¿Cómo queda la lista `v` al final del programa?
+
+Respuesta: $\texttt{[4, 42, 52, 47]}$ · 4 pasos de solución · 2 pistas
+
+### Errores al recorrer una lista (`li-errors`)
+
+Identificar el error de un programa que recorre una lista con índices: llega a la posición del tamaño, que no existe, y se detiene; nunca procesa la posición 0; o, al quitar elementos dentro del ciclo, se salta el que se recorre; o ver que no tiene: imprimir y sumar (básico), también del último al primero (normal) y quitar los que cumplen una condición (intermedio y difícil).
+
+**Ejemplo, nivel Básico** — `li-errors/1/7`
+
+> Este programa debería imprimir los elementos de `v`, uno en cada renglón. ¿Qué error tiene?
+
+Respuesta: $\text{Se sale de la lista}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `li-errors/4/7`
+
+> Este programa debería quitar de `v` los menores que 25 e imprimir cuántos quedan y cuáles son. ¿Qué error tiene?
+
+Respuesta: $\text{Se sale de la lista}$ · 4 pasos de solución · 2 pistas
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

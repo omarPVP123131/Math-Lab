@@ -118,8 +118,48 @@ compilan en C++, Java ni Rust.
 Las clases genéricas (`class Caja<T>`, `vector<T>`, `ArrayList<T>`) llegan con las colecciones de la unidad siguiente,
 donde se usan.
 
+### Unidad 4. Colecciones (0.77.0: listas)
+4. **Colecciones: listas** (`lists`). Las clases genéricas de la biblioteca, empezando por la lista que crece y se
+   encoge: `vector<int>`, `ArrayList<Integer>`, la lista de Python y `Vec<i32>`. Agregar al final, insertar, quitar y
+   cambiar por posición, el tamaño, el `for` de cada elemento y la posición que no existe.
+   - *Rastreo con listas* (`li-trace`): qué imprime un programa: agregar al final y leer posiciones, también la última
+     con el tamaño (básico); insertar, quitar y cambiar en una posición (normal); recorrer con el `for` de cada elemento
+     y llenar otra lista, impresa al derecho o al revés (intermedio); quitar los que cumplen una condición dentro de un
+     ciclo, sin saltarse ninguno (difícil). Las trampas: agregar al principio, contar desde 1, insertar después de la
+     posición, quitar el valor en vez de la posición y avanzar `i` después de quitar. La solución tiene una tabla con la
+     lista después de cada instrucción que la cambia.
+   - *¿Cómo queda la lista?* (`li-final`): elegir la lista que queda después de agregar, insertar, quitar y cambiar:
+     dos operaciones (básico), tres (normal), posiciones calculadas con el tamaño (intermedio) y también valores tomados
+     de la lista (difícil). Los distractores salen de modelos de quien se equivoca: las posiciones que no se recorren,
+     quitar el valor, insertar después, agregar al principio, cambiar como si insertara, olvidar la última.
+   - *Errores al recorrer una lista* (`li-errors`): un ciclo con índices que llega a la posición del tamaño (se detiene),
+     que nunca procesa la posición 0, que se salta elementos al quitar dentro del ciclo; o ninguno. Imprimir y sumar
+     (básico), también del último al primero (normal) y quitar los que cumplen una condición (intermedio y difícil). La
+     solución muestra el programa corregido.
+
+| | Crear | Agregar / insertar | Quitar / cambiar | Tamaño | Recorrer | Fuera de rango |
+|---|---|---|---|---|---|---|
+| C++ | `vector<int> v = {4, 9};` | `push_back(x)`, `insert(v.begin() + i, x)` | `erase(v.begin() + i)`, `v.at(i) = x` | `v.size()` | `for (int x : v)` | `at` lanza `out_of_range` |
+| Java | `new ArrayList<>(List.of(4, 9))` | `add(x)`, `add(i, x)` | `remove(i)`, `set(i, x)` | `size()` | `for (int x : v)` | `IndexOutOfBoundsException` |
+| Python | `[4, 9]` | `append(x)`, `insert(i, x)` | `del v[i]`, `v[i] = x` | `len(v)` | `for x in v:` | `IndexError` |
+| Rust | `vec![4, 9]` (`Vec<i32>`) | `push(x)`, `insert(i, x)` | `remove(i)`, `v[i] = x` | `v.len()` | `for &x in &v` | pánico |
+| C | — (arreglo con `realloc` o lista enlazada) | | | | | |
+
+El intérprete guarda cada lista con sus valores y, al insertar o quitar, recorre a los demás. Leer o cambiar una
+posición que no existe detiene el programa con lo que ya imprimió (ningún `catch` lo atrapa: se corrige el índice), y el
+paso a paso lo explica; las operaciones que en C++ no están definidas (insertar más allá del final, quitar una posición
+que no existe, cambiar una lista mientras se recorre con el `for` de cada elemento) y comparar con `==` dos elementos
+(en Java serían dos `Integer`) no se aceptan. En C++ se lee con `at`, que sí revisa la posición. En Rust,
+`v[v.len() - 1] = x` no compila (el índice pide `v` prestado mientras se cambia): un programa así no tiene versión en
+Rust, y los ejercicios cambian solo posiciones fijas. Todos los programas se comprueban con g++, Java, Python y rustc;
+los que se salen de la lista, porque se detienen (`terminate called … out_of_range`, la excepción de Java, `IndexError`,
+el pánico de Rust) después de imprimir lo mismo que el intérprete. En `li-final`, el programa con la lista impresa al
+final debe dar la opción correcta.
+
+Los mapas y los conjuntos (`map`, `HashMap`, `dict`, `set`) completan la unidad en la versión siguiente.
+
 ### Próximas unidades (orientación a objetos)
-- **Colecciones:** `vector`, `ArrayList`, `list`, `Vec`; mapas y conjuntos (`map`, `HashMap`, `dict`, `set`).
+- **Colecciones (segunda parte):** mapas y conjuntos (`map`/`unordered_map`, `HashMap`, `dict`, `set`).
 - **Patrones de diseño:** los básicos (estrategia, fábrica, observador) con las interfaces de la Unidad 1.
 
 ### Después (estructuras de datos avanzadas)

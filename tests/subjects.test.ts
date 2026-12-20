@@ -14,7 +14,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 // ── Estructura ──
 ok(same(AREA_ORDER, ['algebra', 'calculus', 'geometry', 'intro', 'programming', 'prog2', 'prog3', 'music']), 'ocho materias en orden');
-ok(AREA_LABEL.prog3 === 'Programación 3' && same(AREA_TOPICS.prog3, ['abstract', 'exceptions', 'generics']), 'Programación 3 y sus temas');
+ok(AREA_LABEL.prog3 === 'Programación 3' && same(AREA_TOPICS.prog3, ['abstract', 'exceptions', 'generics', 'lists']), 'Programación 3 y sus temas');
 ok(AREA_LABEL.prog2 === 'Programación 2', 'nombre de Programación 2');
 ok(same(AREA_TOPICS.prog2, ['dynmem', 'linked', 'stacks', 'stackapps', 'reclists', 'divide', 'trees', 'bst', 'files', 'binfiles', 'classes', 'encapsulation', 'inheritance', 'polymorphism']), 'temas de Programación 2');
 ok(GENERATORS.filter(g => AREA_TOPICS.prog2.includes(g.topic)).map(g => g.id).join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write,fa-trace,fa-file,fa-errors,fa-names,fa-write,fb-trace,fb-pos,fb-errors,cl-trace,cl-state,cl-errors,en-trace,en-line,en-errors,en-write,he-trace,he-line,he-errors,pv-trace,pv-version,pv-cpp,pv-write', 'tipos de Programación 2 en orden');

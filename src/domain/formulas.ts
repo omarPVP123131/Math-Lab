@@ -466,6 +466,14 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Comparar valores de tipo T', 'Los char se comparan por su código: las mayúsculas (65–90) van antes que las minúsculas (97–122). En Java, los valores de tipo T son objetos: se comparan con compareTo (a.compareTo(b) > 0 es a > b), no con > ni ==.'),
     t('C', 'C no tiene funciones genéricas: se escribe una función para cada tipo (mayorInt, mayorDouble) o una macro (#define MAYOR(a, b) ((a) > (b) ? (a) : (b))), que no revisa tipos.'),
   ],
+  lists: [
+    c('Crear y agregar', 'vector<int> v = {4, 9};          // Java: ArrayList<Integer> v = new ArrayList<>(List.of(4, 9));\nv.push_back(7);                  // Java: v.add(7);   Python: v.append(7)   Rust: v.push(7);\ncout << v.size() << endl;        // 3   Java: v.size()   Python: len(v)   Rust: v.len()'),
+    c('Por posición', 'v.at(1)                          // leer: Java v.get(1), Python y Rust v[1]\nv.insert(v.begin() + 1, 5);      // insertar en 1: Java v.add(1, 5), Python v.insert(1, 5)\nv.erase(v.begin() + 2);          // quitar la 2: Java v.remove(2), Python del v[2], Rust v.remove(2)\nv.at(0) = 6;                     // cambiar: Java v.set(0, 6), Python y Rust v[0] = 6'),
+    t('Las posiciones se recorren', 'Las posiciones van de 0 a tamaño - 1. Al insertar en i, el que estaba en i y los de después se recorren a la derecha; al quitar el de i, los de después se recorren a la izquierda. Quitar dentro de un ciclo: i avanza solo si no se quitó (el siguiente ya quedó en i).'),
+    t('Fuera de rango', 'Leer o cambiar una posición que no existe detiene el programa: v.at(i) lanza out_of_range en C++ (v[i] no revisa: el resultado no está definido), Java lanza IndexOutOfBoundsException, Python IndexError y Rust entra en pánico. No se atrapa: se corrige el índice.'),
+    t('Recorrer', 'for (int x : v) en C++ y Java, for x in v en Python, for &x in &v en Rust. No se agrega ni se quita en la misma lista mientras se recorre así (Java lanza ConcurrentModificationException; en C++ no está definido).'),
+    t('Java y C', 'En Java el tipo entre < > debe ser una clase: ArrayList<Integer>, no ArrayList<int>; get regresa un Integer, y dos Integer se comparan con equals, no con ==. C no tiene listas: se usa un arreglo con realloc o una lista enlazada.'),
+  ],
 
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [

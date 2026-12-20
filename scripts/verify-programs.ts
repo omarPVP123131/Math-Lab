@@ -36,7 +36,7 @@ import { outputTex } from '../src/domain/programming/shared';
 import { parseProgram } from '../src/domain/programming/parse';
 import { classMain, harness } from '../src/domain/programming/harness';
 import { nodeMakers } from '../src/domain/programming/writing/lib';
-import { emitProgram, fld, intBytes, InvalidProgram, listingOf, optr, print, programOf, pyVersion, rsVersion, run as interp, Uncaught, usesFiles, type Stmt } from '../src/domain/programming/lang';
+import { emitProgram, fld, intBytes, InvalidProgram, lfor, listingOf, optr, print, programOf, pyVersion, rsVersion, run as interp, Uncaught, usesFiles, type Stmt } from '../src/domain/programming/lang';
 
 const run = promisify(execFile);
 const N = Number(process.argv[2] ?? 25);
@@ -204,6 +204,24 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
       else { const { java, py: _, ...rest } = codeOf(added, m); EXTRA.push({ id: `${id}/con-llamada`, code: { ...rest, ...(java !== undefined ? { javaFails: java } : {}) }, check: { kind: 'fails' } }); }
     }
     return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: interp(programOf(ex.code)!.prog).out } };
+  }
+  // Listas (0.77.0): en li-final, el programa con la lista impresa al final debe dar la opción correcta (y lo que dice el
+  // intérprete); en li-errors, el programa imprime lo que dice el intérprete o, si se sale de la lista, eso y se detiene
+  // (C++: out_of_range de at, Java: IndexOutOfBoundsException, Python: IndexError, Rust: pánico); el corregido de la
+  // solución también se ejecuta.
+  if (ex.type === 'li-final' && ex.code && a.kind === 'choice') {
+    const p = programOf(ex.code)!.prog;
+    const full = { ...p, main: [...p.main, lfor('x', 'v', [print(false, { k: 'var', name: 'x' }, ' ')]), print(true, '')] };
+    const out = interp(full).out;
+    const want = a.options.find(o => o.id === a.correct)!.label.replace(/[`[\]]/g, '').split(', ').join(' ') + ' \n';
+    if (out !== want) throw new Error(`${id}: la opción correcta no es la lista que queda: ${JSON.stringify(out)} / ${JSON.stringify(want)}`);
+    return { id, code: codeOf({ ...listingOf(full), noC: ex.code.noC }, n), check: { kind: 'exact', expected: out } };
+  }
+  if (ex.type === 'li-errors' && ex.code) {
+    const check = (x: Exercise['code'] & object): Check => { try { return { kind: 'exact', expected: interp(programOf(x)!.prog).out }; } catch (e) { if (e instanceof Uncaught) return { kind: 'uncaught', expected: e.out }; throw e; } };
+    const fixed = ex.steps.find(st => st.code)?.code;
+    if (fixed) EXTRA.push({ id: `${id}/corregido`, code: codeOf(fixed, n + 1), check: check(fixed) });
+    return { id, code: codeOf(ex.code, n), check: check(ex.code) };
   }
   if (ex.type === 'pv-version' && ex.code) return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: interp(programOf(ex.code)!.prog).out } };
   // Estado de los objetos (0.68.0): el mismo programa, con impresiones al final de todos los atributos de cada
@@ -415,6 +433,7 @@ await pool(rsJobs, async ({ j, n }) => {
     }
     try { await run('rustc', ['--edition', '2021', '-A', 'warnings', '-C', 'opt-level=0', '-C', 'debuginfo=0', '-o', bin, src]); } catch (e) { fail(j.id, 'rs', 'no compila:', String((e as { stderr?: string }).stderr ?? e).split('\n').filter(l => l.trim()).slice(0, 8).join(' | ')); return; }
     if (j.check.kind === 'compile') return;
+    if (j.check.kind === 'uncaught') { await stops(j, 'rs', run(bin, [], { timeout: 5000 }), /panicked/); return; }
     const cwd = workDir(j, n, 'rs');
     try { verify(j, 'rs', (await run(bin, [], { timeout: 5000, ...(cwd ? { cwd } : {}) })).stdout); verifyFiles(j, 'rs', cwd); } catch (e) { fail(j.id, 'rs', 'error al ejecutar', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(-4).join(' | ')); }
   } finally { rmSync(bin, { force: true }); }

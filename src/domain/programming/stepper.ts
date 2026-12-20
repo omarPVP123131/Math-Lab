@@ -4,7 +4,7 @@
 import type { CallNode, CodeListing, ExecFrame, ExecSpec, FileView, HeapView, ViewLang } from '../types';
 import { codeFlows, END_ID, START_ID } from './flowcode';
 import { binPos } from './files-view';
-import { bytesInts, intBytes, emit, emitProgram, finEsc, programOf, run, TWIN, Uncaught, usesFiles, valStr, type BFiles, type FileSnap, type Func, type HeapSnap, type Program, type Stmt } from './lang';
+import { bytesInts, intBytes, emit, emitProgram, finEsc, programOf, RANGE, run, TWIN, Uncaught, usesFiles, valStr, type BFiles, type FileSnap, type Func, type HeapSnap, type Program, type Stmt } from './lang';
 import { emitPython } from './python';
 import { emitRust } from './rust';
 import { emitPseudo } from './pseudo';
@@ -29,7 +29,7 @@ function parents(p: Program): Map<object, object> {
     for (const s of ss) {
       par.set(s, up);
       if (s.k === 'if') { walk(s.then, s); walk(s.els ?? [], s); }
-      else if (s.k === 'while' || s.k === 'do' || s.k === 'feach') walk(s.body, s);
+      else if (s.k === 'while' || s.k === 'do' || s.k === 'feach' || s.k === 'lfor') walk(s.body, s);
       else if (s.k === 'for') { if (s.init) walk([s.init], s); if (s.upd) walk([s.upd], s); walk(s.body, s); }
       else if (s.k === 'switch') for (const k of s.cases) walk(k.body, s);
       // (0.75.0) un catch y el finally tienen su línea; sus instrucciones cuelgan de ellos
@@ -308,7 +308,7 @@ export function traceOf(l: CodeListing): ExecSpec | null {
   if (stopped) res = { calls: stopped.calls } as unknown as ReturnType<typeof run>;
   const last = frames[frames.length - 1];
   while (open.length) calls[open.pop()!].to = frames.length;
-  frames.push({ kind: 'end', line: {}, note: truncated ? `Aquí se corta el rastreo (más de ${MAX_FRAMES} pasos).` : stopped ? `Ninguna función atrapó ${c(stopped.ex)}: el programa se detiene con un error (lo que faltaba ya no se ejecuta).` : 'Fin del programa.', stack: last.stack.slice(0, 1), out: last.out, reads: [], ...(last.heap ? { heap: { ...last.heap, vars: last.heap.vars.filter(x => !x.fn) } } : {}), ...(last.files ? { files: last.files } : {}), fl: END_ID, cn: -1 });
+  frames.push({ kind: 'end', line: {}, note: truncated ? `Aquí se corta el rastreo (más de ${MAX_FRAMES} pasos).` : stopped ? (stopped.ex === RANGE ? `${stopped.message.replace(/^./, x => x.toUpperCase())} con un error (lo que faltaba ya no se ejecuta).` : `Ninguna función atrapó ${c(stopped.ex)}: el programa se detiene con un error (lo que faltaba ya no se ejecuta).`) : 'Fin del programa.', stack: last.stack.slice(0, 1), out: last.out, reads: [], ...(last.heap ? { heap: { ...last.heap, vars: last.heap.vars.filter(x => !x.fn) } } : {}), ...(last.files ? { files: last.files } : {}), fl: END_ID, cn: -1 });
   // Lo que regresa una función de listas se escribe con la lista completa (3 → 5 → NULL), como en la tabla de llamadas.
   calls.forEach((cn, k) => { const row = res.calls[k]; if (row?.retText) cn.ret = row.retText; else if (row && row.ret !== null && cn.ret === undefined) cn.ret = valStr(row.ret); });
   const spec: ExecSpec = { frames, truncated };

@@ -228,6 +228,12 @@ export function codeFlows(prog: Program, l: CodeListing, maps: Partial<Record<Vi
           const head = lang === 'py';
           return [withOrphans(() => ({ k: 'loop' as const, test: head ? 'head' as const : 'pre' as const, text: head ? noComment(lang, bare(lang, ln)) : condText(lang, ln).text, body: conv(s.body), ids: [id] }))];
         }
+        case 'lfor': {
+          // (0.77.0) Para cada elemento de la lista: el encabezado del for en un hexágono, como un for de Python.
+          const ln = condLine(s);
+          if (ln === undefined) throw new NoFlow(`for de cada elemento sin línea en ${lang}`);
+          return [withOrphans(() => ({ k: 'loop' as const, test: 'head' as const, text: noComment(lang, bare(lang, ln)).replace(/\s*[{:]\s*$/, ''), body: conv(s.body), ids: [id] }))];
+        }
         case 'try': {
           // (0.75.0) El cuerpo del try; después, un rombo de opción múltiple con la excepción que salió (una rama por
           // catch, en orden, y «ninguna») y al final el finally (una sola vez: el rastreo marca ahí sus dos caminos).

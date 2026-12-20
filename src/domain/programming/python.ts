@@ -89,6 +89,9 @@ export function py(e: Expr): string {
     case 'peq': return `${e.a} is ${e.b}`;
     case 'chr': return `${e.name}[${py(e.i)}]`;
     case 'len': case 'alen': return `len(${e.name})`;
+    // Listas (0.77.0)
+    case 'lget': return `${e.name}[${py(e.i)}]`;
+    case 'lsize': return `len(${e.name})`;
     case 'fld': return fieldOf(e.o, e.f);
     case 'sval': return e.jcopy ? newObj(e.st, e.o) : oref(e.o);
     case 'sref': return oref(e.o);
@@ -180,6 +183,9 @@ function assigned(body: Stmt[], out = new Set<string>()): Set<string> {
     if (s.k === 'while' || s.k === 'do') assigned(s.body, out);
     if (s.k === 'fread') s.names.forEach(n => out.add(n));
     if (s.k === 'feach') { s.names.forEach(n => out.add(n)); assigned(s.body, out); }
+    // (0.77.0) una lista que cambia de tamaño (su len() no es fijo) y la variable de un for de cada elemento
+    if (s.k === 'ladd' || s.k === 'ldel') out.add(s.name);
+    if (s.k === 'lfor') { out.add(s.x); assigned(s.body, out); }
     if (s.k === 'for') { if (s.init) assigned([s.init], out); if (s.upd) assigned([s.upd], out); assigned(s.body, out); }
     if (s.k === 'switch') s.cases.forEach(c => assigned(c.body, out));
     if (s.k === 'try') tryBodies(s).forEach(b => assigned(b, out));
@@ -190,7 +196,7 @@ function assigned(body: Stmt[], out = new Set<string>()): Set<string> {
 function stable(e: Expr, changed: Set<string>): boolean {
   switch (e.k) {
     case 'lit': case 'len': return true;
-    case 'var': return !changed.has(e.name);
+    case 'var': case 'lsize': return !changed.has(e.name);
     case 'neg': return stable(e.a, changed);
     case 'bin': return PP[e.op] >= 5 && stable(e.a, changed) && stable(e.b, changed);
     default: return false;
@@ -328,6 +334,12 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
     case 'onew': return line(`${s.name} = ${s.st}(${s.args.map(py).join(', ')})`);
     case 'oset': return line(`${s.name} = ${s.to ?? 'None'}`);
     case 'rarr': return line(`${s.name} = [${s.to.join(', ')}]`);
+    // Listas (0.77.0)
+    case 'list': return line(`${s.name} = [${s.init.join(', ')}]`);
+    case 'ladd': return line(s.i ? `${s.name}.insert(${py(s.i)}, ${py(s.e)})` : `${s.name}.append(${py(s.e)})`);
+    case 'ldel': return line(`del ${s.name}[${py(s.i)}]`);
+    case 'lput': return line(`${s.name}[${py(s.i)}] = ${py(s.e)}`);
+    case 'lfor': return [`${mkc(s)}${ind}for ${s.x} in ${s.name}:`, ...block(s.body, ind + I, { before: [], doWhile: false })];
     case 'pdecl': return line(`${s.name} = ${s.init ? pyP(s.init) : 'None'}`);
     case 'pset': return line(`${s.name} = ${pyP(s.e)}`);
     case 'lset': return line(`${pyP(s.p)}.${s.f} = ${pyP(s.e)}`);

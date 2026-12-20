@@ -6,6 +6,37 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.77.0] — 2026-12-20
+
+**Programación 3, Unidad 4: colecciones, primera parte: listas.** Un tema nuevo con tres tipos (287 tipos en 74 temas). Una lista guarda valores en orden y crece o se encoge mientras el programa corre: `vector<int>` en C++, `ArrayList<Integer>` en Java, la lista de Python y `Vec<i32>` en Rust, todas clases genéricas de la biblioteca. La pestaña de C explica que allá se usa un arreglo con `realloc` o una lista enlazada.
+
+### Añadido
+
+- Tema *Colecciones: listas* (`lists`), en la unidad *Colecciones*.
+- *Rastreo con listas* (`li-trace`): qué imprime un programa. Por nivel:
+  - básico: agregar al final y leer posiciones, también la última con el tamaño;
+  - normal: insertar, quitar y cambiar en una posición, con impresiones de por medio;
+  - intermedio: el `for` de cada elemento, que llena otra lista, impresa al derecho o al revés;
+  - difícil: quitar los que cumplen una condición dentro de un `while`, sin saltarse ninguno.
+
+  Las trampas explican cinco errores: agregar al principio, contar desde 1, insertar después de la posición, quitar el valor en vez de la posición y avanzar `i` después de quitar. La solución tiene una tabla con la lista después de cada instrucción que la cambia.
+- *¿Cómo queda la lista?* (`li-final`): elegir la lista que queda después de agregar, insertar, quitar y cambiar: dos operaciones (básico), tres (normal), posiciones calculadas con el tamaño (intermedio) y también valores tomados de la lista (difícil). Los distractores salen de modelos de quien se equivoca (las posiciones que no se recorren, quitar el valor, insertar después, agregar al principio, cambiar como si insertara, olvidar la última), y la solución dice qué error da cada uno.
+- *Errores al recorrer una lista* (`li-errors`): el ciclo con índices llega a la posición del tamaño (y el programa se detiene), nunca procesa la posición 0, o se salta elementos al quitar dentro del ciclo; o no tiene error. Los cuatro son igual de probables. La solución muestra el programa corregido.
+- **El intérprete tiene listas:** crearlas (vacías o con valores), agregar, insertar, quitar y cambiar por posición, el tamaño y el `for` de cada elemento. Leer o cambiar una posición que no existe detiene el programa con lo que ya imprimió; ningún `catch` lo atrapa, y el paso a paso explica por qué se detiene. No acepta lo que en C++ no está definido (insertar más allá del final, quitar una posición que no existe, cambiar una lista mientras se recorre con el `for` de cada elemento) ni comparar con `==` dos elementos (en Java serían dos objetos `Integer`).
+- **Los listados:**
+  - C++: `vector<int> v = {...};`, `push_back`, `insert(v.begin() + i, x)`, `erase`, y `at`, que revisa la posición;
+  - Java: `ArrayList<Integer> v = new ArrayList<>(List.of(...));`, `add`, `add(i, x)`, `remove(i)`, `set`;
+  - Python: `append`, `insert`, `del v[i]`, `len(v)`;
+  - Rust: `Vec<i32>`, `push`, `insert`, `remove`, `for &x in &v`; `v[v.len() - 1] = x` no compila en Rust, y un programa así no tiene versión en Rust;
+  - C: su pestaña explica que no hay listas y muestra el programa en C++.
+- Formulario y glosario de *Colecciones: listas*: la lista, insertar y quitar por posición, y la posición fuera de rango.
+- La verificación con compiladores reales comprueba los programas con g++, Java, Python y rustc. Los que se salen de la lista deben detenerse (`out_of_range` en C++, `IndexOutOfBoundsException` en Java, `IndexError` en Python, un pánico en Rust) después de imprimir lo mismo que el intérprete. En `li-final`, el programa con la lista impresa al final debe dar la opción correcta, y en `li-errors` también se ejecuta el programa corregido.
+- Pruebas del intérprete, los listados y los generadores (`prog3.test.ts`) y de la interfaz (`programacion3.spec.ts`).
+
+### Pendiente
+
+- Los mapas y los conjuntos (`map`, `HashMap`, `dict`, `set`) completan la unidad en la versión siguiente.
+
 ## [0.76.0] — 2026-12-20
 
 **Programación 3, Unidad 3: genéricos y plantillas.** Un tema nuevo con tres tipos (284 tipos en 73 temas). Una función genérica se escribe una vez con un parámetro de tipo `T` y sirve para `int`, `double` y `char`; en cada llamada, `T` toma el tipo de los argumentos. C++, Java, Python y Rust la tienen; la pestaña de C explica que allá se escribe una función por tipo o una macro.
