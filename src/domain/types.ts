@@ -563,10 +563,25 @@ export interface CodeTest { args: (number | number[] | string | number[][])[]; e
  * (en Rust recibe &mut self; si no, &self).
  */
 export interface CodeMethod { name: string; ret: 'int' | 'void'; params: string[]; mut: boolean }
-/** La clase que escribe el alumno: sus atributos (int, privados), los parámetros del constructor y sus métodos. */
-export interface CodeClass { name: string; fields: string[]; ctor: string[]; methods: CodeMethod[] }
-/** Un paso de una prueba con objetos: crear el objeto `o` (sin `m`) o llamar a su método `m`; con `show`, se imprime lo que regresa. */
-export interface ClassOp { o: string; m?: string; args: number[]; show?: boolean }
+/**
+ * La clase que escribe el alumno: sus atributos (int, privados), los parámetros del constructor y sus métodos. Con `base`
+ * (0.73.0, escribir una clase hija), la clase hereda de otra que ya está completa en el código inicial: `fields` son los
+ * atributos propios (privados o protegidos), `ctor` empieza con el parámetro que va al constructor de la base y
+ * `methods` son los que se escriben (el redefinido y los nuevos).
+ */
+export interface CodeClass { name: string; fields: string[]; ctor: string[]; methods: CodeMethod[]; base?: CodeBase }
+/**
+ * La clase base de una clase hija (0.73.0): su nombre, sus atributos (protegidos), los parámetros de su constructor, sus
+ * métodos (nombres) y los que la hija redefine (en C++, `virtual` en la base).
+ */
+export interface CodeBase { name: string; fields: string[]; ctor: string[]; methods: string[]; over: string[] }
+/**
+ * Un paso de una prueba con objetos: crear el objeto `o` (sin `m`) o llamar a su método `m`; con `show`, se imprime lo que
+ * regresa. Con herencia (0.73.0): `c` es la clase del objeto que se crea (si no, la del ejercicio) y, con `ref`, `o` es
+ * una variable del tipo de la clase `c` (la base) que se refiere al objeto `ref` (Cuenta *p = &b en C++; sin `c`, la
+ * variable ya existe y cambia de objeto: p = &c).
+ */
+export interface ClassOp { o: string; m?: string; args: number[]; show?: boolean; c?: string; ref?: string }
 /**
  * Un archivo que escribe la función (0.67.0): después de llamarla, el programa de prueba lo lee renglón por renglón (cada
  * renglón con estos campos: números o una palabra) y lo imprime debajo de «--- nombre ---».

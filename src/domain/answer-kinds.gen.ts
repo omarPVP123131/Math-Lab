@@ -234,6 +234,7 @@ export const ANSWER_KINDS_DATA: Readonly<Record<string, readonly AnswerSpec['kin
   "pv-trace": ["output"],
   "pv-version": ["choice"],
   "pv-cpp": ["output"],
+  "pv-write": ["code"],
   "ml-name": ["notes"],
   "ml-pos": ["choice"],
   "ml-clefs": ["notes","choice"],

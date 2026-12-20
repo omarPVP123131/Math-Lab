@@ -9,8 +9,8 @@ import { parsePython } from '../domain/programming/parse-py';
 import { parseRust } from '../domain/programming/parse-rs';
 import { callText, caseText, fileSections, isTreeSt, runTest, rustSignature } from '../domain/programming/harness';
 import { ioParts, signature } from '../domain/programming/writing/lib';
-import { HeapError, InvalidProgram, ObjError } from '../domain/programming/lang';
-import { methodIn, opText, runClassTest } from '../domain/programming/harness';
+import { HeapError, InvalidProgram, ObjError, ownFields, type StructDef } from '../domain/programming/lang';
+import { methodIn, opTexts, runClassTest } from '../domain/programming/harness';
 import { ctorSig, methodSig, modName, type ClassLang } from '../domain/programming/class-text';
 import { normalizeOutput } from './output';
 
@@ -218,7 +218,7 @@ export function checkCode(spec: CodeSpec, src: string, lang0: string | undefined
 
 /** «Cuenta a(50); a.retira(80); a.getSaldo()»: los pasos hasta `k`, en el lenguaje del alumno. */
 const stepsText = (spec: CodeSpec, ops: NonNullable<CodeSpec['tests'][number]['ops']>, k: number, lang: ClassLang) =>
-  ops.slice(0, k + 1).map(op => opText(spec, op, lang)).join('; ');
+  opTexts(spec, ops, lang).slice(0, k + 1).join('; ');
 
 function objReason(e: ObjError, lang: ClassLang): string {
   const f = e.field ?? '';
@@ -231,7 +231,9 @@ function objReason(e: ObjError, lang: ClassLang): string {
 
 export function checkClass(spec: CodeSpec, code: string, lang0: CodeLang): CheckResult {
   const cls = spec.cls!;
-  if (lang0 === 'c') return { status: 'error', message: `C no tiene clases: escribe ${cls.name} en C++, Java, Python o Rust.` };
+  const B = cls.base;
+  if (lang0 === 'c') return { status: 'error', message: B ? `C no tiene clases ni herencia: escribe ${cls.name} en C++, Java o Python.` : `C no tiene clases: escribe ${cls.name} en C++, Java, Python o Rust.` };
+  if (lang0 === 'rs' && B) return { status: 'error', message: `Rust no tiene herencia (un struct no hereda de otro): escribe ${cls.name} en C++, Java o Python.` };
   const lang = lang0 as ClassLang;
   if (!code.trim()) return { status: 'error', message: `Escribe la clase ${cls.name} en ${LANG_NAME[lang]}.` };
   let p: Parsed;
@@ -247,13 +249,32 @@ export function checkClass(spec: CodeSpec, code: string, lang0: CodeLang): Check
     const other = [...(p.classes?.keys() ?? [])][0];
     return { status: 'error', message: other ? `${kind[0].toUpperCase()}${kind.slice(1)} se llama \`${cls.name}\`, no \`${other}\`: usa el nombre del código inicial.` : `No encuentro ${kind} \`${cls.name}\`${lang === 'rs' ? ' con su impl' : ''}: escríbela como en el código inicial.` };
   }
-  // Los atributos: los del código inicial (en Python, self.__x; en los demás, con el mismo nombre).
-  const bare = (f: string) => (lang === 'py' ? f.replace(/^__/, '') : f);
-  const got = ci.def.fields.map(bare);
+  // Una clase hija (0.73.0): su base debe estar como en el código inicial y la hija debe heredar de ella.
+  let defs: StructDef | StructDef[] = ci.def;
+  let own = ci.def.fields;
+  if (B) {
+    const bi = p.classes?.get(B.name);
+    const head = lang === 'cpp' ? `class ${cls.name} : public ${B.name}` : lang === 'java' ? `class ${cls.name} extends ${B.name}` : `class ${cls.name}(${B.name}):`;
+    if (!bi) return { status: 'error', message: `Falta la clase base \`${B.name}\` (está completa en el código inicial): ${cls.name} hereda de ella.` };
+    if (ci.base !== B.name) return { status: 'error', message: `${cls.name} hereda de ${B.name}: \`${head}\`.` };
+    const bf = bi.def.fields.map(f => (lang === 'py' ? f.replace(/^_+/, '') : f));
+    const bm = new Set(bi.sigs.keys());
+    const changed = bf.length !== B.fields.length || B.fields.some(f => !bf.includes(f)) ? 'sus atributos' : B.methods.some(m => !bm.has(m)) ? 'sus métodos' : bi.ctor !== B.ctor.length ? 'su constructor' : null;
+    if (changed) return { status: 'error', message: `No cambies la clase \`${B.name}\` del código inicial (cambiaron ${changed}): solo se escribe \`${cls.name}\`.` };
+    const nv = B.over.filter(m => bi.def.nv?.includes(m));
+    if (lang === 'cpp' && nv.length) return { status: 'error', message: `En \`${B.name}\`, \`${nv[0]}\` debe ser \`virtual\` (como en el código inicial): sin virtual, con un apuntador a ${B.name} se usaría la versión de ${B.name} aunque el objeto sea un ${cls.name}.` };
+    defs = [bi.def, ci.def];
+    own = ownFields(ci.def, [bi.def]);
+  }
+  // Los atributos: los del código inicial (en Python, self.__x; en los demás, con el mismo nombre; una clase hija también
+  // puede tenerlos protegidos, self._x).
+  const bare = (f: string) => (lang === 'py' ? f.replace(B ? /^_+/ : /^__/, '') : f);
+  const got = own.map(bare);
   const missing = cls.fields.filter(f => !got.includes(f));
   const where = lang === 'py' ? ' (créalo en `__init__` con `self.__' : '';
   if (missing.length) return { status: 'error', message: `Falta el atributo \`${missing[0]}\`${where ? `${where}${missing[0]} = …\`)` : ' del código inicial'}.` };
   const extra = got.filter(f => !cls.fields.includes(f));
+  if (extra.length && B?.fields.includes(extra[0])) return { status: 'error', message: `${cls.name} no lleva el atributo \`${extra[0]}\`: lo hereda de ${B.name} (los métodos de ${cls.name} lo usan directamente${lang === 'py' ? `, como \`self._${extra[0]}\`` : ''}).` };
   if (extra.length) return { status: 'error', message: `${cls.name} no lleva el atributo \`${extra[0]}\`: sus atributos son ${cls.fields.map(f => `\`${f}\``).join(', ')}.` };
   // El constructor.
   const cs = ctorSig(cls, lang);
@@ -262,9 +283,11 @@ export function checkClass(spec: CodeSpec, code: string, lang0: CodeLang): Check
   const hidden = new Set(ci.hidden ?? []);
   const hideWhy = lang === 'cpp' ? 'está en la sección `private:`; ponlo en `public:`' : lang === 'java' ? 'es `private`; quítale `private` (o hazlo `public`)' : lang === 'py' ? 'empieza con __ (es privado)' : `no es \`pub\`: fuera del mod ${modName(cls)} no se puede llamar; escribe \`pub fn\``;
   if (hidden.has('#ctor')) return { status: 'error', message: `El constructor ${hideWhy}: las pruebas crean objetos con él.` };
+  // (Python) Sin super().__init__(…), el objeto no tiene los atributos de la base (en C++ y Java no compila).
+  if (B && ci.superCtor === false) return { status: 'error', message: `El \`__init__\` de ${cls.name} debe llamar al de ${B.name}: \`super().__init__(${cls.ctor[0]})\`; sin esa llamada, el objeto no tiene los atributos de ${B.name} (${B.fields.map(f => `\`self._${f}\``).join(', ')}).` };
   // Los métodos.
   for (const m of cls.methods) {
-    const name = methodIn(m.name, lang), want = methodSig(m, lang);
+    const name = methodIn(m.name, lang), want = methodSig(m, lang, !!B?.over.includes(m.name));
     const sig = ci.sigs.get(name);
     if (!sig) {
       const near = [...ci.sigs.keys()].find(k => k.toLowerCase().replace(/_/g, '') === name.toLowerCase().replace(/_/g, ''));
@@ -283,11 +306,21 @@ export function checkClass(spec: CodeSpec, code: string, lang0: CodeLang): Check
     const ops = t.ops ?? [];
     let out: string;
     try {
-      out = runClassTest(ci.def, spec, t, true, lang, p.funcs).out;
+      out = runClassTest(defs, spec, t, true, lang, p.funcs).out;
     } catch (e) {
       if (e instanceof InvalidProgram && / termina sin return$/.test(e.message)) { first ??= `Con \`${stepsText(spec, ops, ops.length - 1, lang)}\`, \`${e.message.replace(/ termina sin return$/, '')}\` llega al final sin \`return\`: debe regresar su resultado.`; continue; }
-      const msg = e instanceof InvalidProgram ? runtimeReason(e.message, lang) : e instanceof ObjError ? objReason(e, lang) : e instanceof RangeError ? runtimeReason('recursión demasiado profunda', lang) : null;
+      let msg = e instanceof InvalidProgram ? runtimeReason(e.message, lang) : e instanceof ObjError ? objReason(e, lang) : e instanceof RangeError ? runtimeReason('recursión demasiado profunda', lang) : null;
       if (msg === null) throw e;
+      // Con herencia (0.73.0): el método redefinido que se llama a sí mismo en lugar de a la versión de la base, y un
+      // atributo de la base que es privado.
+      if (B && / a sí misma sin terminar/.test(msg)) {
+        const m = B.over[0];
+        msg = `se llama a sí misma sin terminar: dentro de \`${m}\`, ${lang === 'cpp' ? `\`${m}(…)\`` : lang === 'java' ? `\`${m}(…)\` (o \`this.${m}(…)\`)` : `\`self.${m}(…)\``} es el mismo método de ${cls.name}; la versión de ${B.name} se llama con ${lang === 'cpp' ? `\`${B.name}::${m}(…)\`` : lang === 'java' ? `\`super.${m}(…)\`` : `\`super().${m}(…)\``}`;
+      }
+      if (B && e instanceof ObjError && e.kind === 'private') {
+        const f = (e.field ?? '').replace(/^_+/, '');
+        msg = `no puede usar \`${f}\`: es un atributo privado de ${B.name}. Para que lo usen sus hijas, en ${B.name} debe ser protegido (${lang === 'cpp' ? '`protected:`' : lang === 'java' ? '`protected`' : `\`self._${f}\``}), como en el código inicial`;
+      }
       first ??= `Con \`${stepsText(spec, ops, ops.length - 1, lang)}\` tu clase ${msg}.`;
       continue;
     }
@@ -301,7 +334,7 @@ export function checkClass(spec: CodeSpec, code: string, lang0: CodeLang): Check
     const shownAt = ops.map((op, i) => (op.show ? i : -1)).filter(i => i >= 0);
     const at = shownAt[k < 0 ? el.length - 1 : k];
     if (at === undefined || k < 0 || k >= gl.length && gotT.length > exp.length) { first = `Con \`${stepsText(spec, ops, ops.length - 1, lang)}\` lo que regresan los métodos debe ser \`${shown(exp)}\` y con tu clase es \`${shown(gotT)}\`.`; continue; }
-    const call = opText(spec, ops[at], lang);
+    const call = opTexts(spec, ops, lang)[at];
     first = gl[k] === undefined
       ? `Con \`${stepsText(spec, ops, at, lang)}\`, \`${call}\` debe regresar \`${el[k]}\` y con tu clase no regresa nada.`
       : `Con \`${stepsText(spec, ops, at, lang)}\`, \`${call}\` debe regresar \`${el[k]}\` y con tu clase regresa \`${gl[k]}\`.`;
@@ -312,14 +345,14 @@ export function checkClass(spec: CodeSpec, code: string, lang0: CodeLang): Check
     // Lo que imprime un método se mezcla con lo que regresan: avisa si el método imprime en lugar de regresar.
     return { status: 'wrong', message: `${first}\n\nPasa ${passed} de ${total} pruebas.` };
   }
-  // Pasa todo: los atributos deben ser privados (encapsulamiento).
-  const pub = ci.pub.map(bare).filter(f => cls.fields.includes(f));
+  // Pasa todo: los atributos deben ser privados (encapsulamiento; en una clase hija, también protegidos).
+  const pub = ci.pub.filter(f => !(B && ci.prot?.includes(f))).map(bare).filter(f => cls.fields.includes(f));
   if (pub.length) {
     const one = pub.length === 1, lo = one ? 'lo' : 'los';
-    const how = lang === 'cpp' ? `pon${lo} en la sección \`private:\`` : lang === 'java' ? `declára${lo} \`private\`` : lang === 'py' ? `escríbe${lo} con dos guiones bajos (\`self.__${pub[0]}\`)` : `pon${lo} dentro de \`mod ${modName(cls)}\` sin \`pub\` (y usa \`use ${modName(cls)}::${cls.name};\`)`;
+    const how = lang === 'cpp' ? `pon${lo} en la sección \`private:\`${B ? ' (o `protected:`)' : ''}` : lang === 'java' ? `declára${lo} \`private\`${B ? ' (o `protected`)' : ''}` : lang === 'py' ? `escríbe${lo} con dos guiones bajos (\`self.__${pub[0]}\`${B ? `; o con uno, \`self._${pub[0]}\`, protegido` : ''})` : `pon${lo} dentro de \`mod ${modName(cls)}\` sin \`pub\` (y usa \`use ${modName(cls)}::${cls.name};\`)`;
     return { status: 'partial', message: `Pasa las ${total} pruebas, pero ${one ? `el atributo \`${pub[0]}\` es público` : `los atributos ${pub.map(f => `\`${f}\``).join(', ')} son públicos`}: desde fuera de la clase se podría${one ? '' : 'n'} cambiar sin pasar por sus métodos. Para encapsular${lo}, ${how}.` };
   }
-  return { status: 'correct', message: `¡Correcto! Tu clase pasa las ${total} pruebas.` };
+  return { status: 'correct', message: `¡Correcto! Tu clase${B ? ` ${cls.name}` : ''} pasa las ${total} pruebas.` };
 }
 
 setCodeChecker(checkCode);

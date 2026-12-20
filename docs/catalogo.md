@@ -6433,6 +6433,7 @@ Notación del tema: [glosario](glosario.md#polimorfismo).
 | `pv-trace` | Rastreo con polimorfismo | Salida de un programa (texto, línea por línea) |
 | `pv-version` | ¿Qué versión se ejecuta? | Opción múltiple |
 | `pv-cpp` | Polimorfismo en C++: virtual y copias | Salida de un programa (texto, línea por línea) |
+| `pv-write` | Escribir una clase hija | Función en C, C++ o Java (verificada con casos de prueba) |
 
 ### Rastreo con polimorfismo (`pv-trace`)
 
@@ -6493,6 +6494,85 @@ Respuesta: $\begin{array}{l}\texttt{p:~saldo~=~120,~movs~=~1} \\ \texttt{p:~sald
 Campos de respuesta:
 
 - `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Escribir una clase hija (`pv-write`)
+
+Escribir el constructor y los métodos de una clase hija, a partir de su base completa y de sus firmas, en C++, Java o Python: el constructor llama al de la base y el método redefinido casi siempre usa la versión de la base. Se verifica con pruebas que usan variables del tipo de la base (con las que cada llamada debe usar la versión de la hija): un gerente con bono, un contador que avanza de varios en varios o una cuenta de cheques (básico); un contador con tope o un becario, también con objetos de la base (normal); una cuenta de ahorro con límite de retiros, con dos objetos de la hija (intermedio); y una base con un método que llama al redefinido (difícil).
+
+**Ejemplo, nivel Básico** — `pv-write/1/7`
+
+> - La clase base: `Contador` empieza en el valor que recibe; `avanza()` le suma 1 y `suma(n)` le suma `n`.
+> - `ContadorPaso` hereda de `Contador` y agrega el atributo `paso` (privado y entero).
+> - El constructor `ContadorPaso(inicio, paso)` llama al constructor de `Contador` con `inicio` y guarda `paso` en `paso`.
+> - `avanza()` redefine el de `Contador`: le suma `paso` a `valor` (sin usar el `avanza` de `Contador`).
+> - Las pruebas también usan variables del tipo de la base que se refieren a un `ContadorPaso`: `Contador *p = &b` y `p->avanza(…)` en C++, `Contador p = b` en Java, `p = b` en Python. Con ellas, cada llamada debe usar la versión de `ContadorPaso`.
+> - La herencia y las firmas ya están escritas en el editor, en el lenguaje que elijas (C++, Java o Python; C no tiene clases y Rust no tiene herencia).
+> - Ejemplo: `b = ContadorPaso(0, 2); Contador p = b; p.avanza(); p.suma(1); p.getValor(); p.avanza(); p.getValor(); b.suma(3); b.avanza(); b.getValor()` → regresan `3, 5, 10`.
+> - Ejemplo: `b = ContadorPaso(5, 5); Contador p = b; p.suma(2); p.getValor(); p.avanza(); p.avanza(); b.avanza(); b.avanza(); b.suma(1); b.getValor()` → regresan `7, 28`.
+> - Además de los ejemplos, se prueba con otros casos (6 en total).
+>
+> Completa la clase `ContadorPaso`, hija de `Contador`: `Contador` ya está completa en el editor (no la cambies) y faltan los cuerpos del constructor de `ContadorPaso` y de su método `avanza()`.
+
+Respuesta: $\begin{array}{l}\texttt{b = ContadorPaso(0, 2); Contador p = b; p.avanza(); p.suma(1); p.getValor(); p.avanza(); p.getValor(); b.suma(3); b.avanza(); b.getValor()}\;\to\;\texttt{3, 5, 10} \\[2pt] \texttt{b = ContadorPaso(5, 5); Contador p = b; p.suma(2); p.getValor(); p.avanza(); p.avanza(); b.avanza(); b.avanza(); b.suma(1); b.getValor()}\;\to\;\texttt{7, 28} \\[2pt] \texttt{b = ContadorPaso(0, 2); Contador p = b; p.suma(1); p.suma(2); p.suma(1); b.suma(1); b.getValor()}\;\to\;\texttt{5} \\[2pt] \texttt{b = ContadorPaso(1, 2); b.avanza(); b.suma(1); b.avanza(); b.getValor()}\;\to\;\texttt{6} \\[2pt] \texttt{b = ContadorPaso(3, 2); Contador p = b; p.avanza(); p.avanza(); b.suma(1); b.suma(1); b.avanza(); b.getValor()}\;\to\;\texttt{11} \\[2pt] \texttt{b = ContadorPaso(4, 3); b.suma(2); b.avanza(); b.avanza(); b.getValor()}\;\to\;\texttt{12}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `pv-write/4/7`
+
+> - La clase base: `Cuenta` guarda el saldo y cuántos movimientos (`movs`) se han hecho: `deposita` suma al saldo y `retira` solo resta si alcanza (regresa 1; si no, 0 y no cambia nada). Además, `retiraVarias` llama a `retira`.
+> - `Cheques` hereda de `Cuenta` y agrega el atributo `comision` (privado y entero).
+> - El constructor `Cheques(saldo, comision)` llama al constructor de `Cuenta` con `saldo` y guarda `comision` en `comision`.
+> - `retira(m)` redefine el de `Cuenta`: usa el `retira` de `Cuenta` con `m + comision` y regresa lo que ese regresa (así el retiro solo se hace si alcanza para los dos).
+> - Las pruebas también usan variables del tipo de la base que se refieren a un `Cheques`: `Cuenta *p = &b` y `p->retira(…)` en C++, `Cuenta p = b` en Java, `p = b` en Python. Con ellas, cada llamada debe usar la versión de `Cheques`.
+> - La herencia y las firmas ya están escritas en el editor, en el lenguaje que elijas (C++, Java o Python; C no tiene clases y Rust no tiene herencia).
+> - Ejemplo: `b = Cheques(100, 5); c = Cheques(300, 15); Cuenta p = c; p.deposita(20); p.retira(40); p.getMovs(); p.retiraVarias(3, 20); p = b; p.deposita(30); p.retira(50); p.retiraVarias(4, 30); p.getMovs(); b.deposita(30); b.getSaldo(); b.getMovs(); c.getSaldo(); c.getMovs()` → regresan `1, 2, 3, 1, 2, 4, 35, 5, 160, 5`.
+> - Ejemplo: `b = Cheques(210, 15); a = Cuenta(60); Cuenta p = b; p.retira(90); p.retira(120); p.deposita(20); p.getSaldo(); p.retiraVarias(2, 20); p = a; p.retira(60); p.deposita(40); p.retiraVarias(4, 50); p.getMovs(); b.deposita(20); b.getSaldo(); b.getMovs(); a.getSaldo(); a.getMovs()` → regresan `1, 0, 125, 2, 1, 0, 2, 75, 5, 40, 2`.
+> - Además de los ejemplos, se prueba con otros casos (7 en total).
+>
+> Completa la clase `Cheques`, hija de `Cuenta`: `Cuenta` ya está completa en el editor (no la cambies) y faltan los cuerpos del constructor de `Cheques` y de su método `retira(m)`.
+
+Respuesta: $\begin{array}{l}\texttt{b = Cheques(100, 5); c = Cheques(300, 15); Cuenta p = c; p.deposita(20); p.retira(40); p.getMovs(); p.retiraVarias(3, 20); p = b; p.deposita(30); p.retira(50); p.retiraVarias(4, 30); p.getMovs(); b.deposita(30); b.getSaldo(); b.getMovs(); c.getSaldo(); c.getMovs()}\;\to\;\texttt{1, 2, 3, 1, 2, 4, 35, 5, 160, 5} \\[2pt] \texttt{b = Cheques(210, 15); a = Cuenta(60); Cuenta p = b; p.retira(90); p.retira(120); p.deposita(20); p.getSaldo(); p.retiraVarias(2, 20); p = a; p.retira(60); p.deposita(40); p.retiraVarias(4, 50); p.getMovs(); b.deposita(20); b.getSaldo(); b.getMovs(); a.getSaldo(); a.getMovs()}\;\to\;\texttt{1, 0, 125, 2, 1, 0, 2, 75, 5, 40, 2} \\[2pt] \texttt{b = Cheques(290, 5); Cuenta p = b; p.deposita(10); p.retira(80); p.retira(120); p.getMovs(); p.retiraVarias(3, 60); b.retira(100); b.retira(90); b.retira(40); b.getSaldo(); b.getMovs()}\;\to\;\texttt{1, 1, 3, 1, 0, 0, 0, 25, 4} \\[2pt] \texttt{b = Cheques(250, 10); c = Cheques(250, 15); c.retira(70); c.retira(40); b.getSaldo(); b.getMovs(); c.getSaldo(); c.getMovs()}\;\to\;\texttt{1, 1, 250, 0, 110, 2} \\[2pt] \texttt{b = Cheques(140, 5); c = Cheques(100, 15); a = Cuenta(260); Cuenta p = c; p.retira(80); p.retira(50); p.retiraVarias(3, 60); p = a; p.retira(110); p.deposita(80); p.retiraVarias(3, 40); p.getSaldo(); b.retira(90); c.retira(100); b.getSaldo(); b.getMovs(); c.getSaldo(); c.getMovs(); a.getSaldo(); a.getMovs()}\;\to\;\texttt{1, 0, 0, 1, 3, 110, 1, 0, 45, 1, 5, 1, 110, 5} \\[2pt] \texttt{b = Cheques(220, 15); Cuenta p = b; p.deposita(50); p.retira(40); p.retiraVarias(3, 40); b.retira(60); b.getSaldo(); b.getMovs()}\;\to\;\texttt{1, 3, 0, 50, 5} \\[2pt] \texttt{b = Cheques(130, 5); a = Cuenta(90); b.retira(100); a.deposita(20); a.deposita(40); b.getSaldo(); b.getMovs(); a.getSaldo(); a.getMovs()}\;\to\;\texttt{1, 25, 1, 150, 2}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El código de la clase ContadorPaso en C++, Java, Python o Rust, como en el código inicial: los atributos privados paso (int), el constructor (inicio, paso) y los métodos avanza() (en Rust, en snake_case dentro de impl; new es el constructor). Dentro de los métodos se admiten int, if, while, for, return y llamadas a otros métodos del objeto. Se ejecuta con 6 pruebas que crean objetos y llaman a sus métodos. Ejemplos: `#include <iostream>
+using namespace std;
+
+class Contador {
+protected:
+    int valor;
+
+public:
+    Contador(int inicio) {
+        valor = inicio;
+    }
+
+    virtual void avanza() {
+        valor++;
+    }
+
+    void suma(int n) {
+        valor += n;
+    }
+
+    int getValor() {
+        return valor;
+    }
+};
+
+class ContadorPaso : public Contador {
+private:
+    int paso;
+
+public:
+    ContadorPaso(int inicio, int paso) {
+        
+    }
+
+    void avanza() override {
+        
+    }
+};
+`.
+- `lang`: El lenguaje del código: "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C++). Ejemplos: `cpp`, `java`, `py`, `rs`.
 
 <!-- Área: Teoría musical -->
 

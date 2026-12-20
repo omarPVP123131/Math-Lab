@@ -9,6 +9,7 @@
 // - pv-cpp: lo propio de C++: un método sin virtual se busca en la clase de la variable, y un objeto que se pasa por
 //   valor a un parámetro de la base se copia sin la parte de la hija («se rebana»). Solo en C++: en Java y Python todos
 //   los métodos se enlazan dinámicamente y los objetos siempre se pasan por referencia; sus pestañas lo explican.
+// - pv-write (0.73.0, pwrite.ts): escribir una clase hija, calificada con pruebas que usan variables del tipo de la base.
 //
 // Rust no tiene herencia y C no tiene clases: sus pestañas lo explican (la de C muestra el programa en C++).
 import type { ChoiceOption, Exercise, Generator, Step } from '../types';
@@ -23,6 +24,7 @@ import { callsStep } from '../programming/routines/lib';
 import { k, loop } from '../programming/structs/lib';
 import { dropC } from './classes';
 import { HIERS, HOW, kidDef, NO_C_HE, OWN, type Hier, type Kid } from './inheritance';
+import { pvWrite } from './pwrite';
 
 const v = (name: string): Expr => ({ k: 'var', name });
 
@@ -349,6 +351,6 @@ export const poCpp: Generator = {
   },
 };
 
-export const polymorphismGenerators: readonly Generator[] = [poTrace, poVersion, poCpp];
+export const polymorphismGenerators: readonly Generator[] = [poTrace, poVersion, poCpp, pvWrite];
 // (exportado para pruebas)
 export const _test = { POLY, pscene, versions };

@@ -27,7 +27,7 @@
 // Una variable de texto se guarda como una lista de piezas (BUF lugares) y su longitud (__n_nombre): cada
 // cadena fija ocupa un lugar con su número en la tabla de piezas de la función; un número ocupa dos (la
 // marca -1 y el valor). Al imprimirla, un ciclo recorre las piezas e imprime cada una.
-import { fld, mcall, mexec, oself, scopy, sdecl, type ORef } from './lang';
+import { fld, mcall, mexec, oself, osuper, scopy, sdecl, type ORef } from './lang';
 import { lset, nf, nset, NUL, pcmp, pdecl, pset, type PExpr } from './lang';
 import { bin, call, cast, ch, decl, exec, fn, int, neg, not, print, ret, set, v, aset, arr, at, type BinOp, type Expr, type Func, type Stmt, type ParamTy } from './lang';
 import { CodeError, charFn, type ClassInfo, type Parsed } from './parse';
@@ -268,21 +268,40 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
   };
   // Clases con métodos (0.70.0, solo con opts.classes): __init__ y los métodos, cada uno con self como primer parámetro;
   // los atributos son los que se crean con self.x = … (los privados empiezan con dos guiones bajos, self.__x).
-  interface CDef { name: string; fields: string[]; tok: Tok; ctor?: Def; methods: Def[] }
+  // Herencia (0.73.0): `base`, la clase de la que hereda (definida antes); `superCtor`, si __init__ llama al de la base.
+  interface CDef { name: string; fields: string[]; tok: Tok; ctor?: Def; methods: Def[]; base?: string; superCtor?: boolean }
   const cdefs: CDef[] = [];
   let curCls: CDef | null = null;
+  const cdOf = (n: string) => cdefs.find(x => x.name === n);
+  const chainCd = (cd: CDef): CDef[] => { const out: CDef[] = []; for (let d: CDef | undefined = cd; d && out.length < 10; d = d.base ? cdOf(d.base) : undefined) out.push(d); return out; };
+  const hasField = (cd: CDef, f: string) => chainCd(cd).some(d => d.fields.includes(f));
+  const allFields = (cd: CDef) => chainCd(cd).reverse().flatMap(d => d.fields);
+  const findMethod = (cd: CDef, m: string): Def | undefined => { for (const d of chainCd(cd)) { const md = d.methods.find(x => x.sig.name === m); if (md) return md; } return undefined; };
   const pyOClass = () => {
     const t0 = next();
     const nameTok = peek();
     const name = ident('el nombre de la clase');
-    if (is('(')) { next(); if (is('object')) next(); if (!is(')')) fail('en estos ejercicios las clases no heredan', peek()); next(); }
+    let base: string | undefined;
+    if (is('(')) {
+      next();
+      if (is('object')) next();
+      else if (!is(')')) {
+        // Herencia (0.73.0): class Ahorro(Cuenta), con Cuenta definida antes.
+        const bt = peek(); base = ident('el nombre de la clase base');
+        if (base === name) fail(`${name} no puede heredar de sí misma`, bt);
+        if (!cdefs.some(c => c.name === base)) fail(`la clase base ${base} debe estar definida antes de ${name}`, bt);
+        if (is(',')) fail('en estos ejercicios una clase hereda de una sola clase', peek());
+      }
+      expect(')');
+    }
     expect(':', ' al final de la línea de class');
     if (peek().t !== 'nl') fail('el cuerpo de la clase va en las líneas siguientes, con sangría');
     next();
     if (peek().t !== 'indent') fail(`se esperaba el cuerpo de ${name} con sangría`);
     next();
     if (cdefs.some(c => c.name === name)) fail(`la clase ${name} está definida dos veces`, t0);
-    const cd: CDef = { name, fields: [], tok: nameTok, methods: [] };
+    const cd: CDef = { name, fields: [], tok: nameTok, methods: [], ...(base ? { base } : {}) };
+    const bcd = base ? cdOf(base) : undefined;
     while (peek().t !== 'dedent' && peek().t !== 'eof') {
       if (peek().t === 'nl') { next(); continue; }
       if (is('@')) fail('en estos ejercicios no se usan decoradores (@property, @staticmethod): escribe métodos normales, como en el código inicial', peek());
@@ -323,12 +342,19 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       }
     }
     if (peek().t === 'dedent') next();
+    // Un método con el nombre de uno de la base lo redefine: con los mismos parámetros (0.73.0).
+    for (const m of bcd ? cd.methods : []) {
+      const b = findMethod(bcd!, m.sig.name);
+      if (b && b.sig.params.length !== m.sig.params.length) fail(`${m.sig.name} ya está en ${base} con ${b.sig.params.length} ${b.sig.params.length === 1 ? 'parámetro' : 'parámetros'} (además de self): para redefinirlo, escríbelo con los mismos parámetros`, m.sig.tok);
+    }
     // Los atributos: los que se crean con self.x = … (primero los de __init__, en orden).
     for (const d of [...(cd.ctor ? [cd.ctor] : []), ...cd.methods]) {
       for (let k = d.body; k + 3 < d.end; k++) {
         if (toks[k].t === 'id' && toks[k].v === 'self' && toks[k + 1].v === '.' && toks[k + 2].t === 'id' && toks[k + 3].v === '=' && ['nl', 'indent', 'dedent'].includes(toks[k - 1]?.t)) {
           const f = toks[k + 2].v;
-          if (cd.methods.some(x => x.sig.name === f)) fail(`${f} es un método: un atributo necesita otro nombre`, toks[k + 2]);
+          if (cd.methods.some(x => x.sig.name === f) || (bcd && findMethod(bcd, f))) fail(`${f} es un método: un atributo necesita otro nombre`, toks[k + 2]);
+          // Un atributo heredado ya existe: asignarlo no crea otro (0.73.0).
+          if (bcd && hasField(bcd, f)) continue;
           if (!cd.fields.includes(f)) {
             if (d !== cd.ctor) fail(`el atributo ${f} se crea en ${d.sig.name}: todos los atributos se crean en __init__`, toks[k + 2]);
             cd.fields.push(f);
@@ -768,21 +794,54 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     const nt = peek(); const n = ident('un atributo o un método');
     const o = oself('self');
     if (is('(')) {
-      if (n === '__init__') fail('__init__ no se llama desde un método', nt);
-      const md = cd.methods.find(x => x.sig.name === n);
-      if (!md) fail(`${cd.name} no tiene el método ${n}${cd.methods.length ? ` (sus métodos son ${cd.methods.map(x => x.sig.name).join(', ')})` : ''}`, nt);
+      if (n === '__init__') fail(cd.base ? `el __init__ de ${cd.base} se llama con super().__init__(…), dentro del __init__ de ${cd.name}` : '__init__ no se llama desde un método', nt);
+      // También los métodos heredados (0.73.0).
+      const md = findMethod(cd, n);
+      const all = [...new Set(chainCd(cd).flatMap(d => d.methods.map(x => x.sig.name)))];
+      if (!md) fail(`${cd.name} no tiene el método ${n}${all.length ? ` (sus métodos son ${all.join(', ')})` : ''}`, nt);
       const sig = md!.sig;
       const as = args();
       if (as.length !== sig.params.length) fail(`${n} recibe ${sig.params.length} ${sig.params.length === 1 ? 'argumento' : 'argumentos'} y se llama con ${as.length}`, nt);
       as.forEach(x => needInt(x, 'un número'));
       return { e: mcall(o, n, ...as.map(x => x.e)), t: sig.ret === 'void' ? 'void' : 'int', tok: t };
     }
-    if (!cd.fields.includes(n)) {
-      const alt = cd.fields.find(f => f.replace(/^__/, '') === n.replace(/^__/, ''));
-      fail(alt ? `${cd.name} no tiene el atributo ${n}: se llama ${alt} (self.${alt})` : cd.methods.some(x => x.sig.name === n) ? `${n} es un método: llámalo con paréntesis, self.${n}(…)` : `${cd.name} no tiene el atributo ${n} (sus atributos son ${cd.fields.join(', ') || 'ninguno'}; se crean en __init__)`, nt);
+    if (!hasField(cd, n)) {
+      const fs = allFields(cd);
+      const alt = fs.find(f => f.replace(/^_+/, '') === n.replace(/^_+/, ''));
+      fail(alt ? `${cd.name} no tiene el atributo ${n}: se llama ${alt} (self.${alt})` : findMethod(cd, n) ? `${n} es un método: llámalo con paréntesis, self.${n}(…)` : `${cd.name} no tiene el atributo ${n} (sus atributos son ${fs.join(', ') || 'ninguno'}; se crean en __init__)`, nt);
     }
     if (is('.') || is('[')) fail(`${n} es un atributo entero`, peek());
     return { e: fld(o, n), t: 'int', tok: t, name: `self.${n}`, lv: 'fld', o, f: n, pure: true };
+  };
+  /** super().metodo(…), la versión de la base, y super().__init__(…), su constructor (solo dentro de __init__). (0.73.0) */
+  const superUse = (t: Tok): E => {
+    const cd = curCls!;
+    const bcd = cd.base ? cdOf(cd.base) : undefined;
+    if (!bcd) fail(`super() solo se usa en una clase que hereda de otra: class ${cd.name}(Base)`, t);
+    next();
+    expect('(', ' después de super');
+    if (!is(')')) fail('en estos ejercicios se escribe super() sin argumentos', peek());
+    next();
+    expect('.', ' después de super()');
+    const nt = peek(); const n = ident('un método de la base');
+    if (!is('(')) fail(`con super() se llama a un método de ${bcd!.name}, como super().${n}(…); un atributo heredado se usa con self: self.${n}`, nt);
+    if (n === '__init__') {
+      if (cur.name !== '__init__') fail(`super().__init__(…) solo se llama dentro del __init__ de ${cd.name}`, nt);
+      if (cd.superCtor) fail(`el __init__ de ${bcd!.name} se llama una sola vez`, nt);
+      cd.superCtor = true;
+      const n0 = bcd!.ctor ? bcd!.ctor.sig.params.length : 0;
+      const as = args();
+      if (as.length !== n0) fail(`el __init__ de ${bcd!.name} recibe ${n0} ${n0 === 1 ? 'argumento' : 'argumentos'} (además de self) y se llama con ${as.length}`, nt);
+      as.forEach(x => needInt(x, 'un número'));
+      return { e: mcall(osuper(bcd!.name), bcd!.name, ...as.map(x => x.e)), t: 'void', tok: t };
+    }
+    const md = findMethod(bcd!, n);
+    if (!md) fail(`${bcd!.name} no tiene el método ${n}`, nt);
+    const sig = md!.sig;
+    const as = args();
+    if (as.length !== sig.params.length) fail(`${n} recibe ${sig.params.length} ${sig.params.length === 1 ? 'argumento' : 'argumentos'} y se llama con ${as.length}`, nt);
+    as.forEach(x => needInt(x, 'un número'));
+    return { e: mcall(osuper(bcd!.name), n, ...as.map(x => x.e)), t: sig.ret === 'void' ? 'void' : 'int', tok: t };
   };
   const primary = (): E => {
     const t = peek();
@@ -803,6 +862,7 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
       if (t.v === 'None') { if (!links.size) fail('None no se admite: la función devuelve un número', t); next(); return { e: int(0), t: 'ptr', tok: t, pe: NUL, name: 'None', pure: true }; }
       if (KEYWORDS.has(t.v)) fail(`no se esperaba ${t.v} aquí`, t);
       if (t.v === 'self' && curCls) return selfUse(t);
+      if (t.v === 'super' && curCls) return superUse(t);
       next();
       if (t.v === 'str' && is('(')) {
         next(); const y = orExpr(); expect(')');
@@ -1512,8 +1572,13 @@ export function parsePython(src: string, kinds?: { fn: string; params: ('int' | 
     curCls = cd;
     const ctor = cd.ctor ? { ...build(cd.ctor), name: cd.name } : undefined;
     const methods = cd.methods.map(build);
+    // Con herencia (0.73.0), los atributos self._x son protegidos (los usan las hijas) y los self.__x, privados.
+    const hier = !!cd.base || cdefs.some(x => x.base === cd.name);
+    const prot = cd.fields.filter(f => /^_[^_]/.test(f));
+    const access = !hier || cd.fields.some(f => f.startsWith('__')) ? { priv: true } : prot.length ? { prot: true } : {};
     classes.set(cd.name, {
-      def: { name: cd.name, fields: cd.fields, cls: true, self: 'self', priv: true, methods, ...(ctor ? { ctor } : {}) },
+      def: { name: cd.name, fields: allFields(cd), cls: true, self: 'self', ...access, methods, ...(ctor ? { ctor } : {}), ...(cd.base ? { base: cd.base } : {}) },
+      ...(cd.base ? { base: cd.base, superCtor: !!cd.superCtor } : {}), ...(prot.length ? { prot } : {}),
       pub: cd.fields.filter(f => !f.startsWith('__')),
       sigs: new Map(cd.methods.map(m => [m.sig.name, { ret: m.sig.ret === 'int' ? 'int' : 'void', n: m.sig.params.length }])),
       ctor: cd.ctor ? cd.ctor.sig.params.length : null, line: cd.tok.line,

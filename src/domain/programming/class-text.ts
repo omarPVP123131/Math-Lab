@@ -13,9 +13,12 @@ export function ctorSig(cls: CodeClass, lang: ClassLang): string {
   return `pub fn new(${cls.ctor.map(x => `${x}: i32`).join(', ')}) -> ${cls.name}`;
 }
 
-/** La firma de un método: «int getSaldo()», «public void setSaldo(int saldo)», «def getSaldo(self):», «pub fn get_saldo(&self) -> i32». */
-export function methodSig(m: CodeMethod, lang: ClassLang): string {
-  if (lang === 'cpp') return `${m.ret} ${m.name}(${m.params.map(x => `int ${x}`).join(', ')})`;
+/**
+ * La firma de un método: «int getSaldo()», «public void setSaldo(int saldo)», «def getSaldo(self):», «pub fn
+ * get_saldo(&self) -> i32». Con `over` (0.73.0, el método redefine uno de la base): «int retira(int m) override» en C++.
+ */
+export function methodSig(m: CodeMethod, lang: ClassLang, over = false): string {
+  if (lang === 'cpp') return `${m.ret} ${m.name}(${m.params.map(x => `int ${x}`).join(', ')})${over ? ' override' : ''}`;
   if (lang === 'java') return `public ${m.ret} ${m.name}(${m.params.map(x => `int ${x}`).join(', ')})`;
   if (lang === 'py') return `def ${m.name}(${['self', ...m.params].join(', ')}):`;
   return `pub fn ${snake(m.name)}(${[m.mut ? '&mut self' : '&self', ...m.params.map(x => `${x}: i32`)].join(', ')})${m.ret === 'int' ? ' -> i32' : ''}`;
@@ -41,4 +44,20 @@ export function classStarter(cls: CodeClass): CodeListing {
   const rs = `mod ${modName(cls)} {\n    pub struct ${cls.name} {\n${cls.fields.map(f => `        ${f}: i32,\n`).join('')}    }\n\n    impl ${cls.name} {\n`
     + [ctorSig(cls, 'rs'), ...ms.map(m => methodSig(m, 'rs'))].map(s => `        ${s} {\n            \n        }\n`).join('\n') + `    }\n}\n\nuse ${modName(cls)}::${cls.name};\n`;
   return { cpp, java, py, rs } as CodeListing;
+}
+
+/**
+ * Código inicial de una clase hija (0.73.0): la clase base completa (`base`, en C++, Java y Python: la da el ejercicio) y
+ * la hija con la herencia ya escrita, sus atributos privados y el constructor y los métodos con el cuerpo vacío (en C++,
+ * el constructor sin la lista de inicialización: la llamada al constructor de la base la escribe el alumno). Sin C ni Rust.
+ */
+export function kidStarter(cls: CodeClass, base: { cpp: string; java: string; py: string }): CodeListing {
+  const b = cls.base!, ms = cls.methods, over = (m: CodeMethod) => b.over.includes(m.name);
+  const cpp = `${base.cpp.replace(/\n*$/, '\n\n')}class ${cls.name} : public ${b.name} {\nprivate:\n${cls.fields.map(f => `    int ${f};\n`).join('')}\npublic:\n`
+    + [ctorSig(cls, 'cpp'), ...ms.map(m => methodSig(m, 'cpp', over(m)))].map(s => `    ${s} {\n        \n    }\n`).join('\n') + '};\n';
+  const java = `${base.java.replace(/\n*$/, '\n\n')}class ${cls.name} extends ${b.name} {\n${cls.fields.map(f => `    private int ${f};\n`).join('')}\n`
+    + [ctorSig(cls, 'java'), ...ms.map(m => `${over(m) ? '@Override\n    ' : ''}${methodSig(m, 'java')}`)].map(s => `    ${s} {\n        \n    }\n`).join('\n') + '}\n';
+  const py = `${base.py.replace(/\n*$/, '\n\n\n')}class ${cls.name}(${b.name}):\n    # Atributos privados: ${cls.fields.map(f => `self.__${f}`).join(', ')}\n\n`
+    + [ctorSig(cls, 'py'), ...ms.map(m => methodSig(m, 'py'))].map(s => `    ${s}\n        \n`).join('\n');
+  return { cpp, java, py } as CodeListing;
 }

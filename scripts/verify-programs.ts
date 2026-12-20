@@ -182,9 +182,10 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
   // con su número: a1, b1, a2…), separadas como las de las funciones.
   if (a.kind === 'code' && a.cls) {
     const sol = ex.steps.find(st => st.code)!.code!;
-    const def = programOf(sol)!.prog.structs![0];
-    const main: Stmt[] = a.tests.flatMap((t, i) => [...classMain(a, { ops: t.ops!.map(op => ({ ...op, o: `${op.o}${i + 1}` })) }), print(true), print(true, '---')]);
-    const l = listingOf({ funcs: [], main, structs: [def] });
+    // (con herencia, 0.73.0, la base y la hija; los objetos y las variables de la base, y a qué objeto se refieren, con su número)
+    const structs = programOf(sol)!.prog.structs!;
+    const main: Stmt[] = a.tests.flatMap((t, i) => [...classMain(a, { ops: t.ops!.map(op => ({ ...op, o: `${op.o}${i + 1}`, ...(op.ref !== undefined ? { ref: `${op.ref}${i + 1}` } : {}) })) }), print(true), print(true, '---')]);
+    const l = listingOf({ funcs: [], main, structs });
     l.noC = sol.noC;
     return { id, code: codeOf(l, n), check: { kind: 'tests', expected: a.tests.map(t => t.expected) } };
   }

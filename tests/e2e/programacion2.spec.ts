@@ -26,6 +26,8 @@
 // versiones de pv-version y pv-cpp solo en C++ (nota de Java), con la trampa de no ver la copia.
 // 0.70.0: escribir una clase (en-write): el editor sin pestaña de C, un error de cálculo con la llamada que falla, el
 // atributo público (casi correcto) y la solución en C++ y en Rust.
+// 0.73.0: escribir una clase hija (pv-write): el editor solo con C++, Java y Python, la base sin virtual, el método
+// redefinido que se llama a sí mismo y la solución en Java y en Python.
 import { test, expect } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
@@ -41,7 +43,7 @@ test('la página de Programación 2 muestra sus catorce temas', async ({ page })
   await expect(page.locator('.topic-card').nth(11)).toContainText('Encapsulamiento');
   await expect(page.locator('.topic-card').nth(9)).toContainText('Archivos binarios');
   await expect(page.locator('.topic-card').nth(10)).toContainText('Clases y objetos');
-  await expect(page.locator('.subj-badge')).toHaveText('14 temas · 45 tipos');
+  await expect(page.locator('.subj-badge')).toHaveText('14 temas · 46 tipos');
   await expect(page.locator('.topic-card').nth(8)).toContainText('Archivos de texto');
   await expect(page.locator('.topic-card').nth(7)).toContainText('Árboles binarios de búsqueda');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Pilas y colas');
@@ -736,4 +738,39 @@ test('polimorfismo: el arreglo de la base, la versión de cada llamada y pv-cpp 
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/wrong/);
   await expect(feedback(page)).toContainText('por valor');
+});
+
+test('escribir una clase hija: sin C ni Rust, la base sin virtual, el método que se llama a sí mismo y la solución', async ({ page }) => {
+  test.setTimeout(90_000);
+  const id = seedWhere('pv-write', 3, e => e.answer.kind === 'code' && e.answer.cls?.name === 'Becario');
+  const ex = exOf(id);
+  const a = ex.answer;
+  if (a.kind !== 'code' || !a.cls?.base) throw new Error('se esperaba una clase hija');
+  const sol = ex.steps[2].code!;
+  await openExercise(page, id);
+  const tabs = page.getByRole('tablist', { name: 'Lenguaje de tu código' });
+  await expect(tabs.getByRole('tab')).toHaveText(['C++', 'Java', 'Python']);
+  const ta = page.locator('textarea.code-input');
+  await expect(ta).toHaveValue(a.starter.cpp);
+  // Sin virtual en la base, con un apuntador a Empleado se usaría la versión de Empleado.
+  await ta.fill(sol.cpp.replace('virtual void trabaja', 'void trabaja').replace(' override', ''));
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/error/, { timeout: 20_000 });
+  await expect(feedback(page)).toContainText(/debe ser .?virtual/);
+  // El método redefinido que se llama a sí mismo en lugar de a la versión de la base.
+  await ta.fill(sol.cpp.replace('Empleado::trabaja(h);', 'trabaja(h);'));
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/, { timeout: 20_000 });
+  await expect(feedback(page)).toContainText('Empleado::trabaja');
+  await tabs.getByRole('tab', { name: 'Java' }).click();
+  await expect(ta).toHaveValue(a.starter.java!);
+  await ta.fill(sol.java!);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/, { timeout: 20_000 });
+  await tabs.getByRole('tab', { name: 'Python' }).click();
+  await ta.fill(sol.py!);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/, { timeout: 20_000 });
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
 });

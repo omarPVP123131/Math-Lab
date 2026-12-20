@@ -63,7 +63,8 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 2, Unidad 6: clases y objetos, encapsulamiento y escribir una clase calificada con pruebas | Disponible | 0.68.0–0.70.0 |
 | Programación 2, Unidad 7, primera parte: herencia (clase hija, constructor de la base, protegido, redefinir con `super`, enlace dinámico) | Disponible | 0.71.0 |
 | Programación 2, Unidad 7, segunda parte: polimorfismo (referencias y arreglos de la base, `virtual`, copias rebanadas en C++) | Disponible | 0.72.0 |
-| Programación 2, escribir una jerarquía calificada con pruebas; Unidad 8: interfaces, clases abstractas y excepciones | Prevista | — |
+| Programación 2, Unidad 7: escribir una clase hija calificada con pruebas que usan variables de la base | Disponible | 0.73.0 |
+| Programación 2, Unidad 8: interfaces, clases abstractas y excepciones | Prevista | — |
 
 ## Cálculo y Geometría
 
@@ -117,7 +118,8 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.64.0–0.70.0 (publicadas) | Programación 2, Unidades 4–6 | Árboles, archivos de texto y binarios, clases, encapsulamiento y escribir una clase |
 | 0.71.0 (publicada) | Programación 2, Unidad 7, herencia | Clase hija, constructor de la base, atributos protegidos, redefinir un método con la versión de la base y enlace dinámico, en C++, Java y Python |
 | 0.72.0 (publicada) | Programación 2, Unidad 7, polimorfismo | Funciones, variables y arreglos de la base con objetos de las hijas; en C++, `virtual` y las copias que pierden la parte de la hija |
-| Siguiente | Programación 2, escribir una jerarquía | Escribir una clase hija (constructor con la base y un método redefinido) calificada con pruebas que usan referencias a la base |
+| 0.73.0 (publicada) | Programación 2, escribir una clase hija | El constructor que llama al de la base y el método redefinido, en C++, Java o Python, calificados con pruebas que usan variables de la base |
+| Siguiente | Programación 2, Unidad 8 | Interfaces, clases abstractas y excepciones |
 
 ### Introducción a la programación
 
@@ -143,7 +145,7 @@ Temario aprobado por el usuario el 14 de diciembre de 2026: los cinco lenguajes 
 | 4. Árboles binarios y de búsqueda | Árboles binarios; árboles binarios de búsqueda | 0.64.0 |
 | 5. Archivos | Archivos de texto; archivos binarios | 0.65.0–0.67.0 |
 | 6. Clases y objetos | Clases y objetos; encapsulamiento | 0.68.0–0.70.0 |
-| 7. Herencia y polimorfismo | Herencia; polimorfismo | 0.71.0–0.72.0 |
+| 7. Herencia y polimorfismo | Herencia; polimorfismo; escribir una clase hija | 0.71.0–0.73.0 |
 | 8. Interfaces, clases abstractas y excepciones | — | Prevista |
 
 ### Teoría musical

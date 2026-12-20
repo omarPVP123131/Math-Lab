@@ -3,7 +3,7 @@
 // generador (con la solución oficial, para calcular la salida esperada y escribir el listado de la
 // solución) y el verificador (con el código del alumno).
 import type { ClassOp, CodeLang, CodeParam, CodeShow, CodeSpec, CodeTest } from '../types';
-import { mcall, mexec, obj, onew, type StructDef } from './lang';
+import { mcall, mexec, obj, onew, oset, rref, type RunOptions, type StructDef } from './lang';
 import { arr, at, bin, call, decl, exec, fld, int, mat, print, run, sarr, sdecl, step, str, v, type Expr, type Func, type Stmt, type RunResult } from './lang';
 import { free, nf, NUL, pcmp, pdecl, pl, pnew, pset, pv, type PExpr } from './lang';
 import { fclose, feach, fopen, fprint, sbuf } from './lang';
@@ -276,28 +276,51 @@ export const methodIn = (m: string, lang: CodeLang) => (lang === 'rs' ? snake(m)
 /** main de una prueba con objetos. */
 export function classMain(spec: Pick<CodeSpec, 'cls'>, t: Pick<CodeTest, 'ops'>, lang: CodeLang = 'cpp'): Stmt[] {
   const cls = spec.cls!;
+  // Las variables del tipo de la base (0.73.0) se refieren a un objeto: sus métodos se llaman con -> en C++.
+  const refs = new Set<string>();
   return (t.ops ?? []).map((op): Stmt => {
     const as = op.args.map(x => int(x));
-    if (op.m === undefined) return onew(cls.name, op.o, ...as);
+    if (op.ref !== undefined) { const decl = !refs.has(op.o); refs.add(op.o); return oset(op.c ?? cls.base?.name ?? cls.name, op.o, op.ref, decl); }
+    if (op.m === undefined) return onew(op.c ?? cls.name, op.o, ...as);
     const m = methodIn(op.m, lang);
-    return op.show ? print(true, mcall(obj(op.o), m, ...as)) : mexec(obj(op.o), m, ...as);
+    const o = refs.has(op.o) ? rref(op.o) : obj(op.o);
+    return op.show ? print(true, mcall(o, m, ...as)) : mexec(o, m, ...as);
   });
 }
-/** Ejecuta una prueba con objetos con la clase dada (la de la solución o la del alumno, leída en `lang`). */
-export function runClassTest(def: StructDef, spec: Pick<CodeSpec, 'cls'>, t: Pick<CodeTest, 'ops'>, student: boolean, lang: CodeLang = 'cpp', funcs: Func[] = []): RunResult {
+/**
+ * Ejecuta una prueba con objetos con la clase dada (la de la solución o la del alumno, leída en `lang`); con herencia
+ * (0.73.0), `def` es la lista de clases, de la base a la hija. `opts`: opciones de más del intérprete (las trampas).
+ */
+export function runClassTest(def: StructDef | StructDef[], spec: Pick<CodeSpec, 'cls'>, t: Pick<CodeTest, 'ops'>, student: boolean, lang: CodeLang = 'cpp', funcs: Func[] = [], opts: RunOptions = {}): RunResult {
   const lim = student ? { lenient: true, maxSteps: 1000000, maxDepth: 300 } : { maxSteps: 200000, maxDepth: 300 };
-  return run({ funcs, main: classMain(spec, t, lang), structs: [def] }, { ...lim, py: lang === 'py', zeroFields: lang === 'java' });
+  return run({ funcs, main: classMain(spec, t, lang), structs: Array.isArray(def) ? def : [def] }, { ...lim, py: lang === 'py', zeroFields: lang === 'java', ...opts });
 }
-/** Un paso de una prueba como se escribe en cada lenguaje: «Cuenta a(50)», «a = Cuenta(50)», «a.retira(80)». */
-export function opText(spec: Pick<CodeSpec, 'cls'>, op: ClassOp, lang: CodeLang | 'any' = 'any'): string {
-  const n = spec.cls!.name, as = op.args.join(', ');
-  if (op.m === undefined) {
-    if (lang === 'cpp') return `${n} ${op.o}(${as})`;
-    if (lang === 'java') return `${n} ${op.o} = new ${n}(${as})`;
-    if (lang === 'rs') return `let mut ${op.o} = ${n}::new(${as})`;
-    return `${op.o} = ${n}(${as})`;
-  }
-  return `${op.o}.${lang === 'rs' ? snake(op.m) : op.m}(${as})`;
+/**
+ * Cada paso de una prueba como se escribe en cada lenguaje: «Cuenta a(50)», «a = Cuenta(50)», «a.retira(80)»; con
+ * herencia (0.73.0), «Cuenta *p = &b» y «p->retira(30)» en C++, «Cuenta p = b» en Java (y en la forma general), «p = b»
+ * en Python.
+ */
+export function opTexts(spec: Pick<CodeSpec, 'cls'>, ops: ClassOp[], lang: CodeLang | 'any' = 'any'): string[] {
+  const refs = new Set<string>();
+  return ops.map(op => {
+    const n = op.c ?? spec.cls!.name, as = op.args.join(', ');
+    if (op.ref !== undefined) {
+      const decl = !refs.has(op.o); refs.add(op.o);
+      const bn = op.c ?? spec.cls!.base?.name ?? n;
+      if (lang === 'cpp') return `${decl ? `${bn} *` : ''}${op.o} = &${op.ref}`;
+      if (lang === 'py') return `${op.o} = ${op.ref}`;
+      return `${decl ? `${bn} ` : ''}${op.o} = ${op.ref}`;
+    }
+    if (op.m === undefined) {
+      if (lang === 'cpp') return `${n} ${op.o}(${as})`;
+      if (lang === 'java') return `${n} ${op.o} = new ${n}(${as})`;
+      if (lang === 'rs') return `let mut ${op.o} = ${n}::new(${as})`;
+      return `${op.o} = ${n}(${as})`;
+    }
+    return `${op.o}${lang === 'cpp' && refs.has(op.o) ? '->' : '.'}${lang === 'rs' ? snake(op.m) : op.m}(${as})`;
+  });
 }
+/** Un paso de una prueba (sin variables del tipo de la base: para ellas, opTexts con todos los pasos). */
+export const opText = (spec: Pick<CodeSpec, 'cls'>, op: ClassOp, lang: CodeLang | 'any' = 'any'): string => opTexts(spec, [op], lang)[0];
 /** Los pasos de una prueba en una línea, separados por «;». */
-export const opsText = (spec: Pick<CodeSpec, 'cls'>, ops: ClassOp[], lang: CodeLang | 'any' = 'any') => ops.map(op => opText(spec, op, lang)).join('; ');
+export const opsText = (spec: Pick<CodeSpec, 'cls'>, ops: ClassOp[], lang: CodeLang | 'any' = 'any') => opTexts(spec, ops, lang).join('; ');

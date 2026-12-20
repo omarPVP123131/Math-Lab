@@ -102,7 +102,7 @@ const heapErr = (p: Program) => { try { run(p); return null; } catch (e) { retur
 
 // ── Generadores ──
 const ids = GENERATORS.filter(g => (AREA_TOPICS.prog2 as readonly string[]).includes(g.topic)).map(g => g.id);
-ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write,fa-trace,fa-file,fa-errors,fa-names,fa-write,fb-trace,fb-pos,fb-errors,cl-trace,cl-state,cl-errors,en-trace,en-line,en-errors,en-write,he-trace,he-line,he-errors,pv-trace,pv-version,pv-cpp', 'cuarenta y cinco tipos', ids);
+ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write,fa-trace,fa-file,fa-errors,fa-names,fa-write,fb-trace,fb-pos,fb-errors,cl-trace,cl-state,cl-errors,en-trace,en-line,en-errors,en-write,he-trace,he-line,he-errors,pv-trace,pv-version,pv-cpp,pv-write', 'cuarenta y seis tipos', ids);
 const ascii = (s: string) => /^[\x09\x0a\x20-\x7e]*$/.test(s);
 for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   const tag = `${id}/${d}/${seed}`;
@@ -127,7 +127,7 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
     const sol = ex.steps.find(s => s.code)!.code!;
     for (const lang of a.cls ? ['cpp', 'java', 'py', 'rs'] as const : ['c', 'cpp', 'java', 'py'] as const) {
       const src = sol[lang];
-      if (src === undefined) { ok(lang === 'py' && !!sol.noPy, `falta la solución ${tag} ${lang}`); continue; }
+      if (src === undefined) { ok((lang === 'py' && !!sol.noPy) || (lang === 'rs' && !!sol.noRs && !!a.cls?.base), `falta la solución ${tag} ${lang}`); continue; }
       const r = checkCode(a, src, lang);
       ok(r.status === 'correct', `la solución pasa ${tag} ${lang}`, r.message);
     }
@@ -671,7 +671,7 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
   expect('rs', RS.replace('impl Cuenta {', 'impl Clone for Cuenta {'), 'error', /impl … for/, 'Rust: sin traits');
   expect('py', PY.replace('self.setSaldo(self.__saldo - m)', 'self.__otro = m'), 'error', /se crea en retira/, 'Python: atributos en __init__');
   expect('cpp', CPP.replace('    int getSaldo', '    Cuenta() {}\n    int getSaldo'), 'error', /dos constructores/, 'C++: un constructor');
-  expect('java', JAVA.replace('class Cuenta {', 'class Cuenta extends Object {'), 'error', /no heredan/, 'Java: sin herencia');
+  expect('java', JAVA.replace('class Cuenta {', 'class Cuenta extends Object {'), 'error', /solo hereda de otra clase del programa/, 'Java: solo hereda de una clase del programa');
   // Sin opts.classes, los analizadores siguen rechazando las clases con métodos (Escritura de programas).
   let rej = 0;
   try { parseRust(RS); } catch { rej++; }
@@ -694,6 +694,73 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
     if (d === 1) ok(['Contador', 'Cuenta'].includes(a.cls.name), `básico: contador o cuenta ${tag}`, a.cls.name);
     if (d === 3) ok(a.cls.methods.some(m => /^set/.test(m.name)), `intermedio: con setter ${tag}`, a.cls.name);
     if (d === 4) ok(a.cls.methods.some(m => m.ret === 'int' && m.mut) || a.cls.name === 'Reloj', `difícil: un método que regresa y cambia ${tag}`, a.cls.name);
+  }
+}
+
+// ── Escribir una clase hija (0.73.0): herencia en los analizadores, la verificación y pv-write ──
+{
+  const find = (st: string, d: Difficulty) => { for (let s = 1; s < 300; s++) { const e = makeExercise('pv-write', d, s); if (e.answer.kind === 'code' && e.answer.cls?.name === st) return e; } throw new Error(`pv-write sin ${st}`); };
+  const e = find('Becario', 3);
+  const a = e.answer as Extract<typeof e.answer, { kind: 'code' }>;
+  const sol = e.steps.find(st => st.code)!.code!;
+  const S = { cpp: sol.cpp.replace(/int main\(\)[\s\S]*$/, ''), java: sol.java!.replace(/public class Main[\s\S]*$/, ''), py: sol.py!.replace(/\n\n(\w+ = |\w+\.)[\s\S]*$/, '\n') };
+  const hx = (l: 'cpp' | 'java' | 'py' | 'rs' | 'c', f: (s: string) => string, status: string, re: RegExp, name: string) => {
+    const src = l === 'rs' || l === 'c' ? 'x' : f(S[l]);
+    if (l !== 'rs' && l !== 'c' && status !== 'correct' && src === S[l]) { ok(false, `hija: el cambio no aplica (${name})`); return; }
+    const r = checkCode(a, src, l); ok(r.status === status && re.test(r.message), `hija: ${name} (${l})`, r);
+  };
+  for (const l of ['cpp', 'java', 'py'] as const) hx(l, s => s, 'correct', /Becario pasa las/, 'la solución pasa');
+  hx('rs', s => s, 'error', /Rust no tiene herencia/, 'Rust no tiene herencia');
+  hx('c', s => s, 'error', /C no tiene clases ni herencia/, 'C no tiene herencia');
+  hx('cpp', s => s.replace('virtual void trabaja', 'void trabaja').replace(' override', ''), 'error', /`trabaja` debe ser `virtual`/, 'C++: la base sin virtual');
+  hx('cpp', s => s.replace('virtual void trabaja', 'void trabaja'), 'error', /no es virtual en Empleado/, 'C++: override sin virtual en la base');
+  hx('cpp', s => s.replace('private:\n    int tope;', 'private:\n    int tope;\n    int horas;'), 'error', /`horas`: lo hereda de Empleado/, 'C++: repite un atributo de la base');
+  hx('cpp', s => s.replace('Empleado::trabaja(h);', 'trabaja(h);'), 'wrong', /se llama con `Empleado::trabaja\(…\)`/, 'C++: se llama a sí mismo');
+  hx('cpp', s => s.replace('\n        : Empleado(tarifa)', ''), 'error', /lista de inicialización: Becario\(…\) : Empleado\(…\)/, 'C++: sin llamar al constructor de la base');
+  hx('cpp', s => s.replace(': Empleado(tarifa)', ': Empleado(tope)'), 'wrong', /debe regresar/, 'C++: la base con otro argumento');
+  hx('cpp', s => s.replace('protected:', 'private:'), 'wrong', /no puede usar `horas`: es un atributo privado de Empleado/, 'C++: atributos privados en la base');
+  hx('cpp', s => s.replace('void trabaja(int h) override', 'void trabajar(int h) override'), 'error', /trabajar no redefine ningún método de Empleado/, 'C++: override en un método nuevo');
+  hx('cpp', s => s.replace('private:\n    int tope;', 'public:\n    int tope;'), 'partial', /`tope` es público.*`protected:`/, 'C++: atributo público');
+  hx('cpp', s => s.replace('private:\n    int tope;', 'protected:\n    int tope;'), 'correct', /pasa/, 'C++: atributo protegido');
+  hx('cpp', s => s.replace('Empleado::trabaja(h);', ''), 'wrong', /debe regresar/, 'C++: sin la versión de la base');
+  hx('cpp', s => s.replace('    int getHoras() {\n        return horas;\n    }\n', ''), 'error', /No cambies la clase `Empleado`/, 'C++: la base cambiada');
+  hx('java', s => s.replace('        super(tarifa);\n', ''), 'error', /super\(…\) como su primera instrucción/, 'Java: sin super');
+  hx('java', s => s.replace('        super(tarifa);\n        this.tope = tope;', '        this.tope = tope;\n        super(tarifa);'), 'error', /super\(…\) va como primera instrucción/, 'Java: super después');
+  hx('java', s => s.replace('super.trabaja(h);', 'trabaja(h);'), 'wrong', /`super\.trabaja\(…\)`/, 'Java: se llama a sí mismo');
+  hx('java', s => s.replace('    @Override\n    public void trabaja', '    @Override\n    public void trabajar'), 'error', /@Override solo va/, 'Java: @Override en un método nuevo');
+  hx('java', s => s.replace('private int tope', 'protected int tope'), 'correct', /pasa/, 'Java: atributo protegido');
+  hx('java', s => s.replace('private int tope', 'int tope'), 'partial', /`private` \(o `protected`\)/, 'Java: atributo sin modificador');
+  hx('java', s => s.replace('protected int horas', 'private int horas'), 'wrong', /privado de Empleado/, 'Java: atributo privado en la base');
+  hx('py', s => s.replace('        super().__init__(tarifa)\n', ''), 'error', /super\(\)\.__init__\(tarifa\)/, 'Python: sin super().__init__');
+  hx('py', s => s.replace(/__tope/g, '_tope'), 'correct', /pasa/, 'Python: atributo protegido');
+  hx('py', s => s.replace(/__tope/g, 'tope'), 'partial', /self\.__tope.*self\._tope/, 'Python: atributo público');
+  hx('py', s => s.replace('super().trabaja(h)', 'self.trabaja(h)'), 'wrong', /`super\(\)\.trabaja\(…\)`/, 'Python: se llama a sí mismo');
+  hx('py', s => s.replace('        super().__init__(tarifa)\n', '        self._tarifa = tarifa\n        self._horas = 0\n'), 'error', /debe llamar al de Empleado/, 'Python: los atributos de la base a mano');
+  // Una hija con un método nuevo que usa uno heredado (Ahorro.intereses usa deposita) y un atributo de la base.
+  const e2 = find('Ahorro', 3);
+  const a2 = e2.answer as typeof a;
+  const sol2 = e2.steps.find(st => st.code)!.code!;
+  for (const [l, src] of [['cpp', sol2.cpp.replace(/int main\(\)[\s\S]*$/, '')], ['java', sol2.java!.replace(/public class Main[\s\S]*$/, '')], ['py', sol2.py!.replace(/\n\n(\w+ = |\w+\.)[\s\S]*$/, '\n')]] as const) {
+    const r = checkCode(a2, src, l); ok(r.status === 'correct', `hija: Ahorro pasa (${l})`, r);
+  }
+  // pv-write: tres lenguajes (sin C ni Rust), la base completa en el código inicial, pruebas con variables de la base.
+  for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+    const tag = `pv-write/${d}/${seed}`;
+    const ex = makeExercise('pv-write', d, seed);
+    const sp = ex.answer;
+    if (sp.kind !== 'code' || !sp.cls?.base) { ok(false, `pv-write es una clase hija ${tag}`); continue; }
+    const B = sp.cls.base;
+    ok(sp.starter.cpp.includes(`class ${sp.cls.name} : public ${B.name}`) && sp.starter.cpp.includes(`virtual `) && sp.starter.java!.includes(`extends ${B.name}`) && sp.starter.java!.includes('@Override') && sp.starter.py!.includes(`class ${sp.cls.name}(${B.name}):`) && sp.starter.c === undefined && sp.starter.rs === undefined, `código inicial ${tag}`, sp.starter);
+    ok(/no tiene clases/.test(ex.steps[2].code!.noC ?? '') && /no tiene herencia/.test(ex.steps[2].code!.noRs ?? ''), `las pestañas de C y Rust ${tag}`);
+    ok(sp.tests.length >= 5 && new Set(sp.tests.map(t => t.expected)).size >= 3, `pruebas que distinguen ${tag}`, sp.tests.length);
+    ok(sp.tests.filter(t => t.ops!.some(o => o.ref !== undefined)).length >= 2 && sp.tests[0].ops!.some(o => o.ref !== undefined), `pruebas con variables de la base ${tag}`);
+    ok(sp.tests.every(t => t.ops!.length >= 3 && t.ops!.some(o => o.show)), `pasos de las pruebas ${tag}`);
+    const sl = ex.steps[2].code!;
+    for (const [l, src] of [['cpp', sl.cpp.replace(/int main\(\)[\s\S]*$/, '')], ['java', sl.java!.replace(/public class Main[\s\S]*$/, '')], ['py', sl.py!.replace(/\n\n(\w+ = |\w+\.)[\s\S]*$/, '\n')]] as const) {
+      const r = checkCode(sp, src, l); ok(r.status === 'correct', `la solución pasa ${tag} ${l}`, r);
+      const st = checkCode(sp, sp.starter[l]!, l); ok(st.status !== 'correct', `el código inicial no pasa ${tag} ${l}`, st);
+    }
+    if (d === 4) ok(sp.tests.some(t => t.ops!.some(o => o.m !== undefined && !B.over.includes(o.m) && !['getSaldo', 'getMovs', 'pago', 'getHoras', 'getValor', 'deposita', 'retira', 'trabaja', 'avanza', 'suma', 'intereses'].includes(o.m))), `difícil: el método de la base que llama al redefinido ${tag}`);
   }
 }
 

@@ -357,6 +357,17 @@ Python se detienen), y el corregido de la solución imprime lo esperado.
      objeto que se pasa por valor a un parámetro de la base se copia con solo la parte de la base, «se rebana», y es
      un objeto de la base (normal); las dos cosas con el arreglo (intermedio) y un método de la base que llama a uno
      sin `virtual` (difícil).
+   - *Escribir una clase hija* (`pv-write`, 0.73.0): el código inicial trae la clase base completa (atributos
+     protegidos y, en C++, el método que se redefine con `virtual`) y la hija con la herencia ya escrita, sus atributos
+     y las firmas de su constructor y de sus métodos; el alumno escribe los cuerpos en C++, Java o Python (C no tiene
+     clases y Rust no tiene herencia). El constructor llama al de la base (`: Cuenta(saldo)`, `super(saldo);`,
+     `super().__init__(saldo)`) y el método redefinido casi siempre usa la versión de la base. Se califica con pruebas
+     que crean objetos y, sobre todo, los usan con una variable del tipo de la base (`Cuenta *p = &b;` y `p->retira(30)`
+     en C++, `Cuenta p = b;` en Java, `p = b` en Python): un gerente, un contador que avanza de varios en varios o una
+     cuenta de cheques (básico); un contador con tope o un becario, también con objetos de la base (normal); la cuenta
+     de ahorro, con un método nuevo y dos objetos de la hija (intermedio); y la base con un método que llama al
+     redefinido (difícil). Las pruebas distinguen a la hija que no redefine, a la que no usa la versión de la base y lo
+     que haría C++ sin `virtual`.
 
 En C++ el polimorfismo necesita apuntadores o referencias y que el método de la base sea `virtual`; el listado lo
 declara así solo en los métodos que alguna hija redefine (y en `pv-cpp`, a veces sin él, y entonces la hija no lleva
@@ -366,7 +377,13 @@ elementos son los objetos mismos, no copias), parámetros por valor de la base q
 sin `virtual`; el diagrama de la memoria muestra el arreglo como `{→ a, → b}`. Los programas se comprueban con g++,
 Java y Python: la salida coincide con el intérprete.
 
-Queda para la siguiente versión escribir una jerarquía de clases calificada con pruebas.
+Para calificar una clase hija, los analizadores de C++, Java y Python leen la herencia (`: public Cuenta`,
+`extends Cuenta`, `class Ahorro(Cuenta)`), la llamada al constructor de la base (en la lista de inicialización, como
+primera instrucción o con `super().__init__`), `protected`, `virtual`, `override` y `@Override`, y las llamadas a la
+versión de la base. La verificación revisa que la base siga como en el código inicial (en C++, con `virtual`), que la
+hija no repita los atributos que hereda y que sus atributos sean privados o protegidos, y explica los errores
+propios de la herencia: el constructor que no llama al de la base, el método que se llama a sí mismo en lugar de a la
+versión de la base, `override` en un método que no redefine nada y un atributo privado de la base.
 
 ### Unidad 8. Interfaces, clases abstractas y excepciones
 Interfaces, clases abstractas, lanzar y atrapar excepciones.

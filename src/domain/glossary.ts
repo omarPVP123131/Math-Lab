@@ -2133,6 +2133,11 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'En C++, un objeto de una hija que se pasa por valor a un parámetro de la base (o se asigna a una variable de la base) se copia solo con los atributos de la base: la copia es un objeto de la base, usa sus métodos y sus cambios no le llegan al original. Con Cuenta &x (o un apuntador) no hay copia. En Java y Python no pasa: los objetos se pasan por referencia.',
     textPattern: /\bse rebana\b|\brebanad[ao]\b|\bpor valor\b/,
   },
+  {
+    id: 'pv-test', section: 'polymorphism', tex: R`\texttt{Cuenta p = b; p.retira(30)} \to \texttt{1}`, name: 'Prueba con una variable de la base',
+    meaning: 'Al escribir una clase hija, las pruebas crean objetos de la hija (y a veces de la base) y los usan también con una variable del tipo de la base: Cuenta *p = &b; y p->retira(30) en C++, Cuenta p = b; en Java, p = b en Python. Con ella cada llamada debe usar la versión de la hija. Después de la flecha va lo que regresan, en orden, las llamadas que se revisan.',
+    commands: [R`\to`],
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

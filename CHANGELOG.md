@@ -6,6 +6,44 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.73.0] — 2026-12-19
+
+**Programación 2: escribir una clase hija.** Un tipo nuevo en Polimorfismo (275 tipos en 70 temas): con la clase base completa en el código inicial, el alumno escribe el constructor de la hija, que llama al de la base, y el método que redefine, en C++, Java o Python. Se califica con pruebas que usan variables del tipo de la base, con las que cada llamada debe usar la versión de la hija.
+
+### Añadido
+
+- *Escribir una clase hija* (`pv-write`): con las jerarquías de Herencia. El código inicial trae la base (atributos protegidos y, en C++, el método que se redefine con `virtual`) y la hija con la herencia escrita, sus atributos y las firmas de su constructor y sus métodos. Por nivel:
+  - básico: un gerente con bono, un contador que avanza de varios en varios o una cuenta de cheques;
+  - normal: además un contador con tope y un becario, y las pruebas usan también un objeto de la base;
+  - intermedio: la cuenta de ahorro (límite de retiros y un método nuevo que usa uno heredado), con dos objetos de la hija;
+  - difícil: la base con un método que llama al redefinido.
+- Las pruebas crean objetos y los usan con una variable de la base: `Cuenta *p = &b;` y `p->retira(30)` en C++, `Cuenta p = b;` en Java y `p = b` en Python. La variable también puede pasar a otro objeto. Cada ejercicio tiene pruebas que distinguen tres errores: la hija que no redefine el método, el método que no usa la versión de la base y lo que haría C++ sin `virtual`.
+- **Herencia en los analizadores** de C++, Java y Python (escritura de clases):
+  - la herencia: `: public Cuenta`, `extends Cuenta`, `class Ahorro(Cuenta)`;
+  - la llamada al constructor de la base: en la lista de inicialización, `super(…)` como primera instrucción o `super().__init__(…)`;
+  - `protected` (en Python, `self._x`), `virtual`, `override` y `@Override`;
+  - las llamadas a la versión de la base: `Cuenta::retira`, `super.retira`, `super().retira`;
+  - los atributos y los métodos heredados.
+- Los analizadores rechazan, con línea y columna, los errores que no compilan:
+  - el constructor que no llama al de la base;
+  - `super(…)` después de otra instrucción;
+  - `override` o `@Override` en un método que no redefine nada, o `override` sobre uno que no es `virtual`;
+  - un método redefinido con otros parámetros.
+- **La verificación de una clase hija** revisa varias cosas antes de las pruebas:
+  - que la base siga como en el código inicial (en C++, con `virtual`);
+  - que la hija herede de ella y no repita los atributos que hereda;
+  - en Python, que `__init__` llame al de la base.
+
+  Además explica el método que se llama a sí mismo en lugar de a la versión de la base y el atributo privado de la base que la hija no puede usar. Los atributos de la hija pueden ser privados o protegidos. Rust y C no se ofrecen: no tienen herencia.
+- Glosario de Polimorfismo: la prueba con una variable de la base.
+- La verificación con compiladores reales ejecuta las pruebas de `pv-write` con la solución en C++, Java y Python.
+- Pruebas de los analizadores, la verificación y el generador (`prog2.test.ts`) y una prueba de la interfaz (`programacion2.spec.ts`).
+
+### Cambiado
+
+- En Java, una clase que hereda de una clase que no está en el programa (`extends Object`) ya no se rechaza diciendo que las clases no heredan. Ahora el mensaje dice que solo se hereda de otra clase del programa.
+- El temario y la hoja de ruta describen la clase hija con pruebas, con la que termina la Unidad 7.
+
 ## [0.72.0] — 2026-12-19
 
 **Programación 2: Unidad 7, segunda parte: polimorfismo.** Un tema y tres tipos nuevos (274 tipos en 70 temas): con las jerarquías de Herencia, una función, una variable o un arreglo del tipo de la base se refiere a objetos de las hijas y cada llamada usa la versión de la clase del objeto; y lo propio de C++: `virtual` y las copias que pierden la parte de la hija.

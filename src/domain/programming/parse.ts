@@ -20,7 +20,7 @@
 // C, Nodo *sig; en C++, Nodo sig; en Java), apuntadores a nodos como variables, parámetros y valor de regreso,
 // NULL / nullptr / null, p->dato y p->sig (p.dato y p.sig en Java), malloc(sizeof(struct Nodo)) y free en C,
 // new Nodo{…} y delete en C++, new Nodo(…) en Java, y las comparaciones entre apuntadores.
-import { fld, fset, mcall, mexec, obj, oself, scopy, sdecl, type ORef, type StructDef } from './lang';
+import { fld, fset, mcall, mexec, obj, oself, osuper, scopy, sdecl, type ORef, type StructDef } from './lang';
 import { free, lset, nf, nset, NUL, pcmp, pdecl, pset, type PExpr } from './lang';
 import { bin, call, cast, ch, decl, exec, fn, inc, int, neg, not, print, ret, set, step, v, aset, astep, arr, zeros, at, type BinOp, type Expr, type Func, type Stmt, type ParamTy } from './lang';
 import { fclose, fopen, fprint, sbuf, type FMode } from './lang';
@@ -82,6 +82,8 @@ function tokenize(src: string, lang: SrcLang): Tok[] {
       if (!m) throw new CodeError("carácter mal escrito: se escribe entre comillas simples, como 'a'", l, c);
       toks.push({ t: 'chr', v: unesc(m[1], l, c), line: l, col: c }); adv(m[0].length); continue;
     }
+    // @Override (Java, 0.73.0): la única anotación que se admite.
+    if (ch === '@' && lang === 'java') { toks.push({ t: 'op', v: '@', line: l, col: c }); adv(1); continue; }
     const op = OPS.find(o => src.startsWith(o, i));
     if (!op) throw new CodeError(`carácter inesperado: ${ch}`, l, c);
     toks.push({ t: 'op', v: op, line: l, col: c }); adv(op.length);
@@ -133,6 +135,13 @@ export interface ClassInfo {
   line: number;
   /** El constructor («#ctor») y los métodos que no se pueden llamar desde fuera de la clase (private; en Rust, sin pub dentro del mod). */
   hidden?: string[];
+  /**
+   * Herencia (0.73.0): la clase base, los atributos propios protegidos (protected en C++ y Java, self._x en Python) y si
+   * el constructor llama al de la base (Cuenta(…) en la lista de inicialización, super(…), super().__init__(…)).
+   */
+  base?: string;
+  prot?: string[];
+  superCtor?: boolean;
 }
 
 const BUILTIN: Record<string, Func> = {
@@ -245,10 +254,18 @@ export function parseProgram(src: string, lang: SrcLang, opts: { classes?: boole
   const defs: Def[] = [];
   // Clases con métodos (0.70.0, solo con opts.classes, en C++ y Java): sus atributos (int), el constructor (en C++, con
   // su lista de inicialización, `init`) y los métodos; los cuerpos se leen después de las funciones.
-  interface MDef { sig: Sig; body: number; init?: number }
-  interface CDef { name: string; fields: string[]; pub: string[]; tok: Tok; ctor?: MDef; methods: MDef[]; hidden: string[] }
+  // Con herencia (0.73.0): `virt`, el método es virtual (C++); `over`, lleva override (C++) o @Override (Java).
+  interface MDef { sig: Sig; body: number; init?: number; virt?: boolean; over?: Tok }
+  // `base` (0.73.0): la clase de la que hereda; `prot`, los atributos protegidos.
+  interface CDef { name: string; fields: string[]; pub: string[]; tok: Tok; ctor?: MDef; methods: MDef[]; hidden: string[]; base?: string; baseTok?: Tok; prot: string[] }
   const cdefs: CDef[] = [];
   let curCls: CDef | null = null;
+  // Herencia (0.73.0): la clase y sus bases (de la propia a la más general), sus atributos y la versión de un método.
+  const cdOf = (n: string) => cdefs.find(x => x.name === n);
+  const chainCd = (cd: CDef): CDef[] => { const out: CDef[] = []; for (let d: CDef | undefined = cd; d && out.length < 10 && !out.includes(d); d = d.base ? cdOf(d.base) : undefined) out.push(d); return out; };
+  const hasField = (cd: CDef, f: string) => chainCd(cd).some(d => d.fields.includes(f));
+  const allFields = (cd: CDef) => chainCd(cd).reverse().flatMap(d => d.fields);
+  const findMethod = (cd: CDef, m: string): { md: MDef; in: CDef } | undefined => { for (const d of chainCd(cd)) { const md = d.methods.find(x => x.sig.name === m); if (md) return { md, in: d }; } return undefined; };
   const skipBlock = () => {
     const open = expect('{');
     let depth = 1;
@@ -516,9 +533,18 @@ export function parseProgram(src: string, lang: SrcLang, opts: { classes?: boole
   /** Los parámetros de un método o constructor son int (o boolean). */
   const intParams = (ps: Sig['params'], t: Tok) => { for (const q of ps) if (q.t !== 'int' && q.t !== 'bool') fail(`en estos ejercicios los parámetros de los métodos son int (${q.name} no lo es)`, t); };
   /** Un miembro de una clase con métodos: atributo int, constructor o método (con su cuerpo dentro de la clase). */
-  const member = (cd: CDef, pub: boolean) => {
-    const t0 = peek();
+  const member = (cd: CDef, pub: boolean, mark: { prot?: boolean; over?: Tok } = {}) => {
+    let t0 = peek();
+    // virtual (C++, 0.73.0): el método se puede redefinir en una clase hija.
+    let virt = false;
+    if (!java && is('virtual')) {
+      next(); virt = true;
+      if (is(cd.name) && is('(', 1)) fail('el constructor no puede ser virtual', t0);
+      if (is('int') && peek(1).t === 'id' && !is('(', 2)) fail('virtual va en los métodos, no en los atributos', t0);
+      t0 = peek();
+    }
     if (is(cd.name) && is('(', 1)) {
+      if (mark.over) fail('@Override va en los métodos que redefinen uno de la base, no en el constructor', mark.over);
       const ct = next();
       if (cd.ctor) fail(`la clase ${cd.name} tiene dos constructores: en estos ejercicios tiene uno, el del código inicial`, ct);
       const params = readParams(); intParams(params, ct);
@@ -543,10 +569,11 @@ export function parseProgram(src: string, lang: SrcLang, opts: { classes?: boole
         if (cd.fields.includes(f)) fail(`el atributo ${f} está repetido`, ft);
         if (is('[')) fail('en estos ejercicios los atributos son int (sin arreglos)', peek());
         if (is('=')) fail('el atributo no lleva valor inicial aquí: se lo da el constructor', peek());
-        cd.fields.push(f); if (pub) cd.pub.push(f);
+        cd.fields.push(f); if (pub) cd.pub.push(f); if (mark.prot) cd.prot.push(f);
         if (is(',')) { next(); continue; }
         break;
       }
+      if (mark.over) fail('@Override va en los métodos, no en los atributos', mark.over);
       expect(';', ' después del atributo');
       return;
     }
@@ -558,11 +585,14 @@ export function parseProgram(src: string, lang: SrcLang, opts: { classes?: boole
     if (!is('(')) fail(`se esperaba «(» después de ${name}`, peek());
     const params = readParams(); intParams(params, nt);
     if (!java && is('const')) next();
+    // override (C++, 0.73.0): el método redefine uno virtual de la base.
+    let over = mark.over;
+    if (!java && is('override')) over = next();
     if (java && is('throws')) fail('los métodos no lanzan excepciones en estos ejercicios', peek());
     if (is(';')) fail(`escribe el cuerpo de ${name} dentro de la clase, entre llaves`, nt);
     if (!is('{')) fail(`se esperaba «{» con el cuerpo de ${name}`);
     if (cd.methods.some(m => m.sig.name === name)) fail(`el método ${name} está definido dos veces`, nt);
-    cd.methods.push({ sig: { name, ret: rt, params, tok: t0 }, body: p });
+    cd.methods.push({ sig: { name, ret: rt, params, tok: t0 }, body: p, ...(virt ? { virt } : {}), ...(over ? { over } : {}) });
     if (!pub) cd.hidden.push(name);
     skipBlock();
   };
@@ -574,16 +604,27 @@ export function parseProgram(src: string, lang: SrcLang, opts: { classes?: boole
   const cppClass = () => {
     const t0 = expect('class');
     const nameTok = peek(); const name = ident('el nombre de la clase');
-    if (is(':')) fail('en estos ejercicios las clases no heredan', peek());
+    const cd: CDef = { name, fields: [], pub: [], tok: nameTok, methods: [], hidden: [], prot: [] };
+    // Herencia (0.73.0): class Ahorro : public Cuenta { … }, con la base definida antes.
+    if (is(':')) {
+      next();
+      if ((is('private') || is('protected')) && peek(1).t === 'id') fail(`en estos ejercicios se hereda con public: class ${name} : public ${peek(1).v}`, peek());
+      if (!is('public')) fail(`se esperaba «public» después de «:» (class ${name} : public Base)`, peek());
+      next();
+      const bt = peek(); const base = ident('el nombre de la clase base');
+      if (base === name) fail(`${name} no puede heredar de sí misma`, bt);
+      if (!cdefs.some(x => x.name === base)) fail(`la clase base ${base} debe estar definida antes de ${name}`, bt);
+      if (is(',')) fail('en estos ejercicios una clase hereda de una sola clase', peek());
+      cd.base = base; cd.baseTok = bt;
+    }
     expect('{', ` con los atributos y métodos de ${name}`);
-    const cd: CDef = { name, fields: [], pub: [], tok: nameTok, methods: [], hidden: [] };
-    let pub = false;
+    let acc = 'private';
     while (!is('}')) {
       if (peek().t === 'eof') fail(`falta cerrar la llave de la clase ${name}`, t0);
-      if ((is('public') || is('private') || is('protected')) && is(':', 1)) { pub = next().v === 'public'; next(); continue; }
+      if ((is('public') || is('private') || is('protected')) && is(':', 1)) { acc = next().v; next(); continue; }
       if (is('public') || is('private') || is('protected')) fail(`en C++ el acceso se escribe como etiqueta, con dos puntos: ${peek().v}:`, peek());
       if (is('static')) fail('en estos ejercicios los miembros de la clase no son static', peek());
-      member(cd, pub);
+      member(cd, acc === 'public', { prot: acc === 'protected' });
     }
     next();
     expect(';', ` después de la llave de la clase ${name}`);
@@ -597,24 +638,38 @@ export function parseProgram(src: string, lang: SrcLang, opts: { classes?: boole
   const javaOClass = () => {
     const t0 = expect('class');
     const nameTok = peek(); const name = ident('el nombre de la clase');
-    if (is('extends') || is('implements')) fail('en estos ejercicios las clases no heredan', peek());
+    const cd: CDef = { name, fields: [], pub: [], tok: nameTok, methods: [], hidden: [], prot: [] };
+    if (is('implements')) fail('en estos ejercicios las clases no implementan interfaces', peek());
+    // Herencia (0.73.0): class Ahorro extends Cuenta { … } (la base se busca al final: puede estar después).
+    if (is('extends')) {
+      next();
+      const bt = peek(); const base = ident('el nombre de la clase base');
+      if (base === name) fail(`${name} no puede heredar de sí misma`, bt);
+      if (is(',') || is('implements')) fail('en estos ejercicios una clase hereda de una sola clase, sin interfaces', peek());
+      cd.base = base; cd.baseTok = bt;
+    }
     expect('{');
-    const cd: CDef = { name, fields: [], pub: [], tok: nameTok, methods: [], hidden: [] };
     while (!is('}')) {
       if (peek().t === 'eof') fail(`falta cerrar la llave de la clase ${name}`, t0);
+      let over: Tok | undefined;
+      if (is('@')) {
+        over = next(); const a = ident('el nombre de la anotación');
+        if (a !== 'Override') fail(`@${a} no se admite en estos ejercicios (solo @Override)`, over);
+      }
       const save = p;
       const mods = new Set<string>();
       while (peek().t === 'id' && MODS.has(peek().v)) mods.add(next().v);
-      if (is('class')) { javaOClass(); continue; }
+      if (is('class')) { if (over) fail('@Override va en un método, no en una clase', over); javaOClass(); continue; }
       if (mods.has('static')) {
+        if (over) fail('@Override no va en un método static', over);
         if (cd.fields.length || cd.ctor || cd.methods.length) fail(`los métodos de ${name} no son static: se llaman sobre un objeto`, peek());
         p = save; readDef(); continue;
       }
       if (mods.has('final') && is('int')) fail('en estos ejercicios los atributos no son final: cambian con los métodos', peek());
-      member(cd, !mods.has('private'));
+      member(cd, !mods.has('private'), { prot: mods.has('protected'), ...(over ? { over } : {}) });
     }
     next();
-    if (cd.fields.length || cd.ctor || cd.methods.length) addClass(cd);
+    if (cd.fields.length || cd.ctor || cd.methods.length || cd.base) addClass(cd);
   };
   while (peek().t !== 'eof') {
     if (opts.classes && java) {
@@ -775,16 +830,19 @@ export function parseProgram(src: string, lang: SrcLang, opts: { classes?: boole
     return { e: fld(o, f), t: 'int', tok, name: f, lv: 'fld', o, f };
   };
   /** Llamada a otro método del mismo objeto: setSaldo(x), this->setSaldo(x), this.setSaldo(x). */
-  const methodCall = (m: string, tok: Tok): E => {
-    const cd = curCls!;
-    if (m === cd.name) fail('el constructor no se llama desde un método', tok);
-    const md = cd.methods.find(x => x.sig.name === m);
-    if (!md) fail(sigs.has(m) ? `${m} es una función, no un método de ${cd.name}` : `${cd.name} no tiene el método ${m}${cd.methods.length ? ` (sus métodos son ${cd.methods.map(x => x.sig.name).join(', ')})` : ''}`, tok);
-    const sig = md!.sig;
+  const methodCall = (m: string, tok: Tok, sup?: CDef): E => {
+    const cd = sup ?? curCls!;
+    if (m === cd.name) fail(sup ? `el constructor de ${sup.name} solo se llama desde el constructor de ${curCls!.name}, ${java ? 'como su primera instrucción: super(…);' : `en su lista de inicialización: ${curCls!.name}(…) : ${sup.name}(…)`}` : 'el constructor no se llama desde un método', tok);
+    if (!sup && chainCd(cd).slice(1).some(d => d.name === m)) fail(`el constructor de ${m} solo se llama desde el constructor de ${cd.name}, ${java ? 'como su primera instrucción: super(…);' : `en su lista de inicialización: ${cd.name}(…) : ${m}(…)`}`, tok);
+    // Los métodos heredados también se pueden llamar (0.73.0).
+    const found = findMethod(cd, m);
+    const all = [...new Set(chainCd(cd).flatMap(d => d.methods.map(x => x.sig.name)))];
+    if (!found) fail(sigs.has(m) ? `${m} es una función, no un método de ${cd.name}` : `${cd.name} no tiene el método ${m}${all.length ? ` (sus métodos son ${all.join(', ')})` : ''}`, tok);
+    const sig = found!.md.sig;
     const as = args();
     if (as.length !== sig.params.length) fail(`${m} recibe ${sig.params.length} ${sig.params.length === 1 ? 'argumento' : 'argumentos'} y se llama con ${as.length}`, tok);
     as.forEach((x, i) => assignable(sig.params[i].t as 'int' | 'bool', x, x.tok));
-    return { e: mcall(oself('this'), m, ...as.map(x => x.e)), t: sig.ret === 'void' ? 'void' : sig.ret as 'int' | 'bool', tok };
+    return { e: mcall(sup ? osuper(sup.name) : oself('this'), m, ...as.map(x => x.e)), t: sig.ret === 'void' ? 'void' : sig.ret as 'int' | 'bool', tok };
   };
   const callExpr = (name: string, tok: Tok): E => {
     if (curCls && !sigs.has(name) && is('(')) return methodCall(name, tok);
@@ -980,14 +1038,32 @@ export function parseProgram(src: string, lang: SrcLang, opts: { classes?: boole
         next();
         const nt = peek(); const n = ident('un atributo o un método');
         if (is('(')) return methodCall(n, nt);
-        if (!curCls!.fields.includes(n)) fail(`${curCls!.name} no tiene el atributo ${n} (sus atributos son ${curCls!.fields.join(', ')})`, nt);
+        if (!hasField(curCls!, n)) fail(`${curCls!.name} no tiene el atributo ${n} (sus atributos son ${allFields(curCls!).join(', ')})`, nt);
         return selfField(n, t);
+      }
+      // La versión de la base (0.73.0): super.retira(m) en Java; super(…) solo al principio del constructor.
+      if (t.v === 'super' && java && curCls) {
+        const bcd = curCls.base ? cdOf(curCls.base) : undefined;
+        if (!bcd) fail(`super solo se usa en una clase que hereda de otra (${curCls.name} no tiene extends)`, t);
+        next();
+        if (is('(')) fail(`super(…) es la llamada al constructor de ${bcd!.name}: va como primera instrucción del constructor de ${curCls.name}`, t);
+        expect('.', ' después de super');
+        const mt = peek(); const m = ident('un método de la base');
+        if (!is('(')) fail(`con super se llama a un método de ${bcd!.name}, como super.${m}(…); un atributo heredado se usa directo: ${m}`, mt);
+        return methodCall(m, mt, bcd!);
+      }
+      // Cuenta::retira(m) en C++ (0.73.0).
+      if (lang === 'cpp' && curCls && is('::', 1) && chainCd(curCls).slice(1).some(d => d.name === t.v)) {
+        next(); next();
+        const mt = peek(); const m = ident(`un método de ${t.v}`);
+        if (!is('(')) fail(`${t.v}::${m}: con ${t.v}:: se llama a un método de la base, como ${t.v}::${m}(…); un atributo heredado se usa directo: ${m}`, mt);
+        return methodCall(m, mt, cdOf(t.v)!);
       }
       if (types[t.v] || noType()) fail(`no se esperaba el tipo ${t.v} aquí`, t);
       next();
       if (is('(') || (java && (t.v === 'Math' || t.v === 'Character') && is('.')) || (!java && t.v === 'std' && is('::'))) return callExpr(t.v, t);
       const kind = lookup(t.v);
-      if (!kind && curCls?.fields.includes(t.v)) return selfField(t.v, t);
+      if (!kind && curCls && hasField(curCls, t.v)) return selfField(t.v, t);
       if (!kind) fail(sigs.has(t.v) ? `${t.v} es una función: llámala con paréntesis, como ${t.v}(…)` : `la variable ${t.v} no está declarada`, t);
       if (kind === 'str') return strUse(t);
       if (fileKind(kind)) return fileExpr(t);
@@ -1848,37 +1924,101 @@ export function parseProgram(src: string, lang: SrcLang, opts: { classes?: boole
   });
   // Las clases (0.70.0): cada constructor y método se lee como una función cuyo objeto es `this`.
   const classes = new Map<string, ClassInfo>();
+  // Herencia (0.73.0): la base debe existir; las clases se leen de la base a la hija; un método con el nombre de uno de
+  // la base lo redefine (con los mismos parámetros y lo mismo que regresa; con override, la base lo tiene virtual).
   for (const cd of cdefs) {
+    if (!cd.base) continue;
+    if (!cdOf(cd.base)) fail(`la clase ${cd.base} no está definida: en estos ejercicios una clase solo hereda de otra clase del programa`, cd.baseTok);
+    if (chainCd(cd).length >= 10 || chainCd(cdOf(cd.base)!).some(d => d === cd)) fail(`${cd.name} hereda de sí misma`, cd.baseTok);
+  }
+  const order: CDef[] = [];
+  const place = (cd: CDef) => { if (order.includes(cd)) return; if (cd.base) place(cdOf(cd.base)!); order.push(cd); };
+  cdefs.forEach(place);
+  const isVirt = (cd: CDef, m: string): boolean => chainCd(cd).some(d => d.methods.some(x => x.sig.name === m && (x.virt || java)));
+  for (const cd of order) {
+    const bcd = cd.base ? cdOf(cd.base)! : undefined;
+    for (const m of cd.methods) {
+      const inh = bcd ? findMethod(bcd, m.sig.name) : undefined;
+      const tag = java ? '@Override' : 'override';
+      if (!inh) { if (m.over) fail(`${m.sig.name} no redefine ningún método${bcd ? ` de ${bcd.name}` : ''}: ${tag} solo va en un método que ya tiene la clase base`, m.over); continue; }
+      const b = inh.md.sig, n = b.params.length;
+      if (m.sig.params.length !== n) fail(`${m.sig.name} ya está en ${inh.in.name} con ${n} ${n === 1 ? 'parámetro' : 'parámetros'}: para redefinirlo, escríbelo con los mismos parámetros`, m.sig.tok);
+      if (m.sig.ret !== b.ret) fail(`${m.sig.name} redefine el de ${inh.in.name}, que ${b.ret === 'void' ? 'no regresa nada' : `regresa ${b.ret === 'bool' ? (java ? 'boolean' : 'bool') : 'int'}`}: escríbelo con el mismo tipo`, m.sig.tok);
+      if (!java && m.over && !isVirt(bcd!, m.sig.name)) fail(`${m.sig.name} no es virtual en ${inh.in.name}: para redefinirlo con override, escribe virtual en la base`, m.over);
+    }
+  }
+  for (const cd of order) {
     curCls = cd;
+    const bcd = cd.base ? cdOf(cd.base)! : undefined;
+    let superCtor = false;
+    /** La llamada al constructor de la base, con sus argumentos (Cuenta(saldo) en la lista de inicialización, super(saldo)). */
+    const superCall = (bt: Tok): Stmt => {
+      if (superCtor) fail(`el constructor de ${bcd!.name} se llama una sola vez`, bt);
+      superCtor = true;
+      const as = args();
+      const n = bcd!.ctor ? bcd!.ctor.sig.params.length : 0;
+      if (as.length !== n) fail(`el constructor de ${bcd!.name} recibe ${n} ${n === 1 ? 'argumento' : 'argumentos'} y se llama con ${as.length}`, bt);
+      as.forEach(x => assignable('int', x, x.tok));
+      return mexec(osuper(bcd!.name), bcd!.name, ...as.map(x => x.e));
+    };
     const mk = (m: MDef): Func => {
       cur = m.sig; curInfo = { loops: false, calls: new Set() };
       scopes = [new Map(m.sig.params.map((q): [string, Kind] => [q.name, q.t as Kind]))];
       vst = new Map();
       const pre: Stmt[] = [];
+      const sup: Stmt[] = [];
       if (m.init !== undefined) {
-        // Lista de inicialización: cada atributo con su valor, antes del cuerpo.
+        // Lista de inicialización: cada atributo con su valor, antes del cuerpo (y el constructor de la base, antes que todo).
         p = m.init;
         for (;;) {
           const ft = peek(); const f = ident('un atributo');
-          if (!cd.fields.includes(f)) fail(`${cd.name} no tiene el atributo ${f}`, ft);
-          const close = is('{') ? '}' : ')';
-          if (!is('(') && !is('{')) fail(`se esperaba el valor de ${f} entre paréntesis: ${f}(valor)`, peek());
-          next(); const x = expr(); assignable('int', x, x.tok); expect(close);
-          pre.push(fset(oself('this'), f, x.e));
+          if (bcd && f === bcd.name) { if (!is('(')) fail(`se esperaban los argumentos del constructor de ${f}: ${f}(…)`, peek()); sup.push(superCall(ft)); }
+          else {
+            if (!cd.fields.includes(f)) {
+              const owner = bcd ? chainCd(bcd).find(d => d.fields.includes(f)) : undefined;
+              fail(owner ? `${f} es un atributo de ${owner.name}: le da su valor el constructor de ${owner.name}, que se llama en la lista de inicialización: ${bcd!.name}(…)` : `${cd.name} no tiene el atributo ${f}`, ft);
+            }
+            const close = is('{') ? '}' : ')';
+            if (!is('(') && !is('{')) fail(`se esperaba el valor de ${f} entre paréntesis: ${f}(valor)`, peek());
+            next(); const x = expr(); assignable('int', x, x.tok); expect(close);
+            pre.push(fset(oself('this'), f, x.e));
+          }
           if (!is(',')) break;
           next();
         }
       }
       p = m.body;
-      const body = block(true);
-      return fn(m.sig.name, m.sig.ret === 'void' ? 'void' : 'int', m.sig.params.map((q): [ParamTy, string] => ['int', q.name]), [...pre, ...body]);
+      let body: Stmt[];
+      if (java && bcd && m === cd.ctor) {
+        // super(…) solo puede ser la primera instrucción del constructor.
+        expect('{');
+        const out: Stmt[] = [];
+        if (is('super') && is('(', 1)) { const st = next(); sup.push(superCall(st)); expect(';', ' después de super(…)'); }
+        while (!is('}')) { if (peek().t === 'eof') fail('falta cerrar una llave «}»'); if (is('super') && is('(', 1)) fail(`super(…) va como primera instrucción del constructor de ${cd.name}`, peek()); out.push(...statement()); }
+        next();
+        body = out;
+      } else body = block(true);
+      if (bcd && m === cd.ctor && !superCtor) {
+        const n = bcd.ctor ? bcd.ctor.sig.params.length : 0;
+        if (n) fail(java ? `el constructor de ${cd.name} debe llamar al de ${bcd.name} con super(…) como su primera instrucción` : `el constructor de ${cd.name} debe llamar al de ${bcd.name} en su lista de inicialización: ${cd.name}(…) : ${bcd.name}(…) { … }`, m.sig.tok);
+        // Sin parámetros, se llama solo (si la base tiene constructor).
+        if (bcd.ctor) { sup.push(mexec(osuper(bcd.name), bcd.name)); superCtor = true; }
+      }
+      return fn(m.sig.name, m.sig.ret === 'void' ? 'void' : 'int', m.sig.params.map((q): [ParamTy, string] => ['int', q.name]), [...sup, ...pre, ...body]);
     };
     const ctor = cd.ctor ? mk(cd.ctor) : undefined;
     const methods = cd.methods.map(mk);
+    // Con herencia, el acceso de los atributos cuenta (los protegidos los usan las hijas); sin ella, todo es privado.
+    // Un método no virtual (C++) se busca desde el tipo de la variable (StructDef.nv).
+    const hier = !!cd.base || cdefs.some(x => x.base === cd.name);
+    const anyPriv = cd.fields.some(f => !cd.pub.includes(f) && !cd.prot.includes(f));
+    const access = !hier || anyPriv ? { priv: true } : cd.prot.length ? { prot: true } : {};
+    const nv = hier && !java ? cd.methods.map(m => m.sig.name).filter(m => !isVirt(cd, m)) : [];
     classes.set(cd.name, {
-      def: { name: cd.name, fields: cd.fields, cls: true, self: 'this', priv: true, methods, ...(ctor ? { ctor } : {}) },
+      def: { name: cd.name, fields: allFields(cd), cls: true, self: 'this', ...access, methods, ...(ctor ? { ctor } : {}), ...(cd.base ? { base: cd.base } : {}), ...(nv.length ? { nv } : {}) },
       pub: cd.pub, sigs: new Map(cd.methods.map(m => [m.sig.name, { ret: m.sig.ret as 'int' | 'bool' | 'void', n: m.sig.params.length }])),
       ctor: cd.ctor ? cd.ctor.sig.params.length : null, line: cd.tok.line, hidden: cd.hidden,
+      ...(cd.base ? { base: cd.base, superCtor } : {}), ...(cd.prot.length ? { prot: cd.prot } : {}),
     });
   }
   curCls = null;
