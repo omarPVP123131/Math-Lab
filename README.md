@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.71.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.72.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -145,6 +145,7 @@ Sigue a Programación 1 con estructuras de datos y, después, programación orie
 | Clases y objetos | Clases con constructor propio y métodos en C++, Java, Python y Rust (`struct` con `impl`; C no tiene clases y la pestaña lo explica): qué imprime un programa con objetos (cuentas, tanques, contadores, rectángulos), referencias al mismo objeto (`Cuenta &r = a;`, `r = a`) frente a otro objeto creado con el constructor, y métodos que reciben otro objeto; cómo quedan los atributos de cada objeto; qué error tiene un programa (falta `this` en el constructor, un atributo sin valor, un método con `null`, dos variables que son el mismo objeto) |
 | Encapsulamiento | Un atributo privado con getter y un setter que valida, en C++ (`private:`), Java (`private int`), Python (`self.__saldo`, con una nota sobre lo que hace Python y `@property`) y Rust (la estructura en un `mod`, con `pub` en lo que se usa desde fuera): qué imprime un programa cuyo setter rechaza los valores no válidos (cuentas, termostatos, calificaciones, volúmenes), con el constructor y los métodos usando el setter; la instrucción que falta en el setter, su condición o un método; qué error tiene un programa (usa el atributo privado fuera de la clase, el setter no valida, el constructor se salta el setter, falta `this` en el setter) |
 | Herencia | Una clase base con atributos protegidos y clases hijas que llaman a su constructor y redefinen un método, en C++ (`: public`, `virtual`, `Cuenta::retira`), Java (`extends`, `super`, `@Override`) y Python (`class Ahorro(Cuenta)`, `super()`): qué imprime un programa con cuentas, empleados o contadores, con métodos heredados y redefinidos y un método de la base que llama al redefinido (enlace dinámico); la llamada que falta a la base o a su constructor; qué error tiene un programa (el método se llama a sí mismo, usa un atributo privado de la base, no redefine por otro nombre, el constructor no llama al de la base) |
+| Polimorfismo | Referencias del tipo de la base a objetos de las hijas, en C++ (`Cuenta &x`, `Cuenta *p = &b;`, `Cuenta *cs[] = {&a, &b};`), Java y Python: qué imprime un programa con una función, una variable y un arreglo de la base; de qué clase es la versión que se ejecuta en cada llamada; y lo propio de C++: un método sin `virtual` y un objeto que se pasa por valor y pierde la parte de la hija |
 
 Los programas en C y C++ de este tema se verifican además con AddressSanitizer: sin errores de memoria y, salvo donde la fuga es parte del ejercicio, sin fugas.
 

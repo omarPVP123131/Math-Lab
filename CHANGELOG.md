@@ -6,6 +6,26 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.72.0] — 2026-12-19
+
+**Programación 2: Unidad 7, segunda parte: polimorfismo.** Un tema y tres tipos nuevos (274 tipos en 70 temas): con las jerarquías de Herencia, una función, una variable o un arreglo del tipo de la base se refiere a objetos de las hijas y cada llamada usa la versión de la clase del objeto; y lo propio de C++: `virtual` y las copias que pierden la parte de la hija.
+
+### Añadido
+
+- **Polimorfismo** (`polymorphism`): una función que recibe una referencia a la base (`void cobra(Cuenta &x, int m)`; en Java y Python el parámetro ya es una referencia), una variable de la base que cambia de objeto (`Cuenta *p = &b;`, `Cuenta p = b;`, `p = b`) y un arreglo de referencias recorrido con un ciclo (`Cuenta *cuentas[] = {&a, &b};`, `Cuenta[] cuentas = {a, b};`, `cuentas = [a, b]`).
+  - *Rastreo con polimorfismo* (`pv-trace`): la función (básico); además la variable (normal); el arreglo (intermedio); un método de la base que llama al redefinido (difícil). Trampas: la versión de la clase de la variable, la hija que no redefine y la función que recibiera una copia.
+  - *¿Qué versión se ejecuta?* (`pv-version`): de qué clase es la versión del método redefinido en cada llamada, en orden; una de las opciones es la de la clase de cada variable. La solución trae la tabla de las llamadas con su versión.
+  - *Polimorfismo en C++: virtual y copias* (`pv-cpp`): un método sin `virtual` se busca en la clase del apuntador (básico); un objeto pasado por valor a un parámetro de la base se copia sin la parte de la hija (normal); las dos cosas con el arreglo (intermedio) y un método de la base que llama a uno sin `virtual` (difícil). Las pestañas de Java y Python explican por qué ahí no pasa.
+- **En el intérprete y los listados:** arreglos de referencias (sus elementos son los objetos mismos; el diagrama de la memoria los muestra como `{→ a, → b}`), parámetros por valor de la base que copian solo sus atributos (la copia es de la base), y métodos sin `virtual` que se buscan en la clase de la variable. C++ declara `virtual` solo los métodos que alguna hija redefine.
+- Fórmulas y glosario de Polimorfismo (polimorfismo, método virtual, copia rebanada).
+- La verificación con compiladores reales comprueba los programas de los tres tipos en C++, Java y Python (en `pv-version`, que la salida coincida con el intérprete).
+- Pruebas del intérprete, los listados y los generadores (`prog2.test.ts`).
+
+### Cambiado
+
+- La tabla de llamadas muestra un objeto de una hija pasado a un parámetro de la base con todos sus atributos.
+- El temario y la hoja de ruta describen la segunda parte de la Unidad 7; escribir una jerarquía calificada con pruebas pasa a la siguiente versión.
+
 ## [0.71.0] — 2026-12-19
 
 **Programación 2: Unidad 7, primera parte: herencia.** Un tema y tres tipos nuevos (271 tipos en 69 temas): una clase base con atributos protegidos y clases hijas que llaman a su constructor, redefinen un método usando la versión de la base y lo heredan todo lo demás, con el enlace dinámico.

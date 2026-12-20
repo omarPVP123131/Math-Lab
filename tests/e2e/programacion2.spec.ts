@@ -22,6 +22,8 @@
 // opciones de «completar» escritas en Rust y el error de usar el atributo privado fuera de la clase.
 // 0.71.0: herencia: la nota de Rust (no tiene herencia), la trampa del enlace dinámico en el rastreo difícil, las
 // opciones de la llamada a la base en Python y el método redefinido que se llama a sí mismo, con el corregido.
+// 0.72.0: polimorfismo: el arreglo de referencias en Java, la trampa de la versión de la variable, la tabla de
+// versiones de pv-version y pv-cpp solo en C++ (nota de Java), con la trampa de no ver la copia.
 // 0.70.0: escribir una clase (en-write): el editor sin pestaña de C, un error de cálculo con la llamada que falla, el
 // atributo público (casi correcto) y la solución en C++ y en Rust.
 import { test, expect } from '@playwright/test';
@@ -30,15 +32,16 @@ import { makeExercise } from '../../src/domain/registry';
 
 const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3 | 4, Number(s)); };
 
-test('la página de Programación 2 muestra sus trece temas', async ({ page }) => {
+test('la página de Programación 2 muestra sus catorce temas', async ({ page }) => {
   await page.goto('/#materia/programacion-2');
   await expect(page.locator('.home-title')).toHaveText('Programación 2', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(13);
+  await expect(page.locator('.topic-card')).toHaveCount(14);
+  await expect(page.locator('.topic-card').nth(13)).toContainText('Polimorfismo');
   await expect(page.locator('.topic-card').nth(12)).toContainText('Herencia');
   await expect(page.locator('.topic-card').nth(11)).toContainText('Encapsulamiento');
   await expect(page.locator('.topic-card').nth(9)).toContainText('Archivos binarios');
   await expect(page.locator('.topic-card').nth(10)).toContainText('Clases y objetos');
-  await expect(page.locator('.subj-badge')).toHaveText('13 temas · 42 tipos');
+  await expect(page.locator('.subj-badge')).toHaveText('14 temas · 45 tipos');
   await expect(page.locator('.topic-card').nth(8)).toContainText('Archivos de texto');
   await expect(page.locator('.topic-card').nth(7)).toContainText('Árboles binarios de búsqueda');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Pilas y colas');
@@ -689,4 +692,48 @@ test('herencia: la nota de Rust, la trampa del enlace dinámico, super en Python
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   await expect(page.locator('.solution')).toContainText('sin fin');
   await expect(page.locator('.solution')).toContainText('El programa corregido');
+});
+
+test('polimorfismo: el arreglo de la base, la versión de cada llamada y pv-cpp solo en C++', async ({ page }) => {
+  const id = seedWhere('pv-trace', 3, e => e.answer.kind === 'output' && /\[\] \w+ = \{/.test(e.code?.java ?? ''));
+  const a = exOf(id).answer;
+  if (a.kind !== 'output') throw new Error('se esperaba la salida');
+  const trap = a.traps!.find(t => /enlace dinámico/.test(t.message))!;
+  await openExercise(page, id);
+  await page.getByRole('tablist', { name: 'Lenguaje del programa' }).getByRole('tab', { name: 'Java' }).click();
+  await expect(page.getByRole('tabpanel')).toContainText('[] ');
+  const field = page.locator('textarea.output-field');
+  await field.fill(trap.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('clase con que se declaró');
+  await field.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+  // ¿Qué versión se ejecuta? La solución trae la tabla de las llamadas.
+  const vid = seedWhere('pv-version', 2, () => true);
+  const v = exOf(vid).answer;
+  if (v.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, vid);
+  await page.locator(`.choice[data-choice="${v.correct}"]`).click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution')).toContainText('con la clase de la versión que se ejecuta');
+  // pv-cpp: la pestaña de Java explica por qué es de C++; la copia que pierde la parte de la hija.
+  const cid = seedWhere('pv-cpp', 2, e => e.answer.kind === 'output' && !!e.answer.traps?.some(t => /por valor/.test(t.message)));
+  const c = exOf(cid).answer;
+  if (c.kind !== 'output') throw new Error('se esperaba la salida');
+  await openExercise(page, cid);
+  await page.locator('.statement [role=tab][data-lang=java]').first().click();
+  await expect(page.locator('.statement .code-note').first()).toContainText('Este ejercicio es de C++');
+  await page.locator('.statement [role=tab][data-lang=cpp]').first().click();
+  await expect(page.locator('.statement')).toContainText('Copia(');
+  await page.locator('textarea.output-field').fill(c.traps!.find(t => /por valor/.test(t.message))!.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('por valor');
 });

@@ -13,5 +13,6 @@ import { binfilesGenerators } from './binfiles';
 import { classesGenerators } from './classes';
 import { encapsulationGenerators } from './encapsulation';
 import { inheritanceGenerators } from './inheritance';
+import { polymorphismGenerators } from './polymorphism';
 
-export const prog2Generators: readonly Generator[] = [...dynmemGenerators, ...linkedGenerators, ...stacksGenerators, ...stackappsGenerators, ...reclistsGenerators, ...divideGenerators, ...treesGenerators, ...bstGenerators, ...filesGenerators, ...binfilesGenerators, ...classesGenerators, ...encapsulationGenerators, ...inheritanceGenerators];
+export const prog2Generators: readonly Generator[] = [...dynmemGenerators, ...linkedGenerators, ...stacksGenerators, ...stackappsGenerators, ...reclistsGenerators, ...divideGenerators, ...treesGenerators, ...bstGenerators, ...filesGenerators, ...binfilesGenerators, ...classesGenerators, ...encapsulationGenerators, ...inheritanceGenerators, ...polymorphismGenerators];

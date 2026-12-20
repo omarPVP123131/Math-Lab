@@ -168,9 +168,9 @@ for (const g of GENERATORS.filter(x => !ONLY.length || ONLY.some(p => x.id.start
     if (a.expected.startsWith('\n') || !a.expected.trim()) { fails++; console.log('OUTPUT FAIL (salida vacía o que empieza con salto)', w); }
   }
   // Programación: listado en los tres lenguajes y celdas de tablas válidas.
-  // Sin Java solo con archivos binarios (0.66.0), y entonces con la razón.
+  // Sin Java solo con archivos binarios (0.66.0) y en pv-cpp (0.72.0, lo propio de C++), y entonces con la razón.
   if (ex.code && (['c', 'cpp', ...(ex.code.noJava ? [] : ['java' as const])] as const).some(l => !ex.code![l]?.trim())) { fails++; console.log('CODE FAIL (falta un lenguaje)', w); }
-  if (ex.code?.noJava && (ex.code.java !== undefined || !ex.type.startsWith('fb-'))) { fails++; console.log('CODE FAIL (sin Java fuera de archivos binarios)', w); }
+  if (ex.code?.noJava && (ex.code.java !== undefined || !(ex.type.startsWith('fb-') || ex.type === 'pv-cpp'))) { fails++; console.log('CODE FAIL (sin Java fuera de archivos binarios)', w); }
   ex.steps.forEach((s, i) => s.table && [...s.table.head, ...s.table.rows.flat()].forEach(cell => inline(cell, `${w} step${i} tabla`)));
   if (ex.steps.some(s => s.table && s.table.rows.some(r => r.length !== s.table!.head.length))) { fails++; console.log('TABLE FAIL (columnas)', w); }
   if (a.kind === 'fx') {

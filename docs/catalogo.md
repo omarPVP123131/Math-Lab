@@ -6424,6 +6424,76 @@ Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
 
 Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
 
+## Polimorfismo
+
+Notación del tema: [glosario](glosario.md#polimorfismo).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `pv-trace` | Rastreo con polimorfismo | Salida de un programa (texto, línea por línea) |
+| `pv-version` | ¿Qué versión se ejecuta? | Opción múltiple |
+| `pv-cpp` | Polimorfismo en C++: virtual y copias | Salida de un programa (texto, línea por línea) |
+
+### Rastreo con polimorfismo (`pv-trace`)
+
+Salida de programas en los que una referencia del tipo de la clase base se refiere a objetos de la base y de las hijas, y cada llamada usa la versión de la clase del objeto: una función que recibe una referencia a la base (básico), además una variable de la base que cambia de objeto (normal), un arreglo de referencias recorrido con un ciclo (intermedio) y un método de la base que llama al redefinido (difícil).
+
+**Ejemplo, nivel Básico** — `pv-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{retira~20:~1,~saldo~=~85} \\ \texttt{retira~90:~1,~saldo~=~0} \\ \texttt{a:~saldo~=~0,~movs~=~2} \\ \texttt{b:~saldo~=~85,~movs~=~1}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `pv-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{cuentas[0].retiraVarias(2,~50)~=~2} \\ \texttt{cuentas[1].retiraVarias(2,~50)~=~0} \\ \texttt{cuentas[2].retiraVarias(2,~50)~=~2} \\ \texttt{a:~saldo~=~90,~movs~=~3} \\ \texttt{b:~saldo~=~30,~movs~=~3} \\ \texttt{c:~saldo~=~150,~movs~=~1}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### ¿Qué versión se ejecuta? (`pv-version`)
+
+Elegir de qué clase es la versión de un método redefinido que se ejecuta en cada llamada de un programa, en orden: con una función que recibe una referencia a la base (básico), una variable de la base que cambia de objeto (normal), un arreglo de referencias (intermedio) y un método de la base que llama al redefinido (difícil). Una opción es la de la clase de cada variable, que es lo que haría C++ sin virtual.
+
+**Ejemplo, nivel Básico** — `pv-version/1/7`
+
+> - Cuentan todas las llamadas a `pago`: las de `main`, las de la función y las de otros métodos, salvo las que piden la versión de la base (`Empleado::pago`, `super.pago`), que siempre es la de `Empleado`.
+>
+> ¿De qué clase es la versión de `pago` que se ejecuta en cada llamada, en el orden en que se hacen?
+
+Respuesta: $\text{Gerente, Empleado, Empleado, Gerente}$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `pv-version/4/7`
+
+> - Cuentan todas las llamadas a `trabaja`: las de `main`, las de otros métodos, salvo las que piden la versión de la base (`Empleado::trabaja`, `super.trabaja`), que siempre es la de `Empleado`.
+>
+> ¿De qué clase es la versión de `trabaja` que se ejecuta en cada llamada, en el orden en que se hacen?
+
+Respuesta: $\text{Empleado, Empleado, Becario, Empleado, Empleado}$ · 5 pasos de solución · 2 pistas
+
+### Polimorfismo en C++: virtual y copias (`pv-cpp`)
+
+Salida de programas en C++ con lo que solo pasa en ese lenguaje: un método sin virtual se busca en la clase del apuntador (básico), un objeto pasado por valor a un parámetro de la base se copia sin la parte de la hija (normal), las dos cosas con un arreglo de apuntadores (intermedio) y un método de la base que llama a uno sin virtual (difícil). Las pestañas de Java y Python explican por qué ahí no pasa.
+
+**Ejemplo, nivel Básico** — `pv-cpp/1/7`
+
+> ¿Qué imprime este programa en C++?
+
+Respuesta: $\begin{array}{l}\texttt{p:~saldo~=~170,~movs~=~3} \\ \texttt{b:~saldo~=~170,~movs~=~3}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `pv-cpp/4/7`
+
+> ¿Qué imprime este programa en C++?
+
+Respuesta: $\begin{array}{l}\texttt{p:~saldo~=~120,~movs~=~1} \\ \texttt{p:~saldo~=~130,~movs~=~1} \\ \texttt{cuentas[0].retiraVarias(3,~30)~=~2} \\ \texttt{cuentas[1].retiraVarias(3,~30)~=~3} \\ \texttt{cuentas[2].retiraVarias(3,~30)~=~3} \\ \texttt{a:~saldo~=~100,~movs~=~4} \\ \texttt{b:~saldo~=~20,~movs~=~4} \\ \texttt{c:~saldo~=~0,~movs~=~5}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

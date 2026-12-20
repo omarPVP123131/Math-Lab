@@ -165,6 +165,9 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
     const { java, ...rest } = codeOf(ex.code, n);
     return { id, code: { ...rest, ...(java !== undefined ? { javaFails: java } : {}) }, check: { kind: 'fails' } };
   }
+  // Polimorfismo (0.72.0): en pv-version, el programa debe imprimir lo que dice el intérprete (la versión de cada
+  // llamada decide la salida).
+  if (ex.type === 'pv-version' && ex.code) return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: interp(programOf(ex.code)!.prog).out } };
   // Estado de los objetos (0.68.0): el mismo programa, con impresiones al final de todos los atributos de cada
   // variable (las referencias, por su nombre), debe imprimir lo que dice el intérprete.
   if (ex.type === 'cl-state' && ex.code) {

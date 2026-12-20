@@ -15,4 +15,5 @@ export const prog2Loaders: Record<Prog2Topic, () => Promise<readonly Generator[]
   classes: () => import('./classes').then(m => m.classesGenerators),
   encapsulation: () => import('./encapsulation').then(m => m.encapsulationGenerators),
   inheritance: () => import('./inheritance').then(m => m.inheritanceGenerators),
+  polymorphism: () => import('./polymorphism').then(m => m.polymorphismGenerators),
 };

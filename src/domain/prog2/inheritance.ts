@@ -33,14 +33,14 @@ import { lineChoice, lineExerciseOf } from './line';
  * versión de la base (trampa); `selfCall`, se llama a sí mismo en lugar de a la base; `rename`, el método tiene otro
  * nombre y no redefine nada; `noCtorSuper`, el constructor no llama al de la base. `line` reemplaza una instrucción.
  */
-type Variant = 'drop' | 'noSuper' | 'selfCall' | 'rename' | 'noCtorSuper';
-type LineAt = 'ctorSuper' | 'superCall';
-interface KOpt { v?: Variant; line?: { at: LineAt; s: Stmt } }
+export type Variant = 'drop' | 'noSuper' | 'selfCall' | 'rename' | 'noCtorSuper';
+export type LineAt = 'ctorSuper' | 'superCall';
+export interface KOpt { v?: Variant; line?: { at: LineAt; s: Stmt } }
 /** Variante de la base: `priv`, atributos privados en lugar de protegidos (error); `disp`, con el método que llama al redefinido. */
-interface BOpt { priv?: boolean; disp?: boolean }
+export interface BOpt { priv?: boolean; disp?: boolean }
 
-interface Op { m: string; args: Expr[] }
-interface Kid {
+export interface Op { m: string; args: Expr[] }
+export interface Kid {
   st: string;
   /** el parámetro del constructor que va al de la base y el propio */
   baseP: string; ownP: string;
@@ -60,7 +60,7 @@ interface Kid {
   /** la trampa de no usar la versión de la base */
   noSuper?: string;
 }
-interface Hier {
+export interface Hier {
   base: string; self: string;
   /** atributos de la base y el parámetro de su constructor */
   fields: string[]; p: string;
@@ -77,7 +77,7 @@ interface Hier {
 }
 
 /** La hija a partir de su base: los atributos de la base primero, después los propios (privados). */
-function kidDef(H: Hier, K: Kid, own: string[], o: KOpt = {}): StructDef {
+export function kidDef(H: Hier, K: Kid, own: string[], o: KOpt = {}): StructDef {
   const S = oself(H.self), B = osuper(H.base);
   const pick = (at: LineAt, s: Stmt) => (o.line?.at === at ? o.line.s : s);
   const sup = pick('ctorSuper', mexec(B, H.base, ...(o.v === 'noCtorSuper' ? [] : [{ k: 'var', name: K.baseP } as Expr])));
@@ -254,11 +254,11 @@ const CONTADOR: Hier = {
   ],
 };
 
-const HIERS = [CUENTA, EMPLEADO, CONTADOR];
+export const HIERS = [CUENTA, EMPLEADO, CONTADOR];
 /** Atributos propios de cada hija. */
-const OWN: Record<string, string[]> = { Ahorro: ['limite', 'retiros'], Cheques: ['comision'], Gerente: ['bono'], Becario: ['tope'], ContadorTope: ['tope'], ContadorPaso: ['paso'] };
+export const OWN: Record<string, string[]> = { Ahorro: ['limite', 'retiros'], Cheques: ['comision'], Gerente: ['bono'], Becario: ['tope'], ContadorTope: ['tope'], ContadorPaso: ['paso'] };
 
-const NO_C_HE = 'C no tiene clases ni herencia: una struct no hereda los campos de otra ni tiene métodos que se puedan redefinir. Lo más parecido es poner la struct base como primer campo de la otra; este ejercicio usa C++, Java y Python.';
+export const NO_C_HE = 'C no tiene clases ni herencia: una struct no hereda los campos de otra ni tiene métodos que se puedan redefinir. Lo más parecido es poner la struct base como primer campo de la otra; este ejercicio usa C++, Java y Python.';
 
 // ── Programas ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -322,9 +322,9 @@ function hierTable(p: Program, s: Scene): TableSpec {
 }
 
 /** Cómo se escribe la herencia en cada lenguaje, con la hija K. */
-const HOW = (H: Hier, K: Kid) => `${c(K.st)} hereda de ${c(H.base)} (${c(`class ${K.st} : public ${H.base}`)} en C++, ${c(`class ${K.st} extends ${H.base}`)} en Java, ${c(`class ${K.st}(${H.base})`)} en Python): tiene sus atributos y sus métodos y agrega los suyos. Su constructor primero llama al de ${c(H.base)} (${c(`: ${H.base}(${K.baseP})`)}, ${c(`super(${K.baseP});`)}, ${c(`super().__init__(${K.baseP})`)}).`;
-const OVER = (H: Hier, K: Kid) => `Un método que la hija vuelve a definir (lo redefine o sobrescribe) reemplaza al de la base para los objetos de la hija; dentro, ${c(`${H.base}::${K.over}(…)`)} en C++ (${c(`super.${K.over}(…)`)} en Java, ${c(`super().${K.over}(…)`)} en Python) usa la versión de la base. Los demás métodos se heredan tal cual.`;
-const PROT = (H: Hier) => `Los atributos de ${c(H.base)} son protegidos (${c('protected')} en C++ y Java; en Python, con un guion bajo: ${c(`self._${H.fields[0]}`)}): los usan ${c(H.base)} y sus hijas, pero no ${c('main')}.`;
+export const HOW = (H: Hier, K: Kid) => `${c(K.st)} hereda de ${c(H.base)} (${c(`class ${K.st} : public ${H.base}`)} en C++, ${c(`class ${K.st} extends ${H.base}`)} en Java, ${c(`class ${K.st}(${H.base})`)} en Python): tiene sus atributos y sus métodos y agrega los suyos. Su constructor primero llama al de ${c(H.base)} (${c(`: ${H.base}(${K.baseP})`)}, ${c(`super(${K.baseP});`)}, ${c(`super().__init__(${K.baseP})`)}).`;
+export const OVER = (H: Hier, K: Kid) => `Un método que la hija vuelve a definir (lo redefine o sobrescribe) reemplaza al de la base para los objetos de la hija; dentro, ${c(`${H.base}::${K.over}(…)`)} en C++ (${c(`super.${K.over}(…)`)} en Java, ${c(`super().${K.over}(…)`)} en Python) usa la versión de la base. Los demás métodos se heredan tal cual.`;
+export const PROT = (H: Hier) => `Los atributos de ${c(H.base)} son protegidos (${c('protected')} en C++ y Java; en Python, con un guion bajo: ${c(`self._${H.fields[0]}`)}): los usan ${c(H.base)} y sus hijas, pero no ${c('main')}.`;
 
 function sceneExplain(s: Scene): string {
   const parts = [s.H.idea, ...s.kids.map(K => K.idea), HOW(s.H, s.kids[0]), OVER(s.H, s.kids[0])];

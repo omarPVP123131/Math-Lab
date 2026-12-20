@@ -297,10 +297,11 @@ objetos después de cada instrucción y la tabla de llamadas incluye al construc
 g++, Java, Python y Rust (y gcc, el equivalente en C): la salida y los atributos de cada objeto al terminar
 coinciden con el intérprete.
 
-### Unidad 7. Herencia y polimorfismo (0.71.0)
+### Unidad 7. Herencia y polimorfismo (0.71.0–0.72.0)
 Herencia, sobrescritura, enlace dinámico. La primera parte (0.71.0) trata la herencia: la clase hija, la llamada al
 constructor de la base, los atributos protegidos, la redefinición de un método con la versión de la base y el
-enlace dinámico.
+enlace dinámico. La segunda (0.72.0), el polimorfismo: variables, parámetros y arreglos del tipo de la base que se
+refieren a objetos de las hijas, y lo propio de C++ (`virtual` y las copias que pierden la parte de la hija).
 
 13. **Herencia** (`inheritance`, 0.71.0): una clase base con atributos protegidos y una o dos clases hijas que
     heredan sus atributos y sus métodos, agregan los suyos, llaman primero al constructor de la base y redefinen
@@ -338,6 +339,34 @@ usan también las hijas. La tabla de llamadas incluye la llamada al constructor 
 dice de qué clase es la versión que se usa (`Cuenta::retira`). Los programas se comprueban con g++, Java y Python:
 la salida coincide con el intérprete; los que tienen un error que no compila no compilan en C++ ni en Java (y en
 Python se detienen), y el corregido de la solución imprime lo esperado.
+
+14. **Polimorfismo** (`polymorphism`, 0.72.0): con las mismas jerarquías, una referencia del tipo de la base se refiere
+    a objetos de la base y de las hijas, y cada llamada usa la versión de la clase del objeto. Las formas: una función
+    que recibe una referencia a la base (`void cobra(Cuenta &x, int m)`), una variable de la base que se refiere a un
+    objeto y luego a otro (`Cuenta *p = &b;`) y un arreglo de referencias recorrido con un ciclo
+    (`Cuenta *cuentas[] = {&a, &b, &c};`).
+   - *Rastreo con polimorfismo* (`pv-trace`): qué imprime el programa: la función con la referencia (básico); además
+     la variable que cambia de objeto (normal); el arreglo (intermedio); un método de la base que llama al
+     redefinido, con el arreglo (difícil). Las trampas: la versión de la clase de la variable (lo que haría C++ sin
+     `virtual`), la hija que no redefine y la función que recibiera una copia.
+   - *¿Qué versión se ejecuta?* (`pv-version`): de qué clase es la versión de un método redefinido en cada llamada,
+     en orden (las de `main`, las de la función y las de otros métodos, sin las que usan `super`). Una opción es
+     siempre la de la clase de cada variable.
+   - *Polimorfismo en C++: virtual y copias* (`pv-cpp`): solo en C++ (las pestañas de Java y Python explican por qué
+     ahí no pasa): un método sin `virtual` en la base se busca en la clase del apuntador o la referencia (básico); un
+     objeto que se pasa por valor a un parámetro de la base se copia con solo la parte de la base, «se rebana», y es
+     un objeto de la base (normal); las dos cosas con el arreglo (intermedio) y un método de la base que llama a uno
+     sin `virtual` (difícil).
+
+En C++ el polimorfismo necesita apuntadores o referencias y que el método de la base sea `virtual`; el listado lo
+declara así solo en los métodos que alguna hija redefine (y en `pv-cpp`, a veces sin él, y entonces la hija no lleva
+`override`). En Java (`Cuenta[] cuentas = {a, b, c};`) y Python (`cuentas = [a, b, c]`) toda variable de un objeto es
+una referencia y todos los métodos se enlazan dinámicamente. El intérprete tiene arreglos de referencias (sus
+elementos son los objetos mismos, no copias), parámetros por valor de la base que copian solo sus atributos y métodos
+sin `virtual`; el diagrama de la memoria muestra el arreglo como `{→ a, → b}`. Los programas se comprueban con g++,
+Java y Python: la salida coincide con el intérprete.
+
+Queda para la siguiente versión escribir una jerarquía de clases calificada con pruebas.
 
 ### Unidad 8. Interfaces, clases abstractas y excepciones
 Interfaces, clases abstractas, lanzar y atrapar excepciones.

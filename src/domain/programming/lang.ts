@@ -120,7 +120,13 @@ export interface StructDef { name: string; fields: string[]; methods?: Func[]; c
    * definir se escribe `virtual` en la base (y `override` en la hija) en C++, con `@Override` en Java.
    */
   base?: string;
-  /** atributos protegidos (0.71.0): los usan también los métodos de las clases hijas (en Python, self._saldo) */ prot?: boolean }
+  /** atributos protegidos (0.71.0): los usan también los métodos de las clases hijas (en Python, self._saldo) */ prot?: boolean;
+  /**
+   * Polimorfismo en C++ (0.72.0): métodos que esta clase declara sin `virtual` aunque una hija los redefina. Una llamada
+   * a uno de ellos usa la versión de la clase con que se declaró la variable (o la del método, para this), sin enlace
+   * dinámico; la hija no lleva `override`.
+   */
+  nv?: string[] }
 
 export type AsgOp = '=' | '+=' | '-=' | '*=' | '/=' | '%=';
 export type Stmt =
@@ -194,6 +200,12 @@ export type Stmt =
    * (Java), e = None (Python). Se usa con rref(e). `to`: el objeto (una variable) o null.
    */
   | { k: 'oset'; st: string; name: string; to: string | null; decl: boolean }
+  /**
+   * Arreglo de referencias a objetos (0.72.0): Cuenta *cs[] = {&a, &b}; (C++), Cuenta[] cs = {a, b}; (Java),
+   * cs = [a, b] (Python). Cada elemento es el mismo objeto que la variable (puede ser de una clase hija); se usa con
+   * relem(cs, i).
+   */
+  | { k: 'rarr'; st: string; name: string; to: string[] }
   /** Programación 2: struct Nodo *p = …; (Nodo *p en C++, Nodo p en Java, p = … en Python) */
   | { k: 'pdecl'; st: string; name: string; init?: PExpr }
   /** p = …; (otro apuntador, NULL, un nodo nuevo, p->sig) */
@@ -374,6 +386,9 @@ export const declarerOf = (st: string, f: string, structs: ReadonlyMap<string, S
 export const rref = (name: string): ORef => ({ obj: name, via: 'ref' });
 export const onew = (st: string, name: string, ...args: Expr[]): Stmt => ({ k: 'onew', st, name, args });
 export const oset = (st: string, name: string, to: string | null, decl = true): Stmt => ({ k: 'oset', st, name, to, decl });
+/** Arreglo de referencias (0.72.0) y uno de sus elementos: cs[i]->m() en C++, cs[i].m() en Java y Python. */
+export const rarr = (st: string, name: string, to: string[]): Stmt => ({ k: 'rarr', st, name, to });
+export const relem = (name: string, i: Expr): ORef => ({ obj: name, i, via: 'ref' });
 export const fld = (o: ORef | string, f: string): Expr => ({ k: 'fld', o: typeof o === 'string' ? obj(o) : o, f });
 export const sval = (o: ORef | string, st: string, jcopy: boolean): Expr => ({ k: 'sval', o: typeof o === 'string' ? obj(o) : o, st, jcopy });
 export const sref = (o: ORef | string): Expr => ({ k: 'sref', o: typeof o === 'string' ? obj(o) : o });
@@ -503,7 +518,7 @@ const selfObj = (o: ORef, lang: Lang) => (lang === 'c' ? `*${o.obj}` : lang === 
 let SHADOW = new Set<string>();
 function fldCode(o: ORef, f: string, lang: Lang): string {
   if (o.via === 'self') return lang === 'c' ? `${o.obj}->${f}` : SHADOW.has(f) ? `${lang === 'cpp' ? 'this->' : 'this.'}${f}` : f;
-  if (o.via === 'ref') return lang === 'java' ? `${o.obj}.${f}` : `${o.obj}->${f}`;
+  if (o.via === 'ref') return lang === 'java' ? `${orefCode(o, lang)}.${f}` : `${orefCode(o, lang)}->${f}`;
   if (o.via === 'ptr') return lang === 'c' ? `${o.obj}->${f}` : `${o.obj}.${f}`;
   return `${orefCode(o, lang)}.${f}`;
 }
@@ -512,7 +527,7 @@ const newObj = (st: string, o: ORef, lang: Lang) => `new ${st}(${structOf(st).fi
 function refArg(o: ORef, lang: Lang): string {
   if (o.via === 'self') return lang === 'c' ? o.obj : lang === 'cpp' ? '*this' : 'this';
   if (o.via === 'ptr') return o.obj;
-  if (o.via === 'ref') return lang === 'cpp' ? `*${o.obj}` : o.obj;
+  if (o.via === 'ref') return lang === 'cpp' ? `*${orefCode(o, lang)}` : orefCode(o, lang);
   return lang === 'c' ? `&${orefCode(o, lang)}` : orefCode(o, lang);
 }
 function mcallCode(o: ORef, m: string, args: Expr[], lang: Lang): string {
@@ -524,7 +539,7 @@ function mcallCode(o: ORef, m: string, args: Expr[], lang: Lang): string {
   }
   if (lang === 'c') return `${m}(${[refArg(o, lang), ...as].join(', ')})`;
   if (o.via === 'self') return `${m}(${as.join(', ')})`;
-  if (o.via === 'ref' && lang === 'cpp') return `${o.obj}->${m}(${as.join(', ')})`;
+  if (o.via === 'ref' && lang === 'cpp') return `${orefCode(o, lang)}->${m}(${as.join(', ')})`;
   return `${orefCode(o, lang)}.${m}(${as.join(', ')})`;
 }
 const sType = (st: string, lang: Lang) => (lang === 'c' ? `struct ${st}` : st);
@@ -697,6 +712,10 @@ const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
       const to = s.to === null ? (lang === 'c' ? 'NULL' : lang === 'cpp' ? 'nullptr' : 'null') : lang === 'java' ? s.to : `&${s.to}`;
       const ty = lang === 'c' ? `struct ${s.st} *` : lang === 'cpp' ? `${s.st} *` : `${s.st} `;
       return `${s.decl ? ty : ''}${s.name} = ${to};`;
+    }
+    case 'rarr': {
+      if (lang === 'java') return `${s.st}[] ${s.name} = {${s.to.join(', ')}};`;
+      return `${lang === 'c' ? 'struct ' : ''}${s.st} *${s.name}[] = {${s.to.map(x => `&${x}`).join(', ')}};`;
     }
     case 'pdecl': return `${ptrType(s.st, lang)}${s.name}${s.init ? ` = ${pcode(s.init, lang)}` : ''};`;
     case 'pset': return `${s.name} = ${pcode(s.e, lang)};`;
@@ -914,8 +933,11 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates
   // Herencia (0.71.0): la clase base, los campos propios y, por método, si redefine el de una base o si una hija lo redefine.
   const own = ownFields(d, STRUCTS);
   const kids = [...STRUCTS.values()].filter(x => x !== d && x.base && isSubclass(x.name, d.name, STRUCTS));
-  const overrides = (f: Func) => chainOf(d.name, STRUCTS).slice(1).some(b => (b.methods ?? []).some(m => m.name === f.name));
-  const overridden = (f: Func) => kids.some(x => (x.methods ?? []).some(m => m.name === f.name));
+  // Un método sin virtual en la base (nv, 0.72.0) no se redefine en C++: la hija lo oculta, sin override.
+  const firstDef = (f: Func) => chainOf(d.name, STRUCTS).slice(1).find(b => (b.methods ?? []).some(m => m.name === f.name));
+  const overrides = (f: Func) => { const b = firstDef(f); return !!b && !b.nv?.includes(f.name); };
+  const hides = (f: Func) => !!firstDef(f);
+  const overridden = (f: Func) => !d.nv?.includes(f.name) && kids.some(x => (x.methods ?? []).some(m => m.name === f.name));
   const hier = !!d.base || kids.length > 0 || !!d.prot;
   if (lang === 'cpp' && hier) {
     // El constructor de la base va en la lista de inicialización, en su propio renglón.
@@ -924,7 +946,7 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates
     const ctorBody = d.ctor ? (hasSup ? { ...d.ctor, body: d.ctor.body.slice(1) } : d.ctor) : undefined;
     if (ctorBody && ctorBody !== d.ctor) markAs(ctorBody, d.ctor, false);
     const ctor = d.ctor ? ['', `${mk(d.ctor)}    ${d.name}(${params(d.ctor)})${hasSup ? '' : ' {'}`, ...(hasSup ? [`${mk(sup!)}        : ${mcallCode((sup as { o: ORef }).o, d.base!, (sup as { args: Expr[] }).args, lang)} {`] : []), ...body(ctorBody!, '        '), '    }'] : [];
-    const fns = ms.flatMap(f => ['', `${mk(f)}    ${overridden(f) && !overrides(f) ? 'virtual ' : ''}${f.ret} ${f.name}(${params(f)})${overrides(f) ? ' override' : ''} {`, ...body(f, '        '), '    }']);
+    const fns = ms.flatMap(f => ['', `${mk(f)}    ${overridden(f) && !hides(f) ? 'virtual ' : ''}${f.ret} ${f.name}(${params(f)})${overrides(f) ? ' override' : ''} {`, ...body(f, '        '), '    }']);
     const sec = d.priv ? 'private:' : d.prot ? 'protected:' : 'public:';
     const fieldsPart = own.length ? [sec, ...own.map(f => `    int ${f};`), ''] : [];
     const rest = [...ctor, ...fns].slice(1);
@@ -933,7 +955,7 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates
   if (lang === 'java' && hier) {
     const mod = d.priv ? 'private ' : d.prot ? 'protected ' : '';
     const pc = d.ctor ? [`${mk(d.ctor)}    public ${d.name}(${params(d.ctor)}) {`, ...body(d.ctor, '        '), '    }'] : [];
-    const pf = ms.flatMap(f => ['', ...(overrides(f) ? ['    @Override'] : []), `${mk(f)}    public ${f.ret} ${f.name}(${params(f)}) {`, ...body(f, '        '), '    }']);
+    const pf = ms.flatMap(f => ['', ...(hides(f) ? ['    @Override'] : []), `${mk(f)}    public ${f.ret} ${f.name}(${params(f)}) {`, ...body(f, '        '), '    }']);
     return [`class ${d.name}${d.base ? ` extends ${d.base}` : ''} {`, ...own.map(f => `    ${mod}int ${f};`), ...(own.length ? [''] : []), ...pc, ...(pc.length ? pf : pf.slice(1)), '}', ''];
   }
   if (lang === 'cpp') {
@@ -1101,7 +1123,9 @@ export class ObjError extends Error { constructor(readonly kind: 'null' | 'unset
  */
 export interface HeapSnap { nodes: { id: number; vals: number[]; links: (number | null)[]; lost: boolean }[]; vars: { name: string; fn?: string; to: number | null | 'x' }[] }
 /** `args`: valores de los argumentos; los arreglos y las cadenas se muestran como texto («{3, 1, 4}», «"hola"»). */
-export interface CallRow { depth: number; f: string; args: (Val | string)[]; ret: Val | null; outBefore: string; outAfter: string; /** lista que regresa una función que regresa un apuntador a nodo («3 → 5 → NULL») */ retText?: string }
+export interface CallRow { depth: number; f: string; args: (Val | string)[]; ret: Val | null; outBefore: string; outAfter: string; /** lista que regresa una función que regresa un apuntador a nodo («3 → 5 → NULL») */ retText?: string;
+  /** llamada a un método (0.72.0): su nombre, la clase de la versión que se ejecutó y si se pidió con super */
+  meth?: { m: string; owner: string; sup: boolean } }
 export class InvalidProgram extends Error {}
 /** `objs`: cada objeto de main (y cada elemento de sus arreglos de estructuras, «g[0]») como «{3, 4}», o «→ p» si es un apuntador o referencia a otro. */
 export interface MemSnap { boxes: Record<string, number>; ptrs: Record<string, string>; objs: Record<string, string>; heap?: HeapSnap }
@@ -1178,6 +1202,8 @@ export interface RunOptions {
    * la clase del método, sin enlace dinámico: lo que hace C++ cuando el método de la base no es virtual
    */
   staticSelf?: boolean;
+  /** trampa (0.72.0): los métodos sin virtual (StructDef.nv) se enlazan dinámicamente, como en Java y Python */
+  allVirtual?: boolean;
   /** datos que se escriben en el teclado, en orden: cada Leer (read) toma el siguiente */
   input?: number[];
   /** archivos que ya existen al empezar (0.65.0): nombre → contenido */
@@ -1221,6 +1247,8 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   // Objetos (estructuras) de la función actual: cada uno es la lista de sus campos. Un apuntador o referencia
   // (optr) es el mismo arreglo que su objeto; una copia es otro. `self`: el objeto del método actual.
   let objs = new Map<string, Q[]>(), otype = new Map<string, string>(), optrs = new Set<string>(), sarrs = new Map<string, Q[][]>();
+  /** Arreglos de referencias (0.72.0): se guardan en sarrs, pero sus elementos son los objetos de otras variables. */
+  const rarrs = new Set<string>();
   let self: { obj: Q[]; st: string; rt?: string } | null = null;
   // Objetos creados con un constructor (0.68.0): los campos a los que todavía no se les dio valor. NULLOBJ: lo que
   // guarda una variable de oset que no se refiere a ningún objeto.
@@ -1475,6 +1503,12 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       if (stOf(self!.st).base !== o.obj) bad(`${o.obj} no es la base de ${self!.st}`);
       return { obj: self!.obj, st: o.obj };
     }
+    if (o.via === 'ref' && o.i) {
+      // Arreglo de referencias (0.72.0): el elemento es el mismo objeto que la variable.
+      if (!rarrs.has(o.obj)) bad(`${o.obj} no es un arreglo de referencias`);
+      const g = sarrs.get(o.obj)!;
+      return { obj: g[index(o.i, g.length, 'rango')], st: otype.get(o.obj)! };
+    }
     if (o.via === 'ref') {
       const x = objs.get(o.obj) ?? bad(`objeto sin declarar: ${o.obj}`);
       if (!optrs.has(o.obj)) bad(`${o.obj} no es una referencia`);
@@ -1678,7 +1712,9 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     // métodos redefinidos son virtual), salvo con super, que usa la versión de la base. Con `staticSelf` (la trampa
     // de C++ sin virtual), desde la clase con que se declaró la variable (o la del método, para this).
     const runtime = me0 ? (recv!.via === 'self' || recv!.via === 'super' ? self!.rt ?? self!.st : rtOf(me0)) : '';
-    const from = !me0 || isCtor ? '' : recv!.via === 'super' || opts.staticSelf ? me0.st : runtime;
+    // Polimorfismo en C++ (0.72.0): un método que la clase de la variable recibe sin virtual (nv) también se busca desde ella.
+    const nvAt = (st: string) => { const d = chainOf(st, structs).find(x => (x.methods ?? []).some(m => m.name === name)); return !!d?.nv?.includes(name); };
+    const from = !me0 || isCtor ? '' : recv!.via === 'super' || opts.staticSelf || (!opts.allVirtual && nvAt(me0.st)) ? me0.st : runtime;
     let owner = me0?.st ?? '';
     const f = me0 ? (isCtor ? stOf(me0.st).ctor! : (() => {
       for (const d of chainOf(from, structs)) { const m = (d.methods ?? []).find(x => x.name === name); if (m) { owner = d.name; return m; } }
@@ -1703,9 +1739,19 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         const want = t === 'S' ? 'sval' : 'sref';
         if (a.k !== want) bad(`${name}: el argumento ${i + 1} es una estructura ${t === 'S' ? 'por valor' : 'por referencia'}`);
         const r = resolve((a as { o: ORef }).o);
-        if (!isSubclass(rtOf(r), f.params[i].st!, structs)) bad(`${name}: el argumento ${i + 1} es de otro tipo`);
-        if (t === 'S') return { sobj: opts.shareStructs ? r.obj : r.obj.slice(), src: r.obj, jcopy: (a as { jcopy: boolean }).jcopy, st: r.st };
-        return { sobj: opts.copyStructs ? r.obj.slice() : r.obj, src: r.obj, jcopy: true, st: r.st };
+        const pst = f.params[i].st!;
+        if (!isSubclass(rtOf(r), pst, structs)) bad(`${name}: el argumento ${i + 1} es de otro tipo`);
+        // Dentro de la función, el parámetro es de la clase que dice (la variable puede ser de una hija, 0.72.0). Por
+        // valor, C++ copia solo la parte de esa clase (el objeto «se rebana»: es de la base y usa sus métodos).
+        if (t === 'S') {
+          if (opts.shareStructs) return { sobj: r.obj, src: r.obj, jcopy: (a as { jcopy: boolean }).jcopy, st: pst };
+          const sliced = rtOf(r) !== pst;
+          const o = sliced ? r.obj.slice(0, stOf(pst).fields.length) : r.obj.slice();
+          rtype.set(o, sliced ? pst : rtOf(r));
+          return { sobj: o, src: r.obj, jcopy: (a as { jcopy: boolean }).jcopy, st: pst };
+        }
+        if (opts.copyStructs) { const o = r.obj.slice(); rtype.set(o, rtOf(r)); return { sobj: o, src: r.obj, jcopy: true, st: pst }; }
+        return { sobj: r.obj, src: r.obj, jcopy: true, st: pst };
       }
       if (t === 'S[]') {
         const g = sarrs.get(ref(i)) ?? bad(`arreglo de estructuras sin declarar: ${ref(i)}`);
@@ -1753,12 +1799,13 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       else if (p.t === 'P') env.set(p.name, x as Val);
       else store(p.name, x as Val);
     });
-    const shown = vals.map((x, i) => f.params[i].t === 'P' ? chainText((x as { p: number | null }).p) : f.params[i].t === 'S' || f.params[i].t === 'S&' ? objText(f.params[i].st!, (x as unknown as SArg).src)
+    const shown = vals.map((x, i) => f.params[i].t === 'P' ? chainText((x as { p: number | null }).p) : f.params[i].t === 'S' || f.params[i].t === 'S&' ? objText(rtype.get((x as unknown as SArg).src) ?? f.params[i].st!, (x as unknown as SArg).src)
       : f.params[i].t === 'S[]' ? `{${(x as unknown as { sarr: Q[][] }).sarr.map(o => objText(f.params[i].st!, o)).join(', ')}}`
       : f.params[i].t === 'int&' ? `${(args[i] as { name: string }).name} (vale ${(x as Q[])[0].n})` : (Array.isArray(x) ? (Array.isArray(x[0]) ? matText(x as Q[][]) : arrText(x as Q[])) : typeof x === 'string' ? `"${x}"` : x as Val));
     // Con herencia (0.71.0), una llamada dentro de un método dice de qué clase es la versión que se usa (Cuenta::retira).
     const hierSelf = !!recv && recv.via === 'self' && !isCtor && [...structs.values()].some(d => d.base);
-    const row: CallRow = { depth, f: hierSelf ? `${owner}::${name}` : recv && recv.via !== 'self' && !isCtor ? `${recv.obj}${recv.i ? '[…]' : ''}${recv.via === 'super' ? '::' : '.'}${name}` : name, args: shown, ret: null, outBefore: out, outAfter: '' };
+    const methInfo = me0 && !isCtor && [...structs.values()].some(d => d.base) ? { meth: { m: name, owner, sup: recv!.via === 'super' } } : {};
+    const row: CallRow = { ...methInfo, depth, f: hierSelf ? `${owner}::${name}` : recv && recv.via !== 'self' && !isCtor ? `${recv.obj}${recv.i ? '[…]' : ''}${recv.via === 'super' ? '::' : '.'}${name}` : name, args: shown, ret: null, outBefore: out, outAfter: '' };
     calls.push(row);
     if (hook) hook({ k: 'call', f, label: `${row.f}(${shown.map(x => (typeof x === 'string' ? x : valStr(x))).join(', ')})` }, stackNow, out, heapView, filesNow);
     const fl = exec(f.body);
@@ -1827,6 +1874,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       }
       for (const [n, x] of st.strs) vars.push({ name: n, kind: 'str', text: x === UNSET ? '?' : `"${x}"` });
       for (const [n, g] of st.sarrs) {
+        if (rarrs.has(n)) continue;
         if (owner.has(g)) { vars.push(ref(n, g, at)); continue; }
         owner.set(g, { name: n, at });
         g.forEach((o, i) => owner.set(o, { name: `${n}[${i}]`, at }));
@@ -1840,6 +1888,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         const fs = stOf(st.otype.get(n)!).fields;
         vars.push({ name: n, kind: 'obj', text: '', fields: o.map((q, i) => [fs[i], unsetF.get(o)?.has(i) ? '?' : q.n.toString()]) });
       }
+      for (const [n, g] of st.sarrs) if (rarrs.has(n)) vars.push({ name: n, kind: 'val', text: `{${g.map(o => `→ ${owner.get(o)?.name ?? '?'}`).join(', ')}}` });
       if (st.self) { const sn = stOf(st.self.st).self; vars.unshift({ ...ref('this', st.self.obj, at), ...(sn ? { cName: sn } : {}) }); }
       return { fn, vars };
     });
@@ -2127,6 +2176,18 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           objs.set(s.name, to);
           break;
         }
+        case 'rarr': {
+          newObjName(s.name);
+          const g = s.to.map(t => {
+            if (optrs.has(t) || !objs.has(t)) bad(`${t} no es un objeto`);
+            const o = objs.get(t)!;
+            if (!isSubclass(rtype.get(o) ?? otype.get(t)!, s.st, structs)) bad('referencia a un objeto de otro tipo');
+            holdAlias(o);
+            return o;
+          });
+          sarrs.set(s.name, g); otype.set(s.name, s.st); rarrs.add(s.name);
+          break;
+        }
         case 'pdecl': {
           if (s.init) { const e = s.init; pstore(s.name, evRoot(() => pev(e))); } else env.delete(s.name);
           break;
@@ -2265,14 +2326,14 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     const named = [...arrs].filter(([n]) => !ptrs.has(n));
     const target = (o: Q[]) => {
       for (const [n, x] of objs) if (x === o && !optrs.has(n)) return n;
-      for (const [n, g] of sarrs) { const i = g.indexOf(o); if (i >= 0) return `${n}[${i}]`; }
+      for (const [n, g] of sarrs) { if (rarrs.has(n)) continue; const i = g.indexOf(o); if (i >= 0) return `${n}[${i}]`; }
       return '?';
     };
     return {
       boxes: Object.fromEntries([...boxes].map(n => [n, Number(arrs.get(n)![0].n)])),
       ptrs: Object.fromEntries([...ptrs].map(n => [n, named.find(([, a]) => a === arrs.get(n))?.[0] ?? '?'])),
       objs: Object.fromEntries([
-        ...[...sarrs].flatMap(([n, g]) => g.map((o, i) => [`${n}[${i}]`, `{${o.map(q => q.n).join(', ')}}`])),
+        ...[...sarrs].flatMap(([n, g]) => (rarrs.has(n) ? [[n, `{${g.map(o => `→ ${target(o)}`).join(', ')}}`]] : g.map((o, i) => [`${n}[${i}]`, `{${o.map(q => q.n).join(', ')}}`]))),
         ...[...objs].map(([n, o]) => [n, o === NULLOBJ ? 'null' : optrs.has(n) ? `→ ${target(o)}` : `{${o.map((q, i) => (unsetF.get(o)?.has(i) ? '?' : q.n)).join(', ')}}`]),
       ]),
       ...(heapProg ? { heap: heapNow() } : {}),

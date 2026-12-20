@@ -2118,6 +2118,21 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'La hija vuelve a definir (redefine o sobrescribe) un método de la base: para sus objetos se usa su versión. El método se busca en la clase del objeto, aunque la llamada esté escrita en la base (enlace dinámico). En C++ el método de la base debe ser virtual (en la hija se marca override); en Java se marca @Override; en Python basta con definirlo.',
     textPattern: /\bredefin\w*|\bsobrescrib\w*|@Override|\bvirtual\b|\benlace dinámico\b/,
   },
+  {
+    id: 'pv-poly', section: 'polymorphism', tex: R`\texttt{Cuenta *cs[] = \{\&a, \&b\};}`, name: 'Polimorfismo',
+    meaning: 'Una variable, un parámetro o un elemento de un arreglo del tipo de la base puede referirse a un objeto de una hija; al llamar un método con ella se usa la versión de la clase del objeto. En C++ se escribe con apuntadores o referencias (Cuenta *p = &b; Cuenta &x); en Java (Cuenta p = b;) y Python (p = b) toda variable de un objeto ya es una referencia.',
+    textPattern: /\bpolimorfismo\b|\barreglo de referencias\b|\breferencias? a la base\b/,
+  },
+  {
+    id: 'pv-virtual', section: 'polymorphism', tex: R`\texttt{virtual}`, name: 'Método virtual (C++)',
+    meaning: 'En C++ solo un método declarado virtual en la base se busca en la clase del objeto (enlace dinámico) al llamarlo con un apuntador o una referencia. Sin virtual se usa la versión de la clase de la variable, aunque el objeto sea de una hija; la de la hija solo la oculta. En Java y Python todos los métodos se comportan como virtuales.',
+    textPattern: /\bvirtual\b|\bsin virtual\b/,
+  },
+  {
+    id: 'pv-slicing', section: 'polymorphism', tex: R`\texttt{void f(Cuenta x)}`, name: 'Copia rebanada (C++)',
+    meaning: 'En C++, un objeto de una hija que se pasa por valor a un parámetro de la base (o se asigna a una variable de la base) se copia solo con los atributos de la base: la copia es un objeto de la base, usa sus métodos y sus cambios no le llegan al original. Con Cuenta &x (o un apuntador) no hay copia. En Java y Python no pasa: los objetos se pasan por referencia.',
+    textPattern: /\bse rebana\b|\brebanad[ao]\b|\bpor valor\b/,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

@@ -23,7 +23,8 @@ import { Q } from '../src/core/numbers/rational';
 import { T as TT, treeSrc } from '../src/domain/prog2/trees';
 import { isTree, treeLayout, treeText } from '../src/domain/programming/heap-view';
 import { traceOf } from '../src/domain/programming/stepper';
-import { fn, mcall, mexec, ObjError, onew, oself, osuper, oset, rref, salias, optr, fstep } from '../src/domain/programming/lang';
+import { fn, mcall, mexec, ObjError, onew, oself, osuper, oset, rref, salias, optr, fstep, obj, rarr, relem, sref, sval } from '../src/domain/programming/lang';
+import { loop } from '../src/domain/programming/structs/lib';
 import { emitPython } from '../src/domain/programming/python';
 import { parseRust } from '../src/domain/programming/parse-rs';
 import { parsePython } from '../src/domain/programming/parse-py';
@@ -101,7 +102,7 @@ const heapErr = (p: Program) => { try { run(p); return null; } catch (e) { retur
 
 // ── Generadores ──
 const ids = GENERATORS.filter(g => (AREA_TOPICS.prog2 as readonly string[]).includes(g.topic)).map(g => g.id);
-ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write,fa-trace,fa-file,fa-errors,fa-names,fa-write,fb-trace,fb-pos,fb-errors,cl-trace,cl-state,cl-errors,en-trace,en-line,en-errors,en-write,he-trace,he-line,he-errors', 'cuarenta y dos tipos', ids);
+ok(ids.join() === 'dm-trace,dm-state,dm-errors,ll-trace,ll-ops,ll-write,sq-trace,sq-line,sq-write,sa-balance,sa-postfix,sa-queue,rl-trace,rl-line,rl-write,dv-trace,dv-back,dv-write,bt-trace,bt-line,bt-write,bs-trace,bs-line,bs-write,fa-trace,fa-file,fa-errors,fa-names,fa-write,fb-trace,fb-pos,fb-errors,cl-trace,cl-state,cl-errors,en-trace,en-line,en-errors,en-write,he-trace,he-line,he-errors,pv-trace,pv-version,pv-cpp', 'cuarenta y cinco tipos', ids);
 const ascii = (s: string) => /^[\x09\x0a\x20-\x7e]*$/.test(s);
 for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
   const tag = `${id}/${d}/${seed}`;
@@ -571,6 +572,59 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
     }
   }
   ok(kinds.size === 5, 'he-errors: las cinco clases aparecen', [...kinds]);
+}
+
+// ── Polimorfismo (0.72.0): arreglos de referencias, virtual, copias rebanadas y pv-trace, pv-version, pv-cpp ──
+{
+  const C = oself('c');
+  const Cuenta = (nv: boolean) => ({
+    name: 'Cuenta', fields: ['saldo'], cls: true, self: 'c', prot: true, ...(nv ? { nv: ['valor'] } : {}),
+    ctor: fn('Cuenta', 'void', [['int', 's']], [fset(C, 'saldo', v('s'))]),
+    methods: [fn('valor', 'int', [], [ret(fld(C, 'saldo'))]), fn('suma', 'void', [['int', 'm']], [fset(C, 'saldo', v('m'), '+=')])],
+  });
+  const Ahorro = {
+    name: 'Ahorro', base: 'Cuenta', fields: ['saldo', 'extra'], cls: true, self: 'c', priv: true,
+    ctor: fn('Ahorro', 'void', [['int', 's'], ['int', 'e']], [mexec(osuper('Cuenta'), 'Cuenta', v('s')), fset(C, 'extra', v('e'))]),
+    methods: [fn('valor', 'int', [], [ret(bin('+', mcall(osuper('Cuenta'), 'valor'), fld(C, 'extra')))])],
+  };
+  const informe = fn('informe', 'void', [['S&', 'x', 'Cuenta']], [mexec(optr('x'), 'suma', int(1)), print(true, mcall(optr('x'), 'valor'))]);
+  const copia = fn('copia', 'void', [['S', 'x', 'Cuenta']], [mexec(obj('x'), 'suma', int(100)), print(true, mcall(obj('x'), 'valor'))]);
+  const main: Stmt[] = [onew('Cuenta', 'a', int(5)), onew('Ahorro', 'b', int(10), int(3)),
+    { k: 'exec', f: 'informe', args: [sref(obj('b'))] } as Stmt, { k: 'exec', f: 'copia', args: [sval(obj('b'), 'Cuenta', true)] } as Stmt,
+    oset('Cuenta', 'p', 'b'), print(true, mcall(rref('p'), 'valor')),
+    rarr('Cuenta', 'cs', ['a', 'b']), loop('i', int(0), '<', int(2), [mexec(relem('cs', v('i')), 'suma', int(2)), print(true, mcall(relem('cs', v('i')), 'valor'))]),
+    print(true, mcall(obj('b'), 'valor'))];
+  const pv: Program = { structs: [Cuenta(false), Ahorro], funcs: [informe, copia], main };
+  const pn: Program = { structs: [Cuenta(true), Ahorro], funcs: [informe, copia], main };
+  ok(run(pv).out === '14\n111\n14\n7\n16\n16\n', 'polimorfismo: referencia, copia rebanada, variable y arreglo de la base', run(pv).out);
+  ok(run(pn).out === '11\n111\n11\n7\n13\n16\n', 'polimorfismo: sin virtual, la versión de la variable', run(pn).out);
+  ok(run(pn, { allVirtual: true }).out === run(pv).out, 'polimorfismo: allVirtual es como con virtual');
+  ok(run(pv, { staticSelf: true }).out === run(pn).out, 'polimorfismo: staticSelf es como sin virtual');
+  const r = run(pv);
+  ok(r.mem.at(-1)!.objs.cs === '{→ a, → b}' && r.mem.at(-1)!.objs.b === '{13, 3}', 'polimorfismo: el arreglo guarda referencias, no copias', r.mem.at(-1));
+  ok(r.calls.some(x => x.meth?.owner === 'Ahorro' && x.f.startsWith('cs')) && r.calls.some(x => x.meth?.owner === 'Cuenta' && x.meth.sup), 'polimorfismo: la versión de cada llamada', r.calls.map(x => x.meth));
+  const lv = listingOf(pv), ln = listingOf(pn);
+  ok(/virtual int valor\(\)/.test(lv.cpp) && /int valor\(\) override/.test(lv.cpp) && !/virtual void suma/.test(lv.cpp), 'polimorfismo: virtual solo en los redefinidos', lv.cpp);
+  ok(!/virtual|override/.test(ln.cpp), 'polimorfismo: sin virtual ni override (nv)', ln.cpp);
+  ok(/Cuenta \*cs\[\] = \{&a, &b\};/.test(lv.cpp) && /cs\[i\]->suma\(2\);/.test(lv.cpp) && /void copia\(Cuenta x\)/.test(lv.cpp) && /Cuenta \*p = &b;/.test(lv.cpp), 'polimorfismo: C++ con apuntadores y el parámetro por valor', lv.cpp);
+  ok(/Cuenta\[\] cs = \{a, b\};/.test(lv.java ?? '') && /cs\[i\]\.suma\(2\);/.test(lv.java ?? ''), 'polimorfismo: Java con un arreglo de la base', lv.java);
+  ok(/^cs = \[a, b\]$/m.test(lv.py ?? '') && /cs\[i\]\.suma\(2\)/.test(lv.py ?? ''), 'polimorfismo: Python con una lista', lv.py);
+  let bad: unknown = null;
+  try { run({ ...pv, main: [onew('Cuenta', 'a', int(5)), rarr('Ahorro', 'cs', ['a'])] }); } catch (e) { bad = e; }
+  ok(bad !== null, 'polimorfismo: un arreglo de la hija no guarda objetos de la base', String(bad));
+  // Generadores.
+  for (const id of ['pv-trace', 'pv-version', 'pv-cpp']) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= N; seed++) {
+    const tag = `${id}/${d}/${seed}`;
+    const e = makeExercise(id, d, seed);
+    ok(/no tiene clases ni herencia/.test(e.code!.noC ?? '') && /no tiene herencia/.test(e.code!.noRs ?? ''), `sin C ni Rust ${tag}`, e.code!.noC);
+    if (id === 'pv-cpp') ok(e.code!.java === undefined && /es de C\+\+/.test(e.code!.noJava ?? '') && e.code!.py === undefined && /es de C\+\+/.test(e.code!.noPy ?? ''), `pv-cpp solo en C++ ${tag}`);
+    else ok(e.code!.java !== undefined && e.code!.py !== undefined, `con Java y Python ${tag}`);
+    ok(/ : public /.test(e.code!.cpp) && /&\w+\b|\w+ \*\w+|\w+Copia\((Cuenta|Empleado|Contador) x/.test(e.code!.cpp), `hay una referencia a la base (o un parámetro por valor) ${tag}`);
+    if (e.answer.kind === 'choice') {
+      const labels = e.answer.options.map(o => o.label);
+      ok(new Set(labels).size === labels.length && labels.length === 4, `opciones distintas ${tag}`, labels);
+    } else ok(e.answer.kind === 'output' && (e.answer.traps ?? []).length > 0, `con trampas ${tag}`);
+  }
 }
 
 // ── Escritura de clases (0.70.0): el analizador de cada lenguaje, la verificación y en-write ──

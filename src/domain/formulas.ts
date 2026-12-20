@@ -436,6 +436,12 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     c('Redefinir un método', 'int retira(int m) override {\n  if (retiros == limite) {\n    return 0;\n  }\n  int r = Cuenta::retira(m);  // super.retira(m)\n  retiros += r;\n  return r;\n}'),
     t('protected y enlace dinámico', 'Un atributo protegido (protected; en Python, self._saldo) lo usan la clase y sus hijas; uno privado, solo la clase. Un método se busca en la clase del objeto: si la base llama a retira() y el objeto es de la hija, se usa el de la hija (en C++, si es virtual).'),
   ],
+  polymorphism: [
+    t('Polimorfismo', 'Una variable, un parámetro o un elemento de un arreglo del tipo de la base puede referirse a un objeto de una hija. Al llamar un método con ella se usa la versión de la clase del objeto, no la de la variable (enlace dinámico).'),
+    c('Arreglo de la base', 'Cuenta *cs[] = {&a, &b, &c};   // Java: Cuenta[] cs = {a, b, c};\nfor (int i = 0; i < 3; i++) {   // Python: cs = [a, b, c]\n    cs[i]->retira(50);          // la versión de la clase de cada objeto\n}'),
+    c('Función con la base', 'void cobra(Cuenta &x, int m) {   // Java: static void cobra(Cuenta x, int m)\n    x.retira(m);                  // Python: def cobra(x, m):\n}'),
+    t('En C++: virtual y copias', 'Solo con apuntadores o referencias y si el método de la base es virtual hay enlace dinámico; sin virtual se usa la versión de la clase de la variable. Un objeto pasado por valor (Cuenta x) se copia sin la parte de la hija: es un Cuenta. En Java y Python todos los métodos son dinámicos y los objetos no se copian al pasarlos.'),
+  ],
 
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [

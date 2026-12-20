@@ -830,6 +830,7 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
     case 'mexec': return line(`${rs({ k: 'mcall', o: s.o, m: s.m, args: s.args })};`);
     case 'onew': return line(`let ${mutKw(s.name)}${s.name} = ${s.st}::new(${s.args.map(a => conv('int', a)).join(', ')});`);
     case 'oset': return no(NO_NULL);
+    case 'rarr': return no(NO_INHERIT);
   }
 }
 

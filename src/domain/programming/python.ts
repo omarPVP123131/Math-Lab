@@ -326,6 +326,7 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
     case 'mexec': return line(callPy(s.o, s.m, s.args));
     case 'onew': return line(`${s.name} = ${s.st}(${s.args.map(py).join(', ')})`);
     case 'oset': return line(`${s.name} = ${s.to ?? 'None'}`);
+    case 'rarr': return line(`${s.name} = [${s.to.join(', ')}]`);
     case 'pdecl': return line(`${s.name} = ${s.init ? pyP(s.init) : 'None'}`);
     case 'pset': return line(`${s.name} = ${pyP(s.e)}`);
     case 'lset': return line(`${pyP(s.p)}.${s.f} = ${pyP(s.e)}`);
