@@ -8,7 +8,7 @@
 // una lista de un elemento (a[0]), un apuntador a un arreglo es otro nombre de la misma lista y un objeto
 // se maneja por referencia (una copia se crea con el constructor).
 import { markAs, markFirst, mk, mkc } from './marks';
-import { concreteOf, decStr, declTypes, funcTypes, NO_BINARY, ownFields, strVars, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
+import { concreteOf, decStr, declTypes, funcTypes, NO_BINARY, ownFields, readsExc, strVars, tryBodies, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
 
 /** El programa no tiene una versión en Python con el mismo significado; `message` dice por qué. */
 export class NoPython extends Error {}
@@ -182,6 +182,7 @@ function assigned(body: Stmt[], out = new Set<string>()): Set<string> {
     if (s.k === 'feach') { s.names.forEach(n => out.add(n)); assigned(s.body, out); }
     if (s.k === 'for') { if (s.init) assigned([s.init], out); if (s.upd) assigned([s.upd], out); assigned(s.body, out); }
     if (s.k === 'switch') s.cases.forEach(c => assigned(c.body, out));
+    if (s.k === 'try') tryBodies(s).forEach(b => assigned(b, out));
   }
   return out;
 }
@@ -332,6 +333,15 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
     case 'lset': return line(`${pyP(s.p)}.${s.f} = ${pyP(s.e)}`);
     case 'nset': return line(assign(`${pyP(s.p)}.${s.f}`, 'int', s.op, s.e));
     case 'free': return [];
+    // Excepciones (0.75.0): raise, try / except / finally; «as e» solo si se usa el mensaje.
+    case 'throw': return line(`raise ${s.ex}()`);
+    case 'rethrow': return line('raise');
+    case 'pexc': return line(s.pre ? `print(f"${pyStr(s.pre).replace(/[{}]/g, m => m + m)}{${s.v}}")` : `print(${s.v})`);
+    case 'try': return [
+      `${ind}try:`, ...block(s.body, ind + I, loop),
+      ...s.catches.flatMap(c => [`${mk(c)}${ind}except ${c.ex ?? 'Exception'}${readsExc(c.body, c.v) ? ` as ${c.v}` : ''}:`, ...block(c.body, ind + I, loop)]),
+      ...(s.fin ? [`${mk(s.fin)}${ind}finally:`, ...block(s.fin, ind + I, loop)] : []),
+    ];
   }
 }
 
@@ -405,7 +415,9 @@ export function emitPython(p: Program, full = true): string {
   STRUCTS = new Map((p.structs ?? []).map(d => [d.name, d]));
   // Atributos privados (self.__x) y, con herencia (0.71.0), protegidos (self._x), según la clase que los declara.
   PRIV = new Map((p.structs ?? []).filter(d => d.priv || d.prot).flatMap(d => ownFields(d, STRUCTS).map(f => [f, d.priv ? '__' : '_'] as [string, string])));
-  const classes = (p.structs ?? []).flatMap(classLines);
+  // Clases de excepción (0.75.0): heredan de Exception (o de otra de ellas) y su mensaje es __str__.
+  const excs = (p.excs ?? []).flatMap(x => [`class ${x.name}(${x.base ?? 'Exception'}):`, `${I}def __str__(self):`, `${I}${I}return "${pyStr(x.msg)}"`, '', '']);
+  const classes = [...excs, ...(p.structs ?? []).flatMap(classLines)];
   const funcs = p.funcs.flatMap(f => [...funcLines(f, ''), '', '']);
   ENV = declTypes(p.main);
   const main = block(p.main, '', null);

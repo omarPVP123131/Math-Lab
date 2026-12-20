@@ -50,9 +50,38 @@ trait o que crea un valor del trait no tiene versión en Rust, y la pestaña exp
 comprueban con g++, Java, Python y rustc (los que no compilan, porque no compilan; los demás, con la salida del
 intérprete).
 
+### Unidad 2. Excepciones (0.75.0)
+2. **Excepciones** (`exceptions`). Tres familias, cada una con una base y dos hijas, y una función que las lanza:
+   `ErrorBanco` (`MontoInvalido`, `SaldoInsuficiente`; `retira(saldo, monto)`), `ErrorInventario` (`CantidadInvalida`,
+   `SinEspacio`; `agrega(hay, n)`, hasta 50 piezas) y `ErrorNota` (`NotaNegativa`, `NotaAlta`; `suma(total, nota)`).
+   - *Rastreo con excepciones* (`ex-trace`): qué imprime un programa con un `try` y dos llamadas (básico), un `try`
+     dentro de un ciclo con dos `catch` (normal), una función sin `try` entre `main` y la que lanza (intermedio) y una
+     función que atrapa una excepción, vuelve a lanzar la otra y tiene `finally` (difícil). Las trampas: seguir como
+     si nada después del `throw`, terminar en el `catch`, olvidar el `finally` y no volver a lanzar.
+   - *¿Qué catch la atrapa?* (`ex-catch`): el bloque que atrapa la excepción de una llamada, o ninguno: uno o dos
+     `catch` en `main` (básico), dos o tres con el de cualquier excepción (normal), también uno en la función de en
+     medio (intermedio), con `finally` (difícil). La solución revisa cada `catch` en orden en una tabla.
+   - *Errores con excepciones* (`ex-errors`): falta un `catch` (el programa se detiene), el `try` encierra todo el
+     ciclo, o el `catch` de la base va antes que el de la hija (en Java no compila); o ninguno.
+
+| | Clase | Lanzar | Atrapar | Volver a lanzar | finally |
+|---|---|---|---|---|---|
+| C++ | `: public exception`, `what()` | `throw X();` | `catch (const X &e)` | `throw;` | no hay: `catch (...) { …; throw; }` |
+| Java | `extends RuntimeException`, `getMessage()` | `throw new X();` | `catch (X e)` | `throw e;` | `finally` |
+| Python | `(Exception)`, `__str__` | `raise X()` | `except X as e:` | `raise` | `finally:` |
+| Rust | — | `Err(...)` | `match` | `?` | — |
+| C | — | un código de error | `if` después de cada llamada | — | — |
+
+El intérprete usa el primer `catch` que coincide (la clase o una de sus bases), saca la excepción de las funciones
+hasta que alguien la atrapa y, si nadie lo hace, detiene el programa con lo que ya imprimió. Rechaza un `catch` que
+nunca se usa (en Java no compila; C++ y Python lo aceptan, y `ex-errors` lo ejecuta con `lateCatch`), un `try` sin
+`catch` ni `finally` y `return`/`break`/`continue` dentro de un `try` con `finally`. En C++ el `finally` se escribe dos
+veces; el intérprete ejecuta en el camino de la excepción una copia (`finEsc`), para que el rastreo marque la línea
+correcta. Las excepciones de Java heredan de `RuntimeException` para no declararlas con `throws`. Rust no tiene
+excepciones (`Result`) y C tampoco: sus pestañas lo explican. Todos los programas se comprueban con g++, Java y
+Python, también los que se detienen (con la salida de antes de la excepción).
+
 ### Próximas unidades (orientación a objetos)
-- **Excepciones:** lanzar y atrapar (`throw`/`try`/`catch`, `raise`/`except`), excepciones propias, `finally`; en Rust,
-  `Result` y `?`; en C, códigos de error.
 - **Genéricos y plantillas:** `template<typename T>`, `class Caja<T>`, `def f(x: T)` con tipos, `fn f<T>`.
 - **Colecciones:** `vector`, `ArrayList`, `list`, `Vec`; mapas y conjuntos (`map`, `HashMap`, `dict`, `set`).
 - **Patrones de diseño:** los básicos (estrategia, fábrica, observador) con las interfaces de la Unidad 1.

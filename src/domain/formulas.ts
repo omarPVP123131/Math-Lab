@@ -451,6 +451,14 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Instanciar', 'new Figura() no compila en Java ni en C++ (Figura a; tampoco); en Python da TypeError: Can\'t instantiate abstract class. Una variable, un parámetro o un arreglo de tipo Figura sí se puede declarar: se refiere a objetos de las clases que la implementan.'),
     t('Rust y C', 'Rust no tiene clases abstractas: un trait solo tiene firmas (y quizá versiones por omisión), sin atributos; impl Figura for Cuadrado debe definir todos sus métodos, y &dyn Figura se refiere a cualquier estructura que lo implementa. C no tiene clases.'),
   ],
+  exceptions: [
+    c('Lanzar', 'if (monto > saldo) {\n    throw SaldoInsuficiente();       // Java: throw new SaldoInsuficiente();\n}                                    // Python: raise SaldoInsuficiente()'),
+    c('Atrapar', 'try {\n    saldo = retira(saldo, 80);\n} catch (const SaldoInsuficiente &e) {   // Java: catch (SaldoInsuficiente e)\n    cout << e.what() << endl;           // Python: except SaldoInsuficiente as e:\n} catch (const ErrorBanco &e) {          // la base atrapa a todas sus hijas\n    cout << "error" << endl;\n}'),
+    t('Qué catch la atrapa', 'Al lanzarse, la función deja de ejecutarse (no llega a su return). Se revisan los catch del try más cercano, en orden: atrapa el primero cuya clase es la de la excepción o una de sus bases. Si ninguno coincide, la función termina y se busca en la que la llamó; si nadie la atrapa, el programa se detiene. El catch de la hija va antes que el de la base (en Java, al revés no compila).'),
+    t('finally y throw;', 'finally (Java, Python) se ejecuta siempre al salir del try: sin excepción, con una atrapada y con una que sigue hacia afuera; C++ no lo tiene. Dentro de un catch, throw; (C++), throw e; (Java) o raise (Python) vuelve a lanzar la misma excepción.'),
+    t('Clases de excepción', 'Heredan de exception (C++, redefinen what()), de RuntimeException (Java: así no hace falta declararlas con throws; redefinen getMessage()) o de Exception (Python, __str__). Un catch de cualquier excepción: catch (const exception &e), catch (Exception e), except Exception.'),
+    t('Rust y C', 'Rust no tiene excepciones: una función que puede fallar regresa Result<T, E> (Ok o Err); match decide qué hacer y ? pasa el error a quien la llamó. C tampoco: se regresa un código de error y quien llama lo revisa.'),
+  ],
 
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [

@@ -2,11 +2,18 @@
 // clase abstracta ni de una hija a la que le falta un método; la nieta que lo completa sí), los listados (virtual
 // puro en C++, interface/abstract en Java, ABC en Python, trait en Rust) y los tres generadores: respuestas
 // coherentes, listados en ASCII, la opción correcta de ab-can y el error de ab-errors.
+// Excepciones (0.75.0): throw / try / catch / finally en el intérprete (el primer catch que coincide, la herencia, volver a
+// lanzar, la excepción que nadie atrapa), los listados de C++, Java y Python, Rust que lo explica, el rastreo y los
+// generadores ex-trace, ex-catch y ex-errors.
 import { bin, decl, fld, fn, fset, isAbstract, listingOf, mcall, missingAbs, obj, ObjError, oself, oset, osuper, mexec, print, rarr, relem, ret, rref, run, sref, type Program, type Stmt, type StructDef } from '../src/domain/programming/lang';
 import { k, loop } from '../src/domain/programming/structs/lib';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
 import { AREA_TOPICS, AREA_UNITS, AREA_LABEL, AREA_SLUG, type Difficulty } from '../src/domain/types';
 import { _test } from '../src/domain/prog3/abstract';
+import { at, call, ctch, InvalidProgram, pexc, rethrow, set, thr, tryS, Uncaught, type ExcDef } from '../src/domain/programming/lang';
+import { iff } from '../src/domain/programming/structs/lib';
+import { NO_EXC } from '../src/domain/programming/rust';
+import { traceOf } from '../src/domain/programming/stepper';
 import { emitRust, NoRust } from '../src/domain/programming/rust';
 import { emitPython } from '../src/domain/programming/python';
 
@@ -17,9 +24,9 @@ const v = (name: string) => ({ k: 'var', name } as const);
 
 // ── La materia ──
 ok(AREA_LABEL.prog3 === 'Programación 3' && AREA_SLUG.prog3 === 'programacion-3', 'nombre y dirección de Programación 3');
-ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract']), 'temas de Programación 3');
+ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions']), 'temas de Programación 3');
 ok(AREA_UNITS.prog3.flatMap(u => u.topics).join() === AREA_TOPICS.prog3.join(), 'las unidades cubren los temas');
-ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors', 'tipos de Programación 3 en orden');
+ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors', 'tipos de Programación 3 en orden');
 
 // ── Intérprete ──
 const S = oself('f');
@@ -132,6 +139,102 @@ for (let s = 1; s <= N * 2; s++) {
   ok(label.startsWith('No tiene errores') ? ex.steps.length > 0 : ex.steps.some(st => st.code), `ab-errors/${s}: el programa corregido en la solución`);
 }
 ok(kinds.size === 4, 'ab-errors: aparecen los cuatro casos', [...kinds]);
+
+// ── Excepciones (0.75.0) ──
+{
+  const excs: ExcDef[] = [{ name: 'ErrorBanco', msg: 'error en la cuenta' }, { name: 'MontoInvalido', base: 'ErrorBanco', msg: 'monto incorrecto' }, { name: 'SaldoInsuficiente', base: 'ErrorBanco', msg: 'saldo insuficiente' }];
+  const retira = fn('retira', 'int', [['int', 's'], ['int', 'm']], [iff(bin('<=', v('m'), k(0)), [thr('MontoInvalido')]), iff(bin('>', v('m'), v('s')), [thr('SaldoInsuficiente')]), ret(bin('-', v('s'), v('m')))]);
+  const intenta = fn('intenta', 'int', [['int', 's'], ['int', 'm']], [
+    tryS([set('s', call('retira', v('s'), v('m'))), print(true, 'ok ', v('m'))], [ctch('MontoInvalido', [print(true, 'invalido ', v('m'))]), ctch('ErrorBanco', [pexc('se pasa: '), rethrow()])], [print(true, 'fin ', v('m'))]),
+    ret(v('s')),
+  ]);
+  const body = (ms: number[], tail: Stmt[] = []): Program => ({ excs, funcs: [retira, intenta], main: [
+    { k: 'arr', name: 'ms', init: ms } as Stmt, decl('int', ['s', k(100)]),
+    loop('i', k(0), '<', k(ms.length), [tryS([set('s', call('intenta', v('s'), at('ms', v('i'))))], [ctch(null, [pexc('main: ')])])]),
+    print(true, 's = ', v('s')), ...tail,
+  ] });
+  const P = body([30, -5, 200, 20]);
+  const want = 'ok 30\nfin 30\ninvalido -5\nfin -5\nse pasa: saldo insuficiente\nfin 200\nmain: saldo insuficiente\nok 20\nfin 20\ns = 50\n';
+  ok(run(P).out === want, 'excepciones: catch de la hija, de la base, throw; y finally', run(P).out);
+  const calls = run(P).calls;
+  ok(calls.some(r => r.thrown === 'SaldoInsuficiente' && r.f === 'intenta'), 'la tabla de llamadas dice qué excepción lanza cada una', calls);
+  // La que nadie atrapa: Uncaught con lo que imprimió antes.
+  const U = body([30], [set('s', call('retira', v('s'), k(500))), print(true, 'no llega')]);
+  let u: Uncaught | null = null;
+  try { run(U); } catch (e) { if (e instanceof Uncaught) u = e; }
+  ok(u?.ex === 'SaldoInsuficiente' && u.out === 'ok 30\nfin 30\ns = 70\n', 'la excepción que nadie atrapa detiene el programa', u && { ex: u.ex, out: u.out });
+  // Un catch que nunca se usa: inválido, salvo con lateCatch (C++ y Python usan el primero que coincide).
+  const late: Program = { excs, funcs: [retira], main: [decl('int', ['s', k(10)]), tryS([set('s', call('retira', v('s'), k(50)))], [ctch('ErrorBanco', [print(true, 'base')]), ctch('SaldoInsuficiente', [print(true, 'hija')])])] };
+  let inval = '';
+  try { run(late); } catch (e) { if (e instanceof InvalidProgram) inval = e.message; }
+  ok(/nunca se usa/.test(inval), 'un catch después del de su base nunca se usa', inval);
+  ok(run(late, { lateCatch: true }).out === 'base\n', 'con lateCatch se usa el primero que coincide');
+  // Listados.
+  const l = listingOf(P);
+  ok(l.cpp.includes('class MontoInvalido : public ErrorBanco {') && l.cpp.includes('const char *what() const noexcept override { return "monto incorrecto"; }') && l.cpp.includes('throw SaldoInsuficiente();'), 'C++: clases de excepción y throw', l.cpp);
+  ok(l.cpp.includes('} catch (const MontoInvalido &) {') && l.cpp.includes('} catch (const ErrorBanco &e) {') && l.cpp.includes('        throw;') && l.cpp.includes('} catch (...) {') && l.cpp.includes('} catch (const exception &e) {'), 'C++: catch, throw; y el finally con catch (...)', l.cpp);
+  ok(l.java!.includes('class ErrorBanco extends RuntimeException {') && l.java!.includes('throw new MontoInvalido();') && l.java!.includes('} finally {') && l.java!.includes('throw e;') && l.java!.includes('} catch (Exception e) {'), 'Java: RuntimeException, throw new, finally', l.java);
+  ok(l.py!.includes('class ErrorBanco(Exception):') && l.py!.includes('raise MontoInvalido()') && l.py!.includes('except MontoInvalido:') && l.py!.includes('except ErrorBanco as e:') && l.py!.includes('        raise\n') && l.py!.includes('finally:'), 'Python: Exception, raise, except, finally', l.py);
+  ok(!/[^\x00-\x7f]/.test(l.cpp + l.java! + l.py!), 'listados de excepciones en ASCII');
+  ok(l.rs === undefined && !!l.noRs?.includes(NO_EXC), 'Rust explica que usa Result', l.noRs);
+  // Rastreo: en C++ el finally tiene dos lugares (dentro de catch (...) cuando sale una excepción, y después del try).
+  const t = traceOf(l)!;
+  const finLines = new Set(t.frames.filter(f => /^Imprime `fin /.test(f.note)).map(f => f.line.cpp));
+  const finJava = new Set(t.frames.filter(f => /^Imprime `fin /.test(f.note)).map(f => f.line.java));
+  ok(finLines.size === 2 && finJava.size === 1, 'rastreo: el finally en sus dos lugares de C++ y en uno de Java', { cpp: [...finLines], java: [...finJava] });
+  ok(t.frames.some(f => /se atrapa aquí/.test(f.note)) && t.frames.some(f => /Se vuelve a lanzar/.test(f.note)), 'rastreo: dónde se atrapa y dónde se vuelve a lanzar');
+  const tu = traceOf(listingOf(U))!;
+  ok(/Ninguna función atrapó `SaldoInsuficiente`/.test(tu.frames[tu.frames.length - 1].note), 'rastreo: la excepción que nadie atrapa', tu.frames[tu.frames.length - 1].note);
+  const flow = t.flows?.cpp?.find(f => f.fn === 'intenta');
+  ok(!!flow && JSON.stringify(flow).includes('¿Salió una excepción?'), 'diagrama: el rombo de la excepción que salió');
+}
+for (const id of ['ex-trace', 'ex-catch', 'ex-errors']) {
+  for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= N; s++) {
+    const ex = makeExercise(id, d, s);
+    const tag = `${id}/${d}/${s}`;
+    ok(ex.code && ex.code.noC && ex.code.c === ex.code.cpp && /excepciones/.test(ex.code.noC), `${tag}: la pestaña de C explica y muestra C++`);
+    ok(!!ex.code?.noRs?.includes(NO_EXC), `${tag}: Rust explica Result`);
+    for (const l of ['cpp', 'java', 'py'] as const) ok(!/[^\x00-\x7f]/.test(ex.code?.[l] ?? ''), `${tag}: ${l} en ASCII`);
+    if (ex.answer.kind === 'choice') {
+      const a = ex.answer;
+      ok(a.options.length >= 3 && new Set(a.options.map(o => o.label)).size === a.options.length && a.options.some(o => o.id === a.correct), `${tag}: opciones distintas y la correcta entre ellas`, a.options);
+    }
+    if (id === 'ex-trace') {
+      ok(ex.answer.kind === 'output' && ex.answer.expected.length > 0 && (ex.answer.traps ?? []).every(tr => tr.expected !== (ex.answer as { expected: string }).expected), `${tag}: salida y trampas distintas`);
+      ok(/throw /.test(ex.code!.cpp) && /try \{/.test(ex.code!.cpp), `${tag}: lanza y atrapa`);
+    }
+  }
+}
+// ex-catch: la opción correcta es el catch donde el rastreo dice «se atrapa aquí» (o ninguno, si el programa se detiene).
+{
+  const seen = new Set<string>();
+  for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= N; s++) {
+    const ex = makeExercise('ex-catch', d, s);
+    if (ex.answer.kind !== 'choice') continue;
+    const a = ex.answer, right = a.options.find(o => o.id === a.correct)!;
+    const t = traceOf(ex.code!)!;
+    const at = t.frames.find(f => /se atrapa aquí/.test(f.note));
+    const stops = /Ninguna función atrapó/.test(t.frames[t.frames.length - 1].note);
+    seen.add(stops ? 'ninguno' : /de `procesa`/.test(right.label) ? 'procesa' : 'main');
+    if (stops) { ok(right.label.startsWith('Ninguno'), `ex-catch/${d}/${s}: ninguno la atrapa`, right.label); continue; }
+    const line = ex.code!.java!.split('\n')[at!.line.java!].trim().replace(/^\} /, '').replace(/ \{$/, '');
+    ok(right.label.includes(`\`${line}\``), `ex-catch/${d}/${s}: la opción correcta es el catch del rastreo`, { line, right: right.label });
+    ok(right.langLabel?.py !== undefined && right.langLabel.cpp !== undefined, `ex-catch/${d}/${s}: el catch escrito en C++ y Python`);
+  }
+  ok(seen.size === 3, 'ex-catch: lo atrapa main, procesa o ninguno', [...seen]);
+}
+// ex-errors: los cuatro casos; con error, el programa corregido en la solución.
+{
+  const kinds = new Set<string>();
+  for (let s = 1; s <= N * 2; s++) {
+    const ex = makeExercise('ex-errors', 1 + (s % 4) as Difficulty, s);
+    if (ex.answer.kind !== 'choice') continue;
+    const a = ex.answer, label = a.options.find(o => o.id === a.correct)!.label;
+    kinds.add(label.split(' ').slice(0, 2).join(' '));
+    ok(label.startsWith('No tiene errores') ? ex.steps.some(st => st.exec) : ex.steps.some(st => st.code), `ex-errors/${s}: el rastreo o el programa corregido en la solución`);
+  }
+  ok(kinds.size === 4, 'ex-errors: aparecen los cuatro casos', [...kinds]);
+}
 
 console.log(`prog3: ${checks - fails}/${checks} comprobaciones`);
 if (fails) process.exit(1);

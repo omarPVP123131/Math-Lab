@@ -10,7 +10,7 @@
 // «Para»). En Python, Rust y pseudocódigo el do-while se escribe con la condición para salir (`if not c: break`,
 // `Hasta Que`), así que su rombo pregunta eso y la rama Sí es la que termina el ciclo.
 import type { CodeListing, FlowNode, FlowSpec, ViewLang } from '../types';
-import type { Func, Program, Stmt } from './lang';
+import type { Catch, Func, Program, Stmt } from './lang';
 import type { LineMap } from './marks';
 
 /** Identificadores de Inicio y Fin de main (los pasos de inicio y fin del rastreo). */
@@ -228,6 +228,17 @@ export function codeFlows(prog: Program, l: CodeListing, maps: Partial<Record<Vi
           const head = lang === 'py';
           return [withOrphans(() => ({ k: 'loop' as const, test: head ? 'head' as const : 'pre' as const, text: head ? noComment(lang, bare(lang, ln)) : condText(lang, ln).text, body: conv(s.body), ids: [id] }))];
         }
+        case 'try': {
+          // (0.75.0) El cuerpo del try; después, un rombo de opción múltiple con la excepción que salió (una rama por
+          // catch, en orden, y «ninguna») y al final el finally (una sola vez: el rastreo marca ahí sus dos caminos).
+          const head = (x: Catch) => { const ln = runLine(x); return ln === undefined ? (x.ex ?? 'Exception') : noComment(lang, ln).trim().replace(/^\}\s*/, '').replace(/\s*\{$/, '').replace(/:$/, ''); };
+          const body = conv(s.body);
+          const sw = withOrphans(() => ({
+            k: 'switch' as const, text: '¿Salió una excepción?', ids: [id, ...s.catches.map(idOf)],
+            cases: [...s.catches.map(x => ({ label: head(x), body: conv(x.body) })), { label: 'ninguna', body: [] }],
+          }));
+          return [...body, sw, ...(s.fin ? conv(s.fin) : [])];
+        }
         case 'switch': {
           const ln = condLine(s);
           if (ln === undefined) throw new NoFlow(`switch sin línea en ${lang}`);
@@ -247,7 +258,7 @@ export function codeFlows(prog: Program, l: CodeListing, maps: Partial<Record<Vi
           const t = stmtText(lang, ln);
           if (s.k === 'ret') return [{ k: 'ret', text: t, ids: [id] }];
           if (s.k === 'break' || s.k === 'continue') return [{ k: 'jump', text: t, ids: [id], brk: s.k === 'break' }];
-          if (s.k === 'print' || s.k === 'read' || s.k === 'fprint' || s.k === 'fread') return [{ k: 'io', text: t, ids: [id] }];
+          if (s.k === 'print' || s.k === 'pexc' || s.k === 'read' || s.k === 'fprint' || s.k === 'fread') return [{ k: 'io', text: t, ids: [id] }];
           if (s.k === 'exec' || s.k === 'mexec' || callsUser(s, names)) return [{ k: 'call', text: t, ids: [id] }];
           return [{ k: 'proc', text: t, ids: [id] }];
         }

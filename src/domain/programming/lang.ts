@@ -250,7 +250,29 @@ export type Stmt =
    * mueve la posición de un archivo binario (0.66.0): fseek(h, e, SEEK_SET / SEEK_CUR / SEEK_END); en C++, seekg (antes
    * de leer) o seekp (antes de escribir, `w`).
    */
-  | { k: 'fseek'; h: string; e: Expr; from: 'set' | 'cur' | 'end'; w?: boolean };
+  | { k: 'fseek'; h: string; e: Expr; from: 'set' | 'cur' | 'end'; w?: boolean }
+  /**
+   * Excepciones (Programación 3, Unidad 2, 0.75.0): lanza un objeto nuevo de la clase de excepción `ex` (una de
+   * Program.excs): throw Ex(); en C++, throw new Ex(); en Java, raise Ex() en Python.
+   */
+  | { k: 'throw'; ex: string }
+  /**
+   * try con sus bloques catch (en orden; el primero cuya clase es la de la excepción o una de sus bases la atrapa;
+   * `ex` null: cualquier excepción, catch (const exception &e) / catch (Exception e) / except Exception) y, si lo hay,
+   * finally (se ejecuta siempre al salir del try; C++ no lo tiene y se escribe con catch (...) y throw;).
+   */
+  | { k: 'try'; body: Stmt[]; catches: Catch[]; fin?: Stmt[] }
+  /** vuelve a lanzar la excepción atrapada (dentro de un catch): throw; en C++, throw e; en Java, raise en Python */
+  | { k: 'rethrow'; v: string }
+  /** imprime un texto y el mensaje de la excepción atrapada en `v` (e.what(), e.getMessage(), str(e)) */
+  | { k: 'pexc'; pre: string; v: string };
+/** Un bloque catch (0.75.0): la clase que atrapa (null: cualquiera), el nombre de la variable y su cuerpo. */
+export interface Catch { ex: string | null; v: string; body: Stmt[] }
+/**
+ * Clase de excepción (0.75.0): su nombre, su base (otra de las del programa; sin base hereda de exception en C++,
+ * RuntimeException en Java y Exception en Python) y su mensaje (what(), getMessage(), __str__).
+ */
+export interface ExcDef { name: string; base?: string; msg: string }
 /**
  * Lectura por renglón del código del alumno en Python (0.67.0): cada lectura toma un renglón completo (readline, o una
  * vuelta de for linea in h). 'exact': deben ser justo esos valores (int(linea), map(int, linea.split())); 'prefix':
@@ -278,7 +300,7 @@ export interface Param { t: ParamTy; name: string; cols?: number; st?: string }
  */
 export interface Func { name: string; ret: Ty | 'void' | 'P'; rst?: string; params: Param[]; body: Stmt[]; abs?: boolean }
 /** Programa con funciones, que se escriben antes de main (en C, cada una después de las que llama). */
-export interface Program { funcs: Func[]; main: Stmt[]; structs?: StructDef[] }
+export interface Program { funcs: Func[]; main: Stmt[]; structs?: StructDef[]; /** clases de excepción (0.75.0) */ excs?: ExcDef[] }
 
 /** Variables que se registran cada vez que se evalúa la condición de un ciclo (tabla de rastreo). */
 export interface Trace { id: string; vars: string[]; arrs?: string[] }
@@ -301,6 +323,41 @@ export const read = (name: string): Stmt => ({ k: 'read', name });
 export const call = (f: string, ...args: Expr[]): Expr => ({ k: 'call', f, args, t: 'int' });
 export const ret = (e?: Expr): Stmt => (e ? { k: 'ret', e } : { k: 'ret' });
 export const exec = (f: string, ...args: Expr[]): Stmt => ({ k: 'exec', f, args });
+/** Excepciones (0.75.0): throw, try / catch / finally, throw; y el mensaje de la excepción atrapada. */
+export const thr = (ex: string): Stmt => ({ k: 'throw', ex });
+export const tryS = (body: Stmt[], catches: Catch[], fin?: Stmt[]): Stmt => ({ k: 'try', body, catches, ...(fin ? { fin } : {}) });
+/**
+ * (0.75.0) Copias de nodos → el original. El bloque finally se ejecuta por dos caminos (sin excepción y cuando sale una),
+ * que C++ escribe en dos lugares; el intérprete ejecuta en el segundo una copia (finEsc), que en C++ tiene sus propias
+ * líneas y en Java y Python usa las del original (el rastreo la busca aquí).
+ */
+export const TWIN = new WeakMap<object, object>();
+const FIN_ESC = new WeakMap<object, Stmt[]>();
+function twinCopy<T>(x: T): T {
+  if (Array.isArray(x)) return x.map(twinCopy) as T;
+  if (!x || typeof x !== 'object') return x;
+  const o = Object.fromEntries(Object.entries(x).map(([k, v]) => [k, twinCopy(v)]));
+  TWIN.set(o, x);
+  return o as T;
+}
+/** La copia del finally de un try que se ejecuta cuando sale una excepción (siempre la misma). */
+export function finEsc(s: { fin?: Stmt[] }): Stmt[] {
+  let f = FIN_ESC.get(s);
+  if (!f) { f = twinCopy(s.fin ?? []); TWIN.set(f, s.fin ?? []); FIN_ESC.set(s, f); }
+  return f;
+}
+export const ctch = (ex: string | null, body: Stmt[], v = 'e'): Catch => ({ ex, v, body });
+export const rethrow = (v = 'e'): Stmt => ({ k: 'rethrow', v });
+export const pexc = (pre: string, v = 'e'): Stmt => ({ k: 'pexc', pre, v });
+/** ¿Se imprime el mensaje de la excepción `v` en estas instrucciones? (si no, en C++ el catch no le pone nombre) */
+export function readsExc(x: unknown, v: string): boolean {
+  if (!x || typeof x !== 'object') return false;
+  if (Array.isArray(x)) return x.some(y => readsExc(y, v));
+  const o = x as Record<string, unknown>;
+  return (o.k === 'pexc' && o.v === v) || Object.values(o).some(y => readsExc(y, v));
+}
+/** Los bloques de un try (0.75.0): el cuerpo, el de cada catch y el finally. */
+export const tryBodies = (s: Extract<Stmt, { k: 'try' }>): Stmt[][] => [s.body, ...s.catches.map(c => c.body), ...(s.fin ? [s.fin] : [])];
 /** Archivos (0.65.0): abrir (con `pvar`, el nombre está en la variable `path`), cerrar, escribir, leer un renglón y recorrerlos. */
 export const fopen = (h: string, path: string, mode: FMode, pvar = false): Stmt => ({ k: 'fopen', h, path, mode, ...(pvar ? { pvar: true } : {}) });
 export const fclose = (h: string): Stmt => ({ k: 'fclose', h });
@@ -591,6 +648,7 @@ export function ptrTypes(body: Stmt[], params: Param[] = [], m = new Map<string,
     if (s.k === 'while' || s.k === 'do' || s.k === 'feach') ptrTypes(s.body, [], m);
     if (s.k === 'for') { if (s.init) ptrTypes([s.init], [], m); ptrTypes(s.body, [], m); }
     if (s.k === 'switch') for (const c of s.cases) ptrTypes(c.body, [], m);
+    if (s.k === 'try') for (const b of tryBodies(s)) ptrTypes(b, [], m);
   }
   return m;
 }
@@ -602,6 +660,7 @@ export function declTypes(body: Stmt[], m = new Map<string, Ty>()): Map<string, 
     if (s.k === 'while' || s.k === 'do' || s.k === 'feach') declTypes(s.body, m);
     if (s.k === 'for') { if (s.init) declTypes([s.init], m); declTypes(s.body, m); }
     if (s.k === 'switch') for (const c of s.cases) declTypes(c.body, m);
+    if (s.k === 'try') for (const b of tryBodies(s)) declTypes(b, m);
   }
   return m;
 }
@@ -775,6 +834,13 @@ const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
     case 'continue': return 'continue;';
     case 'ret': return s.e ? `return ${code(s.e, lang)};` : 'return;';
     case 'exec': return `${s.f}(${s.args.map(a => code(a, lang)).join(', ')});`;
+    // Excepciones (0.75.0). C no las tiene: su pestaña repite el programa en C++ (dropC).
+    case 'throw': return lang === 'java' ? `throw new ${s.ex}();` : `throw ${s.ex}();`;
+    case 'rethrow': return lang === 'java' ? `throw ${s.v};` : 'throw;';
+    case 'pexc': {
+      const pre = s.pre ? `"${cStr(s.pre)}"` : '';
+      return lang === 'java' ? `System.out.println(${pre ? `${pre} + ` : ''}${s.v}.getMessage());` : `cout << ${pre ? `${pre} << ` : ''}${s.v}.what() << endl;`;
+    }
     default: throw new Error('no es una instrucción simple');
   }
 };
@@ -838,6 +904,22 @@ function block(body: Stmt[], lang: Lang, env: Map<string, Ty>, ind: string): str
         }
         out.push(`${ind}}`);
         break;
+      case 'try': {
+        // Excepciones (0.75.0). La variable del catch: en C++ se recibe por referencia constante (y sin nombre si no se
+        // usa); en Java siempre lleva nombre. C++ no tiene finally: el try va dentro de otro con catch (...), que ejecuta
+        // el bloque del finally y vuelve a lanzar la excepción; si no sale ninguna, el bloque se ejecuta después.
+        const java = lang === 'java';
+        const used = (c: Catch) => readsExc(c.body, c.v);
+        const head = (c: Catch) => (java ? `${c.ex ?? 'Exception'} ${c.v}` : `const ${c.ex ?? 'exception'} &${used(c) ? c.v : ''}`);
+        const tc = (i: string) => [`${i}try {`, ...block(s.body, lang, env, i + I), ...s.catches.flatMap(c => [`${mk(c)}${i}} catch (${head(c)}) {`, ...block(c.body, lang, env, i + I)])];
+        if (!s.fin) { out.push(...tc(ind), `${ind}}`); break; }
+        if (java) { out.push(...tc(ind), `${mk(s.fin)}${ind}} finally {`, ...block(s.fin, lang, env, ind + I), `${ind}}`); break; }
+        const inner = s.catches.length ? [...tc(ind + I), `${ind + I}}`] : block(s.body, lang, env, ind + I);
+        // (el bloque de dentro del catch (...) es la copia que el intérprete ejecuta cuando sale una excepción: finEsc)
+        out.push(`${ind}try {`, ...inner, `${mk(finEsc(s))}${ind}} catch (...) {`, `${ind + I}// finally (C++ no lo tiene): si sale una excepcion, se ejecuta y se vuelve a lanzar`,
+          ...block(finEsc(s), lang, env, ind + I), `${ind + I}throw;`, `${ind}}`, `${mk(s.fin)}${ind}// finally, cuando no sale ninguna excepcion`, ...block(s.fin, lang, env, ind));
+        break;
+      }
       default: {
         // Java no libera la memoria a mano: free no se escribe.
         const t = simple(s, lang, env);
@@ -915,8 +997,13 @@ export function emitProgram(p: Program, lang: Lang): string {
   const structs = (p.structs ?? []).filter(d => !(lang === 'java' && outerD(d))).flatMap(d => structLines(d, lang, pt, usesKinds(p, ['pnew'])));
   const outer = lang === 'java' ? (p.structs ?? []).filter(outerD).flatMap(d => structLines(d, lang, pt)) : [];
   const env = declTypes(p.main);
+  // Clases de excepción (0.75.0): cada una redefine el mensaje; las que no tienen base heredan de la del lenguaje.
+  const excs = (p.excs ?? []).flatMap(x => lang === 'java'
+    ? [`class ${x.name} extends ${x.base ?? 'RuntimeException'} {`, '    @Override', `    public String getMessage() { return "${cStr(x.msg)}"; }`, '}', '']
+    : [`class ${x.name} : public ${x.base ?? 'exception'} {`, 'public:', `    const char *what() const noexcept override { return "${cStr(x.msg)}"; }`, '};', '']);
   if (lang === 'java') {
     const note: string[] = [];
+    if (excs.length) note.push('// Las excepciones heredan de RuntimeException: Java no obliga a declararlas con throws', '// ni a atraparlas. Con las que heredan solo de Exception lo exige.');
     if (usesKinds(p, ['box', 'int&'])) note.push('// Java no tiene apuntadores ni paso por referencia de un int: la variable que se comparte', '// se guarda en un arreglo de 1 elemento y se usa como a[0].');
     if (usesKinds(p, ['free'])) note.push('// Java libera sola la memoria de un nodo cuando ya nada lo apunta (recolector de basura):', '// no se escribe free.');
     if (usesKinds(p, ['salias', 'scopy', 'sval', 'S&'])) { const st = concreteOf(p.structs!).name; note.push(`// En Java un objeto se maneja por referencia: ${st} q = p; no lo copia (q y p son`, '// el mismo objeto). Una copia se crea con new.'); }
@@ -927,12 +1014,12 @@ export function emitProgram(p: Program, lang: Lang): string {
     // Archivos (0.65.0): java.io (File, FileWriter, PrintWriter, IOException) y Scanner para leer.
     const fileImports = files ? ['import java.io.*;', ...(usesKinds(p, ['fread', 'feach']) ? ['import java.util.Scanner;'] : []), ''] : [];
     const mainThrows = files && (usesFiles(p.main) || [...ioFns].length) ? ' throws IOException' : '';
-    return [...note, ...(reads ? ['import java.util.Scanner;', ''] : []), ...fileImports, ...outer, 'public class Main {', ...structs, ...funcs, `    public static void main(String[] args)${mainThrows} {`, ...(reads ? ['        Scanner sc = new Scanner(System.in);'] : []), ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
+    return [...note, ...(reads ? ['import java.util.Scanner;', ''] : []), ...fileImports, ...excs, ...outer, 'public class Main {', ...structs, ...funcs, `    public static void main(String[] args)${mainThrows} {`, ...(reads ? ['        Scanner sc = new Scanner(System.in);'] : []), ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
   }
   const usesStr = [...p.funcs.map(f => f.body), p.main].some(b => hasStmt(b, 'str')) || p.funcs.some(f => f.params.some(x => x.t === 'string'));
   const usesLen = lenUse(p).any;
-  const head = lang === 'c' ? ['#include <stdio.h>', ...(usesHeap(p) ? ['#include <stdlib.h>'] : []), ...(usesLen || usesKinds(p, ['scmp', 'sset']) ? ['#include <string.h>'] : []), ''] : ['#include <iostream>', ...(files ? ['#include <fstream>'] : []), ...(usesStr ? ['#include <string>'] : []), 'using namespace std;', ''];
-  return [...head, ...structs, ...funcs, lang === 'c' ? 'int main(void) {' : 'int main() {', ...block(p.main, lang, env, '    '), '    return 0;', '}'].join('\n');
+  const head = lang === 'c' ? ['#include <stdio.h>', ...(usesHeap(p) ? ['#include <stdlib.h>'] : []), ...(usesLen || usesKinds(p, ['scmp', 'sset']) ? ['#include <string.h>'] : []), ''] : ['#include <iostream>', ...(excs.length ? ['#include <exception>'] : []), ...(files ? ['#include <fstream>'] : []), ...(usesStr ? ['#include <string>'] : []), 'using namespace std;', ''];
+  return [...head, ...excs, ...structs, ...funcs, lang === 'c' ? 'int main(void) {' : 'int main() {', ...block(p.main, lang, env, '    '), '    return 0;', '}'].join('\n');
 }
 
 /** Definición de una estructura (y sus métodos) en un lenguaje. */
@@ -1078,7 +1165,9 @@ export function pyVersion(p: Program, full: boolean, opts: RunOptions = {}): { p
   }
   try { run(p, { ...opts, pyCheck: true }); } catch (e) {
     // Errores de memoria a propósito (Programación 2, dm-errors): el enunciado explica qué pasa en Python.
-    if (e instanceof HeapError || e instanceof ObjError) return { py: text };
+    if (e instanceof HeapError || e instanceof ObjError || e instanceof Uncaught) return { py: text };
+    // (0.75.0, ex-errors) Un catch que nunca se usa: Python lo acepta (usa el primero que coincide).
+    if (e instanceof InvalidProgram && /nunca se usa/.test(e.message)) return { py: text };
     // Herencia (0.71.0, he-errors): el método redefinido que se llama a sí mismo; en Python da RecursionError.
     if (e instanceof InvalidProgram && /recursión demasiado profunda/.test(e.message) && (p.structs ?? []).some(d => d.base)) return { py: text };
     if (e instanceof InvalidProgram && /Python/.test(e.message)) return { noPy: 'Este programa no tiene versión en Python: con números negativos, // y % redondean hacia abajo en Python y darían otra salida.' };
@@ -1160,8 +1249,16 @@ export interface HeapSnap { nodes: { id: number; vals: number[]; links: (number 
 /** `args`: valores de los argumentos; los arreglos y las cadenas se muestran como texto («{3, 1, 4}», «"hola"»). */
 export interface CallRow { depth: number; f: string; args: (Val | string)[]; ret: Val | null; outBefore: string; outAfter: string; /** lista que regresa una función que regresa un apuntador a nodo («3 → 5 → NULL») */ retText?: string;
   /** llamada a un método (0.72.0): su nombre, la clase de la versión que se ejecutó y si se pidió con super */
-  meth?: { m: string; owner: string; sup: boolean } }
+  meth?: { m: string; owner: string; sup: boolean };
+  /** (0.75.0) la excepción con que terminó la llamada, si no regresó */
+  thrown?: string }
 export class InvalidProgram extends Error {}
+/** (0.75.0) Una excepción lanzada con throw mientras busca quién la atrape (solo dentro del intérprete). */
+class Thrown { constructor(readonly ex: string) {} }
+/** código en línea en las notas del rastreo */
+const c = (x: string) => `\`${x}\``;
+/** (0.75.0) Ninguna función atrapó la excepción: el programa se detiene (con lo que imprimió hasta ahí). */
+export class Uncaught extends Error { constructor(readonly ex: string, readonly out: string, readonly calls: CallRow[]) { super(`la excepción ${ex} no se atrapa: el programa se detiene`); } }
 /** `objs`: cada objeto de main (y cada elemento de sus arreglos de estructuras, «g[0]») como «{3, 4}», o «→ p» si es un apuntador o referencia a otro. */
 export interface MemSnap { boxes: Record<string, number>; ptrs: Record<string, string>; objs: Record<string, string>; heap?: HeapSnap }
 
@@ -1191,11 +1288,13 @@ export type StepEvent =
   | { k: 'cond'; s: Stmt; value: boolean; reads: { name: string; i: number }[] }
   | { k: 'switch'; s: Stmt; value: string; caseIndex: number }
   | { k: 'call'; f: Func; label: string }
+  /** (0.75.0) un paso con su propia explicación: se lanza una excepción, un catch la atrapa, se ejecuta un finally */
+  | { k: 'note'; s: object; text: string }
   | { k: 'ret'; s: Stmt; value: string | null; /** el nodo que regresa una función que regresa un apuntador */ ptr?: number | null };
 
 const LIMIT = 2 ** 31;
 /** Instrucciones compuestas: en el rastreo se muestran al evaluar su condición, no al terminar. */
-const COMPOUND = new Set<Stmt['k']>(['if', 'while', 'do', 'for', 'switch', 'feach']);
+const COMPOUND = new Set<Stmt['k']>(['if', 'while', 'do', 'for', 'switch', 'feach', 'try', 'throw', 'rethrow']);
 const BREAK = Symbol('break'), CONTINUE = Symbol('continue');
 type Flow = typeof BREAK | typeof CONTINUE | { ret: Val | null } | null;
 
@@ -1239,6 +1338,11 @@ export interface RunOptions {
   staticSelf?: boolean;
   /** trampa (0.72.0): los métodos sin virtual (StructDef.nv) se enlazan dinámicamente, como en Java y Python */
   allVirtual?: boolean;
+  /**
+   * (0.75.0) permite un catch que nunca se usa porque uno de antes ya atrapa su clase: en Java no compila, pero C++ (con
+   * un aviso) y Python lo aceptan, y se usa el primero que coincide (ex-errors)
+   */
+  lateCatch?: boolean;
   /** datos que se escriben en el teclado, en orden: cada Leer (read) toma el siguiente */
   input?: number[];
   /** archivos que ya existen al empezar (0.65.0): nombre → contenido */
@@ -1252,6 +1356,29 @@ export interface RunOptions {
 export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   const { funcs: fs, main: body } = Array.isArray(prog) ? { funcs: [], main: prog } : prog;
   const structs = new Map((Array.isArray(prog) ? [] : prog.structs ?? []).map(d => [d.name, d]));
+  // Excepciones (0.75.0): las clases, si una es la otra o hereda de ella, y las atrapadas en los catch abiertos.
+  const excs = new Map((Array.isArray(prog) ? [] : prog.excs ?? []).map(x => [x.name, x]));
+  for (const x of excs.values()) if (x.base && !excs.has(x.base)) throw new InvalidProgram(`excepción sin definir: ${x.base}`);
+  const isExc = (ex: string, cls: string): boolean => ex === cls || (!!excs.get(ex)?.base && isExc(excs.get(ex)!.base!, cls));
+  const caught: { v: string; ex: string }[] = [];
+  {
+    // Un catch después de otro que ya atrapa su clase (o una base) nunca se usa: en Java no compila, y C++ lo avisa.
+    const walk = (x: unknown): void => {
+      if (!x || typeof x !== 'object') return;
+      if (Array.isArray(x)) { x.forEach(walk); return; }
+      const o = x as Record<string, unknown>;
+      if (o.k === 'try') {
+        const cs = o.catches as Catch[];
+        cs.forEach((c, i) => {
+          if (c.ex !== null && !excs.has(c.ex)) throw new InvalidProgram(`excepción sin definir: ${c.ex}`);
+          if (!opts.lateCatch && cs.slice(0, i).some(b => b.ex === null || (c.ex !== null && isExc(c.ex, b.ex)))) throw new InvalidProgram(`el catch de ${c.ex ?? 'cualquier excepción'} nunca se usa: uno de antes ya la atrapa`);
+        });
+        if (!cs.length && !o.fin) throw new InvalidProgram('try sin catch ni finally');
+      }
+      Object.values(o).forEach(walk);
+    };
+    if (!Array.isArray(prog)) walk([prog.funcs, prog.main, prog.structs ?? []]);
+  }
   const maxSteps = opts.maxSteps ?? 20000;
   const maxDepth = opts.maxDepth ?? 200;
   const funcs = new Map(fs.map(f => [f.name, f]));
@@ -1598,7 +1725,8 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   const W = (o: object) => { if (depth > root.depth) root.cw.add(o); else root.w.add(o); };
   const evRoot = <T>(f: () => T): T => {
     const saved = root; root = newRoot();
-    const x = f();
+    let x: T;
+    try { x = f(); } catch (e) { if (e instanceof Thrown) root = saved; throw e; }
     if (root.calls > 1 && root.printed) bad('dos llamadas en la misma instrucción y alguna imprime (el orden no está definido en C)');
     for (const o of root.cw) if (root.reads.has(o)) bad('una función modifica algo que se lee en la misma instrucción (el orden no está definido en C)');
     for (const o of root.cw) saved.cw.add(o);
@@ -1844,15 +1972,28 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     const row: CallRow = { ...methInfo, depth, f: hierSelf ? `${owner}::${name}` : recv && recv.via !== 'self' && !isCtor ? `${recv.obj}${recv.i ? '[…]' : ''}${recv.via === 'super' ? '::' : '.'}${name}` : name, args: shown, ret: null, outBefore: out, outAfter: '' };
     calls.push(row);
     if (hook) hook({ k: 'call', f, label: `${row.f}(${shown.map(x => (typeof x === 'string' ? x : valStr(x))).join(', ')})` }, stackNow, out, heapView, filesNow);
-    const fl = exec(f.body);
+    const restore = () => {
+      fhs = saved.fhs;
+      releaseAliases(frameAliases);
+      envStack.pop(); ptypes = saved.ptypes;
+      env = saved.env; types = saved.types; arrs = saved.arrs; strs = saved.strs; mats = saved.mats; boxes = saved.boxes; ptrs = saved.ptrs; depth--;
+      if (hook) { callers.pop(); curFn = callerFn; }
+      objs = saved.objs; otype = saved.otype; optrs = saved.optrs; sarrs = saved.sarrs; self = saved.self; frameAliases = saved.frameAliases;
+    };
+    let fl: Flow;
+    // (0.75.0) Una excepción que sale de la función la termina: su marco se borra y sigue buscando quién la atrape.
+    try { fl = exec(f.body); } catch (e) {
+      if (e instanceof Thrown) {
+        if ([...fhs.values()].some(o => o.open)) bad(`${name} termina con una excepción sin cerrar sus archivos`);
+        restore();
+        row.thrown = e.ex; row.outAfter = out; root.calls++;
+        if (out.length > start) root.printed = true;
+      }
+      throw e;
+    }
     { const left = [...fhs.values()].filter(o => o.open); if (left.length) bad(`${name} termina sin cerrar ${left.map(o => o.path).join(', ')}`); }
-    fhs = saved.fhs;
     const local = env;
-    releaseAliases(frameAliases);
-    envStack.pop(); ptypes = saved.ptypes;
-    env = saved.env; types = saved.types; arrs = saved.arrs; strs = saved.strs; mats = saved.mats; boxes = saved.boxes; ptrs = saved.ptrs; depth--;
-    if (hook) { callers.pop(); curFn = callerFn; }
-    objs = saved.objs; otype = saved.otype; optrs = saved.optrs; sarrs = saved.sarrs; self = saved.self; frameAliases = saved.frameAliases;
+    restore();
     // Una estructura por valor que la función modifica: en Java la función recibiría la referencia (el mismo objeto),
     // así que el listado de Java debe pasar una copia (new Punto(p.x, p.y)).
     vals.forEach((x, i) => {
@@ -2057,6 +2198,9 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         }
         case 'print': evRoot(() => {
           seq(null, ...s.parts.filter((p): p is Expr => typeof p !== 'string'));
+          // (0.75.0) En C++, cout << "a = " << f(x) imprime «a = » antes de llamar a f; si f lanza una excepción, ya se
+          // imprimió, y en Java y Python no: una llamada que lanza no puede ir dentro de una impresión.
+          if (excs.size && s.parts.some(p => typeof p !== 'string' && usesKinds(p, ['call', 'mcall']))) bad('en un programa con excepciones, una llamada no va dentro de una impresión (si lanza, C++ ya imprimió el texto de antes)');
           let line = '';
           for (const p of s.parts) {
             if (typeof p === 'string') { line += p; continue; }
@@ -2289,6 +2433,50 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           W(a);
           a[k] = (intOk(a[k].add(Q.of(s.op === '++' ? 1 : -1))) as { v: Q }).v;
         }); break;
+        // ── Excepciones (0.75.0) ──
+        case 'throw': {
+          if (!excs.has(s.ex)) bad(`excepción sin definir: ${s.ex}`);
+          if (hook) hook({ k: 'note', s, text: `Se lanza ${c(s.ex)}: lo que sigue ya no se ejecuta, y se busca un ${c('catch')} que la atrape (en esta función o en las que la llamaron).` }, stackNow, out, heapView, filesNow);
+          throw new Thrown(s.ex);
+        }
+        case 'rethrow': {
+          const cur = [...caught].reverse().find(x => x.v === s.v) ?? bad('throw; fuera de un catch');
+          if (hook) hook({ k: 'note', s, text: `Se vuelve a lanzar ${c(cur.ex)}: este ${c('catch')} termina y se sigue buscando quién la atrape.` }, stackNow, out, heapView, filesNow);
+          throw new Thrown(cur.ex);
+        }
+        case 'pexc': {
+          const cur = [...caught].reverse().find(x => x.v === s.v) ?? bad(`${s.v} no es una excepción atrapada`);
+          out += s.pre + excs.get(cur.ex)!.msg + '\n';
+          break;
+        }
+        case 'try': {
+          // (cuando sale una excepción se ejecuta la copia finEsc: en C++ es el bloque de dentro del catch (...))
+          const runFin = (why: string, esc = true) => {
+            if (!s.fin) return;
+            const fin = esc ? finEsc(s) : s.fin;
+            if (hook) hook({ k: 'note', s: fin, text: `Se ejecuta el ${c('finally')}: ${why}.` }, stackNow, out, heapView, filesNow);
+            if (exec(fin)) bad('return, break o continue dentro de un finally');
+          };
+          let fl: Flow = null;
+          try { fl = exec(s.body); } catch (e) {
+            if (!(e instanceof Thrown)) throw e;
+            const h = s.catches.find(x => x.ex === null || isExc(e.ex, x.ex));
+            if (!h) { runFin(`sale ${c(e.ex)}, que ningún ${c('catch')} de este ${c('try')} atrapa, y después sigue buscando`); throw e; }
+            if (hook) hook({ k: 'note', s: h, text: `${c(e.ex)} se atrapa aquí${h.ex === null ? ' (este catch atrapa cualquier excepción)' : h.ex === e.ex ? '' : `: ${c(e.ex)} hereda de ${c(h.ex)}`}. Se ejecuta este bloque y después se sigue con lo que va después del ${c('try')}.` }, stackNow, out, heapView, filesNow);
+            caught.push({ v: h.v, ex: e.ex });
+            try { fl = exec(h.body); } catch (e2) {
+              caught.pop();
+              if (e2 instanceof Thrown) runFin(`sale ${c(e2.ex)} del ${c('catch')}, y después sigue buscando quién la atrape`);
+              throw e2;
+            }
+            caught.pop();
+          }
+          // (con finally no hay return, break ni continue en el try: C++ lo escribe con catch (...) y no serían iguales)
+          if (fl && s.fin) bad('return, break o continue dentro de un try con finally');
+          runFin('siempre se ejecuta al salir del try', false);
+          if (fl) return fl;
+          break;
+        }
         case 'ret': {
           if (types === mainTypes && depth === 0) bad('return en main');
           const e = s.e;
@@ -2393,7 +2581,13 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     };
   };
   const heapView = (): HeapSnap | undefined => (heapProg ? heapNow([...callers.map(c => [c.fn, c.st.env] as [string, Map<string, Val>]), [curFn, env]]) : undefined);
-  for (const s of body) { const f = exec([s]); if (f) bad('break o continue fuera de un ciclo'); snaps.push(new Map(env)); mem.push(memNow()); }
+  try {
+    for (const s of body) { const f = exec([s]); if (f) bad('break o continue fuera de un ciclo'); snaps.push(new Map(env)); mem.push(memNow()); }
+  } catch (e) {
+    // (0.75.0) Nadie atrapó la excepción: el programa se detiene.
+    if (e instanceof Thrown) throw new Uncaught(e.ex, out, calls);
+    throw e;
+  }
   { const left = [...fhs.values()].filter(o => o.open); if (left.length) bad(`el programa termina sin cerrar ${left.map(o => o.path).join(', ')}`); }
   return { out, env, types, traces, snaps, count, calls, arrays: arrs, matrices: mats, mem, objects: objs, structArrays: sarrs, heap, lost, files: new Map(fileOrder.map(n => [n, disk.get(n) ?? ''])) };
 }
@@ -2554,7 +2748,8 @@ export function hasStmt(body: Stmt[], k: Stmt['k']): boolean {
   return body.some(s => s.k === k
     || (s.k === 'if' && (hasStmt(s.then, k) || hasStmt(s.els ?? [], k)))
     || ((s.k === 'while' || s.k === 'do' || s.k === 'for' || s.k === 'feach') && hasStmt(s.body, k))
-    || (s.k === 'switch' && s.cases.some(cs => hasStmt(cs.body, k))));
+    || (s.k === 'switch' && s.cases.some(cs => hasStmt(cs.body, k)))
+    || (s.k === 'try' && tryBodies(s).some(b => hasStmt(b, k))));
 }
 /** ¿Se usa la variable `name` en alguna parte del programa? */
 export function usesVar(body: Stmt[], name: string): boolean {
@@ -2569,6 +2764,7 @@ export function usesVar(body: Stmt[], name: string): boolean {
       case 'while': case 'do': return inE(s.c) || usesVar(s.body, name);
       case 'for': return (s.init ? usesVar([s.init], name) : false) || inE(s.c) || (s.upd ? usesVar([s.upd], name) : false) || usesVar(s.body, name);
       case 'switch': return inE(s.e) || s.cases.some(cs => usesVar(cs.body, name));
+      case 'try': return tryBodies(s).some(b => usesVar(b, name));
       case 'ret': return s.e ? inE(s.e) : false;
       case 'exec': return s.args.some(inE);
       case 'fread': return s.names.includes(name);

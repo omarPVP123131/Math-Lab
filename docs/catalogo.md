@@ -6655,6 +6655,88 @@ Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
 
 Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
 
+## Excepciones
+
+Notación del tema: [glosario](glosario.md#excepciones).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `ex-trace` | Rastreo con excepciones | Salida de un programa (texto, línea por línea) |
+| `ex-catch` | ¿Qué catch la atrapa? | Opción múltiple |
+| `ex-errors` | Errores con excepciones | Opción múltiple |
+
+### Rastreo con excepciones (`ex-trace`)
+
+Salida de programas con una función que lanza excepciones (de dos clases hijas de una base) y try / catch: un try con dos llamadas (básico), un try dentro de un ciclo con dos catch (normal), una función sin try entre main y la que lanza (intermedio) y una función que atrapa una, vuelve a lanzar la otra y tiene finally (difícil).
+
+**Ejemplo, nivel Básico** — `ex-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{inicio} \\ \texttt{error:~saldo~insuficiente} \\ \texttt{fin:~saldo~=~50}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ex-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{ok~20} \\ \texttt{revisado~20} \\ \texttt{no~alcanza~para~60} \\ \texttt{revisado~60} \\ \texttt{se~pasa:~monto~incorrecto} \\ \texttt{revisado~-20} \\ \texttt{main:~monto~incorrecto} \\ \texttt{ok~10} \\ \texttt{revisado~10} \\ \texttt{final:~saldo~=~20}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### ¿Qué catch la atrapa? (`ex-catch`)
+
+Elegir qué bloque catch atrapa la excepción que lanza una llamada, según su clase y las de los catch, o si ninguno y el programa se detiene: uno o dos catch en main (básico), dos o tres, entre ellos quizá el de cualquier excepción (normal), también un catch en la función de en medio (intermedio) y con finally (difícil).
+
+**Ejemplo, nivel Básico** — `ex-catch/1/7`
+
+> - `MontoInvalido` y `SaldoInsuficiente` heredan de `ErrorBanco`.
+>
+> ¿Qué bloque atrapa la excepción que lanza `retira(50, 100)`?
+
+Respuesta: $\text{catch (ErrorBanco)}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ex-catch/4/7`
+
+> - `MontoInvalido` y `SaldoInsuficiente` heredan de `ErrorBanco`.
+>
+> ¿Qué bloque atrapa la excepción que lanza `retira(50, 110)`?
+
+Respuesta: $\text{catch (Exception)}$ · 3 pasos de solución · 2 pistas
+
+### Errores con excepciones (`ex-errors`)
+
+Identificar el error de un programa que procesa una lista de datos con una función que lanza excepciones: falta un catch y el programa se detiene, el try encierra todo el ciclo y la primera excepción lo termina, o (desde el nivel normal) el catch de la base va antes que el de la hija y este nunca se usa; o ver que no tiene.
+
+**Ejemplo, nivel Básico** — `ex-errors/1/7`
+
+> - `MontoInvalido` y `SaldoInsuficiente` heredan de `ErrorBanco`. El programa debería imprimir estos renglones:
+> - `error: monto incorrecto`
+> - `saldo = 120`
+> - `aviso: saldo insuficiente`
+> - `saldo = 90`
+> - `final: saldo = 90`
+>
+> ¿Qué error tiene el programa?
+
+Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ex-errors/4/7`
+
+> - `MontoInvalido` y `SaldoInsuficiente` heredan de `ErrorBanco`. El programa debería imprimir estos renglones:
+> - `saldo = 130`
+> - `saldo = 90`
+> - `aviso: saldo insuficiente`
+> - `error: monto incorrecto`
+> - `saldo = 70`
+> - `saldo = 10`
+> - `final: saldo = 10`
+>
+> ¿Qué error tiene el programa?
+
+Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

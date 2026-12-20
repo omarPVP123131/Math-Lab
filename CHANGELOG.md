@@ -6,6 +6,48 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.75.0] — 2026-12-20
+
+**Programación 3, Unidad 2: excepciones.** Un tema nuevo con tres tipos (281 tipos en 72 temas). Una función que no puede hacer lo que se le pide lanza una excepción, y quien la llama la atrapa o la deja pasar; las excepciones son clases que heredan unas de otras. C++, Java y Python las tienen; las pestañas de C y Rust explican cómo se hace allá (códigos de error, `Result`).
+
+### Añadido
+
+- Tema *Excepciones* (`exceptions`), con tres familias, cada una con una base y dos hijas:
+  - `ErrorBanco`, con `MontoInvalido` y `SaldoInsuficiente`, que lanza `retira(saldo, monto)`;
+  - `ErrorInventario`, con `CantidadInvalida` y `SinEspacio`, que lanza `agrega(hay, n)`;
+  - `ErrorNota`, con `NotaNegativa` y `NotaAlta`, que lanza `suma(total, nota)`.
+- *Rastreo con excepciones* (`ex-trace`): qué imprime un programa. Por nivel:
+  - básico: un `try` con dos llamadas;
+  - normal: un `try` dentro de un ciclo, con dos `catch`;
+  - intermedio: una función sin `try` entre `main` y la que lanza;
+  - difícil: una función que atrapa una excepción, vuelve a lanzar la otra con `throw;` y tiene `finally`.
+
+  Las trampas explican cuatro errores: seguir como si nada después del `throw`, terminar el programa en el `catch`, olvidar el `finally` y no volver a lanzar. La solución tiene la tabla de llamadas, con la excepción que lanza cada una.
+- *¿Qué catch la atrapa?* (`ex-catch`): elegir el bloque que atrapa la excepción de una llamada, o «ninguno» si el programa se detiene. Los `catch` pueden estar en `main` o en la función de en medio, incluir el de cualquier excepción y, en el nivel difícil, un `finally` (que no atrapa nada). Las opciones se escriben como en el lenguaje elegido. La solución tiene una tabla con cada `catch` en el orden en que se revisan y por qué atrapa o no.
+- *Errores con excepciones* (`ex-errors`): un programa que procesa una lista de datos puede tener uno de tres errores, o ninguno:
+  - le falta un `catch` y el programa se detiene;
+  - el `try` encierra todo el ciclo y la primera excepción lo termina;
+  - el `catch` de la base va antes que el de la hija, que nunca se usa (en Java no compila).
+
+  La solución muestra el programa corregido.
+- **El intérprete** tiene `throw`, `try` / `catch` / `finally`, volver a lanzar y clases de excepción con herencia y mensaje:
+  - se usa el primer `catch` que coincide (la clase de la excepción o una de sus bases);
+  - la excepción sale de las funciones hasta que alguien la atrapa;
+  - si nadie la atrapa, el programa se detiene con lo que ya imprimió;
+  - rechaza un `catch` que nunca se usa, un `try` sin `catch` ni `finally` y un `return` dentro de un `try` con `finally`.
+- **El rastreo paso a paso** dice dónde se lanza la excepción, dónde se atrapa (y por qué herencia), cuándo se vuelve a lanzar y cuándo se ejecuta el `finally`, y la detiene si nadie la atrapa. En C++ el `finally` tiene dos lugares (dentro del `catch (...)` y después del `try`), y el paso marca el que corresponde. El diagrama de flujo dibuja el `try` con un rombo de opción múltiple: «¿Salió una excepción?», con una rama por `catch` y otra para «ninguna».
+- **Los listados:**
+  - C++: clases que heredan de `exception` y redefinen `what()`, `throw X();`, `catch (const X &e)` y `throw;`; el `finally` se escribe con `catch (...)`;
+  - Java: clases que heredan de `RuntimeException` y redefinen `getMessage()`, `throw new X();`, `catch (X e)`, `throw e;` y `finally`;
+  - Python: clases que heredan de `Exception` con `__str__`, `raise X()`, `except X as e`, `raise` y `finally`;
+  - Rust (`Result`, `match` y `?`) y C (códigos de error): su pestaña explica cómo se hace allá; la de C muestra el programa en C++.
+- Formulario y glosario de *Excepciones*: lanzar y atrapar, el bloque `catch`, `finally` y volver a lanzar.
+- La verificación con compiladores reales comprueba los programas con g++ (con AddressSanitizer), Java y Python:
+  - los que atrapan sus excepciones imprimen lo que dice el intérprete;
+  - los que no, imprimen lo mismo hasta la excepción y se detienen por ella;
+  - en `ex-errors`, el `catch` que nunca se usa no compila en Java, y el programa corregido de la solución también se ejecuta.
+- Pruebas del intérprete, los listados, el rastreo y los generadores (`prog3.test.ts`) y de la interfaz (`programacion3.spec.ts`).
+
 ## [0.74.1] — 2026-12-20
 
 ### Corregido

@@ -1,6 +1,9 @@
 // Programación 3, Unidad 1 (0.74.0): clases abstractas e interfaces. La página de la materia, el rastreo con la
 // interfaz en Rust (trait, &dyn) y la trampa de la variable que no cambia de objeto, de qué clases hay objetos (con
 // la tabla de la solución y la nota de Rust) y el error de crear un objeto de la interfaz, con el corregido.
+// Unidad 2 (0.75.0): excepciones. El rastreo con finally y throw; (la trampa del finally, la nota de Rust, el paso a paso
+// con su nota de la excepción que se atrapa), qué catch la atrapa (el texto de la opción en Python) y la excepción que
+// nadie atrapa.
 import { test, expect } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
@@ -12,12 +15,13 @@ const seedWhere = (t: string, d: number, pred: (e: ReturnType<typeof exOf>) => b
   throw new Error(`ninguna semilla de ${t}/${d}`);
 };
 
-test('la página de Programación 3 muestra su primer tema', async ({ page }) => {
+test('la página de Programación 3 muestra sus temas', async ({ page }) => {
   await page.goto('/#materia/programacion-3');
   await expect(page.locator('.home-title')).toHaveText('Programación 3', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(1);
+  await expect(page.locator('.topic-card')).toHaveCount(2);
   await expect(page.locator('.topic-card').first()).toContainText('Clases abstractas e interfaces');
-  await expect(page.locator('.subj-badge')).toHaveText('1 tema · 3 tipos');
+  await expect(page.locator('.topic-card').nth(1)).toContainText('Excepciones');
+  await expect(page.locator('.subj-badge')).toHaveText('2 temas · 6 tipos');
   await axe(page);
 });
 
@@ -81,4 +85,59 @@ test('de qué clases hay objetos: la opción correcta, la tabla y la nota de Rus
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   await expect(page.locator('.solution')).toContainText('no se pueden crear objetos');
   await expect(page.locator('.solution')).toContainText('El programa corregido');
+});
+
+test('excepciones: finally y throw; en el rastreo, la trampa del finally y la nota de Rust', async ({ page }) => {
+  const id = seedWhere('ex-trace', 4, e => e.answer.kind === 'output' && !!e.answer.traps?.some(t => /sin el `finally`/.test(t.message)));
+  const a = exOf(id).answer;
+  if (a.kind !== 'output') throw new Error('se esperaba la salida');
+  const trap = a.traps!.find(t => /sin el `finally`/.test(t.message))!;
+  await openExercise(page, id);
+  await page.locator('.statement [role=tab][data-lang=rs]').first().click();
+  await expect(page.locator('.statement .code-note').first()).toContainText('Result');
+  await page.locator('.statement [role=tab][data-lang=java]').first().click();
+  await expect(page.locator('.statement')).toContainText('finally');
+  await expect(page.locator('.statement')).toContainText('extends RuntimeException');
+  await page.locator('.statement [role=tab][data-lang=py]').first().click();
+  await expect(page.locator('.statement')).toContainText('raise');
+  const field = page.locator('textarea.output-field');
+  await field.fill(trap.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('finally');
+  await field.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution')).toContainText('lanza');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('qué catch la atrapa: el texto en Python y la excepción que nadie atrapa', async ({ page }) => {
+  const id = seedWhere('ex-catch', 3, ({ answer: x }) => x.kind === 'choice' && /de `procesa`/.test(x.options.find(o => o.id === x.correct)?.label ?? ''));
+  const a = exOf(id).answer;
+  if (a.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, id);
+  await page.locator('.statement [role=tab][data-lang=py]').first().click();
+  await page.locator(`.choice[data-choice="${a.correct}"]`).click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution .st-table').first()).toContainText('¿Por qué?');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+  // Nadie la atrapa: la opción «Ninguno» es la correcta.
+  const nid = seedWhere('ex-catch', 1, ({ answer: x }) => x.kind === 'choice' && /^Ninguno/.test(x.options.find(o => o.id === x.correct)?.label ?? ''));
+  const n = exOf(nid).answer;
+  if (n.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, nid);
+  await page.locator(`.choice[data-choice="${n.correct}"]`).click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution')).toContainText('terminate called');
 });

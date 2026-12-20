@@ -36,7 +36,7 @@ import { outputTex } from '../src/domain/programming/shared';
 import { parseProgram } from '../src/domain/programming/parse';
 import { classMain, harness } from '../src/domain/programming/harness';
 import { nodeMakers } from '../src/domain/programming/writing/lib';
-import { emitProgram, fld, intBytes, listingOf, optr, print, programOf, pyVersion, rsVersion, run as interp, usesFiles, type Stmt } from '../src/domain/programming/lang';
+import { emitProgram, fld, intBytes, InvalidProgram, listingOf, optr, print, programOf, pyVersion, rsVersion, run as interp, Uncaught, usesFiles, type Stmt } from '../src/domain/programming/lang';
 
 const run = promisify(execFile);
 const N = Number(process.argv[2] ?? 25);
@@ -44,7 +44,8 @@ const DIR = '/tmp/math-lab-programs';
 rmSync(DIR, { recursive: true, force: true });
 mkdirSync(join(DIR, 'java'), { recursive: true });
 
-type Check = { kind: 'compile' } | { kind: 'fails' } | { kind: 'exact'; expected: string } | { kind: 'tests'; expected: string[] } | { kind: 'display'; display: string } | { kind: 'values'; values: number[] };
+/** `uncaught` (0.75.0): imprime `expected` y después se detiene por una excepción que nadie atrapa. */
+type Check = { kind: 'compile' } | { kind: 'fails' } | { kind: 'exact'; expected: string } | { kind: 'uncaught'; expected: string } | { kind: 'tests'; expected: string[] } | { kind: 'display'; display: string } | { kind: 'values'; values: number[] };
 /** `code.py`, `code.rs`: versiones en Python y en Rust, si el ejercicio las tiene; `code.java`, sin archivos binarios (0.66.0). */
 type Code = { c?: string; cpp: string; java?: string; py?: string; rs?: string; /** Java que no debe compilar (se compila aparte) */ javaFails?: string };
 /** Trabajos de más que agrega jobOf (el programa corregido de en-errors). */
@@ -52,7 +53,8 @@ const EXTRA: Job[] = [];
 /** Los listados de un ejercicio que se compilan: sin C si no tiene versión en C (clases, 0.68.0). */
 const codeOf = (code: Exercise['code'] & object, n: number): Code => ({ ...(code.noC === undefined ? { c: code.c } : {}), cpp: code.cpp, ...javaOf(code, n), ...(code.py !== undefined ? { py: code.py } : {}), ...(code.rs !== undefined ? { rs: rsFull(code.rs) } : {}) });
 /** `files`: archivos de la carpeta al empezar; `after`: los que deben quedar al terminar. */
-interface Job { id: string; code: Code; check: Check; asan?: 'full' | 'noleak'; files?: Record<string, string>; after?: Record<string, string> }
+/** `warns` (0.75.0): g++ puede dar avisos (un catch que nunca se usa, en ex-errors). */
+interface Job { id: string; code: Code; check: Check; asan?: 'full' | 'noleak'; files?: Record<string, string>; after?: Record<string, string>; warns?: boolean }
 /** Un listado de Rust como programa completo (un fragmento va dentro de main). */
 /** El listado de Java con su clase renombrada (no hay versión en Java con archivos binarios). */
 const javaOf = (code: { java?: string }, n: number) => (code.java !== undefined ? { java: javaRen(code.java, n) } : {});
@@ -62,7 +64,7 @@ const javaOf = (code: { java?: string }, n: number) => (code.java !== undefined 
  */
 function javaRen(java: string, n: number): string {
   let out = java.replace('public class Main', `public class P${n}`);
-  // (también las interfaces y las clases abstractas, 0.74.0)
+  // (también las interfaces y las clases abstractas, 0.74.0; las excepciones, que heredan de RuntimeException, 0.75.0)
   for (const m of java.matchAll(/^(?:abstract )?(?:class|interface) (\w+)(?: (?:extends|implements) \w+)? \{/gm)) out = out.replace(new RegExp(`\\b${m[1]}\\b`, 'g'), `${m[1]}${n}`);
   return out;
 }
@@ -123,6 +125,24 @@ const viewText = (ex: Exercise) => Object.fromEntries((ex.files ?? []).map(f => 
 
 function jobOf(ex: Exercise, id: string, n: number): Job | null {
   const a = ex.answer;
+  // Excepciones (0.75.0): el programa imprime lo que dice el intérprete o, si nadie atrapa la excepción, eso y se
+  // detiene. En ex-errors, un catch que nunca se usa no compila en Java (C++ da un aviso y Python lo acepta), y el
+  // programa corregido de la solución también se ejecuta.
+  if (ex.type.startsWith('ex-') && ex.code) {
+    const prog = programOf(ex.code)!.prog;
+    const late = ex.type === 'ex-errors';
+    const check = (p: typeof prog): Check => { try { return { kind: 'exact', expected: interp(p, { lateCatch: late }).out }; } catch (e) { if (e instanceof Uncaught) return { kind: 'uncaught', expected: e.out }; throw e; } };
+    let code = codeOf(ex.code, n), warns = false;
+    if (late) {
+      try { interp(prog); } catch (e) {
+        // (el Java que no compila va en su propio trabajo, con su número: el de la clase y el del archivo coinciden)
+        if (e instanceof InvalidProgram) { const { java: _, ...rest } = code; code = rest; warns = true; if (ex.code.java !== undefined) EXTRA.push({ id: `${id}/java`, code: { javaFails: javaRen(ex.code.java, n + 1 + EXTRA.length) } as Code, check: { kind: 'fails' } }); }
+      }
+      const fixed = ex.steps.find(st => st.code)?.code;
+      if (fixed) EXTRA.push({ id: `${id}/corregido`, code: codeOf(fixed, n + 1 + EXTRA.length), check: check(programOf(fixed)!.prog) });
+    }
+    return { id, code, check: check(prog), ...(warns ? { warns } : {}) };
+  }
   // Errores con archivos: si el programa se puede ejecutar, imprime lo que dice el intérprete; si se detiene a
   // propósito (abre un archivo que no existe, lee de más), solo se compila.
   if ((ex.type === 'fa-errors' || ex.type === 'fb-errors') && ex.code) {
@@ -302,6 +322,7 @@ function verifyFiles(j: Job, lang: CodeLang, dir: string | undefined) {
 function verify(j: Job, lang: CodeLang, out: string) {
   if (j.check.kind === 'compile' || j.check.kind === 'fails') return;
   const got = strip(out);
+  if (j.check.kind === 'uncaught') { if (got !== strip(j.check.expected)) fail(j.id, lang, 'salida distinta antes de la excepción', JSON.stringify(got), 'esperada', JSON.stringify(j.check.expected)); return; }
   if (j.check.kind === 'exact') { if (got !== strip(j.check.expected)) fail(j.id, lang, 'salida distinta', JSON.stringify(got), 'esperada', JSON.stringify(j.check.expected)); return; }
   if (j.check.kind === 'tests') {
     // Cada caso termina con un salto de línea extra y una línea ---.
@@ -316,6 +337,15 @@ function verify(j: Job, lang: CodeLang, out: string) {
   const want = j.check.values;
   const nums = got.split('\n').slice(-want.length).map(Number);
   if (nums.length !== want.length || nums.some((x, i) => !(Math.abs(x - want[i]) <= 1e-9 * Math.max(1, Math.abs(want[i]))))) fail(j.id, lang, 'valores distintos', got.replace(/\n/g, ' '), 'esperados', want.join(' '));
+}
+
+/** (0.75.0) Un programa que debe detenerse por una excepción que nadie atrapa: con error, `why` en stderr y la salida de antes. */
+async function stops(j: Job, lang: CodeLang, p: Promise<{ stdout: string }>, why: RegExp) {
+  try { await p; fail(j.id, lang, 'termina sin error, y debería detenerse por la excepción'); } catch (e) {
+    const x = e as { stdout?: string; stderr?: string; killed?: boolean };
+    if (x.killed || !why.test(x.stderr ?? '')) { fail(j.id, lang, 'se detiene, pero no por la excepción:', String(x.stderr ?? e).split('\n').slice(-3).join(' | ')); return; }
+    verify(j, lang, x.stdout ?? '');
+  }
 }
 
 /** Ejecuta tareas con un número limitado a la vez. */
@@ -335,11 +365,12 @@ for (const [lang, cc, ext, flags] of [['c', 'gcc', 'c', ['-std=c99', '-Wall', '-
     }
     try {
       const { stderr } = await run(cc, [...flags, ...(j.asan ? ['-fsanitize=address', '-fno-omit-frame-pointer', '-g'] : []), '-o', bin, src]);
-      if (stderr.trim()) fail(j.id, lang, 'avisos del compilador:', stderr.trim().split('\n').slice(0, 4).join(' | '));
+      if (stderr.trim() && !j.warns) fail(j.id, lang, 'avisos del compilador:', stderr.trim().split('\n').slice(0, 4).join(' | '));
     } catch (e) { fail(j.id, lang, 'no compila:', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(0, 6).join(' | ')); return; }
     const env = j.asan ? { ...process.env, ASAN_OPTIONS: `detect_leaks=${j.asan === 'full' ? 1 : 0}:exitcode=23` } : process.env;
     if (j.check.kind === 'compile') return;
     const cwd = workDir(j, n, lang);
+    if (j.check.kind === 'uncaught') { await stops(j, lang, run(bin, [], { timeout: j.asan ? 10000 : 3000, env }), /terminate called after throwing/); return; }
     try { verify(j, lang, (await run(bin, [], { timeout: j.asan ? 10000 : 3000, env, ...(cwd ? { cwd } : {}) })).stdout); verifyFiles(j, lang, cwd); } catch (e) { fail(j.id, lang, 'error al ejecutar', String((e as { stderr?: string }).stderr || e).split('\n').filter(l => /ERROR|SUMMARY|#0|#1/.test(l)).slice(0, 4).join(' | ') || String(e).slice(0, 200)); }
   });
 }
@@ -352,6 +383,7 @@ await pool(pyJobs, async ({ j, n }) => {
   if (j.check.kind === 'fails') { try { await run('python3', [src], { timeout: 10000 }); fail(j.id, 'py', 'termina sin error, y debería detenerse'); } catch { /* se detiene: bien */ } return; }
   if (j.check.kind === 'compile') { try { await run('python3', ['-m', 'py_compile', src]); } catch (e) { fail(j.id, 'py', 'no compila:', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(-4).join(' | ')); } return; }
   const cwd = workDir(j, n, 'py');
+  if (j.check.kind === 'uncaught') { await stops(j, 'py', run('python3', [src], { timeout: 10000 }), /Traceback/); return; }
   try { verify(j, 'py', (await run('python3', [src], { timeout: 10000, ...(cwd ? { cwd } : {}) })).stdout); verifyFiles(j, 'py', cwd); } catch (e) { fail(j.id, 'py', 'error al ejecutar', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(-4).join(' | ')); }
 });
 
@@ -415,7 +447,12 @@ if (javaOk) {
   // Los programas con archivos, cada uno en su máquina virtual y su carpeta; los demás, todos en una.
   const shared = javaJobs.filter(({ j }) => !j.files);
   const out = execFileSync('java', ['-cp', join(DIR, 'java'), 'Runner', ...shared.map(({ n }) => `P${n}`)], { maxBuffer: 256 << 20 }).toString('utf8').split('\u0000');
-  shared.forEach(({ j }, i) => verify(j, 'java', out[i] ?? ''));
+  shared.forEach(({ j }, i) => {
+    const o = out[i] ?? '';
+    // (0.75.0) Runner escribe «EXCEPCION» y la excepción al final de lo que imprimió el programa.
+    if (j.check.kind === 'uncaught') { const k = o.lastIndexOf('EXCEPCION '); if (k < 0) fail(j.id, 'java', 'termina sin error, y debería detenerse por la excepción'); else verify(j, 'java', o.slice(0, k)); return; }
+    verify(j, 'java', o);
+  });
   await pool(javaJobs.filter(({ j }) => j.files && j.check.kind !== 'compile'), async ({ j, n }) => {
     const cwd = workDir(j, n, 'java')!;
     try { verify(j, 'java', (await run('java', ['-Xshare:auto', '-XX:TieredStopAtLevel=1', '-cp', join(DIR, 'java'), `P${n}`], { timeout: 20000, cwd })).stdout); verifyFiles(j, 'java', cwd); } catch (e) { fail(j.id, 'java', 'error al ejecutar', String((e as { stderr?: string }).stderr ?? e).split('\n').slice(0, 4).join(' | ')); }

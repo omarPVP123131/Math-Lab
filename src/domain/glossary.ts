@@ -2154,6 +2154,21 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'La interfaz de Rust: trait Figura { fn area(&self) -> i32; } y cada estructura la implementa con impl Figura for Cuadrado, que debe definir todos sus métodos. &dyn Figura es una referencia a cualquier estructura que lo implementa. Rust no tiene clases abstractas: un trait no tiene atributos ni constructor.',
     textPattern: /\btrait\b|&dyn\b/,
   },
+  {
+    id: 'ex-throw', section: 'exceptions', tex: R`\texttt{throw / try / catch}`, name: 'Excepción (lanzar y atrapar)',
+    meaning: 'Una función que no puede hacer lo que se le pide lanza una excepción: throw SaldoInsuficiente(); en C++, throw new SaldoInsuficiente(); en Java, raise SaldoInsuficiente() en Python. La función deja de ejecutarse (no llega a su return) y la excepción sigue hacia quien la llamó hasta que un try / catch (except en Python) la atrapa; si nadie la atrapa, el programa se detiene con un error.',
+    textPattern: /\bexcepci[oó]n(es)?\b|\bthrow\b|\braise\b|\btry\b/,
+  },
+  {
+    id: 'ex-catch', section: 'exceptions', tex: R`\texttt{catch (ErrorBanco e)}`, name: 'Bloque catch',
+    meaning: 'Atrapa las excepciones de su clase y de todas sus hijas: catch (const ErrorBanco &e) en C++, catch (ErrorBanco e) en Java, except ErrorBanco as e en Python. De los catch de un try se usa el primero que coincide, así que el de la hija va antes que el de la base (en Java, al revés no compila). catch (const exception &e), catch (Exception e) y except Exception atrapan cualquier excepción; e.what(), e.getMessage() y str(e) dan su mensaje.',
+    textPattern: /\bcatch\b|\bexcept\b/,
+  },
+  {
+    id: 'ex-finally', section: 'exceptions', tex: R`\texttt{finally}`, name: 'Bloque finally y volver a lanzar',
+    meaning: 'El bloque finally (Java, Python) se ejecuta siempre al salir del try: sin excepción, con una que se atrapó y con una que sigue hacia afuera; C++ no lo tiene y se escribe con catch (...) { ...; throw; }. Dentro de un catch, throw; (C++), throw e; (Java) o raise (Python) vuelve a lanzar la misma excepción para que la atrape quien llamó a la función.',
+    textPattern: /\bfinally\b|\bthrow;/,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

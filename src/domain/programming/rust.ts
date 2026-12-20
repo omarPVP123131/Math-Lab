@@ -840,6 +840,7 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
       if (!STRUCTS.get(s.st)?.iface) return no(NO_INHERIT);
       return line(`let ${s.name}: [&dyn ${s.st}; ${s.to.length}] = [${s.to.map(x => `&${x}`).join(', ')}];`);
     }
+    case 'throw': case 'rethrow': case 'pexc': case 'try': return no(NO_EXC);
   }
 }
 
@@ -1013,12 +1014,16 @@ const has = (x: unknown, pred: (o: Obj) => boolean): boolean => { let hit = fals
 /** Por qué un programa con herencia no tiene versión en Rust. */
 /** Por qué una clase abstracta no tiene versión en Rust (0.74.0). */
 export const NO_ABSTRACT = 'Rust no tiene clases abstractas ni herencia: un trait (lo más parecido) solo tiene las firmas de los métodos (y quizá su versión por omisión), sin atributos ni constructor; cada estructura guarda sus propios campos e implementa el trait';
+/** Por qué un programa con excepciones no tiene versión en Rust (0.75.0). */
+export const NO_EXC = 'Rust no tiene excepciones. Una función que puede fallar regresa Result<T, E>: Ok(valor) si todo salió bien o Err(error), y quien la llama decide qué hacer con match (como un catch) o pasa el error a quien la llamó con el operador ? (como no atraparla); panic! detiene el programa y no se atrapa como una excepción';
 export const NO_INHERIT = 'Rust no tiene herencia: una estructura no hereda los campos ni los métodos de otra. Lo más parecido es darle un campo con la otra estructura (composición) y que las dos implementen un mismo trait, como se verá con las interfaces';
 export function emitRust(p: Program, full = true): string {
   STRV_RS = strVars(p);
   STRUCTS = new Map((p.structs ?? []).map(d => [d.name, d]));
   FUNCS = new Map(p.funcs.map(f => [f.name, f]));
   USIZE = new Set();
+  // Excepciones (0.75.0): Rust no las tiene (usa Result).
+  if (p.excs?.length || has(p, o => o.k === 'try' || o.k === 'throw')) throw new NoRust(NO_EXC);
   // Herencia (0.71.0): Rust no la tiene. Sí tiene interfaces (0.74.0): un trait que implementan las estructuras.
   const sts = p.structs ?? [];
   if (sts.some(d => d.base && !STRUCTS.get(d.base)?.iface) || sts.some(d => d.iface && d.base)) throw new NoRust(sts.some(d => (d.methods ?? []).some(m => m.abs)) ? NO_ABSTRACT : NO_INHERIT);

@@ -4,7 +4,7 @@
 import type { CallNode, CodeListing, ExecFrame, ExecSpec, FileView, HeapView, ViewLang } from '../types';
 import { codeFlows, END_ID, START_ID } from './flowcode';
 import { binPos } from './files-view';
-import { bytesInts, intBytes, emit, emitProgram, programOf, run, usesFiles, valStr, type BFiles, type FileSnap, type Func, type HeapSnap, type Program, type Stmt } from './lang';
+import { bytesInts, intBytes, emit, emitProgram, finEsc, programOf, run, TWIN, Uncaught, usesFiles, valStr, type BFiles, type FileSnap, type Func, type HeapSnap, type Program, type Stmt } from './lang';
 import { emitPython } from './python';
 import { emitRust } from './rust';
 import { emitPseudo } from './pseudo';
@@ -32,6 +32,8 @@ function parents(p: Program): Map<object, object> {
       else if (s.k === 'while' || s.k === 'do' || s.k === 'feach') walk(s.body, s);
       else if (s.k === 'for') { if (s.init) walk([s.init], s); if (s.upd) walk([s.upd], s); walk(s.body, s); }
       else if (s.k === 'switch') for (const k of s.cases) walk(k.body, s);
+      // (0.75.0) un catch y el finally tienen su línea; sus instrucciones cuelgan de ellos
+      else if (s.k === 'try') { walk(s.body, s); for (const k of s.catches) { par.set(k, s); walk(k.body, k); } if (s.fin) { par.set(s.fin, s); walk(s.fin, s.fin); const fe = finEsc(s); par.set(fe, s); walk(fe, fe); } }
     }
   };
   const fn = (f: Func) => walk(f.body, f);
@@ -170,6 +172,9 @@ export function traceOf(l: CodeListing): ExecSpec | null {
       const m = maps[lang];
       if (!m) continue;
       let n: object | undefined = node, k: number | undefined = cond ? m.cond.get(node) ?? m.run.get(node) : m.run.get(node);
+      // (0.75.0) una copia del finally sin línea propia (en Java y Python) usa la del original
+      const tw = k === undefined ? TWIN.get(node) : undefined;
+      if (tw) k = cond ? m.cond.get(tw) ?? m.run.get(tw) : m.run.get(tw);
       while (k === undefined && n) { n = par.get(n); if (n) k = m.run.get(n) ?? m.cond.get(n); }
       if (k !== undefined) r[lang] = k;
     }
@@ -190,6 +195,7 @@ export function traceOf(l: CodeListing): ExecSpec | null {
   /** Archivo que tiene abierto cada variable de archivo («función/variable» → nombre del archivo). */
   const hpath = new Map<string, string>();
   let res: ReturnType<typeof run>;
+  let stopped: Uncaught | null = null;
   try {
     res = run(prog, {
       ...(info.input ? { input: info.input } : {}),
@@ -247,6 +253,10 @@ export function traceOf(l: CodeListing): ExecSpec | null {
             line = lineOf(e.f, false);
             note = `Se llama a ${c(e.label)}: se crea un marco nuevo en la pila con sus parámetros.`;
             break;
+          case 'note':
+            line = lineOf(e.s, false);
+            note = e.text;
+            break;
           case 'ret':
             line = lineOf(e.s, false);
             note = e.value !== null ? `${c(st[top].fn)} devuelve ${c(e.value)}; al regresar, su marco se borra.` : `Termina ${c(st[top].fn)}; al regresar, su marco se borra.`;
@@ -279,22 +289,26 @@ export function traceOf(l: CodeListing): ExecSpec | null {
           }
           if (seen.length) hv.seen = seen.slice();
         }
-        const fl = ids.get(e.k === 'call' ? e.f : e.s);
+        // (0.75.0) la copia del finally que se ejecuta cuando sale una excepción se marca en el símbolo del original
+        const node = e.k === 'call' ? e.f : e.s, fl = ids.get(node) ?? ids.get(TWIN.get(node) ?? node);
         const fs = filesNow();
         frames.push({
-          kind: e.k, line, note, stack: st, out, reads, ...(hv ? { heap: hv } : {}), ...(fs ? { files: filesView(fs) } : {}),
+          kind: e.k === 'note' ? 'run' : e.k, line, note, stack: st, out, reads, ...(hv ? { heap: hv } : {}), ...(fs ? { files: filesView(fs) } : {}),
           ...(fl !== undefined ? { fl } : {}), ...(e.k === 'cond' ? { br: e.value ? 'y' as const : 'n' as const } : {}),
           cn: open.length ? open[open.length - 1] : -1,
         });
       },
     });
-  } catch {
-    return null;
+  } catch (e) {
+    // (0.75.0) Una excepción que nadie atrapa detiene el programa: el rastreo termina ahí.
+    if (!(e instanceof Uncaught)) return null;
+    stopped = e;
   }
   if (frames.length < 2) return null;
+  if (stopped) res = { calls: stopped.calls } as unknown as ReturnType<typeof run>;
   const last = frames[frames.length - 1];
   while (open.length) calls[open.pop()!].to = frames.length;
-  frames.push({ kind: 'end', line: {}, note: truncated ? `Aquí se corta el rastreo (más de ${MAX_FRAMES} pasos).` : 'Fin del programa.', stack: last.stack.slice(0, 1), out: last.out, reads: [], ...(last.heap ? { heap: { ...last.heap, vars: last.heap.vars.filter(x => !x.fn) } } : {}), ...(last.files ? { files: last.files } : {}), fl: END_ID, cn: -1 });
+  frames.push({ kind: 'end', line: {}, note: truncated ? `Aquí se corta el rastreo (más de ${MAX_FRAMES} pasos).` : stopped ? `Ninguna función atrapó ${c(stopped.ex)}: el programa se detiene con un error (lo que faltaba ya no se ejecuta).` : 'Fin del programa.', stack: last.stack.slice(0, 1), out: last.out, reads: [], ...(last.heap ? { heap: { ...last.heap, vars: last.heap.vars.filter(x => !x.fn) } } : {}), ...(last.files ? { files: last.files } : {}), fl: END_ID, cn: -1 });
   // Lo que regresa una función de listas se escribe con la lista completa (3 → 5 → NULL), como en la tabla de llamadas.
   calls.forEach((cn, k) => { const row = res.calls[k]; if (row?.retText) cn.ret = row.retText; else if (row && row.ret !== null && cn.ret === undefined) cn.ret = valStr(row.ret); });
   const spec: ExecSpec = { frames, truncated };
