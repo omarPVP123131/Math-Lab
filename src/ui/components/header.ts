@@ -41,7 +41,12 @@ export function Header(store: Store, ctl: Controller, openHelp: () => void, open
   const subjects = h('nav', { class: 'subjects', 'aria-label': 'Materias' });
   const subjectLinks = new Map<Area, HTMLAnchorElement>();
   for (const a of AREA_ORDER) {
-    const link = h('a', { href: viewHash({ kind: 'area', area: a }), class: areaAvailable(a) ? '' : 'soon', title: AREA_LABEL[a] }, AREA_SHORT[a]) as HTMLAnchorElement;
+    // Con ocho materias (0.74.0), «Programación 1/2/3» se ven como «Prog. 1/2/3» para que quepan en la barra; el
+    // nombre accesible sigue siendo el completo (lo que falta va oculto a la vista, no al lector de pantalla).
+    const prog = /^Programación( \d)?$/.exec(AREA_SHORT[a]);
+    const num = prog ? prog[1] ?? ' 1' : '';
+    const text = prog ? [h('span', { 'aria-hidden': 'true' }, `Prog.${num}`), h('span', { class: 'sr-only' }, `Programación${num}`)] : [AREA_SHORT[a]];
+    const link = h('a', { href: viewHash({ kind: 'area', area: a }), class: areaAvailable(a) ? '' : 'soon', title: AREA_LABEL[a] }, ...text) as HTMLAnchorElement;
     if (!areaAvailable(a)) link.appendChild(h('span', { class: 'soon-dot', title: 'Próximamente' }, 'pronto'));
     subjectLinks.set(a, link);
     subjects.appendChild(link);

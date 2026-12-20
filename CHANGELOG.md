@@ -6,6 +6,12 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.74.1] — 2026-12-20
+
+### Corregido
+
+- Con ocho materias, las pestañas de la barra superior ya no cabían entre 1280 y 1500 px de ancho y la página se desplazaba de lado. En la barra, «Programación 1», «Programación 2» y «Programación 3» se ven como «Prog. 1», «Prog. 2» y «Prog. 3»; el nombre que lee el lector de pantalla sigue siendo el completo.
+
 ## [0.74.0] — 2026-12-20
 
 **Programación 3: abre la materia con clases abstractas e interfaces.** Programación 2 se cierra en su Unidad 7, para que su temario siga a la materia real, y lo que estaba previsto como su Unidad 8 abre una materia nueva: primero orientación a objetos avanzada y después estructuras de datos avanzadas, en los cinco lenguajes ([temario](docs/temario-programacion3.md)). La Unidad 1 trae un tema con tres tipos (278 tipos en 71 temas, ocho materias).
