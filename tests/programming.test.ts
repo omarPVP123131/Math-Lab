@@ -25,8 +25,12 @@ ok(val([decl('double', ['r', bin('/', int(7), dbl(2))])], 'r') === 'double 7/2',
 ok(val([decl('double', ['r', bin('/', int(7), int(2))])], 'r') === 'double 3', 'división entera antes de guardar en un double');
 ok(val([decl('int', ['r', cast('int', dbl(-27, 10))])], 'r') === 'int -2', '(int) trunca hacia cero');
 ok(out([print(true, cast('int', dbl(-27, 10)))]) === '-2\n', 'se imprime el entero convertido');
-// Imprimir un double se rechaza: printf, cout y println lo formatean distinto.
-{ let threw = false; try { run([print(true, dbl(1, 2))]); } catch { threw = true; } ok(threw, 'imprimir un double se rechaza'); }
+// Imprimir un double: printf, cout y println formatean distinto un double entero (3, 3.0) o uno inexacto en binario
+// (0.1); esos se rechazan. Desde 0.76.0 se imprimen los demás, con seis cifras a lo más (0.5, 7.25).
+for (const [x, why] of [[dbl(3, 1), 'entero'], [dbl(1, 10), 'inexacto en binario'], [dbl(1234567, 4), 'de más de seis cifras']] as const) {
+  let threw = false; try { run([print(true, x)]); } catch { threw = true; } ok(threw, `imprimir un double ${why} se rechaza`);
+}
+ok(out([print(true, dbl(1, 2), ' ', dbl(29, 4))]) === '0.5 7.25\n', 'se imprime un double exacto de pocas cifras');
 // a++ + ++a es comportamiento indefinido en C y C++ (en Java vale 12): el intérprete lo rechaza.
 { let threw = false; try { run([decl('int', ['a', int(5)]), decl('int', ['b', bin('+', inc('a', '++', true), inc('a', '++', false))])]); } catch { threw = true; } ok(threw, 'a++ + ++a se rechaza'); }
 ok(out([decl('int', ['a', int(5)]), decl('int', ['b', bin('*', inc('a', '++', true), int(2))]), print(true, v('a'), ' ', v('b'))]) === '6 10\n', 'a++ vale el valor anterior');

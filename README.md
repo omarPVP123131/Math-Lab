@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.75.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.76.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -25,7 +25,7 @@ Materias disponibles (el contenido detallado está en [Contenido](#contenido) y 
 | [Introducción a la programación](#introducción-a-la-programación) | Programar desde cero con pseudocódigo: algoritmos, datos, decisiones, ciclos y subprocesos |
 | [Programación 1](#programación-1) | Leer y escribir programas en C, C++, Java, Python y Rust |
 | [Programación 2](#programación-2) | Estructuras de datos y programación orientada a objetos en los mismos cinco lenguajes |
-| [Programación 3](#programación-3) | Orientación a objetos avanzada (clases abstractas e interfaces, excepciones) y, después, estructuras de datos avanzadas |
+| [Programación 3](#programación-3) | Orientación a objetos avanzada (clases abstractas e interfaces, excepciones, genéricos) y, después, estructuras de datos avanzadas |
 | [Teoría musical](#teoría-musical) | Lectura, ritmo, intervalos, escalas, acordes, armonía y oído, con pentagrama y sonido |
 
 Además: simulacro de examen, calculadora exacta, graficadora compatible con GeoGebra, formulario y glosario de notación. Es software libre (AGPL-3.0), sin servidor ni anuncios.
@@ -152,12 +152,13 @@ Los programas en C y C++ de este tema se verifican además con AddressSanitizer:
 
 ### Programación 3
 
-Sigue a Programación 2: primero orientación a objetos avanzada y después estructuras de datos avanzadas, una unidad por versión (temario y decisiones en el [temario de Programación 3](docs/temario-programacion3.md)). Los programas están en C++, Java, Python y Rust cuando tiene la construcción (un `trait` es su interfaz); si no, su pestaña explica por qué (Rust no tiene excepciones: usa `Result`), y la de C (que no tiene clases ni excepciones) muestra el programa en C++.
+Sigue a Programación 2: primero orientación a objetos avanzada y después estructuras de datos avanzadas, una unidad por versión (temario y decisiones en el [temario de Programación 3](docs/temario-programacion3.md)). Los programas están en C++, Java, Python y Rust cuando tiene la construcción (un `trait` es su interfaz); si no, su pestaña explica por qué (Rust no tiene excepciones: usa `Result`), y la de C (que no tiene clases, excepciones ni funciones genéricas) muestra el programa en C++.
 
 | Tema | Tipos de ejercicio |
 |---|---|
 | Clases abstractas e interfaces | Una interfaz (`Figura`, `Descuento`) o una clase abstracta (`Empleado`, cuyo `cobra()` llama al abstracto `pago()`), en C++ (`virtual int area() = 0;`), Java (`interface`, `implements`, `abstract class`), Python (`ABC`, `@abstractmethod`) y Rust (`trait`, `impl Figura for Cuadrado`, `&dyn Figura`): qué imprime un programa con una función, una variable y un arreglo de la interfaz; de cuáles clases se pueden crear objetos (no de la interfaz, de la clase abstracta ni de la hija a la que le falta un método o que lo escribe con otro nombre; sí de la nieta que lo completa); y qué error tiene un programa |
 | Excepciones | Una función que lanza excepciones de dos clases hijas de una base (`ErrorBanco`, `ErrorInventario`, `ErrorNota`), en C++ (`throw`, `catch (const X &e)`, `throw;`), Java (`throw new`, `catch`, `finally`) y Python (`raise`, `except`, `finally`): qué imprime un programa (con funciones de en medio, `finally` y volver a lanzar); qué `catch` atrapa la excepción, o si nadie la atrapa y el programa se detiene; y qué error tiene un programa que procesa una lista (falta un `catch`, el `try` encierra todo el ciclo, el `catch` de la base va antes que el de la hija) |
+| Genéricos y plantillas | Funciones genéricas (`mayor`, `menor`, `limita`, `mayorDe3`) con `int`, `double` y `char`, en C++ (`template <typename T>`), Java (`<T extends Comparable<T>>`, `compareTo`), Python (sin tipos) y Rust (`<T: PartialOrd + Copy>`): qué imprime un programa (con llamadas anidadas y una genérica que llama a otra); qué tipo toma `T` en una llamada, o si no compila porque mezcla dos tipos (`c + 1` es `int`, `4.0` es `double`); y cuántas versiones genera C++ (una por tipo, no por llamada) |
 
 ### Teoría musical
 

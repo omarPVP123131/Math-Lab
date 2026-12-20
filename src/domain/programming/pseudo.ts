@@ -148,6 +148,7 @@ function stmt(s: Stmt, ind: string, fnRet: string | null, last: boolean): string
   const line = (x: string) => [ind + x];
   switch (s.k) {
     case 'decl': {
+      if (s.t === 'T') return no('usa una función genérica');
       for (const x of s.vars) ENV.set(x.name, s.t);
       return [`${ind}Definir ${s.vars.map(x => x.name).join(', ')} Como ${PS_TYPE[s.t]}`, ...s.vars.filter(x => x.init).map(x => `${ind}${x.name} <- ${ps(x.init!)}`)];
     }

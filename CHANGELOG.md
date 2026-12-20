@@ -6,6 +6,38 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.76.0] — 2026-12-20
+
+**Programación 3, Unidad 3: genéricos y plantillas.** Un tema nuevo con tres tipos (284 tipos en 73 temas). Una función genérica se escribe una vez con un parámetro de tipo `T` y sirve para `int`, `double` y `char`; en cada llamada, `T` toma el tipo de los argumentos. C++, Java, Python y Rust la tienen; la pestaña de C explica que allá se escribe una función por tipo o una macro.
+
+### Añadido
+
+- Tema *Genéricos y plantillas* (`generics`), con cuatro funciones genéricas: `mayor(a, b)`, `menor(a, b)`, `limita(x, lo, hi)` y `mayorDe3(a, b, c)`, que usa una variable local de tipo `T` o llama dos veces a `mayor`.
+- *Rastreo con funciones genéricas* (`gn-trace`): qué imprime un programa. Por nivel:
+  - básico: tres llamadas con números, una de cada tipo;
+  - normal: con variables, y quizá la función de tres parámetros;
+  - intermedio: llamadas anidadas, con letras mayúsculas y minúsculas (las mayúsculas van antes);
+  - difícil: una genérica que llama a otra y asignaciones en `main`.
+
+  Las trampas explican dos errores: tratar la función como si solo trabajara con `int` (los `double` sin decimales y los `char` como su código) y las comparaciones al revés. La solución tiene una tabla con cada llamada, el tipo que toma `T` y lo que regresa.
+- *¿Qué tipo toma T?* (`gn-type`): el tipo de `T` en una llamada que se agrega a `main` (`int`, `double` o `char`), o «no compila» si sus argumentos son de dos tipos. Con números (básico), variables (normal), expresiones (intermedio: `c + 1` y `n / 2` son `int`; `4.0` y `(double) n`, `double`) y llamadas anidadas (difícil). La solución explica el tipo de cada argumento en una tabla y muestra el programa con la llamada.
+- *Versiones de una plantilla* (`gn-inst`): cuántas versiones de `mayor` genera el compilador de C++ y cuáles: una por cada tipo, no por cada llamada; en el nivel difícil, también la que pide `mayorDe3` al llamar a `mayor`. Los distractores son una versión por llamada, una sola (como en Java) y los tipos equivocados de las expresiones. La solución compara con Java (borrado de tipos), Rust (monomorfización) y Python.
+- **El intérprete** tiene funciones genéricas: los parámetros, el valor de regreso y las variables locales pueden ser de tipo `T`, y en cada llamada `T` toma el tipo de los argumentos. Si son de dos tipos, rechaza la llamada («T no puede ser int y double a la vez»).
+- **El intérprete imprime `double`** por primera vez, solo si los cinco lenguajes lo escriben igual: que no sea entero (C++ escribe `3` y Java `3.0`), que sea exacto en binario (`7.25` sí, `0.1` no) y que tenga seis cifras a lo más. En C se imprime con `%g`.
+- **Los listados:**
+  - C++: `template <typename T>` antes de la función;
+  - Java: `static <T extends Comparable<T>> T mayor(T a, T b)`; dos valores de tipo `T` se comparan con `compareTo`;
+  - Python: la función sin tipos;
+  - Rust: `fn mayor<T: PartialOrd + Copy>(a: T, b: T) -> T`;
+  - C: su pestaña explica que no hay funciones genéricas y muestra el programa en C++.
+- Formulario y glosario de *Genéricos y plantillas*: la función genérica, el tipo que toma `T` y las versiones (instanciación).
+- La verificación con compiladores reales comprueba los programas con g++, Java, Python y rustc. En `gn-type`, el programa con la llamada de la solución también se comprueba: si mezcla dos tipos, no debe compilar en C++, Java ni Rust.
+- Pruebas del intérprete, los listados y los generadores (`prog3.test.ts`) y de la interfaz (`programacion3.spec.ts`).
+
+### Pendiente
+
+- Las clases genéricas (`class Caja<T>`, `vector<T>`, `ArrayList<T>`) llegan con las colecciones, en la unidad siguiente.
+
 ## [0.75.0] — 2026-12-20
 
 **Programación 3, Unidad 2: excepciones.** Un tema nuevo con tres tipos (281 tipos en 72 temas). Una función que no puede hacer lo que se le pide lanza una excepción, y quien la llama la atrapa o la deja pasar; las excepciones son clases que heredan unas de otras. C++, Java y Python las tienen; las pestañas de C y Rust explican cómo se hace allá (códigos de error, `Result`).

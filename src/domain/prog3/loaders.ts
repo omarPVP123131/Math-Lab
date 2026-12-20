@@ -4,4 +4,5 @@ import type { Generator, Prog3Topic } from '../types';
 export const prog3Loaders: Record<Prog3Topic, () => Promise<readonly Generator[]>> = {
   abstract: () => import('./abstract').then(m => m.abstractGenerators),
   exceptions: () => import('./exceptions').then(m => m.exceptionGenerators),
+  generics: () => import('./generics').then(m => m.genericGenerators),
 };

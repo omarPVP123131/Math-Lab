@@ -6737,6 +6737,76 @@ Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
 
 Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
 
+## Genéricos y plantillas
+
+Notación del tema: [glosario](glosario.md#genéricos-y-plantillas).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `gn-trace` | Rastreo con funciones genéricas | Salida de un programa (texto, línea por línea) |
+| `gn-type` | ¿Qué tipo toma T? | Opción múltiple |
+| `gn-inst` | Versiones de una plantilla | Opción múltiple |
+
+### Rastreo con funciones genéricas (`gn-trace`)
+
+Salida de programas que llaman a funciones genéricas (mayor, menor, limita, mayorDe3) con int, double y char: con números (básico), con variables y una función de tres parámetros (normal), con llamadas anidadas y letras mayúsculas y minúsculas (intermedio) y con una genérica que llama a otra y asignaciones en main (difícil).
+
+**Ejemplo, nivel Básico** — `gn-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{n} \\ \texttt{4.25} \\ \texttt{18}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gn-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{n~=~30} \\ \texttt{c~=~s} \\ \texttt{x~=~7.5} \\ \texttt{s}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### ¿Qué tipo toma T? (`gn-type`)
+
+Elegir qué tipo toma el parámetro T de una función genérica en una llamada (int, double o char), o ver que no compila porque sus argumentos son de dos tipos: con números (básico), con variables (normal), con expresiones como c + 1, n / 2 o (double) n (intermedio) y con llamadas anidadas (difícil).
+
+**Ejemplo, nivel Básico** — `gn-type/1/7`
+
+> - `mayor` es una función genérica: sus parámetros y lo que regresa son de tipo `T`.
+>
+> Si al final de `main` se imprime `mayor(4.25, 16)`, ¿qué tipo toma `T` en esa llamada?
+
+Respuesta: $\text{No compila}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gn-type/4/7`
+
+> - `mayor` es una función genérica: sus parámetros y lo que regresa son de tipo `T`.
+>
+> Si al final de `main` se imprime `mayor(mayor(8, m), d)`, ¿qué tipo toma `T` en esa llamada?
+
+Respuesta: $\text{No compila}$ · 3 pasos de solución · 2 pistas
+
+### Versiones de una plantilla (`gn-inst`)
+
+Contar cuántas versiones de una función genérica genera el compilador de C++ (una por cada tipo con que se usa, no por cada llamada) y decir cuáles: con números (básico), con variables (normal), con expresiones como c + 1 o 4.0 (intermedio) y también las que pide otra función genérica que la llama (difícil).
+
+**Ejemplo, nivel Básico** — `gn-inst/1/7`
+
+> - `mayor` es una función genérica (`template <typename T>`).
+>
+> ¿Cuántas versiones de `mayor` genera el compilador de C++ para este programa, y cuáles?
+
+Respuesta: $\text{1}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gn-inst/4/7`
+
+> - `mayor` es una función genérica (`template <typename T>`).
+>
+> ¿Cuántas versiones de `mayor` genera el compilador de C++ para este programa, y cuáles?
+
+Respuesta: $\text{2}$ · 3 pasos de solución · 2 pistas
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

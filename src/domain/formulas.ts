@@ -459,6 +459,13 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Clases de excepción', 'Heredan de exception (C++, redefinen what()), de RuntimeException (Java: así no hace falta declararlas con throws; redefinen getMessage()) o de Exception (Python, __str__). Un catch de cualquier excepción: catch (const exception &e), catch (Exception e), except Exception.'),
     t('Rust y C', 'Rust no tiene excepciones: una función que puede fallar regresa Result<T, E> (Ok o Err); match decide qué hacer y ? pasa el error a quien la llamó. C tampoco: se regresa un código de error y quien llama lo revisa.'),
   ],
+  generics: [
+    c('Función genérica', 'template <typename T>            // Java: static <T extends Comparable<T>> T mayor(T a, T b)\nT mayor(T a, T b) {              // Rust: fn mayor<T: PartialOrd + Copy>(a: T, b: T) -> T\n    if (a > b) return a;         // Java: if (a.compareTo(b) > 0)\n    return b;                    // Python: def mayor(a, b): (sin tipos)\n}'),
+    t('Qué tipo toma T', 'En cada llamada, T es el tipo de los argumentos: mayor(3, 8) usa int, mayor(2.5, 7.25) double y mayor(\'q\', \'d\') char. Todos los de tipo T deben coincidir: mayor(3, 2.5) no compila (en C++ sí mayor<double>(3, 2.5)). Ojo: c + 1 es int, 4.0 es double y n / 2 es int.'),
+    t('Versiones (instanciación)', 'C++ genera una versión de la función para cada tipo con que se usa (mayor<int>, mayor<double>…), no una por llamada; Rust también (monomorfización). Java genera una sola (borrado de tipos: T se vuelve Comparable y los int viajan como Integer). Python no tiene tipos: una sola función.'),
+    t('Comparar valores de tipo T', 'Los char se comparan por su código: las mayúsculas (65–90) van antes que las minúsculas (97–122). En Java, los valores de tipo T son objetos: se comparan con compareTo (a.compareTo(b) > 0 es a > b), no con > ni ==.'),
+    t('C', 'C no tiene funciones genéricas: se escribe una función para cada tipo (mayorInt, mayorDouble) o una macro (#define MAYOR(a, b) ((a) > (b) ? (a) : (b))), que no revisa tipos.'),
+  ],
 
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [

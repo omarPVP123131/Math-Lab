@@ -2169,6 +2169,21 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'El bloque finally (Java, Python) se ejecuta siempre al salir del try: sin excepción, con una que se atrapó y con una que sigue hacia afuera; C++ no lo tiene y se escribe con catch (...) { ...; throw; }. Dentro de un catch, throw; (C++), throw e; (Java) o raise (Python) vuelve a lanzar la misma excepción para que la atrape quien llamó a la función.',
     textPattern: /\bfinally\b|\bthrow;/,
   },
+  {
+    id: 'gn-template', section: 'generics', tex: R`\texttt{template <typename T>}`, name: 'Función genérica (plantilla)',
+    meaning: 'Una función que se escribe una sola vez con un parámetro de tipo T y sirve para varios tipos: template <typename T> T mayor(T a, T b) en C++, static <T extends Comparable<T>> T mayor(T a, T b) en Java (los valores se comparan con compareTo) y fn mayor<T: PartialOrd + Copy>(a: T, b: T) -> T en Rust. Python no escribe tipos: cualquier función sirve para todos. C no tiene funciones genéricas.',
+    textPattern: /\bgen[eé]ric[oa]s?\b|\btemplate\b/,
+  },
+  {
+    id: 'gn-deduce', section: 'generics', tex: R`\texttt{mayor(2.5, 7.25)} \to T = \texttt{double}`, name: 'Tipo que toma T',
+    meaning: 'En cada llamada, T toma el tipo de los argumentos: mayor(3, 8) usa int, mayor(2.5, 7.25) double y mayor(\'q\', \'d\') char. Todos los argumentos de tipo T deben ser del mismo tipo: mayor(3, 2.5) no compila en C++, Java ni Rust. Una expresión tiene su propio tipo: c + 1 es int, 4.0 es double y n / 2 es int.',
+    textPattern: /`T`/,
+  },
+  {
+    id: 'gn-inst', section: 'generics', tex: R`\texttt{mayor<int>, mayor<double>}`, name: 'Instanciación (versiones de una plantilla)',
+    meaning: 'C++ genera al compilar una versión de la función genérica para cada tipo con que se usa (mayor<int>, mayor<double>), no una por cada llamada; Rust hace lo mismo (monomorfización). Java genera una sola (borrado de tipos: los int viajan como objetos Integer) y Python también tiene una sola función.',
+    textPattern: /\bversi[oó]n(es)? de `mayor`|instanciaci[oó]n|monomorfizaci[oó]n/,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

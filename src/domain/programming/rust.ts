@@ -16,7 +16,7 @@
 // cambiar un enlace o usar un nodo fuera de un recorrido lanzan NoRust con el motivo.
 import { markAs, markFirst, mk, mkc } from './marks';
 import { Q } from '../../core/numbers/rational';
-import { decStr, declTypes, funcTypes, isAbstract, missingAbs, NO_BINARY, strVars, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type ParamTy, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
+import { decStr, declTypes, funcTypes, isAbstract, missingAbs, NO_BINARY, strVars, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type ParamTy, type PExpr, type Program, type Stmt, type StructDef, type Ty, type TyG } from './lang';
 
 /** El programa no tiene una versión en Rust con el mismo significado; `message` dice por qué. */
 export class NoRust extends Error {}
@@ -26,6 +26,8 @@ const no = (why: string): never => { throw new NoRust(why); };
 const PR: Record<BinOp, number> = { '||': 3, '&&': 4, '<': 9, '<=': 9, '>': 9, '>=': 9, '==': 9, '!=': 9, '+': 11, '-': 11, '*': 12, '/': 12, '%': 12 };
 const INV: Partial<Record<BinOp, BinOp>> = { '<': '>=', '<=': '>', '>': '<=', '>=': '<', '==': '!=', '!=': '==' };
 const RT: Record<Ty, string> = { int: 'i32', double: 'f64', char: 'char' };
+/** (0.76.0) Con el parámetro de tipo de una función genérica. */
+const RTG: Record<TyG, string> = { ...RT, T: 'T' };
 
 let ENV = new Map<string, Ty>();
 let STRUCTS = new Map<string, StructDef>();
@@ -694,7 +696,8 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
       return line(`drop(${s.p.name});`);
     }
     case 'decl': s.vars.forEach(x => USIZE.delete(x.name)); return s.vars.map(x => {
-      if (!x.init) return `${ind}let ${mutKw(x.name)}${x.name}: ${RT[s.t]};`;
+      if (!x.init) return `${ind}let ${mutKw(x.name)}${x.name}: ${RTG[s.t]};`;
+      if (s.t === 'T') return `${ind}let ${mutKw(x.name)}${x.name} = ${rs(x.init)};`;
       const lit = x.init.k === 'lit' && x.init.t === s.t;
       const ann = s.t === 'int' && !lit && tyOf(x.init) === 'int' ? '' : '';
       return `${ind}let ${mutKw(x.name)}${x.name}${ann} = ${conv(s.t, x.init)};`;
@@ -880,7 +883,7 @@ let CUR_RET: Ty | undefined;
 function paramText(x: Param, mut: boolean): string {
   const t: ParamTy = x.t;
   switch (t) {
-    case 'int': case 'double': case 'char': return `${mut ? 'mut ' : ''}${x.name}: ${RT[t]}`;
+    case 'int': case 'double': case 'char': case 'T': return `${mut ? 'mut ' : ''}${x.name}: ${RTG[t]}`;
     case 'int[]': return `${x.name}: &${mut ? 'mut ' : ''}[i32]`;
     case 'int[][]': return `${x.name}: &${mut ? 'mut ' : ''}[[i32; ${x.cols ?? no('matriz sin columnas')}]]`;
     case 'string': return `${x.name}: &str`;
@@ -899,14 +902,15 @@ function funcLines(f: Func, ind: string, key: string, self?: 'ref' | 'mut'): str
   ENV = funcTypes(f);
   PARAMS = new Map(f.params.map(x => [x.name, x]));
   PTRS = new Map();
-  CUR_RET = f.ret === 'void' || f.ret === 'P' ? undefined : f.ret;
+  CUR_RET = f.ret === 'void' || f.ret === 'P' || f.ret === 'T' ? undefined : f.ret;
   PVARS = new Map(f.params.filter(x => x.t === 'P').map(x => [x.name, owns(f) ? 'own' : hasK(f.body, 'nset') ? 'mut' : 'ref'] as [string, PKind]));
   const mp = MUTP.get(key) ?? [];
   MUTV = mutSet(f.body);
   checkBorrows(f.body);
   const ps = f.params.map((x, i) => (x.t === 'P' ? pParam(f, x, MUTV.has(x.name)) : paramText(x, !!mp[i] || MUTV.has(x.name))));
-  const rt = f.ret === 'void' ? '' : f.ret === 'P' ? ` -> ${optT(f.rst!)}` : ` -> ${RT[f.ret]}`;
-  const head = `${mk(f)}${ind}fn ${self ? snake(f.name) : f.name}(${[...(self ? [self === 'mut' ? '&mut self' : '&self'] : []), ...ps].join(', ')})${rt} {`;
+  const rt = f.ret === 'void' ? '' : f.ret === 'P' ? ` -> ${optT(f.rst!)}` : ` -> ${RTG[f.ret]}`;
+  // Función genérica (0.76.0): T se puede comparar (PartialOrd) y copiar (Copy), como un i32, un f64 o un char.
+  const head = `${mk(f)}${ind}fn ${self ? snake(f.name) : f.name}${f.tp ? '<T: PartialOrd + Copy>' : ''}(${[...(self ? [self === 'mut' ? '&mut self' : '&self'] : []), ...ps].join(', ')})${rt} {`;
   const out = [head, ...block(f.body, ind + I, null), `${ind}}`];
   ({ ENV, PARAMS, PTRS, MUTV, CUR_RET, USIZE, PVARS } = saved);
   return out;

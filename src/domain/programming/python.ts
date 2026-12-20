@@ -241,7 +241,7 @@ function stmt(s: Stmt, ind: string, loop: Loop | null): string[] {
 function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
   const line = (x: string) => [ind + x];
   switch (s.k) {
-    case 'decl': return s.vars.filter(x => x.init).map(x => `${ind}${x.name} = ${conv(s.t, x.init!)}`);
+    case 'decl': return s.vars.filter(x => x.init).map(x => `${ind}${x.name} = ${conv(s.t === 'T' ? undefined : s.t, x.init!)}`);
     case 'set': return line(assign(s.name, ENV.get(s.name), s.op, s.e));
     case 'step': return line(stepText(s.name, ENV.get(s.name), s.op));
     case 'print': return line(printPy(s));

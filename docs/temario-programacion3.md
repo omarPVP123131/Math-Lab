@@ -81,8 +81,44 @@ correcta. Las excepciones de Java heredan de `RuntimeException` para no declarar
 excepciones (`Result`) y C tampoco: sus pestañas lo explican. Todos los programas se comprueban con g++, Java y
 Python, también los que se detienen (con la salida de antes de la excepción).
 
+### Unidad 3. Genéricos y plantillas (0.76.0)
+3. **Genéricos y plantillas** (`generics`). Funciones genéricas cuyos parámetros y lo que regresan son de tipo `T`:
+   `mayor(a, b)`, `menor(a, b)`, `limita(x, lo, hi)` y `mayorDe3(a, b, c)` (con una variable local de tipo `T`, o
+   llamando dos veces a `mayor`), con `int`, `double` y `char`.
+   - *Rastreo con funciones genéricas* (`gn-trace`): qué imprime un programa con números (básico), con variables y una
+     función de tres parámetros (normal), con llamadas anidadas y letras mayúsculas y minúsculas (intermedio) y con una
+     genérica que llama a otra y asignaciones en `main` (difícil). Las trampas: la función que solo trabajara con `int`
+     (los `double` sin decimales y los `char` como su código) y las comparaciones al revés. La solución tiene una tabla
+     con cada llamada, el tipo que toma `T` y lo que regresa.
+   - *¿Qué tipo toma T?* (`gn-type`): el tipo de `T` en una llamada que se agrega a `main` (`int`, `double`, `char`) o
+     «no compila» si sus argumentos son de dos tipos: con números (básico), variables (normal), expresiones como `c + 1`
+     (`int`), `n / 2` (`int`), `4.0` y `(double) n` (`double`) (intermedio) y llamadas anidadas (difícil). La solución
+     explica el tipo de cada argumento y muestra el programa con la llamada.
+   - *Versiones de una plantilla* (`gn-inst`): cuántas versiones de `mayor` genera el compilador de C++, y cuáles: una
+     por cada tipo, no por cada llamada; en el nivel difícil, también la que pide `mayorDe3` al llamar a `mayor`. Los
+     distractores: una por llamada, una sola (como en Java), y los tipos equivocados de las expresiones.
+
+| | Función genérica | Comparar dos `T` | Versiones |
+|---|---|---|---|
+| C++ | `template <typename T>` `T mayor(T a, T b)` | `a > b` | una por tipo (instanciación) |
+| Java | `static <T extends Comparable<T>> T mayor(T a, T b)` | `a.compareTo(b) > 0` | una sola (borrado de tipos; `Integer`, `Double`, `Character`) |
+| Python | `def mayor(a, b):` (sin tipos) | `a > b` | una sola |
+| Rust | `fn mayor<T: PartialOrd + Copy>(a: T, b: T) -> T` | `a > b` | una por tipo (monomorfización) |
+| C | — (una función por tipo o una macro) | — | — |
+
+El intérprete instancia la función en cada llamada: `T` toma el tipo de los argumentos de tipo `T`, que debe ser el
+mismo en todos (si no, «T no puede ser int y double a la vez», que no compila en C++, Java ni Rust; Python sí lo
+ejecuta, y su versión se conserva). Las variables de tipo `T` se declaran con ese tipo. Para estos ejercicios el
+intérprete imprime por primera vez valores `double`, solo si los cinco lenguajes los escriben igual: que no sean
+enteros (C++ escribe `3` y Java `3.0`), que sean exactos en binario (denominador potencia de 2: `7.25` sí, `0.1` no) y
+de seis cifras a lo más (lo que muestran `cout` y `%g`). En Java, dos valores de tipo `T` se comparan con `compareTo`.
+Todos los programas se comprueban con g++, Java, Python y rustc; los de `gn-type` con argumentos de dos tipos, porque no
+compilan en C++, Java ni Rust.
+
+Las clases genéricas (`class Caja<T>`, `vector<T>`, `ArrayList<T>`) llegan con las colecciones de la unidad siguiente,
+donde se usan.
+
 ### Próximas unidades (orientación a objetos)
-- **Genéricos y plantillas:** `template<typename T>`, `class Caja<T>`, `def f(x: T)` con tipos, `fn f<T>`.
 - **Colecciones:** `vector`, `ArrayList`, `list`, `Vec`; mapas y conjuntos (`map`, `HashMap`, `dict`, `set`).
 - **Patrones de diseño:** los básicos (estrategia, fábrica, observador) con las interfaces de la Unidad 1.
 

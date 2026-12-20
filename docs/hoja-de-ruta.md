@@ -66,6 +66,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 2, Unidad 7: escribir una clase hija calificada con pruebas que usan variables de la base | Disponible | 0.73.0 |
 | Programación 3, Unidad 1: clases abstractas e interfaces (rastreo, de qué clases hay objetos, errores), con `trait` y `&dyn` en Rust | Disponible | 0.74.0 |
 | Programación 3, Unidad 2: excepciones (rastreo con `finally` y `throw;`, qué `catch` la atrapa, errores), con la excepción que nadie atrapa; `Result` en Rust y códigos de error en C, explicados en su pestaña | Disponible | 0.75.0 |
+| Programación 3, Unidad 3: funciones genéricas (rastreo con `int`, `double` y `char`, qué tipo toma `T` o si no compila, cuántas versiones genera C++), en C++, Java, Python y Rust; C lo explica en su pestaña | Disponible | 0.76.0 |
 | Programación 3: genéricos y plantillas, colecciones, patrones; después complejidad, tablas hash, montículos, grafos y ordenamientos avanzados | Prevista | — |
 
 ## Cálculo y Geometría
@@ -123,7 +124,8 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.73.0 (publicada) | Programación 2, escribir una clase hija | El constructor que llama al de la base y el método redefinido, en C++, Java o Python, calificados con pruebas que usan variables de la base |
 | 0.74.0 (publicada) | Programación 3, Unidad 1 | Abre la materia ([temario](temario-programacion3.md)): clases abstractas e interfaces en C++, Java, Python y Rust (`trait`); Programación 2 se cierra en la Unidad 7 |
 | 0.75.0 (publicada) | Programación 3, Unidad 2 | Excepciones en C++, Java y Python: `throw`/`raise`, `try`/`catch`/`except`, `finally`, volver a lanzar y clases de excepción con herencia; el rastreo y el diagrama muestran dónde se lanza y dónde se atrapa |
-| Siguiente | Programación 3, Unidad 3 | Genéricos y plantillas: `template<typename T>`, `class Caja<T>`, `fn f<T>` |
+| 0.76.0 (publicada) | Programación 3, Unidad 3 | Funciones genéricas en C++ (`template`), Java (`<T extends Comparable<T>>`), Python y Rust (`PartialOrd + Copy`): qué tipo toma `T`, cuándo no compila y cuántas versiones genera C++; el intérprete imprime `double` |
+| Siguiente | Programación 3, Unidad 4 | Colecciones (y con ellas las clases genéricas): `vector`, `ArrayList`, `list`, `Vec`; mapas y conjuntos |
 
 ### Introducción a la programación
 

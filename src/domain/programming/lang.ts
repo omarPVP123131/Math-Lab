@@ -137,7 +137,7 @@ export interface StructDef { name: string; fields: string[]; methods?: Func[]; c
 
 export type AsgOp = '=' | '+=' | '-=' | '*=' | '/=' | '%=';
 export type Stmt =
-  | { k: 'decl'; t: Ty; vars: { name: string; init?: Expr }[] }
+  | { k: 'decl'; t: TyG; vars: { name: string; init?: Expr }[] }
   | { k: 'set'; name: string; op: AsgOp; e: Expr }
   | { k: 'step'; name: string; op: '++' | '--'; pre?: boolean }
   | { k: 'print'; parts: (string | Expr)[]; nl: boolean }
@@ -288,7 +288,9 @@ export type FMode = 'r' | 'w' | 'a' | 'u';
 /** `int&`: int por referencia (int *x en C, int &x en C++, int[] x en Java). */
 /** `S`, `S&` y `S[]`: estructura `st` por valor, por referencia (struct X *p en C, X &p en C++, X p en Java) y arreglo de estructuras. */
 /** `P`: apuntador a un nodo de la estructura `st` (Programación 2). */
-export type ParamTy = Ty | 'int[]' | 'int[][]' | 'string' | 'int&' | 'S' | 'S&' | 'S[]' | 'P';
+/** `T` (Programación 3, 0.76.0): el parámetro de tipo de una función genérica (`tp`). */
+export type TyG = Ty | 'T';
+export type ParamTy = TyG | 'int[]' | 'int[][]' | 'string' | 'int&' | 'S' | 'S&' | 'S[]' | 'P';
 
 /** Función: los parámetros se pasan por valor (los tres lenguajes copian los int y double). */
 /** `cols`: número de columnas de un parámetro matriz (C y C++ lo exigen en la declaración: `int m[][3]`). */
@@ -298,7 +300,12 @@ export interface Param { t: ParamTy; name: string; cols?: number; st?: string }
  * `abs` (Programación 3, 0.74.0): método abstracto, sin cuerpo: `virtual int area() = 0;` en C++, `abstract int area();`
  * en Java (en una interfaz, `int area();`), `@abstractmethod` en Python y, en un trait de Rust, `fn area(&self) -> i32;`.
  */
-export interface Func { name: string; ret: Ty | 'void' | 'P'; rst?: string; params: Param[]; body: Stmt[]; abs?: boolean }
+/**
+ * `tp` (Programación 3, 0.76.0): función genérica con el parámetro de tipo `T`: `template <typename T>` en C++,
+ * `static <T extends Comparable<T>>` en Java y `fn f<T: PartialOrd + Copy>` en Rust (Python no escribe tipos). Al
+ * llamarla, T toma el tipo de los argumentos (todos los de tipo T deben ser del mismo).
+ */
+export interface Func { name: string; ret: TyG | 'void' | 'P'; rst?: string; params: Param[]; body: Stmt[]; abs?: boolean; tp?: boolean }
 /** Programa con funciones, que se escriben antes de main (en C, cada una después de las que llama). */
 export interface Program { funcs: Func[]; main: Stmt[]; structs?: StructDef[]; /** clases de excepción (0.75.0) */ excs?: ExcDef[] }
 
@@ -513,6 +520,16 @@ const prec = (e: Expr): number => e.k === 'pcmp' || e.k === 'scmp' ? 8 : e.k ===
 const charLit = (q: Q) => `'${String.fromCharCode(Number(q.n))}'`;
 
 /** Decimal exacto de un racional con denominador 2ᵃ5ᵇ; los enteros de tipo double llevan «.0». */
+/**
+ * Un double como lo imprimen los cinco lenguajes (0.76.0): solo si no es entero (C++ imprime 3 y Java 3.0), es exacto en
+ * binario (su denominador es una potencia de 2: 7.25 sí, 0.1 no, que Python podría mostrar con 17 cifras) y tiene a lo
+ * más 6 cifras (las que muestran %g y cout). Si no, null.
+ */
+export function dblOut(q: Q): string | null {
+  if (q.isInt() || (q.d & (q.d - 1n)) !== 0n) return null;
+  const s = decStr(q);
+  return s.replace(/[-.]/g, '').replace(/^0+/, '').length <= 6 ? s : null;
+}
 export function decStr(q: Q, isDouble = true): string {
   if (q.isInt()) return isDouble ? `${q.n}.0` : `${q.n}`;
   let k = 0, p = 1n;
@@ -572,9 +589,33 @@ export function code(e: Expr, lang: Lang = 'c'): string {
     }
     case 'bin': {
       const p = PREC[e.op];
+      // Java (0.76.0): dos valores de tipo T (objetos Integer, Double, Character) se comparan con compareTo.
+      if (lang === 'java' && p >= 8 && p <= 9 && isTV(e.a) && isTV(e.b)) return `${code(e.a, lang)}.compareTo(${code(e.b, lang)}) ${e.op} 0`;
       return `${wrap(e.a, p, false, lang)} ${e.op} ${wrap(e.b, p, true, lang)}`;
     }
   }
+}
+/** Variables de tipo T de la función genérica que se escribe (0.76.0). */
+let TV = new Set<string>();
+const isTV = (e: Expr) => e.k === 'var' && TV.has(e.name);
+/** Los parámetros y las variables de tipo T de una función genérica. */
+export function tVars(f: Func): Set<string> {
+  const m = new Set(f.params.filter(x => x.t === 'T').map(x => x.name));
+  const walk = (x: unknown): void => { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) { x.forEach(walk); return; } const o = x as Record<string, unknown>; if (o.k === 'decl' && o.t === 'T') for (const y of o.vars as { name: string }[]) m.add(y.name); Object.values(o).forEach(walk); };
+  walk(f.body);
+  return m;
+}
+/** La función genérica con T reemplazado por un tipo (la versión que genera el compilador de C++ para ese tipo). */
+const INST = new WeakMap<Func, Map<Ty, Func>>();
+export function instantiate(f: Func, ty: Ty): Func {
+  const m = INST.get(f) ?? new Map<Ty, Func>();
+  INST.set(f, m);
+  const hit = m.get(ty);
+  if (hit) return hit;
+  const sub = (x: unknown): unknown => { if (!x || typeof x !== 'object') return x; if (Array.isArray(x)) return x.map(sub); const o = x as Record<string, unknown>; const y = Object.fromEntries(Object.entries(o).map(([k, w]) => [k, sub(w)])); if (o.k === 'decl' && o.t === 'T') y.t = ty; return y; };
+  const g: Func = { ...f, tp: undefined, ret: f.ret === 'T' ? ty : f.ret, params: f.params.map(x => (x.t === 'T' ? { ...x, t: ty } : x)), body: sub(f.body) as Stmt[] };
+  m.set(ty, g);
+  return g;
 }
 /** Apuntador en código: NULL / nullptr / null, p, p->sig (p.sig en Java), crearNodo(…) / new Nodo{…} / new Nodo(…). */
 export function pcode(e: PExpr, lang: Lang = 'c'): string {
@@ -655,7 +696,8 @@ export function ptrTypes(body: Stmt[], params: Param[] = [], m = new Map<string,
 /** Tipos de las variables declaradas (los nombres son únicos en cada programa). */
 export function declTypes(body: Stmt[], m = new Map<string, Ty>()): Map<string, Ty> {
   for (const s of body) {
-    if (s.k === 'decl') for (const x of s.vars) m.set(x.name, s.t);
+    // (las variables de tipo T de una función genérica, 0.76.0, no tienen un tipo fijo: no se registran)
+    if (s.k === 'decl' && s.t !== 'T') for (const x of s.vars) m.set(x.name, s.t);
     if (s.k === 'if') { declTypes(s.then, m); if (s.els) declTypes(s.els, m); }
     if (s.k === 'while' || s.k === 'do' || s.k === 'feach') declTypes(s.body, m);
     if (s.k === 'for') { if (s.init) declTypes([s.init], m); declTypes(s.body, m); }
@@ -709,8 +751,8 @@ function printStmt(s: { parts: (string | Expr)[]; nl: boolean }, lang: Lang, env
       if (p.k === 'sizeof') { fmt += '%zu'; args.push(code(p, lang)); continue; }
       if (usesKinds(p, ['ftell', 'sizeof'])) throw new Error('ftell y sizeof se guardan en un int antes de imprimir una expresión con ellos');
       const t = typeOf(p, env);
-      if (t !== 'int' && t !== 'char') throw new Error('solo se imprimen enteros y caracteres');
-      fmt += t === 'char' ? '%c' : '%d'; args.push(code(p, lang));
+      if (t !== 'int' && t !== 'char' && t !== 'double') throw new Error('solo se imprimen enteros, doubles y caracteres');
+      fmt += t === 'char' ? '%c' : t === 'double' ? '%g' : '%d'; args.push(code(p, lang));
     }
     if (s.nl) fmt += '\\n';
     return `printf("${fmt}"${args.map(a => ', ' + a).join('')});`;
@@ -989,8 +1031,12 @@ export function emitProgram(p: Program, lang: Lang): string {
   const funcs = p.funcs.flatMap(f => {
     const params = f.params.length ? f.params.map(pt).join(', ') : lang === 'c' ? 'void' : '';
     const rt = f.ret === 'P' ? ptrType(f.rst!, lang) : `${f.ret} `;
-    const head = `${mk(f)}${lang === 'java' ? '    static ' : ''}${rt}${f.name}(${params})${ioFns.has(f.name) ? ' throws IOException' : ''} {`;
-    return [head, ...block(f.body, lang, funcTypes(f), fin), lang === 'java' ? '    }' : '}', ''];
+    // Función genérica (0.76.0): template <typename T> en el renglón de antes (C++), <T extends Comparable<T>> en Java.
+    const head = `${mk(f)}${lang === 'java' ? `    static ${f.tp ? '<T extends Comparable<T>> ' : ''}` : ''}${rt}${f.name}(${params})${ioFns.has(f.name) ? ' throws IOException' : ''} {`;
+    TV = f.tp ? tVars(f) : new Set();
+    const body = block(f.body, lang, funcTypes(f), fin);
+    TV = new Set();
+    return [...(f.tp && lang !== 'java' ? ['template <typename T>'] : []), head, ...body, lang === 'java' ? '    }' : '}', ''];
   });
   // Las clases con atributos privados o protegidos, o con herencia (0.71.0), van fuera de Main en Java.
   const outerD = (d: StructDef) => !!(d.priv || d.prot || d.base || (p.structs ?? []).some(x => x.base === d.name));
@@ -1168,6 +1214,8 @@ export function pyVersion(p: Program, full: boolean, opts: RunOptions = {}): { p
     if (e instanceof HeapError || e instanceof ObjError || e instanceof Uncaught) return { py: text };
     // (0.75.0, ex-errors) Un catch que nunca se usa: Python lo acepta (usa el primero que coincide).
     if (e instanceof InvalidProgram && /nunca se usa/.test(e.message)) return { py: text };
+    // (0.76.0) Una función genérica llamada con argumentos de dos tipos: Python no revisa tipos y la ejecuta.
+    if (e instanceof InvalidProgram && /T no puede ser/.test(e.message)) return { py: text };
     // Herencia (0.71.0, he-errors): el método redefinido que se llama a sí mismo; en Python da RecursionError.
     if (e instanceof InvalidProgram && /recursión demasiado profunda/.test(e.message) && (p.structs ?? []).some(d => d.base)) return { py: text };
     if (e instanceof InvalidProgram && /Python/.test(e.message)) return { noPy: 'Este programa no tiene versión en Python: con números negativos, // y % redondean hacia abajo en Python y darían otra salida.' };
@@ -1189,6 +1237,8 @@ export function rsVersion(p: Program, full: boolean, opts: RunOptions = {}): { r
   try { run(p, opts); } catch (e) {
     // Usar un atributo privado fuera de la clase (0.69.0) tampoco compila en Rust: el listado muestra el error.
     if (e instanceof ObjError && e.kind === 'private') return { rs: text };
+    // (0.76.0) Ni una función genérica llamada con argumentos de dos tipos: T no puede ser los dos.
+    if (e instanceof InvalidProgram && /T no puede ser/.test(e.message)) return { rs: text };
     return { noRs: 'Este programa no tiene versión en Rust: el ejercicio trata un comportamiento propio de C, C++ y Java.' };
   }
   return { rs: text };
@@ -1879,7 +1929,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     const nvAt = (st: string) => { const d = chainOf(st, structs).find(x => (x.methods ?? []).some(m => m.name === name)); return !!d?.nv?.includes(name); };
     const from = !me0 || isCtor ? '' : recv!.via === 'super' || opts.staticSelf || (!opts.allVirtual && nvAt(me0.st)) ? me0.st : runtime;
     let owner = me0?.st ?? '';
-    const f = me0 ? (isCtor ? stOf(me0.st).ctor! : (() => {
+    let f: Func = me0 ? (isCtor ? stOf(me0.st).ctor! : (() => {
       for (const d of chainOf(from, structs)) { const m = (d.methods ?? []).find(x => x.name === name && !x.abs); if (m) { owner = d.name; return m; } }
       if (chainOf(from, structs).some(d => (d.methods ?? []).some(x => x.name === name))) bad(`${name} es abstracto en ${from}`);
       return bad(`${from} no tiene el método ${name}`);
@@ -1938,12 +1988,22 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       if (a.k === 'rarg') bad(`${name}: el argumento ${i + 1} es por valor`);
       return L(ev(a));
     }));
+    // Función genérica (0.76.0): T toma el tipo de los argumentos de tipo T, que debe ser el mismo en todos.
+    const gen = !!f.tp;
+    if (f.tp) {
+      const ts = f.params.flatMap((p, i) => (p.t === 'T' ? [(vals[i] as Val).t] : []));
+      if (!ts.length) bad(`${name}: ningún parámetro es de tipo T`);
+      if (ts.some(t => t === 'bool' || t === 'ptr')) bad(`${name}: un argumento de tipo T no es un número ni un carácter`);
+      const other = ts.find(t => t !== ts[0]);
+      if (other) bad(`${name}: T no puede ser ${ts[0]} y ${other} a la vez (no compila)`);
+      f = instantiate(f, ts[0] as Ty);
+    }
     if (++depth > maxDepth) bad('recursión demasiado profunda');
     const saved = { env, types, arrs, strs, mats, boxes, ptrs, objs, otype, optrs, sarrs, self, frameAliases, ptypes, fhs };
     envStack.push(env);
     const callerFn = curFn;
     if (hook) { callers.push({ fn: curFn, st: saved }); curFn = recv && recv.via !== 'self' && !isCtor ? `${recv.obj}${recv.via === 'super' ? '::' : '.'}${name}` : name; }
-    env = new Map(); types = me ? funcTypes(f) : fTypes.get(name)!; ptypes = ptrTypes(f.body, f.params); arrs = new Map(); strs = new Map(); mats = new Map(); boxes = new Set(); ptrs = new Set();
+    env = new Map(); types = me || gen ? funcTypes(f) : fTypes.get(name)!; ptypes = ptrTypes(f.body, f.params); arrs = new Map(); strs = new Map(); mats = new Map(); boxes = new Set(); ptrs = new Set();
     objs = new Map(); otype = new Map(); optrs = new Set(); sarrs = new Map(); frameAliases = []; fhs = new Map();
     self = me;
     if (me) holdAlias(me.obj);
@@ -2016,7 +2076,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       if (r!.t === 'bool') bad('se devuelve un booleano');
       if (f.ret === 'int' && r!.t === 'double') bad(`${name} devuelve un double siendo int (no compila en Java)`);
       if (f.ret === 'char' && r!.t !== 'char') bad(`${name} devuelve un número siendo char (no compila en Java)`);
-      r = { t: f.ret, v: (r as { v: Q }).v };
+      r = { t: f.ret as Ty, v: (r as { v: Q }).v };
     }
     // Trampa: como si los argumentos que son variables se pasaran por referencia.
     if (opts.byRef) args.forEach((a, i) => { if (a.k === 'var' && isScalar(f.params[i].t)) { const x = local.get(f.params[i].name); if (x) store(a.name, x); } });
@@ -2207,6 +2267,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
             if (p.k === 'svar') { line += strOf(p.name); continue; }
             const x = L(ev(p));
             if (x.t === 'char') { line += String.fromCharCode(Number(x.v.n)); continue; }
+            if (x.t === 'double') { line += dblOut(x.v) ?? bad('este double se imprimiría distinto en cada lenguaje'); continue; }
             if (x.t !== 'int') bad('solo se imprimen enteros y caracteres');
             line += (x as { v: Q }).v.n.toString();
           }

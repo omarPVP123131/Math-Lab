@@ -2,5 +2,6 @@
 import type { Generator } from '../types';
 import { abstractGenerators } from './abstract';
 import { exceptionGenerators } from './exceptions';
+import { genericGenerators } from './generics';
 
-export const prog3Generators: readonly Generator[] = [...abstractGenerators, ...exceptionGenerators];
+export const prog3Generators: readonly Generator[] = [...abstractGenerators, ...exceptionGenerators, ...genericGenerators];

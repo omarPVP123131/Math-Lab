@@ -5,6 +5,9 @@
 // Excepciones (0.75.0): throw / try / catch / finally en el intérprete (el primer catch que coincide, la herencia, volver a
 // lanzar, la excepción que nadie atrapa), los listados de C++, Java y Python, Rust que lo explica, el rastreo y los
 // generadores ex-trace, ex-catch y ex-errors.
+// Genéricos (0.76.0): funciones con el parámetro de tipo T en el intérprete (T toma el tipo de los argumentos; dos tipos
+// no compilan), los listados (template, <T extends Comparable<T>> con compareTo, Python sin tipos, Rust con PartialOrd),
+// los double que se imprimen y los generadores gn-trace, gn-type y gn-inst.
 import { bin, decl, fld, fn, fset, isAbstract, listingOf, mcall, missingAbs, obj, ObjError, oself, oset, osuper, mexec, print, rarr, relem, ret, rref, run, sref, type Program, type Stmt, type StructDef } from '../src/domain/programming/lang';
 import { k, loop } from '../src/domain/programming/structs/lib';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
@@ -16,6 +19,9 @@ import { NO_EXC } from '../src/domain/programming/rust';
 import { traceOf } from '../src/domain/programming/stepper';
 import { emitRust, NoRust } from '../src/domain/programming/rust';
 import { emitPython } from '../src/domain/programming/python';
+import { ch, dbl, dblOut, programOf, type Expr } from '../src/domain/programming/lang';
+import { _test as _gn } from '../src/domain/prog3/generics';
+import { Q } from '../src/core/numbers/rational';
 
 let fails = 0, checks = 0;
 const ok = (c: unknown, name: string, detail?: unknown) => { checks++; if (!c) { fails++; console.log('FALLO', name, detail === undefined ? '' : JSON.stringify(detail, (_, x) => typeof x === 'bigint' ? String(x) : x)); } };
@@ -24,9 +30,9 @@ const v = (name: string) => ({ k: 'var', name } as const);
 
 // ── La materia ──
 ok(AREA_LABEL.prog3 === 'Programación 3' && AREA_SLUG.prog3 === 'programacion-3', 'nombre y dirección de Programación 3');
-ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions']), 'temas de Programación 3');
+ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics']), 'temas de Programación 3');
 ok(AREA_UNITS.prog3.flatMap(u => u.topics).join() === AREA_TOPICS.prog3.join(), 'las unidades cubren los temas');
-ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors', 'tipos de Programación 3 en orden');
+ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst', 'tipos de Programación 3 en orden');
 
 // ── Intérprete ──
 const S = oself('f');
@@ -234,6 +240,66 @@ for (const id of ['ex-trace', 'ex-catch', 'ex-errors']) {
     ok(label.startsWith('No tiene errores') ? ex.steps.some(st => st.exec) : ex.steps.some(st => st.code), `ex-errors/${s}: el rastreo o el programa corregido en la solución`);
   }
   ok(kinds.size === 4, 'ex-errors: aparecen los cuatro casos', [...kinds]);
+}
+
+// ── Genéricos (0.76.0) ──
+{
+  const { MAYOR, MAYOR3, MAYOR3M, LIMITA } = _gn;
+  const tc = (t: 'int' | 'double' | 'char', f: string, ...args: Expr[]): Expr => ({ k: 'call', f, args, t });
+  const P: Program = { funcs: [MAYOR, MAYOR3, LIMITA], main: [
+    decl('int', ['n', k(4)]), decl('double', ['x', dbl(5, 2)]), decl('char', ['c', ch('q')]),
+    print(true, tc('int', 'mayor', v('n'), k(9))), print(true, tc('double', 'mayor', v('x'), dbl(29, 4))), print(true, tc('char', 'mayor', v('c'), ch('Z'))),
+    print(true, tc('char', 'mayorDe3', ch('b'), v('c'), ch('m'))), print(true, tc('double', 'limita', dbl(1, 4), v('x'), dbl(31, 4))),
+  ] };
+  ok(run(P).out === '9\n7.25\nq\nq\n2.5\n', 'genéricos: T toma int, double y char; variable local de tipo T', run(P).out);
+  const P2: Program = { funcs: [MAYOR, MAYOR3M], main: [print(true, tc('double', 'mayorDe3', dbl(3, 2), dbl(11, 4), dbl(9, 4)))] };
+  ok(run(P2).out === '2.75\n', 'genéricos: una genérica que llama a otra con su mismo T', run(P2).out);
+  const mixed: Program = { funcs: [MAYOR], main: [decl('int', ['n', k(4)]), print(true, tc('int', 'mayor', v('n'), dbl(5, 2)))] };
+  let msg = '';
+  try { run(mixed); } catch (e) { if (e instanceof InvalidProgram) msg = e.message; }
+  ok(/T no puede ser int y double/.test(msg), 'genéricos: argumentos de dos tipos no compilan', msg);
+  ok(dblOut(Q.of(29, 4)) === '7.25' && dblOut(Q.of(3)) === null && dblOut(Q.of(1, 10)) === null && dblOut(Q.of(1, 1024)) === null, 'double que se imprime igual en todos los lenguajes');
+  const l = listingOf(P);
+  ok(l.cpp.includes('template <typename T>\nT mayor(T a, T b) {') && l.cpp.includes('    T m = a;'), 'C++: template y variable de tipo T', l.cpp);
+  ok(l.java!.includes('static <T extends Comparable<T>> T mayor(T a, T b) {') && l.java!.includes('if (a.compareTo(b) > 0) {') && l.java!.includes('if (b.compareTo(m) > 0) {'), 'Java: <T extends Comparable<T>> y compareTo', l.java);
+  ok(l.py!.includes('def mayor(a, b):') && l.py!.includes('print(mayor(x, 7.25))'), 'Python: sin tipos', l.py);
+  ok(l.rs!.includes('fn mayor<T: PartialOrd + Copy>(a: T, b: T) -> T {') && l.rs!.includes('let mut m = a;'), 'Rust: PartialOrd + Copy', l.rs);
+  for (const lang of ['cpp', 'java', 'py', 'rs'] as const) ok(!/[^\x00-\x7f]/.test(l[lang] ?? ''), `genéricos: ${lang} en ASCII`);
+  // Con dos tipos, Python lo ejecuta y Rust muestra el listado (que no compila).
+  const lm = listingOf(mixed);
+  ok(lm.py !== undefined && lm.rs !== undefined, 'genéricos: con dos tipos hay versiones en Python y en Rust', { noPy: lm.noPy, noRs: lm.noRs });
+  const t = traceOf(l)!;
+  ok(t.frames.length > 5 && t.frames.some(f => /mayorDe3/.test(JSON.stringify(f))), 'rastreo paso a paso de las funciones genéricas');
+}
+for (const id of ['gn-trace', 'gn-type', 'gn-inst']) {
+  const answers = new Set<string>();
+  for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= N; s++) {
+    const ex = makeExercise(id, d, s);
+    const tag = `${id}/${d}/${s}`;
+    ok(ex.code && ex.code.noC && ex.code.c === ex.code.cpp && /genéricas/.test(ex.code.noC), `${tag}: la pestaña de C explica y muestra C++`);
+    ok(ex.code?.py !== undefined && ex.code?.rs !== undefined, `${tag}: versiones en Python y Rust`, { noPy: ex.code?.noPy, noRs: ex.code?.noRs });
+    ok(/template <typename T>/.test(ex.code!.cpp), `${tag}: una función genérica`);
+    for (const l of ['cpp', 'java', 'py', 'rs'] as const) ok(!/[^\x00-\x7f]/.test(ex.code?.[l] ?? ''), `${tag}: ${l} en ASCII`);
+    ok(!/mayor\((\w+), \1\)/.test(ex.code!.cpp), `${tag}: sin argumentos repetidos`);
+    if (ex.answer.kind === 'choice') {
+      const a = ex.answer, right = a.options.find(o => o.id === a.correct)!;
+      ok(a.options.length === 4 && new Set(a.options.map(o => o.label)).size === 4 && !!right, `${tag}: cuatro opciones distintas y la correcta entre ellas`, a.options);
+      answers.add(right.label.slice(0, 12));
+      if (id === 'gn-type') {
+        const st = ex.steps.find(x => x.code)!;
+        let out = '', err = '';
+        try { out = run(programOf(st.code!)!.prog).out; } catch (e) { err = (e as Error).message; }
+        if (right.label.startsWith('No compila')) ok(/T no puede ser/.test(err), `${tag}: con dos tipos, el intérprete rechaza la llamada`, err);
+        else ok(out !== '' && !err, `${tag}: la llamada agregada se ejecuta`, err);
+      }
+      if (id === 'gn-inst') {
+        const types = new Set(run(programOf(ex.code!)!.prog).calls.filter(r => r.f === 'mayor').map(r => (r.args[0] as { t: string }).t));
+        ok(right.label.startsWith(`${types.size}: `) && [...types].every(tt => right.label.includes(`mayor<${tt}>`)), `${tag}: la opción correcta son los tipos de T`, { right: right.label, types: [...types] });
+      }
+    } else ok(ex.answer.kind === 'output' && (ex.answer.traps ?? []).length > 0, `${tag}: salida con trampas`);
+  }
+  if (id === 'gn-type') ok(answers.size === 4, 'gn-type: int, double, char y no compila', [...answers]);
+  if (id === 'gn-inst') ok([...answers].some(x => x.startsWith('1:')) && [...answers].some(x => x.startsWith('3:')), 'gn-inst: una y tres versiones', [...answers]);
 }
 
 console.log(`prog3: ${checks - fails}/${checks} comprobaciones`);

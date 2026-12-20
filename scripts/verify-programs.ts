@@ -191,6 +191,20 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
   // Clases abstractas (0.74.0): en ab-can, el programa (que crea un objeto de cada clase concreta) imprime lo que dice
   // el intérprete; una clase a la que le falta un método compila en C++, Java (declarada abstract) y Python.
   if (ex.type === 'ab-can' && ex.code) return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: interp(programOf(ex.code)!.prog).out } };
+  // Genéricos (0.76.0): en gn-type y gn-inst el programa imprime lo que dice el intérprete; en gn-type, también el programa
+  // con la llamada que se agrega (la solución lo muestra): si sus argumentos son de dos tipos no debe compilar en C++,
+  // Java ni Rust (Python sí lo ejecuta, y no se compara).
+  if ((ex.type === 'gn-type' || ex.type === 'gn-inst') && ex.code) {
+    const added = ex.steps.find(st => st.code)?.code;
+    if (added) {
+      const m = n + 1 + EXTRA.length;
+      let out: string | null = null;
+      try { out = interp(programOf(added)!.prog).out; } catch (e) { if (!(e instanceof InvalidProgram)) throw e; }
+      if (out !== null) EXTRA.push({ id: `${id}/con-llamada`, code: codeOf(added, m), check: { kind: 'exact', expected: out } });
+      else { const { java, py: _, ...rest } = codeOf(added, m); EXTRA.push({ id: `${id}/con-llamada`, code: { ...rest, ...(java !== undefined ? { javaFails: java } : {}) }, check: { kind: 'fails' } }); }
+    }
+    return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: interp(programOf(ex.code)!.prog).out } };
+  }
   if (ex.type === 'pv-version' && ex.code) return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: interp(programOf(ex.code)!.prog).out } };
   // Estado de los objetos (0.68.0): el mismo programa, con impresiones al final de todos los atributos de cada
   // variable (las referencias, por su nombre), debe imprimir lo que dice el intérprete.
