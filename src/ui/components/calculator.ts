@@ -189,7 +189,8 @@ export function Calculator(opts: { idp: string; area?: ToolArea }): CalculatorVi
     help);
 
   // ── herramientas por materia ──
-  const AREAS: ToolArea[] = ['algebra', 'calculus', 'geometry', 'intro', 'programming', 'prog2', 'music'];
+  // Solo las materias con al menos una herramienta (Programación 3 aún no tiene).
+  const AREAS = (['algebra', 'calculus', 'geometry', 'intro', 'programming', 'prog2', 'prog3', 'music'] as ToolArea[]).filter(a => TOOLS.some(t => t.area === a));
   const areaBtns = AREAS.map(a => h('button', { type: 'button', 'aria-pressed': 'false', 'data-a': a, onclick: () => { setArea(a); persist(); } }, AREA_SHORT[a]));
   const areaSeg = h('div', { class: 'seg calc-areas', role: 'group', 'aria-label': 'Materia' }, ...areaBtns);
   const toolList = h('div', { class: 'calc-tools', role: 'group', 'aria-label': 'Herramienta' });

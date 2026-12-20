@@ -385,5 +385,9 @@ hija no repita los atributos que hereda y que sus atributos sean privados o prot
 propios de la herencia: el constructor que no llama al de la base, el método que se llama a sí mismo en lugar de a la
 versión de la base, `override` en un método que no redefine nada y un atributo privado de la base.
 
-### Unidad 8. Interfaces, clases abstractas y excepciones
-Interfaces, clases abstractas, lanzar y atrapar excepciones.
+## Cierre de la materia
+
+Programación 2 termina en la Unidad 7 (decisión del usuario, 20 de diciembre de 2026), para que el temario siga a la
+materia real. Lo que estaba previsto como Unidad 8 (interfaces, clases abstractas y excepciones) abre
+[Programación 3](temario-programacion3.md), junto con genéricos, colecciones, patrones y estructuras de datos
+avanzadas.

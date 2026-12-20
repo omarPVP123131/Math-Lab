@@ -2138,6 +2138,22 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'Al escribir una clase hija, las pruebas crean objetos de la hija (y a veces de la base) y los usan también con una variable del tipo de la base: Cuenta *p = &b; y p->retira(30) en C++, Cuenta p = b; en Java, p = b en Python. Con ella cada llamada debe usar la versión de la hija. Después de la flecha va lo que regresan, en orden, las llamadas que se revisan.',
     commands: [R`\to`],
   },
+  // ── Programación 3 ──────────────────────────────────────────────────────────
+  {
+    id: 'ab-abstract', section: 'abstract', tex: R`\texttt{virtual int pago() = 0;}`, name: 'Método y clase abstractos',
+    meaning: 'Un método abstracto solo tiene la firma, sin cuerpo: cada hija lo implementa. C++: virtual int pago() = 0; (virtual puro); Java: abstract int pago(); en una abstract class; Python: @abstractmethod (del módulo abc) en una clase que hereda de ABC. Una clase con un método abstracto sin implementar (propio o heredado) es abstracta: puede tener atributos, constructor y métodos normales, pero no se pueden crear objetos de ella.',
+    textPattern: /\babstract[ao]s?\b|@abstractmethod|\bvirtual puro\b|= 0;/,
+  },
+  {
+    id: 'ab-iface', section: 'abstract', tex: R`\texttt{interface Figura}`, name: 'Interfaz',
+    meaning: 'Dice qué métodos tiene una clase, sin decir cómo se calculan: interface Figura { int area(); } en Java (class Cuadrado implements Figura), una clase con solo métodos virtuales puros en C++, una clase ABC con solo métodos abstractos en Python. No se crean objetos de ella, pero sí variables, parámetros y arreglos de su tipo, que se refieren a objetos de las clases que la implementan.',
+    textPattern: /\binterfaz\b|\binterfaces\b|\bimplements\b|\bimplementa\b/,
+  },
+  {
+    id: 'ab-trait', section: 'abstract', tex: R`\texttt{impl Figura for Cuadrado}`, name: 'Trait (Rust)',
+    meaning: 'La interfaz de Rust: trait Figura { fn area(&self) -> i32; } y cada estructura la implementa con impl Figura for Cuadrado, que debe definir todos sus métodos. &dyn Figura es una referencia a cualquier estructura que lo implementa. Rust no tiene clases abstractas: un trait no tiene atributos ni constructor.',
+    textPattern: /\btrait\b|&dyn\b/,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

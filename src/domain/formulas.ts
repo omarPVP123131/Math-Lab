@@ -443,6 +443,15 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('En C++: virtual y copias', 'Solo con apuntadores o referencias y si el método de la base es virtual hay enlace dinámico; sin virtual se usa la versión de la clase de la variable. Un objeto pasado por valor (Cuenta x) se copia sin la parte de la hija: es un Cuenta. En Java y Python todos los métodos son dinámicos y los objetos no se copian al pasarlos.'),
   ],
 
+  // ─────────────────────────────── Programación 3 ───────────────────────────────
+  abstract: [
+    t('Método abstracto', 'Solo tiene la firma, sin cuerpo: cada clase hija lo implementa. C++: virtual int area() = 0; Java: abstract int area(); Python: @abstractmethod (de abc) con pass.'),
+    t('Clase abstracta', 'Tiene al menos un método abstracto (o le falta implementar alguno de su base). Puede tener atributos, constructor y métodos normales, pero no se pueden crear objetos de ella: solo de una hija que implementa todos los abstractos.'),
+    c('Interfaz', 'interface Figura {          // C++: clase con solo virtuales puros\n    int area();             // Rust: trait Figura { fn area(&self) -> i32; }\n}\nclass Cuadrado implements Figura {   // C++: : public Figura\n    public int area() { return lado * lado; }\n}'),
+    t('Instanciar', 'new Figura() no compila en Java ni en C++ (Figura a; tampoco); en Python da TypeError: Can\'t instantiate abstract class. Una variable, un parámetro o un arreglo de tipo Figura sí se puede declarar: se refiere a objetos de las clases que la implementan.'),
+    t('Rust y C', 'Rust no tiene clases abstractas: un trait solo tiene firmas (y quizá versiones por omisión), sin atributos; impl Figura for Cuadrado debe definir todos sus métodos, y &dyn Figura se refiere a cualquier estructura que lo implementa. C no tiene clases.'),
+  ],
+
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [
     t('Notas', 'Do = C, Re = D, Mi = E, Fa = F, Sol = G, La = A, Si = B. La octava cambia entre ⟪B⟫ y ⟪C⟫: ⟪B3⟫ → ⟪C4⟫. El Do central es ⟪C4⟫.'),

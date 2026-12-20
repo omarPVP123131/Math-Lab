@@ -15,7 +15,7 @@ import { icon } from '../icons';
 import { TOPIC_ICON } from '../topic-icons';
 
 /** Símbolo de cada materia (LaTeX). */
-const AREA_ICON: Record<Area, string> = { algebra: 'x^n', calculus: '\\int', geometry: '\\triangle', intro: '\\texttt{01}', programming: '\\texttt{\\{\\,\\}}', prog2: '\\texttt{p->sig}', music: '\\sharp' };
+const AREA_ICON: Record<Area, string> = { algebra: 'x^n', calculus: '\\int', geometry: '\\triangle', intro: '\\texttt{01}', programming: '\\texttt{\\{\\,\\}}', prog2: '\\texttt{p->sig}', prog3: '\\texttt{interface}', music: '\\sharp' };
 
 export function HomeView(store: Store, ctl: Controller): HTMLElement {
   const el = h('div', { class: 'home', hidden: true });
@@ -66,7 +66,7 @@ export function HomeView(store: Store, ctl: Controller): HTMLElement {
       : { class: `subject${areaAvailable(area) ? '' : ' soon'}`, 'aria-labelledby': id },
       h('div', { class: 'subj-head' },
         title,
-        h('span', { class: 'subj-badge' }, areaAvailable(area) ? `${topics.length} temas · ${types} tipos` : 'Próximamente'),
+        h('span', { class: 'subj-badge' }, areaAvailable(area) ? `${topics.length} ${topics.length === 1 ? 'tema' : 'temas'} · ${types} tipos` : 'Próximamente'),
         // En la página de una materia sin temas, el resumen ya es el texto de entrada.
         single && !areaAvailable(area) ? null : h('p', { class: 'subj-blurb' }, AREA_BLURB[area])));
     if (areaAvailable(area)) {
@@ -107,7 +107,7 @@ export function HomeView(store: Store, ctl: Controller): HTMLElement {
           h('span', { class: 'sp-ic', 'aria-hidden': 'true', html: tex(AREA_ICON[a]) }),
           h('span', { class: 'sp-txt' },
             h('span', { class: 'sp-name' }, AREA_LABEL[a]),
-            h('span', { class: 'sp-meta' }, areaAvailable(a) ? `${AREA_TOPICS[a].length} temas · ${done} de ${gens.length} tipos resueltos` : 'Próximamente'),
+            h('span', { class: 'sp-meta' }, areaAvailable(a) ? `${AREA_TOPICS[a].length} ${AREA_TOPICS[a].length === 1 ? 'tema' : 'temas'} · ${done} de ${gens.length} tipos resueltos` : 'Próximamente'),
             h('span', { class: 'sp-blurb' }, AREA_BLURB[a]),
             areaAvailable(a) ? h('span', { class: 'sp-bar', 'aria-hidden': 'true' }, h('span', { style: `width:${gens.length ? Math.round((100 * done) / gens.length) : 0}%` })) : null),
           h('span', { class: 'sp-go', 'aria-hidden': 'true', html: icon('arrowRight', 16) }))));

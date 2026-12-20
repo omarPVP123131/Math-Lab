@@ -64,7 +64,8 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 2, Unidad 7, primera parte: herencia (clase hija, constructor de la base, protegido, redefinir con `super`, enlace dinámico) | Disponible | 0.71.0 |
 | Programación 2, Unidad 7, segunda parte: polimorfismo (referencias y arreglos de la base, `virtual`, copias rebanadas en C++) | Disponible | 0.72.0 |
 | Programación 2, Unidad 7: escribir una clase hija calificada con pruebas que usan variables de la base | Disponible | 0.73.0 |
-| Programación 2, Unidad 8: interfaces, clases abstractas y excepciones | Prevista | — |
+| Programación 3, Unidad 1: clases abstractas e interfaces (rastreo, de qué clases hay objetos, errores), con `trait` y `&dyn` en Rust | Disponible | 0.74.0 |
+| Programación 3: excepciones, genéricos y plantillas, colecciones, patrones; después complejidad, tablas hash, montículos, grafos y ordenamientos avanzados | Prevista | — |
 
 ## Cálculo y Geometría
 
@@ -119,7 +120,8 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.71.0 (publicada) | Programación 2, Unidad 7, herencia | Clase hija, constructor de la base, atributos protegidos, redefinir un método con la versión de la base y enlace dinámico, en C++, Java y Python |
 | 0.72.0 (publicada) | Programación 2, Unidad 7, polimorfismo | Funciones, variables y arreglos de la base con objetos de las hijas; en C++, `virtual` y las copias que pierden la parte de la hija |
 | 0.73.0 (publicada) | Programación 2, escribir una clase hija | El constructor que llama al de la base y el método redefinido, en C++, Java o Python, calificados con pruebas que usan variables de la base |
-| Siguiente | Programación 2, Unidad 8 | Interfaces, clases abstractas y excepciones |
+| 0.74.0 (publicada) | Programación 3, Unidad 1 | Abre la materia ([temario](temario-programacion3.md)): clases abstractas e interfaces en C++, Java, Python y Rust (`trait`); Programación 2 se cierra en la Unidad 7 |
+| Siguiente | Programación 3, Unidad 2 | Excepciones: lanzar y atrapar, excepciones propias; `Result` en Rust |
 
 ### Introducción a la programación
 
@@ -135,7 +137,11 @@ Materia pedida por el usuario el 11 de diciembre de 2026, porque Programación 1
 
 ### Programación 2
 
-Temario aprobado por el usuario el 14 de diciembre de 2026: los cinco lenguajes (Rust cuando el código es idiomático; si no, la pestaña explica por qué), ejercicios de lectura y de escritura, una unidad por versión. Detalle en el [temario de Programación 2](temario-programacion2.md).
+Temario aprobado por el usuario el 14 de diciembre de 2026: los cinco lenguajes (Rust cuando el código es idiomático; si no, la pestaña explica por qué), ejercicios de lectura y de escritura, una unidad por versión. Detalle en el [temario de Programación 2](temario-programacion2.md). **Cerrada en la Unidad 7** (20 de diciembre de 2026): lo que seguía pasa a Programación 3.
+
+### Programación 3
+
+Abierta en 0.74.0 a petición del usuario, para no saturar Programación 2: primero orientación a objetos avanzada (clases abstractas e interfaces, excepciones, genéricos, colecciones, patrones) y después estructuras de datos avanzadas (complejidad, tablas hash, montículos, grafos, ordenamientos avanzados), en los cinco lenguajes; cuando C o Rust no tienen una construcción, su pestaña lo explica. Detalle en el [temario de Programación 3](temario-programacion3.md).
 
 | Unidad | Temas | Versión |
 |---|---|---|

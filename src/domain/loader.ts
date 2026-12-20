@@ -5,13 +5,14 @@ import { calculusLoaders } from './calculus/loaders';
 import { introLoaders } from './intro/loaders';
 import { programmingLoaders } from './programming/loaders';
 import { prog2Loaders } from './prog2/loaders';
+import { prog3Loaders } from './prog3/loaders';
 import { musicLoaders } from './music/loaders';
 import { geometryLoaders } from './geometry/loaders';
 import { infoById } from './catalog';
 import { type Difficulty, type Exercise, type Generator, type Topic } from './types';
 import { generateAt } from './levels';
 
-const LOADERS = { ...algebraLoaders, ...calculusLoaders, ...geometryLoaders, ...introLoaders, ...programmingLoaders, ...prog2Loaders, ...musicLoaders } as Record<Topic, () => Promise<readonly Generator[]>>;
+const LOADERS = { ...algebraLoaders, ...calculusLoaders, ...geometryLoaders, ...introLoaders, ...programmingLoaders, ...prog2Loaders, ...prog3Loaders, ...musicLoaders } as Record<Topic, () => Promise<readonly Generator[]>>;
 const loaded = new Map<Topic, Promise<readonly Generator[]>>();
 
 /** Descarga (una sola vez) los generadores de un tema. Si falla, se puede reintentar. */

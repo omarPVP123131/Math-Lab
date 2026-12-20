@@ -6,13 +6,14 @@ import { calculusGenerators } from './calculus';
 import { introGenerators } from './intro';
 import { programmingGenerators } from './programming';
 import { prog2Generators } from './prog2';
+import { prog3Generators } from './prog3';
 import { musicGenerators } from './music';
 import { geometryGenerators } from './geometry';
 import { TOPIC_ORDER, type AnswerSpec, type Difficulty, type Exercise, type Tier, type Generator, type Topic } from './types';
 import { generateAt } from './levels';
 
 /** Generadores de todas las áreas. */
-const ALL: readonly Generator[] = [...algebraGenerators, ...calculusGenerators, ...geometryGenerators, ...introGenerators, ...programmingGenerators, ...prog2Generators, ...musicGenerators];
+const ALL: readonly Generator[] = [...algebraGenerators, ...calculusGenerators, ...geometryGenerators, ...introGenerators, ...programmingGenerators, ...prog2Generators, ...prog3Generators, ...musicGenerators];
 /** Todos los generadores, en el orden de presentación de los temas. */
 export const GENERATORS: readonly Generator[] = TOPIC_ORDER.flatMap(t => ALL.filter(g => g.topic === t));
 

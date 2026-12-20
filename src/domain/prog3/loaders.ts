@@ -1,0 +1,6 @@
+// Carga diferida de los temas de Programación 3: cada import() es un archivo aparte en la compilación.
+import type { Generator, Prog3Topic } from '../types';
+
+export const prog3Loaders: Record<Prog3Topic, () => Promise<readonly Generator[]>> = {
+  abstract: () => import('./abstract').then(m => m.abstractGenerators),
+};

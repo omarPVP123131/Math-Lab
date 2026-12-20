@@ -473,7 +473,7 @@ function errT(r: Rng, d: number, kind: Kind): ErrT | null {
 /** Qué pasa con el programa: el error con objetos o la salida. */
 export function outcome(p: Program): { kind: 'null' | 'unset' | 'private' | 'out' | 'invalid'; out?: string } {
   try { return { kind: 'out', out: run(p).out.replace(/\n+$/, '') }; } catch (e) {
-    return { kind: e instanceof ObjError ? e.kind : 'invalid' };
+    return { kind: e instanceof ObjError && e.kind !== 'abstract' ? e.kind : 'invalid' };
   }
 }
 

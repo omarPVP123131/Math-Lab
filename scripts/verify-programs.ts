@@ -62,7 +62,8 @@ const javaOf = (code: { java?: string }, n: number) => (code.java !== undefined 
  */
 function javaRen(java: string, n: number): string {
   let out = java.replace('public class Main', `public class P${n}`);
-  for (const m of java.matchAll(/^class (\w+)(?: extends \w+)? \{/gm)) out = out.replace(new RegExp(`\\b${m[1]}\\b`, 'g'), `${m[1]}${n}`);
+  // (también las interfaces y las clases abstractas, 0.74.0)
+  for (const m of java.matchAll(/^(?:abstract )?(?:class|interface) (\w+)(?: (?:extends|implements) \w+)? \{/gm)) out = out.replace(new RegExp(`\\b${m[1]}\\b`, 'g'), `${m[1]}${n}`);
   return out;
 }
 const rsFull = (rs: string) => (/^fn main\(\) \{$/m.test(rs) ? rs : `fn main() {\n${ind(rs, 4)}\n}`);
@@ -154,7 +155,7 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
   // Herencia (0.71.0): un programa que se detiene a propósito no debe compilar en C++ y Java (la hija usa un atributo
   // privado de la base, o su constructor no llama al de la base) y en Python debe detenerse; si no termina (el método
   // redefinido se llama a sí mismo), solo se compila. El corregido, que va en la solución, se ejecuta.
-  if (ex.type === 'he-errors' && ex.code) {
+  if ((ex.type === 'he-errors' || ex.type === 'ab-errors') && ex.code) {
     const prog = programOf(ex.code)!.prog;
     let out: string | null = null, loops = false;
     try { out = interp(prog).out; } catch (e) { loops = /recursión demasiado profunda/.test(String(e)); }
@@ -167,6 +168,9 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
   }
   // Polimorfismo (0.72.0): en pv-version, el programa debe imprimir lo que dice el intérprete (la versión de cada
   // llamada decide la salida).
+  // Clases abstractas (0.74.0): en ab-can, el programa (que crea un objeto de cada clase concreta) imprime lo que dice
+  // el intérprete; una clase a la que le falta un método compila en C++, Java (declarada abstract) y Python.
+  if (ex.type === 'ab-can' && ex.code) return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: interp(programOf(ex.code)!.prog).out } };
   if (ex.type === 'pv-version' && ex.code) return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: interp(programOf(ex.code)!.prog).out } };
   // Estado de los objetos (0.68.0): el mismo programa, con impresiones al final de todos los atributos de cada
   // variable (las referencias, por su nombre), debe imprimir lo que dice el intérprete.
@@ -259,7 +263,8 @@ let fails = 0;
 const fail = (...m: unknown[]) => { fails++; console.log('FALLO', ...m); };
 // SOLO=pa- verifica solo los tipos cuyo id empieza así (para revisar un tema nuevo rápido).
 const SOLO = process.env.SOLO ?? '';
-const P2 = AREA_TOPICS.prog2 as readonly string[];
+// Programación 2 y 3 (desde 0.74.0): con AddressSanitizer.
+const P2 = [...AREA_TOPICS.prog2, ...AREA_TOPICS.prog3] as readonly string[];
 for (const g of GENERATORS.filter(g => (AREA_TOPICS.programming.includes(g.topic) || P2.includes(g.topic)) && g.id.startsWith(SOLO))) {
   for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= N; s++) {
     const id = `${g.id}/${d}/${s}`;

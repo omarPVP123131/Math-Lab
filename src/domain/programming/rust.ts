@@ -16,7 +16,7 @@
 // cambiar un enlace o usar un nodo fuera de un recorrido lanzan NoRust con el motivo.
 import { markAs, markFirst, mk, mkc } from './marks';
 import { Q } from '../../core/numbers/rational';
-import { decStr, declTypes, funcTypes, NO_BINARY, strVars, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type ParamTy, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
+import { decStr, declTypes, funcTypes, isAbstract, missingAbs, NO_BINARY, strVars, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type ParamTy, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
 
 /** El programa no tiene una versión en Rust con el mismo significado; `message` dice por qué. */
 export class NoRust extends Error {}
@@ -829,8 +829,17 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
     }
     case 'mexec': return line(`${rs({ k: 'mcall', o: s.o, m: s.m, args: s.args })};`);
     case 'onew': return line(`let ${mutKw(s.name)}${s.name} = ${s.st}::new(${s.args.map(a => conv('int', a)).join(', ')});`);
-    case 'oset': return no(NO_NULL);
-    case 'rarr': return no(NO_INHERIT);
+    // Con una interfaz (0.74.0): una variable &dyn Figura y un arreglo de referencias [&dyn Figura; n].
+    case 'oset': {
+      if (s.to === null || !STRUCTS.get(s.st)?.iface) return no(NO_NULL);
+      if (!s.decl) return line(`${s.name} = &${s.to};`);
+      const again = has(ROOT, o => o.k === 'oset' && o.name === s.name && !o.decl);
+      return line(`let ${again ? 'mut ' : ''}${s.name}: &dyn ${s.st} = &${s.to};`);
+    }
+    case 'rarr': {
+      if (!STRUCTS.get(s.st)?.iface) return no(NO_INHERIT);
+      return line(`let ${s.name}: [&dyn ${s.st}; ${s.to.length}] = [${s.to.map(x => `&${x}`).join(', ')}];`);
+    }
   }
 }
 
@@ -876,7 +885,8 @@ function paramText(x: Param, mut: boolean): string {
     case 'string': return `${x.name}: &str`;
     case 'int&': return `${x.name}: &mut i32`;
     case 'S': return `${mut ? 'mut ' : ''}${x.name}: ${x.st}`;
-    case 'S&': return `${x.name}: &${mut ? 'mut ' : ''}${x.st}`;
+    // Una interfaz (0.74.0) es un trait: el parámetro es &dyn Figura (sus métodos solo leen el objeto).
+    case 'S&': return STRUCTS.get(x.st!)?.iface ? `${x.name}: &dyn ${x.st}` : `${x.name}: &${mut ? 'mut ' : ''}${x.st}`;
     case 'S[]': return `${x.name}: &${mut ? 'mut ' : ''}[${x.st}]`;
     case 'P': return no('tiene un parámetro apuntador');
   }
@@ -900,11 +910,30 @@ function funcLines(f: Func, ind: string, key: string, self?: 'ref' | 'mut'): str
   ({ ENV, PARAMS, PTRS, MUTV, CUR_RET, USIZE, PVARS } = saved);
   return out;
 }
+/** El bloque de main o de la función que se escribe (para ver si una variable se vuelve a asignar). */
+let ROOT: unknown = null;
+/** Una interfaz (0.74.0) como trait: la firma de cada método, sin cuerpo; sus métodos solo leen el objeto (&self). */
+function traitLines(d: StructDef): string[] {
+  const ms = d.methods ?? [];
+  for (const m of ms) if ([...STRUCTS.values()].some(x => x.base === d.name && MUTSELF.get(`${x.name}.${m.name}`))) no(`${m.name} cambia el objeto en alguna clase, y el trait tendría que recibir &mut self`);
+  return [`trait ${d.name} {`, ...ms.map(m => `${mk(m)}${I}fn ${snake(m.name)}(${['&self', ...m.params.map(x => paramText(x, false))].join(', ')})${m.ret === 'void' ? '' : ` -> ${RT[m.ret as 'int']}`};`), '}', ''];
+}
 function structLines(d: StructDef): string[] {
+  if (d.iface) return traitLines(d);
+  // La clase que implementa una interfaz: sus métodos propios en impl Cuadrado y los de la interfaz en impl Figura for Cuadrado.
+  const ifc = d.base ? STRUCTS.get(d.base) : undefined;
+  if (ifc?.iface) {
+    const names = new Set((ifc.methods ?? []).map(m => m.name));
+    const mine = (d.methods ?? []).filter(m => !names.has(m.name)), theirs = (d.methods ?? []).filter(m => names.has(m.name));
+    // (sin mod: el impl del trait, fuera de él, no vería los campos privados)
+    const own = structLines({ ...d, base: undefined, methods: mine, priv: false });
+    const impl = theirs.flatMap((m, i) => [...(i ? [''] : []), ...funcLines(m, I, `${d.name}.${m.name}`, 'ref')]);
+    return [...own, `impl ${ifc.name} for ${d.name} {`, ...impl, '}', ''];
+  }
   if (d.links) return [`struct ${d.name} {`, ...d.fields.map(f => `${I}${f}: i32,`), ...d.links.map(f => `${I}${f}: ${optT(d.name)},`), '}', ''];
   const def = ['#[derive(Clone, Copy)]', `struct ${d.name} {`, ...d.fields.map(f => `${I}${f}: i32,`), '}', ''];
   const ms = d.methods ?? [];
-  if (!ms.length) return def;
+  if (!ms.length && !d.ctor) return def;
   // Un método que asigna a un parámetro que se llama como un atributo (falta this): en Rust el atributo siempre es
   // self.f, y el parámetro no se puede cambiar.
   // (En el constructor, ctorLines ya explica que en Rust todos los campos deben tener valor.)
@@ -982,18 +1011,28 @@ const has = (x: unknown, pred: (o: Obj) => boolean): boolean => { let hit = fals
 
 /** Programa completo en Rust: estructuras, funciones y main. Lanza NoRust si no tiene equivalente. */
 /** Por qué un programa con herencia no tiene versión en Rust. */
+/** Por qué una clase abstracta no tiene versión en Rust (0.74.0). */
+export const NO_ABSTRACT = 'Rust no tiene clases abstractas ni herencia: un trait (lo más parecido) solo tiene las firmas de los métodos (y quizá su versión por omisión), sin atributos ni constructor; cada estructura guarda sus propios campos e implementa el trait';
 export const NO_INHERIT = 'Rust no tiene herencia: una estructura no hereda los campos ni los métodos de otra. Lo más parecido es darle un campo con la otra estructura (composición) y que las dos implementen un mismo trait, como se verá con las interfaces';
 export function emitRust(p: Program, full = true): string {
   STRV_RS = strVars(p);
   STRUCTS = new Map((p.structs ?? []).map(d => [d.name, d]));
   FUNCS = new Map(p.funcs.map(f => [f.name, f]));
   USIZE = new Set();
-  // Herencia (0.71.0): Rust no la tiene.
-  if ((p.structs ?? []).some(d => d.base)) throw new NoRust(NO_INHERIT);
+  // Herencia (0.71.0): Rust no la tiene. Sí tiene interfaces (0.74.0): un trait que implementan las estructuras.
+  const sts = p.structs ?? [];
+  if (sts.some(d => d.base && !STRUCTS.get(d.base)?.iface) || sts.some(d => d.iface && d.base)) throw new NoRust(sts.some(d => (d.methods ?? []).some(m => m.abs)) ? NO_ABSTRACT : NO_INHERIT);
+  if (sts.some(d => !d.iface && (d.methods ?? []).some(m => m.abs))) throw new NoRust(NO_ABSTRACT);
+  // Una estructura que no implementa todo el trait no compila (no hay «clases abstractas»), y de un trait no se crean valores.
+  const part = sts.find(d => !d.iface && isAbstract(d.name, STRUCTS));
+  if (part) throw new NoRust(`en Rust no hay clases abstractas: impl ${part.base} for ${part.name} tiene que definir todos los métodos del trait (${missingAbs(part.name, STRUCTS).join(', ')} no está), si no, no compila (error E0046)`);
+  const tnew = (has(p.main, o => o.k === 'onew' && !!STRUCTS.get(o.st as string)?.iface) ? sts.find(d => d.iface) : undefined);
+  if (tnew) throw new NoRust(`${tnew.name} es un trait: solo dice qué métodos tiene una estructura, no es una estructura, y no se pueden crear valores de él (${tnew.name}::new no existe)`);
   analyze(p);
   const structs = (p.structs ?? []).flatMap(structLines);
   const funcs = p.funcs.flatMap(f => [...funcLines(f, '', f.name), '']);
   ENV = declTypes(p.main);
+  ROOT = p.main;
   PARAMS = new Map(); PTRS = new Map(); CUR_RET = undefined; PVARS = new Map(); CURSOR = null; REST = []; LOOPDECL = []; TARGET = null;
   MUTV = mutSet(p.main);
   checkBorrows(p.main);
@@ -1017,6 +1056,8 @@ export function emitRust(p: Program, full = true): string {
   if (fileUse.length) note.push('// En Rust un archivo se cierra solo cuando su variable deja de existir; drop lo cierra antes.');
   if (has(p, o => o.t === 'int&' || o.k === 'box')) note.push('// En Rust, un i32 por referencia es &mut i32: dentro se usa como *x y se pasa como &mut a.');
   if (has(p, o => o.k === 'pnew' || o.k === 'pdecl')) note.push('// En Rust un apuntador a un nodo es Option<Box<Nodo>>: None es NULL y cada nodo tiene un', '// solo propietario (owner). La memoria se libera sola cuando el propietario deja de existir\n// (o con drop).');
-  if (has(p, o => o.k === 'salias' || o.k === 'scopy' || o.k === 'sval' || o.t === 'S&')) note.push('// Con #[derive(Clone, Copy)], q = p copia la estructura (como en C); &mut p es otro nombre para p.');
+  const ifc = sts.find(d => d.iface);
+  if (ifc) note.push(`// En Rust una interfaz es un trait: cada estructura lo implementa (impl ${ifc.name} for ...), y`, `// &dyn ${ifc.name} es una referencia a cualquier estructura que lo implementa.`);
+  else if (has(p, o => o.k === 'salias' || o.k === 'scopy' || o.k === 'sval' || o.t === 'S&')) note.push('// Con #[derive(Clone, Copy)], q = p copia la estructura (como en C); &mut p es otro nombre para p.');
   return [...note, ...(note.length ? [''] : []), ...reader, ...fileUse, ...structs, ...funcs, ...main].join('\n');
 }

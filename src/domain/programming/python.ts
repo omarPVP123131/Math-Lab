@@ -8,7 +8,7 @@
 // una lista de un elemento (a[0]), un apuntador a un arreglo es otro nombre de la misma lista y un objeto
 // se maneja por referencia (una copia se crea con el constructor).
 import { markAs, markFirst, mk, mkc } from './marks';
-import { decStr, declTypes, funcTypes, NO_BINARY, ownFields, strVars, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
+import { concreteOf, decStr, declTypes, funcTypes, NO_BINARY, ownFields, strVars, typeOf, type AsgOp, type BinOp, type Expr, type Func, type ORef, type Param, type PExpr, type Program, type Stmt, type StructDef, type Ty } from './lang';
 
 /** El programa no tiene una versión en Python con el mismo significado; `message` dice por qué. */
 export class NoPython extends Error {}
@@ -375,13 +375,19 @@ function funcLines(f: Func, ind: string, self = false): string[] {
   ENV = saved;
   return out;
 }
+/** Método abstracto (0.74.0): @abstractmethod y un cuerpo vacío (pass). */
+const absLines = (m: Func) => [`${I}@abstractmethod`, `${mk(m)}${I}def ${m.name}(${params(m, true)}):`, `${I}${I}pass`];
 function classLines(d: StructDef): string[] {
+  // Con métodos abstractos (o una interfaz), la clase hereda de ABC; una interfaz no tiene __init__.
+  const abc = !d.base && (d.iface || (d.methods ?? []).some(m => m.abs));
+  const init = d.ctor ? funcLines(initOf(d.ctor), I, true) : d.iface || (!d.fields.length && !d.links) ? [] : [
+    `${I}def __init__(self, ${[...d.fields, ...(d.links ?? [])].join(', ')}):`,
+    ...[...d.fields, ...(d.links ?? [])].map(f => `${I}${I}self.${f} = ${f}`)];
+  const ms = (d.methods ?? []).flatMap(m => ['', ...(m.abs ? absLines(m) : funcLines(m, I, true))]);
   return [
-    `class ${d.name}${d.base ? `(${d.base})` : ''}:`,
-    ...(d.ctor ? funcLines(initOf(d.ctor), I, true) : [
-      `${I}def __init__(self, ${[...d.fields, ...(d.links ?? [])].join(', ')}):`,
-      ...[...d.fields, ...(d.links ?? [])].map(f => `${I}${I}self.${f} = ${f}`)]),
-    ...(d.methods ?? []).flatMap(m => ['', ...funcLines(m, I, true)]),
+    `class ${d.name}${d.base ? `(${d.base})` : abc ? '(ABC)' : ''}:`,
+    ...init, ...(init.length ? ms : ms.slice(1)),
+    ...(init.length || ms.length ? [] : [`${I}pass`]),
     '', '',
   ];
 }
@@ -408,12 +414,16 @@ export function emitPython(p: Program, full = true): string {
   if (has(p, o => o.k === 'box' || o.t === 'int&')) note.push('# Python no tiene apuntadores ni paso por referencia de un int: la variable que se', '# comparte se guarda en una lista de 1 elemento y se usa como a[0].');
   if (has(p, o => o.k === 'free')) note.push('# Python libera solo la memoria de un nodo cuando ya nada lo apunta: no hay free.');
   if (has(p, o => o.k === 'salias' || o.k === 'scopy' || o.k === 'sval' || o.t === 'S&')) {
-    const st = p.structs![0];
+    const st = concreteOf(p.structs!);
     note.push(`# En Python un objeto se maneja por referencia: q = p no lo copia (q y p son el mismo`, st.ctor ? `# objeto). Otro objeto se crea llamando al constructor: ${st.name}(...).` : `# objeto). Una copia se crea con ${st.name}(${st.fields.map(f => `p.${f}`).join(', ')}).`);
   }
   const pr = (p.structs ?? []).find(d => d.prot);
   if (pr) note.push(`# Un guion bajo (_${ownFields(pr, STRUCTS)[0]}) indica que el atributo es protegido: lo usan la clase y sus hijas.`, '# Python no lo impide (es una costumbre); dos guiones bajos (__x) le cambian el nombre', '# dentro de su clase, y ni las hijas lo ven con ese nombre.');
   const pv = (p.structs ?? []).find(d => d.priv && !d.base && !(p.structs ?? []).some(x => x.base === d.name));
   if (pv) note.push(`# En Python nada es privado del todo: __${pv.fields[0]} solo cambia de nombre (por dentro es`, `# _${pv.name}__${pv.fields[0]}) para que no se use por accidente fuera de la clase. Otra forma de`, '# validar al asignar es @property.');
-  return [...note, ...(note.length ? [''] : []), ...classes, ...funcs, ...main].join('\n').replace(/\n{3,}$/, '\n');
+  // Clases abstractas e interfaces (0.74.0): ABC y abstractmethod, del módulo abc.
+  const abs = (p.structs ?? []).some(d => d.iface || (d.methods ?? []).some(m => m.abs));
+  if (abs) note.push('# Una clase que hereda de ABC y tiene metodos con @abstractmethod es abstracta: crear un objeto', '# de ella, o de una hija que no los implementa todos, da TypeError.');
+  const imports = abs ? ['from abc import ABC, abstractmethod', ''] : [];
+  return [...imports, ...note, ...(note.length ? [''] : []), ...classes, ...funcs, ...main].join('\n').replace(/\n{3,}$/, '\n');
 }

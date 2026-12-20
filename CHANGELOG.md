@@ -6,6 +6,35 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.74.0] — 2026-12-20
+
+**Programación 3: abre la materia con clases abstractas e interfaces.** Programación 2 se cierra en su Unidad 7, para que su temario siga a la materia real, y lo que estaba previsto como su Unidad 8 abre una materia nueva: primero orientación a objetos avanzada y después estructuras de datos avanzadas, en los cinco lenguajes ([temario](docs/temario-programacion3.md)). La Unidad 1 trae un tema con tres tipos (278 tipos en 71 temas, ocho materias).
+
+### Añadido
+
+- **Programación 3** (`#materia/programacion-3`): página de la materia, panel lateral, simulacro, formulario, glosario, páginas para buscadores, catálogo y modo sin interfaz. Su primer tema es *Clases abstractas e interfaces*, con tres familias:
+  - la interfaz `Figura` (`area()` y `perimetro()`), con `Cuadrado`, `Rectangulo` y `Triangulo`;
+  - la interfaz `Descuento` (`aplica(precio)`), con `Porcentaje`, `Monto` y `Tope`;
+  - la clase abstracta `Empleado`, cuyo `cobra()` llama al abstracto `pago()`, con `PorHora`, `Fijo` y `ConExtras`.
+- *Rastreo con interfaces* (`ab-trace`): qué imprime un programa con una función que recibe la interfaz (básico), además una variable de la interfaz que cambia de objeto (normal), un arreglo de la interfaz con un ciclo (intermedio) y la clase abstracta con tres objetos (difícil). Las trampas explican el arreglo en otro orden, la variable que se queda con el primer objeto, `cobra()` sin poner las horas en 0 y la función que recibiera una copia.
+- *¿De qué clases hay objetos?* (`ab-can`): no de la interfaz ni de la clase abstracta, ni de la hija a la que le falta un método abstracto (básico) o que lo escribe con otro nombre (normal); sí de la nieta que implementa lo que faltaba (intermedio y difícil). La solución tiene una tabla con cada clase y por qué.
+- *Errores con clases abstractas* (`ab-errors`): crear un objeto de la interfaz o de la clase abstracta, una hija que no implementa un método abstracto o que lo escribe con otro nombre; o ninguno. La solución muestra el programa corregido.
+- **El intérprete** tiene métodos abstractos e interfaces. No crea objetos de una interfaz, de una clase con un método abstracto sin implementar (propio o heredado) ni de una hija a la que le falta uno, y lo dice con el error; una nieta que completa a su madre sí es concreta.
+- **Los listados:**
+  - C++: `virtual int area() = 0;`;
+  - Java: `interface Figura`, `implements`, `abstract class` y `public abstract int pago();` (una clase a la que le falta un método también se declara `abstract`);
+  - Python: `from abc import ABC, abstractmethod`, la base hereda de `ABC` y cada método abstracto lleva `@abstractmethod` y `pass`;
+  - Rust: la interfaz es un `trait` con las firmas, cada estructura la implementa con `impl Figura for Cuadrado`, y la función, la variable y el arreglo usan `&dyn Figura`. Una clase abstracta con atributos, una estructura que no implementa todo el trait o un valor del trait no tienen versión en Rust, y la pestaña explica por qué;
+  - C no tiene clases: su pestaña lo explica y muestra el programa en C++.
+- Formulario y glosario de *Clases abstractas e interfaces*: método y clase abstractos, interfaz y trait.
+- La verificación con compiladores reales comprueba los programas de los tres tipos con g++, Java, Python y rustc: los que tienen el error no compilan (en Python se detienen) y los demás imprimen lo que dice el intérprete. Renombra también las interfaces y las clases abstractas de Java para compilar todo junto.
+- Pruebas de la materia, el intérprete, los listados y los generadores (`prog3.test.ts`, con su paso en la integración continua) y de la interfaz (`programacion3.spec.ts`).
+
+### Cambiado
+
+- Programación 2 se cierra en la Unidad 7: su temario, la hoja de ruta y el README lo dicen, y lo que seguía pasa a Programación 3.
+- La tarjeta de una materia con un solo tema dice «1 tema». La calculadora solo muestra las materias que tienen herramientas (Programación 3 aún no tiene).
+
 ## [0.73.0] — 2026-12-19
 
 **Programación 2: escribir una clase hija.** Un tipo nuevo en Polimorfismo (275 tipos en 70 temas): con la clase base completa en el código inicial, el alumno escribe el constructor de la hija, que llama al de la base, y el método que redefine, en C++, Java o Python. Se califica con pruebas que usan variables del tipo de la base, con las que cada llamada debe usar la versión de la hija.

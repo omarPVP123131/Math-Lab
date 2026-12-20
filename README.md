@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.73.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.74.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -25,6 +25,7 @@ Materias disponibles (el contenido detallado está en [Contenido](#contenido) y 
 | [Introducción a la programación](#introducción-a-la-programación) | Programar desde cero con pseudocódigo: algoritmos, datos, decisiones, ciclos y subprocesos |
 | [Programación 1](#programación-1) | Leer y escribir programas en C, C++, Java, Python y Rust |
 | [Programación 2](#programación-2) | Estructuras de datos y programación orientada a objetos en los mismos cinco lenguajes |
+| [Programación 3](#programación-3) | Orientación a objetos avanzada (clases abstractas e interfaces) y, después, estructuras de datos avanzadas |
 | [Teoría musical](#teoría-musical) | Lectura, ritmo, intervalos, escalas, acordes, armonía y oído, con pentagrama y sonido |
 
 Además: simulacro de examen, calculadora exacta, graficadora compatible con GeoGebra, formulario y glosario de notación. Es software libre (AGPL-3.0), sin servidor ni anuncios.
@@ -128,7 +129,7 @@ En **Escritura de programas** la respuesta es código: un editor con la firma ya
 
 ### Programación 2
 
-Sigue a Programación 1 con estructuras de datos y, después, programación orientada a objetos; una unidad por versión (temario y decisiones en el [temario de Programación 2](docs/temario-programacion2.md)). Cada programa está en C, C++, Java y Python y, cuando el código es idiomático, en Rust con `Option<Box<Nodo>>` (si no, la pestaña explica por qué). En la solución y en el rastreo paso a paso, el **montón** se dibuja como cajas (los nodos) y flechas (los enlaces y los apuntadores), con las fugas en rojo y los apuntadores colgantes aparte; los árboles se dibujan como árbol y, en un recorrido, se marcan el nodo de la llamada actual, las llamadas que esperan y el orden de visita. Con archivos, cada archivo se muestra como una hoja con sus renglones, el que sigue al leer, lo que espera en el búfer y quién lo tiene abierto; un archivo binario, como una tabla con un renglón por registro (sus bytes y sus campos) y la posición de quien lo lee.
+Sigue a Programación 1 con estructuras de datos y, después, programación orientada a objetos; una unidad por versión, de la 1 a la 7, donde se cierra (temario y decisiones en el [temario de Programación 2](docs/temario-programacion2.md)). Lo que sigue está en Programación 3. Cada programa está en C, C++, Java y Python y, cuando el código es idiomático, en Rust con `Option<Box<Nodo>>` (si no, la pestaña explica por qué). En la solución y en el rastreo paso a paso, el **montón** se dibuja como cajas (los nodos) y flechas (los enlaces y los apuntadores), con las fugas en rojo y los apuntadores colgantes aparte; los árboles se dibujan como árbol y, en un recorrido, se marcan el nodo de la llamada actual, las llamadas que esperan y el orden de visita. Con archivos, cada archivo se muestra como una hoja con sus renglones, el que sigue al leer, lo que espera en el búfer y quién lo tiene abierto; un archivo binario, como una tabla con un renglón por registro (sus bytes y sus campos) y la posición de quien lo lee.
 
 | Tema | Tipos de ejercicio |
 |---|---|
@@ -148,6 +149,14 @@ Sigue a Programación 1 con estructuras de datos y, después, programación orie
 | Polimorfismo | Referencias del tipo de la base a objetos de las hijas, en C++ (`Cuenta &x`, `Cuenta *p = &b;`, `Cuenta *cs[] = {&a, &b};`), Java y Python: qué imprime un programa con una función, una variable y un arreglo de la base; de qué clase es la versión que se ejecuta en cada llamada; y lo propio de C++: un método sin `virtual` y un objeto que se pasa por valor y pierde la parte de la hija; escribir una clase hija (su constructor con la base y el método redefinido) en C++, Java o Python, calificada con pruebas que usan variables de la base |
 
 Los programas en C y C++ de este tema se verifican además con AddressSanitizer: sin errores de memoria y, salvo donde la fuga es parte del ejercicio, sin fugas.
+
+### Programación 3
+
+Sigue a Programación 2: primero orientación a objetos avanzada y después estructuras de datos avanzadas, una unidad por versión (temario y decisiones en el [temario de Programación 3](docs/temario-programacion3.md)). Los programas están en C++, Java, Python y Rust cuando tiene la construcción (un `trait` es su interfaz); si no, su pestaña explica por qué, y la de C (que no tiene clases) muestra el programa en C++.
+
+| Tema | Tipos de ejercicio |
+|---|---|
+| Clases abstractas e interfaces | Una interfaz (`Figura`, `Descuento`) o una clase abstracta (`Empleado`, cuyo `cobra()` llama al abstracto `pago()`), en C++ (`virtual int area() = 0;`), Java (`interface`, `implements`, `abstract class`), Python (`ABC`, `@abstractmethod`) y Rust (`trait`, `impl Figura for Cuadrado`, `&dyn Figura`): qué imprime un programa con una función, una variable y un arreglo de la interfaz; de cuáles clases se pueden crear objetos (no de la interfaz, de la clase abstracta ni de la hija a la que le falta un método o que lo escribe con otro nombre; sí de la nieta que lo completa); y qué error tiene un programa |
 
 ### Teoría musical
 

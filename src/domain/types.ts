@@ -40,12 +40,12 @@ export const DIFFICULTY_HINT: Record<Difficulty, string> = {
  * una materia: su tipo de temas, sus etiquetas, su entrada en AREA_TOPICS y su carpeta
  * (véase docs/arquitectura.md).
  */
-export type Area = 'algebra' | 'calculus' | 'geometry' | 'intro' | 'programming' | 'prog2' | 'music';
-export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior', calculus: 'Cálculo', geometry: 'Geometría analítica', intro: 'Introducción a la programación', programming: 'Programación 1', prog2: 'Programación 2', music: 'Teoría musical' };
+export type Area = 'algebra' | 'calculus' | 'geometry' | 'intro' | 'programming' | 'prog2' | 'prog3' | 'music';
+export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior', calculus: 'Cálculo', geometry: 'Geometría analítica', intro: 'Introducción a la programación', programming: 'Programación 1', prog2: 'Programación 2', prog3: 'Programación 3', music: 'Teoría musical' };
 /** Nombre corto, para el selector de materia. */
-export const AREA_SHORT: Record<Area, string> = { algebra: 'Álgebra', calculus: 'Cálculo', geometry: 'Geometría', intro: 'Introducción', programming: 'Programación', prog2: 'Programación 2', music: 'Música' };
+export const AREA_SHORT: Record<Area, string> = { algebra: 'Álgebra', calculus: 'Cálculo', geometry: 'Geometría', intro: 'Introducción', programming: 'Programación', prog2: 'Programación 2', prog3: 'Programación 3', music: 'Música' };
 /** Segmento de la dirección de la página de cada materia (#materia/<segmento>). */
-export const AREA_SLUG: Record<Area, string> = { algebra: 'algebra', calculus: 'calculo', geometry: 'geometria', intro: 'introduccion-programacion', programming: 'programacion', prog2: 'programacion-2', music: 'teoria-musical' };
+export const AREA_SLUG: Record<Area, string> = { algebra: 'algebra', calculus: 'calculo', geometry: 'geometria', intro: 'introduccion-programacion', programming: 'programacion', prog2: 'programacion-2', prog3: 'programacion-3', music: 'teoria-musical' };
 /** Resumen de cada materia, para su página. */
 export const AREA_BLURB: Record<Area, string> = {
   algebra: 'Conjuntos, relaciones, funciones, progresiones, binomio, inducción, números complejos y polinomios.',
@@ -54,9 +54,10 @@ export const AREA_BLURB: Record<Area, string> = {
   intro: 'Para quien nunca ha programado: qué es un algoritmo, cómo guarda los datos una computadora (binario, hexadecimal, tipos de dato), variables, operadores, diagramas de flujo, decisiones, ciclos, subprocesos y pseudocódigo, con cada programa también en C, C++, Java, Python y Rust; al final, traducir al lenguaje que elijas y escribir tus primeros programas, calificados con casos de prueba.',
   programming: 'Programas en C, C++, Java, Python y Rust: lectura y rastreo (expresiones, decisiones, ciclos, funciones, arreglos, apuntadores, estructuras, búsqueda y ordenamiento) y escritura de funciones verificadas con casos de prueba.',
   prog2: 'Estructuras de datos y programación orientada a objetos en C, C++, Java, Python y Rust, con el diagrama de la memoria en cada paso: estructuras enlazadas y recursión; lectura, rastreo, detección de errores (fugas, apuntadores colgantes) y escritura de funciones verificadas con casos de prueba.',
+  prog3: 'Programación orientada a objetos avanzada y estructuras de datos avanzadas en C++, Java, Python, Rust y C: clases abstractas e interfaces (traits en Rust), y después excepciones, genéricos, colecciones, complejidad, tablas hash, montículos y grafos.',
   music: 'Del pentagrama a la armonía: lectura en todas las claves, ritmo y compases, intervalos, escalas, armaduras, acordes, armonía, contrapunto, bajo cifrado y entrenamiento auditivo, con el nivel que piden los exámenes de ingreso a la Facultad de Música y a los conservatorios.',
 };
-export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'geometry', 'intro', 'programming', 'prog2', 'music'];
+export const AREA_ORDER: readonly Area[] = ['algebra', 'calculus', 'geometry', 'intro', 'programming', 'prog2', 'prog3', 'music'];
 export const areaBySlug = (slug: string): Area | undefined => AREA_ORDER.find(a => AREA_SLUG[a] === slug);
 
 export type AlgebraTopic = 'complex' | 'sets' | 'relations' | 'functions' | 'sequences' | 'binomial' | 'induction' | 'polynomials';
@@ -67,9 +68,11 @@ export type IntroTopic = 'algorithms' | 'numbers' | 'variables' | 'operators' | 
 export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops' | 'routines' | 'arrays' | 'matrices' | 'pointers' | 'structs' | 'sorting' | 'writing';
 /** Programación 2 (desde 0.60.0). */
 export type Prog2Topic = 'dynmem' | 'linked' | 'stacks' | 'stackapps' | 'reclists' | 'divide' | 'trees' | 'bst' | 'files' | 'binfiles' | 'classes' | 'encapsulation' | 'inheritance' | 'polymorphism';
+/** Programación 3 (desde 0.74.0). */
+export type Prog3Topic = 'abstract';
 export type MusicTopic = 'reading' | 'rhythm' | 'intervals' | 'scales' | 'keys' | 'chords' | 'harmony' | 'chromatic' | 'counterpoint' | 'figured' | 'form' | 'ear';
-export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | IntroTopic | ProgrammingTopic | Prog2Topic | MusicTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', algorithms: 'Algoritmos', numbers: 'Datos y sistemas numéricos', variables: 'Variables, asignación, entrada y salida', operators: 'Operadores y expresiones', flowcharts: 'Diagramas de flujo', decisions: 'Decisiones', repetition: 'Estructuras de repetición', subprocesses: 'Subprocesos', translate: 'Del pseudocódigo al lenguaje', firstprogs: 'Primeros programas', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', dynmem: 'Memoria dinámica', linked: 'Listas enlazadas', stacks: 'Pilas y colas', stackapps: 'Aplicaciones de pilas y colas', reclists: 'Recursión en listas', divide: 'Divide y vencerás y vuelta atrás', trees: 'Árboles binarios', bst: 'Árboles binarios de búsqueda', files: 'Archivos de texto', binfiles: 'Archivos binarios', classes: 'Clases y objetos', encapsulation: 'Encapsulamiento', inheritance: 'Herencia', polymorphism: 'Polimorfismo', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', counterpoint: 'Contrapunto por especies', figured: 'Bajo cifrado', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', quadrics: 'Superficies cuádricas', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
+export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | IntroTopic | ProgrammingTopic | Prog2Topic | Prog3Topic | MusicTopic;
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', algorithms: 'Algoritmos', numbers: 'Datos y sistemas numéricos', variables: 'Variables, asignación, entrada y salida', operators: 'Operadores y expresiones', flowcharts: 'Diagramas de flujo', decisions: 'Decisiones', repetition: 'Estructuras de repetición', subprocesses: 'Subprocesos', translate: 'Del pseudocódigo al lenguaje', firstprogs: 'Primeros programas', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', dynmem: 'Memoria dinámica', linked: 'Listas enlazadas', stacks: 'Pilas y colas', stackapps: 'Aplicaciones de pilas y colas', reclists: 'Recursión en listas', divide: 'Divide y vencerás y vuelta atrás', trees: 'Árboles binarios', bst: 'Árboles binarios de búsqueda', files: 'Archivos de texto', binfiles: 'Archivos binarios', classes: 'Clases y objetos', encapsulation: 'Encapsulamiento', inheritance: 'Herencia', polymorphism: 'Polimorfismo', abstract: 'Clases abstractas e interfaces', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', counterpoint: 'Contrapunto por especies', figured: 'Bajo cifrado', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', quadrics: 'Superficies cuádricas', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
@@ -78,6 +81,7 @@ export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   intro: ['algorithms', 'numbers', 'variables', 'operators', 'flowcharts', 'decisions', 'repetition', 'subprocesses', 'translate', 'firstprogs'],
   programming: ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting', 'writing'],
   prog2: ['dynmem', 'linked', 'stacks', 'stackapps', 'reclists', 'divide', 'trees', 'bst', 'files', 'binfiles', 'classes', 'encapsulation', 'inheritance', 'polymorphism'],
+  prog3: ['abstract'],
   music: ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'harmony', 'chromatic', 'counterpoint', 'figured', 'form', 'ear'],
 };
 /**
@@ -122,6 +126,9 @@ export const AREA_UNITS: Record<Area, readonly Unit[]> = {
     { title: 'Archivos', topics: ['files', 'binfiles'] },
     { title: 'Programación orientada a objetos', topics: ['classes', 'encapsulation'] },
     { title: 'Herencia y polimorfismo', topics: ['inheritance', 'polymorphism'] },
+  ],
+  prog3: [
+    { title: 'Clases abstractas e interfaces', topics: ['abstract'] },
   ],
   music: [
     { title: 'Lectura y ritmo', topics: ['reading', 'rhythm'] },

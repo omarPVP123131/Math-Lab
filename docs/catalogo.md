@@ -6574,6 +6574,87 @@ public:
 `.
 - `lang`: El lenguaje del código: "cpp", "java", "py" (Python) o "rs" (Rust) (si falta, C++). Ejemplos: `cpp`, `java`, `py`, `rs`.
 
+<!-- Área: Programación 3 -->
+
+## Clases abstractas e interfaces
+
+Notación del tema: [glosario](glosario.md#clases-abstractas-e-interfaces).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `ab-trace` | Rastreo con interfaces | Salida de un programa (texto, línea por línea) |
+| `ab-can` | ¿De qué clases hay objetos? | Opción múltiple |
+| `ab-errors` | Errores con clases abstractas | Opción múltiple |
+
+### Rastreo con interfaces (`ab-trace`)
+
+Salida de programas con una interfaz (Figura, Descuento) o una clase abstracta (Empleado) y las clases que la implementan: una función que recibe la interfaz (básico), además una variable de la interfaz que cambia de objeto (normal), un arreglo de la interfaz recorrido con un ciclo (intermedio) y la clase abstracta cuyo método normal llama al abstracto, con tres objetos (difícil).
+
+**Ejemplo, nivel Básico** — `ab-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{area~=~12,~perimetro~=~16} \\ \texttt{area~=~8,~perimetro~=~12}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ab-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{p:~area~=~21} \\ \texttt{p:~area~=~64} \\ \texttt{figuras[0]:~area~=~21} \\ \texttt{figuras[1]:~area~=~64} \\ \texttt{figuras[2]:~area~=~24} \\ \texttt{perimetro~total~=~68}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### ¿De qué clases hay objetos? (`ab-can`)
+
+Elegir de cuáles clases de un programa se pueden crear objetos: no de la interfaz ni de la clase abstracta, ni de una hija a la que le falta un método abstracto (básico) o que lo escribe con otro nombre (normal); sí de la nieta que implementa lo que le faltaba (intermedio y difícil).
+
+**Ejemplo, nivel Básico** — `ab-can/1/7`
+
+> - Las clases del programa: `Figura`, `Triangulo`, `Rectangulo`. El `main` crea un objeto de cada clase de la que se puede.
+>
+> ¿De cuáles de estas clases se pueden crear objetos?
+
+Respuesta: $\text{Triangulo}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ab-can/4/7`
+
+> - Las clases del programa: `Figura`, `Cuadrado`, `Triangulo`, `Rectangulo`. El `main` crea un objeto de cada clase de la que se puede.
+>
+> ¿De cuáles de estas clases se pueden crear objetos?
+
+Respuesta: $\text{Triangulo}$ · 3 pasos de solución · 2 pistas
+
+### Errores con clases abstractas (`ab-errors`)
+
+Identificar el error de un programa con una interfaz o una clase abstracta que debería imprimir algo: crea un objeto de la interfaz o de la clase abstracta, una clase hija no implementa un método abstracto, o lo escribe con otro nombre (y sigue siendo abstracta); o ver que no tiene. Con una función que recibe la interfaz (básico), una variable de la interfaz (normal) y un arreglo (intermedio y difícil).
+
+**Ejemplo, nivel Básico** — `ab-errors/1/7`
+
+> - El programa debería imprimir estos renglones:
+> - `area = 12, perimetro = 14`
+> - `area = 16, perimetro = 16`
+>
+> ¿Qué error tiene el programa?
+
+Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ab-errors/4/7`
+
+> - El programa debería imprimir estos renglones:
+> - `area = 9, perimetro = 20`
+> - `area = 49, perimetro = 28`
+> - `area = 12, perimetro = 14`
+> - `figuras[0]: area = 49`
+> - `figuras[1]: area = 12`
+> - `figuras[2]: area = 9`
+> - `perimetro total = 62`
+>
+> ¿Qué error tiene el programa?
+
+Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

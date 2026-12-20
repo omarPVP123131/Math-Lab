@@ -16,7 +16,7 @@ import {
 } from '../music/theory';
 import { tempoTerm } from '../music/keyboard';
 
-export type ToolArea = 'algebra' | 'calculus' | 'geometry' | 'intro' | 'programming' | 'prog2' | 'music';
+export type ToolArea = 'algebra' | 'calculus' | 'geometry' | 'intro' | 'programming' | 'prog2' | 'prog3' | 'music';
 
 export interface ToolField {
   id: string; label: string;

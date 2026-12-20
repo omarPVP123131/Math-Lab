@@ -126,7 +126,14 @@ export interface StructDef { name: string; fields: string[]; methods?: Func[]; c
    * a uno de ellos usa la versión de la clase con que se declaró la variable (o la del método, para this), sin enlace
    * dinámico; la hija no lleva `override`.
    */
-  nv?: string[] }
+  nv?: string[];
+  /**
+   * Interfaz (Programación 3, 0.74.0): sin atributos ni constructor, con todos sus métodos abstractos. En C++ es una
+   * clase con solo métodos virtuales puros; en Java, `interface` (las clases que la implementan dicen `implements`); en
+   * Python, una clase de `ABC`; en Rust, un trait (`impl Figura for Cuadrado`). Una clase con algún método abstracto
+   * sin implementar (propio o heredado) es abstracta: no se pueden crear sus objetos.
+   */
+  iface?: boolean }
 
 export type AsgOp = '=' | '+=' | '-=' | '*=' | '/=' | '%=';
 export type Stmt =
@@ -265,7 +272,11 @@ export type ParamTy = Ty | 'int[]' | 'int[][]' | 'string' | 'int&' | 'S' | 'S&' 
 /** `cols`: número de columnas de un parámetro matriz (C y C++ lo exigen en la declaración: `int m[][3]`). */
 export interface Param { t: ParamTy; name: string; cols?: number; st?: string }
 /** `ret: 'P'`: regresa un apuntador a un nodo de la estructura `rst`. */
-export interface Func { name: string; ret: Ty | 'void' | 'P'; rst?: string; params: Param[]; body: Stmt[] }
+/**
+ * `abs` (Programación 3, 0.74.0): método abstracto, sin cuerpo: `virtual int area() = 0;` en C++, `abstract int area();`
+ * en Java (en una interfaz, `int area();`), `@abstractmethod` en Python y, en un trait de Rust, `fn area(&self) -> i32;`.
+ */
+export interface Func { name: string; ret: Ty | 'void' | 'P'; rst?: string; params: Param[]; body: Stmt[]; abs?: boolean }
 /** Programa con funciones, que se escriben antes de main (en C, cada una después de las que llama). */
 export interface Program { funcs: Func[]; main: Stmt[]; structs?: StructDef[] }
 
@@ -378,6 +389,22 @@ export const chainOf = (st: string, structs: ReadonlyMap<string, StructDef>): St
   for (let d = structs.get(st); d && out.length < 20; d = d.base ? structs.get(d.base) : undefined) out.push(d);
   return out;
 };
+/**
+ * Métodos abstractos que la clase `st` no implementa (Programación 3, 0.74.0): los abstractos de su cadena sin una
+ * versión con cuerpo en ella o en una clase más cercana. Si hay alguno, la clase es abstracta.
+ */
+export const missingAbs = (st: string, structs: ReadonlyMap<string, StructDef>): string[] => {
+  const chain = chainOf(st, structs);
+  const out: string[] = [];
+  chain.forEach((d, i) => {
+    for (const m of d.methods ?? []) if (m.abs && !out.includes(m.name) && !chain.slice(0, i).some(x => (x.methods ?? []).some(y => y.name === m.name && !y.abs))) out.push(m.name);
+  });
+  return out;
+};
+/** ¿Es abstracta la clase? (una interfaz, o una clase con algún método abstracto sin implementar) */
+export const isAbstract = (st: string, structs: ReadonlyMap<string, StructDef>): boolean => !!structs.get(st)?.iface || missingAbs(st, structs).length > 0;
+/** La primera clase de la que se pueden crear objetos (sin métodos abstractos propios ni ser interfaz), para las notas. */
+export const concreteOf = (sts: readonly StructDef[]): StructDef => { const m = new Map(sts.map(d => [d.name, d])); return sts.find(d => !isAbstract(d.name, m)) ?? sts[0]; };
 /** ¿Es `st` la clase `of` o una de sus hijas? */
 export const isSubclass = (st: string, of: string, structs: ReadonlyMap<string, StructDef>): boolean => chainOf(st, structs).some(d => d.name === of);
 /** La clase que declara el campo f (la más general de la cadena que lo tiene). */
@@ -892,7 +919,7 @@ export function emitProgram(p: Program, lang: Lang): string {
     const note: string[] = [];
     if (usesKinds(p, ['box', 'int&'])) note.push('// Java no tiene apuntadores ni paso por referencia de un int: la variable que se comparte', '// se guarda en un arreglo de 1 elemento y se usa como a[0].');
     if (usesKinds(p, ['free'])) note.push('// Java libera sola la memoria de un nodo cuando ya nada lo apunta (recolector de basura):', '// no se escribe free.');
-    if (usesKinds(p, ['salias', 'scopy', 'sval', 'S&'])) { const st = p.structs![0].name; note.push(`// En Java un objeto se maneja por referencia: ${st} q = p; no lo copia (q y p son`, '// el mismo objeto). Una copia se crea con new.'); }
+    if (usesKinds(p, ['salias', 'scopy', 'sval', 'S&'])) { const st = concreteOf(p.structs!).name; note.push(`// En Java un objeto se maneja por referencia: ${st} q = p; no lo copia (q y p son`, '// el mismo objeto). Una copia se crea con new.'); }
     // Leer del teclado: un Scanner sobre System.in, creado al principio de main.
     const reads = hasStmt(p.main, 'read');
     if (p.funcs.some(f => hasStmt(f.body, 'read'))) throw new InvalidProgram('se lee del teclado dentro de una función');
@@ -938,7 +965,7 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates
   const overrides = (f: Func) => { const b = firstDef(f); return !!b && !b.nv?.includes(f.name); };
   const hides = (f: Func) => !!firstDef(f);
   const overridden = (f: Func) => !d.nv?.includes(f.name) && kids.some(x => (x.methods ?? []).some(m => m.name === f.name));
-  const hier = !!d.base || kids.length > 0 || !!d.prot;
+  const hier = !!d.base || kids.length > 0 || !!d.prot || !!d.iface || ms.some(m => m.abs);
   if (lang === 'cpp' && hier) {
     // El constructor de la base va en la lista de inicialización, en su propio renglón.
     const sup = d.ctor?.body[0];
@@ -946,17 +973,25 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates
     const ctorBody = d.ctor ? (hasSup ? { ...d.ctor, body: d.ctor.body.slice(1) } : d.ctor) : undefined;
     if (ctorBody && ctorBody !== d.ctor) markAs(ctorBody, d.ctor, false);
     const ctor = d.ctor ? ['', `${mk(d.ctor)}    ${d.name}(${params(d.ctor)})${hasSup ? '' : ' {'}`, ...(hasSup ? [`${mk(sup!)}        : ${mcallCode((sup as { o: ORef }).o, d.base!, (sup as { args: Expr[] }).args, lang)} {`] : []), ...body(ctorBody!, '        '), '    }'] : [];
-    const fns = ms.flatMap(f => ['', `${mk(f)}    ${overridden(f) && !hides(f) ? 'virtual ' : ''}${f.ret} ${f.name}(${params(f)})${overrides(f) ? ' override' : ''} {`, ...body(f, '        '), '    }']);
+    // Un método abstracto (0.74.0) es virtual puro: sin cuerpo, con = 0.
+    const fns = ms.flatMap((f, i) => (f.abs ? [...(ms[i - 1]?.abs ? [] : ['']), `${mk(f)}    virtual ${f.ret} ${f.name}(${params(f)}) = 0;`]
+      : ['', `${mk(f)}    ${overridden(f) && !hides(f) ? 'virtual ' : ''}${f.ret} ${f.name}(${params(f)})${overrides(f) ? ' override' : ''} {`, ...body(f, '        '), '    }']));
     const sec = d.priv ? 'private:' : d.prot ? 'protected:' : 'public:';
     const fieldsPart = own.length ? [sec, ...own.map(f => `    int ${f};`), ''] : [];
     const rest = [...ctor, ...fns].slice(1);
-    return [`class ${d.name}${d.base ? ` : public ${d.base}` : ''} {`, ...(sec === 'public:' ? ['public:', ...own.map(f => `    int ${f};`), '', ...rest] : [...fieldsPart, 'public:', ...rest]), '};', ''];
+    return [`class ${d.name}${d.base ? ` : public ${d.base}` : ''} {`, ...(sec === 'public:' ? ['public:', ...own.map(f => `    int ${f};`), ...(own.length ? [''] : []), ...rest] : [...fieldsPart, 'public:', ...rest]), '};', ''];
   }
   if (lang === 'java' && hier) {
     const mod = d.priv ? 'private ' : d.prot ? 'protected ' : '';
     const pc = d.ctor ? [`${mk(d.ctor)}    public ${d.name}(${params(d.ctor)}) {`, ...body(d.ctor, '        '), '    }'] : [];
-    const pf = ms.flatMap(f => ['', ...(hides(f) ? ['    @Override'] : []), `${mk(f)}    public ${f.ret} ${f.name}(${params(f)}) {`, ...body(f, '        '), '    }']);
-    return [`class ${d.name}${d.base ? ` extends ${d.base}` : ''} {`, ...own.map(f => `    ${mod}int ${f};`), ...(own.length ? [''] : []), ...pc, ...(pc.length ? pf : pf.slice(1)), '}', ''];
+    // Abstractos (0.74.0): en una interfaz, int area(); (públicos sin decirlo); en una clase, public abstract int area();
+    // y la clase se declara abstract. Una clase que implementa una interfaz dice implements.
+    const pf = ms.flatMap((f, i) => (f.abs ? [...(ms[i - 1]?.abs ? [] : ['']), `${mk(f)}    ${d.iface ? '' : 'public abstract '}${f.ret} ${f.name}(${params(f)});`]
+      : ['', ...(hides(f) ? ['    @Override'] : []), `${mk(f)}    public ${f.ret} ${f.name}(${params(f)}) {`, ...body(f, '        '), '    }']));
+    const baseD = d.base ? STRUCTS.get(d.base) : undefined;
+    // (una clase a la que le falta implementar un método abstracto también se declara abstract en Java)
+    const head = d.iface ? `interface ${d.name}` : `${isAbstract(d.name, STRUCTS) ? 'abstract ' : ''}class ${d.name}${d.base ? ` ${baseD?.iface ? 'implements' : 'extends'} ${d.base}` : ''}`;
+    return [`${head} {`, ...own.map(f => `    ${mod}int ${f};`), ...(own.length ? [''] : []), ...pc, ...(pc.length ? pf : pf.slice(1)), '}', ''];
   }
   if (lang === 'cpp') {
     const ctor = d.ctor ? ['', `${mk(d.ctor)}    ${d.name}(${params(d.ctor)}) {`, ...body(d.ctor, '        '), '    }'] : [];
@@ -1115,7 +1150,7 @@ export class HeapError extends Error { constructor(readonly kind: 'null' | 'free
  * Error con objetos (0.68.0): usar una variable que no se refiere a ningún objeto (null, None, nullptr) o leer un
  * campo al que el constructor no le dio valor. `obj` y `field`: dónde pasó.
  */
-export class ObjError extends Error { constructor(readonly kind: 'null' | 'unset' | 'private', msg: string, readonly obj: string, readonly field?: string) { super(msg); } }
+export class ObjError extends Error { constructor(readonly kind: 'null' | 'unset' | 'private' | 'abstract', msg: string, readonly obj: string, readonly field?: string) { super(msg); } }
 /**
  * Memoria con nodos en un momento (diagrama de cajas y flechas): los nodos sin liberar, con sus valores, sus
  * enlaces y si todavía se alcanzan desde alguna variable (`lost`: no), y a qué nodo apunta cada apuntador de main
@@ -1717,7 +1752,8 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     const from = !me0 || isCtor ? '' : recv!.via === 'super' || opts.staticSelf || (!opts.allVirtual && nvAt(me0.st)) ? me0.st : runtime;
     let owner = me0?.st ?? '';
     const f = me0 ? (isCtor ? stOf(me0.st).ctor! : (() => {
-      for (const d of chainOf(from, structs)) { const m = (d.methods ?? []).find(x => x.name === name); if (m) { owner = d.name; return m; } }
+      for (const d of chainOf(from, structs)) { const m = (d.methods ?? []).find(x => x.name === name && !x.abs); if (m) { owner = d.name; return m; } }
+      if (chainOf(from, structs).some(d => (d.methods ?? []).some(x => x.name === name))) bad(`${name} es abstracto en ${from}`);
       return bad(`${from} no tiene el método ${name}`);
     })()) : funcs.get(name) ?? bad(`función sin definir: ${name}`);
     const me = me0 ? { obj: me0.obj, st: owner, rt: runtime } : null;
@@ -2155,6 +2191,11 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         case 'onew': {
           newObjName(s.name, s);
           const d = stOf(s.st);
+          // Programación 3 (0.74.0): no se crean objetos de una clase abstracta (en C++ y Java no compila; en Python, TypeError).
+          if (isAbstract(s.st, structs)) {
+            const miss = missingAbs(s.st, structs);
+            throw new ObjError('abstract', d.iface ? `no se puede crear un objeto de ${s.st}: es una interfaz` : `no se puede crear un objeto de ${s.st}: es abstracta (le falta implementar ${miss.join(', ')})`, s.name);
+          }
           if (!d.ctor) bad(`${s.st} no tiene constructor`);
           const o = d.fields.map(() => Q.of(0));
           // En Java (zeroFields) un atributo int empieza en 0; en los demás lenguajes no tiene valor hasta que se le da uno.
