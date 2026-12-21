@@ -6,6 +6,29 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.81.0] — 2026-12-21
+
+**Programación 3, Unidad 7: tablas hash.** Tres tipos nuevos (299 tipos en 78 temas): cómo una función hash reparte las claves en las casillas de un arreglo, qué pasa cuando dos claves chocan (encadenamiento y direccionamiento abierto con sondeo lineal, cuadrático o doble hash) y cuánto cuesta buscar (factor de carga, promedio de comparaciones, rehash). Los programas guardan la tabla en un arreglo de enteros, así que están en los cinco lenguajes, C incluido.
+
+### Añadido
+
+- Tema *Tablas hash* (`hashing`), en la unidad *Tablas hash*, después de *Complejidad de algoritmos*. La función hash es siempre $h(k) = k \bmod m$, con $m$ casillas.
+- *Rastreo con una tabla hash* (`ht-trace`): qué imprime un programa con `inserta(t, m, x)` (y `busca`), con la tabla en un arreglo donde `-1` es una casilla vacía. Por nivel:
+  - básico: sondeo lineal con una sola colisión;
+  - normal: varias colisiones, con una racha de casillas ocupadas o la vuelta de la última casilla a la 0; imprime la tabla o la casilla donde queda cada clave;
+  - intermedio: buscar claves que están y que no están, contando las casillas revisadas o regresando la casilla (o `-1`);
+  - difícil: sondeo cuadrático (`(x % m + j * j) % m`) o doble hash (`paso = 1 + x % (m - 1)`).
+
+  Las trampas no se escriben a mano: son la salida del mismo programa con el error típico (sobrescribir la casilla en vez de buscar otra, sondeo lineal en vez del cuadrático o el doble hash, contar solo las colisiones, buscar solo en la casilla de origen). La solución tiene la tabla de cada inserción (clave, $h(k)$, casillas revisadas, dónde queda), la tabla final y el paso a paso.
+- *¿Dónde queda cada clave?* (`ht-place`), sin programa: con encadenamiento, la casilla de una clave, la lista más larga y el factor de carga $\alpha = \frac{n}{m}$ (básico); con sondeo lineal (normal), cuadrático (intermedio) o doble hash (difícil), la casilla de la clave que más casillas revisa, cuántas revisa y qué clave queda en una casilla que no es la suya.
+- *Factor de carga y rehash* (`ht-cost`), sin programa:
+  - el factor de carga y cuántas claves caben antes de agrandar la tabla con un límite de 0.75 o 0.5 (básico);
+  - el promedio de comparaciones con encadenamiento, para las claves que están (comparado con $1 + \frac{\alpha}{2}$) y para las que no ($\alpha$) (normal);
+  - el promedio de casillas revisadas con sondeo lineal, y las que revisa una clave que no está (intermedio);
+  - el rehash: la tabla crece al primer primo desde $2m$ y las claves se reinsertan en el orden de sus casillas; el tamaño nuevo y dónde queda una clave (difícil).
+- Formulario y glosario de *Tablas hash*: la función hash, el factor de carga y la segunda función hash del doble hash; en el formulario, también los tres sondeos y el rehash.
+- Las pruebas tienen un simulador aparte que rehace la salida de `ht-trace` desde el listado y las respuestas de `ht-place` y `ht-cost` desde el enunciado, y comprueban que cada nivel tenga sus casos. La verificación con compiladores reales ejecuta los programas de `ht-trace` con gcc, g++ (con AddressSanitizer), Java, Python y rustc.
+
 ## [0.80.0] — 2026-12-21
 
 **Programación 3, Unidad 6: complejidad de algoritmos.** El primer tema de estructuras de datos, con tres tipos (296 tipos en 77 temas): cuántas operaciones hace un algoritmo en función del tamaño $n$ de los datos, la fórmula exacta $T(n)$, su orden en notación O grande y cómo usarlo para comparar algoritmos. Los programas son ciclos y funciones, así que están en los cinco lenguajes, C incluido.

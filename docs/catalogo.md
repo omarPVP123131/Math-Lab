@@ -7075,6 +7075,88 @@ Campos de respuesta:
 
 - `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
 
+## Tablas hash
+
+Notación del tema: [glosario](glosario.md#tablas-hash).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `ht-trace` | Rastreo con una tabla hash | Salida de un programa (texto, línea por línea) |
+| `ht-place` | ¿Dónde queda cada clave? | Varios resultados, por partes |
+| `ht-cost` | Factor de carga y rehash | Número exacto; varios resultados, por partes |
+
+### Rastreo con una tabla hash (`ht-trace`)
+
+Qué imprime un programa con una tabla hash de direccionamiento abierto en un arreglo: insertar con sondeo lineal, con una colisión (básico) o varias, con vuelta a la casilla 0 (normal); buscar una clave contando las casillas que revisa o regresando su casilla (intermedio), y sondeo cuadrático o doble hash (difícil).
+
+**Ejemplo, nivel Básico** — `ht-trace/1/7`
+
+> La tabla hash `t` usa sondeo lineal: `inserta` pone cada clave en la casilla `x % m` o, si está ocupada, busca otra libre. `-1` marca una casilla vacía. ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{-1~-1~-1~10~74~19~61~}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ht-trace/4/7`
+
+> La tabla hash `t` usa doble hash: `inserta` pone cada clave en la casilla `x % m` o, si está ocupada, busca otra libre. `-1` marca una casilla vacía. ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{77~92~86~-1~25~76~6~}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### ¿Dónde queda cada clave? (`ht-place`)
+
+Insertar claves con h(k) = k mod m: con encadenamiento, la casilla de una clave, la lista más larga y el factor de carga (básico); con sondeo lineal (normal), cuadrático (intermedio) o doble hash (difícil), la casilla de una clave, cuántas casillas se revisan y qué clave queda en una casilla.
+
+**Ejemplo, nivel Básico** — `ht-place/1/7`
+
+> Una tabla hash de $m = 5$ casillas (de la 0 a la 4) usa $h(k) = k \bmod 5$ y resuelve las colisiones con encadenamiento: cada casilla guarda una lista, y cada clave se agrega al final de la lista de su casilla. Se insertan, en este orden, las claves 38, 96, 81, 99, 98, 46.
+
+Respuesta: $\begin{aligned}&\text{casilla de } 46: 1 \\ &\text{la más llena: } 3 \\ &\alpha = \frac{6}{5}\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ht-place/4/7`
+
+> - Paso de cada clave: $h_2(k) = 1 + (k \bmod 12)$. Se prueban las casillas $h(k)$, $h(k) + p$, $h(k) + 2p$, …, todas módulo 13.
+>
+> Una tabla hash de $m = 13$ casillas (de la 0 a la 12) usa $h(k) = k \bmod 13$ y resuelve las colisiones con direccionamiento abierto y doble hash. Se insertan, en este orden, las claves 5, 21, 57, 49, 85, 46, 3.
+
+Respuesta: $\begin{aligned}&\text{casilla de } 3: 11 \\ &\text{casillas revisadas: } 3 \\ &\text{en la casilla } 3: 46\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `casilla`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `llena`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `alpha`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Factor de carga y rehash (`ht-cost`)
+
+El costo de una tabla hash: el factor de carga y cuántas claves caben antes de agrandarla (básico); el promedio de comparaciones al buscar con encadenamiento (normal) y las casillas que se revisan con sondeo lineal (intermedio), y el rehash: el tamaño de la tabla nueva y dónde queda una clave en ella (difícil).
+
+**Ejemplo, nivel Básico** — `ht-cost/1/7`
+
+> Una tabla hash de 8 casillas guarda 7 claves. ¿Cuál es su factor de carga $\alpha$? Escríbelo como fracción o decimal.
+
+Respuesta: $\frac{7}{8}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ht-cost/4/7`
+
+> - Al agrandarse, la tabla nueva tiene como tamaño el primer número primo que sea al menos el doble de $m$.
+> - Las claves de la tabla vieja se insertan otra vez en la nueva (con la nueva $h(k)$), en el orden de sus casillas, de la 0 a la última; después se inserta la clave que provocó el rehash y las que siguen.
+>
+> Una tabla hash empieza con $m = 5$ casillas, usa $h(k) = k \bmod m$ y sondeo lineal, y se agranda en cuanto su factor de carga $\alpha = \frac{n}{m}$ pasaría de 0.75. Se insertan, en este orden, las claves 35, 13, 67, 33.
+
+Respuesta: $\begin{aligned}&m = 11 \\ &\text{casilla de } 13: 3\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta (número exacto):
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+Campos de respuesta (varios resultados, por partes):
+
+- `m`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `casilla`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

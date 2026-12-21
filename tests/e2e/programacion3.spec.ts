@@ -12,6 +12,8 @@
 // con la trampa del orden, cómo queda el mapa y el programa que lee una clave que no está, con el corregido.
 // Unidad 6 (0.80.0): complejidad. Contar operaciones (la trampa de tomar n vueltas donde son i, T(n) como polinomio, el
 // orden; C sin nota) y el orden de una función recursiva.
+// Unidad 7 (0.81.0): tablas hash. El rastreo con doble hash en C (sin nota) con la trampa del sondeo lineal, dónde queda
+// una clave con sondeo cuadrático (la trampa de la casilla de origen) y el rehash, con las tablas de la solución.
 import { test, expect } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
@@ -26,7 +28,7 @@ const seedWhere = (t: string, d: number, pred: (e: ReturnType<typeof exOf>) => b
 test('la página de Programación 3 muestra sus temas', async ({ page }) => {
   await page.goto('/#materia/programacion-3');
   await expect(page.locator('.home-title')).toHaveText('Programación 3', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(7);
+  await expect(page.locator('.topic-card')).toHaveCount(8);
   await expect(page.locator('.topic-card').first()).toContainText('Clases abstractas e interfaces');
   await expect(page.locator('.topic-card').nth(1)).toContainText('Excepciones');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Genéricos y plantillas');
@@ -34,7 +36,8 @@ test('la página de Programación 3 muestra sus temas', async ({ page }) => {
   await expect(page.locator('.topic-card').nth(4)).toContainText('Colecciones: mapas y conjuntos');
   await expect(page.locator('.topic-card').nth(5)).toContainText('Patrones de diseño');
   await expect(page.locator('.topic-card').nth(6)).toContainText('Complejidad de algoritmos');
-  await expect(page.locator('.subj-badge')).toHaveText('7 temas · 21 tipos');
+  await expect(page.locator('.topic-card').nth(7)).toContainText('Tablas hash');
+  await expect(page.locator('.subj-badge')).toHaveText('8 temas · 24 tipos');
   await axe(page);
 });
 
@@ -409,4 +412,63 @@ test('complejidad: T(n) con la trampa del ciclo que depende de i, y el orden de 
   await page.locator(`.choice[data-choice="${o.correct}"]`).click();
   await checkButton(page).click();
   await expect(feedback(page)).toHaveClass(/correct/);
+});
+
+test('tablas hash: doble hash con la trampa del sondeo lineal, sondeo cuadrático y rehash', async ({ page }) => {
+  const set = (key: string, v: string) => page.locator(`math-field[data-key="${key}"]`).evaluate((mf: HTMLElement & { value: string }, x) => {
+    mf.focus(); mf.value = x; mf.dispatchEvent(new Event('input', { bubbles: true }));
+  }, v);
+  // Rastreo con doble hash.
+  const id = seedWhere('ht-trace', 4, e => e.answer.kind === 'output' && !!e.code?.c?.includes('paso') && !!e.answer.traps?.some(t => /sondeo lineal/.test(t.message)));
+  const a = exOf(id).answer;
+  if (a.kind !== 'output') throw new Error('se esperaba la salida');
+  const trap = a.traps!.find(t => /sondeo lineal/.test(t.message))!;
+  await openExercise(page, id);
+  await page.locator('.statement [role=tab][data-lang=c]').first().click();
+  await expect(page.locator('.statement')).toContainText('paso = 1 + x % (m - 1);');
+  await expect(page.locator('.statement .code-note').first()).toBeHidden();
+  const field = page.locator('textarea.output-field');
+  await field.fill(trap.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('sondeo lineal');
+  await field.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution table').first()).toContainText('Paso');
+  await expect(page.locator('.solution')).toContainText('doble hash');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+  // Dónde queda una clave con sondeo cuadrático: la trampa de la casilla de origen.
+  const pid = seedWhere('ht-place', 3, e => e.answer.kind === 'proof');
+  const p = exOf(pid).answer;
+  if (p.kind !== 'proof') throw new Error('se esperaba respuesta por partes');
+  const [cas, rev, cla] = p.parts;
+  if (cas.spec.kind !== 'number') throw new Error('parte inesperada');
+  const home = cas.spec.traps!.find(t => /casilla de origen/.test(t.message))!;
+  await openExercise(page, pid);
+  await expect(page.locator('.statement')).toContainText('sondeo cuadrático');
+  await set(cas.key, home.value.tex());
+  await set(rev.key, rev.answerTex);
+  await set(cla.key, cla.answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/partial/);
+  await expect(feedback(page)).toContainText('casilla de origen');
+  await set(cas.key, cas.answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // Rehash.
+  const rid = seedWhere('ht-cost', 4, e => e.answer.kind === 'proof');
+  const r = exOf(rid).answer;
+  if (r.kind !== 'proof') throw new Error('se esperaba respuesta por partes');
+  await openExercise(page, rid);
+  await expect(page.locator('.statement')).toContainText('primer número primo');
+  for (const part of r.parts) await set(part.key, part.answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution table')).toHaveCount(3);
 });

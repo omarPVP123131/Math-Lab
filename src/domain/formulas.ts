@@ -499,6 +499,14 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Escalar tiempos', 'Si el tiempo es proporcional a f(n), t₂ / t₁ = f(n₂) / f(n₁). Con O(n²), multiplicar n por k multiplica el tiempo por k²; con O(n³), por k³; con O(log n), duplicar n solo suma una vuelta.'),
   ],
 
+  hashing: [
+    t('Función hash', 'h(k) = k mod m: el residuo de dividir la clave entre el número de casillas m (de la 0 a la m − 1). Dos claves con el mismo residuo chocan (colisión).'),
+    t('Encadenamiento', 'Cada casilla guarda una lista; la clave se agrega al final de la lista de su casilla. Buscar una clave que está cuesta, en promedio, unas 1 + α/2 comparaciones; una que no está, α (el largo promedio de las listas).'),
+    c('Direccionamiento abierto', 'lineal:     h(k), h(k) + 1, h(k) + 2, ...        (mod m)\ncuadratico: h(k), h(k) + 1, h(k) + 4, h(k) + 9, ... (mod m)\ndoble hash: h(k), h(k) + p, h(k) + 2p, ...       p = 1 + (k mod (m - 1))\n// se revisan casillas hasta encontrar una libre (insertar), la clave o una vacia (buscar)'),
+    t('Factor de carga', 'α = n / m (claves entre casillas). Con direccionamiento abierto α ≤ 1 y las búsquedas se vuelven lentas cuando se acerca a 1: se agranda (rehash) cuando pasa de un límite, como 0.75.'),
+    t('Rehash', 'Se crea una tabla de unas 2m casillas (el primer primo desde 2m) y se vuelven a insertar todas las claves con la nueva h(k): cuesta O(n), pero como pasa pocas veces, insertar sigue costando O(1) en promedio.'),
+  ],
+
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [
     t('Notas', 'Do = C, Re = D, Mi = E, Fa = F, Sol = G, La = A, Si = B. La octava cambia entre ⟪B⟫ y ⟪C⟫: ⟪B3⟫ → ⟪C4⟫. El Do central es ⟪C4⟫.'),

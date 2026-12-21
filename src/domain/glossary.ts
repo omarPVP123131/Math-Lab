@@ -2264,6 +2264,24 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     example: R`$\sqrt{2} \approx 1.4$.`,
     commands: [R`\approx`],
   },
+  {
+    id: 'ht-mod', section: 'hashing', tex: R`h(k) = k \bmod m`, name: 'Función hash',
+    meaning: R`Convierte la clave $k$ en el número de una casilla: aquí, el residuo de dividir $k$ entre el número de casillas $m$, que va de $0$ a $m - 1$. En los programas se escribe k % m. Dos claves con el mismo residuo chocan (colisión).`,
+    example: R`Con $m = 7$: $h(23) = 23 \bmod 7 = 2$ y $h(9) = 9 \bmod 7 = 2$: 23 y 9 chocan en la casilla 2.`,
+    commands: [R`\bmod`],
+  },
+  {
+    id: 'ht-alpha', section: 'hashing', tex: R`\alpha = \frac{n}{m}`, name: 'Factor de carga',
+    meaning: R`Claves entre casillas: qué tan llena está la tabla. Con encadenamiento es el largo promedio de las listas (puede pasar de 1); con direccionamiento abierto nunca pasa de 1, y cuando se acerca las búsquedas se vuelven lentas. Por eso la tabla se agranda (rehash) cuando $\alpha$ pasa de un límite, como 0.75.`,
+    example: R`12 claves en 16 casillas: $\alpha = \frac{12}{16} = 0.75$.`,
+    commands: [R`\alpha`],
+  },
+  {
+    id: 'ht-h2', section: 'hashing', tex: R`h_2(k) = 1 + (k \bmod (m - 1))`, name: 'Segunda función hash (doble hash)',
+    meaning: R`En doble hash da el paso $p$ con el que se avanza cuando la casilla está ocupada: se prueban $h(k)$, $h(k) + p$, $h(k) + 2p$, …, módulo $m$. Nunca vale 0 (por el $1 +$), y como depende de la clave, dos claves que chocan siguen caminos distintos.`,
+    example: R`Con $m = 11$: $h_2(38) = 1 + (38 \bmod 10) = 9$; si la casilla 5 está ocupada, se prueba la $5 + 9 = 14 \bmod 11 = 3$.`,
+    textPattern: /h_2\(k\)/,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

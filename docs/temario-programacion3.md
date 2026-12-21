@@ -265,12 +265,40 @@ Las pruebas (`tests/prog3.test.ts`) miden el orden de cada plantilla de `cx-orde
 regresa la función al multiplicar $n$ por 4) y rehacen las respuestas de `cx-time` desde el enunciado. Los programas
 de `cx-count` y `cx-order` se compilan y se ejecutan con gcc, g++, Java, Python y rustc.
 
+### Unidad 7. Tablas hash (0.81.0)
+Una función hash convierte la clave en el número de una casilla; aquí, $h(k) = k \bmod m$ con $m$ casillas. Cuando dos
+claves caen en la misma casilla hay una colisión, que se resuelve con encadenamiento (cada casilla guarda una lista) o con
+direccionamiento abierto (se busca otra casilla libre). Es lo que hay dentro de `unordered_map`, `HashMap` y `dict`. Los
+programas guardan la tabla en un arreglo de enteros (`-1` es una casilla vacía), así que están en los cinco lenguajes.
+
+8. **Tablas hash** (`hashing`).
+   - *Rastreo con una tabla hash* (`ht-trace`): qué imprime un programa con `inserta(t, m, x)` (y `busca`). Sondeo lineal
+     con una sola colisión (básico); varias colisiones, una racha de casillas ocupadas o la vuelta de la última casilla a
+     la 0, imprimiendo la tabla o la casilla donde queda cada clave (normal); buscar claves que están y que no están,
+     contando las casillas revisadas o regresando la casilla o `-1` (intermedio), y sondeo cuadrático
+     (`(x % m + j * j) % m`) o doble hash (`paso = 1 + x % (m - 1)`) (difícil). Las trampas son la salida del mismo
+     programa con el error típico: sobrescribir la casilla en vez de buscar otra, sondeo lineal en vez del cuadrático o
+     el doble hash, contar las colisiones en vez de las casillas revisadas y buscar solo en la casilla de origen.
+   - *¿Dónde queda cada clave?* (`ht-place`, sin programa): con encadenamiento, la casilla de una clave, cuántas claves
+     tiene la casilla más llena y el factor de carga $\alpha = \frac{n}{m}$ (básico); con sondeo lineal (normal),
+     cuadrático (intermedio) o doble hash (difícil), la casilla de la clave que más casillas revisa, cuántas revisa y
+     qué clave queda en una casilla que no es la suya. La solución tiene la tabla de cada inserción (clave, $h(k)$,
+     casillas revisadas, dónde queda) y la tabla final.
+   - *Factor de carga y rehash* (`ht-cost`, sin programa): el factor de carga y cuántas claves caben antes de agrandar la
+     tabla (básico); el promedio de comparaciones con encadenamiento para las claves que están y para las que no
+     (normal); el promedio de casillas revisadas con sondeo lineal y las de una clave que no está (intermedio), y el
+     rehash: la tabla crece al primer primo desde $2m$ y las claves se reinsertan; el tamaño nuevo y dónde queda una
+     clave (difícil).
+
+Las pruebas (`tests/prog3.test.ts`) tienen un simulador aparte que rehace la salida de `ht-trace` desde el listado y las
+respuestas de `ht-place` y `ht-cost` desde el enunciado. Los programas de `ht-trace` se compilan y se ejecutan con gcc,
+g++, Java, Python y rustc.
+
 ### Próximas unidades (orientación a objetos)
 - **Patrón observador:** una lista de objetos de una interfaz a los que se les avisa; necesita listas de referencias a
   objetos, que el intérprete todavía no tiene.
 
 ### Después (estructuras de datos avanzadas)
-- **Tablas hash:** función hash, colisiones (encadenamiento y direccionamiento abierto).
 - **Montículos y colas de prioridad:** insertar y sacar el mínimo, heapsort.
 - **Grafos:** representación (matriz y listas de adyacencia), recorridos en anchura y en profundidad, caminos más
   cortos.

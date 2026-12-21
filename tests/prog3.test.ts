@@ -17,6 +17,9 @@
 // Complejidad (0.80.0): la interpolación de T(n), el orden de cada plantilla de cx-order medido con el intérprete (cómo
 // crece lo que regresa la función al duplicar n), las respuestas de cx-time rehechas aparte y los generadores cx-count,
 // cx-order y cx-time.
+// Tablas hash (0.81.0): un simulador aparte (h(k) = k mod m; sondeo lineal, cuadrático y doble hash; encadenamiento)
+// rehace la salida de ht-trace desde el listado y las respuestas de ht-place y ht-cost desde el enunciado; cada nivel
+// tiene sus casos (una colisión, vuelta a la casilla 0, buscar, cuadrático y doble hash, rehash).
 // Patrones de diseño (0.79.0): estrategia (un atributo que se refiere a un objeto de la interfaz, cambia) y fábrica (una
 // función que regresa un objeto nuevo como la interfaz) en el intérprete y en los cinco listados, y pt-trace, pt-which y
 // pt-errors (el programa con error falla en el intérprete y el bueno no; Python sin los errores de tipos).
@@ -42,6 +45,7 @@ import { _test as _pt } from '../src/domain/prog3/patterns';
 import { Rng } from '../src/domain/rng';
 import { TypeMismatch } from '../src/domain/programming/lang';
 import { _test as _cx, CLASSES, type Cls } from '../src/domain/prog3/complexity';
+import { _test as _ht } from '../src/domain/prog3/hash';
 
 let fails = 0, checks = 0;
 const ok = (c: unknown, name: string, detail?: unknown) => { checks++; if (!c) { fails++; console.log('FALLO', name, detail === undefined ? '' : JSON.stringify(detail, (_, x) => typeof x === 'bigint' ? String(x) : x)); } };
@@ -50,9 +54,9 @@ const v = (name: string) => ({ k: 'var', name } as const);
 
 // ── La materia ──
 ok(AREA_LABEL.prog3 === 'Programación 3' && AREA_SLUG.prog3 === 'programacion-3', 'nombre y dirección de Programación 3');
-ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns', 'complexity']), 'temas de Programación 3');
+ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns', 'complexity', 'hashing']), 'temas de Programación 3');
 ok(AREA_UNITS.prog3.flatMap(u => u.topics).join() === AREA_TOPICS.prog3.join(), 'las unidades cubren los temas');
-ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,co-trace,co-final,co-errors,pt-trace,pt-which,pt-errors,cx-count,cx-order,cx-time', 'tipos de Programación 3 en orden');
+ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,co-trace,co-final,co-errors,pt-trace,pt-which,pt-errors,cx-count,cx-order,cx-time,ht-trace,ht-place,ht-cost', 'tipos de Programación 3 en orden');
 
 // ── Intérprete ──
 const S = oself('f');
@@ -599,6 +603,121 @@ for (const id of ['cx-count', 'cx-order', 'cx-time']) {
   if (id === 'cx-count') ok(answers.size === 3, 'cx-count: grados 1, 2 y 3', [...answers]);
   if (id === 'cx-order') ok(answers.size === 8, 'cx-order: los ocho órdenes', [...answers]);
   if (id === 'cx-time') ok(['escala', 'inversa', 'log', 'nlog', 'cruce', 'cruce-log'].every(k => answers.has(k)) && !answers.has('?'), 'cx-time: las seis clases de pregunta', [...answers]);
+}
+
+// ── Tablas hash (0.81.0) ──
+{
+  type Met = 'lin' | 'quad' | 'dbl';
+  /** Simulador propio: la tabla final y, por clave, su casilla y cuántas casillas revisó. */
+  const sim = (keys: number[], m: number, met: Met) => {
+    const t: (number | null)[] = Array(m).fill(null), at: Record<number, { slot: number; probes: number; home: number }> = {};
+    for (const key of keys) {
+      let i = key % m, j = 0, probes = 1;
+      const p = 1 + (key % (m - 1));
+      while (t[i] !== null) {
+        j++; probes++;
+        i = met === 'lin' ? (i + 1) % m : met === 'quad' ? (key % m + j * j) % m : (i + p) % m;
+        if (probes > 3 * m) throw new Error('sin casilla');
+      }
+      t[i] = key; at[key] = { slot: i, probes, home: key % m };
+    }
+    return { t, at };
+  };
+  const look = (t: (number | null)[], x: number) => { const m = t.length; let i = x % m, probes = 1; while (t[i] !== null && t[i] !== x) { i = (i + 1) % m; probes++; } return { probes, pos: t[i] === x ? i : -1 }; };
+  const norm = (x: string) => x.replace(/[ \t]+$/gm, '').replace(/\n+$/, '');
+  ok(_ht.nextPrime(10) === 11 && _ht.nextPrime(14) === 17 && _ht.nextPrime(13) === 13, 'ht: el primer primo desde un número');
+  ok(_ht.probe('quad', 38, 11, 2) === (5 + 4) % 11 && _ht.probe('dbl', 38, 11, 1) === 3 && _ht.step2(38, 11) === 9, 'ht: casillas de los sondeos cuadrático y doble hash');
+  // inserta y busca en el intérprete: sondeo lineal con vuelta a la casilla 0.
+  {
+    const p = _ht.traceProgram({ m: 7, keys: [6, 13, 20, 3], method: 'lin', mode: 'count', queries: [27, 13, 5] });
+    ok(run(p).out === 'busca(27) = 4\nbusca(13) = 2\nbusca(5) = 1\n', 'ht: busca cuenta las casillas revisadas, con vuelta a la 0', run(p).out);
+    const q = _ht.traceProgram({ m: 7, keys: [6, 13, 20, 3], method: 'lin', mode: 'table', queries: [] });
+    ok(norm(run(q).out) === '13 20 -1 3 -1 -1 6', 'ht: la tabla después de chocar en la última casilla', run(q).out);
+  }
+  const seen: Record<string, Set<string>> = {};
+  const mark = (id: string, d: number, k: string) => { (seen[`${id}/${d}`] ??= new Set()).add(k); };
+  for (const id of ['ht-trace', 'ht-place', 'ht-cost']) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= N; s++) {
+    const ex = makeExercise(id, d, s), tag = `${id}/${d}/${s}`, a = ex.answer;
+    ok(ex.steps.length >= 2 && ex.answerTex.length > 0, `${tag}: dos pasos de solución y respuesta`);
+    if (!(id === 'ht-cost' && d === 1)) ok(ex.steps.some(st => st.table), `${tag}: la tabla en la solución`);
+    if (id === 'ht-trace') {
+      ok(ex.code && !ex.code.noC && ex.code.py !== undefined && ex.code.rs !== undefined && ex.code.java !== undefined, `${tag}: el programa en los cinco lenguajes`);
+      for (const lang of ['c', 'cpp', 'java', 'py', 'rs'] as const) ok(!/[^\x00-\x7f]/.test((ex.code?.[lang] ?? '').replace(/[\x01-\x04][0-9]*[\x01-\x04]/g, '')), `${tag}: ${lang} en ASCII`);
+      if (a.kind !== 'output' || !ex.code) { ok(false, `${tag}: salida`); continue; }
+      ok(norm(run(programOf(ex.code)!.prog).out) === norm(a.expected), `${tag}: la salida es la del intérprete`);
+      const py = ex.code.py!.replace(/[\x01-\x04][0-9]*[\x01-\x04]/g, '');
+      const m = Number(py.match(/^m = (\d+)$/m)![1]), keys = [...py.matchAll(/inserta\(t, m, (\d+)\)/g)].map(x => Number(x[1]));
+      const met: Met = /j \* j/.test(py) ? 'quad' : /paso/.test(py) ? 'dbl' : 'lin';
+      const { t, at } = sim(keys, m, met);
+      const queries = [...py.matchAll(/busca\(t, m, (\d+)\)/g)].map(x => Number(x[1]));
+      const mode = queries.length ? (/revisadas/.test(py) ? 'count' : 'pos') : / -> /.test(py) ? 'slots' : 'table';
+      const want = mode === 'table' ? t.map(x => x ?? -1).join(' ')
+        : mode === 'slots' ? keys.map(k => `${k} -> ${at[k].slot}`).join('\n')
+          : queries.map(q => `busca(${q}) = ${mode === 'count' ? look(t, q).probes : look(t, q).pos}`).join('\n');
+      ok(norm(a.expected) === want, `${tag}: la salida rehecha con el simulador`, { want, got: a.expected });
+      ok((a.traps ?? []).length >= 1 && (a.traps ?? []).every(x => norm(x.expected) !== norm(a.expected)), `${tag}: trampas distintas de la respuesta`);
+      const col = keys.filter(k => at[k].probes > 1);
+      if (d === 1) ok(met === 'lin' && mode === 'table' && col.length === 1 && at[col[0]].probes === 2, `${tag}: básico, una colisión`);
+      if (d === 2) ok(met === 'lin' && col.length >= 2 && keys.some(k => at[k].slot < at[k].home || at[k].probes >= 3), `${tag}: normal, varias colisiones con vuelta a la 0 o una racha`);
+      if (d === 3) ok(met === 'lin' && queries.length === 3 && queries.some(q => !keys.includes(q) && look(t, q).probes >= 3), `${tag}: intermedio, busca una que no está`);
+      if (d === 4) { const lin = sim(keys, m, 'lin').t; ok(met !== 'lin' && t.some((x, i) => x !== lin[i]), `${tag}: difícil, distinto del sondeo lineal`); }
+      mark(id, d, `${met}-${mode}`);
+      continue;
+    }
+    ok(!ex.code, `${tag}: sin programa`);
+    const m0 = ex.prompt.match(/\$m = (\d+)\$/), kk = ex.prompt.match(/las claves ([\d, ]+)\./);
+    const keys = kk ? kk[1].split(', ').map(Number) : [];
+    if (id === 'ht-place') {
+      if (a.kind !== 'proof' || !m0) { ok(false, `${tag}: partes`); continue; }
+      const m = Number(m0[1]);
+      const met: Met | 'chain' = /encadenamiento/.test(ex.prompt) ? 'chain' : /sondeo lineal/.test(ex.prompt) ? 'lin' : /cuadrático/.test(ex.prompt) ? 'quad' : 'dbl';
+      ok(met === ['chain', 'lin', 'quad', 'dbl'][d - 1], `${tag}: el método del nivel`, met);
+      const val = (k: string) => { const p = a.parts.find(x => x.key === k); return p && p.spec.kind === 'number' ? p.spec.value : null; };
+      if (met === 'chain') {
+        const x = Number(a.parts[0].title.match(/\d+/)![0]);
+        const lens = Array.from({ length: m }, (_, i) => keys.filter(k => k % m === i).length);
+        ok(val('casilla')?.eq(Q.of(x % m)) && val('llena')?.eq(Q.of(Math.max(...lens))) && val('alpha')?.eq(Q.of(keys.length, m)), `${tag}: encadenamiento rehecho`);
+      } else {
+        const { t, at } = sim(keys, m, met);
+        const x = Number(a.parts[0].title.match(/\d+/)![0]), sl = Number(a.parts[2].title.match(/\d+/)![0]);
+        ok(val('casilla')?.eq(Q.of(at[x].slot)) && val('revisadas')?.eq(Q.of(at[x].probes)) && val('clave')?.eq(Q.of(t[sl]!)), `${tag}: casilla, casillas revisadas y clave rehechas`, { x, sl });
+        ok(at[x].probes === Math.max(...keys.map(k => at[k].probes)), `${tag}: la clave que más casillas revisa`);
+      }
+      for (const p of a.parts) if (p.spec.kind === 'number') { const v0 = p.spec.value; ok((p.spec.traps ?? []).every(x => !x.value.eq(v0)), `${tag}: ninguna trampa es la respuesta`); }
+      mark(id, d, met);
+      continue;
+    }
+    // ht-cost
+    let want: Q | null = null, kind = '?';
+    const casillas = ex.prompt.match(/de (\d+) casillas/), nn = ex.prompt.match(/guarda (\d+) claves/), lim = ex.prompt.match(/pasaría de ([\d.]+)\. ¿Cuántas/);
+    if (a.kind === 'number') {
+      if (nn && casillas) { want = Q.of(Number(nn[1]), Number(casillas[1])); kind = 'alpha'; }
+      else if (lim && casillas) { want = Q.of(Math.floor(Number(lim[1]) * Number(casillas[1]) + 1e-9)); kind = 'max'; }
+      else if (m0 && /encadenamiento/.test(ex.prompt)) {
+        const m = Number(m0[1]), lens = Array.from({ length: m }, (_, i) => keys.filter(k => k % m === i).length);
+        if (/que no está recorre/.test(ex.prompt)) { want = Q.of(keys.length, m); kind = 'chain-miss'; }
+        else { want = Q.of(lens.reduce((s2, l) => s2 + (l * (l + 1)) / 2, 0), keys.length); kind = 'chain-hit'; }
+      } else if (m0 && /sondeo lineal/.test(ex.prompt)) {
+        const m = Number(m0[1]), { t, at } = sim(keys, m, 'lin'), q = ex.prompt.match(/al buscar la clave (\d+), que no está/);
+        if (q) { want = Q.of(look(t, Number(q[1])).probes); kind = 'lin-miss'; }
+        else { want = Q.of(keys.reduce((s2, k) => s2 + at[k].probes, 0), keys.length); kind = 'lin-hit'; }
+      }
+      ok(want !== null && a.value.eq(want), `${tag}: la respuesta rehecha desde el enunciado`, { kind, want: want?.toString(), got: a.value.toString() });
+      ok((a.traps ?? []).every(x => !x.value.eq(a.value)), `${tag}: ninguna trampa es la respuesta`);
+    } else if (a.kind === 'proof') {
+      const m = Number(ex.prompt.match(/empieza con \$m = (\d+)\$/)![1]), max = Math.floor(0.75 * m), m2 = _ht.nextPrime(2 * m);
+      const old = sim(keys.slice(0, max), m, 'lin').t.filter((x): x is number => x !== null);
+      const { at } = sim([...old, ...keys.slice(max)], m2, 'lin');
+      const x = Number(a.parts[1].title.match(/\d+/)![0]);
+      const [p1, p2] = a.parts;
+      ok(keys.length > max && p1.spec.kind === 'number' && p1.spec.value.eq(Q.of(m2)) && p2.spec.kind === 'number' && p2.spec.value.eq(Q.of(at[x].slot)), `${tag}: rehash rehecho`);
+      kind = 'rehash';
+    }
+    mark(id, d, kind);
+  }
+  const has = (k: string, xs: string[]) => xs.every(x => seen[k]?.has(x));
+  ok(has('ht-trace/1', ['lin-table']) && has('ht-trace/2', ['lin-table', 'lin-slots']) && has('ht-trace/3', ['lin-count', 'lin-pos']) && seen['ht-trace/4'] && [...seen['ht-trace/4']].some(x => x.startsWith('quad')) && [...seen['ht-trace/4']].some(x => x.startsWith('dbl')), 'ht-trace: los casos de cada nivel', Object.fromEntries(Object.entries(seen).map(([k, v0]) => [k, [...v0]])));
+  ok(has('ht-cost/1', ['alpha', 'max']) && has('ht-cost/2', ['chain-hit', 'chain-miss']) && has('ht-cost/3', ['lin-hit', 'lin-miss']) && has('ht-cost/4', ['rehash']), 'ht-cost: los casos de cada nivel');
 }
 
 console.log(`prog3: ${checks - fails}/${checks} comprobaciones`);
