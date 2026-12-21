@@ -11,6 +11,9 @@
 // Listas (0.77.0): vector / ArrayList / list / Vec en el intérprete (insertar y quitar recorren a los demás, la posición
 // que no existe detiene el programa y ningún catch la atrapa, no se cambia una lista mientras se recorre, Integer == Integer
 // en Java), los cuatro listados, el paso a paso y los generadores li-trace, li-final y li-errors.
+// Mapas y conjuntos (0.78.0): map / TreeMap / dict / BTreeMap y set / TreeSet / set / BTreeSet en el intérprete (claves
+// únicas, se recorren de menor a mayor, la clave que no está detiene el programa, no se cambian mientras se recorren),
+// las trampas (orden de llegada, repetidos, no reemplazar, contar en 1), los listados y mp-trace, mp-final y mp-errors.
 import { bin, decl, fld, fn, fset, isAbstract, listingOf, mcall, missingAbs, obj, ObjError, oself, oset, osuper, mexec, print, rarr, relem, ret, rref, run, sref, type Program, type Stmt, type StructDef } from '../src/domain/programming/lang';
 import { k, loop } from '../src/domain/programming/structs/lib';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
@@ -27,6 +30,8 @@ import { _test as _gn } from '../src/domain/prog3/generics';
 import { Q } from '../src/core/numbers/rational';
 import { ladd, ldel, lfor, lget, list, lput, lsize, RANGE } from '../src/domain/programming/lang';
 import { _test as _li } from '../src/domain/prog3/lists';
+import { cadd, cdel, cfor, chas, cnew, csize, ddel, dfor, dget, dhas, dinc, dnew, dput, dsize } from '../src/domain/programming/lang';
+import { _test as _mp } from '../src/domain/prog3/maps';
 
 let fails = 0, checks = 0;
 const ok = (c: unknown, name: string, detail?: unknown) => { checks++; if (!c) { fails++; console.log('FALLO', name, detail === undefined ? '' : JSON.stringify(detail, (_, x) => typeof x === 'bigint' ? String(x) : x)); } };
@@ -35,9 +40,9 @@ const v = (name: string) => ({ k: 'var', name } as const);
 
 // ── La materia ──
 ok(AREA_LABEL.prog3 === 'Programación 3' && AREA_SLUG.prog3 === 'programacion-3', 'nombre y dirección de Programación 3');
-ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists']), 'temas de Programación 3');
+ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists', 'maps']), 'temas de Programación 3');
 ok(AREA_UNITS.prog3.flatMap(u => u.topics).join() === AREA_TOPICS.prog3.join(), 'las unidades cubren los temas');
-ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors', 'tipos de Programación 3 en orden');
+ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,mp-trace,mp-final,mp-errors', 'tipos de Programación 3 en orden');
 
 // ── Intérprete ──
 const S = oself('f');
@@ -363,6 +368,71 @@ for (const id of ['li-trace', 'li-final', 'li-errors']) {
     }
   }
   if (id === 'li-errors') ok(answers.size === 4, 'li-errors: los cuatro errores', [...answers]);
+}
+
+// ── Mapas y conjuntos (0.78.0) ──
+{
+  const P: Program = { funcs: [], main: [
+    cnew('s', [5, 3, 5]), cadd('s', k(1)), cadd('s', k(3)), cdel('s', k(5)), cdel('s', k(8)),
+    print(true, csize('s')), iff(chas('s', k(1)), [print(true, 'si')]), cfor('x', 's', [print(false, v('x'), ' ')]), print(true, ''),
+    dnew('m'), dput('m', k(7), k(70)), dput('m', k(2), k(20)), dput('m', k(7), k(71)), dinc('m', k(2)), dinc('m', k(4)), ddel('m', k(4)),
+    iff(dhas('m', k(2)), [print(true, dget('m', k(2)))]), print(true, dsize('m')), dfor('c', 'n', 'm', [print(true, v('c'), ': ', v('n'))]),
+  ] };
+  ok(run(P).out === '2\nsi\n1 3 \n21\n2\n2: 21\n7: 71\n', 'mapas y conjuntos: claves únicas, reemplazar, contar y quitar; de menor a mayor', run(P).out);
+  ok(run(P, { coll: 'insertion' }).out === '2\nsi\n3 1 \n21\n2\n7: 71\n2: 21\n', 'trampa: en el orden en que se agregaron', run(P, { coll: 'insertion' }).out);
+  ok(run(P, { coll: 'list' }).out.startsWith('4\nsi\n3 5 1 3 \n'), 'trampa: el conjunto guarda los repetidos', run(P, { coll: 'list' }).out);
+  ok(run(P, { coll: 'keepFirst' }).out.endsWith('7: 70\n') && run(P, { coll: 'incOne' }).out.includes('2: 1\n'), 'trampas: no reemplazar y contar en 1');
+  const l = listingOf(P);
+  ok(l.cpp.includes('#include <map>') && l.cpp.includes('#include <set>') && l.cpp.includes('set<int> s = {5, 3, 5};') && l.cpp.includes('m[2]++;') && l.cpp.includes('m.at(2)') && l.cpp.includes('m.count(2) > 0') && l.cpp.includes('for (auto [c, n] : m) {'), 'C++: map y set', l.cpp);
+  ok(l.java!.includes('import java.util.TreeMap;') && l.java!.includes('TreeSet<Integer> s = new TreeSet<>(List.of(5, 3, 5));') && l.java!.includes('m.put(2, m.getOrDefault(2, 0) + 1);') && l.java!.includes('for (int c : m.keySet()) {') && l.java!.includes('int n = m.get(c);'), 'Java: TreeMap y TreeSet', l.java);
+  ok(l.py!.includes('s = {5, 3, 5}') && l.py!.includes('s.discard(8)') && l.py!.includes('for x in sorted(s):') && l.py!.includes('m[2] = m.get(2, 0) + 1') && l.py!.includes('for c, n in sorted(m.items()):') && l.py!.includes('if 2 in m:'), 'Python: dict y set con sorted', l.py);
+  ok(l.rs!.includes('use std::collections::{BTreeMap, BTreeSet};') && l.rs!.includes('*m.entry(2).or_insert(0) += 1;') && l.rs!.includes('m.remove(&4);') && l.rs!.includes('for (&c, &n) in &m {') && l.rs!.includes('m[&2]'), 'Rust: BTreeMap y BTreeSet', l.rs);
+  for (const lang of ['cpp', 'java', 'py', 'rs'] as const) ok(!/[^\x00-\x7f]/.test((l[lang] ?? '').replace(/[\x01-\x04][0-9]*[\x01-\x04]/g, '')), `mapas: ${lang} en ASCII`);
+  // La clave que no está detiene el programa; imprimirla directamente no (Java imprimiría null).
+  let stop: Uncaught | null = null;
+  try { run({ funcs: [], main: [dnew('m'), dput('m', k(1), k(5)), print(true, 'a'), decl('int', ['z', dget('m', k(3))])] }); } catch (e) { if (e instanceof Uncaught) stop = e; }
+  ok(stop?.ex === RANGE && stop.out === 'a\n' && /la clave 3 no está/.test(stop.message), 'mapas: la clave que no está se detiene', stop?.message);
+  const bad = (p: Program) => { try { run(p); return false; } catch (e) { return e instanceof InvalidProgram; } };
+  ok(bad({ funcs: [], main: [dnew('m'), print(true, dget('m', k(1)))] }), 'mapas: no se imprime directamente una clave que no está (null en Java)');
+  ok(bad({ funcs: [], main: [dnew('m'), dput('m', k(1), k(1)), dfor('c', 'n', 'm', [dput('m', k(2), v('n'))])] }), 'mapas: no se cambia un mapa mientras se recorre');
+  ok(bad({ funcs: [], main: [dnew('m'), ddel('m', k(1))] }), 'mapas: quitar una clave que no está (KeyError en Python)');
+  ok(bad({ funcs: [], main: [cnew('s', [1]), cfor('x', 's', [cadd('s', k(2))])] }), 'conjuntos: no se cambia un conjunto mientras se recorre');
+  // Los modelos de mp-final.
+  const ops = [{ op: 'put', key: 3, x: 10 }, { op: 'put', key: 5, x: 3 }, { op: 'put', key: 3, x: 20 }, { op: 'inc', key: 9 }, { op: 'del', key: 3 }] as Parameters<typeof _mp.simulate>[0];
+  const sim = (m: string) => JSON.stringify(_mp.simulate(ops, m as 'ok'));
+  ok(sim('ok') === '[[5,3],[9,1]]' && sim('keepFirst') === '[[5,3],[9,1]]' && sim('dupKey') === '[[3,10],[5,3],[9,1]]' && sim('delValue') === '[[3,20],[9,1]]' && sim('incSkip') === '[[5,3]]', 'mp-final: los modelos', ['ok', 'keepFirst', 'dupKey', 'delValue', 'incSkip'].map(sim));
+}
+for (const id of ['mp-trace', 'mp-final', 'mp-errors']) {
+  const answers = new Set<string>();
+  for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= N; s++) {
+    const ex = makeExercise(id, d, s);
+    const tag = `${id}/${d}/${s}`;
+    ok(ex.code && ex.code.noC && ex.code.c === ex.code.cpp && /mapas/.test(ex.code.noC), `${tag}: la pestaña de C explica y muestra C++`);
+    ok(ex.code?.py !== undefined && ex.code?.rs !== undefined && ex.code?.java !== undefined, `${tag}: versiones en Java, Python y Rust`, { noPy: ex.code?.noPy, noRs: ex.code?.noRs });
+    for (const lang of ['cpp', 'java', 'py', 'rs'] as const) ok(!/[^\x00-\x7f]/.test((ex.code?.[lang] ?? '').replace(/[\x01-\x04][0-9]*[\x01-\x04]/g, '')), `${tag}: ${lang} en ASCII`);
+    ok(ex.steps.some(st => st.exec), `${tag}: paso a paso`);
+    if (id !== 'mp-errors') ok(ex.steps.some(st => st.table), `${tag}: tabla de la colección`);
+    const a = ex.answer;
+    if (id === 'mp-trace') {
+      ok(a.kind === 'output' && a.expected === run(programOf(ex.code!)!.prog).out.replace(/\n+$/, '') && (a.traps ?? []).length > 0, `${tag}: la salida es la del intérprete, con trampas`);
+      continue;
+    }
+    if (a.kind !== 'choice') { ok(false, `${tag}: opción múltiple`); continue; }
+    ok(a.options.length === 4 && new Set(a.options.map(o => o.label)).size === 4, `${tag}: cuatro opciones distintas`);
+    const right = a.options.find(o => o.id === a.correct)!;
+    answers.add(right.label.slice(0, 14));
+    if (id === 'mp-final') {
+      let text = '';
+      run(programOf(ex.code!)!.prog, { onStep: (e, stack) => { if (e.k === 'run') text = stack()[0].vars.find(x => x.name === 'm')?.text ?? text; } });
+      ok(right.label === `\`${text}\``, `${tag}: la opción correcta es el mapa que queda`, { right: right.label, text });
+    } else {
+      let stops = false;
+      try { run(programOf(ex.code!)!.prog); } catch (e) { stops = e instanceof Uncaught; }
+      ok(stops === /todavía no está/.test(right.label), `${tag}: se detiene si y solo si la respuesta es «lee una clave que no está»`, right.label);
+      if (!/^Ninguno/.test(right.label)) ok(ex.steps.some(st => st.code), `${tag}: el programa corregido`);
+    }
+  }
+  if (id === 'mp-errors') ok(answers.size === 4, 'mp-errors: los cuatro errores', [...answers]);
 }
 
 console.log(`prog3: ${checks - fails}/${checks} comprobaciones`);

@@ -68,7 +68,8 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 3, Unidad 2: excepciones (rastreo con `finally` y `throw;`, qué `catch` la atrapa, errores), con la excepción que nadie atrapa; `Result` en Rust y códigos de error en C, explicados en su pestaña | Disponible | 0.75.0 |
 | Programación 3, Unidad 3: funciones genéricas (rastreo con `int`, `double` y `char`, qué tipo toma `T` o si no compila, cuántas versiones genera C++), en C++, Java, Python y Rust; C lo explica en su pestaña | Disponible | 0.76.0 |
 | Programación 3, Unidad 4: listas (`vector`, `ArrayList`, `list`, `Vec`): rastreo, cómo queda la lista, errores al recorrerla (la posición que no existe detiene el programa); C lo explica en su pestaña | Disponible | 0.77.0 |
-| Programación 3: mapas y conjuntos, patrones; después complejidad, tablas hash, montículos, grafos y ordenamientos avanzados | Prevista | — |
+| Programación 3, Unidad 4 (segunda parte): mapas y conjuntos ordenados (`map`, `TreeMap`, `dict`, `BTreeMap`; `set`): rastreo, cómo queda el mapa, errores al contar (la clave que no está detiene el programa); C lo explica en su pestaña | Disponible | 0.78.0 |
+| Programación 3: patrones; después complejidad, tablas hash, montículos, grafos y ordenamientos avanzados | Prevista | — |
 
 ## Cálculo y Geometría
 
@@ -127,7 +128,8 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.75.0 (publicada) | Programación 3, Unidad 2 | Excepciones en C++, Java y Python: `throw`/`raise`, `try`/`catch`/`except`, `finally`, volver a lanzar y clases de excepción con herencia; el rastreo y el diagrama muestran dónde se lanza y dónde se atrapa |
 | 0.76.0 (publicada) | Programación 3, Unidad 3 | Funciones genéricas en C++ (`template`), Java (`<T extends Comparable<T>>`), Python y Rust (`PartialOrd + Copy`): qué tipo toma `T`, cuándo no compila y cuántas versiones genera C++; el intérprete imprime `double` |
 | 0.77.0 (publicada) | Programación 3, Unidad 4 | Listas en C++ (`vector<int>`), Java (`ArrayList<Integer>`), Python y Rust (`Vec<i32>`): agregar, insertar, quitar y cambiar por posición (los demás se recorren), el `for` de cada elemento y la posición que no existe, que detiene el programa |
-| Siguiente | Programación 3, Unidad 4 (segunda parte) | Mapas y conjuntos: `map`, `HashMap`, `dict`, `set` |
+| 0.78.0 (publicada) | Programación 3, Unidad 4 (segunda parte) | Mapas y conjuntos ordenados en C++ (`map`, `set`), Java (`TreeMap`, `TreeSet`), Python (`dict` y `set` con `sorted`) y Rust (`BTreeMap`, `BTreeSet`): claves únicas, reemplazar, contar, el recorrido de menor a mayor y la clave que no está, que detiene el programa |
+| Siguiente | Programación 3, Unidad 5 | Patrones de diseño básicos (estrategia, fábrica, observador) con las interfaces de la Unidad 1 |
 
 ### Introducción a la programación
 
@@ -147,7 +149,7 @@ Temario aprobado por el usuario el 14 de diciembre de 2026: los cinco lenguajes 
 
 ### Programación 3
 
-Abierta en 0.74.0 a petición del usuario, para no saturar Programación 2: primero orientación a objetos avanzada (clases abstractas e interfaces, excepciones, genéricos y listas, ya disponibles; mapas y conjuntos, patrones) y después estructuras de datos avanzadas (complejidad, tablas hash, montículos, grafos, ordenamientos avanzados), en los cinco lenguajes; cuando C o Rust no tienen una construcción, su pestaña lo explica. Detalle en el [temario de Programación 3](temario-programacion3.md).
+Abierta en 0.74.0 a petición del usuario, para no saturar Programación 2: primero orientación a objetos avanzada (clases abstractas e interfaces, excepciones, genéricos, listas, mapas y conjuntos, ya disponibles; patrones) y después estructuras de datos avanzadas (complejidad, tablas hash, montículos, grafos, ordenamientos avanzados), en los cinco lenguajes; cuando C o Rust no tienen una construcción, su pestaña lo explica. Detalle en el [temario de Programación 3](temario-programacion3.md).
 
 | Unidad | Temas | Versión |
 |---|---|---|

@@ -474,6 +474,14 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Recorrer', 'for (int x : v) en C++ y Java, for x in v en Python, for &x in &v en Rust. No se agrega ni se quita en la misma lista mientras se recorre así (Java lanza ConcurrentModificationException; en C++ no está definido).'),
     t('Java y C', 'En Java el tipo entre < > debe ser una clase: ArrayList<Integer>, no ArrayList<int>; get regresa un Integer, y dos Integer se comparan con equals, no con ==. C no tiene listas: se usa un arreglo con realloc o una lista enlazada.'),
   ],
+  maps: [
+    c('Mapa', 'map<int, int> m;                 // Java: TreeMap<Integer, Integer> m = new TreeMap<>();   Python: m = {}   Rust: BTreeMap::new()\nm[3] = 40;                       // guardar: Java m.put(3, 40), Rust m.insert(3, 40); si ya estaba, se reemplaza\nm.at(3)                          // leer: Java m.get(3), Python m[3], Rust m[&3]\nm.count(3) > 0                   // ¿está?: Java m.containsKey(3), Python 3 in m, Rust m.contains_key(&3)\nm.erase(3);                      // quitar: Java m.remove(3), Python del m[3], Rust m.remove(&3)'),
+    c('Conjunto', 'set<int> s = {5, 2, 5};          // {2, 5}   Java: new TreeSet<>(List.of(5, 2, 5))   Python: {5, 2, 5}   Rust: BTreeSet::from([5, 2, 5])\ns.insert(7);                     // agregar: Java y Python s.add(7); si ya está, no cambia\ns.count(7) > 0                   // ¿está?: Java s.contains(7), Python 7 in s, Rust s.contains(&7)\ns.erase(2);                      // quitar: Java s.remove(2), Python s.discard(2), Rust s.remove(&2)'),
+    c('Contar', 'for (int x : v) m[x]++;          // Java: m.put(x, m.getOrDefault(x, 0) + 1)\n                                 // Python: m[x] = m.get(x, 0) + 1   Rust: *m.entry(x).or_insert(0) += 1'),
+    t('Claves únicas', 'Cada clave está una sola vez en un mapa (guardar otra vez reemplaza el valor) y cada valor una sola vez en un conjunto: el tamaño cuenta las claves o los valores distintos.'),
+    t('Orden', 'map, set, TreeMap, TreeSet, BTreeMap y BTreeSet se recorren de la clave menor a la mayor: for (auto [k, x] : m), for (int k : m.keySet()), for k, x in sorted(m.items()), for (&k, &x) in &m. unordered_map, HashMap, HashSet (y el set de Python) no tienen un orden que se pueda predecir; un dict de Python se recorre en el orden en que se agregaron las claves.'),
+    t('Clave que no está', 'm.at(k) lanza out_of_range en C++ (m[k] no se detiene: agrega la clave con 0), m.get(k) regresa null en Java (y NullPointerException al usarlo como int), Python lanza KeyError y Rust entra en pánico. Antes de leer, se pregunta si está.'),
+  ],
 
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [

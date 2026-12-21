@@ -88,7 +88,18 @@ export type Expr =
    * (v.size(), len(v), v.len()).
    */
   | { k: 'lget'; name: string; i: Expr }
-  | { k: 'lsize'; name: string };
+  | { k: 'lsize'; name: string }
+  /**
+   * Mapas y conjuntos (Programación 3, Unidad 4, 0.78.0), de int, ordenados: map / TreeMap / dict / BTreeMap y set /
+   * TreeSet / set / BTreeSet. El valor de una clave (m.at(k), m.get(k), m[k], m[&k]; si no está, el programa se
+   * detiene), si la clave está (m.count(k) > 0, containsKey, k in m, contains_key), si el elemento está en el conjunto
+   * y los tamaños.
+   */
+  | { k: 'dget'; name: string; key: Expr }
+  | { k: 'dhas'; name: string; key: Expr }
+  | { k: 'dsize'; name: string }
+  | { k: 'chas'; name: string; e: Expr }
+  | { k: 'csize'; name: string };
 
 /**
  * Apuntador a un nodo (Programación 2, desde 0.60.0): NULL, una variable apuntador, el enlace de un nodo
@@ -285,7 +296,25 @@ export type Stmt =
   /** cambia el elemento i: v.at(i) = x; v.set(i, x); v[i] = x */
   | { k: 'lput'; name: string; i: Expr; e: Expr }
   /** para cada elemento x de la lista, en orden: for (int x : v); for x in v; for &x in &v (sin cambiar la lista) */
-  | { k: 'lfor'; x: string; name: string; body: Stmt[] };
+  | { k: 'lfor'; x: string; name: string; body: Stmt[] }
+  /** Mapas (0.78.0): un mapa de int a int, vacío: map<int, int> m; TreeMap<Integer, Integer>; {}; BTreeMap<i32, i32> */
+  | { k: 'dnew'; name: string }
+  /** guarda el valor de una clave (si ya estaba, lo reemplaza): m[k] = x; m.put(k, x); m[k] = x; m.insert(k, x) */
+  | { k: 'dput'; name: string; key: Expr; e: Expr }
+  /** suma 1 al valor de la clave (0 si no estaba): m[k]++; put(k, getOrDefault(k, 0) + 1); m.get(k, 0) + 1; entry().or_insert(0) */
+  | { k: 'dinc'; name: string; key: Expr }
+  /** quita la clave (que debe estar): m.erase(k); m.remove(k); del m[k]; m.remove(&k) */
+  | { k: 'ddel'; name: string; key: Expr }
+  /** para cada clave k y su valor v, de la clave menor a la mayor */
+  | { k: 'dfor'; kx: string; vx: string; name: string; body: Stmt[] }
+  /** Conjuntos (0.78.0): un conjunto de int con sus valores iniciales (los repetidos cuentan una vez) */
+  | { k: 'cnew'; name: string; init: number[] }
+  /** agrega un elemento (si ya estaba, no cambia): insert, add, add, insert */
+  | { k: 'cadd'; name: string; e: Expr }
+  /** quita un elemento (si no estaba, no pasa nada): erase, remove, discard, remove(&x) */
+  | { k: 'cdel'; name: string; e: Expr }
+  /** para cada elemento, del menor al mayor */
+  | { k: 'cfor'; x: string; name: string; body: Stmt[] };
 /** Un bloque catch (0.75.0): la clase que atrapa (null: cualquiera), el nombre de la variable y su cuerpo. */
 export interface Catch { ex: string | null; v: string; body: Stmt[] }
 /**
@@ -437,6 +466,23 @@ export const lput = (name: string, i: Expr, e: Expr): Stmt => ({ k: 'lput', name
 export const lfor = (x: string, name: string, body: Stmt[]): Stmt => ({ k: 'lfor', x, name, body });
 export const lget = (name: string, i: Expr): Expr => ({ k: 'lget', name, i });
 export const lsize = (name: string): Expr => ({ k: 'lsize', name });
+// Mapas y conjuntos (0.78.0)
+export const dnew = (name: string): Stmt => ({ k: 'dnew', name });
+export const dput = (name: string, key: Expr, e: Expr): Stmt => ({ k: 'dput', name, key, e });
+export const dinc = (name: string, key: Expr): Stmt => ({ k: 'dinc', name, key });
+export const ddel = (name: string, key: Expr): Stmt => ({ k: 'ddel', name, key });
+export const dfor = (kx: string, vx: string, name: string, body: Stmt[]): Stmt => ({ k: 'dfor', kx, vx, name, body });
+export const dget = (name: string, key: Expr): Expr => ({ k: 'dget', name, key });
+export const dhas = (name: string, key: Expr): Expr => ({ k: 'dhas', name, key });
+export const dsize = (name: string): Expr => ({ k: 'dsize', name });
+export const cnew = (name: string, init: number[] = []): Stmt => ({ k: 'cnew', name, init });
+export const cadd = (name: string, e: Expr): Stmt => ({ k: 'cadd', name, e });
+export const cdel = (name: string, e: Expr): Stmt => ({ k: 'cdel', name, e });
+export const cfor = (x: string, name: string, body: Stmt[]): Stmt => ({ k: 'cfor', x, name, body });
+export const chas = (name: string, e: Expr): Expr => ({ k: 'chas', name, e });
+export const csize = (name: string): Expr => ({ k: 'csize', name });
+/** Los tamaños de las colecciones (0.78.0): v.size(), m.size(), s.size(). */
+export const isSize = (e: Expr): e is Extract<Expr, { k: 'lsize' | 'dsize' | 'csize' }> => e.k === 'lsize' || e.k === 'dsize' || e.k === 'csize';
 export const ch = (c: string): Expr => ({ k: 'lit', t: 'char', v: Q.of(c.charCodeAt(0)) });
 export const at = (name: string, i: Expr): Expr => ({ k: 'idx', name, i });
 export const chr = (name: string, i: Expr): Expr => ({ k: 'chr', name, i });
@@ -543,7 +589,7 @@ export const usesHeap = (x: unknown): boolean => usesKinds(x, ['pdecl', 'pnew', 
 
 // ── Escritura del código ───────────────────────────────────────────────────────────────────────
 const PREC: Record<BinOp, number> = { '*': 12, '/': 12, '%': 12, '+': 11, '-': 11, '<': 9, '<=': 9, '>': 9, '>=': 9, '==': 8, '!=': 8, '&&': 4, '||': 3 };
-const prec = (e: Expr): number => e.k === 'pcmp' || e.k === 'scmp' ? 8 : e.k === 'deref' || e.k === 'rvar' || e.k === 'rarg' || e.k === 'sref' ? 13 : e.k === 'peq' ? 9 : e.k === 'bin' ? PREC[e.op] : e.k === 'lit' && e.v.sign() < 0 ? 13 : e.k === 'neg' || e.k === 'not' || e.k === 'cast' || e.k === 'lsize' ? 13 : e.k === 'inc' ? (e.post ? 14 : 13) : 15;
+const prec = (e: Expr): number => e.k === 'pcmp' || e.k === 'scmp' ? 8 : e.k === 'deref' || e.k === 'rvar' || e.k === 'rarg' || e.k === 'sref' ? 13 : e.k === 'peq' ? 9 : e.k === 'bin' ? PREC[e.op] : e.k === 'lit' && e.v.sign() < 0 ? 13 : e.k === 'neg' || e.k === 'not' || e.k === 'cast' || isSize(e) ? 13 : e.k === 'dhas' || e.k === 'chas' ? 9 : e.k === 'inc' ? (e.post ? 14 : 13) : 15;
 /** Literal de carácter: 'a' (solo ASCII imprimible, sin comillas ni barras). */
 const charLit = (q: Q) => `'${String.fromCharCode(Number(q.n))}'`;
 
@@ -612,7 +658,11 @@ export function code(e: Expr, lang: Lang = 'c'): string {
     // Listas (0.77.0). C no las tiene: su pestaña repite el programa en C++ (dropC). En C++, size() regresa un entero
     // sin signo: se convierte a int (si no, i < v.size() da un aviso y v.size() - 1 con la lista vacía no es -1).
     case 'lget': return lang === 'java' ? `${e.name}.get(${code(e.i, lang)})` : `${e.name}.at(${code(e.i, lang)})`;
-    case 'lsize': return lang === 'java' ? `${e.name}.size()` : `(int) ${e.name}.size()`;
+    case 'lsize': case 'dsize': case 'csize': return lang === 'java' ? `${e.name}.size()` : `(int) ${e.name}.size()`;
+    // Mapas y conjuntos (0.78.0): at revisa que la clave esté (m[k] la agregaría con 0); count(k) es 0 o 1.
+    case 'dget': return lang === 'java' ? `${e.name}.get(${code(e.key, lang)})` : `${e.name}.at(${code(e.key, lang)})`;
+    case 'dhas': return lang === 'java' ? `${e.name}.containsKey(${code(e.key, lang)})` : `${e.name}.count(${code(e.key, lang)}) > 0`;
+    case 'chas': return lang === 'java' ? `${e.name}.contains(${code(e.e, lang)})` : `${e.name}.count(${code(e.e, lang)}) > 0`;
     case 'scmp': {
       const b = e.lit ? `"${cStr(e.b)}"` : e.b;
       if (lang === 'c') return `strcmp(${e.a}, ${b}) ${e.op} 0`;
@@ -718,7 +768,7 @@ export function ptrTypes(body: Stmt[], params: Param[] = [], m = new Map<string,
   for (const s of body) {
     if (s.k === 'pdecl') m.set(s.name, s.st);
     if (s.k === 'if') { ptrTypes(s.then, [], m); if (s.els) ptrTypes(s.els, [], m); }
-    if (s.k === 'while' || s.k === 'do' || s.k === 'feach' || s.k === 'lfor') ptrTypes(s.body, [], m);
+    if (s.k === 'while' || s.k === 'do' || s.k === 'feach' || s.k === 'lfor' || s.k === 'dfor' || s.k === 'cfor') ptrTypes(s.body, [], m);
     if (s.k === 'for') { if (s.init) ptrTypes([s.init], [], m); ptrTypes(s.body, [], m); }
     if (s.k === 'switch') for (const c of s.cases) ptrTypes(c.body, [], m);
     if (s.k === 'try') for (const b of tryBodies(s)) ptrTypes(b, [], m);
@@ -732,7 +782,8 @@ export function declTypes(body: Stmt[], m = new Map<string, Ty>()): Map<string, 
     if (s.k === 'decl' && s.t !== 'T') for (const x of s.vars) m.set(x.name, s.t);
     if (s.k === 'if') { declTypes(s.then, m); if (s.els) declTypes(s.els, m); }
     if (s.k === 'while' || s.k === 'do' || s.k === 'feach') declTypes(s.body, m);
-    if (s.k === 'lfor') { m.set(s.x, 'int'); declTypes(s.body, m); }
+    if (s.k === 'lfor' || s.k === 'cfor') { m.set(s.x, 'int'); declTypes(s.body, m); }
+    if (s.k === 'dfor') { m.set(s.kx, 'int'); m.set(s.vx, 'int'); declTypes(s.body, m); }
     if (s.k === 'for') { if (s.init) declTypes([s.init], m); declTypes(s.body, m); }
     if (s.k === 'switch') for (const c of s.cases) declTypes(c.body, m);
     if (s.k === 'try') for (const b of tryBodies(s)) declTypes(b, m);
@@ -747,7 +798,8 @@ export function typeOf(e: Expr, env: Map<string, Ty>): Ty | 'bool' {
     case 'peq': return 'bool';
     case 'rarg': case 'fld': case 'mcall': case 'sval': case 'sref': case 'nf': case 'pa': return 'int';
     case 'pcmp': case 'fhas': case 'scmp': case 'feof': return 'bool';
-    case 'ftell': case 'sizeof': case 'lget': case 'lsize': return 'int';
+    case 'ftell': case 'sizeof': case 'lget': case 'lsize': case 'dget': case 'dsize': case 'csize': return 'int';
+    case 'dhas': case 'chas': return 'bool';
     // Una cadena solo aparece en lo que se imprime (printStmt la escribe con %s); no es un número.
     case 'svar': return 'int';
     case 'fnext': return 'int';
@@ -803,7 +855,7 @@ function printStmt(s: { parts: (string | Expr)[]; nl: boolean }, lang: Lang, env
 /** En `cout << e`, un operador de precedencia menor que << (relacionales, lógicos) necesita paréntesis. */
 const wrapShift = (e: Expr, lang: Lang) => (e.k === 'bin' && PREC[e.op] < 10 ? `(${code(e, lang)})` : top(e, lang));
 /** Una expresión sola (lo que se imprime o se guarda): el tamaño de una lista, sin convertirlo (0.77.0). */
-const top = (e: Expr, lang: Lang) => (e.k === 'lsize' ? `${e.name}.size()` : code(e, lang));
+const top = (e: Expr, lang: Lang) => (isSize(e) ? `${e.name}.size()` : code(e, lang));
 /** En una concatenación de Java, una suma o resta (o algo de menor precedencia) necesita paréntesis. */
 const wrapConcat = (e: Expr, lang: Lang) => (e.k === 'bin' && PREC[e.op] <= 11 ? `(${code(e, lang)})` : code(e, lang));
 
@@ -822,6 +874,17 @@ const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
     }
     case 'ldel': return lang === 'java' ? `${s.name}.remove(${code(s.i, lang)});` : `${s.name}.erase(${posOf(s.name, s.i, lang)});`;
     case 'lput': return lang === 'java' ? `${s.name}.set(${code(s.i, lang)}, ${code(s.e, lang)});` : `${s.name}.at(${code(s.i, lang)}) = ${code(s.e, lang)};`;
+    // Mapas y conjuntos (0.78.0): map y set en C++ (ordenados), TreeMap y TreeSet en Java.
+    case 'dnew': return lang === 'java' ? `TreeMap<Integer, Integer> ${s.name} = new TreeMap<>();` : `map<int, int> ${s.name};`;
+    case 'dput': return lang === 'java' ? `${s.name}.put(${code(s.key, lang)}, ${code(s.e, lang)});` : `${s.name}[${code(s.key, lang)}] = ${code(s.e, lang)};`;
+    case 'dinc': return lang === 'java' ? `${s.name}.put(${code(s.key, lang)}, ${s.name}.getOrDefault(${code(s.key, lang)}, 0) + 1);` : `${s.name}[${code(s.key, lang)}]++;`;
+    case 'ddel': return lang === 'java' ? `${s.name}.remove(${code(s.key, lang)});` : `${s.name}.erase(${code(s.key, lang)});`;
+    case 'cnew': {
+      if (lang === 'java') return `TreeSet<Integer> ${s.name} = new TreeSet<>(${s.init.length ? `List.of(${s.init.join(', ')})` : ''});`;
+      return `set<int> ${s.name}${s.init.length ? ` = {${s.init.join(', ')}}` : ''};`;
+    }
+    case 'cadd': return lang === 'java' ? `${s.name}.add(${code(s.e, lang)});` : `${s.name}.insert(${code(s.e, lang)});`;
+    case 'cdel': return lang === 'java' ? `${s.name}.remove(${code(s.e, lang)});` : `${s.name}.erase(${code(s.e, lang)});`;
     case 'arr': {
       const vals = s.init ? `{${s.init.join(', ')}}` : '';
       if (lang === 'java') return `int[] ${s.name} = ${s.init ? vals : `new int[${s.size}]`};`;
@@ -983,8 +1046,13 @@ function block(body: Stmt[], lang: Lang, env: Map<string, Ty>, ind: string): str
         out.push(`${mkc(s)}${ind}while (${head}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
         break;
       }
-      case 'lfor':
+      case 'lfor': case 'cfor':
         out.push(`${mkc(s)}${ind}for (int ${s.x} : ${s.name}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
+        break;
+      // (0.78.0) Cada clave y su valor: en C++ con dos nombres (C++17); en Java, las claves y el valor con get.
+      case 'dfor':
+        if (lang === 'java') out.push(`${mkc(s)}${ind}for (int ${s.kx} : ${s.name}.keySet()) {`, `${ind + I}int ${s.vx} = ${s.name}.get(${s.kx});`, ...block(s.body, lang, env, ind + I), `${ind}}`);
+        else out.push(`${mkc(s)}${ind}for (auto [${s.kx}, ${s.vx}] : ${s.name}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
         break;
       case 'switch':
         out.push(`${ind}switch (${code(s.e, lang)}) {`);
@@ -1110,20 +1178,21 @@ export function emitProgram(p: Program, lang: Lang): string {
     const fileImports = files ? ['import java.io.*;', ...(usesKinds(p, ['fread', 'feach']) ? ['import java.util.Scanner;'] : []), ''] : [];
     const mainThrows = files && (usesFiles(p.main) || [...ioFns].length) ? ' throws IOException' : '';
     // Listas (0.77.0): ArrayList y, para los valores iniciales, List.of.
-    const lists = usesKinds(p, ['list']) ? ['import java.util.ArrayList;', ...(hasInit(p) ? ['import java.util.List;'] : []), ''] : [];
+    const colls = [...(usesKinds(p, ['list']) ? ['import java.util.ArrayList;'] : []), ...(hasInit(p) ? ['import java.util.List;'] : []), ...(usesKinds(p, ['dnew']) ? ['import java.util.TreeMap;'] : []), ...(usesKinds(p, ['cnew']) ? ['import java.util.TreeSet;'] : [])];
+    const lists = colls.length ? [...colls, ''] : [];
     fileImports.push(...lists);
     return [...note, ...(reads ? ['import java.util.Scanner;', ''] : []), ...fileImports, ...excs, ...outer, 'public class Main {', ...structs, ...funcs, `    public static void main(String[] args)${mainThrows} {`, ...(reads ? ['        Scanner sc = new Scanner(System.in);'] : []), ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
   }
   const usesStr = [...p.funcs.map(f => f.body), p.main].some(b => hasStmt(b, 'str')) || p.funcs.some(f => f.params.some(x => x.t === 'string'));
   const usesLen = lenUse(p).any;
-  const head = lang === 'c' ? ['#include <stdio.h>', ...(usesHeap(p) ? ['#include <stdlib.h>'] : []), ...(usesLen || usesKinds(p, ['scmp', 'sset']) ? ['#include <string.h>'] : []), ''] : ['#include <iostream>', ...(excs.length ? ['#include <exception>'] : []), ...(files ? ['#include <fstream>'] : []), ...(usesStr ? ['#include <string>'] : []), ...(usesKinds(p, ['list']) ? ['#include <vector>'] : []), 'using namespace std;', ''];
+  const head = lang === 'c' ? ['#include <stdio.h>', ...(usesHeap(p) ? ['#include <stdlib.h>'] : []), ...(usesLen || usesKinds(p, ['scmp', 'sset']) ? ['#include <string.h>'] : []), ''] : ['#include <iostream>', ...(excs.length ? ['#include <exception>'] : []), ...(files ? ['#include <fstream>'] : []), ...(usesStr ? ['#include <string>'] : []), ...(usesKinds(p, ['list']) ? ['#include <vector>'] : []), ...(usesKinds(p, ['dnew']) ? ['#include <map>'] : []), ...(usesKinds(p, ['cnew']) ? ['#include <set>'] : []), 'using namespace std;', ''];
   return [...head, ...excs, ...structs, ...funcs, lang === 'c' ? 'int main(void) {' : 'int main() {', ...block(p.main, lang, env, '    '), '    return 0;', '}'].join('\n');
 }
 
 /** Posición i de una lista en C++ (0.77.0): v.begin() + i. */
 const posOf = (name: string, i: Expr, lang: Lang) => (i.k === 'lit' && i.v.isZero() ? `${name}.begin()` : `${name}.begin() + ${wrap(i, 11, true, lang)}`);
 /** ¿Alguna lista empieza con valores? (Java los escribe con List.of) */
-const hasInit = (x: unknown): boolean => !!x && typeof x === 'object' && (Array.isArray(x) ? x.some(hasInit) : ((x as { k?: string }).k === 'list' && (x as { init: number[] }).init.length > 0) || Object.values(x).some(hasInit));
+const hasInit = (x: unknown): boolean => !!x && typeof x === 'object' && (Array.isArray(x) ? x.some(hasInit) : (((x as { k?: string }).k === 'list' || (x as { k?: string }).k === 'cnew') && (x as { init: number[] }).init.length > 0) || Object.values(x).some(hasInit));
 
 /** Definición de una estructura (y sus métodos) en un lenguaje. */
 function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates = false): string[] {
@@ -1376,7 +1445,7 @@ export interface MemSnap { boxes: Record<string, number>; ptrs: Record<string, s
 /** Una variable de un marco en el rastreo paso a paso: valor, arreglo, matriz, cadena, objeto o referencia a otro. */
 export interface VarView {
   name: string;
-  kind: 'val' | 'arr' | 'mat' | 'str' | 'obj' | 'objs' | 'ref';
+  kind: 'val' | 'arr' | 'mat' | 'str' | 'obj' | 'objs' | 'ref' | 'map' | 'set';
   /** valor (val, str) o «→ a» (ref) */
   text: string;
   /** celdas de un arreglo, filas de una matriz o de un arreglo de estructuras */
@@ -1405,7 +1474,7 @@ export type StepEvent =
 
 const LIMIT = 2 ** 31;
 /** Instrucciones compuestas: en el rastreo se muestran al evaluar su condición, no al terminar. */
-const COMPOUND = new Set<Stmt['k']>(['if', 'while', 'do', 'for', 'switch', 'feach', 'try', 'throw', 'rethrow', 'lfor']);
+const COMPOUND = new Set<Stmt['k']>(['if', 'while', 'do', 'for', 'switch', 'feach', 'try', 'throw', 'rethrow', 'lfor', 'dfor', 'cfor']);
 const BREAK = Symbol('break'), CONTINUE = Symbol('continue');
 type Flow = typeof BREAK | typeof CONTINUE | { ret: Val | null } | null;
 
@@ -1454,6 +1523,12 @@ export interface RunOptions {
    * un aviso) y Python lo aceptan, y se usa el primero que coincide (ex-errors)
    */
   lateCatch?: boolean;
+  /**
+   * trampas de las colecciones (0.78.0): `insertion`, los mapas y conjuntos se recorren en el orden en que se agregaron
+   * (no ordenados); `list`, un conjunto guarda los repetidos, en el orden en que llegan; `keepFirst`, guardar una clave
+   * que ya está no cambia su valor; `incOne`, contar una clave le pone 1 (m[k] = 1) en vez de sumarle 1
+   */
+  coll?: 'insertion' | 'list' | 'keepFirst' | 'incOne';
   /** datos que se escriben en el teclado, en orden: cada Leer (read) toma el siguiente */
   input?: number[];
   /** archivos que ya existen al empezar (0.65.0): nombre → contenido */
@@ -1532,6 +1607,17 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   // Listas (0.77.0): se guardan en arrs como los arreglos; estas son las que son listas y las que recorre un for de
   // cada elemento (dentro de él no cambian: en Java sería ConcurrentModificationException y en Rust no compila).
   const lists = new WeakSet<Q[]>(), walking = new Set<Q[]>();
+  // Mapas y conjuntos (0.78.0): solo en main. Un conjunto con la trampa `list` es un arreglo con repetidos.
+  const dicts = new Map<string, Map<number, number>>(), csets = new Map<string, number[]>(), dwalk = new Set<object>();
+  const sorted = (xs: number[]) => (opts.coll === 'insertion' || opts.coll === 'list' ? [...xs] : [...xs].sort((a, b) => a - b));
+  const dictOf = (name: string) => (depth ? undefined : dicts.get(name)) ?? bad(`${name} no es un mapa`);
+  const csetOf = (name: string) => (depth ? undefined : csets.get(name)) ?? bad(`${name} no es un conjunto`);
+  const ckey = (e: Expr): number => { const x = L(ev(e)); if (x.t !== 'int') bad(x.t === 'char' ? 'un char como clave de un mapa de int' : 'la clave no es un entero'); return Number((x as { v: Q }).v.n); };
+  const cchange = (o: object, name: string) => { if (dwalk.has(o)) bad(`${name} cambia mientras un for lo recorre (en Java sería ConcurrentModificationException)`); };
+  const collText = (name: string) => {
+    if (dicts.has(name)) { const m = dicts.get(name)!; return `{${sorted([...m.keys()]).map(k => `${k}: ${m.get(k)}`).join(', ')}}`; }
+    return `{${sorted(csets.get(name)!).join(', ')}}`;
+  };
   const listOf = (name: string): Q[] => { const a = arrOf(name); return lists.has(a) ? a : bad(`${name} no es una lista`); };
   const lpos = (e: Expr, a: Q[], name: string, mode: 'get' | 'add' | 'del'): number => {
     const q = num(ev(e));
@@ -1899,6 +1985,15 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       case 'scmp': { const a = strOf(e.a), b = e.lit ? e.b : strOf(e.b); return { t: 'bool', b: (a === b) === (e.op === '==') }; }
       case 'lget': { const a = listOf(e.name); R(a); return { t: 'int', v: a[lpos(e.i, a, e.name, 'get')] }; }
       case 'lsize': { const a = listOf(e.name); R(a); return { t: 'int', v: Q.of(a.length) }; }
+      case 'dget': {
+        const m = dictOf(e.name), key = ckey(e.key);
+        if (!m.has(key)) throw new Thrown(RANGE, `la clave ${key} no está en ${c(e.name)}${m.size ? ` (sus claves: ${sorted([...m.keys()]).join(', ')})` : ', que está vacío'}, y el programa se detiene`);
+        return { t: 'int', v: Q.of(m.get(key)!) };
+      }
+      case 'dhas': return { t: 'bool', b: dictOf(e.name).has(ckey(e.key)) };
+      case 'dsize': return { t: 'int', v: Q.of(dictOf(e.name).size) };
+      case 'chas': return { t: 'bool', b: csetOf(e.name).includes(ckey(e.e)) };
+      case 'csize': return { t: 'int', v: Q.of(csetOf(e.name).length) };
       case 'alen': return { t: 'int', v: Q.of(mats.has(e.name) ? mats.get(e.name)!.length : sarrs.has(e.name) ? sarrs.get(e.name)!.length : arrOf(e.name).length) };
       case 'neg': { const x = ev(e.a); return x.t === 'int' || x.t === 'char' ? intOk(x.v.neg()) : x.t === 'double' ? { t: 'double', v: x.v.neg() } : bad('- de un booleano'); }
       case 'not': { const x = truth(ev(e.a)); return x.t === 'bool' ? { t: 'bool', b: !x.b } : bad('! de un número (no compila en Java)'); }
@@ -1928,7 +2023,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           return { t: 'bool', b: e.op === '&&' ? x && y : x || y };
         }
         // (0.77.0) En Java, v.get(i) == v.get(j) compara dos objetos Integer, no sus valores.
-        if ((e.op === '==' || e.op === '!=') && e.a.k === 'lget' && e.b.k === 'lget') bad('== entre dos elementos de una lista (en Java compara los objetos Integer)');
+        if ((e.op === '==' || e.op === '!=') && (e.a.k === 'lget' || e.a.k === 'dget') && (e.b.k === 'lget' || e.b.k === 'dget')) bad('== entre dos elementos de una lista (en Java compara los objetos Integer)');
         const a = L(ev(e.a)), b = L(ev(e.b));
         if (a.t === 'ptr' || b.t === 'ptr') return bad('operación con un apuntador');
         if (a.t === 'bool' || b.t === 'bool') {
@@ -1978,6 +2073,8 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       else if (e.k === 'bin') { walk(e.a); walk(e.b); } else if (e.k === 'neg' || e.k === 'not' || e.k === 'cast') walk(e.a);
       else if (e.k === 'call') e.args.forEach(walk);
       else if (e.k === 'idx' || e.k === 'chr' || e.k === 'lget') walk(e.i);
+      else if (e.k === 'dget' || e.k === 'dhas') walk(e.key);
+      else if (e.k === 'chas') walk(e.e);
       else if (e.k === 'idx2') { walk(e.i); walk(e.j); }
       else if (e.k === 'deref' && e.i) walk(e.i);
       else if (e.k === 'mcall') e.args.forEach(walk);
@@ -2207,6 +2304,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         vars.push({ name: n, kind: 'obj', text: '', fields: o.map((q, i) => [fs[i], unsetF.get(o)?.has(i) ? '?' : q.n.toString()]) });
       }
       for (const [n, g] of st.sarrs) if (rarrs.has(n)) vars.push({ name: n, kind: 'val', text: `{${g.map(o => `→ ${owner.get(o)?.name ?? '?'}`).join(', ')}}` });
+      if (at === 0) { for (const n of dicts.keys()) vars.push({ name: n, kind: 'map', text: collText(n) }); for (const n of csets.keys()) vars.push({ name: n, kind: 'set', text: collText(n) }); }
       if (st.self) { const sn = stOf(st.self.st).self; vars.unshift({ ...ref('this', st.self.obj, at), ...(sn ? { cName: sn } : {}) }); }
       return { fn, vars };
     });
@@ -2346,7 +2444,13 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           for (const p of s.parts) {
             if (typeof p === 'string') { line += p; continue; }
             if (p.k === 'svar') { line += strOf(p.name); continue; }
-            const x = L(ev(p));
+            // (0.78.0) Si una lista o un mapa detiene el programa a media impresión, C++ ya escribió lo de antes, y Java
+            // escribe «null» si se imprime directamente el valor de una clave que no está.
+            let x: Val;
+            try { x = L(ev(p)); } catch (e) {
+              if (e instanceof Thrown && e.ex === RANGE && (line !== '' || p.k === 'dget')) bad('el programa se detiene a media impresión (C++ ya imprimió lo de antes, y Java imprimiría null)');
+              throw e;
+            }
             if (x.t === 'char') { line += String.fromCharCode(Number(x.v.n)); continue; }
             if (x.t === 'double') { line += dblOut(x.v) ?? bad('este double se imprimiría distinto en cada lenguaje'); continue; }
             if (x.t !== 'int') bad('solo se imprimen enteros y caracteres');
@@ -2627,6 +2731,71 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           if (r) return r;
           break;
         }
+        // ── Mapas y conjuntos (0.78.0) ──
+        case 'dnew': if (depth) bad('mapa fuera de main'); dicts.set(s.name, new Map()); break;
+        case 'dput': evRoot(() => {
+          seq(null, s.key, s.e);
+          const m = dictOf(s.name), key = ckey(s.key), x = L(ev(s.e));
+          if (x.t !== 'int') bad('un mapa de int solo guarda enteros');
+          cchange(m, s.name);
+          if (m.size >= 30 && !m.has(key)) bad('mapa demasiado grande');
+          if (!(opts.coll === 'keepFirst' && m.has(key))) m.set(key, Number((x as { v: Q }).v.n));
+        }); break;
+        case 'dinc': evRoot(() => {
+          seq(null, s.key);
+          const m = dictOf(s.name), key = ckey(s.key);
+          cchange(m, s.name);
+          const n = opts.coll === 'incOne' ? 1 : (m.get(key) ?? 0) + 1;
+          intOk(Q.of(n));
+          m.set(key, n);
+        }); break;
+        case 'ddel': evRoot(() => {
+          seq(null, s.key);
+          const m = dictOf(s.name), key = ckey(s.key);
+          cchange(m, s.name);
+          if (!m.has(key)) bad(`quitar la clave ${key}, que no está (del en Python lanza KeyError)`);
+          m.delete(key);
+        }); break;
+        case 'cnew':
+          if (depth) bad('conjunto fuera de main');
+          if (s.init.length > 12) bad('conjunto demasiado grande');
+          csets.set(s.name, opts.coll === 'list' ? [...s.init] : [...new Set(s.init)]);
+          break;
+        case 'cadd': evRoot(() => {
+          seq(null, s.e);
+          const a = csetOf(s.name), x = ckey(s.e);
+          cchange(a, s.name);
+          if (a.length >= 30) bad('conjunto demasiado grande');
+          if (opts.coll === 'list' || !a.includes(x)) a.push(x);
+        }); break;
+        case 'cdel': evRoot(() => {
+          seq(null, s.e);
+          const a = csetOf(s.name), x = ckey(s.e);
+          cchange(a, s.name);
+          const k = a.indexOf(x);
+          if (k >= 0) a.splice(k, 1);
+        }); break;
+        case 'dfor': case 'cfor': {
+          const o: object = s.k === 'dfor' ? dictOf(s.name) : csetOf(s.name);
+          const keys = s.k === 'dfor' ? sorted([...(o as Map<number, number>).keys()]) : sorted(o as number[]);
+          let r: Flow = null;
+          dwalk.add(o);
+          try {
+            for (let i = 0; ; i++) {
+              const more = i < keys.length;
+              if (more) {
+                if (s.k === 'dfor') { store(s.kx, { t: 'int', v: Q.of(keys[i]) }); store(s.vx, { t: 'int', v: Q.of((o as Map<number, number>).get(keys[i])!) }); }
+                else store(s.x, { t: 'int', v: Q.of(keys[i]) });
+              }
+              if (hook) hook({ k: 'cond', s, value: more, reads: [] }, stackNow, out, heapView, filesNow);
+              if (!more) break;
+              const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
+              if (++count > maxSteps) bad('demasiados pasos');
+            }
+          } finally { dwalk.delete(o); }
+          if (r) return r;
+          break;
+        }
         // ── Excepciones (0.75.0) ──
         case 'throw': {
           if (!excs.has(s.ex)) bad(`excepción sin definir: ${s.ex}`);
@@ -2860,6 +3029,8 @@ export function varsIn(e: Expr, out: string[] = []): string[] {
   if (e.k === 'neg' || e.k === 'not' || e.k === 'cast') varsIn(e.a, out);
   if (e.k === 'call') e.args.forEach(a => varsIn(a, out));
   if (e.k === 'lget') varsIn(e.i, out);
+  if (e.k === 'dget' || e.k === 'dhas') varsIn(e.key, out);
+  if (e.k === 'chas') varsIn(e.e, out);
   // Memoria dinámica (0.60.0): los apuntadores que se leen en p->dato o en p != NULL.
   if (e.k === 'nf' || e.k === 'pcmp') for (const n of pvNames(e)) if (!out.includes(n)) out.push(n);
   return out;
@@ -2943,7 +3114,7 @@ export function usesKinds(x: unknown, kinds: string[]): boolean {
 export function hasStmt(body: Stmt[], k: Stmt['k']): boolean {
   return body.some(s => s.k === k
     || (s.k === 'if' && (hasStmt(s.then, k) || hasStmt(s.els ?? [], k)))
-    || ((s.k === 'while' || s.k === 'do' || s.k === 'for' || s.k === 'feach' || s.k === 'lfor') && hasStmt(s.body, k))
+    || ((s.k === 'while' || s.k === 'do' || s.k === 'for' || s.k === 'feach' || s.k === 'lfor' || s.k === 'dfor' || s.k === 'cfor') && hasStmt(s.body, k))
     || (s.k === 'switch' && s.cases.some(cs => hasStmt(cs.body, k)))
     || (s.k === 'try' && tryBodies(s).some(b => hasStmt(b, k))));
 }
@@ -2965,7 +3136,8 @@ export function usesVar(body: Stmt[], name: string): boolean {
       case 'exec': return s.args.some(inE);
       case 'fread': return s.names.includes(name);
       case 'feach': return s.names.includes(name) || usesVar(s.body, name);
-      case 'lfor': return s.x === name || s.name === name || usesVar(s.body, name);
+      case 'lfor': case 'cfor': return s.x === name || s.name === name || usesVar(s.body, name);
+      case 'dfor': return s.kx === name || s.vx === name || s.name === name || usesVar(s.body, name);
       case 'fprint': return s.parts.some(p => typeof p !== 'string' && inE(p));
       case 'fopen': return !!s.pvar && s.path === name;
       case 'sset': return s.name === name || s.from === name;

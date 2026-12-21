@@ -8,6 +8,8 @@
 // (la opción «No compila» con el programa de la solución) y cuántas versiones genera C++.
 // Unidad 4 (0.77.0): listas. El rastreo en los cuatro lenguajes (y la nota de C) con la trampa de quitar el valor, cómo
 // queda la lista (con la tabla de la solución) y el ciclo que se sale de la lista, con el programa corregido.
+// Unidad 4, segunda parte (0.78.0): mapas y conjuntos. El rastreo de un conteo en los cuatro lenguajes (y la nota de C)
+// con la trampa del orden, cómo queda el mapa y el programa que lee una clave que no está, con el corregido.
 import { test, expect } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
@@ -22,12 +24,13 @@ const seedWhere = (t: string, d: number, pred: (e: ReturnType<typeof exOf>) => b
 test('la página de Programación 3 muestra sus temas', async ({ page }) => {
   await page.goto('/#materia/programacion-3');
   await expect(page.locator('.home-title')).toHaveText('Programación 3', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(4);
+  await expect(page.locator('.topic-card')).toHaveCount(5);
   await expect(page.locator('.topic-card').first()).toContainText('Clases abstractas e interfaces');
   await expect(page.locator('.topic-card').nth(1)).toContainText('Excepciones');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Genéricos y plantillas');
   await expect(page.locator('.topic-card').nth(3)).toContainText('Colecciones: listas');
-  await expect(page.locator('.subj-badge')).toHaveText('4 temas · 12 tipos');
+  await expect(page.locator('.topic-card').nth(4)).toContainText('Colecciones: mapas y conjuntos');
+  await expect(page.locator('.subj-badge')).toHaveText('5 temas · 15 tipos');
   await axe(page);
 });
 
@@ -264,5 +267,65 @@ test('cómo queda la lista y el ciclo que se sale de la lista, con el corregido'
   await page.getByRole('button', { name: /Solución/ }).click();
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   await expect(page.locator('.solution')).toContainText('IndexOutOfBoundsException');
+  await expect(page.locator('.solution')).toContainText('El programa corregido');
+});
+
+test('mapas: map, TreeMap, dict y BTreeMap al contar, la trampa del orden y la nota de C', async ({ page }) => {
+  const id = seedWhere('mp-trace', 3, e => e.answer.kind === 'output' && !!e.answer.traps?.some(t => /orden en que se agregaron/.test(t.message)));
+  const a = exOf(id).answer;
+  if (a.kind !== 'output') throw new Error('se esperaba la salida');
+  const trap = a.traps!.find(t => /orden en que se agregaron/.test(t.message))!;
+  await openExercise(page, id);
+  await expect(page.locator('.statement')).toContainText('map<int, int> cuenta;');
+  await page.locator('.statement [role=tab][data-lang=java]').first().click();
+  await expect(page.locator('.statement')).toContainText('TreeMap<Integer, Integer>');
+  await page.locator('.statement [role=tab][data-lang=py]').first().click();
+  await expect(page.locator('.statement')).toContainText('sorted(cuenta.items())');
+  await page.locator('.statement [role=tab][data-lang=rs]').first().click();
+  await expect(page.locator('.statement')).toContainText('BTreeMap<i32, i32>');
+  await page.locator('.statement [role=tab][data-lang=c]').first().click();
+  await expect(page.locator('.statement .code-note').first()).toContainText('C no tiene mapas');
+  const field = page.locator('textarea.output-field');
+  await field.fill(trap.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('menor a la mayor');
+  await field.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution .st-table').first()).toContainText('no estaba: queda con 1');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+});
+
+test('cómo queda el mapa y la clave que todavía no está, con el corregido', async ({ page }) => {
+  const id = 'mp-final/2/3';
+  const a = exOf(id).answer;
+  if (a.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, id);
+  const wrong = a.options.find(o => o.id !== a.correct)!;
+  await page.locator(`.choice[data-choice="${wrong.id}"]`).click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await page.locator(`.choice[data-choice="${a.correct}"]`).click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution .st-table').first()).toContainText('Qué hace');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+  const eid = seedWhere('mp-errors', 2, ({ answer: x }) => x.kind === 'choice' && /todavía no está/.test(x.options.find(o => o.id === x.correct)?.label ?? ''));
+  const e = exOf(eid).answer;
+  if (e.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, eid);
+  await page.locator(`.choice[data-choice="${e.correct}"]`).click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution')).toContainText('KeyError');
   await expect(page.locator('.solution')).toContainText('El programa corregido');
 });

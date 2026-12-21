@@ -6,4 +6,5 @@ export const prog3Loaders: Record<Prog3Topic, () => Promise<readonly Generator[]
   exceptions: () => import('./exceptions').then(m => m.exceptionGenerators),
   generics: () => import('./generics').then(m => m.genericGenerators),
   lists: () => import('./lists').then(m => m.listGenerators),
+  maps: () => import('./maps').then(m => m.mapGenerators),
 };

@@ -59,7 +59,7 @@ function prec(e: Expr): number {
   if (e.k === 'bin') return PR[e.op];
   if (e.k === 'cast') return 13;
   if (e.k === 'neg' || e.k === 'not' || e.k === 'rvar' || (e.k === 'deref' && !e.i && !isArrPtr(e.name)) || (e.k === 'lit' && e.v.sign() < 0)) return 14;
-  if (e.k === 'len' || e.k === 'alen' || e.k === 'chr' || e.k === 'lsize') return 13; // terminan en «as i32» o «as char»
+  if (e.k === 'len' || e.k === 'alen' || e.k === 'chr' || e.k === 'lsize' || e.k === 'dsize' || e.k === 'csize') return 13; // terminan en «as i32» o «as char»
   return 16;
 }
 /** El operando `e` de un operador de precedencia `p`, con paréntesis si hace falta. */
@@ -83,6 +83,8 @@ function ix(e: Expr): string {
   const s = rs(e);
   return `${prec(e) < 13 || prec(e) === 13 ? `(${s})` : s} as usize`;
 }
+/** Una clave prestada (0.78.0): &k, &3 o &(k + 1). */
+const keyRef = (e: Expr): string => (e.k === 'var' || e.k === 'lit' ? `&${rs(e)}` : `&(${rs(e)})`);
 /** El valor de `e` como número del tipo `t` (i32 o f64): convierte los char y los enteros. */
 function asNum(e: Expr, t: 'int' | 'double', p: number, right: boolean): string {
   const et = tyOf(e);
@@ -176,7 +178,11 @@ export function rs(e: Expr): string {
     case 'len': case 'alen': return `${e.name}.len() as i32`;
     // Listas (0.77.0): Vec<i32>; una posición que no existe detiene el programa (pánico).
     case 'lget': return `${e.name}[${ix(e.i)}]`;
-    case 'lsize': return `${e.name}.len() as i32`;
+    case 'lsize': case 'dsize': case 'csize': return `${e.name}.len() as i32`;
+    // Mapas y conjuntos (0.78.0): BTreeMap y BTreeSet (ordenados); m[&k] es un pánico si la clave no está.
+    case 'dget': return `${e.name}[${keyRef(e.key)}]`;
+    case 'dhas': return `${e.name}.contains_key(${keyRef(e.key)})`;
+    case 'chas': return `${e.name}.contains(${keyRef(e.e)})`;
     case 'fld': return fieldOf(e.o, e.f);
     case 'sval': return sValue(e.o);
     case 'sref': return sRef(e.o, true);
@@ -264,6 +270,7 @@ function written(body: unknown, fnName?: string): Set<string> {
       case 'set': case 'step': case 'aset': case 'astep': case 'mset': case 'mstep': case 'bset': w.add(o.name as string); break;
       case 'sswap': w.add(o.name as string); break;
       case 'ladd': case 'ldel': case 'lput': w.add(o.name as string); break;
+      case 'dput': case 'dinc': case 'ddel': case 'cadd': case 'cdel': w.add(o.name as string); break;
       case 'sset': w.add(o.name as string); break;
       case 'inc': w.add(o.name as string); break;
       case 'fset': case 'fstep': { const r = o.o as ORef; w.add(r.via === 'self' ? '#self' : r.obj); break; }
@@ -371,7 +378,7 @@ function checkBorrows(body: Stmt[]): void {
   });
 }
 const nested = (s: Stmt): Stmt[][] =>
-  s.k === 'if' ? [s.then, s.els ?? []] : s.k === 'while' || s.k === 'do' || s.k === 'for' || s.k === 'feach' || s.k === 'lfor' ? [s.body] : s.k === 'switch' ? s.cases.map(c => c.body) : [];
+  s.k === 'if' ? [s.then, s.els ?? []] : s.k === 'while' || s.k === 'do' || s.k === 'for' || s.k === 'feach' || s.k === 'lfor' || s.k === 'dfor' || s.k === 'cfor' ? [s.body] : s.k === 'switch' ? s.cases.map(c => c.body) : [];
 
 /** Variables que necesitan mut (se modifican, o se prestan con &mut). */
 let MUTV = new Set<string>();
@@ -559,7 +566,7 @@ function assigned(body: Stmt[], out = new Set<string>()): Set<string> {
 function stable(e: Expr, changed: Set<string>): boolean {
   switch (e.k) {
     case 'lit': case 'len': return true;
-    case 'var': case 'lsize': return !changed.has(e.name);
+    case 'var': case 'lsize': case 'dsize': case 'csize': return !changed.has(e.name);
     case 'neg': return stable(e.a, changed);
     case 'bin': return PR[e.op] >= 11 && stable(e.a, changed) && stable(e.b, changed);
     default: return false;
@@ -812,6 +819,16 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
       return line(assign(`${s.name}[${ix(s.i)}]`, 'int', '=', s.e));
     }
     case 'lfor': return [`${mkc(s)}${ind}for &${s.x} in &${s.name} {`, ...loopBlock(s.body, ind + I, { before: [], doWhile: false }), `${ind}}`];
+    // Mapas y conjuntos (0.78.0)
+    case 'dnew': return line(`let ${mutKw(s.name)}${s.name}: BTreeMap<i32, i32> = BTreeMap::new();`);
+    case 'dput': return line(`${s.name}.insert(${conv('int', s.key)}, ${conv('int', s.e)});`);
+    case 'dinc': return line(`*${s.name}.entry(${conv('int', s.key)}).or_insert(0) += 1;`);
+    case 'ddel': return line(`${s.name}.remove(${keyRef(s.key)});`);
+    case 'dfor': return [`${mkc(s)}${ind}for (&${s.kx}, &${s.vx}) in &${s.name} {`, ...loopBlock(s.body, ind + I, { before: [], doWhile: false }), `${ind}}`];
+    case 'cnew': return line(`let ${mutKw(s.name)}${s.name}: BTreeSet<i32> = ${s.init.length ? `BTreeSet::from([${s.init.join(', ')}])` : 'BTreeSet::new()'};`);
+    case 'cadd': return line(`${s.name}.insert(${conv('int', s.e)});`);
+    case 'cdel': return line(`${s.name}.remove(${keyRef(s.e)});`);
+    case 'cfor': return [`${mkc(s)}${ind}for &${s.x} in &${s.name} {`, ...loopBlock(s.body, ind + I, { before: [], doWhile: false }), `${ind}}`];
     case 'astep': return line(stepText(`${s.name}[${ix(s.i)}]`, 'int', s.op));
     case 'mat': {
       if (!s.init) return line(`let ${mutKw(s.name)}${s.name} = [[0; ${s.cols}]; ${s.rows}];`);
@@ -1084,8 +1101,11 @@ export function emitRust(p: Program, full = true): string {
     if (has(p, o => many(o) && !words(o))) fileUse.push('fn numeros(linea: &str) -> Vec<i32> {', `${I}linea.split_whitespace().map(|t| t.parse().unwrap()).collect()`, '}', '');
     if (has(p, o => many(o) && words(o))) fileUse.push('fn palabras(linea: &str) -> Vec<String> {', `${I}linea.split_whitespace().map(|t| t.to_string()).collect()`, '}', '');
   }
+  // Mapas y conjuntos (0.78.0)
+  const colls = [...(has(p, o => o.k === 'dnew') ? ['BTreeMap'] : []), ...(has(p, o => o.k === 'cnew') ? ['BTreeSet'] : [])];
+  if (colls.length) fileUse.push(colls.length > 1 ? `use std::collections::{${colls.join(', ')}};` : `use std::collections::${colls[0]};`, '');
   const note: string[] = [];
-  if (fileUse.length) note.push('// En Rust un archivo se cierra solo cuando su variable deja de existir; drop lo cierra antes.');
+  if (has(p, o => o.k === 'fopen')) note.push('// En Rust un archivo se cierra solo cuando su variable deja de existir; drop lo cierra antes.');
   if (has(p, o => o.t === 'int&' || o.k === 'box')) note.push('// En Rust, un i32 por referencia es &mut i32: dentro se usa como *x y se pasa como &mut a.');
   if (has(p, o => o.k === 'pnew' || o.k === 'pdecl')) note.push('// En Rust un apuntador a un nodo es Option<Box<Nodo>>: None es NULL y cada nodo tiene un', '// solo propietario (owner). La memoria se libera sola cuando el propietario deja de existir\n// (o con drop).');
   const ifc = sts.find(d => d.iface);

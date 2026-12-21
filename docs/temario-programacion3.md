@@ -156,10 +156,46 @@ los que se salen de la lista, porque se detienen (`terminate called … out_of_r
 el pánico de Rust) después de imprimir lo mismo que el intérprete. En `li-final`, el programa con la lista impresa al
 final debe dar la opción correcta.
 
-Los mapas y los conjuntos (`map`, `HashMap`, `dict`, `set`) completan la unidad en la versión siguiente.
+### Unidad 4, segunda parte (0.78.0: mapas y conjuntos)
+5. **Colecciones: mapas y conjuntos** (`maps`). Un mapa guarda parejas clave → valor, cada clave una sola vez; un
+   conjunto guarda valores sin repetir. Se usan las versiones ordenadas (`map`/`set`, `TreeMap`/`TreeSet`,
+   `BTreeMap`/`BTreeSet`; en Python, `dict` y `set` recorridos con `sorted`), que se recorren de la clave menor a la
+   mayor: así la salida es la misma en todos los lenguajes. `unordered_map`, `HashMap` y `HashSet` se mencionan (más
+   rápidos, sin un orden que se pueda predecir) y se estudian por dentro en la unidad de tablas hash.
+   - *Rastreo con mapas y conjuntos* (`mp-trace`): un conjunto creado con un repetido, agregar uno que ya está y quitar
+     uno que no está (básico); un mapa en el que se guarda otra vez en una clave (normal); contar cuántas veces aparece
+     cada valor de una lista (intermedio); los repetidos con dos conjuntos o la última posición de cada valor con un mapa
+     (difícil). Las trampas: recorrer en el orden de llegada, un conjunto con repetidos, no reemplazar, contar en 1. La
+     solución tiene una tabla con cada colección después de cada instrucción que la cambia.
+   - *¿Cómo queda el mapa?* (`mp-final`): guardar, reemplazar y quitar (básico); también contar claves que están y que
+     no (normal); valores tomados de otras claves (intermedio); contar los valores de una lista (difícil). Los
+     distractores salen de modelos: no reemplazar, una clave dos veces, quitar por valor, contar en 1, no agregar al
+     contar una clave nueva, olvidar la última.
+   - *Errores al contar con un mapa* (`mp-errors`): leer una clave que todavía no está (se detiene), reemplazar en vez
+     de sumar, guardar la clave nueva con 0; o ninguno. Contar (básico), también sumar por grupo (normal e intermedio) y
+     contar por el último dígito (difícil). La solución muestra el programa corregido.
+
+| | Mapa | Guardar / contar | Leer / ¿está? | Quitar | Recorrer | Clave que no está |
+|---|---|---|---|---|---|---|
+| C++ | `map<int, int> m;` | `m[k] = x`, `m[k]++` | `m.at(k)`, `m.count(k) > 0` | `erase(k)` | `for (auto [k, v] : m)` | `at` lanza `out_of_range` |
+| Java | `new TreeMap<>()` | `put(k, x)`, `put(k, getOrDefault(k, 0) + 1)` | `get(k)`, `containsKey(k)` | `remove(k)` | `for (int k : m.keySet())` | `null` (`NullPointerException`) |
+| Python | `{}` | `m[k] = x`, `m[k] = m.get(k, 0) + 1` | `m[k]`, `k in m` | `del m[k]` | `for k, v in sorted(m.items()):` | `KeyError` |
+| Rust | `BTreeMap::new()` | `insert(k, x)`, `*m.entry(k).or_insert(0) += 1` | `m[&k]`, `contains_key(&k)` | `remove(&k)` | `for (&k, &v) in &m` | pánico |
+| C | — (tabla hash o árbol binario de búsqueda) | | | | | |
+
+Los conjuntos: `set<int> s = {...}` / `insert` / `erase` / `count`; `TreeSet` / `add` / `remove` / `contains`; `set()` /
+`add` / `discard` / `in` (recorrido con `sorted`); `BTreeSet` / `insert` / `remove(&x)` / `contains(&x)`.
+
+El intérprete guarda cada mapa y conjunto de `int` (solo en `main`) y los recorre de menor a mayor; el paso a paso
+muestra su contenido. Leer una clave que no está detiene el programa con lo que ya imprimió. No acepta cambiar un mapa o
+conjunto mientras se recorre, quitar una clave que no está (en Python, `del` lanza `KeyError`), ni imprimir directamente
+el valor de una clave que no está (en Java se imprimiría `null` en vez de detenerse; en C++, `cout` ya habría escrito lo
+de antes). Las trampas de `mp-trace` son opciones del intérprete (`coll`): el orden de llegada, los repetidos, no
+reemplazar, contar en 1. Todos los programas se comprueban con g++, Java, Python y rustc; los que leen una clave que no
+está, porque se detienen después de imprimir lo mismo que el intérprete. En `mp-final`, el programa con el mapa impreso
+al final debe dar la opción correcta.
 
 ### Próximas unidades (orientación a objetos)
-- **Colecciones (segunda parte):** mapas y conjuntos (`map`/`unordered_map`, `HashMap`, `dict`, `set`).
 - **Patrones de diseño:** los básicos (estrategia, fábrica, observador) con las interfaces de la Unidad 1.
 
 ### Después (estructuras de datos avanzadas)

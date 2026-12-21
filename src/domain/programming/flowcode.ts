@@ -228,7 +228,7 @@ export function codeFlows(prog: Program, l: CodeListing, maps: Partial<Record<Vi
           const head = lang === 'py';
           return [withOrphans(() => ({ k: 'loop' as const, test: head ? 'head' as const : 'pre' as const, text: head ? noComment(lang, bare(lang, ln)) : condText(lang, ln).text, body: conv(s.body), ids: [id] }))];
         }
-        case 'lfor': {
+        case 'lfor': case 'dfor': case 'cfor': {
           // (0.77.0) Para cada elemento de la lista: el encabezado del for en un hexágono, como un for de Python.
           const ln = condLine(s);
           if (ln === undefined) throw new NoFlow(`for de cada elemento sin línea en ${lang}`);

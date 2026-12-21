@@ -36,7 +36,7 @@ import { outputTex } from '../src/domain/programming/shared';
 import { parseProgram } from '../src/domain/programming/parse';
 import { classMain, harness } from '../src/domain/programming/harness';
 import { nodeMakers } from '../src/domain/programming/writing/lib';
-import { emitProgram, fld, intBytes, InvalidProgram, lfor, listingOf, optr, print, programOf, pyVersion, rsVersion, run as interp, Uncaught, usesFiles, type Stmt } from '../src/domain/programming/lang';
+import { emitProgram, fld, intBytes, InvalidProgram, dfor, lfor, listingOf, optr, print, programOf, pyVersion, rsVersion, run as interp, Uncaught, usesFiles, type Stmt } from '../src/domain/programming/lang';
 
 const run = promisify(execFile);
 const N = Number(process.argv[2] ?? 25);
@@ -221,6 +221,23 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
     const check = (x: Exercise['code'] & object): Check => { try { return { kind: 'exact', expected: interp(programOf(x)!.prog).out }; } catch (e) { if (e instanceof Uncaught) return { kind: 'uncaught', expected: e.out }; throw e; } };
     const fixed = ex.steps.find(st => st.code)?.code;
     if (fixed) EXTRA.push({ id: `${id}/corregido`, code: codeOf(fixed, n + 1), check: check(fixed) });
+    return { id, code: codeOf(ex.code, n), check: check(ex.code) };
+  }
+  // Mapas y conjuntos (0.78.0): en mp-final, el programa con el mapa impreso al final (clave: valor, de la menor a la
+  // mayor) debe dar la opción correcta; en mp-errors, como en li-errors (la clave que no está detiene el programa: C++
+  // out_of_range de at, Java NullPointerException, Python KeyError, Rust pánico), y también el corregido.
+  if (ex.type === 'mp-final' && ex.code && a.kind === 'choice') {
+    const p = programOf(ex.code)!.prog;
+    const full = { ...p, main: [...p.main, dfor('kf', 'vf', 'm', [print(false, { k: 'var', name: 'kf' }, ': ', { k: 'var', name: 'vf' }, ', ')]), print(true, '')] };
+    const out = interp(full).out;
+    const want = a.options.find(o => o.id === a.correct)!.label.replace(/[`{}]/g, '') + ', \n';
+    if (out !== want) throw new Error(`${id}: la opción correcta no es el mapa que queda: ${JSON.stringify(out)} / ${JSON.stringify(want)}`);
+    return { id, code: codeOf({ ...listingOf(full), noC: ex.code.noC }, n), check: { kind: 'exact', expected: out } };
+  }
+  if (ex.type === 'mp-errors' && ex.code) {
+    const check = (x: Exercise['code'] & object): Check => { try { return { kind: 'exact', expected: interp(programOf(x)!.prog).out }; } catch (e) { if (e instanceof Uncaught) return { kind: 'uncaught', expected: e.out }; throw e; } };
+    const fixed = ex.steps.find(st => st.code)?.code;
+    if (fixed) EXTRA.push({ id: `${id}/corregido`, code: codeOf(fixed, n + 1 + EXTRA.length), check: check(fixed) });
     return { id, code: codeOf(ex.code, n), check: check(ex.code) };
   }
   if (ex.type === 'pv-version' && ex.code) return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: interp(programOf(ex.code)!.prog).out } };

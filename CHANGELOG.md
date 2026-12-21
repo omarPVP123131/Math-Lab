@@ -6,6 +6,33 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.78.0] — 2026-12-20
+
+**Programación 3, Unidad 4: colecciones, segunda parte: mapas y conjuntos.** Un tema nuevo con tres tipos (290 tipos en 75 temas), que completa la unidad. Un mapa guarda parejas clave → valor, cada clave una sola vez, y un conjunto guarda valores sin repetir. Se usan las versiones ordenadas, para que la salida sea la misma en todos los lenguajes: `map` y `set` en C++, `TreeMap` y `TreeSet` en Java, `BTreeMap` y `BTreeSet` en Rust y, en Python, `dict` y `set` recorridos con `sorted`. La pestaña de C explica que allá se programa una tabla hash o un árbol.
+
+### Añadido
+
+- Tema *Colecciones: mapas y conjuntos* (`maps`), en la unidad *Colecciones*, después de las listas.
+- *Rastreo con mapas y conjuntos* (`mp-trace`): qué imprime un programa. Por nivel:
+  - básico: un conjunto creado con un valor repetido, al que se agrega uno que ya está y se le quita uno que no está, con su tamaño, si contiene un valor y su recorrido;
+  - normal: un mapa en el que se guarda otra vez en una clave (se reemplaza su valor), con el valor de una clave, el tamaño, si está una clave y el recorrido;
+  - intermedio: contar cuántas veces aparece cada valor de una lista (`m[x]++`);
+  - difícil: los repetidos de una lista con dos conjuntos, o la última posición de cada valor con un mapa.
+
+  Las trampas explican cuatro errores: recorrer en el orden en que se agregaron, que el conjunto guarde los repetidos, que guardar en una clave que ya está no la cambie y que contar ponga el valor en 1. La solución tiene una tabla con cada mapa o conjunto después de cada instrucción que lo cambia.
+- *¿Cómo queda el mapa?* (`mp-final`): elegir el mapa que queda después de guardar, reemplazar y quitar (básico), también contar claves que están y que no (normal), con valores tomados de otras claves (intermedio) y contando los valores de una lista (difícil). Los distractores salen de modelos de quien se equivoca: no reemplazar, una clave dos veces, quitar por valor, contar en 1, no agregar al contar una clave nueva, olvidar la última.
+- *Errores al contar con un mapa* (`mp-errors`): un programa que cuenta o suma por clave lee una clave que todavía no está (y se detiene), reemplaza el valor en vez de sumarle, o guarda la clave nueva con 0; o no tiene error. Contar los valores de una lista (básico), también sumar por grupo (normal e intermedio) y contar por el último dígito (difícil). La solución muestra el programa corregido.
+- **El intérprete tiene mapas y conjuntos de `int`:** guardar (reemplaza), contar, quitar, leer, preguntar si está, el tamaño y el `for` que recorre de la clave menor a la mayor. Leer una clave que no está detiene el programa (como una posición que no existe), y el paso a paso muestra el contenido de cada mapa y conjunto. No acepta cambiarlos mientras se recorren, quitar una clave que no está (`KeyError` en Python), ni imprimir directamente el valor de una clave que no está (Java imprimiría `null`). Las trampas (`coll`) son opciones del intérprete.
+- **Los listados:**
+  - C++: `map<int, int>`, `m[k] = x`, `m[k]++`, `m.at(k)`, `m.count(k) > 0`, `erase`, `for (auto [k, v] : m)`; `set<int> s = {...}`, `insert`;
+  - Java: `TreeMap<Integer, Integer>`, `put`, `getOrDefault`, `containsKey`, `for (int k : m.keySet())`; `TreeSet<Integer>`, `add`, `contains`;
+  - Python: `{}`, `m.get(k, 0) + 1`, `k in m`, `del m[k]`, `for k, v in sorted(m.items())`; `set()`, `add`, `discard`, `sorted(s)`;
+  - Rust: `BTreeMap<i32, i32>`, `insert`, `*m.entry(k).or_insert(0) += 1`, `m[&k]`, `contains_key`, `for (&k, &v) in &m`; `BTreeSet::from([...])`;
+  - C: su pestaña explica que no hay mapas ni conjuntos y muestra el programa en C++.
+- Formulario y glosario de *Colecciones: mapas y conjuntos*: el mapa, el conjunto, el orden de recorrido y la clave que no está.
+- La verificación con compiladores reales comprueba los programas con g++, Java, Python y rustc. Los que leen una clave que no está deben detenerse (`out_of_range` en C++, `NullPointerException` en Java, `KeyError` en Python, un pánico en Rust) después de imprimir lo mismo que el intérprete. En `mp-final`, el programa con el mapa impreso al final debe dar la opción correcta, y en `mp-errors` también se ejecuta el programa corregido.
+- Pruebas del intérprete, las trampas, los listados y los generadores (`prog3.test.ts`) y de la interfaz (`programacion3.spec.ts`).
+
 ## [0.77.0] — 2026-12-20
 
 **Programación 3, Unidad 4: colecciones, primera parte: listas.** Un tema nuevo con tres tipos (287 tipos en 74 temas). Una lista guarda valores en orden y crece o se encoge mientras el programa corre: `vector<int>` en C++, `ArrayList<Integer>` en Java, la lista de Python y `Vec<i32>` en Rust, todas clases genéricas de la biblioteca. La pestaña de C explica que allá se usa un arreglo con `realloc` o una lista enlazada.
@@ -35,7 +62,7 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ### Pendiente
 
-- Los mapas y los conjuntos (`map`, `HashMap`, `dict`, `set`) completan la unidad en la versión siguiente.
+- Los mapas y los conjuntos (`map`, `HashMap`, `dict`, `set`) completan la unidad en la versión siguiente (hecho en 0.78.0).
 
 ## [0.76.0] — 2026-12-20
 

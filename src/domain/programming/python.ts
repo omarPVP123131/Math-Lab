@@ -32,14 +32,14 @@ function prec(e: Expr): number {
   if (e.k === 'bin') return PP[e.op];
   if (e.k === 'not') return 3;
   if (e.k === 'neg' || (e.k === 'lit' && e.v.sign() < 0)) return 7;
-  if (e.k === 'peq' || e.k === 'pcmp') return 4;
+  if (e.k === 'peq' || e.k === 'pcmp' || e.k === 'dhas' || e.k === 'chas') return 4;
   return 9;
 }
 
 /** El operando `e` de un operador de precedencia `p`, con paréntesis si hace falta. Una comparación dentro de otra siempre los lleva (en Python se encadenarían). */
 function wrap(e: Expr, p: number, right: boolean): string {
   const s = py(e);
-  if (p === 4 && (isCmp(e) || e.k === 'peq' || e.k === 'pcmp')) return `(${s})`;
+  if (p === 4 && (isCmp(e) || e.k === 'peq' || e.k === 'pcmp' || e.k === 'dhas' || e.k === 'chas')) return `(${s})`;
   const q = prec(e);
   return q < p || (right && q === p && e.k === 'bin') ? `(${s})` : s;
 }
@@ -91,7 +91,11 @@ export function py(e: Expr): string {
     case 'len': case 'alen': return `len(${e.name})`;
     // Listas (0.77.0)
     case 'lget': return `${e.name}[${py(e.i)}]`;
-    case 'lsize': return `len(${e.name})`;
+    case 'lsize': case 'dsize': case 'csize': return `len(${e.name})`;
+    // Mapas y conjuntos (0.78.0): dict y set; m[k] lanza KeyError si la clave no está.
+    case 'dget': return `${e.name}[${py(e.key)}]`;
+    case 'dhas': return `${wrap(e.key, 5, false)} in ${e.name}`;
+    case 'chas': return `${wrap(e.e, 5, false)} in ${e.name}`;
     case 'fld': return fieldOf(e.o, e.f);
     case 'sval': return e.jcopy ? newObj(e.st, e.o) : oref(e.o);
     case 'sref': return oref(e.o);
@@ -186,6 +190,10 @@ function assigned(body: Stmt[], out = new Set<string>()): Set<string> {
     // (0.77.0) una lista que cambia de tamaño (su len() no es fijo) y la variable de un for de cada elemento
     if (s.k === 'ladd' || s.k === 'ldel') out.add(s.name);
     if (s.k === 'lfor') { out.add(s.x); assigned(s.body, out); }
+    // (0.78.0) un mapa o un conjunto que cambia de tamaño y las variables de sus for
+    if (s.k === 'dput' || s.k === 'dinc' || s.k === 'ddel' || s.k === 'cadd' || s.k === 'cdel') out.add(s.name);
+    if (s.k === 'cfor') { out.add(s.x); assigned(s.body, out); }
+    if (s.k === 'dfor') { out.add(s.kx); out.add(s.vx); assigned(s.body, out); }
     if (s.k === 'for') { if (s.init) assigned([s.init], out); if (s.upd) assigned([s.upd], out); assigned(s.body, out); }
     if (s.k === 'switch') s.cases.forEach(c => assigned(c.body, out));
     if (s.k === 'try') tryBodies(s).forEach(b => assigned(b, out));
@@ -196,7 +204,7 @@ function assigned(body: Stmt[], out = new Set<string>()): Set<string> {
 function stable(e: Expr, changed: Set<string>): boolean {
   switch (e.k) {
     case 'lit': case 'len': return true;
-    case 'var': case 'lsize': return !changed.has(e.name);
+    case 'var': case 'lsize': case 'dsize': case 'csize': return !changed.has(e.name);
     case 'neg': return stable(e.a, changed);
     case 'bin': return PP[e.op] >= 5 && stable(e.a, changed) && stable(e.b, changed);
     default: return false;
@@ -340,6 +348,17 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
     case 'ldel': return line(`del ${s.name}[${py(s.i)}]`);
     case 'lput': return line(`${s.name}[${py(s.i)}] = ${py(s.e)}`);
     case 'lfor': return [`${mkc(s)}${ind}for ${s.x} in ${s.name}:`, ...block(s.body, ind + I, { before: [], doWhile: false })];
+    // Mapas y conjuntos (0.78.0): un dict recorre sus claves en el orden en que se agregaron y un set en ningún
+    // orden fijo: sorted las da de menor a mayor, como map y set en C++, TreeMap y TreeSet en Java y BTreeMap en Rust.
+    case 'dnew': return line(`${s.name} = {}`);
+    case 'dput': return line(`${s.name}[${py(s.key)}] = ${py(s.e)}`);
+    case 'dinc': return line(`${s.name}[${py(s.key)}] = ${s.name}.get(${py(s.key)}, 0) + 1`);
+    case 'ddel': return line(`del ${s.name}[${py(s.key)}]`);
+    case 'dfor': return [`${mkc(s)}${ind}for ${s.kx}, ${s.vx} in sorted(${s.name}.items()):`, ...block(s.body, ind + I, { before: [], doWhile: false })];
+    case 'cnew': return line(`${s.name} = ${s.init.length ? `{${s.init.join(', ')}}` : 'set()'}`);
+    case 'cadd': return line(`${s.name}.add(${py(s.e)})`);
+    case 'cdel': return line(`${s.name}.discard(${py(s.e)})`);
+    case 'cfor': return [`${mkc(s)}${ind}for ${s.x} in sorted(${s.name}):`, ...block(s.body, ind + I, { before: [], doWhile: false })];
     case 'pdecl': return line(`${s.name} = ${s.init ? pyP(s.init) : 'None'}`);
     case 'pset': return line(`${s.name} = ${pyP(s.e)}`);
     case 'lset': return line(`${pyP(s.p)}.${s.f} = ${pyP(s.e)}`);

@@ -6869,6 +6869,68 @@ Respuesta: $\text{Se sale de la lista}$ · 4 pasos de solución · 2 pistas
 
 Respuesta: $\text{Se sale de la lista}$ · 4 pasos de solución · 2 pistas
 
+## Colecciones: mapas y conjuntos
+
+Notación del tema: [glosario](glosario.md#colecciones-mapas-y-conjuntos).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `mp-trace` | Rastreo con mapas y conjuntos | Salida de un programa (texto, línea por línea) |
+| `mp-final` | ¿Cómo queda el mapa? | Opción múltiple |
+| `mp-errors` | Errores al contar con un mapa | Opción múltiple |
+
+### Rastreo con mapas y conjuntos (`mp-trace`)
+
+Salida de programas con mapas y conjuntos ordenados (map y set, TreeMap y TreeSet, dict y set, BTreeMap y BTreeSet): un conjunto con repetidos que se recorre de menor a mayor (básico); un mapa en el que se guarda otra vez en una clave (normal); contar cuántas veces aparece cada valor (intermedio), y encontrar los repetidos o la última posición de cada valor (difícil).
+
+**Ejemplo, nivel Básico** — `mp-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{tam~=~4} \\ \texttt{tam~=~4} \\ \texttt{18~esta} \\ \texttt{15~18~24~46~}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mp-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{distintos:~4} \\ \texttt{repetidos:~3} \\ \texttt{1~16~23~}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### ¿Cómo queda el mapa? (`mp-final`)
+
+Elegir cómo queda un mapa después de guardar (si la clave ya está, se reemplaza su valor), quitar claves y contar: guardar y quitar (básico); también contar claves que están y que no (normal); valores tomados de otras claves (intermedio), y contar los valores de una lista (difícil).
+
+**Ejemplo, nivel Básico** — `mp-final/1/7`
+
+> ¿Cómo queda el mapa `m` al final del programa? (Se escribe como `{clave: valor, ...}`, de la clave menor a la mayor.)
+
+Respuesta: $\texttt{\{1: 15, 5: 12\}}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mp-final/4/7`
+
+> ¿Cómo queda el mapa `m` al final del programa? (Se escribe como `{clave: valor, ...}`, de la clave menor a la mayor.)
+
+Respuesta: $\texttt{\{3: 2, 11: 15\}}$ · 4 pasos de solución · 2 pistas
+
+### Errores al contar con un mapa (`mp-errors`)
+
+Identificar el error de un programa que cuenta o suma por clave con un mapa: lee una clave que todavía no está y se detiene, reemplaza el valor en vez de sumarle, o empieza la cuenta de una clave nueva en 0; o ver que no tiene: contar los valores de una lista (básico), también sumar por grupo (normal e intermedio) y contar por el último dígito (difícil).
+
+**Ejemplo, nivel Básico** — `mp-errors/1/7`
+
+> Este programa debería contar cuántas veces aparece cada valor de `v` e imprimir cada valor con su cuenta. ¿Qué error tiene?
+
+Respuesta: $\text{Lee una clave que no está}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `mp-errors/4/7`
+
+> Este programa debería sumar las cantidades de `a` de cada grupo (el grupo de `a[i]` es `g[i]`) e imprimir cada grupo con su suma. ¿Qué error tiene?
+
+Respuesta: $\text{Lee una clave que no está}$ · 4 pasos de solución · 2 pistas
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves
