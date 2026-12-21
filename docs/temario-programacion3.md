@@ -195,8 +195,46 @@ reemplazar, contar en 1. Todos los programas se comprueban con g++, Java, Python
 está, porque se detienen después de imprimir lo mismo que el intérprete. En `co-final`, el programa con el mapa impreso
 al final debe dar la opción correcta.
 
+### Unidad 5. Patrones de diseño (0.79.0)
+6. **Patrones de diseño** (`patterns`). Dos patrones básicos con las interfaces de la Unidad 1. Dos familias: la
+   interfaz `Descuento` (`aplica(precio)`, con `Porcentaje`, `Monto` y `Tope`) con la clase `Caja` (`cobra`, `cambia`,
+   `getTotal`) y la interfaz `Envio` (`costo(peso)`, con `Fijo`, `PorKilo` y `Minimo`) con la clase `Paqueteria`
+   (`envia`, `cambia`, `getCobrado`). La fábrica es `crea(tipo, x)`: con el código 1, 2 o cualquier otro crea un objeto de
+   una de las tres clases y lo regresa como la interfaz.
+   - *Rastreo con patrones* (`pt-trace`): la estrategia con un objeto (básico), con dos y `cambia` (normal), la fábrica
+     con dos o tres objetos, a veces con un código que no es 1 ni 2 (intermedio) y los dos patrones juntos (difícil). Las
+     trampas: que `cambia` no cambiara la estrategia, que el acumulado guardara solo lo último y la fábrica que crea
+     otra clase con cada código. La solución tiene la tabla de llamadas y el paso a paso, con el atributo que se
+     refiere al objeto (`caja.desc → b`).
+   - *¿Qué patrón usa?* (`pt-which`): estrategia, fábrica, los dos o ninguno (una función que recibe la interfaz y
+     llamadas directas); el básico no tiene «los dos». La solución explica qué parte del programa es cada patrón.
+   - *Errores con estrategia y fábrica* (`pt-errors`): el atributo de la estrategia es de una clase concreta, una
+     clase tiene el método pero no implementa la interfaz, el constructor no guarda la estrategia (básico, con
+     estrategia); la fábrica crea un objeto de la interfaz o lo que regresa se guarda en una variable de una clase
+     concreta (normal, con fábrica); o ninguno. Intermedio y difícil, con los dos patrones. La solución muestra el
+     programa corregido.
+
+| | Atributo de la estrategia | Guardarla | Fábrica | Crear y usar |
+|---|---|---|---|---|
+| C++ | `Descuento *desc;` | `desc = &d;` (parámetro `Descuento &d`) | `Descuento *crea(int tipo, int x)`, `return new Monto(x);` | `Descuento *a = crea(1, 20);` … `delete a;` (destructor virtual en la interfaz) |
+| Java | `private Descuento desc;` | `desc = d;` | `static Descuento crea(int tipo, int x)`, `return new Monto(x);` | `Descuento a = crea(1, 20);` |
+| Python | `self.__desc` | `self.__desc = d` | `def crea(tipo, x):`, `return Monto(x)` | `a = crea(1, 20)` |
+| Rust | `desc: &'a dyn Descuento` (`struct Caja<'a>`) | `Caja { total: 0, desc }`, `self.desc = otro;` | `fn crea(tipo: i32, x: i32) -> Box<dyn Descuento>`, `Box::new(Monto::new(x))` | `let a = crea(1, 20);`, `Caja::new(&*a)` |
+| C | — (un apuntador a función en una `struct`) | | | |
+
+El intérprete tiene atributos que se refieren a un objeto de otra clase (`refs`, con `refset`): llamar a un método por
+uno que todavía no tiene valor detiene el programa (`NullPointerException` en Java, `AttributeError` en Python; en C++,
+comportamiento no definido). Una función fábrica regresa un objeto nuevo (`retnew`) y la variable que lo guarda
+(`ofact`) es de la interfaz. Los errores de tipos (un objeto de una clase que no implementa la interfaz, el atributo o
+la variable de una clase concreta) no compilan en C++, Java ni Rust; Python no declara tipos («duck typing») y esos
+programas correrían, así que no tienen versión en Python y su pestaña lo explica. El constructor que no guarda la
+estrategia no tiene versión en Rust (todos los campos deben tener valor al crear la estructura), ni la fábrica que crea
+un objeto de la interfaz (un trait no tiene valores). Todos los programas se comprueban con g++ (con
+AddressSanitizer: cada `new` tiene su `delete`), Java, Python y rustc; los que no compilan, porque no compilan.
+
 ### Próximas unidades (orientación a objetos)
-- **Patrones de diseño:** los básicos (estrategia, fábrica, observador) con las interfaces de la Unidad 1.
+- **Patrón observador:** una lista de objetos de una interfaz a los que se les avisa; necesita listas de referencias a
+  objetos, que el intérprete todavía no tiene.
 
 ### Después (estructuras de datos avanzadas)
 - **Complejidad:** contar operaciones, notación O grande, comparar algoritmos.

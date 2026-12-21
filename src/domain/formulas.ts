@@ -483,6 +483,14 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Clave que no está', 'm.at(k) lanza out_of_range en C++ (m[k] no se detiene: agrega la clave con 0), m.get(k) regresa null en Java (y NullPointerException al usarlo como int), Python lanza KeyError y Rust entra en pánico. Antes de leer, se pregunta si está.'),
   ],
 
+  patterns: [
+    c('Estrategia', 'class Caja {\n    Descuento *desc;                 // Java: private Descuento desc;   Rust: desc: &\'a dyn Descuento\npublic:\n    Caja(Descuento &d) { desc = &d; }\n    void cambia(Descuento &otro) { desc = &otro; }\n    int cobra(int p) { return desc->aplica(p); }   // usa la version de la clase del objeto\n};'),
+    c('Fábrica', 'Descuento *crea(int tipo, int x) {          // Java: static Descuento crea(...)   Rust: -> Box<dyn Descuento>\n    if (tipo == 1) return new Porcentaje(x);  // Python: return Porcentaje(x)\n    return new Monto(x);\n}\nDescuento *a = crea(1, 20);   ...   delete a;  // C++: lo que se crea con new se borra con delete'),
+    t('Patrón estrategia', 'Una clase guarda en un atributo una referencia a un objeto de una interfaz y le pasa una parte de su trabajo. Cambiar el objeto (cambia(otro)) cambia la forma de hacer ese trabajo sin tocar la clase. El atributo debe ser de la interfaz, no de una clase concreta.'),
+    t('Patrón fábrica', 'Una función decide, con un código o un dato, de qué clase es el objeto que crea, y lo regresa como la interfaz. Quien la llama guarda el resultado en una variable de la interfaz y no menciona las clases concretas. No se pueden crear objetos de la interfaz misma.'),
+    t('Python y Rust', 'Python no declara tipos: le basta con que el objeto tenga el método («duck typing»), así que los errores de tipo de C++ y Java no aparecen. En Rust la referencia guardada lleva un tiempo de vida (Caja<\'a>) y la fábrica regresa Box<dyn Descuento> (el objeto en el heap, que se libera solo). C no tiene clases: usa apuntadores a función.'),
+  ],
+
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [
     t('Notas', 'Do = C, Re = D, Mi = E, Fa = F, Sol = G, La = A, Si = B. La octava cambia entre ⟪B⟫ y ⟪C⟫: ⟪B3⟫ → ⟪C4⟫. El Do central es ⟪C4⟫.'),

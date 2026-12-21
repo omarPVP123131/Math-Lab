@@ -36,7 +36,7 @@ import { outputTex } from '../src/domain/programming/shared';
 import { parseProgram } from '../src/domain/programming/parse';
 import { classMain, harness } from '../src/domain/programming/harness';
 import { nodeMakers } from '../src/domain/programming/writing/lib';
-import { emitProgram, fld, intBytes, InvalidProgram, dfor, lfor, listingOf, optr, print, programOf, pyVersion, rsVersion, run as interp, Uncaught, usesFiles, type Stmt } from '../src/domain/programming/lang';
+import { emitProgram, fld, intBytes, InvalidProgram, ObjError, dfor, lfor, listingOf, optr, print, programOf, pyVersion, rsVersion, run as interp, Uncaught, usesFiles, type Stmt } from '../src/domain/programming/lang';
 
 const run = promisify(execFile);
 const N = Number(process.argv[2] ?? 25);
@@ -239,6 +239,23 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
     const fixed = ex.steps.find(st => st.code)?.code;
     if (fixed) EXTRA.push({ id: `${id}/corregido`, code: codeOf(fixed, n + 1 + EXTRA.length), check: check(fixed) });
     return { id, code: codeOf(ex.code, n), check: check(ex.code) };
+  }
+  // Patrones de diseño (0.79.0): en pt-which, el programa imprime lo que dice el intérprete; en pt-errors, el que no tiene
+  // error también, y el corregido de la solución. Un error de tipos (una clase que no implementa la interfaz, el atributo
+  // de una clase concreta, lo que regresa la fábrica en una variable de una clase concreta) o crear un objeto de la
+  // interfaz no compila en C++, Java ni Rust (Python, sin tipos, no tiene esa versión; un objeto de la interfaz lo
+  // detiene). La estrategia que no se guardó solo se compila (en C++ el comportamiento no está definido).
+  if (ex.type === 'pt-which' && ex.code) return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: interp(programOf(ex.code)!.prog).out } };
+  if (ex.type === 'pt-errors' && ex.code) {
+    const prog = programOf(ex.code)!.prog;
+    let out: string | null = null, err: unknown = null;
+    try { out = interp(prog).out; } catch (e) { err = e; }
+    if (out !== null) return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: out } };
+    const fixed = ex.steps.find(st => st.code)!.code!;
+    EXTRA.push({ id: `${id}/corregido`, code: codeOf(fixed, n + 1 + EXTRA.length), check: { kind: 'exact', expected: interp(programOf(fixed)!.prog).out } });
+    if (err instanceof ObjError && err.kind === 'unset') return { id, code: codeOf(ex.code, n), check: { kind: 'compile' } };
+    const { java, ...rest } = codeOf(ex.code, n);
+    return { id, code: { ...rest, ...(java !== undefined ? { javaFails: java } : {}) }, check: { kind: 'fails' } };
   }
   if (ex.type === 'pv-version' && ex.code) return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: interp(programOf(ex.code)!.prog).out } };
   // Estado de los objetos (0.68.0): el mismo programa, con impresiones al final de todos los atributos de cada

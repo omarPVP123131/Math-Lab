@@ -14,6 +14,9 @@
 // Mapas y conjuntos (0.78.0): map / TreeMap / dict / BTreeMap y set / TreeSet / set / BTreeSet en el intérprete (claves
 // únicas, se recorren de menor a mayor, la clave que no está detiene el programa, no se cambian mientras se recorren),
 // las trampas (orden de llegada, repetidos, no reemplazar, contar en 1), los listados y co-trace, co-final y co-errors.
+// Patrones de diseño (0.79.0): estrategia (un atributo que se refiere a un objeto de la interfaz, cambia) y fábrica (una
+// función que regresa un objeto nuevo como la interfaz) en el intérprete y en los cinco listados, y pt-trace, pt-which y
+// pt-errors (el programa con error falla en el intérprete y el bueno no; Python sin los errores de tipos).
 import { bin, decl, fld, fn, fset, isAbstract, listingOf, mcall, missingAbs, obj, ObjError, oself, oset, osuper, mexec, print, rarr, relem, ret, rref, run, sref, type Program, type Stmt, type StructDef } from '../src/domain/programming/lang';
 import { k, loop } from '../src/domain/programming/structs/lib';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
@@ -32,6 +35,9 @@ import { ladd, ldel, lfor, lget, list, lput, lsize, RANGE } from '../src/domain/
 import { _test as _li } from '../src/domain/prog3/lists';
 import { cadd, cdel, cfor, chas, cnew, csize, ddel, dfor, dget, dhas, dinc, dnew, dput, dsize } from '../src/domain/programming/lang';
 import { _test as _mp } from '../src/domain/prog3/maps';
+import { _test as _pt } from '../src/domain/prog3/patterns';
+import { Rng } from '../src/domain/rng';
+import { TypeMismatch } from '../src/domain/programming/lang';
 
 let fails = 0, checks = 0;
 const ok = (c: unknown, name: string, detail?: unknown) => { checks++; if (!c) { fails++; console.log('FALLO', name, detail === undefined ? '' : JSON.stringify(detail, (_, x) => typeof x === 'bigint' ? String(x) : x)); } };
@@ -40,9 +46,9 @@ const v = (name: string) => ({ k: 'var', name } as const);
 
 // ── La materia ──
 ok(AREA_LABEL.prog3 === 'Programación 3' && AREA_SLUG.prog3 === 'programacion-3', 'nombre y dirección de Programación 3');
-ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists', 'maps']), 'temas de Programación 3');
+ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns']), 'temas de Programación 3');
 ok(AREA_UNITS.prog3.flatMap(u => u.topics).join() === AREA_TOPICS.prog3.join(), 'las unidades cubren los temas');
-ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,co-trace,co-final,co-errors', 'tipos de Programación 3 en orden');
+ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,co-trace,co-final,co-errors,pt-trace,pt-which,pt-errors', 'tipos de Programación 3 en orden');
 
 // ── Intérprete ──
 const S = oself('f');
@@ -433,6 +439,75 @@ for (const id of ['co-trace', 'co-final', 'co-errors']) {
     }
   }
   if (id === 'co-errors') ok(answers.size === 4, 'co-errors: los cuatro errores', [...answers]);
+}
+
+// ── Patrones de diseño (0.79.0) ──
+{
+  const F = _pt.FAMS[0];
+  const tries = (f: () => unknown) => { try { f(); return null; } catch (e) { return e; } };
+  // Una escena de cada clase, con el programa bueno y los que tienen error.
+  for (const kind of ['strategy', 'factory', 'both'] as const) {
+    let sc: ReturnType<typeof _pt.scene> | null = null;
+    for (let s = 1; s < 50 && !sc; s++) sc = _pt.scene(new Rng(s), F, kind, { n: 2, calls: 2, sets: 1 }) ?? null;
+    if (!sc) { ok(false, `patrones: escena ${kind}`); continue; }
+    const good = _pt.progOf(sc);
+    ok(tries(() => run(good)) === null, `patrones ${kind}: el programa bueno corre`);
+    const l = listingOf(good);
+    ok(l.cpp && l.java && !l.noPy && !l.noRs, `patrones ${kind}: listados en C++, Java, Python y Rust`, { noPy: l.noPy, noRs: l.noRs });
+    if (kind !== 'factory') {
+      const e = tries(() => run(_pt.progOf(sc!, { noSet: true })));
+      ok(e instanceof ObjError && e.kind === 'unset', `patrones ${kind}: usar la estrategia antes de guardarla`, String(e));
+      ok(/class Caja|class Paqueteria/.test(l.cpp) && /->/.test(l.cpp) && /&'a dyn/.test(l.rs ?? ''), `patrones ${kind}: atributo apuntador en C++ y &'a dyn en Rust`);
+    }
+    if (kind !== 'strategy') {
+      ok(/delete \w+;/.test(l.cpp) && /virtual ~\w+\(\) \{\}/.test(l.cpp) && /Box<dyn \w+>/.test(l.rs ?? ''), `patrones ${kind}: delete y destructor virtual en C++, Box<dyn> en Rust`);
+      const e = tries(() => run(_pt.progOf(sc!, { swap: [0, F.iface] })));
+      ok(e instanceof ObjError && e.kind === 'abstract', `patrones ${kind}: la fábrica no crea objetos de la interfaz`, String(e));
+      const x = sc.main.find(st => st.k === 'ofact') as Stmt & { name: string };
+      const kid = sc.objs.find(o => o.n === x.name)!.K.st;
+      const vc = _pt.progOf(sc, { main: sc.main.map(st => (st === x ? { ...st, st: kid } : st)) });
+      ok(tries(() => run(vc)) instanceof TypeMismatch, `patrones ${kind}: lo que regresa la fábrica no va en una variable de una clase concreta`);
+      ok(!!listingOf(vc).noPy && !!listingOf(vc).rs, `patrones ${kind}: error de tipos sin versión en Python, con la de Rust`);
+    }
+    const ni = tries(() => run(_pt.progOf(sc!, { noImpl: sc!.objs[0].K.st })));
+    ok(ni instanceof TypeMismatch, `patrones ${kind}: una clase que no implementa la interfaz`, String(ni));
+  }
+}
+for (const id of ['pt-trace', 'pt-which', 'pt-errors']) {
+  const answers = new Set<string>();
+  for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= N; s++) {
+    const ex = makeExercise(id, d, s);
+    const tag = `${id}/${d}/${s}`;
+    ok(ex.code && ex.code.noC && ex.code.c === ex.code.cpp && /apuntador a función/.test(ex.code.noC), `${tag}: la pestaña de C explica y muestra C++`);
+    ok(ex.code?.java !== undefined, `${tag}: versión en Java`);
+    if (id !== 'pt-errors') ok(ex.code?.py !== undefined && ex.code?.rs !== undefined, `${tag}: versiones en Python y Rust`, { noPy: ex.code?.noPy, noRs: ex.code?.noRs });
+    for (const lang of ['cpp', 'java', 'py', 'rs'] as const) ok(!/[^\x00-\x7f]/.test((ex.code?.[lang] ?? '').replace(/[\x01-\x04][0-9]*[\x01-\x04]/g, '')), `${tag}: ${lang} en ASCII`);
+    ok(ex.steps.length > 0, `${tag}: solución`);
+    const a = ex.answer;
+    if (id === 'pt-trace') {
+      ok(a.kind === 'output' && a.expected === run(programOf(ex.code!)!.prog).out.replace(/\n+$/, ''), `${tag}: la salida es la del intérprete`);
+      ok(ex.steps.some(st => st.exec), `${tag}: paso a paso`);
+      if (d >= 2) ok((a.kind === 'output' && a.traps?.length) || 0, `${tag}: con trampas`);
+      continue;
+    }
+    if (a.kind !== 'choice') { ok(false, `${tag}: opción múltiple`); continue; }
+    ok(a.options.length >= 3 && new Set(a.options.map(o => o.label)).size === a.options.length, `${tag}: opciones distintas`);
+    const right = a.options.find(o => o.id === a.correct)!;
+    answers.add(right.label.replace(/`[^`]*`/g, '#').slice(0, 18));
+    const prog = programOf(ex.code!)!.prog;
+    if (id === 'pt-which') {
+      const strat = (prog.structs ?? []).some(x => x.refs?.length), fact = prog.funcs.some(f => f.ret === 'O');
+      const want = strat && fact ? /^Los dos/ : strat ? /^Estrategia/ : fact ? /^Fábrica/ : /^Ninguno/;
+      ok(want.test(right.label), `${tag}: el patrón que usa`, right.label);
+    } else {
+      let fine = true;
+      try { run(prog); } catch { fine = false; }
+      ok(fine === /^No tiene errores/.test(right.label), `${tag}: falla si y solo si tiene error`, right.label);
+      if (!fine) ok(ex.steps.some(st => st.code), `${tag}: el programa corregido`);
+    }
+  }
+  if (id === 'pt-which') ok(answers.size === 4, 'pt-which: los cuatro casos', [...answers]);
+  if (id === 'pt-errors') ok(answers.size === 6, 'pt-errors: los seis casos', [...answers]);
 }
 
 console.log(`prog3: ${checks - fails}/${checks} comprobaciones`);

@@ -124,7 +124,11 @@ export type PExpr =
  * método, es la llamada a su constructor (la lista de inicialización en C++, super(…) en Java, super().__init__(…) en
  * Python), que va como primera instrucción del constructor de la clase hija.
  */
-export interface ORef { obj: string; i?: Expr; via?: 'ptr' | 'self' | 'ref' | 'super' }
+/**
+ * `via: 'attr'` (0.79.0): el objeto al que se refiere un atributo del objeto del método (`refs`): this->d en C++,
+ * this.d o d en Java, self.__d en Python, self.d en Rust. `obj` es el nombre del atributo.
+ */
+export interface ORef { obj: string; i?: Expr; via?: 'ptr' | 'self' | 'ref' | 'super' | 'attr' }
 /**
  * Estructura con campos int. En C es un struct y sus métodos son funciones que reciben un apuntador
  * (`self`, como `struct Cuenta *c`); en C++, un struct (o una clase con todo público, si `cls`) con funciones
@@ -151,7 +155,13 @@ export interface StructDef { name: string; fields: string[]; methods?: Func[]; c
    * Python, una clase de `ABC`; en Rust, un trait (`impl Figura for Cuadrado`). Una clase con algún método abstracto
    * sin implementar (propio o heredado) es abstracta: no se pueden crear sus objetos.
    */
-  iface?: boolean }
+  iface?: boolean;
+  /**
+   * Atributos que se refieren a un objeto (Programación 3, 0.79.0), privados y después de los int: Descuento *d; en
+   * C++, Descuento d; en Java, self.__d en Python, d: &'a dyn Descuento en Rust. Se les da valor con refset (con un
+   * parámetro por referencia del constructor o de un método) y sus métodos se llaman con oattr(nombre).
+   */
+  refs?: { name: string; st: string }[] }
 
 export type AsgOp = '=' | '+=' | '-=' | '*=' | '/=' | '%=';
 export type Stmt =
@@ -231,6 +241,19 @@ export type Stmt =
    * relem(cs, i).
    */
   | { k: 'rarr'; st: string; name: string; to: string[] }
+  /** (0.79.0) refset: dentro de un método o del constructor, el atributo `f` (de refs) se refiere al objeto `to` (un parámetro S&). */
+  | { k: 'refset'; f: string; to: string }
+  /**
+   * (0.79.0) En una función fábrica (ret 'O'): crea un objeto de la clase `st` y lo regresa. return new Cuadrado(x);
+   * en C++ y Java, return Cuadrado(x) en Python, return Box::new(Cuadrado::new(x)); en Rust.
+   */
+  | { k: 'retnew'; st: string; args: Expr[] }
+  /**
+   * (0.79.0) Variable de la clase `st` (una interfaz) con el objeto que regresa la función fábrica `f`: Figura *x =
+   * crea(1, 3); en C++ (y delete x; al final de main), Figura x = crea(1, 3); en Java, x = crea(1, 3) en Python,
+   * let x = crea(1, 3); en Rust (un Box<dyn Figura>). Se usa con rref(x).
+   */
+  | { k: 'ofact'; st: string; name: string; f: string; args: Expr[] }
   /** Programación 2: struct Nodo *p = …; (Nodo *p en C++, Nodo p en Java, p = … en Python) */
   | { k: 'pdecl'; st: string; name: string; init?: PExpr }
   /** p = …; (otro apuntador, NULL, un nodo nuevo, p->sig) */
@@ -354,7 +377,7 @@ export interface Param { t: ParamTy; name: string; cols?: number; st?: string }
  * `static <T extends Comparable<T>>` en Java y `fn f<T: PartialOrd + Copy>` en Rust (Python no escribe tipos). Al
  * llamarla, T toma el tipo de los argumentos (todos los de tipo T deben ser del mismo).
  */
-export interface Func { name: string; ret: TyG | 'void' | 'P'; rst?: string; params: Param[]; body: Stmt[]; abs?: boolean; tp?: boolean }
+export interface Func { name: string; /** 'O' (0.79.0): regresa un objeto nuevo de una clase hija de `rst` (una fábrica) */ ret: TyG | 'void' | 'P' | 'O'; rst?: string; params: Param[]; body: Stmt[]; abs?: boolean; tp?: boolean }
 /** Programa con funciones, que se escriben antes de main (en C, cada una después de las que llama). */
 export interface Program { funcs: Func[]; main: Stmt[]; structs?: StructDef[]; /** clases de excepción (0.75.0) */ excs?: ExcDef[] }
 
@@ -554,6 +577,13 @@ export const oset = (st: string, name: string, to: string | null, decl = true): 
 /** Arreglo de referencias (0.72.0) y uno de sus elementos: cs[i]->m() en C++, cs[i].m() en Java y Python. */
 export const rarr = (st: string, name: string, to: string[]): Stmt => ({ k: 'rarr', st, name, to });
 export const relem = (name: string, i: Expr): ORef => ({ obj: name, i, via: 'ref' });
+/** (0.79.0) Atributos que se refieren a objetos y funciones fábrica. */
+export const oattr = (name: string): ORef => ({ obj: name, via: 'attr' });
+export const refset = (f: string, to: string): Stmt => ({ k: 'refset', f, to });
+export const retnew = (st: string, ...args: Expr[]): Stmt => ({ k: 'retnew', st, args });
+export const ofact = (st: string, name: string, f: string, ...args: Expr[]): Stmt => ({ k: 'ofact', st, name, f, args });
+/** La declaración del atributo `f` que se refiere a un objeto, en la clase `st` o en una de sus bases. */
+export const refOf = (st: string, f: string, structs: ReadonlyMap<string, StructDef>) => chainOf(st, structs).flatMap(d => d.refs ?? []).find(x => x.name === f);
 export const fld = (o: ORef | string, f: string): Expr => ({ k: 'fld', o: typeof o === 'string' ? obj(o) : o, f });
 export const sval = (o: ORef | string, st: string, jcopy: boolean): Expr => ({ k: 'sval', o: typeof o === 'string' ? obj(o) : o, st, jcopy });
 export const sref = (o: ORef | string): Expr => ({ k: 'sref', o: typeof o === 'string' ? obj(o) : o });
@@ -744,6 +774,8 @@ function mcallCode(o: ORef, m: string, args: Expr[], lang: Lang): string {
     if (lang === 'cpp' || lang === 'c') return `${o.obj}${m === o.obj ? '' : `::${m}`}(${as.join(', ')})`;
     return `super${m === o.obj ? '' : `.${m}`}(${as.join(', ')})`;
   }
+  // (0.79.0) El objeto de un atributo: d->aplica(p) en C++ (this->d si un parámetro se llama igual), d.aplica(p) en Java.
+  if (o.via === 'attr') return lang === 'java' ? `${SHADOW.has(o.obj) ? 'this.' : ''}${o.obj}.${m}(${as.join(', ')})` : `${lang === 'c' ? 'self->' : SHADOW.has(o.obj) ? 'this->' : ''}${o.obj}->${m}(${[...(lang === 'c' ? [o.obj] : []), ...as].join(', ')})`;
   if (lang === 'c') return `${m}(${[refArg(o, lang), ...as].join(', ')})`;
   if (o.via === 'self') return `${m}(${as.join(', ')})`;
   if (o.via === 'ref' && lang === 'cpp') return `${orefCode(o, lang)}->${m}(${as.join(', ')})`;
@@ -984,6 +1016,10 @@ const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
     case 'break': return 'break;';
     case 'continue': return 'continue;';
     case 'ret': return s.e ? `return ${code(s.e, lang)};` : 'return;';
+    // (0.79.0) Atributos que se refieren a objetos y fábricas. (C no tiene clases: su pestaña repite el programa en C++.)
+    case 'refset': return lang === 'java' ? `${SHADOW.has(s.f) ? 'this.' : ''}${s.f} = ${s.to};` : `${lang === 'c' ? 'self->' : SHADOW.has(s.f) ? 'this->' : ''}${s.f} = ${lang === 'c' ? '' : '&'}${s.to};`;
+    case 'retnew': return lang === 'c' ? 'return NULL;' : `return new ${s.st}(${s.args.map(a => code(a, lang)).join(', ')});`;
+    case 'ofact': return `${lang === 'c' ? 'struct ' : ''}${s.st}${lang === 'java' ? ' ' : ' *'}${s.name} = ${s.f}(${s.args.map(a => code(a, lang)).join(', ')});`;
     case 'exec': return `${s.f}(${s.args.map(a => code(a, lang)).join(', ')});`;
     // Excepciones (0.75.0). C no las tiene: su pestaña repite el programa en C++ (dropC).
     case 'throw': return lang === 'java' ? `throw new ${s.ex}();` : `throw ${s.ex}();`;
@@ -1132,6 +1168,7 @@ export function emitProgram(p: Program, lang: Lang): string {
   STRUCTS = new Map((p.structs ?? []).map(d => [d.name, d]));
   STRV = strVars(p);
   BINH = new Map();
+  VDTOR = p.funcs.some(f => f.ret === 'O');
   const walkOpen = (x: unknown): void => { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) { x.forEach(walkOpen); return; } const o = x as Record<string, unknown>; if (o.k === 'fopen') BINH.set(o.h as string, o.mode as FMode); Object.values(o).forEach(walkOpen); };
   walkOpen(p);
   if (lang === 'java' && usesBinary(p)) return '';
@@ -1147,7 +1184,7 @@ export function emitProgram(p: Program, lang: Lang): string {
   const files = usesFiles(p), ioFns = lang === 'java' && files ? fileFuncs(p) : new Set<string>();
   const funcs = p.funcs.flatMap(f => {
     const params = f.params.length ? f.params.map(pt).join(', ') : lang === 'c' ? 'void' : '';
-    const rt = f.ret === 'P' ? ptrType(f.rst!, lang) : `${f.ret} `;
+    const rt = f.ret === 'P' ? ptrType(f.rst!, lang) : f.ret === 'O' ? `${lang === 'c' ? 'struct ' : ''}${f.rst}${lang === 'java' ? ' ' : ' *'}` : `${f.ret} `;
     // Función genérica (0.76.0): template <typename T> en el renglón de antes (C++), <T extends Comparable<T>> en Java.
     const head = `${mk(f)}${lang === 'java' ? `    static ${f.tp ? '<T extends Comparable<T>> ' : ''}` : ''}${rt}${f.name}(${params})${ioFns.has(f.name) ? ' throws IOException' : ''} {`;
     TV = f.tp ? tVars(f) : new Set();
@@ -1186,7 +1223,9 @@ export function emitProgram(p: Program, lang: Lang): string {
   const usesStr = [...p.funcs.map(f => f.body), p.main].some(b => hasStmt(b, 'str')) || p.funcs.some(f => f.params.some(x => x.t === 'string'));
   const usesLen = lenUse(p).any;
   const head = lang === 'c' ? ['#include <stdio.h>', ...(usesHeap(p) ? ['#include <stdlib.h>'] : []), ...(usesLen || usesKinds(p, ['scmp', 'sset']) ? ['#include <string.h>'] : []), ''] : ['#include <iostream>', ...(excs.length ? ['#include <exception>'] : []), ...(files ? ['#include <fstream>'] : []), ...(usesStr ? ['#include <string>'] : []), ...(usesKinds(p, ['list']) ? ['#include <vector>'] : []), ...(usesKinds(p, ['dnew']) ? ['#include <map>'] : []), ...(usesKinds(p, ['cnew']) ? ['#include <set>'] : []), 'using namespace std;', ''];
-  return [...head, ...excs, ...structs, ...funcs, lang === 'c' ? 'int main(void) {' : 'int main() {', ...block(p.main, lang, env, '    '), '    return 0;', '}'].join('\n');
+  // (0.79.0) Lo que crea una fábrica con new se libera con delete al final de main.
+  const dels = lang === 'cpp' ? p.main.flatMap(x => (x.k === 'ofact' ? [`    delete ${x.name};`] : [])) : [];
+  return [...head, ...excs, ...structs, ...funcs, lang === 'c' ? 'int main(void) {' : 'int main() {', ...block(p.main, lang, env, '    '), ...dels, '    return 0;', '}'].join('\n');
 }
 
 /** Posición i de una lista en C++ (0.77.0): v.begin() + i. */
@@ -1194,6 +1233,8 @@ const posOf = (name: string, i: Expr, lang: Lang) => (i.k === 'lit' && i.v.isZer
 /** ¿Alguna lista empieza con valores? (Java los escribe con List.of) */
 const hasInit = (x: unknown): boolean => !!x && typeof x === 'object' && (Array.isArray(x) ? x.some(hasInit) : (((x as { k?: string }).k === 'list' || (x as { k?: string }).k === 'cnew') && (x as { init: number[] }).init.length > 0) || Object.values(x).some(hasInit));
 
+/** (0.79.0) Con una fábrica, los objetos se borran con delete desde un apuntador a la base: en C++ la base necesita un destructor virtual. */
+let VDTOR = false;
 /** Definición de una estructura (y sus métodos) en un lenguaje. */
 function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates = false): string[] {
   if (d.links) return nodeLines(d, lang, creates);
@@ -1214,7 +1255,7 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates
     const protos = later ? [...ms.map(f => `${f.ret} ${f.name}(struct ${d.name} *${self}${f.params.length ? ', ' + params(f) : ''});`), ''] : [];
     // Atributos privados (0.69.0): C no los tiene.
     const note = d.priv ? [`// C no tiene private: ${d.fields.length > 1 ? 'los campos' : 'el campo'} ${d.fields.join(', ')} se puede${d.fields.length > 1 ? 'n' : ''} usar desde cualquier funcion;`, '// solo por costumbre se usan las funciones get y set.'] : [];
-    return [...note, `struct ${d.name} {`, ...d.fields.map(f => `    int ${f};`), '};', '', ...protos, ...init, ...fns];
+    return [...note, `struct ${d.name} {`, ...d.fields.map(f => `    int ${f};`), ...(d.refs ?? []).map(x => `    struct ${x.st} *${x.name};`), '};', '', ...protos, ...init, ...fns];
   }
   // Herencia (0.71.0): la clase base, los campos propios y, por método, si redefine el de una base o si una hija lo redefine.
   const own = ownFields(d, STRUCTS);
@@ -1225,6 +1266,7 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates
   const hides = (f: Func) => !!firstDef(f);
   const overridden = (f: Func) => !d.nv?.includes(f.name) && kids.some(x => (x.methods ?? []).some(m => m.name === f.name));
   const hier = !!d.base || kids.length > 0 || !!d.prot || !!d.iface || ms.some(m => m.abs);
+  if (d.refs?.length && (hier || !d.priv)) throw new Error(`${d.name}: una clase con atributos que se refieren a objetos es privada y sin herencia`);
   if (lang === 'cpp' && hier) {
     // El constructor de la base va en la lista de inicialización, en su propio renglón.
     const sup = d.ctor?.body[0];
@@ -1237,7 +1279,8 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates
       : ['', `${mk(f)}    ${overridden(f) && !hides(f) ? 'virtual ' : ''}${f.ret} ${f.name}(${params(f)})${overrides(f) ? ' override' : ''} {`, ...body(f, '        '), '    }']));
     const sec = d.priv ? 'private:' : d.prot ? 'protected:' : 'public:';
     const fieldsPart = own.length ? [sec, ...own.map(f => `    int ${f};`), ''] : [];
-    const rest = [...ctor, ...fns].slice(1);
+    const dtor = VDTOR && !d.base ? ['', `    virtual ~${d.name}() {}`] : [];
+    const rest = [...dtor, ...ctor, ...fns].slice(1);
     return [`class ${d.name}${d.base ? ` : public ${d.base}` : ''} {`, ...(sec === 'public:' ? ['public:', ...own.map(f => `    int ${f};`), ...(own.length ? [''] : []), ...rest] : [...fieldsPart, 'public:', ...rest]), '};', ''];
   }
   if (lang === 'java' && hier) {
@@ -1256,14 +1299,14 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates
     const ctor = d.ctor ? ['', `${mk(d.ctor)}    ${d.name}(${params(d.ctor)}) {`, ...body(d.ctor, '        '), '    }'] : [];
     const fns = ms.flatMap(f => ['', `${mk(f)}    ${f.ret} ${f.name}(${params(f)}) {`, ...body(f, '        '), '    }']);
     // Atributos privados (0.69.0): primero private: con los atributos y después public: con el constructor y los métodos.
-    if (d.priv) return [`class ${d.name} {`, 'private:', ...d.fields.map(f => `    int ${f};`), '', 'public:', ...[...ctor, ...fns].slice(1), '};', ''];
+    if (d.priv) return [`class ${d.name} {`, 'private:', ...d.fields.map(f => `    int ${f};`), ...(d.refs ?? []).map(x => `    ${x.st} *${x.name};`), '', 'public:', ...[...ctor, ...fns].slice(1), '};', ''];
     return [`${d.cls ? 'class' : 'struct'} ${d.name} {`, ...(d.cls ? ['public:'] : []), ...d.fields.map(f => `    int ${f};`), ...ctor, ...fns, '};', ''];
   }
   // Atributos privados (0.69.0): la clase va fuera de Main (dentro, Main podría usar sus atributos privados).
   if (d.priv) {
     const pc = d.ctor ? [`${mk(d.ctor)}    public ${d.name}(${params(d.ctor)}) {`, ...body(d.ctor, '        '), '    }'] : [];
     const pf = ms.flatMap(f => ['', `${mk(f)}    public ${f.ret} ${f.name}(${params(f)}) {`, ...body(f, '        '), '    }']);
-    return [`class ${d.name} {`, ...d.fields.map(f => `    private int ${f};`), '', ...pc, ...(pc.length ? pf : pf.slice(1)), '}', ''];
+    return [`class ${d.name} {`, ...d.fields.map(f => `    private int ${f};`), ...(d.refs ?? []).map(x => `    private ${x.st} ${x.name};`), '', ...pc, ...(pc.length ? pf : pf.slice(1)), '}', ''];
   }
   const ctor = d.ctor ? [`${mk(d.ctor)}        ${d.name}(${params(d.ctor)}) {`, ...body(d.ctor, '            '), '        }']
     : [`        ${d.name}(${d.fields.map(f => `int ${f}`).join(', ')}) {`, ...d.fields.map(f => `            this.${f} = ${f};`), '        }'];
@@ -1338,6 +1381,8 @@ export function pyVersion(p: Program, full: boolean, opts: RunOptions = {}): { p
   try { run(p, { ...opts, pyCheck: true }); } catch (e) {
     // Errores de memoria a propósito (Programación 2, dm-errors): el enunciado explica qué pasa en Python.
     if (e instanceof HeapError || e instanceof ObjError || e instanceof Uncaught) return { py: text };
+    // (0.79.0) Un error de tipos: Python no declara tipos, y el programa correría.
+    if (e instanceof TypeMismatch) return { noPy: 'Este programa no tiene versión en Python: Python no declara tipos (le basta con que el objeto tenga el método), así que este error no existe ahí y el programa sí correría.' };
     // (0.75.0, ex-errors) Un catch que nunca se usa: Python lo acepta (usa el primero que coincide).
     if (e instanceof InvalidProgram && /nunca se usa/.test(e.message)) return { py: text };
     // (0.76.0) Una función genérica llamada con argumentos de dos tipos: Python no revisa tipos y la ejecuta.
@@ -1367,6 +1412,8 @@ export function rsVersion(p: Program, full: boolean, opts: RunOptions = {}): { r
     if (e instanceof InvalidProgram && /T no puede ser/.test(e.message)) return { rs: text };
     // (0.77.0) Una posición que no existe en una lista: en Rust el programa se detiene con un pánico.
     if (e instanceof Uncaught && e.ex === RANGE) return { rs: text };
+    // (0.79.0) Un objeto de otra clase donde se pide una interfaz: en Rust tampoco compila.
+    if (e instanceof TypeMismatch) return { rs: text };
     return { noRs: 'Este programa no tiene versión en Rust: el ejercicio trata un comportamiento propio de C, C++ y Java.' };
   }
   return { rs: text };
@@ -1431,6 +1478,11 @@ export interface CallRow { depth: number; f: string; args: (Val | string)[]; ret
   /** (0.75.0) la excepción con que terminó la llamada, si no regresó */
   thrown?: string }
 export class InvalidProgram extends Error {}
+/**
+ * (0.79.0) Un objeto de una clase que no es la que se pide (no compila en C++, Java ni Rust). Python no declara tipos:
+ * ahí el programa correría, así que no tiene versión en Python; la de Rust muestra el error.
+ */
+export class TypeMismatch extends InvalidProgram {}
 /** (0.75.0) Una excepción lanzada con throw mientras busca quién la atrape (solo dentro del intérprete). */
 class Thrown { constructor(readonly ex: string, readonly why?: string) {} }
 /** (0.77.0) La «excepción» de usar una posición que no existe en una lista: v.at(i) (out_of_range), v.get(i) (IndexOutOfBoundsException), IndexError, pánico en Rust. */
@@ -1603,6 +1655,12 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   const unsetF = new WeakMap<Q[], Set<number>>();
   // Herencia (0.71.0): la clase con que se creó cada objeto, para buscar sus métodos (enlace dinámico).
   const rtype = new WeakMap<Q[], string>();
+  /** (0.79.0) Los atributos de cada objeto que se refieren a otros objetos (refs). */
+  const attrs = new WeakMap<Q[], Map<string, Q[]>>();
+  /** (0.79.0) El objeto que acaba de crear una fábrica con retnew (lo toma callFn al terminar). */
+  let made: Q[] | null = null;
+  /** (0.79.0) El objeto que regresó la última llamada a una fábrica (lo toma ofact). */
+  let factOut: Q[] | null = null;
   const NULLOBJ: Q[] = [];
   // Listas (0.77.0): se guardan en arrs como los arreglos; estas son las que son listas y las que recorre un for de
   // cada elemento (dentro de él no cambian: en Java sería ConcurrentModificationException y en Rust no compila).
@@ -1878,6 +1936,14 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       if (stOf(self!.st).base !== o.obj) bad(`${o.obj} no es la base de ${self!.st}`);
       return { obj: self!.obj, st: o.obj };
     }
+    if (o.via === 'attr') {
+      // (0.79.0) El objeto al que se refiere un atributo del objeto del método.
+      if (!self) bad('un atributo fuera de un método');
+      const d = refOf(self!.st, o.obj, structs) ?? bad(`${self!.st} no tiene el atributo ${o.obj}`);
+      const x = attrs.get(self!.obj)?.get(o.obj);
+      if (!x) throw new ObjError('unset', `el atributo ${o.obj} se usa sin haberle dado valor`, 'this', o.obj);
+      return { obj: x, st: d.st };
+    }
     if (o.via === 'ref' && o.i) {
       // Arreglo de referencias (0.72.0): el elemento es el mismo objeto que la variable.
       if (!rarrs.has(o.obj)) bad(`${o.obj} no es un arreglo de referencias`);
@@ -2132,7 +2198,10 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         if (a.k !== want) bad(`${name}: el argumento ${i + 1} es una estructura ${t === 'S' ? 'por valor' : 'por referencia'}`);
         const r = resolve((a as { o: ORef }).o);
         const pst = f.params[i].st!;
-        if (!isSubclass(rtOf(r), pst, structs)) bad(`${name}: el argumento ${i + 1} es de otro tipo`);
+        if (!isSubclass(rtOf(r), pst, structs)) {
+          if ([...structs.values()].some(d => d.refs?.length)) throw new TypeMismatch(`${name}: el argumento ${i + 1} es un ${rtOf(r)}, que no es ${pst} (no compila)`);
+          bad(`${name}: el argumento ${i + 1} es de otro tipo`);
+        }
         // Dentro de la función, el parámetro es de la clase que dice (la variable puede ser de una hija, 0.72.0). Por
         // valor, C++ copia solo la parte de esa clase (el objeto «se rebana»: es de la base y usa sus métodos).
         if (t === 'S') {
@@ -2243,7 +2312,14 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     let r: Val | null = null;
     if (fl && typeof fl === 'object') r = fl.ret; else if (fl) bad('break o continue fuera de un ciclo');
     if (f.ret === 'void') { if (r) bad(`return con valor en ${name}, que es void`); }
-    else if (f.ret === 'P') {
+    else if (f.ret === 'O') {
+      // (0.79.0) Una fábrica regresa el objeto que creó con retnew (de una clase que es rst o hija de ella).
+      const o = made ?? bad(`${name} termina sin regresar un objeto`);
+      made = null;
+      if (!isSubclass(rtype.get(o)!, f.rst!, structs)) throw new TypeMismatch(`${name} regresa un ${rtype.get(o)}, que no es ${f.rst} (no compila)`);
+      factOut = o;
+      row.retText = `un objeto ${rtype.get(o)}`;
+    } else if (f.ret === 'P') {
       if (!r || r.t !== 'ptr') bad(`${name} debe regresar un apuntador`);
       const p = (r as { p: number | null }).p;
       if (p !== null && heap[p].st !== f.rst) bad(`${name} regresa un apuntador a otro tipo`);
@@ -2273,6 +2349,11 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     const label = (o: object, at: number) => { const w = owner.get(o); return w ? (w.at === at ? w.name : `${w.name} (${all[w.at].fn})`) : '?'; };
     const ref = (n: string, o: object, at: number): VarView => { const w = owner.get(o); return { name: n, kind: 'ref', text: `→ ${label(o, at)}`, ...(w ? { to: [w.at, w.name.replace(/\[\d+\]$/, '')] as [number, string] } : {}) }; };
     const qs = (a: Q[]) => a.map(q => q.n.toString());
+    // (0.79.0) Un objeto que creó una fábrica no es de ninguna variable que lo guarde por valor: lo muestra la primera
+    // variable que se refiere a él. Los atributos que son referencias (estrategia) se muestran como «→ a».
+    const held = new Set<object>();
+    for (const { st } of all) { for (const [n, o] of st.objs) if (!st.optrs.has(n)) held.add(o); for (const g of st.sarrs.values()) g.forEach(o => held.add(o)); }
+    const refFields = (o: Q[], st0: string, at: number): [string, string][] => chainOf(st0, structs).flatMap(d => d.refs ?? []).map(r => { const t = attrs.get(o)?.get(r.name); return [r.name, t ? `→ ${label(t, at)}` : '?']; });
     return all.map(({ fn, st }, at) => {
       const vars: VarView[] = [];
       for (const [n, x] of st.env) vars.push(x.t === 'ptr' ? { name: n, kind: 'ref', text: `→ ${chainText(x.p)}` } : { name: n, kind: 'val', text: valStr(x) });
@@ -2298,10 +2379,10 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
       }
       for (const [n, o] of st.objs) {
         if (o === NULLOBJ) { vars.push({ name: n, kind: 'ref', text: 'null' }); continue; }
-        if (st.optrs.has(n) || owner.has(o)) { vars.push(ref(n, o, at)); continue; }
+        if (owner.has(o) || (st.optrs.has(n) && held.has(o))) { vars.push(ref(n, o, at)); continue; }
         owner.set(o, { name: n, at });
-        const fs = stOf(st.otype.get(n)!).fields;
-        vars.push({ name: n, kind: 'obj', text: '', fields: o.map((q, i) => [fs[i], unsetF.get(o)?.has(i) ? '?' : q.n.toString()]) });
+        const rt = rtype.get(o) ?? st.otype.get(n)!, fs = stOf(rt).fields;
+        vars.push({ name: n, kind: 'obj', text: '', fields: [...o.map((q, i): [string, string] => [fs[i], unsetF.get(o)?.has(i) ? '?' : q.n.toString()]), ...refFields(o, rt, at)] });
       }
       for (const [n, g] of st.sarrs) if (rarrs.has(n)) vars.push({ name: n, kind: 'val', text: `{${g.map(o => `→ ${owner.get(o)?.name ?? '?'}`).join(', ')}}` });
       if (at === 0) { for (const n of dicts.keys()) vars.push({ name: n, kind: 'map', text: collText(n) }); for (const n of csets.keys()) vars.push({ name: n, kind: 'set', text: collText(n) }); }
@@ -2605,6 +2686,45 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           if (s.decl) { newObjName(s.name); otype.set(s.name, s.st); optrs.add(s.name); }
           else if (!optrs.has(s.name) || otype.get(s.name) !== s.st) bad(`${s.name} no es una referencia a ${s.st}`);
           objs.set(s.name, to);
+          break;
+        }
+        case 'refset': {
+          if (!self) bad('un atributo fuera de un método');
+          const d = refOf(self!.st, s.f, structs) ?? bad(`${self!.st} no tiene el atributo ${s.f}`);
+          const t = objs.get(s.to);
+          if (!t || t === NULLOBJ) bad(`${s.to} no es un objeto`);
+          if (!isSubclass(rtype.get(t!) ?? otype.get(s.to)!, d.st, structs)) throw new TypeMismatch(`${s.f} se refiere a un ${d.st}, y ${s.to} es de otro tipo (no compila)`);
+          if (!attrs.has(self!.obj)) attrs.set(self!.obj, new Map());
+          attrs.get(self!.obj)!.set(s.f, t!);
+          break;
+        }
+        case 'retnew': {
+          if (types === mainTypes && depth === 0) bad('return en main');
+          const d = stOf(s.st);
+          if (isAbstract(s.st, structs)) throw new ObjError('abstract', d.iface ? `no se puede crear un objeto de ${s.st}: es una interfaz` : `no se puede crear un objeto de ${s.st}: es abstracta (le falta implementar ${missingAbs(s.st, structs).join(', ')})`, s.st);
+          if (!d.ctor) bad(`${s.st} no tiene constructor`);
+          const o = d.fields.map(() => Q.of(0));
+          if (!opts.zeroFields) unsetF.set(o, new Set(d.fields.map((_, i) => i)));
+          rtype.set(o, s.st);
+          const tmp = '(nuevo)';
+          objs.set(tmp, o); otype.set(tmp, s.st);
+          try { evRoot(() => callFn(s.st, s.args, obj(tmp))); } finally { objs.delete(tmp); otype.delete(tmp); }
+          if (hook) hook({ k: 'ret', s, value: `un objeto ${s.st}` }, stackNow, out, heapView, filesNow);
+          made = o;
+          return { ret: null };
+        }
+        case 'ofact': {
+          newObjName(s.name, s);
+          // Lo que regresa la fábrica es de su clase (rst): la variable debe ser de esa clase o de una base (si no, no compila).
+          const ff = funcs.get(s.f) ?? bad(`función sin definir: ${s.f}`);
+          if (ff.ret !== 'O') bad(`${s.f} no es una fábrica`);
+          if (!isSubclass(ff.rst!, s.st, structs)) throw new TypeMismatch(`${s.f} regresa un ${ff.rst}: no se puede guardar en una variable ${s.st} (no compila)`);
+          factOut = null;
+          evRoot(() => { seq(null, ...s.args); callFn(s.f, s.args); });
+          const o = factOut ?? bad(`${s.f} no es una fábrica`);
+          factOut = null;
+          if (!isSubclass(rtype.get(o)!, s.st, structs)) bad(`${s.f} regresa un objeto que no es ${s.st}`);
+          objs.set(s.name, o); otype.set(s.name, s.st); optrs.add(s.name); declOf.set(o, s);
           break;
         }
         case 'rarr': {

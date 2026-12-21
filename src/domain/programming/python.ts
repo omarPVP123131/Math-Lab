@@ -50,6 +50,7 @@ const charLit = (code: bigint) => { const ch = String.fromCharCode(Number(code))
 function oref(o: ORef): string {
   if (o.via === 'self') return 'self';
   if (o.via === 'super') return 'super()';
+  if (o.via === 'attr') return `self.${PRIV.get(o.obj) ?? ''}${o.obj}`;
   return o.i ? `${o.obj}[${py(o.i)}]` : o.obj;
 }
 /** Atributos privados (0.69.0): en Python se escriben con dos guiones bajos, self.__saldo. */
@@ -342,6 +343,10 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
     case 'onew': return line(`${s.name} = ${s.st}(${s.args.map(py).join(', ')})`);
     case 'oset': return line(`${s.name} = ${s.to ?? 'None'}`);
     case 'rarr': return line(`${s.name} = [${s.to.join(', ')}]`);
+    // (0.79.0) Atributos que se refieren a objetos y fábricas.
+    case 'refset': return line(`self.${PRIV.get(s.f) ?? ''}${s.f} = ${s.to}`);
+    case 'retnew': return line(`return ${s.st}(${s.args.map(py).join(', ')})`);
+    case 'ofact': return line(`${s.name} = ${s.f}(${s.args.map(py).join(', ')})`);
     // Listas (0.77.0)
     case 'list': return line(`${s.name} = [${s.init.join(', ')}]`);
     case 'ladd': return line(s.i ? `${s.name}.insert(${py(s.i)}, ${py(s.e)})` : `${s.name}.append(${py(s.e)})`);
@@ -445,7 +450,7 @@ export function emitPython(p: Program, full = true): string {
   STRV_PY = strVars(p);
   STRUCTS = new Map((p.structs ?? []).map(d => [d.name, d]));
   // Atributos privados (self.__x) y, con herencia (0.71.0), protegidos (self._x), según la clase que los declara.
-  PRIV = new Map((p.structs ?? []).filter(d => d.priv || d.prot).flatMap(d => ownFields(d, STRUCTS).map(f => [f, d.priv ? '__' : '_'] as [string, string])));
+  PRIV = new Map((p.structs ?? []).filter(d => d.priv || d.prot).flatMap(d => [...ownFields(d, STRUCTS), ...(d.refs ?? []).map(x => x.name)].map(f => [f, d.priv ? '__' : '_'] as [string, string])));
   // Clases de excepción (0.75.0): heredan de Exception (o de otra de ellas) y su mensaje es __str__.
   const excs = (p.excs ?? []).flatMap(x => [`class ${x.name}(${x.base ?? 'Exception'}):`, `${I}def __str__(self):`, `${I}${I}return "${pyStr(x.msg)}"`, '', '']);
   const classes = [...excs, ...(p.structs ?? []).flatMap(classLines)];

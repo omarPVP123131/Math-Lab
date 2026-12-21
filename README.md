@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.78.1-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.79.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -25,7 +25,7 @@ Materias disponibles (el contenido detallado está en [Contenido](#contenido) y 
 | [Introducción a la programación](#introducción-a-la-programación) | Programar desde cero con pseudocódigo: algoritmos, datos, decisiones, ciclos y subprocesos |
 | [Programación 1](#programación-1) | Leer y escribir programas en C, C++, Java, Python y Rust |
 | [Programación 2](#programación-2) | Estructuras de datos y programación orientada a objetos en los mismos cinco lenguajes |
-| [Programación 3](#programación-3) | Orientación a objetos avanzada (clases abstractas e interfaces, excepciones, genéricos, listas, mapas y conjuntos) y, después, estructuras de datos avanzadas |
+| [Programación 3](#programación-3) | Orientación a objetos avanzada (clases abstractas e interfaces, excepciones, genéricos, listas, mapas y conjuntos, patrones de diseño) y, después, estructuras de datos avanzadas |
 | [Teoría musical](#teoría-musical) | Lectura, ritmo, intervalos, escalas, acordes, armonía y oído, con pentagrama y sonido |
 
 Además: simulacro de examen, calculadora exacta, graficadora compatible con GeoGebra, formulario y glosario de notación. Es software libre (AGPL-3.0), sin servidor ni anuncios.
@@ -152,7 +152,7 @@ Los programas en C y C++ de este tema se verifican además con AddressSanitizer:
 
 ### Programación 3
 
-Sigue a Programación 2: primero orientación a objetos avanzada y después estructuras de datos avanzadas, una unidad por versión (temario y decisiones en el [temario de Programación 3](docs/temario-programacion3.md)). Los programas están en C++, Java, Python y Rust cuando tiene la construcción (un `trait` es su interfaz); si no, su pestaña explica por qué (Rust no tiene excepciones: usa `Result`), y la de C (que no tiene clases, excepciones, funciones genéricas, listas, mapas ni conjuntos) muestra el programa en C++.
+Sigue a Programación 2: primero orientación a objetos avanzada y después estructuras de datos avanzadas, una unidad por versión (temario y decisiones en el [temario de Programación 3](docs/temario-programacion3.md)). Los programas están en C++, Java, Python y Rust cuando tiene la construcción (un `trait` es su interfaz); si no, su pestaña explica por qué (Rust no tiene excepciones: usa `Result`), y la de C (que no tiene clases, excepciones, funciones genéricas, listas, mapas ni conjuntos) muestra el programa en C++. En Python no se declaran tipos: los programas con un error de tipos (que no compilan en C++, Java ni Rust) no tienen versión en Python, y su pestaña lo explica.
 
 | Tema | Tipos de ejercicio |
 |---|---|
@@ -161,6 +161,7 @@ Sigue a Programación 2: primero orientación a objetos avanzada y después estr
 | Genéricos y plantillas | Funciones genéricas (`mayor`, `menor`, `limita`, `mayorDe3`) con `int`, `double` y `char`, en C++ (`template <typename T>`), Java (`<T extends Comparable<T>>`, `compareTo`), Python (sin tipos) y Rust (`<T: PartialOrd + Copy>`): qué imprime un programa (con llamadas anidadas y una genérica que llama a otra); qué tipo toma `T` en una llamada, o si no compila porque mezcla dos tipos (`c + 1` es `int`, `4.0` es `double`); y cuántas versiones genera C++ (una por tipo, no por llamada) |
 | Colecciones: listas | Listas que crecen y se encogen en C++ (`vector<int>`, `push_back`, `insert`, `erase`, `at`), Java (`ArrayList<Integer>`, `add`, `remove`, `set`), Python (`append`, `insert`, `del`) y Rust (`Vec<i32>`, `push`, `insert`, `remove`): qué imprime un programa (al insertar o quitar, los de después se recorren; quitar dentro de un ciclo sin saltarse ninguno); cómo queda la lista después de varias operaciones por posición; y qué error tiene un ciclo que la recorre con índices (llega a la posición del tamaño y se detiene, no procesa la posición 0, se salta elementos al quitar) |
 | Colecciones: mapas y conjuntos | Mapas y conjuntos ordenados en C++ (`map<int, int>`, `set<int>`, `m[k]++`, `at`, `count`), Java (`TreeMap`, `TreeSet`, `put`, `getOrDefault`, `containsKey`), Python (`dict`, `set`, `sorted`) y Rust (`BTreeMap`, `BTreeSet`, `entry().or_insert(0)`): qué imprime un programa (los repetidos cuentan una vez, guardar en una clave que ya está reemplaza su valor, se recorre de la clave menor a la mayor; contar, los repetidos, la última posición); cómo queda un mapa después de guardar, quitar y contar; y qué error tiene un programa que cuenta o suma por clave (lee una clave que todavía no está y se detiene, reemplaza en vez de sumar, empieza en 0) |
+| Patrones de diseño | La estrategia (una clase guarda en un atributo una referencia a un objeto de la interfaz y le pasa el trabajo: `Descuento *desc;`, `desc->aplica(p)`, `cambia(otro)`; `&'a dyn Descuento` en Rust) y la fábrica (una función que crea un objeto de una de las clases según un código y lo regresa como la interfaz: `return new Monto(x);` y `delete` en C++, `Box<dyn Descuento>` en Rust): qué imprime un programa, qué patrón usa (estrategia, fábrica, los dos o ninguno) y qué error tiene (el atributo o la variable de una clase concreta, una clase que no implementa la interfaz, el constructor que no guarda la estrategia, la fábrica que crea un objeto de la interfaz) |
 
 ### Teoría musical
 

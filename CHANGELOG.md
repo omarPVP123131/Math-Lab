@@ -6,6 +6,38 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.79.0] — 2026-12-20
+
+**Programación 3, Unidad 5: patrones de diseño.** Un tema nuevo con tres tipos (293 tipos en 76 temas) que usa las interfaces de la Unidad 1 en los dos patrones más comunes. En la **estrategia**, una clase guarda en un atributo una referencia a un objeto de la interfaz y le pasa una parte de su trabajo; `cambia(otro)` le da otra forma de hacerlo sin tocar la clase. En la **fábrica**, una función decide con un código de qué clase es el objeto que crea y lo regresa como la interfaz. Hay dos familias: `Descuento` (`Porcentaje`, `Monto`, `Tope`) con la clase `Caja`, y `Envio` (`Fijo`, `PorKilo`, `Minimo`) con la clase `Paqueteria`. La pestaña de C explica que allá se usan apuntadores a función.
+
+### Añadido
+
+- Tema *Patrones de diseño* (`patterns`), en la unidad *Patrones de diseño*, después de las colecciones.
+- *Rastreo con patrones* (`pt-trace`): qué imprime un programa. Por nivel:
+  - básico: la estrategia con un objeto;
+  - normal: la estrategia con dos objetos y `cambia`;
+  - intermedio: la fábrica con dos o tres objetos, a veces con un código que no es 1 ni 2;
+  - difícil: la fábrica crea los objetos que usa la estrategia.
+
+  Las trampas explican tres errores: que `cambia` no cambiara la estrategia, que el acumulado guardara solo lo último y confundir qué clase crea la fábrica con cada código. La solución tiene la tabla de llamadas y el paso a paso.
+- *¿Qué patrón usa?* (`pt-which`): estrategia, fábrica, los dos o ninguno (una función que recibe la interfaz y llamadas directas). El nivel básico no tiene «los dos».
+- *Errores con estrategia y fábrica* (`pt-errors`): el atributo de la estrategia es de una clase concreta, una clase tiene el método pero no implementa la interfaz, el constructor no guarda la estrategia (básico); la fábrica crea un objeto de la interfaz, o lo que regresa se guarda en una variable de una clase concreta (normal); los dos patrones en intermedio y difícil; o ningún error. La solución muestra el programa corregido y su tabla de llamadas.
+- **El intérprete tiene atributos que se refieren a otro objeto** (la estrategia): se les da valor en el constructor o en un método con un parámetro de la interfaz, y llamar a un método por uno que todavía no tiene valor detiene el programa. **Y funciones fábrica**, que regresan un objeto nuevo de una clase que implementa la interfaz; la variable que lo guarda es de la interfaz. Rechaza crear un objeto de la interfaz y los errores de tipos.
+- **Los listados:**
+  - C++: `Descuento *desc;`, `desc = &d;`, `desc->aplica(p)`; `Descuento *crea(int tipo, int x)` con `return new Monto(x);`, y `delete` de cada objeto al final (la interfaz tiene `virtual ~Descuento() {}`);
+  - Java: `private Descuento desc;` y `static Descuento crea(...)`;
+  - Python: `self.__desc` y `def crea(tipo, x)`;
+  - Rust: `struct Caja<'a>` con `desc: &'a dyn Descuento`, y `fn crea(...) -> Box<dyn Descuento>` (el objeto se pasa como `&*a`);
+  - C: su pestaña explica que no hay clases y muestra el programa en C++.
+- Los programas con un error de tipos no tienen versión en Python (no declara tipos: correrían), y su pestaña lo explica; el de Rust sí se muestra, porque tampoco compila.
+- El paso a paso muestra el atributo que se refiere al objeto (`caja.desc → b`) y el objeto que creó la fábrica en la variable que lo guarda.
+- Formulario y glosario de *Patrones de diseño*: la estrategia, la fábrica y el «duck typing» de Python.
+- La verificación con compiladores reales comprueba los programas con g++ (con AddressSanitizer: cada `new` tiene su `delete`), Java, Python y rustc. En `pt-errors`, los programas con error de tipos o que crean un objeto de la interfaz no deben compilar, el que no guarda la estrategia solo se compila, y el corregido se ejecuta.
+
+### Pendiente
+
+- El patrón observador (una lista de objetos a los que se les avisa) queda para después: necesita listas de referencias a objetos.
+
 ## [0.78.1] — 2026-12-20
 
 ### Corregido

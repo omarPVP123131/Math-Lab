@@ -11,7 +11,7 @@ test('el inicio presenta las ocho materias, sin la lista de todos los temas', as
   const picker = page.getByRole('list', { name: 'Materias' });
   await expect(picker.getByRole('link')).toHaveText([/Álgebra superior/, /Cálculo/, /Geometría analítica/, /Introducción a la programación/, /Programación 1/, /Programación 2/, /Programación 3/, /Teoría musical/]);
   await expect(picker.getByRole('link', { name: /Programación 2/ })).toContainText('14 temas');
-  await expect(picker.getByRole('link', { name: /Programación 3/ })).toContainText('5 temas');
+  await expect(picker.getByRole('link', { name: /Programación 3/ })).toContainText('6 temas');
   await expect(picker).not.toContainText('Próximamente');
   await expect(picker.getByRole('link', { name: /Cálculo/ })).not.toContainText('Próximamente');
   await expect(picker.getByRole('link', { name: /Teoría musical/ })).toContainText('12 temas');

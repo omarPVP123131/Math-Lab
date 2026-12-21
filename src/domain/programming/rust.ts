@@ -99,13 +99,16 @@ function asNum(e: Expr, t: 'int' | 'double', p: number, right: boolean): string 
 
 function oref(o: ORef): string {
   if (o.via === 'self') return 'self';
+  if (o.via === 'attr') return `self.${o.obj}`;
   return o.i ? `${o.obj}[${ix(o.i)}]` : o.obj;
 }
 const fieldOf = (o: ORef, f: string) => `${oref(o)}.${f}`;
 /** Una estructura como valor (se copia): p, g[i], *r o *self. */
 const sValue = (o: ORef) => (o.via === 'self' ? '*self' : o.via === 'ptr' ? `*${o.obj}` : oref(o));
 /** Una estructura por referencia mutable: &mut p, &mut g[i]; un apuntador o self ya lo son. */
-const sRef = (o: ORef, mut: boolean) => (o.via === 'self' ? 'self' : o.via === 'ptr' ? o.obj : `&${mut ? 'mut ' : ''}${oref(o)}`);
+const sRef = (o: ORef, mut: boolean) => (o.via === 'self' ? 'self' : o.via === 'ptr' ? o.obj : FACT.has(o.obj) && !o.i ? `&*${o.obj}` : `&${mut ? 'mut ' : ''}${oref(o)}`);
+/** (0.79.0) Variables con el Box<dyn …> que regresó una fábrica: como referencia se escriben &*b (el objeto, no el Box). */
+let FACT = new Set<string>();
 const structOf = (st: string) => STRUCTS.get(st) ?? no(`estructura sin definir: ${st}`);
 
 /** Argumento `a` para el parámetro `p` de una función o un método. */
@@ -871,7 +874,12 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
       return [`${ind}let ${s.tmp} = ${a};`, `${ind}${a} = ${b};`, `${ind}${b} = ${s.tmp};`];
     }
     case 'mexec': return line(`${rs({ k: 'mcall', o: s.o, m: s.m, args: s.args })};`);
-    case 'onew': return line(`let ${mutKw(s.name)}${s.name} = ${s.st}::new(${s.args.map(a => conv('int', a)).join(', ')});`);
+    case 'onew': {
+      // (0.79.0) Un constructor que recibe un objeto por referencia (una interfaz): &a.
+      const ctor = STRUCTS.get(s.st)?.ctor;
+      const as = ctor && ctor.params.some(x => x.t === 'S&') ? callArgs(ctor, s.args, s.st) : s.args.map(a => conv('int', a)).join(', ');
+      return line(`let ${mutKw(s.name)}${s.name} = ${s.st}::new(${as});`);
+    }
     // Con una interfaz (0.74.0): una variable &dyn Figura y un arreglo de referencias [&dyn Figura; n].
     case 'oset': {
       if (s.to === null || !STRUCTS.get(s.st)?.iface) return no(NO_NULL);
@@ -879,6 +887,10 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
       const again = has(ROOT, o => o.k === 'oset' && o.name === s.name && !o.decl);
       return line(`let ${again ? 'mut ' : ''}${s.name}: &dyn ${s.st} = &${s.to};`);
     }
+    // (0.79.0) Una fábrica regresa un Box<dyn Figura>: el objeto se crea en el heap y la variable es su dueña.
+    case 'retnew': return line(`return Box::new(${s.st}::new(${s.args.map(a => conv('int', a)).join(', ')}));`);
+    case 'ofact': return line(`let ${s.name}${FUNCS.get(s.f)?.rst === s.st ? '' : `: Box<${STRUCTS.get(s.st)?.iface ? 'dyn ' : ''}${s.st}>`} = ${rs({ k: 'call', f: s.f, args: s.args, t: 'int' })};`);
+    case 'refset': return line(`self.${s.f} = ${s.to};`);
     case 'rarr': {
       if (!STRUCTS.get(s.st)?.iface) return no(NO_INHERIT);
       return line(`let ${s.name}: [&dyn ${s.st}; ${s.to.length}] = [${s.to.map(x => `&${x}`).join(', ')}];`);
@@ -920,6 +932,8 @@ function matchStmt(s: Extract<Stmt, { k: 'switch' }>, ind: string, loop: Loop | 
 
 let CUR_RET: Ty | undefined;
 
+/** (0.79.0) Dentro de una estructura con atributos que se refieren a objetos: las referencias viven lo mismo que ella ('a). */
+let LIFE = false;
 function paramText(x: Param, mut: boolean): string {
   const t: ParamTy = x.t;
   switch (t) {
@@ -930,7 +944,7 @@ function paramText(x: Param, mut: boolean): string {
     case 'int&': return `${x.name}: &mut i32`;
     case 'S': return `${mut ? 'mut ' : ''}${x.name}: ${x.st}`;
     // Una interfaz (0.74.0) es un trait: el parámetro es &dyn Figura (sus métodos solo leen el objeto).
-    case 'S&': return STRUCTS.get(x.st!)?.iface ? `${x.name}: &dyn ${x.st}` : `${x.name}: &${mut ? 'mut ' : ''}${x.st}`;
+    case 'S&': return STRUCTS.get(x.st!)?.iface ? `${x.name}: &${LIFE ? "'a " : ''}dyn ${x.st}` : `${x.name}: &${LIFE ? "'a " : ''}${mut ? 'mut ' : ''}${x.st}`;
     case 'S[]': return `${x.name}: &${mut ? 'mut ' : ''}[${x.st}]`;
     case 'P': return no('tiene un parámetro apuntador');
   }
@@ -942,13 +956,13 @@ function funcLines(f: Func, ind: string, key: string, self?: 'ref' | 'mut'): str
   ENV = funcTypes(f);
   PARAMS = new Map(f.params.map(x => [x.name, x]));
   PTRS = new Map();
-  CUR_RET = f.ret === 'void' || f.ret === 'P' || f.ret === 'T' ? undefined : f.ret;
+  CUR_RET = f.ret === 'void' || f.ret === 'P' || f.ret === 'T' || f.ret === 'O' ? undefined : f.ret;
   PVARS = new Map(f.params.filter(x => x.t === 'P').map(x => [x.name, owns(f) ? 'own' : hasK(f.body, 'nset') ? 'mut' : 'ref'] as [string, PKind]));
   const mp = MUTP.get(key) ?? [];
   MUTV = mutSet(f.body);
   checkBorrows(f.body);
   const ps = f.params.map((x, i) => (x.t === 'P' ? pParam(f, x, MUTV.has(x.name)) : paramText(x, !!mp[i] || MUTV.has(x.name))));
-  const rt = f.ret === 'void' ? '' : f.ret === 'P' ? ` -> ${optT(f.rst!)}` : ` -> ${RTG[f.ret]}`;
+  const rt = f.ret === 'void' ? '' : f.ret === 'P' ? ` -> ${optT(f.rst!)}` : f.ret === 'O' ? ` -> Box<dyn ${f.rst}>` : ` -> ${RTG[f.ret]}`;
   // Función genérica (0.76.0): T se puede comparar (PartialOrd) y copiar (Copy), como un i32, un f64 o un char.
   const head = `${mk(f)}${ind}fn ${self ? snake(f.name) : f.name}${f.tp ? '<T: PartialOrd + Copy>' : ''}(${[...(self ? [self === 'mut' ? '&mut self' : '&self'] : []), ...ps].join(', ')})${rt} {`;
   const out = [head, ...block(f.body, ind + I, null), `${ind}}`];
@@ -976,6 +990,7 @@ function structLines(d: StructDef): string[] {
     return [...own, `impl ${ifc.name} for ${d.name} {`, ...impl, '}', ''];
   }
   if (d.links) return [`struct ${d.name} {`, ...d.fields.map(f => `${I}${f}: i32,`), ...d.links.map(f => `${I}${f}: ${optT(d.name)},`), '}', ''];
+  if (d.refs?.length) return refStructLines(d);
   const def = ['#[derive(Clone, Copy)]', `struct ${d.name} {`, ...d.fields.map(f => `${I}${f}: i32,`), '}', ''];
   const ms = d.methods ?? [];
   if (!ms.length && !d.ctor) return def;
@@ -996,6 +1011,38 @@ function structLines(d: StructDef): string[] {
   const MK = /^((?:[\u0001\u0003]\d+[\u0002\u0004])*)/;
   const indent = (l: string) => (l.trim() === '' ? l : l.replace(MK, `$1${I}`));
   return [`mod ${modOf(d)} {`, ...inner.map(indent), '}', '', `use ${modOf(d)}::${d.name};`, ''];
+}
+/**
+ * (0.79.0) Una estructura con atributos que se refieren a objetos: cada uno es una referencia &'a dyn Descuento, que
+ * debe vivir lo mismo que la estructura (el parámetro de tiempo de vida 'a). En el programa de Rust (rustRefs) esos
+ * atributos ya están en `fields` y refset es una asignación a self.d; aquí se escriben con su tipo. (Sin mod: el trait
+ * tendría que importarse en él; los campos no se usan fuera de los métodos.)
+ */
+function refStructLines(d: StructDef): string[] {
+  const refs = new Map((d.refs ?? []).map(x => [x.name, x.st]));
+  const def = [`struct ${d.name}<'a> {`, ...d.fields.map(f => `${I}${f}: ${refs.has(f) ? `&'a ${STRUCTS.get(refs.get(f)!)?.iface ? 'dyn ' : ''}${refs.get(f)}` : 'i32'},`), '}', ''];
+  LIFE = true;
+  try {
+    const ctor = d.ctor ? ctorLines(d, d.ctor).map((l, i) => (i === 0 ? l.replace(` -> ${d.name} {`, ` -> ${d.name}<'a> {`) : l)) : [];
+    const ms = d.methods ?? [];
+    const fns = ms.flatMap((m, k) => [...(k || ctor.length ? [''] : []), ...funcLines(m, I, `${d.name}.${m.name}`, MUTSELF.get(`${d.name}.${m.name}`) ? 'mut' : 'ref')]);
+    return [...def, `impl<'a> ${d.name}<'a> {`, ...ctor, ...fns, '}', ''];
+  } finally { LIFE = false; }
+}
+/** (0.79.0) El programa como se escribe en Rust: los atributos que se refieren a objetos son campos más, y refset, una asignación. */
+function rustRefs(p: Program): Program {
+  if (!(p.structs ?? []).some(d => d.refs?.length)) return p;
+  // (copia solo lo que cambia: lo demás conserva sus marcas del rastreo)
+  const fix = (x: unknown): unknown => {
+    if (Array.isArray(x)) { const ys = x.map(fix); return ys.some((y, i) => y !== x[i]) ? ys : x; }
+    if (!x || typeof x !== 'object' || Object.getPrototypeOf(x) !== Object.prototype) return x;
+    if ((x as Stmt).k === 'refset') { const r = x as Extract<Stmt, { k: 'refset' }>; const y: Stmt = { k: 'fset', o: { obj: 'self', via: 'self' }, f: r.f, op: '=', e: { k: 'var', name: r.to } }; markAs(y, x, false); return y; }
+    const es = Object.entries(x).map(([k, v]) => [k, fix(v)] as [string, unknown]);
+    if (es.every(([k, v]) => v === (x as Record<string, unknown>)[k])) return x;
+    const y = Object.fromEntries(es); markAs(y, x, false); return y;
+  };
+  const fixF = (f: Func): Func => { const g = { ...f, body: fix(f.body) as Stmt[] }; markAs(g, f, false); return g; };
+  return { ...p, structs: (p.structs ?? []).map(d => (d.refs?.length ? { ...d, fields: [...d.fields, ...d.refs.map(x => x.name)], ctor: d.ctor && fixF(d.ctor), methods: (d.methods ?? []).map(fixF) } : d)) };
 }
 /** El módulo de una clase con atributos privados: su nombre en minúsculas. */
 const modOf = (d: StructDef) => d.name.toLowerCase();
@@ -1061,7 +1108,9 @@ export const NO_ABSTRACT = 'Rust no tiene clases abstractas ni herencia: un trai
 /** Por qué un programa con excepciones no tiene versión en Rust (0.75.0). */
 export const NO_EXC = 'Rust no tiene excepciones. Una función que puede fallar regresa Result<T, E>: Ok(valor) si todo salió bien o Err(error), y quien la llama decide qué hacer con match (como un catch) o pasa el error a quien la llamó con el operador ? (como no atraparla); panic! detiene el programa y no se atrapa como una excepción';
 export const NO_INHERIT = 'Rust no tiene herencia: una estructura no hereda los campos ni los métodos de otra. Lo más parecido es darle un campo con la otra estructura (composición) y que las dos implementen un mismo trait, como se verá con las interfaces';
-export function emitRust(p: Program, full = true): string {
+export function emitRust(p0: Program, full = true): string {
+  const p = rustRefs(p0);
+  FACT = new Set(p.main.flatMap(x => (x.k === 'ofact' ? [x.name] : [])));
   STRV_RS = strVars(p);
   STRUCTS = new Map((p.structs ?? []).map(d => [d.name, d]));
   FUNCS = new Map(p.funcs.map(f => [f.name, f]));
@@ -1076,6 +1125,9 @@ export function emitRust(p: Program, full = true): string {
   const part = sts.find(d => !d.iface && isAbstract(d.name, STRUCTS));
   if (part) throw new NoRust(`en Rust no hay clases abstractas: impl ${part.base} for ${part.name} tiene que definir todos los métodos del trait (${missingAbs(part.name, STRUCTS).join(', ')} no está), si no, no compila (error E0046)`);
   const tnew = (has(p.main, o => o.k === 'onew' && !!STRUCTS.get(o.st as string)?.iface) ? sts.find(d => d.iface) : undefined);
+  // (0.79.0) Una fábrica que crea un objeto del trait.
+  const fnew = sts.find(d => d.iface && has(p.funcs, o => o.k === 'retnew' && o.st === d.name));
+  if (fnew) throw new NoRust(`${fnew.name} es un trait: solo dice qué métodos tiene una estructura, no es una estructura, y no se pueden crear valores de él (Box::new(${fnew.name}::new(…)) no existe)`);
   if (tnew) throw new NoRust(`${tnew.name} es un trait: solo dice qué métodos tiene una estructura, no es una estructura, y no se pueden crear valores de él (${tnew.name}::new no existe)`);
   analyze(p);
   const structs = (p.structs ?? []).flatMap(structLines);

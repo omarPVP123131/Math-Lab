@@ -84,7 +84,7 @@ function changes(before: ExecFrame['stack'], after: ExecFrame['stack']): string[
         if (!o?.rows || o.rows.length !== v.rows.length) { outC.push(c(v.name) + ' se crea' + where); continue; }
         v.rows.forEach((r, i) => r.forEach((x, j) => { if (o.rows![i]?.[j] !== x) outC.push(c(v.kind === 'objs' ? `${v.name}[${i}].${x}` : `${v.name}[${i}][${j}] = ${x}`) + where); }));
       } else if (v.fields) {
-        v.fields.forEach(([f, x], i) => { if (o?.fields?.[i]?.[1] !== x) outC.push(c(`${v.name}.${f} = ${x}`) + where); });
+        v.fields.forEach(([f, x], i) => { if (o?.fields?.[i]?.[1] !== x) outC.push(c(x.startsWith('→ ') ? `${v.name}.${f} ${x}` : `${v.name}.${f} = ${x}`) + where); });
       } else if (!o && v.text === '?') outC.push(c(v.name) + ' (todavía sin valor)' + where);
       else if (!o || o.text !== v.text) outC.push(c(v.kind === 'ref' ? `${v.name} ${v.text}` : `${v.name} = ${v.text}`) + where);
     }

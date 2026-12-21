@@ -6931,6 +6931,82 @@ Respuesta: $\text{Lee una clave que no está}$ · 4 pasos de solución · 2 pist
 
 Respuesta: $\text{Lee una clave que no está}$ · 4 pasos de solución · 2 pistas
 
+## Patrones de diseño
+
+Notación del tema: [glosario](glosario.md#patrones-de-diseño).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `pt-trace` | Rastreo con estrategia y fábrica | Salida de un programa (texto, línea por línea) |
+| `pt-which` | ¿Qué patrón es? | Opción múltiple |
+| `pt-errors` | Errores con estrategia y fábrica | Opción múltiple |
+
+### Rastreo con estrategia y fábrica (`pt-trace`)
+
+Salida de programas con patrones de diseño: una clase que le pasa el trabajo a su estrategia (un objeto de la interfaz que guarda en un atributo) (básico), la estrategia que se cambia con cambia(…) mientras el programa corre (normal), una fábrica que crea objetos de distintas clases según un código (intermedio) y una fábrica que crea las estrategias (difícil).
+
+**Ejemplo, nivel Básico** — `pt-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{cobra(50)~=~50} \\ \texttt{cobra(90)~=~70} \\ \texttt{total~=~120}\end{array}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `pt-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{cobra(80)~=~80} \\ \texttt{cobra(60)~=~45} \\ \texttt{cobra(160)~=~90} \\ \texttt{total~=~215}\end{array}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### ¿Qué patrón es? (`pt-which`)
+
+Reconocer el patrón de diseño de un programa con una interfaz: estrategia (una clase guarda un objeto de la interfaz y le pasa el trabajo), fábrica (una función decide de qué clase es el objeto que crea), los dos, o ninguno (solo objetos de la interfaz y una función que la recibe). Desde el nivel normal también aparece «los dos»; desde el intermedio, con tres clases.
+
+**Ejemplo, nivel Básico** — `pt-which/1/7`
+
+> - El programa imprime: `cobra(90) = 70`, `cobra(130) = 117`, `total = 187`.
+>
+> ¿Qué patrón de diseño usa el programa?
+
+Respuesta: $\text{Estrategia}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `pt-which/4/7`
+
+> - El programa imprime: `cobra(70) = 70`, `cobra(100) = 65`, `cobra(80) = 60`, `total = 195`.
+>
+> ¿Qué patrón de diseño usa el programa?
+
+Respuesta: $\text{Estrategia}$ · 3 pasos de solución · 2 pistas
+
+### Errores con estrategia y fábrica (`pt-errors`)
+
+Identificar el error de un programa con patrones de diseño que debería imprimir algo: el atributo de la estrategia es de una clase concreta, una clase no implementa la interfaz, el constructor no guarda la estrategia (básico, con estrategia); la fábrica crea un objeto de la interfaz o se guarda lo que regresa en una variable de una clase concreta (normal, con fábrica); o ver que no tiene. En los niveles intermedio y difícil, con los dos patrones.
+
+**Ejemplo, nivel Básico** — `pt-errors/1/7`
+
+> - El programa debería imprimir estos renglones:
+> - `cobra(90) = 70`
+> - `cobra(130) = 117`
+> - `total = 187`
+>
+> ¿Qué error tiene el programa?
+
+Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `pt-errors/4/7`
+
+> - El programa debería imprimir estos renglones:
+> - `cobra(160) = 60`
+> - `cobra(80) = 60`
+> - `total = 120`
+>
+> ¿Qué error tiene el programa?
+
+Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

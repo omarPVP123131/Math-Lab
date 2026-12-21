@@ -2219,6 +2219,21 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'Leer el valor de una clave que no está detiene el programa: m.at(k) lanza out_of_range en C++ (m[k] no se detiene: agrega la clave con 0), m.get(k) regresa null en Java y al usarlo como int lanza NullPointerException, Python lanza KeyError y Rust entra en pánico. Antes de leer se pregunta si está: m.count(k) > 0, containsKey, k in m, contains_key.',
     textPattern: /KeyError|NullPointerException/,
   },
+  {
+    id: 'pt-strategy', section: 'patterns', tex: R`\texttt{desc->aplica(p)}`, name: 'Patrón estrategia',
+    meaning: 'Una clase guarda en un atributo una referencia a un objeto de una interfaz y le pasa una parte de su trabajo: Caja tiene Descuento *desc y cobra(p) regresa desc->aplica(p). Cada llamada usa la versión de la clase del objeto al que se refiere el atributo, y cambia(otro) le da otra estrategia mientras el programa corre, sin tocar Caja. El atributo debe ser de la interfaz, no de una clase concreta.',
+    textPattern: /patrón estrategia/,
+  },
+  {
+    id: 'pt-factory', section: 'patterns', tex: R`\texttt{return new Monto(x);}`, name: 'Patrón fábrica',
+    meaning: 'Una función decide, con un código o un dato, de qué clase es el objeto que crea, y lo regresa como la interfaz: Descuento *crea(int tipo, int x) hace return new Porcentaje(x) o return new Monto(x). Quien la llama guarda el resultado en una variable de la interfaz y no nombra las clases concretas. En C++ lo creado con new se borra con delete (y la interfaz necesita un destructor virtual); en Rust regresa un Box<dyn Descuento>.',
+    textPattern: /patrón fábrica/,
+  },
+  {
+    id: 'pt-duck', section: 'patterns', tex: R`\texttt{x.aplica(p)}`, name: 'Duck typing (tipado de pato)',
+    meaning: 'Python no declara tipos: a un parámetro o atributo le sirve cualquier objeto que tenga el método que se llama («si camina como pato y hace cuac, es un pato»). Por eso los errores de tipos de C++, Java y Rust (darle a Caja un objeto de una clase que no implementa Descuento) no existen en Python: el programa corre mientras el método exista.',
+    textPattern: /duck typing/,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',
