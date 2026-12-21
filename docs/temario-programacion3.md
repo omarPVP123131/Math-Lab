@@ -162,16 +162,16 @@ final debe dar la opción correcta.
    `BTreeMap`/`BTreeSet`; en Python, `dict` y `set` recorridos con `sorted`), que se recorren de la clave menor a la
    mayor: así la salida es la misma en todos los lenguajes. `unordered_map`, `HashMap` y `HashSet` se mencionan (más
    rápidos, sin un orden que se pueda predecir) y se estudian por dentro en la unidad de tablas hash.
-   - *Rastreo con mapas y conjuntos* (`mp-trace`): un conjunto creado con un repetido, agregar uno que ya está y quitar
+   - *Rastreo con mapas y conjuntos* (`co-trace`): un conjunto creado con un repetido, agregar uno que ya está y quitar
      uno que no está (básico); un mapa en el que se guarda otra vez en una clave (normal); contar cuántas veces aparece
      cada valor de una lista (intermedio); los repetidos con dos conjuntos o la última posición de cada valor con un mapa
      (difícil). Las trampas: recorrer en el orden de llegada, un conjunto con repetidos, no reemplazar, contar en 1. La
      solución tiene una tabla con cada colección después de cada instrucción que la cambia.
-   - *¿Cómo queda el mapa?* (`mp-final`): guardar, reemplazar y quitar (básico); también contar claves que están y que
+   - *¿Cómo queda el mapa?* (`co-final`): guardar, reemplazar y quitar (básico); también contar claves que están y que
      no (normal); valores tomados de otras claves (intermedio); contar los valores de una lista (difícil). Los
      distractores salen de modelos: no reemplazar, una clave dos veces, quitar por valor, contar en 1, no agregar al
      contar una clave nueva, olvidar la última.
-   - *Errores al contar con un mapa* (`mp-errors`): leer una clave que todavía no está (se detiene), reemplazar en vez
+   - *Errores al contar con un mapa* (`co-errors`): leer una clave que todavía no está (se detiene), reemplazar en vez
      de sumar, guardar la clave nueva con 0; o ninguno. Contar (básico), también sumar por grupo (normal e intermedio) y
      contar por el último dígito (difícil). La solución muestra el programa corregido.
 
@@ -190,9 +190,9 @@ El intérprete guarda cada mapa y conjunto de `int` (solo en `main`) y los recor
 muestra su contenido. Leer una clave que no está detiene el programa con lo que ya imprimió. No acepta cambiar un mapa o
 conjunto mientras se recorre, quitar una clave que no está (en Python, `del` lanza `KeyError`), ni imprimir directamente
 el valor de una clave que no está (en Java se imprimiría `null` en vez de detenerse; en C++, `cout` ya habría escrito lo
-de antes). Las trampas de `mp-trace` son opciones del intérprete (`coll`): el orden de llegada, los repetidos, no
+de antes). Las trampas de `co-trace` son opciones del intérprete (`coll`): el orden de llegada, los repetidos, no
 reemplazar, contar en 1. Todos los programas se comprueban con g++, Java, Python y rustc; los que leen una clave que no
-está, porque se detienen después de imprimir lo mismo que el intérprete. En `mp-final`, el programa con el mapa impreso
+está, porque se detienen después de imprimir lo mismo que el intérprete. En `co-final`, el programa con el mapa impreso
 al final debe dar la opción correcta.
 
 ### Próximas unidades (orientación a objetos)

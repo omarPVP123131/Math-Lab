@@ -271,7 +271,7 @@ test('cómo queda la lista y el ciclo que se sale de la lista, con el corregido'
 });
 
 test('mapas: map, TreeMap, dict y BTreeMap al contar, la trampa del orden y la nota de C', async ({ page }) => {
-  const id = seedWhere('mp-trace', 3, e => e.answer.kind === 'output' && !!e.answer.traps?.some(t => /orden en que se agregaron/.test(t.message)));
+  const id = seedWhere('co-trace', 3, e => e.answer.kind === 'output' && !!e.answer.traps?.some(t => /orden en que se agregaron/.test(t.message)));
   const a = exOf(id).answer;
   if (a.kind !== 'output') throw new Error('se esperaba la salida');
   const trap = a.traps!.find(t => /orden en que se agregaron/.test(t.message))!;
@@ -301,7 +301,7 @@ test('mapas: map, TreeMap, dict y BTreeMap al contar, la trampa del orden y la n
 });
 
 test('cómo queda el mapa y la clave que todavía no está, con el corregido', async ({ page }) => {
-  const id = 'mp-final/2/3';
+  const id = 'co-final/2/3';
   const a = exOf(id).answer;
   if (a.kind !== 'choice') throw new Error('se esperaba opción múltiple');
   await openExercise(page, id);
@@ -317,7 +317,7 @@ test('cómo queda el mapa y la clave que todavía no está, con el corregido', a
   await expect(page.locator('.solution .st-table').first()).toContainText('Qué hace');
   await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
-  const eid = seedWhere('mp-errors', 2, ({ answer: x }) => x.kind === 'choice' && /todavía no está/.test(x.options.find(o => o.id === x.correct)?.label ?? ''));
+  const eid = seedWhere('co-errors', 2, ({ answer: x }) => x.kind === 'choice' && /todavía no está/.test(x.options.find(o => o.id === x.correct)?.label ?? ''));
   const e = exOf(eid).answer;
   if (e.kind !== 'choice') throw new Error('se esperaba opción múltiple');
   await openExercise(page, eid);

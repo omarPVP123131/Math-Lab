@@ -13,7 +13,7 @@
 // en Java), los cuatro listados, el paso a paso y los generadores li-trace, li-final y li-errors.
 // Mapas y conjuntos (0.78.0): map / TreeMap / dict / BTreeMap y set / TreeSet / set / BTreeSet en el intérprete (claves
 // únicas, se recorren de menor a mayor, la clave que no está detiene el programa, no se cambian mientras se recorren),
-// las trampas (orden de llegada, repetidos, no reemplazar, contar en 1), los listados y mp-trace, mp-final y mp-errors.
+// las trampas (orden de llegada, repetidos, no reemplazar, contar en 1), los listados y co-trace, co-final y co-errors.
 import { bin, decl, fld, fn, fset, isAbstract, listingOf, mcall, missingAbs, obj, ObjError, oself, oset, osuper, mexec, print, rarr, relem, ret, rref, run, sref, type Program, type Stmt, type StructDef } from '../src/domain/programming/lang';
 import { k, loop } from '../src/domain/programming/structs/lib';
 import { GENERATORS, makeExercise } from '../src/domain/registry';
@@ -42,7 +42,7 @@ const v = (name: string) => ({ k: 'var', name } as const);
 ok(AREA_LABEL.prog3 === 'Programación 3' && AREA_SLUG.prog3 === 'programacion-3', 'nombre y dirección de Programación 3');
 ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists', 'maps']), 'temas de Programación 3');
 ok(AREA_UNITS.prog3.flatMap(u => u.topics).join() === AREA_TOPICS.prog3.join(), 'las unidades cubren los temas');
-ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,mp-trace,mp-final,mp-errors', 'tipos de Programación 3 en orden');
+ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,co-trace,co-final,co-errors', 'tipos de Programación 3 en orden');
 
 // ── Intérprete ──
 const S = oself('f');
@@ -397,12 +397,12 @@ for (const id of ['li-trace', 'li-final', 'li-errors']) {
   ok(bad({ funcs: [], main: [dnew('m'), dput('m', k(1), k(1)), dfor('c', 'n', 'm', [dput('m', k(2), v('n'))])] }), 'mapas: no se cambia un mapa mientras se recorre');
   ok(bad({ funcs: [], main: [dnew('m'), ddel('m', k(1))] }), 'mapas: quitar una clave que no está (KeyError en Python)');
   ok(bad({ funcs: [], main: [cnew('s', [1]), cfor('x', 's', [cadd('s', k(2))])] }), 'conjuntos: no se cambia un conjunto mientras se recorre');
-  // Los modelos de mp-final.
+  // Los modelos de co-final.
   const ops = [{ op: 'put', key: 3, x: 10 }, { op: 'put', key: 5, x: 3 }, { op: 'put', key: 3, x: 20 }, { op: 'inc', key: 9 }, { op: 'del', key: 3 }] as Parameters<typeof _mp.simulate>[0];
   const sim = (m: string) => JSON.stringify(_mp.simulate(ops, m as 'ok'));
-  ok(sim('ok') === '[[5,3],[9,1]]' && sim('keepFirst') === '[[5,3],[9,1]]' && sim('dupKey') === '[[3,10],[5,3],[9,1]]' && sim('delValue') === '[[3,20],[9,1]]' && sim('incSkip') === '[[5,3]]', 'mp-final: los modelos', ['ok', 'keepFirst', 'dupKey', 'delValue', 'incSkip'].map(sim));
+  ok(sim('ok') === '[[5,3],[9,1]]' && sim('keepFirst') === '[[5,3],[9,1]]' && sim('dupKey') === '[[3,10],[5,3],[9,1]]' && sim('delValue') === '[[3,20],[9,1]]' && sim('incSkip') === '[[5,3]]', 'co-final: los modelos', ['ok', 'keepFirst', 'dupKey', 'delValue', 'incSkip'].map(sim));
 }
-for (const id of ['mp-trace', 'mp-final', 'mp-errors']) {
+for (const id of ['co-trace', 'co-final', 'co-errors']) {
   const answers = new Set<string>();
   for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= N; s++) {
     const ex = makeExercise(id, d, s);
@@ -411,9 +411,9 @@ for (const id of ['mp-trace', 'mp-final', 'mp-errors']) {
     ok(ex.code?.py !== undefined && ex.code?.rs !== undefined && ex.code?.java !== undefined, `${tag}: versiones en Java, Python y Rust`, { noPy: ex.code?.noPy, noRs: ex.code?.noRs });
     for (const lang of ['cpp', 'java', 'py', 'rs'] as const) ok(!/[^\x00-\x7f]/.test((ex.code?.[lang] ?? '').replace(/[\x01-\x04][0-9]*[\x01-\x04]/g, '')), `${tag}: ${lang} en ASCII`);
     ok(ex.steps.some(st => st.exec), `${tag}: paso a paso`);
-    if (id !== 'mp-errors') ok(ex.steps.some(st => st.table), `${tag}: tabla de la colección`);
+    if (id !== 'co-errors') ok(ex.steps.some(st => st.table), `${tag}: tabla de la colección`);
     const a = ex.answer;
-    if (id === 'mp-trace') {
+    if (id === 'co-trace') {
       ok(a.kind === 'output' && a.expected === run(programOf(ex.code!)!.prog).out.replace(/\n+$/, '') && (a.traps ?? []).length > 0, `${tag}: la salida es la del intérprete, con trampas`);
       continue;
     }
@@ -421,7 +421,7 @@ for (const id of ['mp-trace', 'mp-final', 'mp-errors']) {
     ok(a.options.length === 4 && new Set(a.options.map(o => o.label)).size === 4, `${tag}: cuatro opciones distintas`);
     const right = a.options.find(o => o.id === a.correct)!;
     answers.add(right.label.slice(0, 14));
-    if (id === 'mp-final') {
+    if (id === 'co-final') {
       let text = '';
       run(programOf(ex.code!)!.prog, { onStep: (e, stack) => { if (e.k === 'run') text = stack()[0].vars.find(x => x.name === 'm')?.text ?? text; } });
       ok(right.label === `\`${text}\``, `${tag}: la opción correcta es el mapa que queda`, { right: right.label, text });
@@ -432,7 +432,7 @@ for (const id of ['mp-trace', 'mp-final', 'mp-errors']) {
       if (!/^Ninguno/.test(right.label)) ok(ex.steps.some(st => st.code), `${tag}: el programa corregido`);
     }
   }
-  if (id === 'mp-errors') ok(answers.size === 4, 'mp-errors: los cuatro errores', [...answers]);
+  if (id === 'co-errors') ok(answers.size === 4, 'co-errors: los cuatro errores', [...answers]);
 }
 
 console.log(`prog3: ${checks - fails}/${checks} comprobaciones`);

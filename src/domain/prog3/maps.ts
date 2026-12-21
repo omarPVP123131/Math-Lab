@@ -3,11 +3,11 @@
 // y set en Python, BTreeMap y BTreeSet en Rust. Se usan las versiones ordenadas, que se recorren de la clave menor a la
 // mayor (en Python, con sorted), para que la salida sea la misma en los cinco lenguajes.
 //
-// - mp-trace: qué imprime un programa con un conjunto (básico: los repetidos cuentan una vez y se recorre en orden), un
+// - co-trace: qué imprime un programa con un conjunto (básico: los repetidos cuentan una vez y se recorre en orden), un
 //   mapa (normal: guardar en una clave que ya está reemplaza su valor), contar cuántas veces aparece cada valor
 //   (intermedio) y encontrar los repetidos o la última posición de cada valor (difícil).
-// - mp-final: cómo queda un mapa después de guardar, reemplazar, quitar y contar (con modelos de quien se equivoca).
-// - mp-errors: qué error tiene un programa que cuenta o suma por clave: lee una clave que todavía no está (se detiene),
+// - co-final: cómo queda un mapa después de guardar, reemplazar, quitar y contar (con modelos de quien se equivoca).
+// - co-errors: qué error tiene un programa que cuenta o suma por clave: lee una clave que todavía no está (se detiene),
 //   reemplaza en vez de sumar, empieza la cuenta en 0, o ninguno.
 //
 // C no tiene mapas ni conjuntos en su biblioteca: su pestaña lo explica (y muestra el programa en C++).
@@ -120,7 +120,7 @@ function withRepeats(r: Rng, pool: number[], n: number): number[] {
 /** El orden en que aparecen por primera vez no es el orden de menor a mayor (la trampa del orden se nota). */
 const unsorted = (xs: number[]) => { const f = [...new Set(xs)]; return f.some((x, i) => i > 0 && x < f[i - 1]); };
 
-// ── mp-trace ───────────────────────────────────────────────────────────────────────────────────────
+// ── co-trace ───────────────────────────────────────────────────────────────────────────────────────
 
 type Trap = 'insertion' | 'list' | 'keepFirst' | 'incOne';
 interface TScene { p: Program; text: string[]; traps: { coll: Trap; message: string }[] }
@@ -241,7 +241,7 @@ function traceEx(r: Rng, d: number, base: Base): Exercise | null {
 }
 
 export const mpTrace: Generator = {
-  id: 'mp-trace',
+  id: 'co-trace',
   topic: 'maps',
   title: 'Rastreo con mapas y conjuntos',
   description: 'Salida de programas con mapas y conjuntos ordenados (map y set, TreeMap y TreeSet, dict y set, BTreeMap y BTreeSet): un conjunto con repetidos que se recorre de menor a mayor (básico); un mapa en el que se guarda otra vez en una clave (normal); contar cuántas veces aparece cada valor (intermedio), y encontrar los repetidos o la última posición de cada valor (difícil).',
@@ -255,7 +255,7 @@ export const mpTrace: Generator = {
   },
 };
 
-// ── mp-final ───────────────────────────────────────────────────────────────────────────────────────
+// ── co-final ───────────────────────────────────────────────────────────────────────────────────────
 
 /** Un valor: un número o el de una clave más algo. */
 type MVal = number | { get: number; plus: number };
@@ -389,7 +389,7 @@ function finalEx(r: Rng, d: number, base: Base): Exercise | null {
 }
 
 export const mpFinal: Generator = {
-  id: 'mp-final',
+  id: 'co-final',
   topic: 'maps',
   title: '¿Cómo queda el mapa?',
   description: 'Elegir cómo queda un mapa después de guardar (si la clave ya está, se reemplaza su valor), quitar claves y contar: guardar y quitar (básico); también contar claves que están y que no (normal); valores tomados de otras claves (intermedio), y contar los valores de una lista (difícil).',
@@ -403,7 +403,7 @@ export const mpFinal: Generator = {
   },
 };
 
-// ── mp-errors ──────────────────────────────────────────────────────────────────────────────────────
+// ── co-errors ──────────────────────────────────────────────────────────────────────────────────────
 
 type Goal = 'count' | 'sum' | 'digit';
 type Bug = 'missing' | 'reset' | 'zero' | 'none';
@@ -492,7 +492,7 @@ function errorsEx(r: Rng, d: number, base: Base): Exercise | null {
 }
 
 export const mpErrors: Generator = {
-  id: 'mp-errors',
+  id: 'co-errors',
   topic: 'maps',
   title: 'Errores al contar con un mapa',
   description: 'Identificar el error de un programa que cuenta o suma por clave con un mapa: lee una clave que todavía no está y se detiene, reemplaza el valor en vez de sumarle, o empieza la cuenta de una clave nueva en 0; o ver que no tiene: contar los valores de una lista (básico), también sumar por grupo (normal e intermedio) y contar por el último dígito (difícil).',

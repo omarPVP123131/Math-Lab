@@ -2200,22 +2200,22 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     textPattern: /out_of_range|IndexOutOfBoundsException|IndexError/,
   },
   {
-    id: 'mp-map', section: 'maps', tex: R`\texttt{map<int, int>, TreeMap}`, name: 'Mapa (diccionario)',
+    id: 'co-map', section: 'maps', tex: R`\texttt{map<int, int>, TreeMap}`, name: 'Mapa (diccionario)',
     meaning: 'Un mapa guarda parejas clave → valor, y cada clave aparece una sola vez: map<int, int> en C++, TreeMap<Integer, Integer> en Java, un diccionario de Python ({3: 40}) y BTreeMap<i32, i32> en Rust. m[k] = x (put, insert) guarda el valor de la clave k; si ya estaba, lo reemplaza. Para contar: m[x]++ (en Java, put(x, getOrDefault(x, 0) + 1)). C no tiene mapas: se programa una tabla hash o un árbol.',
     textPattern: /`map<int, int>`|\bTreeMap\b|`BTreeMap/,
   },
   {
-    id: 'mp-set', section: 'maps', tex: R`\texttt{set<int>, TreeSet}`, name: 'Conjunto (colección sin repetidos)',
+    id: 'co-set', section: 'maps', tex: R`\texttt{set<int>, TreeSet}`, name: 'Conjunto (colección sin repetidos)',
     meaning: 'Un conjunto guarda valores sin repetir: set<int> en C++, TreeSet<Integer> en Java, set de Python y BTreeSet<i32> en Rust. Agregar un valor que ya está no cambia nada, y su tamaño cuenta los valores distintos. Preguntar si un valor está (count, contains, in) es lo que mejor sabe hacer.',
     textPattern: /`set<int>`|\bTreeSet\b|`BTreeSet/,
   },
   {
-    id: 'mp-order', section: 'maps', tex: R`\texttt{for (auto [k, v] : m)}`, name: 'Orden de un mapa o conjunto',
+    id: 'co-order', section: 'maps', tex: R`\texttt{for (auto [k, v] : m)}`, name: 'Orden de un mapa o conjunto',
     meaning: 'map, set, TreeMap, TreeSet, BTreeMap y BTreeSet están ordenados: se recorren de la clave menor a la mayor, sin importar en qué orden se agregaron. unordered_map, HashMap, HashSet y el set de Python no tienen un orden que se pueda predecir, y un dict de Python se recorre en el orden en que se agregaron las claves (con sorted, de menor a mayor).',
     textPattern: /\bsorted\b|unordered_map|\bHashMap\b/,
   },
   {
-    id: 'mp-key', section: 'maps', tex: R`\texttt{m.at(k)}`, name: 'Clave que no está',
+    id: 'co-key', section: 'maps', tex: R`\texttt{m.at(k)}`, name: 'Clave que no está',
     meaning: 'Leer el valor de una clave que no está detiene el programa: m.at(k) lanza out_of_range en C++ (m[k] no se detiene: agrega la clave con 0), m.get(k) regresa null en Java y al usarlo como int lanza NullPointerException, Python lanza KeyError y Rust entra en pánico. Antes de leer se pregunta si está: m.count(k) > 0, containsKey, k in m, contains_key.',
     textPattern: /KeyError|NullPointerException/,
   },

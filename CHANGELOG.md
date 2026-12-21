@@ -6,6 +6,13 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.78.1] — 2026-12-20
+
+### Corregido
+
+- Los tipos de *Colecciones: mapas y conjuntos* se llamaban `mp-trace`, `mp-final` y `mp-errors`, y las pruebas de Teoría musical toman todos los tipos cuyo identificador empieza con una `m` y otra letra (`ma-`, `mr-`…): la prueba de pentagramas en el navegador intentaba resolver `mp-trace` como un ejercicio de música y fallaba en la integración continua. Ahora se llaman `co-trace`, `co-final` y `co-errors` (y las entradas del glosario, `co-map`, `co-set`, `co-order` y `co-key`). Los ejercicios son los mismos.
+- Una prueba nueva (`subjects.test.ts`) comprueba que solo los tipos de música empiezan con `m` y otra letra.
+
 ## [0.78.0] — 2026-12-20
 
 **Programación 3, Unidad 4: colecciones, segunda parte: mapas y conjuntos.** Un tema nuevo con tres tipos (290 tipos en 75 temas), que completa la unidad. Un mapa guarda parejas clave → valor, cada clave una sola vez, y un conjunto guarda valores sin repetir. Se usan las versiones ordenadas, para que la salida sea la misma en todos los lenguajes: `map` y `set` en C++, `TreeMap` y `TreeSet` en Java, `BTreeMap` y `BTreeSet` en Rust y, en Python, `dict` y `set` recorridos con `sorted`. La pestaña de C explica que allá se programa una tabla hash o un árbol.
