@@ -14,6 +14,9 @@
 // Mapas y conjuntos (0.78.0): map / TreeMap / dict / BTreeMap y set / TreeSet / set / BTreeSet en el intérprete (claves
 // únicas, se recorren de menor a mayor, la clave que no está detiene el programa, no se cambian mientras se recorren),
 // las trampas (orden de llegada, repetidos, no reemplazar, contar en 1), los listados y co-trace, co-final y co-errors.
+// Complejidad (0.80.0): la interpolación de T(n), el orden de cada plantilla de cx-order medido con el intérprete (cómo
+// crece lo que regresa la función al duplicar n), las respuestas de cx-time rehechas aparte y los generadores cx-count,
+// cx-order y cx-time.
 // Patrones de diseño (0.79.0): estrategia (un atributo que se refiere a un objeto de la interfaz, cambia) y fábrica (una
 // función que regresa un objeto nuevo como la interfaz) en el intérprete y en los cinco listados, y pt-trace, pt-which y
 // pt-errors (el programa con error falla en el intérprete y el bueno no; Python sin los errores de tipos).
@@ -38,6 +41,7 @@ import { _test as _mp } from '../src/domain/prog3/maps';
 import { _test as _pt } from '../src/domain/prog3/patterns';
 import { Rng } from '../src/domain/rng';
 import { TypeMismatch } from '../src/domain/programming/lang';
+import { _test as _cx, CLASSES, type Cls } from '../src/domain/prog3/complexity';
 
 let fails = 0, checks = 0;
 const ok = (c: unknown, name: string, detail?: unknown) => { checks++; if (!c) { fails++; console.log('FALLO', name, detail === undefined ? '' : JSON.stringify(detail, (_, x) => typeof x === 'bigint' ? String(x) : x)); } };
@@ -46,9 +50,9 @@ const v = (name: string) => ({ k: 'var', name } as const);
 
 // ── La materia ──
 ok(AREA_LABEL.prog3 === 'Programación 3' && AREA_SLUG.prog3 === 'programacion-3', 'nombre y dirección de Programación 3');
-ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns']), 'temas de Programación 3');
+ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns', 'complexity']), 'temas de Programación 3');
 ok(AREA_UNITS.prog3.flatMap(u => u.topics).join() === AREA_TOPICS.prog3.join(), 'las unidades cubren los temas');
-ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,co-trace,co-final,co-errors,pt-trace,pt-which,pt-errors', 'tipos de Programación 3 en orden');
+ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,co-trace,co-final,co-errors,pt-trace,pt-which,pt-errors,cx-count,cx-order,cx-time', 'tipos de Programación 3 en orden');
 
 // ── Intérprete ──
 const S = oself('f');
@@ -508,6 +512,93 @@ for (const id of ['pt-trace', 'pt-which', 'pt-errors']) {
   }
   if (id === 'pt-which') ok(answers.size === 4, 'pt-which: los cuatro casos', [...answers]);
   if (id === 'pt-errors') ok(answers.size === 6, 'pt-errors: los seis casos', [...answers]);
+}
+
+// ── Complejidad (0.80.0) ──
+{
+  const p = _cx.interpolate([1, 2, 3, 4], [0, 1, 3, 6]);
+  ok(p.tex('n') === '\\frac{1}{2}n^{2} - \\frac{1}{2}n', 'interpolación: 0, 1, 3, 6 es n(n-1)/2', p.tex('n'));
+  // Cada plantilla de cx-order: lo que regresa con n y con 4n (o n + 4 para 2^n) crece como dice su orden.
+  const growth: Record<Cls, (a: number, b: number) => boolean> = {
+    '1': (a, b) => a === b,
+    log: (a, b) => b - a >= 1 && b - a <= 3,
+    sqrt: (a, b) => b / a >= 1.6 && b / a <= 2.6,
+    n: (a, b) => b / a >= 3.5 && b / a <= 4.5,
+    nlog: (a, b) => b / a > 4.5 && b / a < 7,
+    n2: (a, b) => b / a >= 14 && b / a <= 18,
+    n3: (a, b) => b / a >= 56 && b / a <= 70,
+    '2n': (a, b) => b / a >= 15 && b / a <= 17,
+  };
+  const seen = new Set<Cls>();
+  for (let s = 1; s <= 6; s++) for (const t of _cx.orderTemplates(new Rng(s))) {
+    seen.add(t.cls);
+    const [n1, n2] = t.cls === '2n' ? [8, 12] : t.cls === 'n3' ? [8, 32] : [64, 256];
+    const [a, b] = _cx.valuesOf(t.f, [n1, n2]);
+    ok(growth[t.cls](a, b), `cx-order: ${t.f.name} crece como ${t.cls}`, { a, b, why: t.why.slice(0, 60) });
+    ok(!t.traps.includes(t.cls) && t.traps.every(x => CLASSES.includes(x)), `cx-order: trampas de ${t.cls}`);
+  }
+  ok(seen.size === CLASSES.length, 'cx-order: las plantillas cubren los ocho órdenes', [...seen]);
+}
+for (const id of ['cx-count', 'cx-order', 'cx-time']) {
+  const answers = new Set<string>();
+  for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= N; s++) {
+    const ex = makeExercise(id, d, s);
+    const tag = `${id}/${d}/${s}`;
+    const a = ex.answer;
+    // Como pide el simulacro: al menos dos pasos de solución y la respuesta escrita.
+    ok(ex.steps.length >= 2 && ex.answerTex.length > 0, `${tag}: dos pasos de solución y respuesta`, ex.steps.length);
+    if (id === 'cx-time') {
+      ok(!ex.code && a.kind === 'number' && a.value.isInt() && a.value.sign() > 0, `${tag}: un número entero positivo, sin programa`);
+      if (a.kind !== 'number') continue;
+      // La respuesta, rehecha desde el enunciado.
+      const x = Number(a.value.n);
+      let want: number | null = null;
+      const m1 = ex.prompt.match(/\$O\((n|n\^2|n\^3)\)\$ tarda (\d+) \S+ con \$n = ([\d\\,]+)\$ datos\. Si su tiempo es proporcional a \$[^$]+\$, ¿cuánto tarda, en \S+, con \$n = ([\d\\,]+)\$/);
+      const m2 = ex.prompt.match(/\$O\((n|n\^2|n\^3)\)\$ tarda (\d+) \S+ con \$n = ([\d\\,]+)\$ datos\. Si su tiempo es proporcional a \$[^$]+\$, ¿cuál es el \$n\$ más grande que procesa en (\d+) /);
+      const m3 = ex.prompt.match(/O\(\\log n\)\$ .* tarda (\d+) \S+ con \$n = 2\^\{(\d+)\}.* con \$n = 2\^\{(\d+)\}\$/);
+      const m4 = ex.prompt.match(/O\(n \\log n\)\$ .* tarda (\d+) \S+ con \$n = 2\^\{(\d+)\}\$ datos.* con \$n = 2\^\{(\d+)\}\$/);
+      const m5 = ex.prompt.match(/A hace \$(\d+)n(?: \+ (\d+))?\$ operaciones y el B hace \$(\d*)n\^2\$/);
+      const m6 = ex.prompt.match(/A hace \$(\d+)\\,n \\log_2 n\$ operaciones y el B hace \$(\d*)n\^2\$/);
+      const num = (t: string) => Number(t.replace(/\\,/g, ''));
+      const pw = (c: string) => (c === 'n' ? 1 : Number(c.slice(-1)));
+      if (m1) want = Number(m1[2]) * (num(m1[4]) / num(m1[3])) ** pw(m1[1]);
+      else if (m2) want = num(m2[3]) * Math.round((Number(m2[4]) / Number(m2[2])) ** (1 / pw(m2[1])));
+      else if (m3) want = Number(m3[1]) * Number(m3[3]) / Number(m3[2]);
+      else if (m4) want = Number(m4[1]) * 2 ** (Number(m4[3]) - Number(m4[2])) * Number(m4[3]) / Number(m4[2]);
+      else if (m5) { const [p, q, c] = [Number(m5[1]), Number(m5[2] ?? 0), Number(m5[3] || 1)]; let n = 1; while (!(c * n * n > p * n + q)) n++; want = n; }
+      else if (m6) { const [p, c] = [Number(m6[1]), Number(m6[2] || 1)]; let n = 2; while (!(p * n * Math.log2(n) < c * n * n)) n *= 2; want = n; }
+      ok(want === x, `${tag}: la respuesta rehecha desde el enunciado`, { want, x, prompt: ex.prompt.slice(0, 120) });
+      answers.add(m1 ? 'escala' : m2 ? 'inversa' : m3 ? 'log' : m4 ? 'nlog' : m5 ? 'cruce' : m6 ? 'cruce-log' : '?');
+      continue;
+    }
+    ok(ex.code && !ex.code.noC && ex.code.py !== undefined && ex.code.rs !== undefined && ex.code.java !== undefined, `${tag}: el programa en los cinco lenguajes`);
+    for (const lang of ['c', 'cpp', 'java', 'py', 'rs'] as const) ok(!/[^\x00-\x7f]/.test((ex.code?.[lang] ?? '').replace(/[\x01-\x04][0-9]*[\x01-\x04]/g, '')), `${tag}: ${lang} en ASCII`);
+    ok(ex.steps.some(st => st.exec) && ex.steps.some(st => st.table), `${tag}: tabla y paso a paso`);
+    const out = run(programOf(ex.code!)!.prog).out;
+    if (id === 'cx-count') {
+      if (a.kind !== 'proof') { ok(false, `${tag}: tres partes`); continue; }
+      const [val, T, O] = a.parts;
+      ok(val.spec.kind === 'number' && out === `cuenta(${val.title.match(/\d+/)![0]}) = ${val.spec.value.n}\n`, `${tag}: lo que imprime`, out);
+      if (T.spec.kind !== 'poly' || O.spec.kind !== 'choice') { ok(false, `${tag}: partes`); continue; }
+      const f = programOf(ex.code!)!.prog.funcs[0];
+      const ys = _cx.valuesOf(f, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+      const Tp = T.spec.target;
+      ok(ys.every((y, i) => Tp.eval(Q.of(i + 1)).eq(Q.of(y))), `${tag}: T(n) coincide con el programa para n = 1…10`, Tp.tex('n'));
+      ok(O.spec.correct === ['a', 'b', 'c', 'd'][Tp.degree], `${tag}: el orden es el grado de T(n)`);
+      ok((T.spec.traps ?? []).every(t => !t.value.equals(Tp)), `${tag}: ninguna trampa es la respuesta`);
+      answers.add(String(Tp.degree));
+    } else {
+      if (a.kind !== 'choice') { ok(false, `${tag}: opción múltiple`); continue; }
+      ok(a.options.length === 4 && new Set(a.options.map(o => o.label)).size === 4, `${tag}: cuatro opciones distintas`);
+      const order = CLASSES.map(c => a.options.findIndex(o => o.label === `$${({ '1': 'O(1)', log: 'O(\\log n)', sqrt: 'O(\\sqrt{n})', n: 'O(n)', nlog: 'O(n \\log n)', n2: 'O(n^2)', n3: 'O(n^3)', '2n': 'O(2^n)' })[c]}$`)).filter(i => i >= 0);
+      ok(order.length === 4 && order.every((x, i) => i === 0 || x > order[i - 1]), `${tag}: opciones de menor a mayor`);
+      ok(/^(cuenta|llamadas)\(\d+\) = \d+\n$/.test(out), `${tag}: imprime lo que regresa la función`, out);
+      answers.add(a.options.find(o => o.id === a.correct)!.label);
+    }
+  }
+  if (id === 'cx-count') ok(answers.size === 3, 'cx-count: grados 1, 2 y 3', [...answers]);
+  if (id === 'cx-order') ok(answers.size === 8, 'cx-order: los ocho órdenes', [...answers]);
+  if (id === 'cx-time') ok(['escala', 'inversa', 'log', 'nlog', 'cruce', 'cruce-log'].every(k => answers.has(k)) && !answers.has('?'), 'cx-time: las seis clases de pregunta', [...answers]);
 }
 
 console.log(`prog3: ${checks - fails}/${checks} comprobaciones`);

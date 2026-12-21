@@ -2234,6 +2234,36 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     meaning: 'Python no declara tipos: a un parámetro o atributo le sirve cualquier objeto que tenga el método que se llama («si camina como pato y hace cuac, es un pato»). Por eso los errores de tipos de C++, Java y Rust (darle a Caja un objeto de una clase que no implementa Descuento) no existen en Python: el programa corre mientras el método exista.',
     textPattern: /duck typing/,
   },
+  {
+    id: 'cx-bigo', section: 'complexity', tex: R`O(n^2)`, name: 'Notación O grande',
+    meaning: R`Dice cómo crece el número de operaciones $T(n)$ de un algoritmo cuando los datos son muchos: se queda el término que más crece y se quita su constante. $3n + 5$ es $O(n)$, $\frac{n(n-1)}{2}$ es $O(n^2)$ y un número fijo es $O(1)$. De menor a mayor: $O(1) < O(\log n) < O(\sqrt{n}) < O(n) < O(n \log n) < O(n^2) < O(n^3) < O(2^n)$.`,
+    example: R`Dos ciclos de $n$ vueltas, uno dentro del otro: $O(n^2)$; uno después del otro: $n + n = 2n$, que es $O(n)$.`,
+    textPattern: /O grande/,
+  },
+  {
+    id: 'cx-t', section: 'complexity', tex: R`T(n)`, name: 'Número de operaciones',
+    meaning: R`Cuántas operaciones hace un algoritmo con $n$ datos (aquí, cuántas veces se ejecuta cont++). No depende de la computadora, así que sirve para comparar algoritmos.`,
+    example: R`for (int i = 0; i < n; i++) cont++; hace $T(n) = n$ operaciones.`,
+    textPattern: /T\(n\)/,
+  },
+  {
+    id: 'cx-log', section: 'complexity', tex: R`\log_2 n`, name: 'Logaritmo base 2',
+    meaning: R`El exponente al que hay que elevar 2 para obtener $n$: cuántas veces se puede partir $n$ a la mitad (o duplicar 1) antes de llegar a $n$. Un ciclo que duplica o divide entre 2 su contador da unas $\log_2 n$ vueltas. En notación O grande la base no importa: se escribe $O(\log n)$.`,
+    example: R`$\log_2 1024 = 10$ y $\log_2 1\,048\,576 = 20$: con mil veces más datos, solo el doble de vueltas.`,
+    commands: [R`\log`],
+  },
+  {
+    id: 'cx-binom', section: 'complexity', tex: R`\binom{n}{3}`, name: 'Combinaciones',
+    meaning: R`Las formas de elegir 3 valores distintos de entre $n$, sin importar el orden: $\binom{n}{3} = \frac{n(n-1)(n-2)}{6}$. Es lo que cuentan tres ciclos con $i > j > k$.`,
+    example: R`$\binom{5}{3} = \frac{5 \cdot 4 \cdot 3}{6} = 10$.`,
+    commands: [R`\binom`],
+  },
+  {
+    id: 'cx-approx', section: 'complexity', tex: R`a \approx b`, name: 'Aproximadamente igual',
+    meaning: R`$a$ vale más o menos $b$. En complejidad se usa para el número de vueltas cuando no es exacto: un ciclo que duplica su contador da $\approx \log_2 n$ vueltas.`,
+    example: R`$\sqrt{2} \approx 1.4$.`,
+    commands: [R`\approx`],
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

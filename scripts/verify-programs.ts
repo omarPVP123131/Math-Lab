@@ -257,6 +257,9 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
     const { java, ...rest } = codeOf(ex.code, n);
     return { id, code: { ...rest, ...(java !== undefined ? { javaFails: java } : {}) }, check: { kind: 'fails' } };
   }
+  // Complejidad (0.80.0): en cx-count y cx-order, el programa imprime lo que regresa la función de conteo, y debe ser lo
+  // que dice el intérprete (y la respuesta). cx-time no tiene programa.
+  if (ex.type.startsWith('cx-') && ex.code) return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: interp(programOf(ex.code)!.prog).out } };
   if (ex.type === 'pv-version' && ex.code) return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: interp(programOf(ex.code)!.prog).out } };
   // Estado de los objetos (0.68.0): el mismo programa, con impresiones al final de todos los atributos de cada
   // variable (las referencias, por su nombre), debe imprimir lo que dice el intérprete.

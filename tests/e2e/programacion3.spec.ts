@@ -10,6 +10,8 @@
 // queda la lista (con la tabla de la solución) y el ciclo que se sale de la lista, con el programa corregido.
 // Unidad 4, segunda parte (0.78.0): mapas y conjuntos. El rastreo de un conteo en los cuatro lenguajes (y la nota de C)
 // con la trampa del orden, cómo queda el mapa y el programa que lee una clave que no está, con el corregido.
+// Unidad 6 (0.80.0): complejidad. Contar operaciones (la trampa de tomar n vueltas donde son i, T(n) como polinomio, el
+// orden; C sin nota) y el orden de una función recursiva.
 import { test, expect } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
@@ -24,14 +26,15 @@ const seedWhere = (t: string, d: number, pred: (e: ReturnType<typeof exOf>) => b
 test('la página de Programación 3 muestra sus temas', async ({ page }) => {
   await page.goto('/#materia/programacion-3');
   await expect(page.locator('.home-title')).toHaveText('Programación 3', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(6);
+  await expect(page.locator('.topic-card')).toHaveCount(7);
   await expect(page.locator('.topic-card').first()).toContainText('Clases abstractas e interfaces');
   await expect(page.locator('.topic-card').nth(1)).toContainText('Excepciones');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Genéricos y plantillas');
   await expect(page.locator('.topic-card').nth(3)).toContainText('Colecciones: listas');
   await expect(page.locator('.topic-card').nth(4)).toContainText('Colecciones: mapas y conjuntos');
   await expect(page.locator('.topic-card').nth(5)).toContainText('Patrones de diseño');
-  await expect(page.locator('.subj-badge')).toHaveText('6 temas · 18 tipos');
+  await expect(page.locator('.topic-card').nth(6)).toContainText('Complejidad de algoritmos');
+  await expect(page.locator('.subj-badge')).toHaveText('7 temas · 21 tipos');
   await axe(page);
 });
 
@@ -367,4 +370,43 @@ test('patrones: estrategia y fábrica en los cinco lenguajes, la trampa de cambi
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   await expect(page.locator('.solution')).toContainText('duck typing');
   await expect(page.locator('.solution')).toContainText('El programa corregido');
+});
+
+test('complejidad: T(n) con la trampa del ciclo que depende de i, y el orden de una recursiva', async ({ page }) => {
+  const id = seedWhere('cx-count', 3, e => e.answer.kind === 'proof' && e.answer.parts[1].spec.kind === 'poly' && !!e.answer.parts[1].spec.traps?.some(t => /no siempre da/.test(t.message)));
+  const a = exOf(id).answer;
+  if (a.kind !== 'proof') throw new Error('se esperaba respuesta por partes');
+  const [val, T, O] = a.parts;
+  if (T.spec.kind !== 'poly' || O.spec.kind !== 'choice') throw new Error('partes inesperadas');
+  const trap = T.spec.traps!.find(t => /no siempre da/.test(t.message))!;
+  await openExercise(page, id);
+  await page.locator('.statement [role=tab][data-lang=c]').first().click();
+  await expect(page.locator('.statement')).toContainText('int cuenta(int n)');
+  await expect(page.locator('.statement .code-note').first()).toBeHidden();
+  const set = (key: string, v: string) => page.locator(`math-field[data-key="${key}"]`).evaluate((mf: HTMLElement & { value: string }, x) => {
+    mf.focus(); mf.value = x; mf.dispatchEvent(new Event('input', { bubbles: true }));
+  }, v);
+  await set(val.key, val.answerTex);
+  await set(T.key, trap.value.tex('n'));
+  await page.locator(`button.choice[data-part="${O.key}"][data-choice="${O.spec.correct}"]`).click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/partial/);
+  await expect(feedback(page)).toContainText('no siempre da');
+  await set(T.key, T.spec.target.tex('n'));
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution table').first()).toBeVisible();
+  await expect(page.locator('.solution')).toContainText('notación O grande');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+  const oid = seedWhere('cx-order', 4, e => e.answer.kind === 'choice' && e.answerTex === 'O(2^n)');
+  const o = exOf(oid).answer;
+  if (o.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, oid);
+  await expect(page.locator('.statement')).toContainText('llamadas(n - 1)');
+  await page.locator(`.choice[data-choice="${o.correct}"]`).click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
 });

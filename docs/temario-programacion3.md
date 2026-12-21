@@ -232,12 +232,44 @@ estrategia no tiene versión en Rust (todos los campos deben tener valor al crea
 un objeto de la interfaz (un trait no tiene valores). Todos los programas se comprueban con g++ (con
 AddressSanitizer: cada `new` tiene su `delete`), Java, Python y rustc; los que no compilan, porque no compilan.
 
+### Unidad 6. Complejidad de algoritmos (0.80.0)
+Primera unidad de estructuras de datos: cuántas operaciones hace un algoritmo en función del tamaño $n$ de los datos y
+cómo crece ese número. Los programas son ciclos y funciones, que los cinco lenguajes tienen (C también).
+
+7. **Complejidad de algoritmos** (`complexity`). Una función `cuenta(n)` regresa cuántas veces se ejecuta `cont++`
+   (o `cont += 2`, que cuenta dos); en las recursivas, `llamadas(n)` regresa cuántas llamadas hace.
+   - *Contar operaciones* (`cx-count`): qué imprime el programa, la fórmula exacta $T(n)$ (un polinomio en $n$, que se
+     escribe como `n(n-1)/2` o `3n + 2`) y su orden ($O(1)$, $O(n)$, $O(n^2)$ u $O(n^3)$). Un ciclo con su primera y
+     última vuelta (`i = 1; i <= n`, `i < n - 1`…), con `cont += k` y un valor inicial (básico); dos ciclos seguidos (se
+     suman), uno dentro de otro (se multiplican), uno interno con límite fijo y una operación en los dos niveles (normal);
+     un ciclo interno que depende del externo, con sumas como $0 + 1 + \dots + (n - 1) = \frac{n(n-1)}{2}$ o
+     $0 + 2 + \dots + 2(n - 1)$, a veces con otro ciclo después (intermedio); tres ciclos ($n^3$, $n \cdot \frac{n(n-1)}{2}$,
+     $\binom{n}{3}$) y dos ciclos con operaciones en los dos niveles (difícil). $T(n)$ no se escribe a mano: el generador
+     la interpola con lo que regresa el intérprete para $n = 1, \dots, 4$, la comprueba con $n = 5, \dots, 9$ y exige que
+     coincida con la que dice la explicación. Las trampas: la vuelta de más o de menos, multiplicar ciclos seguidos o
+     sumar anidados, el límite fijo que no depende de $n$, tomar $n$ vueltas donde son $i$, y el `cont` de fuera.
+   - *Notación O grande* (`cx-order`): elegir el orden de una función entre cuatro, ordenados de menor a mayor. Un ciclo
+     con límite fijo, un ciclo, uno que avanza de 2 en 2 y dos anidados (básico); ciclos seguidos, un ciclo interno con
+     límite fijo, un contador que se duplica o se parte a la mitad ($O(\log n)$) y tres anidados (normal); $n \log n$
+     (de las dos formas), `k * k <= n` ($O(\sqrt{n})$) y el ciclo interno que depende del externo (intermedio); funciones
+     recursivas con dos llamadas ($O(2^n)$), con una ($O(n)$) o con la mitad ($O(\log n)$), el ciclo de $i$ vueltas con
+     $i = n, n/2, n/4, \dots$ ($O(n)$, no $O(n \log n)$) y $n^2 + n$ (difícil). La solución explica el orden y tiene la tabla
+     de lo que regresa la función al duplicar $n$.
+   - *Comparar algoritmos* (`cx-time`, sin programa): cuánto tarda un algoritmo $O(n)$ u $O(n^2)$ con más datos (básico),
+     también $O(n^3)$ y $O(\log n)$ con $n = 2^{10} \to 2^{20}$ (normal); el $n$ más grande que procesa en un tiempo dado
+     y cuánto tarda uno $O(n \log n)$ (intermedio), y el menor $n$ con el que un algoritmo hace menos operaciones que
+     otro: $an + b$ contra $qn^2$, o $a\,n \log_2 n$ contra $qn^2$ con potencias de 2 (difícil). Las trampas: escalar como
+     si fuera lineal, olvidar el factor $\log n$ y quedarse una antes o una después del cruce.
+
+Las pruebas (`tests/prog3.test.ts`) miden el orden de cada plantilla de `cx-order` con el intérprete (cómo crece lo que
+regresa la función al multiplicar $n$ por 4) y rehacen las respuestas de `cx-time` desde el enunciado. Los programas
+de `cx-count` y `cx-order` se compilan y se ejecutan con gcc, g++, Java, Python y rustc.
+
 ### Próximas unidades (orientación a objetos)
 - **Patrón observador:** una lista de objetos de una interfaz a los que se les avisa; necesita listas de referencias a
   objetos, que el intérprete todavía no tiene.
 
 ### Después (estructuras de datos avanzadas)
-- **Complejidad:** contar operaciones, notación O grande, comparar algoritmos.
 - **Tablas hash:** función hash, colisiones (encadenamiento y direccionamiento abierto).
 - **Montículos y colas de prioridad:** insertar y sacar el mínimo, heapsort.
 - **Grafos:** representación (matriz y listas de adyacencia), recorridos en anchura y en profundidad, caminos más

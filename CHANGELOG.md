@@ -6,6 +6,36 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.80.0] — 2026-12-21
+
+**Programación 3, Unidad 6: complejidad de algoritmos.** El primer tema de estructuras de datos, con tres tipos (296 tipos en 77 temas): cuántas operaciones hace un algoritmo en función del tamaño $n$ de los datos, la fórmula exacta $T(n)$, su orden en notación O grande y cómo usarlo para comparar algoritmos. Los programas son ciclos y funciones, así que están en los cinco lenguajes, C incluido.
+
+### Añadido
+
+- Tema *Complejidad de algoritmos* (`complexity`), en la unidad *Complejidad*, después de los patrones de diseño.
+- *Contar operaciones* (`cx-count`): una función `cuenta(n)` regresa cuántas veces se ejecuta `cont++`. Se pide qué imprime el programa, la fórmula $T(n)$ (un polinomio en $n$, como `n(n-1)/2`) y su orden. Por nivel:
+  - básico: un ciclo, con su primera y última vuelta, `cont += k` y un valor inicial;
+  - normal: dos ciclos seguidos (se suman), uno dentro de otro (se multiplican), un ciclo interno con límite fijo y operaciones en los dos niveles;
+  - intermedio: un ciclo interno que depende del externo ($0 + 1 + \dots + (n - 1) = \frac{n(n-1)}{2}$ y parecidas), a veces con otro ciclo después;
+  - difícil: tres ciclos ($n^3$, $n \cdot \frac{n(n-1)}{2}$, $\binom{n}{3}$) y dos ciclos con operaciones en los dos niveles.
+
+  $T(n)$ no se escribe a mano: el generador la interpola con lo que regresa el intérprete para $n = 1, \dots, 4$, la comprueba con $n = 5, \dots, 9$ y exige que coincida con la fórmula de la explicación. Las trampas explican la vuelta de más o de menos, multiplicar ciclos seguidos, el límite fijo que no depende de $n$ y tomar $n$ vueltas donde son $i$. La solución tiene la tabla de $T(1), \dots, T(5)$, la suma y el paso a paso.
+- *Notación O grande* (`cx-order`): elegir el orden de una función entre cuatro opciones, de menor a mayor, de $O(1)$ a $O(2^n)$:
+  - básico: un ciclo con límite fijo, un ciclo, uno que avanza de 2 en 2 y dos anidados;
+  - normal: ciclos seguidos (no son $O(n^2)$), un ciclo interno con límite fijo, contadores que se duplican o se parten a la mitad ($O(\log n)$) y tres anidados;
+  - intermedio: $O(n \log n)$ de dos formas, `k * k <= n` ($O(\sqrt{n})$) y el ciclo interno que depende del externo;
+  - difícil: funciones recursivas con dos llamadas ($O(2^n)$), con una ($O(n)$) o con la mitad de $n$ ($O(\log n)$), $n + n/2 + n/4 + \dots$ (que es $O(n)$, no $O(n \log n)$) y $n^2 + n$.
+
+  La solución explica el orden y muestra la tabla de lo que regresa la función al duplicar $n$.
+- *Comparar algoritmos* (`cx-time`), sin programa:
+  - cuánto tarda un algoritmo $O(n)$ u $O(n^2)$ con más datos (básico), también $O(n^3)$ y $O(\log n)$ (normal);
+  - el $n$ más grande que procesa en un tiempo dado, y cuánto tarda uno $O(n \log n)$ con $n = 2^{10} \to 2^{20}$ (intermedio);
+  - el menor $n$ con el que un algoritmo hace menos operaciones que otro ($an + b$ contra $qn^2$, o $a\,n \log_2 n$ contra $qn^2$ con potencias de 2) (difícil).
+
+  Las trampas: escalar como si fuera lineal, olvidar el factor $\log n$ y quedarse una antes o una después del cruce. Cada solución tiene al menos dos pasos: el cálculo y su comprobación, o lo que enseña (por ejemplo, que con $O(n^3)$ diez veces más datos son mil veces más tiempo).
+- Formulario y glosario de *Complejidad*: la notación O grande, $T(n)$, el logaritmo base 2, las combinaciones $\binom{n}{3}$ y las sumas útiles.
+- Las pruebas miden el orden de cada plantilla de `cx-order` con el intérprete (cómo crece lo que regresa la función al multiplicar $n$ por 4) y rehacen las respuestas de `cx-time` desde el enunciado. La verificación con compiladores reales ejecuta los programas de `cx-count` y `cx-order` con gcc, g++ (con AddressSanitizer), Java, Python y rustc.
+
 ## [0.79.0] — 2026-12-20
 
 **Programación 3, Unidad 5: patrones de diseño.** Un tema nuevo con tres tipos (293 tipos en 76 temas) que usa las interfaces de la Unidad 1 en los dos patrones más comunes. En la **estrategia**, una clase guarda en un atributo una referencia a un objeto de la interfaz y le pasa una parte de su trabajo; `cambia(otro)` le da otra forma de hacerlo sin tocar la clase. En la **fábrica**, una función decide con un código de qué clase es el objeto que crea y lo regresa como la interfaz. Hay dos familias: `Descuento` (`Porcentaje`, `Monto`, `Tope`) con la clase `Caja`, y `Envio` (`Fijo`, `PorKilo`, `Minimo`) con la clase `Paqueteria`. La pestaña de C explica que allá se usan apuntadores a función.

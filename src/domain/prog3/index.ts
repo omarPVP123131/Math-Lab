@@ -6,5 +6,6 @@ import { genericGenerators } from './generics';
 import { listGenerators } from './lists';
 import { mapGenerators } from './maps';
 import { patternGenerators } from './patterns';
+import { complexityGenerators } from './complexity';
 
-export const prog3Generators: readonly Generator[] = [...abstractGenerators, ...exceptionGenerators, ...genericGenerators, ...listGenerators, ...mapGenerators, ...patternGenerators];
+export const prog3Generators: readonly Generator[] = [...abstractGenerators, ...exceptionGenerators, ...genericGenerators, ...listGenerators, ...mapGenerators, ...patternGenerators, ...complexityGenerators];

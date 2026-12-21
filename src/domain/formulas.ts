@@ -491,6 +491,14 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Python y Rust', 'Python no declara tipos: le basta con que el objeto tenga el método («duck typing»), así que los errores de tipo de C++ y Java no aparecen. En Rust la referencia guardada lleva un tiempo de vida (Caja<\'a>) y la fábrica regresa Box<dyn Descuento> (el objeto en el heap, que se libera solo). C no tiene clases: usa apuntadores a función.'),
   ],
 
+  complexity: [
+    t('T(n) y notación O grande', 'T(n) es cuántas operaciones hace un algoritmo con n datos. Su orden (O grande) es el término que más crece, sin su constante: 3n + 5 es O(n); n(n - 1)/2 es O(n²); 10 es O(1).'),
+    t('Reglas para contar', 'Ciclos seguidos: se suman. Uno dentro de otro: se multiplican. Si el de dentro depende del de fuera (j < i), se suman sus vueltas para cada i: 0 + 1 + … + (n - 1) = n(n - 1)/2. Un contador que se duplica o se parte a la mitad da unas log₂ n vueltas; k·k <= n, unas √n.'),
+    c('Sumas útiles', '1 + 2 + ... + m = m(m + 1) / 2\nn + n/2 + n/4 + ... < 2n          // un ciclo de i vueltas con i = n, n/2, n/4, ... es O(n)\n1 + 2 + 4 + ... + 2^(k-1) = 2^k - 1  // f(n - 1) + f(n - 1): O(2^n)'),
+    t('De menor a mayor', 'O(1) < O(log n) < O(√n) < O(n) < O(n log n) < O(n²) < O(n³) < O(2ⁿ). Con n = 1 000 000: log₂ n ≈ 20, n log₂ n ≈ 2·10⁷, n² = 10¹².'),
+    t('Escalar tiempos', 'Si el tiempo es proporcional a f(n), t₂ / t₁ = f(n₂) / f(n₁). Con O(n²), multiplicar n por k multiplica el tiempo por k²; con O(n³), por k³; con O(log n), duplicar n solo suma una vuelta.'),
+  ],
+
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [
     t('Notas', 'Do = C, Re = D, Mi = E, Fa = F, Sol = G, La = A, Si = B. La octava cambia entre ⟪B⟫ y ⟪C⟫: ⟪B3⟫ → ⟪C4⟫. El Do central es ⟪C4⟫.'),

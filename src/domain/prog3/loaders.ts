@@ -8,4 +8,5 @@ export const prog3Loaders: Record<Prog3Topic, () => Promise<readonly Generator[]
   lists: () => import('./lists').then(m => m.listGenerators),
   maps: () => import('./maps').then(m => m.mapGenerators),
   patterns: () => import('./patterns').then(m => m.patternGenerators),
+  complexity: () => import('./complexity').then(m => m.complexityGenerators),
 };

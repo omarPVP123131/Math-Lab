@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.79.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.80.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -25,7 +25,7 @@ Materias disponibles (el contenido detallado está en [Contenido](#contenido) y 
 | [Introducción a la programación](#introducción-a-la-programación) | Programar desde cero con pseudocódigo: algoritmos, datos, decisiones, ciclos y subprocesos |
 | [Programación 1](#programación-1) | Leer y escribir programas en C, C++, Java, Python y Rust |
 | [Programación 2](#programación-2) | Estructuras de datos y programación orientada a objetos en los mismos cinco lenguajes |
-| [Programación 3](#programación-3) | Orientación a objetos avanzada (clases abstractas e interfaces, excepciones, genéricos, listas, mapas y conjuntos, patrones de diseño) y, después, estructuras de datos avanzadas |
+| [Programación 3](#programación-3) | Orientación a objetos avanzada (clases abstractas e interfaces, excepciones, genéricos, listas, mapas y conjuntos, patrones de diseño) y estructuras de datos avanzadas (complejidad de algoritmos; después, tablas hash, montículos, grafos y ordenamientos) |
 | [Teoría musical](#teoría-musical) | Lectura, ritmo, intervalos, escalas, acordes, armonía y oído, con pentagrama y sonido |
 
 Además: simulacro de examen, calculadora exacta, graficadora compatible con GeoGebra, formulario y glosario de notación. Es software libre (AGPL-3.0), sin servidor ni anuncios.
@@ -162,6 +162,7 @@ Sigue a Programación 2: primero orientación a objetos avanzada y después estr
 | Colecciones: listas | Listas que crecen y se encogen en C++ (`vector<int>`, `push_back`, `insert`, `erase`, `at`), Java (`ArrayList<Integer>`, `add`, `remove`, `set`), Python (`append`, `insert`, `del`) y Rust (`Vec<i32>`, `push`, `insert`, `remove`): qué imprime un programa (al insertar o quitar, los de después se recorren; quitar dentro de un ciclo sin saltarse ninguno); cómo queda la lista después de varias operaciones por posición; y qué error tiene un ciclo que la recorre con índices (llega a la posición del tamaño y se detiene, no procesa la posición 0, se salta elementos al quitar) |
 | Colecciones: mapas y conjuntos | Mapas y conjuntos ordenados en C++ (`map<int, int>`, `set<int>`, `m[k]++`, `at`, `count`), Java (`TreeMap`, `TreeSet`, `put`, `getOrDefault`, `containsKey`), Python (`dict`, `set`, `sorted`) y Rust (`BTreeMap`, `BTreeSet`, `entry().or_insert(0)`): qué imprime un programa (los repetidos cuentan una vez, guardar en una clave que ya está reemplaza su valor, se recorre de la clave menor a la mayor; contar, los repetidos, la última posición); cómo queda un mapa después de guardar, quitar y contar; y qué error tiene un programa que cuenta o suma por clave (lee una clave que todavía no está y se detiene, reemplaza en vez de sumar, empieza en 0) |
 | Patrones de diseño | La estrategia (una clase guarda en un atributo una referencia a un objeto de la interfaz y le pasa el trabajo: `Descuento *desc;`, `desc->aplica(p)`, `cambia(otro)`; `&'a dyn Descuento` en Rust) y la fábrica (una función que crea un objeto de una de las clases según un código y lo regresa como la interfaz: `return new Monto(x);` y `delete` en C++, `Box<dyn Descuento>` en Rust): qué imprime un programa, qué patrón usa (estrategia, fábrica, los dos o ninguno) y qué error tiene (el atributo o la variable de una clase concreta, una clase que no implementa la interfaz, el constructor que no guarda la estrategia, la fábrica que crea un objeto de la interfaz) |
+| Complejidad de algoritmos | Contar las operaciones de una función `cuenta(n)` (cuántas veces se ejecuta `cont++`): qué imprime, la fórmula exacta $T(n)$ como polinomio en $n$ y su orden, con ciclos seguidos, anidados, que dependen del externo ($0 + 1 + \dots + (n - 1)$) y tres ciclos; elegir el orden en notación O grande, de $O(1)$ a $O(2^n)$ (ciclos que duplican o parten a la mitad, $i \cdot i \le n$, recursión, $n + n/2 + n/4 + \dots$), con la tabla de cómo crece; y comparar algoritmos: cuánto tarda con más datos, cuántos datos procesa en un tiempo dado y desde qué $n$ uno es mejor que otro. En los cinco lenguajes (C también) |
 
 ### Teoría musical
 

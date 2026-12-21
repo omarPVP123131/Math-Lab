@@ -7007,6 +7007,74 @@ Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
 
 Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
 
+## Complejidad de algoritmos
+
+Notación del tema: [glosario](glosario.md#complejidad-de-algoritmos).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `cx-count` | Contar operaciones | Varios resultados, por partes |
+| `cx-order` | Notación O grande | Opción múltiple |
+| `cx-time` | Comparar algoritmos | Número exacto |
+
+### Contar operaciones (`cx-count`)
+
+Cuántas operaciones hace una función en función de n: lo que imprime, la fórmula exacta T(n) y su orden. Un ciclo (básico); dos ciclos seguidos o uno dentro de otro (normal); un ciclo interno que depende del externo, con sumas como 0 + 1 + … + (n - 1) (intermedio), y tres ciclos anidados (difícil).
+
+**Ejemplo, nivel Básico** — `cx-count/1/7`
+
+> La función `cuenta(n)` regresa cuántas operaciones hace: cada `cont++` cuenta una (`cont += 2` cuenta dos). ¿Qué imprime el programa? Escribe también $T(n)$, lo que regresa la función para cualquier $n \ge 1$, y su orden.
+
+Respuesta: $\begin{aligned}&\texttt{cuenta(9)} = 11 \\ &T(n) = n + 2 \\ &O(n)\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `cx-count/4/7`
+
+> La función `cuenta(n)` regresa cuántas operaciones hace: cada `cont++` cuenta una (`cont += 2` cuenta dos). ¿Qué imprime el programa? Escribe también $T(n)$, lo que regresa la función para cualquier $n \ge 1$, y su orden.
+
+Respuesta: $\begin{aligned}&\texttt{cuenta(7)} = 343 \\ &T(n) = n^{3} \\ &O(n^3)\end{aligned}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `valor`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `T`: Una expresión polinómica en la variable n con coeficientes exactos (enteros o fracciones). Se acepta cualquier forma equivalente, desarrollada o no, y opcionalmente precedida de «f(n) =». Ejemplos: `4n - 1`, `(n + 5)/2`, `3(n - 1) + 7`, `a_n = 4n - 1`.
+- `O`: Una de las opciones: "a" ($O(1)$); "b" ($O(n)$); "c" ($O(n^2)$); "d" ($O(n^3)$). También se acepta el texto de la opción. Ejemplos: `a`, `b`, `c`, `d`.
+
+### Notación O grande (`cx-order`)
+
+El orden de una función en notación O grande, de O(1) a O(2^n): un ciclo con límite fijo, un ciclo, uno que avanza de 2 en 2 y dos anidados (básico); ciclos seguidos, un ciclo interno con límite fijo, ciclos que duplican o parten a la mitad y tres anidados (normal); n log n, raíz de n y un ciclo interno que depende del externo (intermedio), y funciones recursivas y n + n/2 + n/4 + … (difícil).
+
+**Ejemplo, nivel Básico** — `cx-order/1/7`
+
+> La función `cuenta(n)` regresa cuántas veces se ejecuta `cont++`. ¿Cuál es su orden en notación O grande?
+
+Respuesta: $O(n)$ · 4 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `cx-order/4/7`
+
+> La función `llamadas(n)` regresa cuántas llamadas hace (contando la primera). ¿Cuál es su orden en notación O grande?
+
+Respuesta: $O(\log n)$ · 4 pasos de solución · 2 pistas
+
+### Comparar algoritmos (`cx-time`)
+
+Usar el orden de un algoritmo para comparar: cuánto tarda con más datos si es O(n) u O(n²) (básico) u O(n³) u O(log n) (normal); cuántos datos procesa en un tiempo dado, y cuánto tarda uno O(n log n) (intermedio), y desde qué n un algoritmo hace menos operaciones que otro (difícil).
+
+**Ejemplo, nivel Básico** — `cx-time/1/7`
+
+> Un algoritmo de orden $O(n)$ tarda 9 milisegundos con $n = 1\,000$ datos. Si su tiempo es proporcional a $n$, ¿cuánto tarda, en milisegundos, con $n = 4\,000$ datos?
+
+Respuesta: $36$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `cx-time/4/7`
+
+> El algoritmo A hace $100n + 200$ operaciones y el B hace $3n^2$ con $n$ datos. ¿Cuál es el menor $n$ entero con el que A hace menos operaciones que B?
+
+Respuesta: $36$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

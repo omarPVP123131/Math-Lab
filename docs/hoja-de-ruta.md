@@ -70,7 +70,8 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 3, Unidad 4: listas (`vector`, `ArrayList`, `list`, `Vec`): rastreo, cómo queda la lista, errores al recorrerla (la posición que no existe detiene el programa); C lo explica en su pestaña | Disponible | 0.77.0 |
 | Programación 3, Unidad 4 (segunda parte): mapas y conjuntos ordenados (`map`, `TreeMap`, `dict`, `BTreeMap`; `set`): rastreo, cómo queda el mapa, errores al contar (la clave que no está detiene el programa); C lo explica en su pestaña | Disponible | 0.78.0 |
 | Programación 3, Unidad 5: patrones de diseño estrategia y fábrica (rastreo, qué patrón usa, errores de tipos y la estrategia sin guardar), en C++, Java, Python y Rust; C lo explica en su pestaña | Disponible | 0.79.0 |
-| Programación 3: el patrón observador; después complejidad, tablas hash, montículos, grafos y ordenamientos avanzados | Prevista | — |
+| Programación 3, Unidad 6: complejidad de algoritmos (contar operaciones y la fórmula $T(n)$, notación O grande de $O(1)$ a $O(2^n)$, comparar algoritmos con su orden), en los cinco lenguajes | Disponible | 0.80.0 |
+| Programación 3: tablas hash, montículos y colas de prioridad, grafos, ordenamientos avanzados; el patrón observador | Prevista | — |
 
 ## Cálculo y Geometría
 
@@ -132,7 +133,8 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.78.0 (publicada) | Programación 3, Unidad 4 (segunda parte) | Mapas y conjuntos ordenados en C++ (`map`, `set`), Java (`TreeMap`, `TreeSet`), Python (`dict` y `set` con `sorted`) y Rust (`BTreeMap`, `BTreeSet`): claves únicas, reemplazar, contar, el recorrido de menor a mayor y la clave que no está, que detiene el programa |
 | 0.78.1 (publicada) | Corrección | Los tipos de mapas y conjuntos pasan a `co-*` (las pruebas de música toman los `m?-`) |
 | 0.79.0 (publicada) | Programación 3, Unidad 5 | Patrones de diseño: la estrategia (un atributo que se refiere a un objeto de la interfaz, `cambia`) y la fábrica (una función que regresa un objeto nuevo como la interfaz; `new`/`delete` en C++, `Box<dyn>` en Rust), con los errores de tipos que Python no tiene |
-| Siguiente | Programación 3, estructuras de datos | Complejidad (contar operaciones, notación O grande) |
+| 0.80.0 (publicada) | Programación 3, Unidad 6 | Complejidad de algoritmos: contar operaciones (la fórmula exacta $T(n)$, interpolada con el intérprete y comprobada), notación O grande de $O(1)$ a $O(2^n)$ con la tabla de cómo crece, y comparar algoritmos (tiempos con más datos, cuántos datos caben en un tiempo, desde qué $n$ uno es mejor) |
+| Siguiente | Programación 3, estructuras de datos | Tablas hash (función hash, colisiones con encadenamiento y direccionamiento abierto) |
 
 ### Introducción a la programación
 
