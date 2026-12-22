@@ -506,6 +506,13 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Factor de carga', 'α = n / m (claves entre casillas). Con direccionamiento abierto α ≤ 1 y las búsquedas se vuelven lentas cuando se acerca a 1: se agranda (rehash) cuando pasa de un límite, como 0.75.'),
     t('Rehash', 'Se crea una tabla de unas 2m casillas (el primer primo desde 2m) y se vuelven a insertar todas las claves con la nueva h(k): cuesta O(n), pero como pasa pocas veces, insertar sigue costando O(1) en promedio.'),
   ],
+  heaps: [
+    t('Montículo binario', 'Árbol binario completo (todos los niveles llenos menos quizá el último, que se llena de izquierda a derecha) en el que cada nodo es menor o igual que sus hijos (de mínimos) o mayor o igual (de máximos). La raíz es la clave menor (o la mayor).'),
+    c('Posiciones en el arreglo', 'hijo izquierdo de i:  2*i + 1\nhijo derecho de i:    2*i + 2\npadre de i:           (i - 1) / 2   // division entera\nnivel de i:           piso(log2(i + 1))   // la raiz esta en el nivel 0'),
+    t('Insertar y sacar', 'Insertar: la clave va al final y sube mientras gane a su padre. Sacar: la raíz sale, la última clave pasa a la raíz y baja por el hijo que gana de los dos. Los dos cuestan O(log n): un intercambio por nivel.'),
+    t('Niveles', 'Un montículo con n claves tiene ⌊log₂ n⌋ + 1 niveles; con L niveles caben a lo más 2ᴸ − 1 claves.'),
+    t('Construir y heapsort', 'Construir de abajo hacia arriba (bajar las posiciones ⌊n/2⌋ − 1, …, 0) cuesta O(n); insertar una por una, O(n log n). Heapsort: construir un montículo de máximos y cambiar n − 1 veces la raíz con la última clave, bajando la nueva raíz: O(n log n).'),
+  ],
 
   // ─────────────────────────────── Teoría musical ───────────────────────────────
   reading: [

@@ -294,12 +294,42 @@ Las pruebas (`tests/prog3.test.ts`) tienen un simulador aparte que rehace la sal
 respuestas de `ht-place` y `ht-cost` desde el enunciado. Los programas de `ht-trace` se compilan y se ejecutan con gcc,
 g++, Java, Python y rustc.
 
+### Unidad 8. Montículos y colas de prioridad (0.82.0)
+Un montículo binario es un árbol binario completo guardado en un arreglo, nivel por nivel: los hijos de la posición $i$
+están en $2i + 1$ y $2i + 2$, y su padre en $\left\lfloor \frac{i - 1}{2} \right\rfloor$. En un montículo de mínimos cada clave es
+menor o igual que sus hijos (en uno de máximos, mayor o igual), así que la raíz es la menor (o la mayor): es una cola de
+prioridad, lo que hay dentro de `priority_queue`, `PriorityQueue`, `heapq` y `BinaryHeap`. Los programas usan un arreglo
+de enteros y funciones, así que están en los cinco lenguajes. La solución dibuja el montículo como árbol.
+
+9. **Montículos y colas de prioridad** (`heaps`).
+   - *Rastreo con un montículo* (`pq-trace`): qué imprime un programa con `inserta(t, n, x)` (la clave va al final y
+     sube), `baja(t, n, i)`, `sacar(t, n)` y `construir(t, n)`. Insertar en un montículo de mínimos con una subida por
+     clave (básico); de mínimos o de máximos, con claves que suben varios niveles, imprimiendo el arreglo o los
+     intercambios de cada inserción (normal); sacar la raíz dos veces (la última clave pasa a la raíz y baja por el hijo
+     que gana) (intermedio), y construir el montículo de abajo hacia arriba y sacar la raíz (difícil). Las trampas son la
+     salida del mismo programa con el error típico: no subir la clave, subir un solo nivel, el orden al revés, bajar
+     siempre por el hijo izquierdo, no bajar la clave, el ciclo de `construir` de la raíz hacia abajo, y el montículo que
+     queda insertando las claves una por una.
+   - *¿Cómo queda el montículo?* (`pq-place`, sin programa): con el arreglo de un montículo, la posición del padre, el
+     hijo derecho y el nivel de una clave (básico); dónde queda una clave al insertarla, cuántas veces sube y qué clave
+     queda en la última posición (normal); la raíz nueva al sacarla, cuántas veces baja la última clave y dónde queda
+     (intermedio), y la raíz, los intercambios y una posición al construirlo de abajo hacia arriba (difícil).
+   - *Niveles y costo de un montículo* (`pq-cost`, sin programa): cuántos niveles tiene con $n$ claves
+     ($\lfloor \log_2 n \rfloor + 1$) y cuántas claves caben en $L$ niveles (básico); el peor caso de intercambios al
+     insertar y al sacar la raíz (normal); el peor caso al construirlo de abajo hacia arriba (la suma de las alturas,
+     $O(n)$) o insertando una por una (la suma de los niveles, $O(n \log n)$) (intermedio), y los intercambios de heapsort
+     en cada fase (difícil).
+
+Las pruebas (`tests/prog3.test.ts`) tienen un simulador aparte que rehace la salida de `pq-trace` desde el listado y las
+respuestas de `pq-place` y `pq-cost` desde el enunciado. Los programas de `pq-trace` se compilan y se ejecutan con gcc,
+g++, Java, Python y rustc.
+
 ### Próximas unidades (orientación a objetos)
 - **Patrón observador:** una lista de objetos de una interfaz a los que se les avisa; necesita listas de referencias a
   objetos, que el intérprete todavía no tiene.
 
 ### Después (estructuras de datos avanzadas)
-- **Montículos y colas de prioridad:** insertar y sacar el mínimo, heapsort.
 - **Grafos:** representación (matriz y listas de adyacencia), recorridos en anchura y en profundidad, caminos más
   cortos.
-- **Ordenamientos avanzados:** mergesort, quicksort y heapsort con su complejidad; ordenamientos lineales.
+- **Ordenamientos avanzados:** mergesort y quicksort con su complejidad (heapsort ya está en la Unidad 8); ordenamientos
+  lineales.

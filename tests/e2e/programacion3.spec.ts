@@ -14,8 +14,10 @@
 // orden; C sin nota) y el orden de una función recursiva.
 // Unidad 7 (0.81.0): tablas hash. El rastreo con doble hash en C (sin nota) con la trampa del sondeo lineal, dónde queda
 // una clave con sondeo cuadrático (la trampa de la casilla de origen) y el rehash, con las tablas de la solución.
+// Unidad 8 (0.82.0): montículos. Construir de abajo hacia arriba en C (sin nota) con la trampa del ciclo al revés y el
+// árbol en la solución, sacar la raíz (la trampa del hijo izquierdo) y el peor caso al construir.
 import { test, expect } from '@playwright/test';
-import { axe, checkButton, feedback, openExercise } from './helpers';
+import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
 
 const exOf = (id: string) => { const [t, d, s] = id.split('/'); return makeExercise(t, Number(d) as 1 | 2 | 3 | 4, Number(s)); };
@@ -28,7 +30,7 @@ const seedWhere = (t: string, d: number, pred: (e: ReturnType<typeof exOf>) => b
 test('la página de Programación 3 muestra sus temas', async ({ page }) => {
   await page.goto('/#materia/programacion-3');
   await expect(page.locator('.home-title')).toHaveText('Programación 3', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(8);
+  await expect(page.locator('.topic-card')).toHaveCount(9);
   await expect(page.locator('.topic-card').first()).toContainText('Clases abstractas e interfaces');
   await expect(page.locator('.topic-card').nth(1)).toContainText('Excepciones');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Genéricos y plantillas');
@@ -37,7 +39,8 @@ test('la página de Programación 3 muestra sus temas', async ({ page }) => {
   await expect(page.locator('.topic-card').nth(5)).toContainText('Patrones de diseño');
   await expect(page.locator('.topic-card').nth(6)).toContainText('Complejidad de algoritmos');
   await expect(page.locator('.topic-card').nth(7)).toContainText('Tablas hash');
-  await expect(page.locator('.subj-badge')).toHaveText('8 temas · 24 tipos');
+  await expect(page.locator('.topic-card').nth(8)).toContainText('Montículos y colas de prioridad');
+  await expect(page.locator('.subj-badge')).toHaveText('9 temas · 27 tipos');
   await axe(page);
 });
 
@@ -471,4 +474,67 @@ test('tablas hash: doble hash con la trampa del sondeo lineal, sondeo cuadrátic
   await page.getByRole('button', { name: /Solución/ }).click();
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   await expect(page.locator('.solution table')).toHaveCount(3);
+});
+
+test('montículos: construir con la trampa del ciclo al revés, sacar la raíz y el peor caso al construir', async ({ page }) => {
+  const set = (key: string, v: string) => page.locator(`math-field[data-key="${key}"]`).evaluate((mf: HTMLElement & { value: string }, x) => {
+    mf.focus(); mf.value = x; mf.dispatchEvent(new Event('input', { bubbles: true }));
+  }, v);
+  // Construir de abajo hacia arriba.
+  const id = seedWhere('pq-trace', 4, e => e.answer.kind === 'output' && !!e.answer.traps?.some(t => /va hacia la raíz/.test(t.message)));
+  const a = exOf(id).answer;
+  if (a.kind !== 'output') throw new Error('se esperaba la salida');
+  const trap = a.traps!.find(t => /va hacia la raíz/.test(t.message))!;
+  await openExercise(page, id);
+  await page.locator('.statement [role=tab][data-lang=c]').first().click();
+  await expect(page.locator('.statement')).toContainText('baja(t, n, i);');
+  await expect(page.locator('.statement .code-note').first()).toBeHidden();
+  const field = page.locator('textarea.output-field');
+  await field.fill(trap.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('hacia la raíz');
+  await field.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution table').first()).toContainText('Baja');
+  await expect(page.locator('.solution svg.hp-tree').first()).toBeVisible();
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+  // Sacar la raíz: la trampa de bajar siempre por el hijo izquierdo.
+  const pid = seedWhere('pq-place', 3, e => e.answer.kind === 'proof' && e.answer.parts[0].spec.kind === 'number' && !!e.answer.parts[0].spec.traps?.some(t => /izquierdo/.test(t.message)));
+  const p = exOf(pid).answer;
+  if (p.kind !== 'proof') throw new Error('se esperaba respuesta por partes');
+  const [raiz, cam, pos] = p.parts;
+  if (raiz.spec.kind !== 'number') throw new Error('parte inesperada');
+  const left = raiz.spec.traps!.find(t => /izquierdo/.test(t.message))!;
+  await openExercise(page, pid);
+  await expect(page.locator('.statement')).toContainText('Se saca la raíz');
+  await set(raiz.key, left.value.tex());
+  await set(cam.key, cam.answerTex);
+  await set(pos.key, pos.answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/partial/);
+  await expect(feedback(page)).toContainText('izquierdo');
+  await set(raiz.key, raiz.answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // El peor caso al construir de abajo hacia arriba, con la trampa de insertar una por una.
+  const cid = seedWhere('pq-cost', 3, e => e.answer.kind === 'number' && /de abajo hacia arriba: se baja/.test(e.prompt));
+  const c = exOf(cid).answer;
+  if (c.kind !== 'number') throw new Error('se esperaba un número');
+  const one = c.traps!.find(t => /insertando una por una/.test(t.message))!;
+  await openExercise(page, cid);
+  await typeAnswer(page, one.value.tex());
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('una por una');
+  await typeAnswer(page, c.value.tex());
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution table').first()).toContainText('Bajan como máximo');
 });

@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.81.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.82.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -164,6 +164,7 @@ Sigue a Programación 2: primero orientación a objetos avanzada y después estr
 | Patrones de diseño | La estrategia (una clase guarda en un atributo una referencia a un objeto de la interfaz y le pasa el trabajo: `Descuento *desc;`, `desc->aplica(p)`, `cambia(otro)`; `&'a dyn Descuento` en Rust) y la fábrica (una función que crea un objeto de una de las clases según un código y lo regresa como la interfaz: `return new Monto(x);` y `delete` en C++, `Box<dyn Descuento>` en Rust): qué imprime un programa, qué patrón usa (estrategia, fábrica, los dos o ninguno) y qué error tiene (el atributo o la variable de una clase concreta, una clase que no implementa la interfaz, el constructor que no guarda la estrategia, la fábrica que crea un objeto de la interfaz) |
 | Complejidad de algoritmos | Contar las operaciones de una función `cuenta(n)` (cuántas veces se ejecuta `cont++`): qué imprime, la fórmula exacta $T(n)$ como polinomio en $n$ y su orden, con ciclos seguidos, anidados, que dependen del externo ($0 + 1 + \dots + (n - 1)$) y tres ciclos; elegir el orden en notación O grande, de $O(1)$ a $O(2^n)$ (ciclos que duplican o parten a la mitad, $i \cdot i \le n$, recursión, $n + n/2 + n/4 + \dots$), con la tabla de cómo crece; y comparar algoritmos: cuánto tarda con más datos, cuántos datos procesa en un tiempo dado y desde qué $n$ uno es mejor que otro. En los cinco lenguajes (C también) |
 | Tablas hash | Qué imprime un programa con una tabla hash en un arreglo (`-1` es una casilla vacía): insertar con sondeo lineal (una colisión, rachas y la vuelta a la casilla 0), buscar contando las casillas revisadas o regresando la casilla, y sondeo cuadrático o doble hash; dónde queda cada clave con encadenamiento, sondeo lineal, cuadrático o doble hash; y el costo: factor de carga, promedio de comparaciones y rehash al primer primo desde $2m$. En los cinco lenguajes (C también) |
+| Montículos y colas de prioridad | Qué imprime un programa con un montículo en un arreglo: insertar subiendo la clave (de mínimos o de máximos), sacar la raíz bajando la última clave y construirlo de abajo hacia arriba; con el arreglo, el padre, los hijos y el nivel de una clave, dónde queda al insertar y al sacar la raíz y cómo queda al construirlo; y el costo: niveles, peor caso al insertar, sacar y construir, e intercambios de heapsort. La solución dibuja el montículo como árbol. En los cinco lenguajes (C también) |
 
 ### Teoría musical
 

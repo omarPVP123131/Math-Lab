@@ -14,7 +14,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 // ── Estructura ──
 ok(same(AREA_ORDER, ['algebra', 'calculus', 'geometry', 'intro', 'programming', 'prog2', 'prog3', 'music']), 'ocho materias en orden');
-ok(AREA_LABEL.prog3 === 'Programación 3' && same(AREA_TOPICS.prog3, ['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns', 'complexity', 'hashing']), 'Programación 3 y sus temas');
+ok(AREA_LABEL.prog3 === 'Programación 3' && same(AREA_TOPICS.prog3, ['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns', 'complexity', 'hashing', 'heaps']), 'Programación 3 y sus temas');
 ok(AREA_LABEL.prog2 === 'Programación 2', 'nombre de Programación 2');
 // (0.78.1) Las pruebas de música toman los tipos cuyo id es m?- (ma-, mr-…): ningún otro tipo puede empezar así.
 ok(GENERATORS.filter(g => /^m[a-z]-/.test(g.id)).every(g => AREA_TOPICS.music.includes(g.topic)), 'solo los tipos de música empiezan con m?-', GENERATORS.filter(g => /^m[a-z]-/.test(g.id) && !AREA_TOPICS.music.includes(g.topic)).map(g => g.id));

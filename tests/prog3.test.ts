@@ -20,6 +20,9 @@
 // Tablas hash (0.81.0): un simulador aparte (h(k) = k mod m; sondeo lineal, cuadrático y doble hash; encadenamiento)
 // rehace la salida de ht-trace desde el listado y las respuestas de ht-place y ht-cost desde el enunciado; cada nivel
 // tiene sus casos (una colisión, vuelta a la casilla 0, buscar, cuadrático y doble hash, rehash).
+// Montículos (0.82.0): un simulador aparte (subir, bajar por el hijo que gana, sacar la raíz, construir de abajo hacia
+// arriba, heapsort) rehace la salida de pq-trace desde el listado de Python y las respuestas de pq-place y pq-cost desde
+// el enunciado; cada nivel tiene sus casos (de mínimos y de máximos, insertar, sacar, construir, heapsort).
 // Patrones de diseño (0.79.0): estrategia (un atributo que se refiere a un objeto de la interfaz, cambia) y fábrica (una
 // función que regresa un objeto nuevo como la interfaz) en el intérprete y en los cinco listados, y pt-trace, pt-which y
 // pt-errors (el programa con error falla en el intérprete y el bueno no; Python sin los errores de tipos).
@@ -46,6 +49,7 @@ import { Rng } from '../src/domain/rng';
 import { TypeMismatch } from '../src/domain/programming/lang';
 import { _test as _cx, CLASSES, type Cls } from '../src/domain/prog3/complexity';
 import { _test as _ht } from '../src/domain/prog3/hash';
+import { _test as _pq } from '../src/domain/prog3/heap';
 
 let fails = 0, checks = 0;
 const ok = (c: unknown, name: string, detail?: unknown) => { checks++; if (!c) { fails++; console.log('FALLO', name, detail === undefined ? '' : JSON.stringify(detail, (_, x) => typeof x === 'bigint' ? String(x) : x)); } };
@@ -54,9 +58,9 @@ const v = (name: string) => ({ k: 'var', name } as const);
 
 // ── La materia ──
 ok(AREA_LABEL.prog3 === 'Programación 3' && AREA_SLUG.prog3 === 'programacion-3', 'nombre y dirección de Programación 3');
-ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns', 'complexity', 'hashing']), 'temas de Programación 3');
+ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns', 'complexity', 'hashing', 'heaps']), 'temas de Programación 3');
 ok(AREA_UNITS.prog3.flatMap(u => u.topics).join() === AREA_TOPICS.prog3.join(), 'las unidades cubren los temas');
-ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,co-trace,co-final,co-errors,pt-trace,pt-which,pt-errors,cx-count,cx-order,cx-time,ht-trace,ht-place,ht-cost', 'tipos de Programación 3 en orden');
+ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,co-trace,co-final,co-errors,pt-trace,pt-which,pt-errors,cx-count,cx-order,cx-time,ht-trace,ht-place,ht-cost,pq-trace,pq-place,pq-cost', 'tipos de Programación 3 en orden');
 
 // ── Intérprete ──
 const S = oself('f');
@@ -718,6 +722,142 @@ for (const id of ['cx-count', 'cx-order', 'cx-time']) {
   const has = (k: string, xs: string[]) => xs.every(x => seen[k]?.has(x));
   ok(has('ht-trace/1', ['lin-table']) && has('ht-trace/2', ['lin-table', 'lin-slots']) && has('ht-trace/3', ['lin-count', 'lin-pos']) && seen['ht-trace/4'] && [...seen['ht-trace/4']].some(x => x.startsWith('quad')) && [...seen['ht-trace/4']].some(x => x.startsWith('dbl')), 'ht-trace: los casos de cada nivel', Object.fromEntries(Object.entries(seen).map(([k, v0]) => [k, [...v0]])));
   ok(has('ht-cost/1', ['alpha', 'max']) && has('ht-cost/2', ['chain-hit', 'chain-miss']) && has('ht-cost/3', ['lin-hit', 'lin-miss']) && has('ht-cost/4', ['rehash']), 'ht-cost: los casos de cada nivel');
+}
+
+// ── Montículos (0.82.0) ──
+{
+  type K = 'min' | 'max';
+  const bt = (k: K, a: number, b: number) => (k === 'min' ? a < b : a > b);
+  /** Simulador propio: subir la última clave; bajar la de la posición i comparándola con sus dos hijos a la vez. */
+  const up = (h: number[], k: K) => { let i = h.length - 1, c = 0; while (i > 0) { const p = (i - 1) >> 1; if (!bt(k, h[i], h[p])) break; [h[i], h[p]] = [h[p], h[i]]; i = p; c++; } return { pos: i, c }; };
+  const down = (h: number[], n: number, i: number, k: K) => {
+    let c = 0;
+    for (;;) {
+      const l = 2 * i + 1, r = l + 1;
+      let b = i;
+      if (l < n && bt(k, h[l], h[b])) b = l;
+      if (r < n && bt(k, h[r], h[b])) b = r;
+      if (b === i) return { pos: i, c };
+      [h[i], h[b]] = [h[b], h[i]]; i = b; c++;
+    }
+  };
+  const pop = (h: number[], k: K) => { const top = h[0], last = h.pop()!; let r0 = { pos: 0, c: 0 }; if (h.length) { h[0] = last; r0 = down(h, h.length, 0, k); } return { top, last, ...r0 }; };
+  const buildH = (a: number[], k: K) => { const h = [...a]; let c = 0; for (let i = Math.floor(h.length / 2) - 1; i >= 0; i--) c += down(h, h.length, i, k).c; return { h, c }; };
+  const insAll = (keys: number[], k: K) => { const h: number[] = [], cs: number[] = []; for (const x of keys) { h.push(x); cs.push(up(h, k).c); } return { h, cs }; };
+  const valid = (h: number[], k: K) => h.every((x, i) => i === 0 || !bt(k, x, h[(i - 1) >> 1]));
+  /** Niveles de un montículo de n claves, contando: el menor L con 2^L - 1 >= n. */
+  const levels = (n: number) => { let L = 0; while (2 ** L - 1 < n) L++; return L; };
+  const hgt = (i: number, n: number): number => (2 * i + 1 < n ? 1 + hgt(2 * i + 1, n) : 0);
+  const norm = (x: string) => x.replace(/[ \t]+$/gm, '').replace(/\n+$/, '');
+  const nums = (x: string) => x.split(/,\s*/).map(Number);
+
+  ok(_pq.heightAt(0, 7) === 2 && _pq.heightAt(2, 7) === 1 && _pq.heightAt(3, 7) === 0 && _pq.heightAt(1, 10) === 2 && _pq.heightAt(4, 10) === 1, 'pq: altura de una posición');
+  ok(_pq.isHeap([1, 3, 2, 7, 4], 'min') && !_pq.isHeap([1, 3, 2, 0], 'min') && _pq.isHeap([9, 4, 8, 1], 'max'), 'pq: es o no es montículo');
+  {
+    const p = _pq.traceProgram({ kind: 'min', keys: [5, 3, 8, 1], mode: 'array', pops: 0 });
+    ok(norm(run(p).out) === '1 3 8 5', 'pq: inserta sube las claves (intérprete)', run(p).out);
+    const q = _pq.traceProgram({ kind: 'max', keys: [2, 9, 4, 7, 1, 8], mode: 'build', pops: 1 });
+    ok(norm(run(q).out) === '9 7 8 2 1 4\nsale 9\n8 7 4 2 1', 'pq: construir y sacar (intérprete)', run(q).out);
+    const w = _pq.traceProgram({ kind: 'min', keys: [5, 3, 8, 1], mode: 'swaps', pops: 0 });
+    ok(norm(run(w).out) === '5: 0\n3: 1\n8: 0\n1: 2', 'pq: inserta regresa los intercambios', run(w).out);
+  }
+  const seen: Record<string, Set<string>> = {};
+  const mark = (id: string, d: number, k: string) => { (seen[`${id}/${d}`] ??= new Set()).add(k); };
+  for (const id of ['pq-trace', 'pq-place', 'pq-cost']) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= N; s++) {
+    const ex = makeExercise(id, d, s), tag = `${id}/${d}/${s}`, a = ex.answer;
+    ok(ex.steps.length >= 2 && ex.answerTex.length > 0, `${tag}: dos pasos de solución y respuesta`);
+    if (!(id === 'pq-cost' && d <= 2)) ok(ex.steps.some(st => st.table), `${tag}: la tabla en la solución`);
+    if (id !== 'pq-cost') ok(ex.steps.some(st => st.heap && st.heap.links.length === 2), `${tag}: el montículo dibujado como árbol`);
+    if (id === 'pq-trace') {
+      ok(ex.code && !ex.code.noC && ex.code.py !== undefined && ex.code.rs !== undefined && ex.code.java !== undefined, `${tag}: el programa en los cinco lenguajes`);
+      for (const lang of ['c', 'cpp', 'java', 'py', 'rs'] as const) ok(!/[^\x00-\x7f]/.test((ex.code?.[lang] ?? '').replace(/[\x01-\x04][0-9]*[\x01-\x04]/g, '')), `${tag}: ${lang} en ASCII`);
+      if (a.kind !== 'output' || !ex.code) { ok(false, `${tag}: salida`); continue; }
+      ok(norm(run(programOf(ex.code)!.prog).out) === norm(a.expected), `${tag}: la salida es la del intérprete`);
+      const py = ex.code.py!.replace(/[\x01-\x04][0-9]*[\x01-\x04]/g, '');
+      const isBuild = /construir\(t, n\)/.test(py), isPop = !isBuild && /def sacar/.test(py), isSwaps = /cambios/.test(py);
+      const kind: K = isBuild ? (/t\[h \+ 1\] < t\[h\]/.test(py) ? 'min' : 'max') : /t\[i\] < t\[\(i - 1\) \/\/ 2\]/.test(py) ? 'min' : 'max';
+      const lines: string[] = [];
+      let keys: number[], h: number[], cs: number[] = [];
+      if (isBuild) {
+        keys = nums(py.match(/^t = \[([\d, ]+)\]$/m)![1]);
+        h = buildH(keys, kind).h;
+        lines.push(h.join(' '));
+        const pops = (py.match(/print\(f"sale/g) ?? []).length;
+        for (let q = 0; q < pops; q++) lines.push(`sale ${pop(h, kind).top}`);
+        lines.push(h.join(' '));
+      } else {
+        keys = nums(py.match(/^claves = \[([\d, ]+)\]$/m)![1]);
+        ({ h, cs } = insAll(keys, kind));
+        if (isSwaps) keys.forEach((x, i) => lines.push(`${x}: ${cs[i]}`));
+        if (isPop) { const pops = Number(py.match(/for j in range\((\d+)\):\n\s+print\(f"sale/)![1]); for (let q = 0; q < pops; q++) lines.push(`sale ${pop(h, kind).top}`); }
+        if (!isSwaps) lines.push(h.join(' '));
+      }
+      ok(norm(a.expected) === lines.join('\n'), `${tag}: la salida rehecha con el simulador`, { want: lines.join('\n'), got: a.expected });
+      ok((a.traps ?? []).length >= 1 && (a.traps ?? []).every(x => norm(x.expected) !== norm(a.expected)), `${tag}: trampas distintas de la respuesta`);
+      const mode = isBuild ? 'build' : isPop ? 'pop' : isSwaps ? 'swaps' : 'array';
+      if (d === 1) ok(kind === 'min' && mode === 'array' && Math.max(...cs) <= 1 && cs.reduce((x, y) => x + y, 0) >= 2, `${tag}: básico, de mínimos y una subida por clave`);
+      if (d === 2) ok((mode === 'array' || mode === 'swaps') && cs.some(x => x >= 2), `${tag}: normal, una clave sube dos niveles o más`);
+      if (d === 3) ok(mode === 'pop', `${tag}: intermedio, sacar la raíz`);
+      if (d === 4) ok(mode === 'build' && !valid(keys, kind), `${tag}: difícil, construir`);
+      mark(id, d, `${kind}-${mode}`);
+      continue;
+    }
+    ok(!ex.code, `${tag}: sin programa`);
+    if (id === 'pq-place') {
+      if (a.kind !== 'proof') { ok(false, `${tag}: partes`); continue; }
+      const val = (k: string) => { const p = a.parts.find(x => x.key === k); return p && p.spec.kind === 'number' ? Number(p.spec.value.n) : NaN; };
+      for (const p of a.parts) if (p.spec.kind === 'number') { const v0 = p.spec.value; ok((p.spec.traps ?? []).every(x => !x.value.eq(v0)), `${tag}: ninguna trampa es la respuesta`); }
+      const kind: K = /montículo de mínimos/.test(ex.prompt) ? 'min' : 'max';
+      if (d === 4) {
+        const keys = nums(ex.prompt.match(/en este orden: ([\d, ]+)\./)![1]), b = buildH(keys, kind), q = Number(a.parts[2].title.match(/\d+/)![0]);
+        ok(val('raiz') === b.h[0] && val('cambios') === b.c && val('pos') === b.h[q], `${tag}: construir rehecho`, { b, q });
+        ok(b.h[q] !== insAll(keys, kind).h[q], `${tag}: la posición preguntada distingue de insertar una por una`);
+        mark(id, d, `build-${kind}`);
+        continue;
+      }
+      const h = nums(ex.prompt.match(/\(posiciones 0 a \d+\): ([\d, ]+)\./)![1]);
+      ok(valid(h, kind), `${tag}: el arreglo del enunciado es un montículo`);
+      if (d === 1) {
+        const pos = a.parts.map(p => Number(p.prompt.match(/\(posición (\d+)\)/)![1]));
+        ok(val('padre') === Math.floor((pos[0] - 1) / 2) && val('hijo') === h[2 * pos[1] + 2] && val('nivel') === levels(pos[2] + 1) - 1, `${tag}: padre, hijo derecho y nivel rehechos`, pos);
+        mark(id, d, 'pos');
+      } else if (d === 2) {
+        const x = Number(ex.prompt.match(/Se inserta la clave (\d+)\./)![1]), h2 = [...h, x], r0 = up(h2, kind);
+        ok(val('pos') === r0.pos && val('cambios') === r0.c && val('ultima') === h2[h.length] && r0.c >= 2, `${tag}: insertar rehecho`, { r0 });
+        mark(id, d, `ins-${kind}`);
+      } else {
+        const h2 = [...h], r0 = pop(h2, kind);
+        ok(val('raiz') === h2[0] && val('cambios') === r0.c && val('pos') === r0.pos && Number(a.parts[2].title.match(/\d+/)![0]) === r0.last, `${tag}: sacar la raíz rehecho`, { r0 });
+        mark(id, d, `pop-${kind}`);
+      }
+      continue;
+    }
+    // pq-cost
+    if (a.kind !== 'number') { ok(false, `${tag}: número`); continue; }
+    let want = NaN, kind = '?';
+    const P = ex.prompt, g = (re: RegExp) => { const m0 = P.match(re); return m0 ? Number(m0[1]) : null; };
+    let n: number | null;
+    if ((n = g(/¿Cuántos niveles tiene un montículo binario con (\d+) claves/)) !== null) { want = levels(n); kind = 'levels'; }
+    else if ((n = g(/como máximo, un montículo binario de (\d+) niveles/)) !== null) { want = 2 ** n - 1; kind = 'max'; }
+    else if ((n = g(/tiene (\d+) claves\. Al insertar/)) !== null) { want = levels(n + 1) - 1; kind = 'ins'; }
+    else if ((n = g(/tiene (\d+) claves\. Al sacar la raíz/)) !== null) { want = levels(n - 1) - 1; kind = 'pop'; }
+    else if ((n = g(/con un arreglo de (\d+) claves, de abajo hacia arriba/)) !== null) { want = Array.from({ length: n }, (_, i) => hgt(i, n!)).reduce((x, y) => x + y, 0); kind = 'bottom'; }
+    else if ((n = g(/insertando (\d+) claves una por una/)) !== null) { want = Array.from({ length: n }, (_, i) => levels(i + 1) - 1).reduce((x, y) => x + y, 0); kind = 'top'; }
+    else if (/Heapsort/.test(P)) {
+      const keys = nums(P.match(/el arreglo ([\d, ]+): primero/)![1]), b = buildH(keys, 'max'), h = b.h;
+      let sw = 0;
+      for (let e = h.length - 1; e >= 1; e--) { [h[0], h[e]] = [h[e], h[0]]; sw += down(h, e, 0, 'max').c; }
+      ok(h.join() === [...keys].sort((x, y) => x - y).join(), `${tag}: heapsort ordena`);
+      if (/mientras construye/.test(P)) { want = b.c; kind = 'hs-build'; } else { want = sw; kind = 'hs-sort'; }
+    }
+    ok(a.value.eq(Q.of(want)), `${tag}: la respuesta rehecha desde el enunciado`, { kind, want, got: a.value.toString() });
+    ok((a.traps ?? []).every(x => !x.value.eq(a.value)), `${tag}: ninguna trampa es la respuesta`);
+    mark(id, d, kind);
+  }
+  const has = (k: string, xs: string[]) => xs.every(x => seen[k]?.has(x));
+  ok(has('pq-trace/1', ['min-array']) && has('pq-trace/2', ['min-array', 'max-array', 'min-swaps', 'max-swaps']) && has('pq-trace/3', ['min-pop', 'max-pop']) && has('pq-trace/4', ['min-build', 'max-build']), 'pq-trace: los casos de cada nivel', Object.fromEntries(Object.entries(seen).map(([k, v0]) => [k, [...v0]])));
+  ok(has('pq-place/1', ['pos']) && has('pq-place/2', ['ins-min', 'ins-max']) && has('pq-place/3', ['pop-min', 'pop-max']) && has('pq-place/4', ['build-min', 'build-max']), 'pq-place: los casos de cada nivel');
+  ok(has('pq-cost/1', ['levels', 'max']) && has('pq-cost/2', ['ins', 'pop']) && has('pq-cost/3', ['bottom', 'top']) && has('pq-cost/4', ['hs-build', 'hs-sort']), 'pq-cost: los casos de cada nivel');
 }
 
 console.log(`prog3: ${checks - fails}/${checks} comprobaciones`);

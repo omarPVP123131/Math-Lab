@@ -7157,6 +7157,80 @@ Campos de respuesta (varios resultados, por partes):
 - `m`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
 - `casilla`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
 
+## Montículos y colas de prioridad
+
+Notación del tema: [glosario](glosario.md#montículos-y-colas-de-prioridad).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `pq-trace` | Rastreo con un montículo | Salida de un programa (texto, línea por línea) |
+| `pq-place` | ¿Cómo queda el montículo? | Varios resultados, por partes |
+| `pq-cost` | Niveles y costo de un montículo | Número exacto |
+
+### Rastreo con un montículo (`pq-trace`)
+
+Qué imprime un programa con un montículo binario en un arreglo: insertar subiendo cada clave, en un montículo de mínimos (básico) o de mínimos o de máximos, imprimiendo el arreglo o los intercambios (normal); sacar la raíz bajando la última clave (intermedio) y construir el montículo de abajo hacia arriba (difícil).
+
+**Ejemplo, nivel Básico** — `pq-trace/1/7`
+
+> El arreglo `t` guarda un montículo de mínimos con `n` claves; `inserta` agrega una clave. ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{6~27~26~99~30~}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `pq-trace/4/7`
+
+> `construir` convierte el arreglo `t` en un montículo de máximos; `sacar` regresa la raíz y deja en su lugar la última clave, que baja con `baja`. ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{85~49~57~43~21~46~3~5~} \\ \texttt{sale~85} \\ \texttt{57~49~46~43~21~5~3~}\end{array}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### ¿Cómo queda el montículo? (`pq-place`)
+
+Con el arreglo de un montículo: la posición del padre, el hijo derecho y el nivel de una clave (básico); dónde queda una clave al insertarla (normal); la raíz nueva y dónde queda la última clave al sacar la raíz (intermedio), y cómo queda al construirlo de abajo hacia arriba (difícil).
+
+**Ejemplo, nivel Básico** — `pq-place/1/7`
+
+> El arreglo `t` guarda un montículo de mínimos con 8 claves (posiciones 0 a 7): 13, 20, 59, 35, 33, 67, 62, 80.
+
+Respuesta: $\begin{aligned}&\text{padre: } 2 \\ &\text{hijo derecho: } 62 \\ &\text{nivel: } 2\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `pq-place/4/7`
+
+> - Construir de abajo hacia arriba: se baja cada clave que tiene hijos, empezando por la posición $\left\lfloor \frac{n}{2} \right\rfloor - 1$ y terminando en la raíz.
+>
+> El arreglo `t` tiene 7 claves en este orden: 35, 13, 67, 33, 20, 59, 62. Se convierte en un montículo de mínimos construyéndolo de abajo hacia arriba.
+
+Respuesta: $\begin{aligned}&\text{raíz: } 13 \\ &\text{intercambios: } 3 \\ &\text{posición 4: } 35\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `padre`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `hijo`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `nivel`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Niveles y costo de un montículo (`pq-cost`)
+
+Cuántos niveles tiene un montículo y cuántas claves caben (básico); el peor caso al insertar y al sacar la raíz (normal); el peor caso al construirlo de abajo hacia arriba o insertando una por una (intermedio), y los intercambios de heapsort (difícil).
+
+**Ejemplo, nivel Básico** — `pq-cost/1/7`
+
+> ¿Cuántos niveles tiene un montículo binario con 6 claves?
+
+Respuesta: $3$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `pq-cost/4/7`
+
+> Heapsort ordena de menor a mayor el arreglo 10, 74, 19, 61, 5: primero lo convierte en un montículo de máximos, construyéndolo de abajo hacia arriba; después, mientras quedan claves en el montículo, cambia la raíz (el máximo) con la última clave del montículo, que sale de él, y baja la nueva raíz. ¿Cuántos intercambios hace al bajar la nueva raíz, en toda la segunda fase? No cuentes los cambios de la raíz con la última clave.
+
+Respuesta: $4$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

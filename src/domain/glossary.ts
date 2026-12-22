@@ -2282,6 +2282,24 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     example: R`Con $m = 11$: $h_2(38) = 1 + (38 \bmod 10) = 9$; si la casilla 5 está ocupada, se prueba la $5 + 9 = 14 \bmod 11 = 3$.`,
     textPattern: /h_2\(k\)/,
   },
+  {
+    id: 'pq-heap', section: 'heaps', tex: R`t\left[\left\lfloor \tfrac{i - 1}{2} \right\rfloor\right] \le t[i]`, name: 'Montículo de mínimos y de máximos',
+    meaning: R`Un árbol binario completo guardado en un arreglo, nivel por nivel, en el que cada clave es menor o igual que sus hijos (de mínimos) o mayor o igual (de máximos). La raíz, $t[0]$, es la menor (o la mayor): por eso sirve como cola de prioridad. No está ordenado: entre hermanos, o entre niveles distintos que no son padre e hijo, puede haber cualquier orden.`,
+    example: R`El arreglo 3, 8, 5, 12, 9, 7 es un montículo de mínimos: $3 \le 8$, $3 \le 5$, $8 \le 12$, $8 \le 9$ y $5 \le 7$.`,
+    textPattern: /montículo de (mínimos|máximos)/,
+  },
+  {
+    id: 'pq-floor', section: 'heaps', tex: R`\left\lfloor \frac{i - 1}{2} \right\rfloor`, name: 'Padre de una posición (piso)',
+    meaning: R`$\lfloor x \rfloor$ (el piso de $x$) es el entero más grande que no pasa de $x$. En un montículo guardado desde la posición 0, el padre de la posición $i$ está en $\left\lfloor \frac{i - 1}{2} \right\rfloor$, que en los programas es la división entera (i - 1) / 2; los hijos de $i$, en $2i + 1$ y $2i + 2$.`,
+    example: R`El padre de la posición 8 está en $\left\lfloor \frac{7}{2} \right\rfloor = 3$; los hijos de la 3, en la 7 y la 8.`,
+    commands: [R`\lfloor`, R`\rfloor`],
+  },
+  {
+    id: 'pq-levels', section: 'heaps', tex: R`\lfloor \log_2 n \rfloor + 1`, name: 'Niveles de un montículo',
+    meaning: R`Un montículo con $n$ claves tiene $\lfloor \log_2 n \rfloor + 1$ niveles, porque el nivel $d$ tiene $2^d$ claves. Insertar (subir) y sacar la raíz (bajar) hacen a lo más un intercambio por nivel: cuestan $O(\log n)$.`,
+    example: R`Con 100 claves: $\lfloor \log_2 100 \rfloor + 1 = 6 + 1 = 7$ niveles; insertar hace a lo más 6 intercambios.`,
+    commands: [R`\log`],
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

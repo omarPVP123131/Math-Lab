@@ -8,5 +8,6 @@ import { mapGenerators } from './maps';
 import { patternGenerators } from './patterns';
 import { complexityGenerators } from './complexity';
 import { hashGenerators } from './hash';
+import { heapGenerators } from './heap';
 
-export const prog3Generators: readonly Generator[] = [...abstractGenerators, ...exceptionGenerators, ...genericGenerators, ...listGenerators, ...mapGenerators, ...patternGenerators, ...complexityGenerators, ...hashGenerators];
+export const prog3Generators: readonly Generator[] = [...abstractGenerators, ...exceptionGenerators, ...genericGenerators, ...listGenerators, ...mapGenerators, ...patternGenerators, ...complexityGenerators, ...hashGenerators, ...heapGenerators];

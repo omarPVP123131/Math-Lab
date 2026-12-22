@@ -6,6 +6,33 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.82.0] — 2026-12-21
+
+**Programación 3, Unidad 8: montículos y colas de prioridad.** Tres tipos nuevos (302 tipos en 79 temas). Un montículo binario es un árbol binario completo guardado en un arreglo, nivel por nivel (los hijos de la posición $i$ están en $2i + 1$ y $2i + 2$; su padre, en $\left\lfloor \frac{i - 1}{2} \right\rfloor$). En él, cada clave es menor o igual que sus hijos (de mínimos) o mayor o igual (de máximos), así que la raíz es siempre la menor (o la mayor). Es la cola de prioridad de `priority_queue`, `PriorityQueue`, `heapq` y `BinaryHeap`. Los programas usan un arreglo de enteros, así que están en los cinco lenguajes, C incluido, y la solución dibuja el montículo como árbol.
+
+### Añadido
+
+- Tema *Montículos y colas de prioridad* (`heaps`), en la unidad *Montículos*, después de *Tablas hash*.
+- *Rastreo con un montículo* (`pq-trace`): qué imprime un programa con `inserta(t, n, x)`, que pone la clave al final y la sube, `baja(t, n, i)`, `sacar(t, n)` y `construir(t, n)`. Por nivel:
+  - básico: insertar en un montículo de mínimos, con a lo más una subida por clave;
+  - normal: de mínimos o de máximos, con claves que suben varios niveles; imprime el arreglo o cuántos intercambios hace cada inserción;
+  - intermedio: sacar la raíz dos veces (la última clave pasa a la raíz y baja por el hijo que gana) e imprimir lo que queda;
+  - difícil: construir el montículo de abajo hacia arriba (bajar las posiciones $\left\lfloor \frac{n}{2} \right\rfloor - 1, \dots, 0$) y sacar la raíz.
+
+  Las trampas son la salida del mismo programa con el error típico: no subir la clave, subir un solo nivel (un `if` en vez del `while`), el orden al revés, bajar siempre por el hijo izquierdo, no bajar la clave que pasa a la raíz y recorrer `construir` de la raíz hacia abajo. Una trampa más es el montículo que queda insertando las claves una por una, que también es válido pero distinto. La solución tiene la tabla de cada inserción, bajada o paso de la construcción, el arreglo después de cada uno y el árbol.
+- *¿Cómo queda el montículo?* (`pq-place`), sin programa, con el arreglo de un montículo:
+  - básico: la posición del padre, el hijo derecho y el nivel de una clave; las trampas son las fórmulas con posiciones desde 1;
+  - normal: dónde queda una clave al insertarla, cuántas veces sube y qué clave queda en la última posición;
+  - intermedio: la raíz nueva al sacarla, cuántas veces baja la última clave y dónde queda;
+  - difícil: la raíz, los intercambios y la clave de una posición al construirlo de abajo hacia arriba.
+- *Niveles y costo de un montículo* (`pq-cost`), sin programa:
+  - básico: cuántos niveles tiene con $n$ claves ($\lfloor \log_2 n \rfloor + 1$) y cuántas claves caben en $L$ niveles;
+  - normal: el peor caso de intercambios al insertar y al sacar la raíz;
+  - intermedio: el peor caso al construirlo de abajo hacia arriba (la suma de las alturas, $O(n)$) o insertando una por una (la suma de los niveles, $O(n \log n)$), con una tabla por nivel;
+  - difícil: heapsort, con los intercambios al construir el montículo de máximos o al bajar la nueva raíz en la segunda fase.
+- Formulario (5 fórmulas) y glosario (3 entradas) de *Montículos*: montículo de mínimos y de máximos, el padre de una posición (el piso) y los niveles.
+- Las pruebas tienen un simulador aparte. Rehace la salida de `pq-trace` desde el listado de Python, y las respuestas de `pq-place` y `pq-cost` desde el enunciado. También comprueban que cada nivel tenga sus casos: de mínimos y de máximos, insertar, sacar, construir y heapsort. La verificación con compiladores reales ejecuta los programas de `pq-trace` con gcc, g++ (con AddressSanitizer), Java, Python y rustc.
+
 ## [0.81.0] — 2026-12-21
 
 **Programación 3, Unidad 7: tablas hash.** Tres tipos nuevos (299 tipos en 78 temas): cómo una función hash reparte las claves en las casillas de un arreglo, qué pasa cuando dos claves chocan (encadenamiento y direccionamiento abierto con sondeo lineal, cuadrático o doble hash) y cuánto cuesta buscar (factor de carga, promedio de comparaciones, rehash). Los programas guardan la tabla en un arreglo de enteros, así que están en los cinco lenguajes, C incluido.

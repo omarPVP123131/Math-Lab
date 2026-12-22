@@ -10,4 +10,5 @@ export const prog3Loaders: Record<Prog3Topic, () => Promise<readonly Generator[]
   patterns: () => import('./patterns').then(m => m.patternGenerators),
   complexity: () => import('./complexity').then(m => m.complexityGenerators),
   hashing: () => import('./hash').then(m => m.hashGenerators),
+  heaps: () => import('./heap').then(m => m.heapGenerators),
 };
