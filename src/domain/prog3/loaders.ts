@@ -12,4 +12,5 @@ export const prog3Loaders: Record<Prog3Topic, () => Promise<readonly Generator[]
   hashing: () => import('./hash').then(m => m.hashGenerators),
   heaps: () => import('./heap').then(m => m.heapGenerators),
   graphs: () => import('./graph').then(m => m.graphGenerators),
+  advsort: () => import('./advsort').then(m => m.advsortGenerators),
 };

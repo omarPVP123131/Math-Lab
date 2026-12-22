@@ -7306,6 +7306,80 @@ Campos de respuesta:
 - `dist`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
 - `capa`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
 
+## Ordenamientos avanzados
+
+Notación del tema: [glosario](glosario.md#ordenamientos-avanzados).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `so-trace` | Rastreo de un ordenamiento | Salida de un programa (texto, línea por línea) |
+| `so-step` | Ordenar a mano | Varios resultados, por partes |
+| `so-cost` | Costo de los ordenamientos | Varios resultados, por partes |
+
+### Rastreo de un ordenamiento (`so-trace`)
+
+Qué imprime un programa: mezclar dos arreglos ordenados contando las comparaciones (básico), mergesort de abajo hacia arriba, que imprime el arreglo después de cada pasada (normal), quicksort con el pivote del centro y dos índices que se cruzan (intermedio), y radix sort por dígitos, de las unidades al más alto (difícil).
+
+**Ejemplo, nivel Básico** — `so-trace/1/7`
+
+> `mezclar` junta los arreglos ordenados `a` y `b` en `c` y regresa cuántas comparaciones hizo. ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{1~18~22~24~33~38~} \\ \texttt{comparaciones:~4}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `so-trace/4/7`
+
+> Radix sort: `pasada(a, n, e)` ordena los números por el dígito que vale `e` (1 las unidades, 10 las decenas, …) con un conteo. ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{e=1:~42~54~64~35~77~69~} \\ \texttt{e=10:~35~42~54~64~69~77~}\end{array}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Ordenar a mano (`so-step`)
+
+Sin programa: mezclar dos listas ordenadas (básico), las mezclas y comparaciones de mergesort (normal), una partición de quicksort con el pivote del centro (intermedio) y el ordenamiento por conteo con sumas acumuladas (difícil).
+
+**Ejemplo, nivel Básico** — `so-step/1/7`
+
+> Se mezclan las listas ordenadas $A = (4, 10, 18, 24)$ y $B = (9, 27, 46)$ en una sola lista ordenada.
+
+Respuesta: $\begin{aligned}&\text{comparaciones: } 5 \\ &\text{posición 1: } 9 \\ &\text{sin comparar: } 2\end{aligned}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `so-step/4/7`
+
+> Ordenamiento por conteo del arreglo $(4, 3, 2, 2, 2, 1, 2, 3)$, con valores de 0 a 4: primero `cuenta[v]` cuenta cuántas veces aparece cada valor; luego las sumas acumuladas (`cuenta[v] += cuenta[v - 1]`, para `v` de 1 a 4); al final se recorre el arreglo de derecha a izquierda y cada número `x` va a la posición `cuenta[x] - 1` (y `cuenta[x]` baja en 1).
+
+Respuesta: $\begin{aligned}&\text{cuenta de 2: } 4 \\ &\text{acumulada de 2: } 5 \\ &\text{primer 2: } 1\end{aligned}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `comps`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `pos`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `resto`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Costo de los ordenamientos (`so-cost`)
+
+Cuánto cuesta: las comparaciones al mezclar dos listas (básico); mergesort: niveles, mezclas y peor caso (normal); quicksort: las comparaciones de un arreglo y el peor caso con uno ya ordenado (intermedio), y radix sort contra mergesort (difícil).
+
+**Ejemplo, nivel Básico** — `so-cost/1/7`
+
+> Se mezclan dos listas ordenadas, una de 39 y otra de 22 números distintos. Cada comparación pasa un elemento al resultado; cuando una lista se acaba, el resto de la otra se copia sin comparar.
+
+Respuesta: $\begin{aligned}&\text{mínimo: } 22 \\ &\text{máximo: } 60 \\ &\text{copias: } 61\end{aligned}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `so-cost/4/7`
+
+> Radix sort ordena $n = 1024$ números enteros de hasta 3 cifras: hace una pasada estable por cada cifra, de las unidades a la más alta, y en cada pasada coloca cada número en el arreglo de salida según su cifra.
+
+Respuesta: $\begin{aligned}&\text{pasadas: } 3 \\ &\text{colocaciones: } 3072 \\ &\text{mergesort: } 9217\end{aligned}$ · 2 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `min`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `max`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `copias`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

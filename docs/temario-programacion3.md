@@ -352,10 +352,35 @@ Las pruebas (`tests/prog3.test.ts`) tienen un simulador aparte que rehace la sal
 respuestas de `gf-repr` y `gf-search` desde el enunciado. Los programas de `gf-trace` se compilan y se ejecutan con gcc,
 g++, Java, Python y rustc.
 
+### Unidad 10. Ordenamientos avanzados (0.84.0)
+Programación 2 ya rastrea mergesort (cada tramo después de mezclarlo) y quicksort con el último elemento como pivote
+(divide y vencerás), y la Unidad 8 tiene heapsort. Esta unidad estudia lo que faltaba: la mezcla y sus comparaciones,
+mergesort sin recursión, quicksort con el pivote del centro y su peor caso, y los ordenamientos lineales, que no comparan.
+Los programas usan arreglos de enteros y funciones, así que están en los cinco lenguajes.
+
+11. **Ordenamientos avanzados** (`advsort`).
+   - *Rastreo de un ordenamiento* (`so-trace`): qué imprime un programa. Mezclar dos arreglos ordenados contando las
+     comparaciones (básico); mergesort de abajo hacia arriba, que mezcla tramos de 1, 2, 4, … e imprime el arreglo
+     después de cada pasada (normal); quicksort con el pivote del centro, `a[(lo + hi) / 2]`, y dos índices que se
+     cruzan, que imprime el tramo, el pivote y el arreglo después de cada partición (intermedio), y radix sort por dígitos,
+     de las unidades al más alto, con un conteo estable (difícil). Las trampas son la salida del mismo programa con el
+     error típico: no copiar lo que sobra, contar todos los elementos como comparaciones, detener las pasadas en `n / 2`
+     o saltarse el tramo incompleto, tomar el primer elemento como pivote, ordenar primero la parte derecha, colocar de
+     izquierda a derecha (no estable) y empezar por el dígito más alto.
+   - *Ordenar a mano* (`so-step`, sin programa): mezclar dos listas: comparaciones, un número del resultado y cuántos se
+     copian sin comparar (básico); las mezclas y comparaciones de mergesort recursivo (normal); una partición con el
+     pivote del centro: el pivote, los intercambios y cómo queda (intermedio), y el ordenamiento por conteo con sumas
+     acumuladas: el conteo, la suma acumulada y dónde queda el primero de un valor repetido (difícil).
+   - *Costo de los ordenamientos* (`so-cost`, sin programa): el mínimo y el máximo de comparaciones al mezclar (básico);
+     mergesort con $n = 2^k$: niveles, mezclas y el peor caso $n \log_2 n - n + 1$ (normal); quicksort con el último como
+     pivote: las comparaciones de un arreglo y el peor caso, con uno ya ordenado ($\frac{n(n-1)}{2}$, $n - 1$
+     particiones) (intermedio), y radix sort ($d$ pasadas, $d \cdot n$ colocaciones) contra mergesort (difícil).
+
+Las pruebas (`tests/prog3.test.ts`) tienen un simulador aparte que rehace la salida de `so-trace` desde el listado y las
+respuestas de `so-step` y `so-cost` desde el enunciado. Los programas de `so-trace` se compilan y se ejecutan con gcc,
+g++, Java, Python y rustc.
+
 ### Próximas unidades (orientación a objetos)
 - **Patrón observador:** una lista de objetos de una interfaz a los que se les avisa; necesita listas de referencias a
   objetos, que el intérprete todavía no tiene.
 
-### Después (estructuras de datos avanzadas)
-- **Ordenamientos avanzados:** mergesort y quicksort con su complejidad (heapsort ya está en la Unidad 8); ordenamientos
-  lineales.

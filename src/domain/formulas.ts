@@ -506,6 +506,12 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Factor de carga', 'α = n / m (claves entre casillas). Con direccionamiento abierto α ≤ 1 y las búsquedas se vuelven lentas cuando se acerca a 1: se agranda (rehash) cuando pasa de un límite, como 0.75.'),
     t('Rehash', 'Se crea una tabla de unas 2m casillas (el primer primo desde 2m) y se vuelven a insertar todas las claves con la nueva h(k): cuesta O(n), pero como pasa pocas veces, insertar sigue costando O(1) en promedio.'),
   ],
+  advsort: [
+    t('Mezcla', 'Mezclar dos listas ordenadas de n_A y n_B elementos: se compara el primero de cada una y pasa el menor; cuando una se acaba, el resto se copia sin comparar. Hace entre min(n_A, n_B) y n_A + n_B − 1 comparaciones: O(n_A + n_B).'),
+    t('Mergesort', 'Parte a la mitad, ordena cada mitad y las mezcla (o, de abajo hacia arriba, mezcla tramos de 1, 2, 4, …). Hace ⌈log₂ n⌉ niveles y n − 1 mezclas; como máximo n log₂ n − n + 1 comparaciones (n potencia de 2). O(n log n) siempre, con un arreglo auxiliar; es estable.'),
+    c('Quicksort', 'p = a[(lo + hi) / 2]; i = lo; j = hi\nmientras i <= j:\n    mientras a[i] < p: i++\n    mientras a[j] > p: j--\n    si i <= j: intercambiar a[i] y a[j]; i++; j--\nordenar lo..j y después i..hi\n// promedio O(n log n); peor caso O(n^2): n(n - 1)/2 comparaciones'),
+    t('Ordenamientos lineales', 'Conteo (valores de 0 a k): contar cada valor, sumas acumuladas y colocar de derecha a izquierda (estable): O(n + k). Radix: una pasada estable por cifra, de las unidades a la más alta: O(d · n) con d cifras. No comparan, así que pueden bajar de O(n log n).'),
+  ],
   graphs: [
     t('Matriz y listas de adyacencia', 'Matriz: g[i][j] = 1 si hay arista (o flecha) de i a j; ocupa n² casillas y dice en O(1) si dos vértices son vecinos. Listas: los vecinos de cada vértice; ocupan O(n + m). Sin dirección, la matriz es simétrica y cada arista aparece en dos listas.'),
     t('Grados', 'Sin dirección: deg(v) = aristas que tocan a v, y la suma de los grados es 2m. Dirigido: grado de salida (fila) y de entrada (columna); cada suma da m.'),

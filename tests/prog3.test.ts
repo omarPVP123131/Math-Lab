@@ -26,6 +26,9 @@
 // Grafos (0.83.0): un simulador aparte (vecinos por fila, DFS recursivo, BFS con cola, distancias, componentes y Dijkstra,
 // todos con los vecinos de menor a mayor) rehace la salida de gf-trace desde el listado de Python y las respuestas de
 // gf-repr y gf-search desde el enunciado; cada nivel tiene sus casos y el grafo dibujado con o sin flechas.
+// Ordenamientos avanzados (0.84.0): un simulador aparte (mezcla, mergesort recursivo y de abajo hacia arriba, quicksort
+// con el pivote del centro y con el último, conteo y radix con ordenamientos estables de JavaScript) rehace la salida de
+// so-trace desde el listado de Python y las respuestas de so-step y so-cost desde el enunciado; cada nivel tiene su caso.
 // Patrones de diseño (0.79.0): estrategia (un atributo que se refiere a un objeto de la interfaz, cambia) y fábrica (una
 // función que regresa un objeto nuevo como la interfaz) en el intérprete y en los cinco listados, y pt-trace, pt-which y
 // pt-errors (el programa con error falla en el intérprete y el bueno no; Python sin los errores de tipos).
@@ -50,6 +53,7 @@ import { _test as _mp } from '../src/domain/prog3/maps';
 import { _test as _pt } from '../src/domain/prog3/patterns';
 import { Rng } from '../src/domain/rng';
 import { _test as _gf } from '../src/domain/prog3/graph';
+import { _test as _so } from '../src/domain/prog3/advsort';
 import { TypeMismatch } from '../src/domain/programming/lang';
 import { _test as _cx, CLASSES, type Cls } from '../src/domain/prog3/complexity';
 import { _test as _ht } from '../src/domain/prog3/hash';
@@ -62,9 +66,9 @@ const v = (name: string) => ({ k: 'var', name } as const);
 
 // ── La materia ──
 ok(AREA_LABEL.prog3 === 'Programación 3' && AREA_SLUG.prog3 === 'programacion-3', 'nombre y dirección de Programación 3');
-ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns', 'complexity', 'hashing', 'heaps', 'graphs']), 'temas de Programación 3');
+ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns', 'complexity', 'hashing', 'heaps', 'graphs', 'advsort']), 'temas de Programación 3');
 ok(AREA_UNITS.prog3.flatMap(u => u.topics).join() === AREA_TOPICS.prog3.join(), 'las unidades cubren los temas');
-ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,co-trace,co-final,co-errors,pt-trace,pt-which,pt-errors,cx-count,cx-order,cx-time,ht-trace,ht-place,ht-cost,pq-trace,pq-place,pq-cost,gf-trace,gf-repr,gf-search', 'tipos de Programación 3 en orden');
+ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,co-trace,co-final,co-errors,pt-trace,pt-which,pt-errors,cx-count,cx-order,cx-time,ht-trace,ht-place,ht-cost,pq-trace,pq-place,pq-cost,gf-trace,gf-repr,gf-search,so-trace,so-step,so-cost', 'tipos de Programación 3 en orden');
 
 // ── Intérprete ──
 const S = oself('f');
@@ -996,6 +1000,101 @@ for (const id of ['cx-count', 'cx-order', 'cx-time']) {
   ok(has('gf-trace/1', ['nbrs']) && has('gf-trace/2', ['dfs']) && has('gf-trace/3', ['bfs']) && has('gf-trace/4', ['dist', 'comp']), 'gf-trace: los casos de cada nivel', Object.fromEntries(Object.entries(seen).map(([k, v0]) => [k, [...v0]])));
   ok(has('gf-repr/1', ['grado,aristas,suma']) && has('gf-repr/2', ['salida,entrada,unos']) && has('gf-repr/3', ['aristas,grado,casillas,listas']) && has('gf-repr/4', ['caminos,alcanza']), 'gf-repr: los casos de cada nivel');
   ok(has('gf-search/1', ['dist,capa']) && has('gf-search/2', ['k,padre']) && has('gf-search/3', ['k,padre']) && has('gf-search/4', ['dist,prev,orden']), 'gf-search: los casos de cada nivel');
+}
+
+// ── Ordenamientos avanzados (0.84.0) ──
+{
+  const norm = (x: string) => x.replace(/[ \t]+$/gm, '').replace(/\n+$/, '');
+  const nums = (x: string) => x.split(/,\s*/).map(Number);
+  const numIn = (x: string, re: RegExp) => { const m = x.match(re); if (!m) throw new Error(`sin ${re} en: ${x}`); return Number(m[1]); };
+  const mergeS = (a: number[], b: number[]) => { const o: number[] = []; let i = 0, j = 0, cmp = 0; while (i < a.length && j < b.length) { cmp++; o.push(a[i] < b[j] ? a[i++] : b[j++]); } return { o: [...o, ...a.slice(i), ...b.slice(j)], cmp, rest: a.length - i + b.length - j }; };
+  const tdS = (a0: number[]) => { const a = [...a0], cs: number[] = []; const go = (lo: number, hi: number) => { if (lo >= hi) return; const m = (lo + hi) >> 1; go(lo, m); go(m + 1, hi); const r0 = mergeS(a.slice(lo, m + 1), a.slice(m + 1, hi + 1)); a.splice(lo, hi - lo + 1, ...r0.o); cs.push(r0.cmp); }; go(0, a.length - 1); return cs; };
+  const partS = (a: number[], lo: number, hi: number) => { const p = a[(lo + hi) >> 1]; let i = lo, j = hi, sw = 0; while (i <= j) { while (a[i] < p) i++; while (a[j] > p) j--; if (i <= j) { [a[i], a[j]] = [a[j], a[i]]; i++; j--; sw++; } } return { p, i, j, sw }; };
+  const lomutoComps = (a0: number[]) => { const a = [...a0]; let cmp = 0; const go = (lo: number, hi: number) => { if (lo >= hi) return; let i = lo; for (let j = lo; j < hi; j++) { cmp++; if (a[j] < a[hi]) { [a[i], a[j]] = [a[j], a[i]]; i++; } } [a[i], a[hi]] = [a[hi], a[i]]; go(lo, i - 1); go(i + 1, hi); }; go(0, a.length - 1); return { cmp, parts: 0 }; };
+
+  {
+    ok(_so.merge2([1, 4, 9], [2, 3]).comps === 3 && _so.merge2([1, 4, 9], [2, 3]).out.join() === '1,2,3,4,9', 'so: mezcla');
+    ok(_so.bottomUp([5, 1, 4, 2, 3]).map(p => p.after.join(' ')).join('|') === '1 5 2 4 3|1 2 4 5 3|1 2 3 4 5', 'so: mergesort de abajo hacia arriba');
+    ok(_so.radix([31, 12, 22, 11], 2).map(p => p.after.join(' ')).join('|') === '31 11 12 22|11 12 22 31', 'so: radix estable');
+    const q = _so.traceProgram({ mode: 'quick', a: [3, 1, 2] });
+    ok(norm(run(q).out) === '0-2 p=1: 1 3 2\n1-2 p=3: 1 2 3', 'so: quicksort con el pivote del centro (intérprete)', run(q).out);
+  }
+  const seen: Record<string, Set<string>> = {};
+  const mark = (id: string, d: number, k: string) => { (seen[`${id}/${d}`] ??= new Set()).add(k); };
+  for (const id of ['so-trace', 'so-step', 'so-cost']) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= N; s++) {
+    const ex = makeExercise(id, d, s), tag = `${id}/${d}/${s}`, a = ex.answer;
+    ok(ex.steps.length >= 2 && ex.answerTex.length > 0, `${tag}: dos pasos de solución y respuesta`);
+    if (id === 'so-trace') {
+      ok(ex.code && !ex.code.noC && ex.code.py !== undefined && ex.code.rs !== undefined && ex.code.java !== undefined, `${tag}: el programa en los cinco lenguajes`);
+      for (const lang of ['c', 'cpp', 'java', 'py', 'rs'] as const) ok(!/[^\x00-\x7f]/.test((ex.code?.[lang] ?? '').replace(/[\x01-\x04][0-9]*[\x01-\x04]/g, '')), `${tag}: ${lang} en ASCII`);
+      if (a.kind !== 'output' || !ex.code) { ok(false, `${tag}: salida`); continue; }
+      ok(norm(run(programOf(ex.code)!.prog).out) === norm(a.expected), `${tag}: la salida es la del intérprete`);
+      ok(ex.steps.some(st => st.table), `${tag}: la tabla en la solución`);
+      const py = ex.code.py!.replace(/[\x01-\x04][0-9]*[\x01-\x04]/g, '');
+      const arrOf = (name: string) => nums(py.match(new RegExp(`^${name} = \\[([\\d, ]+)\\]$`, 'm'))![1]);
+      const mode = /def mezclar\(a, na/.test(py) ? 'merge' : /def mezclar/.test(py) ? 'bottom' : /def quick/.test(py) ? 'quick' : 'radix';
+      const lines: string[] = [];
+      if (mode === 'merge') { const m = mergeS(arrOf('a'), arrOf('b')); lines.push(m.o.join(' '), `comparaciones: ${m.cmp}`); ok(m.rest >= 2, `${tag}: sobran al menos dos`); }
+      if (mode === 'bottom') {
+        const x = arrOf('a'), n = x.length;
+        for (let w = 1; w < n; w *= 2) { for (let lo = 0; lo + w < n; lo += 2 * w) { const hi = Math.min(lo + 2 * w, n); x.splice(lo, hi - lo, ...[...x.slice(lo, hi)].sort((p, q) => p - q)); } lines.push(`w=${w}: ${x.join(' ')}`); }
+      }
+      if (mode === 'quick') {
+        const x = arrOf('a');
+        const go = (lo: number, hi: number) => { const r0 = partS(x, lo, hi); lines.push(`${lo}-${hi} p=${r0.p}: ${x.join(' ')}`); if (lo < r0.j) go(lo, r0.j); if (r0.i < hi) go(r0.i, hi); };
+        go(0, x.length - 1);
+      }
+      if (mode === 'radix') {
+        let x = arrOf('a');
+        const top = numIn(py, /while e <= (\d+):/);
+        for (let e = 1; e <= top; e *= 10) { x = [...x].sort((p, q) => Math.floor(p / e) % 10 - Math.floor(q / e) % 10); lines.push(`e=${e}: ${x.join(' ')}`); }
+        ok(x.join() === [...x].sort((p, q) => p - q).join(), `${tag}: radix termina ordenado`);
+      }
+      ok(norm(a.expected) === lines.join('\n'), `${tag}: la salida rehecha con el simulador`, { mode, want: lines.join('\n'), got: a.expected });
+      ok((a.traps ?? []).length >= 2 && (a.traps ?? []).every(x => norm(x.expected) !== norm(a.expected)), `${tag}: dos trampas distintas de la respuesta`);
+      ok(mode === (['merge', 'bottom', 'quick', 'radix'] as const)[d - 1], `${tag}: el caso del nivel`, mode);
+      mark(id, d, mode);
+      continue;
+    }
+    ok(!ex.code, `${tag}: sin programa`);
+    if (a.kind !== 'proof') { ok(false, `${tag}: partes`); continue; }
+    const val = (k: string) => { const p = a.parts.find(x => x.key === k); return p && p.spec.kind === 'number' ? Number(p.spec.value.n) : NaN; };
+    const part = (k: string) => a.parts.find(x => x.key === k)!;
+    for (const p of a.parts) if (p.spec.kind === 'number') { const v0 = p.spec.value; ok((p.spec.traps ?? []).every(x => !x.value.eq(v0)), `${tag}: ninguna trampa es la respuesta`); }
+    const keys = a.parts.map(p => p.key).join(), t = ex.prompt;
+    if (id === 'so-step') {
+      ok(ex.steps.some(st => st.table), `${tag}: la tabla en la solución`);
+      if (d === 1) {
+        const A = nums(t.match(/\$A = \(([\d, ]+)\)\$/)![1]), B = nums(t.match(/\$B = \(([\d, ]+)\)\$/)![1]), m = mergeS(A, B), q = numIn(part('pos').title, /Posición (\d+)/);
+        ok(val('comps') === m.cmp && val('pos') === m.o[q] && val('resto') === m.rest, `${tag}: la mezcla rehecha`);
+      }
+      if (d === 2) { const x = nums(t.match(/arreglo \$\(([\d, ]+)\)\$/)![1]), cs = tdS(x); ok(val('mezclas') === x.length - 1 && cs.length === x.length - 1 && val('comps') === cs.reduce((p, q) => p + q, 0) && val('ultima') === cs[cs.length - 1], `${tag}: mergesort rehecho`, cs); }
+      if (d === 3) {
+        const x = nums(t.match(/arreglo \$\(([\d, ]+)\)\$/)![1]), r0 = partS(x, 0, x.length - 1), q = numIn(part('pos').title, /Posición (\d+)/);
+        ok(val('pivote') === r0.p && val('cambios') === r0.sw && val('pos') === x[q], `${tag}: la partición rehecha`, r0);
+      }
+      if (d === 4) {
+        const x = nums(t.match(/arreglo \$\(([\d, ]+)\)\$/)![1]), v0 = numIn(part('cuenta').title, /de (\d+)/);
+        const cnt = x.filter(y => y === v0).length, less = x.filter(y => y < v0).length;
+        ok(val('cuenta') === cnt && val('acum') === cnt + less && val('pos') === less && cnt >= 2, `${tag}: el conteo rehecho`);
+      }
+      mark(id, d, keys);
+      continue;
+    }
+    // so-cost
+    if (d === 1) { const [na, nb] = [numIn(t, /una de (\d+)/), numIn(t, /otra de (\d+)/)]; ok(val('min') === Math.min(na, nb) && val('max') === na + nb - 1 && val('copias') === na + nb, `${tag}: cotas de la mezcla rehechas`); }
+    if (d === 2) { const n = numIn(t, /\$n = (\d+)\$/), k = Math.log2(n); ok(Number.isInteger(k) && val('niveles') === k && val('mezclas') === n - 1 && val('peor') === n * k - n + 1, `${tag}: mergesort rehecho`); }
+    if (d === 3) {
+      const x = nums(part('comps').prompt.match(/\$\(([\d, ]+)\)\$/)![1]), m = numIn(part('ordenado').prompt, /arreglo de (\d+) números/);
+      ok(val('comps') === lomutoComps(x).cmp && val('ordenado') === m * (m - 1) / 2 && val('llamadas') === m - 1 && lomutoComps(Array.from({ length: m }, (_, i) => i)).cmp === m * (m - 1) / 2, `${tag}: quicksort rehecho`);
+    }
+    if (d === 4) { const n = numIn(t, /\$n = (\d+)\$/), dd = numIn(t, /hasta (\d+) cifras/), k = Math.log2(n); ok(val('pasadas') === dd && val('coloca') === dd * n && val('mezcla') === n * k - n + 1, `${tag}: radix contra mergesort rehecho`); }
+    mark(id, d, keys);
+  }
+  const has = (k: string, xs: string[]) => xs.every(x => seen[k]?.has(x));
+  ok(has('so-trace/1', ['merge']) && has('so-trace/2', ['bottom']) && has('so-trace/3', ['quick']) && has('so-trace/4', ['radix']), 'so-trace: los casos de cada nivel', Object.fromEntries(Object.entries(seen).map(([k, v0]) => [k, [...v0]])));
+  ok(has('so-step/1', ['comps,pos,resto']) && has('so-step/2', ['mezclas,comps,ultima']) && has('so-step/3', ['pivote,cambios,pos']) && has('so-step/4', ['cuenta,acum,pos']), 'so-step: los casos de cada nivel');
+  ok(has('so-cost/1', ['min,max,copias']) && has('so-cost/2', ['niveles,mezclas,peor']) && has('so-cost/3', ['comps,ordenado,llamadas']) && has('so-cost/4', ['pasadas,coloca,mezcla']), 'so-cost: los casos de cada nivel');
 }
 
 console.log(`prog3: ${checks - fails}/${checks} comprobaciones`);

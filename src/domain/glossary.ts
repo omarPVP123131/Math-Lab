@@ -2324,6 +2324,24 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     example: R`Con las flechas 0→1, 0→2, 1→3 y 2→3 hay dos caminos $0 \to k \to 3$ (por 1 y por 2): $(A^2)_{03} = 2$.`,
     commands: [R`\to`],
   },
+  {
+    id: 'so-levels', section: 'advsort', tex: R`\lceil \log_2 n \rceil`, name: 'Niveles de mergesort',
+    meaning: R`El techo $\lceil x \rceil$ es el menor entero mayor o igual que $x$. Mergesort parte el arreglo a la mitad hasta llegar a tramos de un elemento: lo hace $\lceil \log_2 n \rceil$ veces, así que hay $\lceil \log_2 n \rceil$ niveles de mezclas (y pasadas, de abajo hacia arriba).`,
+    example: R`Con $n = 7$: $\log_2 7 \approx 2.8$, así que $\lceil \log_2 7 \rceil = 3$ pasadas, con $w = 1, 2, 4$.`,
+    commands: [R`\lceil`, R`\rceil`],
+  },
+  {
+    id: 'so-nlogn', section: 'advsort', tex: R`O(n \log n)`, name: 'Ordenar comparando',
+    meaning: R`Mergesort hace $O(n \log n)$ comparaciones en todos los casos: $\log_2 n$ niveles, y en cada uno las mezclas juntan los $n$ elementos. Quicksort también, en promedio. Ningún ordenamiento que solo compare puede ser más rápido en el peor caso; el conteo y radix sort lo logran porque no comparan.`,
+    example: R`Con $n = 1024 = 2^{10}$, mergesort hace a lo más $1024 \cdot 10 - 1024 + 1 = 9217$ comparaciones.`,
+    commands: [R`\log`],
+  },
+  {
+    id: 'so-worst', section: 'advsort', tex: R`\frac{n(n - 1)}{2}`, name: 'Peor caso de quicksort',
+    meaning: R`Si el pivote es siempre el mayor (o el menor) del tramo, cada partición solo lo quita a él: hay $n - 1$ particiones y $(n - 1) + (n - 2) + \dots + 1 = \frac{n(n - 1)}{2}$ comparaciones, $O(n^2)$. Pasa con el último elemento como pivote y un arreglo ya ordenado; el pivote del centro o uno al azar lo evitan.`,
+    example: R`Un arreglo ordenado de 10 números: $\frac{10 \cdot 9}{2} = 45$ comparaciones.`,
+    textPattern: /ya (está )?ordenado/,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

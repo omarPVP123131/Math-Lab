@@ -74,7 +74,8 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 3, Unidad 7: tablas hash (función hash, encadenamiento, sondeo lineal, cuadrático y doble hash, factor de carga y rehash), en los cinco lenguajes | Disponible | 0.81.0 |
 | Programación 3, Unidad 8: montículos y colas de prioridad (insertar, sacar la raíz, construir de abajo hacia arriba, niveles, peor caso y heapsort), en los cinco lenguajes | Disponible | 0.82.0 |
 | Programación 3, Unidad 9: grafos (matriz y listas de adyacencia, grados, recorridos en profundidad y en anchura, distancias, componentes conexas y Dijkstra), en los cinco lenguajes | Disponible | 0.83.0 |
-| Programación 3: ordenamientos avanzados; el patrón observador | Prevista | — |
+| Programación 3, Unidad 10: ordenamientos avanzados (mezcla, mergesort de abajo hacia arriba, quicksort con el pivote del centro y su peor caso, conteo y radix sort), en los cinco lenguajes | Disponible | 0.84.0 |
+| Programación 3: el patrón observador | Prevista | — |
 
 ## Cálculo y Geometría
 
@@ -140,7 +141,8 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.81.0 (publicada) | Programación 3, Unidad 7 | Tablas hash: rastreo de un programa con direccionamiento abierto (sondeo lineal, cuadrático y doble hash, buscar), dónde queda cada clave (también con encadenamiento) y el costo: factor de carga, promedio de comparaciones y rehash |
 | 0.82.0 (publicada) | Programación 3, Unidad 8 | Montículos y colas de prioridad: rastreo de un programa (insertar, sacar la raíz, construir de abajo hacia arriba), cómo queda el montículo y su costo: niveles, peor caso y heapsort |
 | 0.83.0 (publicada) | Programación 3, Unidad 9 | Grafos: rastreo de un programa con la matriz de adyacencia (vecinos, DFS recursivo, BFS con cola, distancias y componentes conexas), grados y representación (matriz, listas, caminos de dos flechas) y búsqueda (BFS, DFS y Dijkstra) |
-| Siguiente | Programación 3, estructuras de datos | Ordenamientos avanzados (mergesort y quicksort con su complejidad) |
+| 0.84.0 (publicada) | Programación 3, Unidad 10 | Ordenamientos avanzados: rastreo de la mezcla, de mergesort de abajo hacia arriba, de quicksort con el pivote del centro y de radix sort; ordenar a mano (mezcla, mergesort, partición, conteo) y el costo (cotas de la mezcla, peor caso de mergesort y de quicksort, radix contra mergesort) |
+| Siguiente | Programación 3 | El patrón observador (necesita listas de referencias a objetos en el intérprete) o lo que indique el temario oficial |
 
 ### Introducción a la programación
 
@@ -160,7 +162,7 @@ Temario aprobado por el usuario el 14 de diciembre de 2026: los cinco lenguajes 
 
 ### Programación 3
 
-Abierta en 0.74.0 a petición del usuario, para no saturar Programación 2: primero orientación a objetos avanzada (clases abstractas e interfaces, excepciones, genéricos, listas, mapas y conjuntos, ya disponibles; patrones) y después estructuras de datos avanzadas (complejidad, tablas hash, montículos y grafos, ya disponibles; ordenamientos avanzados), en los cinco lenguajes; cuando C o Rust no tienen una construcción, su pestaña lo explica. Detalle en el [temario de Programación 3](temario-programacion3.md).
+Abierta en 0.74.0 a petición del usuario, para no saturar Programación 2: primero orientación a objetos avanzada (clases abstractas e interfaces, excepciones, genéricos, listas, mapas y conjuntos, ya disponibles; patrones) y después estructuras de datos avanzadas (complejidad, tablas hash, montículos, grafos y ordenamientos avanzados, ya disponibles), en los cinco lenguajes; cuando C o Rust no tienen una construcción, su pestaña lo explica. Detalle en el [temario de Programación 3](temario-programacion3.md).
 
 | Unidad | Temas | Versión |
 |---|---|---|

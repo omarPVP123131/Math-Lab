@@ -6,6 +6,33 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.84.0] — 2026-12-22
+
+**Programación 3, Unidad 10: ordenamientos avanzados.** Tres tipos nuevos (308 tipos en 81 temas). Programación 2 ya rastrea mergesort y quicksort recursivos (con el último elemento como pivote), y la Unidad 8 tiene heapsort; esta unidad estudia lo que faltaba: la mezcla y sus comparaciones, mergesort sin recursión, quicksort con el pivote del centro y su peor caso, y los ordenamientos lineales (por conteo y radix), que no comparan. Los programas usan arreglos de enteros, así que están en los cinco lenguajes, C incluido. Con esta unidad se completan las estructuras de datos avanzadas previstas para Programación 3.
+
+### Añadido
+
+- Tema *Ordenamientos avanzados* (`advsort`), en su propia unidad, después de *Grafos*.
+- *Rastreo de un ordenamiento* (`so-trace`): qué imprime un programa. Por nivel:
+  - básico: `mezclar` junta dos arreglos ordenados y regresa cuántas comparaciones hizo;
+  - normal: mergesort de abajo hacia arriba, que mezcla tramos de 1, 2, 4, … (`w *= 2`) e imprime el arreglo después de cada pasada;
+  - intermedio: quicksort con el pivote del centro, `a[(lo + hi) / 2]`, y dos índices que se cruzan; imprime el tramo, el pivote y el arreglo después de cada partición;
+  - difícil: radix sort, una pasada por dígito (`(a[i] / e) % 10`) con un conteo estable, de las unidades al dígito más alto.
+
+  Las trampas son la salida del mismo programa con el error típico: no copiar lo que sobra, contar todos los elementos como comparaciones, `w < n / 2`, saltarse el tramo incompleto, el primer elemento como pivote, ordenar primero la parte derecha, colocar de izquierda a derecha (no es estable) y empezar por el dígito más alto. La solución tiene la tabla de las comparaciones, de las pasadas, de las particiones (con los intercambios y dónde se cruzan `i` y `j`) o de los grupos por dígito.
+- *Ordenar a mano* (`so-step`), sin programa:
+  - básico: mezclar dos listas: las comparaciones, un número del resultado y cuántos se copian sin comparar;
+  - normal: mergesort recursivo: las mezclas ($n - 1$), las comparaciones de todas y las de la última;
+  - intermedio: una partición con el pivote del centro: el pivote, los intercambios y un número de cómo queda;
+  - difícil: el ordenamiento por conteo con sumas acumuladas: el conteo, la suma acumulada y dónde queda el primero de un valor repetido (es estable).
+- *Costo de los ordenamientos* (`so-cost`), sin programa:
+  - básico: el mínimo y el máximo de comparaciones al mezclar dos listas;
+  - normal: mergesort con $n = 2^k$: niveles, mezclas y el peor caso, $n \log_2 n - n + 1$;
+  - intermedio: quicksort con el último como pivote: las comparaciones de un arreglo y, con uno ya ordenado, $\frac{n(n-1)}{2}$ comparaciones en $n - 1$ particiones;
+  - difícil: radix sort ($d$ pasadas, $d \cdot n$ colocaciones) contra mergesort.
+- Formulario (4 fórmulas) y glosario (3 entradas) de *Ordenamientos avanzados*: los niveles de mergesort ($\lceil \log_2 n \rceil$), ordenar comparando ($O(n \log n)$) y el peor caso de quicksort.
+- Las pruebas tienen un simulador aparte. Rehace la salida de `so-trace` desde el listado de Python, y las respuestas de `so-step` y `so-cost` desde el enunciado. También comprueban que cada nivel tenga su caso y dos trampas. La verificación con compiladores reales ejecuta los programas de `so-trace` con gcc, g++ (con AddressSanitizer), Java, Python y rustc.
+
 ## [0.83.0] — 2026-12-22
 
 **Programación 3, Unidad 9: grafos.** Tres tipos nuevos (305 tipos en 80 temas). Un grafo tiene vértices unidos por aristas, sin dirección, o por flechas, en un grafo dirigido. Los programas lo guardan en una matriz de adyacencia `g` (`g[i][j]` vale 1 si hay arista o flecha de $i$ a $j$), un arreglo de enteros que se pasa a las funciones, así que están en los cinco lenguajes, C incluido. Los vecinos se revisan de menor a mayor. La solución dibuja el grafo, con o sin flechas y con sus pesos.

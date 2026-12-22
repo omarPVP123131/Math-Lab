@@ -18,6 +18,8 @@
 // árbol en la solución, sacar la raíz (la trampa del hijo izquierdo) y el peor caso al construir.
 // Unidad 9 (0.83.0): grafos. El recorrido en anchura en C (sin nota) con la trampa de marcar al sacar de la cola y el
 // grafo sin flechas en la solución, y Dijkstra con la trampa del camino con menos aristas y los pesos dibujados.
+// Unidad 10 (0.84.0): ordenamientos avanzados. Radix sort en C (sin nota) con la trampa de colocar de izquierda a derecha
+// y la tabla de los grupos por dígito, y el peor caso de quicksort con la trampa del caso promedio.
 import { test, expect } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
@@ -32,7 +34,7 @@ const seedWhere = (t: string, d: number, pred: (e: ReturnType<typeof exOf>) => b
 test('la página de Programación 3 muestra sus temas', async ({ page }) => {
   await page.goto('/#materia/programacion-3');
   await expect(page.locator('.home-title')).toHaveText('Programación 3', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(10);
+  await expect(page.locator('.topic-card')).toHaveCount(11);
   await expect(page.locator('.topic-card').first()).toContainText('Clases abstractas e interfaces');
   await expect(page.locator('.topic-card').nth(1)).toContainText('Excepciones');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Genéricos y plantillas');
@@ -43,7 +45,8 @@ test('la página de Programación 3 muestra sus temas', async ({ page }) => {
   await expect(page.locator('.topic-card').nth(7)).toContainText('Tablas hash');
   await expect(page.locator('.topic-card').nth(8)).toContainText('Montículos y colas de prioridad');
   await expect(page.locator('.topic-card').nth(9)).toContainText('Grafos');
-  await expect(page.locator('.subj-badge')).toHaveText('10 temas · 30 tipos');
+  await expect(page.locator('.topic-card').nth(10)).toContainText('Ordenamientos avanzados');
+  await expect(page.locator('.subj-badge')).toHaveText('11 temas · 33 tipos');
   await axe(page);
 });
 
@@ -592,4 +595,52 @@ test('grafos: BFS con la trampa de marcar al sacar, el grafo sin flechas y Dijks
   const edges = (exOf(did).prompt.match(/\d+–\d+ \(\d+\)/g) ?? []).length;
   await expect(page.locator('.solution svg.digraph').first().locator('text.dg-w')).toHaveCount(edges);
   await expect(page.locator('.solution table').filter({ hasText: 'Se fija' }).first()).toBeVisible();
+});
+
+test('ordenamientos: radix con la trampa de colocar de izquierda a derecha y el peor caso de quicksort', async ({ page }) => {
+  const set = (key: string, v: string) => page.locator(`math-field[data-key="${key}"]`).evaluate((mf: HTMLElement & { value: string }, x) => {
+    mf.focus(); mf.value = x; mf.dispatchEvent(new Event('input', { bubbles: true }));
+  }, v);
+  const id = seedWhere('so-trace', 4, e => e.answer.kind === 'output' && !!e.answer.traps?.some(t => /de izquierda a derecha/.test(t.message)));
+  const a = exOf(id).answer;
+  if (a.kind !== 'output') throw new Error('se esperaba la salida');
+  const trap = a.traps!.find(t => /de izquierda a derecha/.test(t.message))!;
+  await openExercise(page, id);
+  await page.locator('.statement [role=tab][data-lang=c]').first().click();
+  await expect(page.locator('.statement')).toContainText('sal[cuenta[d]] = a[i];');
+  await expect(page.locator('.statement .code-note').first()).toBeHidden();
+  const field = page.locator('textarea.output-field');
+  await field.fill(trap.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('es estable');
+  await field.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution table').filter({ hasText: 'Grupos por dígito' }).first()).toBeVisible();
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+  // Quicksort con un arreglo ya ordenado: la trampa del caso promedio.
+  const qid = seedWhere('so-cost', 3, e => e.answer.kind === 'proof' && e.answer.parts[1].spec.kind === 'number' && !!e.answer.parts[1].spec.traps?.some(t => /promedio/.test(t.message)));
+  const p = exOf(qid).answer;
+  if (p.kind !== 'proof') throw new Error('se esperaba respuesta por partes');
+  const [comps, ord, calls] = p.parts;
+  if (ord.spec.kind !== 'number') throw new Error('parte inesperada');
+  const avg = ord.spec.traps!.find(t => /promedio/.test(t.message))!;
+  await openExercise(page, qid);
+  await expect(page.locator('.statement')).toContainText('a[hi]');
+  await set(comps.key, comps.answerTex);
+  await set(ord.key, avg.value.tex());
+  await set(calls.key, calls.answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/partial/);
+  await expect(feedback(page)).toContainText('no separa nada');
+  await set(ord.key, ord.answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution table').filter({ hasText: 'Pivote' }).first()).toBeVisible();
 });
