@@ -245,8 +245,12 @@ function jobOf(ex: Exercise, id: string, n: number): Job | null {
   // de una clase concreta, lo que regresa la fábrica en una variable de una clase concreta) o crear un objeto de la
   // interfaz no compila en C++, Java ni Rust (Python, sin tipos, no tiene esa versión; un objeto de la interfaz lo
   // detiene). La estrategia que no se guardó solo se compila (en C++ el comportamiento no está definido).
+  // Observador (0.85.0): ob-count como pt-which (el programa imprime lo que dice el intérprete) y ob-errors como pt-errors
+  // (una lista de una clase concreta o una clase que no implementa la interfaz no compila; avisar antes de guardar o
+  // suscribir tarde corre e imprime otra cosa).
+  if (ex.type === 'ob-count' && ex.code) return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: interp(programOf(ex.code)!.prog).out } };
   if (ex.type === 'pt-which' && ex.code) return { id, code: codeOf(ex.code, n), check: { kind: 'exact', expected: interp(programOf(ex.code)!.prog).out } };
-  if (ex.type === 'pt-errors' && ex.code) {
+  if ((ex.type === 'pt-errors' || ex.type === 'ob-errors') && ex.code) {
     const prog = programOf(ex.code)!.prog;
     let out: string | null = null, err: unknown = null;
     try { out = interp(prog).out; } catch (e) { err = e; }

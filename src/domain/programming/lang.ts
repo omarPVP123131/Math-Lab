@@ -161,7 +161,13 @@ export interface StructDef { name: string; fields: string[]; methods?: Func[]; c
    * C++, Descuento d; en Java, self.__d en Python, d: &'a dyn Descuento en Rust. Se les da valor con refset (con un
    * parámetro por referencia del constructor o de un método) y sus métodos se llaman con oattr(nombre).
    */
-  refs?: { name: string; st: string }[] }
+  refs?: { name: string; st: string }[];
+  /**
+   * Listas de referencias a objetos (Programación 3, 0.85.0, patrón observador), privadas y vacías al crear el objeto:
+   * vector<Observador *> obs; en C++, ArrayList<Observador> obs = new ArrayList<>(); en Java, self.__obs = [] en Python,
+   * obs: Vec<&'a dyn Observador> en Rust. Se les agrega un objeto con lrefadd y se recorren con lreffor.
+   */
+  lrefs?: { name: string; st: string }[] }
 
 export type AsgOp = '=' | '+=' | '-=' | '*=' | '/=' | '%=';
 export type Stmt =
@@ -243,6 +249,13 @@ export type Stmt =
   | { k: 'rarr'; st: string; name: string; to: string[] }
   /** (0.79.0) refset: dentro de un método o del constructor, el atributo `f` (de refs) se refiere al objeto `to` (un parámetro S&). */
   | { k: 'refset'; f: string; to: string }
+  /** (0.85.0) Dentro de un método: agrega al final de la lista de referencias `f` (de lrefs) el objeto `to` (un parámetro S&). */
+  | { k: 'lrefadd'; f: string; to: string }
+  /**
+   * (0.85.0) Para cada objeto de la lista de referencias `f`, en orden: for (Observador *o : obs) en C++, for (Observador
+   * o : obs) en Java, for o in self.__obs en Python, for o in &self.obs en Rust. Dentro, `x` se usa con rref(x).
+   */
+  | { k: 'lreffor'; x: string; f: string; st: string; body: Stmt[] }
   /**
    * (0.79.0) En una función fábrica (ret 'O'): crea un objeto de la clase `st` y lo regresa. return new Cuadrado(x);
    * en C++ y Java, return Cuadrado(x) en Python, return Box::new(Cuadrado::new(x)); en Rust.
@@ -580,6 +593,9 @@ export const relem = (name: string, i: Expr): ORef => ({ obj: name, i, via: 'ref
 /** (0.79.0) Atributos que se refieren a objetos y funciones fábrica. */
 export const oattr = (name: string): ORef => ({ obj: name, via: 'attr' });
 export const refset = (f: string, to: string): Stmt => ({ k: 'refset', f, to });
+export const lrefadd = (f: string, to: string): Stmt => ({ k: 'lrefadd', f, to });
+export const lreffor = (x: string, f: string, st: string, body: Stmt[]): Stmt => ({ k: 'lreffor', x, f, st, body });
+export const lrefOf = (st: string, f: string, structs: ReadonlyMap<string, StructDef>) => chainOf(st, structs).flatMap(d => d.lrefs ?? []).find(x => x.name === f);
 export const retnew = (st: string, ...args: Expr[]): Stmt => ({ k: 'retnew', st, args });
 export const ofact = (st: string, name: string, f: string, ...args: Expr[]): Stmt => ({ k: 'ofact', st, name, f, args });
 /** La declaración del atributo `f` que se refiere a un objeto, en la clase `st` o en una de sus bases. */
@@ -800,7 +816,7 @@ export function ptrTypes(body: Stmt[], params: Param[] = [], m = new Map<string,
   for (const s of body) {
     if (s.k === 'pdecl') m.set(s.name, s.st);
     if (s.k === 'if') { ptrTypes(s.then, [], m); if (s.els) ptrTypes(s.els, [], m); }
-    if (s.k === 'while' || s.k === 'do' || s.k === 'feach' || s.k === 'lfor' || s.k === 'dfor' || s.k === 'cfor') ptrTypes(s.body, [], m);
+    if (s.k === 'while' || s.k === 'do' || s.k === 'feach' || s.k === 'lfor' || s.k === 'dfor' || s.k === 'cfor' || s.k === 'lreffor') ptrTypes(s.body, [], m);
     if (s.k === 'for') { if (s.init) ptrTypes([s.init], [], m); ptrTypes(s.body, [], m); }
     if (s.k === 'switch') for (const c of s.cases) ptrTypes(c.body, [], m);
     if (s.k === 'try') for (const b of tryBodies(s)) ptrTypes(b, [], m);
@@ -815,6 +831,7 @@ export function declTypes(body: Stmt[], m = new Map<string, Ty>()): Map<string, 
     if (s.k === 'if') { declTypes(s.then, m); if (s.els) declTypes(s.els, m); }
     if (s.k === 'while' || s.k === 'do' || s.k === 'feach') declTypes(s.body, m);
     if (s.k === 'lfor' || s.k === 'cfor') { m.set(s.x, 'int'); declTypes(s.body, m); }
+    if (s.k === 'lreffor') declTypes(s.body, m);
     if (s.k === 'dfor') { m.set(s.kx, 'int'); m.set(s.vx, 'int'); declTypes(s.body, m); }
     if (s.k === 'for') { if (s.init) declTypes([s.init], m); declTypes(s.body, m); }
     if (s.k === 'switch') for (const c of s.cases) declTypes(c.body, m);
@@ -1018,6 +1035,7 @@ const simple = (s: Stmt, lang: Lang, env: Map<string, Ty>): string => {
     case 'ret': return s.e ? `return ${code(s.e, lang)};` : 'return;';
     // (0.79.0) Atributos que se refieren a objetos y fábricas. (C no tiene clases: su pestaña repite el programa en C++.)
     case 'refset': return lang === 'java' ? `${SHADOW.has(s.f) ? 'this.' : ''}${s.f} = ${s.to};` : `${lang === 'c' ? 'self->' : SHADOW.has(s.f) ? 'this->' : ''}${s.f} = ${lang === 'c' ? '' : '&'}${s.to};`;
+    case 'lrefadd': return lang === 'java' ? `${SHADOW.has(s.f) ? 'this.' : ''}${s.f}.add(${s.to});` : `${lang === 'c' ? 'self->' : SHADOW.has(s.f) ? 'this->' : ''}${s.f}.push_back(&${s.to});`;
     case 'retnew': return lang === 'c' ? 'return NULL;' : `return new ${s.st}(${s.args.map(a => code(a, lang)).join(', ')});`;
     case 'ofact': return `${lang === 'c' ? 'struct ' : ''}${s.st}${lang === 'java' ? ' ' : ' *'}${s.name} = ${s.f}(${s.args.map(a => code(a, lang)).join(', ')});`;
     case 'exec': return `${s.f}(${s.args.map(a => code(a, lang)).join(', ')});`;
@@ -1084,6 +1102,10 @@ function block(body: Stmt[], lang: Lang, env: Map<string, Ty>, ind: string): str
       }
       case 'lfor': case 'cfor':
         out.push(`${mkc(s)}${ind}for (int ${s.x} : ${s.name}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
+        break;
+      // (0.85.0) Cada objeto de una lista de referencias: en C++ es un apuntador.
+      case 'lreffor':
+        out.push(`${mkc(s)}${ind}for (${s.st}${lang === 'java' ? ' ' : ' *'}${s.x} : ${lang === 'c' ? 'self->' : SHADOW.has(s.f) ? (lang === 'java' ? 'this.' : 'this->') : ''}${s.f}) {`, ...block(s.body, lang, env, ind + I), `${ind}}`);
         break;
       // (0.78.0) Cada clave y su valor: en C++ con dos nombres (C++17); en Java, las claves y el valor con get.
       case 'dfor':
@@ -1215,14 +1237,14 @@ export function emitProgram(p: Program, lang: Lang): string {
     const fileImports = files ? ['import java.io.*;', ...(usesKinds(p, ['fread', 'feach']) ? ['import java.util.Scanner;'] : []), ''] : [];
     const mainThrows = files && (usesFiles(p.main) || [...ioFns].length) ? ' throws IOException' : '';
     // Listas (0.77.0): ArrayList y, para los valores iniciales, List.of.
-    const colls = [...(usesKinds(p, ['list']) ? ['import java.util.ArrayList;'] : []), ...(hasInit(p) ? ['import java.util.List;'] : []), ...(usesKinds(p, ['dnew']) ? ['import java.util.TreeMap;'] : []), ...(usesKinds(p, ['cnew']) ? ['import java.util.TreeSet;'] : [])];
+    const colls = [...(usesKinds(p, ['list', 'lrefadd']) ? ['import java.util.ArrayList;'] : []), ...(hasInit(p) ? ['import java.util.List;'] : []), ...(usesKinds(p, ['dnew']) ? ['import java.util.TreeMap;'] : []), ...(usesKinds(p, ['cnew']) ? ['import java.util.TreeSet;'] : [])];
     const lists = colls.length ? [...colls, ''] : [];
     fileImports.push(...lists);
     return [...note, ...(reads ? ['import java.util.Scanner;', ''] : []), ...fileImports, ...excs, ...outer, 'public class Main {', ...structs, ...funcs, `    public static void main(String[] args)${mainThrows} {`, ...(reads ? ['        Scanner sc = new Scanner(System.in);'] : []), ...block(p.main, lang, env, '        '), '    }', '}'].join('\n');
   }
   const usesStr = [...p.funcs.map(f => f.body), p.main].some(b => hasStmt(b, 'str')) || p.funcs.some(f => f.params.some(x => x.t === 'string'));
   const usesLen = lenUse(p).any;
-  const head = lang === 'c' ? ['#include <stdio.h>', ...(usesHeap(p) ? ['#include <stdlib.h>'] : []), ...(usesLen || usesKinds(p, ['scmp', 'sset']) ? ['#include <string.h>'] : []), ''] : ['#include <iostream>', ...(excs.length ? ['#include <exception>'] : []), ...(files ? ['#include <fstream>'] : []), ...(usesStr ? ['#include <string>'] : []), ...(usesKinds(p, ['list']) ? ['#include <vector>'] : []), ...(usesKinds(p, ['dnew']) ? ['#include <map>'] : []), ...(usesKinds(p, ['cnew']) ? ['#include <set>'] : []), 'using namespace std;', ''];
+  const head = lang === 'c' ? ['#include <stdio.h>', ...(usesHeap(p) ? ['#include <stdlib.h>'] : []), ...(usesLen || usesKinds(p, ['scmp', 'sset']) ? ['#include <string.h>'] : []), ''] : ['#include <iostream>', ...(excs.length ? ['#include <exception>'] : []), ...(files ? ['#include <fstream>'] : []), ...(usesStr ? ['#include <string>'] : []), ...(usesKinds(p, ['list', 'lrefadd']) ? ['#include <vector>'] : []), ...(usesKinds(p, ['dnew']) ? ['#include <map>'] : []), ...(usesKinds(p, ['cnew']) ? ['#include <set>'] : []), 'using namespace std;', ''];
   // (0.79.0) Lo que crea una fábrica con new se libera con delete al final de main.
   const dels = lang === 'cpp' ? p.main.flatMap(x => (x.k === 'ofact' ? [`    delete ${x.name};`] : [])) : [];
   return [...head, ...excs, ...structs, ...funcs, lang === 'c' ? 'int main(void) {' : 'int main() {', ...block(p.main, lang, env, '    '), ...dels, '    return 0;', '}'].join('\n');
@@ -1255,7 +1277,7 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates
     const protos = later ? [...ms.map(f => `${f.ret} ${f.name}(struct ${d.name} *${self}${f.params.length ? ', ' + params(f) : ''});`), ''] : [];
     // Atributos privados (0.69.0): C no los tiene.
     const note = d.priv ? [`// C no tiene private: ${d.fields.length > 1 ? 'los campos' : 'el campo'} ${d.fields.join(', ')} se puede${d.fields.length > 1 ? 'n' : ''} usar desde cualquier funcion;`, '// solo por costumbre se usan las funciones get y set.'] : [];
-    return [...note, `struct ${d.name} {`, ...d.fields.map(f => `    int ${f};`), ...(d.refs ?? []).map(x => `    struct ${x.st} *${x.name};`), '};', '', ...protos, ...init, ...fns];
+    return [...note, `struct ${d.name} {`, ...d.fields.map(f => `    int ${f};`), ...(d.refs ?? []).map(x => `    struct ${x.st} *${x.name};`), ...(d.lrefs ?? []).map(x => `    struct ${x.st} *${x.name}[10];`), '};', '', ...protos, ...init, ...fns];
   }
   // Herencia (0.71.0): la clase base, los campos propios y, por método, si redefine el de una base o si una hija lo redefine.
   const own = ownFields(d, STRUCTS);
@@ -1266,7 +1288,7 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates
   const hides = (f: Func) => !!firstDef(f);
   const overridden = (f: Func) => !d.nv?.includes(f.name) && kids.some(x => (x.methods ?? []).some(m => m.name === f.name));
   const hier = !!d.base || kids.length > 0 || !!d.prot || !!d.iface || ms.some(m => m.abs);
-  if (d.refs?.length && (hier || !d.priv)) throw new Error(`${d.name}: una clase con atributos que se refieren a objetos es privada y sin herencia`);
+  if ((d.refs?.length || d.lrefs?.length) && (hier || !d.priv)) throw new Error(`${d.name}: una clase con atributos que se refieren a objetos es privada y sin herencia`);
   if (lang === 'cpp' && hier) {
     // El constructor de la base va en la lista de inicialización, en su propio renglón.
     const sup = d.ctor?.body[0];
@@ -1299,14 +1321,14 @@ function structLines(d: StructDef, lang: Lang, pt: (x: Param) => string, creates
     const ctor = d.ctor ? ['', `${mk(d.ctor)}    ${d.name}(${params(d.ctor)}) {`, ...body(d.ctor, '        '), '    }'] : [];
     const fns = ms.flatMap(f => ['', `${mk(f)}    ${f.ret} ${f.name}(${params(f)}) {`, ...body(f, '        '), '    }']);
     // Atributos privados (0.69.0): primero private: con los atributos y después public: con el constructor y los métodos.
-    if (d.priv) return [`class ${d.name} {`, 'private:', ...d.fields.map(f => `    int ${f};`), ...(d.refs ?? []).map(x => `    ${x.st} *${x.name};`), '', 'public:', ...[...ctor, ...fns].slice(1), '};', ''];
+    if (d.priv) return [`class ${d.name} {`, 'private:', ...d.fields.map(f => `    int ${f};`), ...(d.refs ?? []).map(x => `    ${x.st} *${x.name};`), ...(d.lrefs ?? []).map(x => `    vector<${x.st} *> ${x.name};`), '', 'public:', ...[...ctor, ...fns].slice(1), '};', ''];
     return [`${d.cls ? 'class' : 'struct'} ${d.name} {`, ...(d.cls ? ['public:'] : []), ...d.fields.map(f => `    int ${f};`), ...ctor, ...fns, '};', ''];
   }
   // Atributos privados (0.69.0): la clase va fuera de Main (dentro, Main podría usar sus atributos privados).
   if (d.priv) {
     const pc = d.ctor ? [`${mk(d.ctor)}    public ${d.name}(${params(d.ctor)}) {`, ...body(d.ctor, '        '), '    }'] : [];
     const pf = ms.flatMap(f => ['', `${mk(f)}    public ${f.ret} ${f.name}(${params(f)}) {`, ...body(f, '        '), '    }']);
-    return [`class ${d.name} {`, ...d.fields.map(f => `    private int ${f};`), ...(d.refs ?? []).map(x => `    private ${x.st} ${x.name};`), '', ...pc, ...(pc.length ? pf : pf.slice(1)), '}', ''];
+    return [`class ${d.name} {`, ...d.fields.map(f => `    private int ${f};`), ...(d.refs ?? []).map(x => `    private ${x.st} ${x.name};`), ...(d.lrefs ?? []).map(x => `    private ArrayList<${x.st}> ${x.name} = new ArrayList<>();`), '', ...pc, ...(pc.length ? pf : pf.slice(1)), '}', ''];
   }
   const ctor = d.ctor ? [`${mk(d.ctor)}        ${d.name}(${params(d.ctor)}) {`, ...body(d.ctor, '            '), '        }']
     : [`        ${d.name}(${d.fields.map(f => `int ${f}`).join(', ')}) {`, ...d.fields.map(f => `            this.${f} = ${f};`), '        }'];
@@ -1526,7 +1548,7 @@ export type StepEvent =
 
 const LIMIT = 2 ** 31;
 /** Instrucciones compuestas: en el rastreo se muestran al evaluar su condición, no al terminar. */
-const COMPOUND = new Set<Stmt['k']>(['if', 'while', 'do', 'for', 'switch', 'feach', 'try', 'throw', 'rethrow', 'lfor', 'dfor', 'cfor']);
+const COMPOUND = new Set<Stmt['k']>(['if', 'while', 'do', 'for', 'switch', 'feach', 'try', 'throw', 'rethrow', 'lfor', 'dfor', 'cfor', 'lreffor']);
 const BREAK = Symbol('break'), CONTINUE = Symbol('continue');
 type Flow = typeof BREAK | typeof CONTINUE | { ret: Val | null } | null;
 
@@ -1657,6 +1679,9 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
   const rtype = new WeakMap<Q[], string>();
   /** (0.79.0) Los atributos de cada objeto que se refieren a otros objetos (refs). */
   const attrs = new WeakMap<Q[], Map<string, Q[]>>();
+  /** (0.85.0) Las listas de referencias de cada objeto (lrefs), con los objetos en el orden en que se agregaron. */
+  const alists = new WeakMap<Q[], Map<string, Q[][]>>();
+  const alistOf = (o: Q[], f: string) => { if (!alists.has(o)) alists.set(o, new Map()); const m = alists.get(o)!; if (!m.has(f)) m.set(f, []); return m.get(f)!; };
   /** (0.79.0) El objeto que acaba de crear una fábrica con retnew (lo toma callFn al terminar). */
   let made: Q[] | null = null;
   /** (0.79.0) El objeto que regresó la última llamada a una fábrica (lo toma ofact). */
@@ -2199,7 +2224,7 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
         const r = resolve((a as { o: ORef }).o);
         const pst = f.params[i].st!;
         if (!isSubclass(rtOf(r), pst, structs)) {
-          if ([...structs.values()].some(d => d.refs?.length)) throw new TypeMismatch(`${name}: el argumento ${i + 1} es un ${rtOf(r)}, que no es ${pst} (no compila)`);
+          if ([...structs.values()].some(d => d.refs?.length || d.lrefs?.length)) throw new TypeMismatch(`${name}: el argumento ${i + 1} es un ${rtOf(r)}, que no es ${pst} (no compila)`);
           bad(`${name}: el argumento ${i + 1} es de otro tipo`);
         }
         // Dentro de la función, el parámetro es de la clase que dice (la variable puede ser de una hija, 0.72.0). Por
@@ -2353,7 +2378,11 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
     // variable que se refiere a él. Los atributos que son referencias (estrategia) se muestran como «→ a».
     const held = new Set<object>();
     for (const { st } of all) { for (const [n, o] of st.objs) if (!st.optrs.has(n)) held.add(o); for (const g of st.sarrs.values()) g.forEach(o => held.add(o)); }
-    const refFields = (o: Q[], st0: string, at: number): [string, string][] => chainOf(st0, structs).flatMap(d => d.refs ?? []).map(r => { const t = attrs.get(o)?.get(r.name); return [r.name, t ? `→ ${label(t, at)}` : '?']; });
+    const refFields = (o: Q[], st0: string, at: number): [string, string][] => [
+      ...chainOf(st0, structs).flatMap(d => d.refs ?? []).map((r): [string, string] => { const t = attrs.get(o)?.get(r.name); return [r.name, t ? `→ ${label(t, at)}` : '?']; }),
+      // (0.85.0) Una lista de referencias: [→ a, → b]
+      ...chainOf(st0, structs).flatMap(d => d.lrefs ?? []).map((r): [string, string] => [r.name, `[${(alists.get(o)?.get(r.name) ?? []).map(t => `→ ${label(t, at)}`).join(', ')}]`]),
+    ];
     return all.map(({ fn, st }, at) => {
       const vars: VarView[] = [];
       for (const [n, x] of st.env) vars.push(x.t === 'ptr' ? { name: n, kind: 'ref', text: `→ ${chainText(x.p)}` } : { name: n, kind: 'val', text: valStr(x) });
@@ -2696,6 +2725,39 @@ export function run(prog: Stmt[] | Program, opts: RunOptions = {}): RunResult {
           if (!isSubclass(rtype.get(t!) ?? otype.get(s.to)!, d.st, structs)) throw new TypeMismatch(`${s.f} se refiere a un ${d.st}, y ${s.to} es de otro tipo (no compila)`);
           if (!attrs.has(self!.obj)) attrs.set(self!.obj, new Map());
           attrs.get(self!.obj)!.set(s.f, t!);
+          break;
+        }
+        case 'lrefadd': {
+          if (!self) bad('un atributo fuera de un método');
+          const d = lrefOf(self!.st, s.f, structs) ?? bad(`${self!.st} no tiene la lista ${s.f}`);
+          const t = objs.get(s.to);
+          if (!t || t === NULLOBJ) bad(`${s.to} no es un objeto`);
+          if (!isSubclass(rtype.get(t!) ?? otype.get(s.to)!, d.st, structs)) throw new TypeMismatch(`${s.f} guarda objetos ${d.st}, y ${s.to} es de otro tipo (no compila)`);
+          const g = alistOf(self!.obj, s.f);
+          if (walking.has(g as unknown as Q[])) bad(`${s.f} cambia mientras se recorre (en Java, ConcurrentModificationException; en Rust no compila)`);
+          if (g.length >= 12) bad('lista demasiado larga');
+          g.push(t!);
+          break;
+        }
+        case 'lreffor': {
+          if (!self) bad('un atributo fuera de un método');
+          const d = lrefOf(self!.st, s.f, structs) ?? bad(`${self!.st} no tiene la lista ${s.f}`);
+          if (!isSubclass(d.st, s.st, structs)) throw new TypeMismatch(`${s.f} guarda objetos ${d.st}, que no son ${s.st} (no compila)`);
+          const g = alistOf(self!.obj, s.f);
+          if (objs.has(s.x)) bad(`${s.x} ya está declarado`);
+          let r: Flow = null;
+          walking.add(g as unknown as Q[]);
+          try {
+            for (let i = 0; ; i++) {
+              const more = i < g.length;
+              if (more) { objs.set(s.x, g[i]); otype.set(s.x, s.st); optrs.add(s.x); }
+              if (hook) hook({ k: 'cond', s, value: more, reads: [] }, stackNow, out, heapView, filesNow);
+              if (!more) break;
+              const f = exec(s.body); if (f === BREAK) break; if (f && f !== CONTINUE) { r = f; break; }
+              if (++count > maxSteps) bad('demasiados pasos');
+            }
+          } finally { walking.delete(g as unknown as Q[]); objs.delete(s.x); otype.delete(s.x); optrs.delete(s.x); }
+          if (r) return r;
           break;
         }
         case 'retnew': {
@@ -3234,7 +3296,7 @@ export function usesKinds(x: unknown, kinds: string[]): boolean {
 export function hasStmt(body: Stmt[], k: Stmt['k']): boolean {
   return body.some(s => s.k === k
     || (s.k === 'if' && (hasStmt(s.then, k) || hasStmt(s.els ?? [], k)))
-    || ((s.k === 'while' || s.k === 'do' || s.k === 'for' || s.k === 'feach' || s.k === 'lfor' || s.k === 'dfor' || s.k === 'cfor') && hasStmt(s.body, k))
+    || ((s.k === 'while' || s.k === 'do' || s.k === 'for' || s.k === 'feach' || s.k === 'lfor' || s.k === 'dfor' || s.k === 'cfor' || s.k === 'lreffor') && hasStmt(s.body, k))
     || (s.k === 'switch' && s.cases.some(cs => hasStmt(cs.body, k)))
     || (s.k === 'try' && tryBodies(s).some(b => hasStmt(b, k))));
 }
@@ -3257,6 +3319,8 @@ export function usesVar(body: Stmt[], name: string): boolean {
       case 'fread': return s.names.includes(name);
       case 'feach': return s.names.includes(name) || usesVar(s.body, name);
       case 'lfor': case 'cfor': return s.x === name || s.name === name || usesVar(s.body, name);
+      case 'lreffor': return s.x === name || usesVar(s.body, name);
+      case 'lrefadd': return s.to === name;
       case 'dfor': return s.kx === name || s.vx === name || s.name === name || usesVar(s.body, name);
       case 'fprint': return s.parts.some(p => typeof p !== 'string' && inE(p));
       case 'fopen': return !!s.pvar && s.path === name;

@@ -11,5 +11,6 @@ import { hashGenerators } from './hash';
 import { heapGenerators } from './heap';
 import { graphGenerators } from './graph';
 import { advsortGenerators } from './advsort';
+import { observerGenerators } from './observer';
 
-export const prog3Generators: readonly Generator[] = [...abstractGenerators, ...exceptionGenerators, ...genericGenerators, ...listGenerators, ...mapGenerators, ...patternGenerators, ...complexityGenerators, ...hashGenerators, ...heapGenerators, ...graphGenerators, ...advsortGenerators];
+export const prog3Generators: readonly Generator[] = [...abstractGenerators, ...exceptionGenerators, ...genericGenerators, ...listGenerators, ...mapGenerators, ...patternGenerators, ...observerGenerators, ...complexityGenerators, ...hashGenerators, ...heapGenerators, ...graphGenerators, ...advsortGenerators];

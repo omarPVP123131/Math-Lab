@@ -277,6 +277,7 @@ function written(body: unknown, fnName?: string): Set<string> {
       case 'sset': w.add(o.name as string); break;
       case 'inc': w.add(o.name as string); break;
       case 'fset': case 'fstep': { const r = o.o as ORef; w.add(r.via === 'self' ? '#self' : r.obj); break; }
+      case 'lrefadd': w.add('#self'); break;
       case 'scopy': { const r = o.to as ORef; if (!o.decl) w.add(r.via === 'self' ? '#self' : r.obj); break; }
       case 'mexec': case 'mcall': { const r = o.o as ORef; if (MUTSELF.get(`${stOfMethod(o.m as string)}.${o.m}`)) w.add(r.via === 'self' ? '#self' : r.obj); break; }
       case 'call': case 'exec': {
@@ -381,7 +382,7 @@ function checkBorrows(body: Stmt[]): void {
   });
 }
 const nested = (s: Stmt): Stmt[][] =>
-  s.k === 'if' ? [s.then, s.els ?? []] : s.k === 'while' || s.k === 'do' || s.k === 'for' || s.k === 'feach' || s.k === 'lfor' || s.k === 'dfor' || s.k === 'cfor' ? [s.body] : s.k === 'switch' ? s.cases.map(c => c.body) : [];
+  s.k === 'if' ? [s.then, s.els ?? []] : s.k === 'while' || s.k === 'do' || s.k === 'for' || s.k === 'feach' || s.k === 'lfor' || s.k === 'dfor' || s.k === 'cfor' || s.k === 'lreffor' ? [s.body] : s.k === 'switch' ? s.cases.map(c => c.body) : [];
 
 /** Variables que necesitan mut (se modifican, o se prestan con &mut). */
 let MUTV = new Set<string>();
@@ -822,6 +823,7 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
       return line(assign(`${s.name}[${ix(s.i)}]`, 'int', '=', s.e));
     }
     case 'lfor': return [`${mkc(s)}${ind}for &${s.x} in &${s.name} {`, ...loopBlock(s.body, ind + I, { before: [], doWhile: false }), `${ind}}`];
+    case 'lreffor': return [`${mkc(s)}${ind}for ${s.x} in &self.${s.f} {`, ...loopBlock(s.body, ind + I, { before: [], doWhile: false }), `${ind}}`];
     // Mapas y conjuntos (0.78.0)
     case 'dnew': return line(`let ${mutKw(s.name)}${s.name}: BTreeMap<i32, i32> = BTreeMap::new();`);
     case 'dput': return line(`${s.name}.insert(${conv('int', s.key)}, ${conv('int', s.e)});`);
@@ -891,6 +893,7 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null, next?: Stmt): string[] {
     case 'retnew': return line(`return Box::new(${s.st}::new(${s.args.map(a => conv('int', a)).join(', ')}));`);
     case 'ofact': return line(`let ${s.name}${FUNCS.get(s.f)?.rst === s.st ? '' : `: Box<${STRUCTS.get(s.st)?.iface ? 'dyn ' : ''}${s.st}>`} = ${rs({ k: 'call', f: s.f, args: s.args, t: 'int' })};`);
     case 'refset': return line(`self.${s.f} = ${s.to};`);
+    case 'lrefadd': return line(`self.${s.f}.push(${s.to});`);
     case 'rarr': {
       if (!STRUCTS.get(s.st)?.iface) return no(NO_INHERIT);
       return line(`let ${s.name}: [&dyn ${s.st}; ${s.to.length}] = [${s.to.map(x => `&${x}`).join(', ')}];`);
@@ -990,7 +993,7 @@ function structLines(d: StructDef): string[] {
     return [...own, `impl ${ifc.name} for ${d.name} {`, ...impl, '}', ''];
   }
   if (d.links) return [`struct ${d.name} {`, ...d.fields.map(f => `${I}${f}: i32,`), ...d.links.map(f => `${I}${f}: ${optT(d.name)},`), '}', ''];
-  if (d.refs?.length) return refStructLines(d);
+  if (d.refs?.length || d.lrefs?.length) return refStructLines(d);
   const def = ['#[derive(Clone, Copy)]', `struct ${d.name} {`, ...d.fields.map(f => `${I}${f}: i32,`), '}', ''];
   const ms = d.methods ?? [];
   if (!ms.length && !d.ctor) return def;
@@ -1020,10 +1023,14 @@ function structLines(d: StructDef): string[] {
  */
 function refStructLines(d: StructDef): string[] {
   const refs = new Map((d.refs ?? []).map(x => [x.name, x.st]));
-  const def = [`struct ${d.name}<'a> {`, ...d.fields.map(f => `${I}${f}: ${refs.has(f) ? `&'a ${STRUCTS.get(refs.get(f)!)?.iface ? 'dyn ' : ''}${refs.get(f)}` : 'i32'},`), '}', ''];
+  // (0.85.0) Una lista de referencias es un Vec<&'a dyn Observador>, que empieza vacío (Vec::new()).
+  const lrefs = new Map((d.lrefs ?? []).map(x => [x.name, x.st]));
+  const dyn = (st: string) => `&'a ${STRUCTS.get(st)?.iface ? 'dyn ' : ''}${st}`;
+  const def = [`struct ${d.name}<'a> {`, ...d.fields.map(f => `${I}${f}: ${refs.has(f) ? dyn(refs.get(f)!) : lrefs.has(f) ? `Vec<${dyn(lrefs.get(f)!)}>` : 'i32'},`), '}', ''];
   LIFE = true;
   try {
-    const ctor = d.ctor ? ctorLines(d, d.ctor).map((l, i) => (i === 0 ? l.replace(` -> ${d.name} {`, ` -> ${d.name}<'a> {`) : l)) : [];
+    const vnew = (l: string) => [...lrefs.keys()].reduce((x, f) => x.replace(new RegExp(`\\b${f}: 0\\b`), `${f}: Vec::new()`), l);
+    const ctor = d.ctor ? ctorLines(d, d.ctor).map((l, i) => (i === 0 ? l.replace(` -> ${d.name} {`, ` -> ${d.name}<'a> {`) : vnew(l))) : [];
     const ms = d.methods ?? [];
     const fns = ms.flatMap((m, k) => [...(k || ctor.length ? [''] : []), ...funcLines(m, I, `${d.name}.${m.name}`, MUTSELF.get(`${d.name}.${m.name}`) ? 'mut' : 'ref')]);
     return [...def, `impl<'a> ${d.name}<'a> {`, ...ctor, ...fns, '}', ''];
@@ -1031,7 +1038,7 @@ function refStructLines(d: StructDef): string[] {
 }
 /** (0.79.0) El programa como se escribe en Rust: los atributos que se refieren a objetos son campos más, y refset, una asignación. */
 function rustRefs(p: Program): Program {
-  if (!(p.structs ?? []).some(d => d.refs?.length)) return p;
+  if (!(p.structs ?? []).some(d => d.refs?.length || d.lrefs?.length)) return p;
   // (copia solo lo que cambia: lo demás conserva sus marcas del rastreo)
   const fix = (x: unknown): unknown => {
     if (Array.isArray(x)) { const ys = x.map(fix); return ys.some((y, i) => y !== x[i]) ? ys : x; }
@@ -1042,7 +1049,9 @@ function rustRefs(p: Program): Program {
     const y = Object.fromEntries(es); markAs(y, x, false); return y;
   };
   const fixF = (f: Func): Func => { const g = { ...f, body: fix(f.body) as Stmt[] }; markAs(g, f, false); return g; };
-  return { ...p, structs: (p.structs ?? []).map(d => (d.refs?.length ? { ...d, fields: [...d.fields, ...d.refs.map(x => x.name)], ctor: d.ctor && fixF(d.ctor), methods: (d.methods ?? []).map(fixF) } : d)) };
+  // (0.85.0) Una lista de referencias es un campo más, que el constructor crea vacío (el 0 se escribe Vec::new()).
+  const vinit = (d: StructDef, f: Func): Func => (d.lrefs?.length ? { ...f, body: [...d.lrefs.map((x): Stmt => ({ k: 'fset', o: { obj: 'self', via: 'self' }, f: x.name, op: '=', e: { k: 'lit', t: 'int', v: Q.of(0) } })), ...f.body] } : f);
+  return { ...p, structs: (p.structs ?? []).map(d => (d.refs?.length || d.lrefs?.length ? { ...d, fields: [...d.fields, ...(d.refs ?? []).map(x => x.name), ...(d.lrefs ?? []).map(x => x.name)], ctor: d.ctor && vinit(d, fixF(d.ctor)), methods: (d.methods ?? []).map(fixF) } : d)) };
 }
 /** El módulo de una clase con atributos privados: su nombre en minúsculas. */
 const modOf = (d: StructDef) => d.name.toLowerCase();

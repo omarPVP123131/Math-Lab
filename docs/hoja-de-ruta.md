@@ -75,7 +75,7 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 3, Unidad 8: montículos y colas de prioridad (insertar, sacar la raíz, construir de abajo hacia arriba, niveles, peor caso y heapsort), en los cinco lenguajes | Disponible | 0.82.0 |
 | Programación 3, Unidad 9: grafos (matriz y listas de adyacencia, grados, recorridos en profundidad y en anchura, distancias, componentes conexas y Dijkstra), en los cinco lenguajes | Disponible | 0.83.0 |
 | Programación 3, Unidad 10: ordenamientos avanzados (mezcla, mergesort de abajo hacia arriba, quicksort con el pivote del centro y su peor caso, conteo y radix sort), en los cinco lenguajes | Disponible | 0.84.0 |
-| Programación 3: el patrón observador | Prevista | — |
+| Programación 3, Unidad 5 (segunda parte): el patrón observador (un sujeto con una lista de referencias a observadores: rastreo, contar avisos y errores de tipos y de orden), en C++, Java, Python y Rust | Disponible | 0.85.0 |
 
 ## Cálculo y Geometría
 
@@ -142,7 +142,8 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.82.0 (publicada) | Programación 3, Unidad 8 | Montículos y colas de prioridad: rastreo de un programa (insertar, sacar la raíz, construir de abajo hacia arriba), cómo queda el montículo y su costo: niveles, peor caso y heapsort |
 | 0.83.0 (publicada) | Programación 3, Unidad 9 | Grafos: rastreo de un programa con la matriz de adyacencia (vecinos, DFS recursivo, BFS con cola, distancias y componentes conexas), grados y representación (matriz, listas, caminos de dos flechas) y búsqueda (BFS, DFS y Dijkstra) |
 | 0.84.0 (publicada) | Programación 3, Unidad 10 | Ordenamientos avanzados: rastreo de la mezcla, de mergesort de abajo hacia arriba, de quicksort con el pivote del centro y de radix sort; ordenar a mano (mezcla, mergesort, partición, conteo) y el costo (cotas de la mezcla, peor caso de mergesort y de quicksort, radix contra mergesort) |
-| Siguiente | Programación 3 | El patrón observador (necesita listas de referencias a objetos en el intérprete) o lo que indique el temario oficial |
+| 0.85.0 (publicada) | Programación 3, Unidad 5 (segunda parte) | Patrón observador: listas de referencias a objetos en el intérprete y los cuatro lenguajes con clases; rastreo (suscripciones entre cambios, un objeto suscrito dos veces, dos sujetos, avisar solo si cambia), contar llamadas, renglones y avisos, y errores (lista de una clase concreta, clase que no implementa la interfaz, avisar antes de guardar, suscribir tarde) |
+| Siguiente | Por decidir | Las unidades previstas de Programación 3 están completas: lo que indique el usuario o el temario oficial |
 
 ### Introducción a la programación
 

@@ -6,6 +6,26 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.85.0] — 2026-12-22
+
+**Programación 3, Unidad 5 (segunda parte): el patrón observador.** Tres tipos nuevos (311 tipos en 82 temas). Era la unidad que quedaba pendiente porque necesitaba algo que el intérprete no tenía: una lista de referencias a objetos. Un sujeto (`Termometro`, `Producto`) guarda en `obs` a sus observadores, objetos de una interfaz (`Observador`, `Suscriptor`), y cada vez que cambia les avisa a todos, en el orden en que se suscribieron. Los programas están en C++, Java, Python y Rust; C no tiene clases y su pestaña lo explica.
+
+### Añadido
+
+- Tema *Patrón observador* (`observer`), en la unidad *Patrones de diseño*, después de *Patrones de diseño*.
+- *Rastreo con el observador* (`ob-trace`): qué imprime un programa. Por nivel:
+  - básico: todos se suscriben desde el principio y el sujeto cambia dos o tres veces;
+  - normal: suscripciones entre los cambios y, a veces, un objeto suscrito dos veces (recibe dos avisos por cambio);
+  - intermedio: dos sujetos que comparten un observador, cada uno con su propia lista;
+  - difícil: el sujeto solo avisa si el valor cambia (`if (t != temp)`), con valores repetidos y una suscripción tarde.
+
+  Las trampas son la salida con el error típico: avisar en el orden contrario, guardar un solo observador, dar al que llega tarde los avisos anteriores, no repetir al suscrito dos veces, una sola lista para los dos sujetos y avisar aunque el valor no cambie. La solución tiene la tabla de cómo queda la lista y a quién se avisa después de cada instrucción, la tabla de llamadas y el paso a paso.
+- *Contar avisos* (`ob-count`): tres números del mismo programa: las llamadas al método de los observadores, los renglones impresos, el tamaño de la lista, los avisos que recibe un objeto y en cuántos cambios se avisa. Las trampas: contar un aviso por objeto y por cambio, olvidar al que se suscribió dos veces o que el que llega tarde no recibe lo anterior, y suponer que cada aviso imprime.
+- *Errores con el observador* (`ob-errors`): la lista es de una clase concreta (`vector<Pantalla *>`) y no acepta observadores de otra clase, una clase tiene el método pero no implementa la interfaz (los dos no compilan; no tienen versión en Python, que no declara tipos), `cambia` avisa antes de guardar el valor nuevo (desde el nivel normal), un observador se suscribe después del cambio que debía recibir, o ninguno. La solución muestra el programa corregido y su tabla.
+- El intérprete tiene listas de referencias a objetos: `lrefadd` agrega el objeto que recibe un método y `lreffor` recorre la lista en orden. Se emiten como `vector<Observador *>` y `push_back(&o)` en C++, `ArrayList<Observador>` en Java, una lista en Python y `Vec<&'a dyn Observador>` en Rust. La memoria del paso a paso muestra la lista (`obs: [→ a, → b]`). El diagrama de flujo de `cambia` dibuja el recorrido de la lista como un ciclo, con el encabezado del `for`. Agregar un objeto de otra clase es un error de tipos; cambiar la lista mientras se recorre o pasar de 12 elementos detiene el programa.
+- Formulario (3 entradas) y glosario (3 entradas: patrón observador, lista de referencias, *duck typing*) de *Patrón observador*.
+- Las pruebas tienen un simulador aparte. Rehace desde el listado de Python la salida de `ob-trace`, las cuentas de `ob-count` y la salida con error de `ob-errors`, y comprueba que cada nivel tenga sus casos. La verificación con compiladores reales ejecuta los programas con g++ (con AddressSanitizer), Java, Python y rustc, y comprueba que los que tienen un error de tipos no compilan.
+
 ## [0.84.0] — 2026-12-22
 
 **Programación 3, Unidad 10: ordenamientos avanzados.** Tres tipos nuevos (308 tipos en 81 temas). Programación 2 ya rastrea mergesort y quicksort recursivos (con el último elemento como pivote), y la Unidad 8 tiene heapsort; esta unidad estudia lo que faltaba: la mezcla y sus comparaciones, mergesort sin recursión, quicksort con el pivote del centro y su peor caso, y los ordenamientos lineales (por conteo y radix), que no comparan. Los programas usan arreglos de enteros, así que están en los cinco lenguajes, C incluido. Con esta unidad se completan las estructuras de datos avanzadas previstas para Programación 3.

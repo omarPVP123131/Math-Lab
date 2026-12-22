@@ -29,6 +29,9 @@
 // Ordenamientos avanzados (0.84.0): un simulador aparte (mezcla, mergesort recursivo y de abajo hacia arriba, quicksort
 // con el pivote del centro y con el último, conteo y radix con ordenamientos estables de JavaScript) rehace la salida de
 // so-trace desde el listado de Python y las respuestas de so-step y so-cost desde el enunciado; cada nivel tiene su caso.
+// Patrón observador (0.85.0): una lista de referencias a objetos de la interfaz en el intérprete y en los listados; un
+// simulador aparte rehace desde el listado de Python la salida de ob-trace, las cuentas de ob-count y la salida con error
+// de ob-errors (los errores de tipos no compilan y no tienen Python); cada nivel tiene su caso.
 // Patrones de diseño (0.79.0): estrategia (un atributo que se refiere a un objeto de la interfaz, cambia) y fábrica (una
 // función que regresa un objeto nuevo como la interfaz) en el intérprete y en los cinco listados, y pt-trace, pt-which y
 // pt-errors (el programa con error falla en el intérprete y el bueno no; Python sin los errores de tipos).
@@ -54,6 +57,7 @@ import { _test as _pt } from '../src/domain/prog3/patterns';
 import { Rng } from '../src/domain/rng';
 import { _test as _gf } from '../src/domain/prog3/graph';
 import { _test as _so } from '../src/domain/prog3/advsort';
+import { _test as _ob } from '../src/domain/prog3/observer';
 import { TypeMismatch } from '../src/domain/programming/lang';
 import { _test as _cx, CLASSES, type Cls } from '../src/domain/prog3/complexity';
 import { _test as _ht } from '../src/domain/prog3/hash';
@@ -66,9 +70,9 @@ const v = (name: string) => ({ k: 'var', name } as const);
 
 // ── La materia ──
 ok(AREA_LABEL.prog3 === 'Programación 3' && AREA_SLUG.prog3 === 'programacion-3', 'nombre y dirección de Programación 3');
-ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns', 'complexity', 'hashing', 'heaps', 'graphs', 'advsort']), 'temas de Programación 3');
+ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns', 'observer', 'complexity', 'hashing', 'heaps', 'graphs', 'advsort']), 'temas de Programación 3');
 ok(AREA_UNITS.prog3.flatMap(u => u.topics).join() === AREA_TOPICS.prog3.join(), 'las unidades cubren los temas');
-ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,co-trace,co-final,co-errors,pt-trace,pt-which,pt-errors,cx-count,cx-order,cx-time,ht-trace,ht-place,ht-cost,pq-trace,pq-place,pq-cost,gf-trace,gf-repr,gf-search,so-trace,so-step,so-cost', 'tipos de Programación 3 en orden');
+ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,co-trace,co-final,co-errors,pt-trace,pt-which,pt-errors,ob-trace,ob-count,ob-errors,cx-count,cx-order,cx-time,ht-trace,ht-place,ht-cost,pq-trace,pq-place,pq-cost,gf-trace,gf-repr,gf-search,so-trace,so-step,so-cost', 'tipos de Programación 3 en orden');
 
 // ── Intérprete ──
 const S = oself('f');
@@ -1095,6 +1099,116 @@ for (const id of ['cx-count', 'cx-order', 'cx-time']) {
   ok(has('so-trace/1', ['merge']) && has('so-trace/2', ['bottom']) && has('so-trace/3', ['quick']) && has('so-trace/4', ['radix']), 'so-trace: los casos de cada nivel', Object.fromEntries(Object.entries(seen).map(([k, v0]) => [k, [...v0]])));
   ok(has('so-step/1', ['comps,pos,resto']) && has('so-step/2', ['mezclas,comps,ultima']) && has('so-step/3', ['pivote,cambios,pos']) && has('so-step/4', ['cuenta,acum,pos']), 'so-step: los casos de cada nivel');
   ok(has('so-cost/1', ['min,max,copias']) && has('so-cost/2', ['niveles,mezclas,peor']) && has('so-cost/3', ['comps,ordenado,llamadas']) && has('so-cost/4', ['pasadas,coloca,mezcla']), 'so-cost: los casos de cada nivel');
+}
+
+// ── Patrón observador (0.85.0) ──
+{
+  const strip = (x: string) => x.replace(/[\x01-\x04][0-9]*[\x01-\x04]/g, '');
+  const norm = (x: string) => x.replace(/[ \t]+$/gm, '').replace(/\n+$/, '');
+  // Lo que imprime cada clase de observador al recibir x (escrito aparte del generador).
+  const SAYS: Record<string, (f: number, x: number) => string | null> = {
+    Pantalla: (f, x) => `pantalla ${f}: ${x}`, Alarma: (f, x) => (x > f ? `alarma: ${x} > ${f}` : null), Diferencia: (f, x) => `diferencia: ${x - f}`,
+    Cliente: (f, x) => `cliente ${f}: ${x}`, Oferta: (f, x) => (x <= f ? `oferta: ${x}` : null), Ahorro: (f, x) => (x < f ? `ahorro: ${f - x}` : null),
+  };
+  const SUBJ = new Set(['Termometro', 'Producto']);
+  /** Rehace la ejecución desde el listado de Python: objetos, suscripciones y cambios. */
+  const simPy = (py0: string) => {
+    const py = strip(py0);
+    const guard = /if (t|nuevo) != self\.__(temp|precio):/.test(py);
+    const before = /for o in self\.__obs:\n\s+o\.\w+\(self\.__\w+\)\n\s+self\.__\w+ = (t|nuevo)/.test(py);
+    const objs = new Map<string, { st: string; f: number }>(), subj = new Map<string, { val: number; obs: string[] }>();
+    const lines: string[] = [], per = new Map<string, number>();
+    let calls = 0, notifying = 0, sets = 0;
+    for (const l of py.split('\n')) {
+      let m = l.match(/^(\w+) = (\w+)\((-?\d+)\)$/);
+      if (m) { if (SUBJ.has(m[2])) subj.set(m[1], { val: Number(m[3]), obs: [] }); else objs.set(m[1], { st: m[2], f: Number(m[3]) }); continue; }
+      m = l.match(/^(\w+)\.suscribe\((\w+)\)$/);
+      if (m) { subj.get(m[1])!.obs.push(m[2]); continue; }
+      m = l.match(/^(\w+)\.cambia\((-?\d+)\)$/);
+      if (m) {
+        const S = subj.get(m[1])!, x = Number(m[2]);
+        sets++;
+        if (guard && x === S.val) continue;
+        notifying++;
+        const shown = before ? S.val : x;
+        S.val = x;
+        for (const o of S.obs) { calls++; per.set(o, (per.get(o) ?? 0) + 1); const O = objs.get(o)!; const t = SAYS[O.st](O.f, shown); if (t !== null) lines.push(t); }
+      }
+    }
+    return { out: lines.join('\n'), calls, per, notifying, sets, guard, before, subj, objs };
+  };
+  // El intérprete y los cinco listados con una lista de referencias.
+  {
+    const [F] = _ob.FAMS;
+    const s = { F, objs: [{ n: 'a', K: F.kids[0], x: 3 }, { n: 'b', K: F.kids[1], x: 30 }], subs: [{ n: 'th', init: 20 }], evs: [{ k: 'sub', s: 0, o: 0 }, { k: 'set', s: 0, x: 25 }, { k: 'sub', s: 0, o: 1 }, { k: 'sub', s: 0, o: 0 }, { k: 'set', s: 0, x: 35 }] as const, guard: false };
+    const p = _ob.progOf(s as never);
+    ok(norm(run(p).out) === 'pantalla 3: 25\npantalla 3: 35\nalarma: 35 > 30\npantalla 3: 35', 'ob: la lista avisa en orden, con repetidos (intérprete)', run(p).out);
+    const L = listingOf(p);
+    const has = (lang: 'cpp' | 'java' | 'py' | 'rs', xs: string[]) => xs.every(x => strip(L[lang] ?? '').includes(x));
+    ok(has('cpp', ['#include <vector>', 'vector<Observador *> obs;', 'obs.push_back(&o);', 'for (Observador *o : obs) {', 'o->actualiza(temp);']), 'ob: C++ con vector<Observador *>');
+    ok(has('java', ['import java.util.ArrayList;', 'private ArrayList<Observador> obs = new ArrayList<>();', 'obs.add(o);', 'for (Observador o : obs) {']), 'ob: Java con ArrayList');
+    ok(has('py', ['self.__obs = []', 'self.__obs.append(o)', 'for o in self.__obs:']), 'ob: Python con una lista');
+    ok(has('rs', ["obs: Vec<&'a dyn Observador>,", 'obs: Vec::new()', "fn suscribe(&mut self, o: &'a dyn Observador) {", 'self.obs.push(o);', 'for o in &self.obs {']), 'ob: Rust con Vec<&dyn>');
+    ok(norm(simPy(L.py!).out) === norm(run(p).out), 'ob: el simulador del listado coincide con el intérprete');
+    // Suscribir un objeto de otra clase a una lista de una clase concreta no compila.
+    const bad = { ...p, structs: p.structs!.map(d => (d.name === 'Termometro' ? _ob.subjDef(F, { as: 'Pantalla' }) : d)) };
+    let tm = false; try { run(bad); } catch (e) { tm = e instanceof TypeMismatch; }
+    ok(tm, 'ob: una lista de Pantalla no acepta una Alarma (no compila)');
+  }
+  const seen: Record<string, Set<string>> = {};
+  const mark = (id: string, d: number, k0: string) => { (seen[`${id}/${d}`] ??= new Set()).add(k0); };
+  for (const id of ['ob-trace', 'ob-count', 'ob-errors']) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= N; s++) {
+    const ex = makeExercise(id, d, s), tag = `${id}/${d}/${s}`, a = ex.answer;
+    ok(ex.steps.length >= 2 && ex.answerTex.length > 0, `${tag}: dos pasos de solución y respuesta`);
+    ok(!!ex.code && !!ex.code.noC && ex.code.cpp !== undefined && ex.code.java !== undefined && ex.code.rs !== undefined, `${tag}: C++, Java y Rust, y la nota de C`);
+    for (const lang of ['cpp', 'java', 'py', 'rs'] as const) ok(!/[^\x00-\x7f]/.test(strip(ex.code?.[lang] ?? '')), `${tag}: ${lang} en ASCII`);
+    if (!ex.code) continue;
+    if (id !== 'ob-errors') {
+      ok(ex.code.py !== undefined, `${tag}: versión en Python`);
+      const sim = simPy(ex.code.py!), got = norm(run(programOf(ex.code)!.prog).out);
+      ok(norm(sim.out) === got, `${tag}: la salida rehecha desde el listado de Python`, { sim: sim.out, got });
+      ok(ex.steps.some(st => st.table), `${tag}: la tabla de la lista en la solución`);
+      const kind = sim.subj.size === 2 ? 'dos' : sim.guard ? 'cambia' : [...sim.subj.values()][0].obs.length > new Set([...sim.subj.values()][0].obs).size ? 'repite' : 'una';
+      ok(d === 3 ? kind === 'dos' : d === 4 ? kind === 'cambia' : kind === 'una' || kind === 'repite', `${tag}: el caso del nivel`, kind);
+      mark(id, d, kind);
+      if (id === 'ob-trace') {
+        if (a.kind !== 'output') { ok(false, `${tag}: salida`); continue; }
+        ok(norm(a.expected) === got, `${tag}: la respuesta es la salida`);
+        ok((a.traps ?? []).length >= (d === 1 ? 1 : 2) && (a.traps ?? []).every(x => norm(x.expected) !== got && x.expected.trim() !== ''), `${tag}: trampas distintas de la respuesta`);
+        continue;
+      }
+      if (a.kind !== 'proof') { ok(false, `${tag}: partes`); continue; }
+      const val = (k0: string) => { const p = a.parts.find(x => x.key === k0); return p && p.spec.kind === 'number' ? Number(p.spec.value.n) : NaN; };
+      for (const p of a.parts) if (p.spec.kind === 'number') { const v0 = p.spec.value; ok((p.spec.traps ?? []).every(x => !x.value.eq(v0)), `${tag}: ninguna trampa es la respuesta`); }
+      ok(Number.isNaN(val('llamadas')) || val('llamadas') === sim.calls, `${tag}: llamadas rehechas`, [val('llamadas'), sim.calls]);
+      ok(Number.isNaN(val('renglones')) || val('renglones') === (sim.out ? sim.out.split('\n').length : 0), `${tag}: renglones rehechos`);
+      ok(Number.isNaN(val('avisos')) || val('avisos') === sim.notifying, `${tag}: avisos rehechos`);
+      const tamP = a.parts.find(x => x.key === 'tam');
+      if (tamP) { const sn = tamP.prompt.match(/`(\w+)\.obs`/)![1]; ok(val('tam') === sim.subj.get(sn)!.obs.length, `${tag}: tamaño de la lista rehecho`); }
+      const deP = a.parts.find(x => x.key === 'de');
+      if (deP) { const on = deP.prompt.match(/del objeto `(\w+)`/)![1]; ok(val('de') === (sim.per.get(on) ?? 0), `${tag}: avisos al objeto rehechos`); }
+      ok(a.parts.length === 3, `${tag}: tres partes`);
+      continue;
+    }
+    // ob-errors: el programa con error no compila (sin versión en Python) o imprime otra cosa; el bueno imprime lo esperado.
+    if (a.kind !== 'choice') { ok(false, `${tag}: opciones`); continue; }
+    const label = a.options.find(o => o.id === a.correct)!.label;
+    const want = ex.given!.slice(1).map(x => x.replace(/^`|`$/g, '')).join('\n');
+    let out: string | null = null, err: unknown = null;
+    try { out = norm(run(programOf(ex.code)!.prog).out); } catch (e) { err = e; }
+    const bug = /^No tiene errores/.test(label) ? 'ok' : /no compila/.test(label) ? (/concreta/.test(label) ? 'concrete' : 'noImpl') : /antes de guardar/.test(label) ? 'before' : 'late';
+    if (bug === 'ok') ok(out === want, `${tag}: sin error imprime lo esperado`);
+    else if (bug === 'concrete' || bug === 'noImpl') ok(err instanceof TypeMismatch && !!ex.code.noPy && ex.code.py === undefined, `${tag}: el error de tipos no compila y no tiene Python`);
+    else { ok(out !== null && out !== want && ex.code.py !== undefined, `${tag}: el error corre e imprime otra cosa`); if (out !== null) ok(norm(simPy(ex.code.py!).out) === out, `${tag}: la salida con error rehecha desde Python`); }
+    if (bug === 'before' && ex.code.py) ok(simPy(ex.code.py).before, `${tag}: avisa antes de guardar`);
+    if (bug !== 'ok') { const fixed = ex.steps.find(st => st.code)?.code; ok(!!fixed && norm(run(programOf(fixed)!.prog).out) === want, `${tag}: el corregido imprime lo esperado`); }
+    ok(new Set(a.options.map(o => o.label)).size === 4, `${tag}: cuatro opciones distintas`);
+    mark(id, d, bug);
+  }
+  const has = (k0: string, xs: string[]) => xs.every(x => seen[k0]?.has(x));
+  ok(has('ob-trace/2', ['repite']) && has('ob-trace/3', ['dos']) && has('ob-trace/4', ['cambia']), 'ob-trace: los casos de cada nivel', Object.fromEntries(Object.entries(seen).map(([k0, v0]) => [k0, [...v0]])));
+  ok(has('ob-count/3', ['dos']) && has('ob-count/4', ['cambia']), 'ob-count: los casos de cada nivel');
+  ok(has('ob-errors/1', ['ok', 'concrete', 'noImpl', 'late']) && has('ob-errors/2', ['concrete', 'noImpl', 'before', 'late']), 'ob-errors: los casos de cada nivel');
 }
 
 console.log(`prog3: ${checks - fails}/${checks} comprobaciones`);

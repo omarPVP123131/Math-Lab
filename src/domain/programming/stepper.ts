@@ -29,7 +29,7 @@ function parents(p: Program): Map<object, object> {
     for (const s of ss) {
       par.set(s, up);
       if (s.k === 'if') { walk(s.then, s); walk(s.els ?? [], s); }
-      else if (s.k === 'while' || s.k === 'do' || s.k === 'feach' || s.k === 'lfor' || s.k === 'dfor' || s.k === 'cfor') walk(s.body, s);
+      else if (s.k === 'while' || s.k === 'do' || s.k === 'feach' || s.k === 'lfor' || s.k === 'dfor' || s.k === 'cfor' || s.k === 'lreffor') walk(s.body, s);
       else if (s.k === 'for') { if (s.init) walk([s.init], s); if (s.upd) walk([s.upd], s); walk(s.body, s); }
       else if (s.k === 'switch') for (const k of s.cases) walk(k.body, s);
       // (0.75.0) un catch y el finally tienen su línea; sus instrucciones cuelgan de ellos

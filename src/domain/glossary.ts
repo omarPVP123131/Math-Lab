@@ -2342,6 +2342,21 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     example: R`Un arreglo ordenado de 10 números: $\frac{10 \cdot 9}{2} = 45$ comparaciones.`,
     textPattern: /ya (está )?ordenado/,
   },
+  {
+    id: 'ob-observer', section: 'observer', tex: R`\texttt{o->actualiza(t)}`, name: 'Patrón observador',
+    meaning: 'Un objeto, el sujeto, guarda una lista de referencias a objetos de una interfaz, sus observadores. suscribe(o) agrega uno al final de la lista; cuando el sujeto cambia, recorre la lista y le avisa a cada uno llamando a su método (actualiza(t)), en el orden en que se suscribieron. El sujeto no sabe de qué clase es cada observador, solo que implementa la interfaz: se pueden agregar clases nuevas de observadores sin tocarlo.',
+    textPattern: /patrón observador/,
+  },
+  {
+    id: 'ob-list', section: 'observer', tex: R`\texttt{vector<Observador *> obs;}`, name: 'Lista de referencias a objetos',
+    meaning: "Una lista que guarda referencias a objetos, no copias: vector<Observador *> en C++ (con push_back(&o)), ArrayList<Observador> en Java, una lista de Python y Vec<&'a dyn Observador> en Rust (las referencias deben vivir lo mismo que el sujeto, 'a). Un mismo objeto puede estar en la lista de varios sujetos, o dos veces en la misma; lo que cambie el objeto se ve desde todas.",
+    textPattern: /lista de referencias/,
+  },
+  {
+    id: 'ob-duck', section: 'observer', tex: R`\texttt{o.actualiza(t)}`, name: 'Duck typing en el observador',
+    meaning: 'Python no declara tipos: a la lista de observadores le sirve cualquier objeto que tenga el método que se llama. Por eso los errores de tipos de C++, Java y Rust (una lista de una clase concreta, o suscribir un objeto de una clase que no implementa la interfaz) no existen en Python: el programa corre mientras el método exista.',
+    textPattern: /duck typing/,
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

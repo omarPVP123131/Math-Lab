@@ -232,11 +232,47 @@ estrategia no tiene versión en Rust (todos los campos deben tener valor al crea
 un objeto de la interfaz (un trait no tiene valores). Todos los programas se comprueban con g++ (con
 AddressSanitizer: cada `new` tiene su `delete`), Java, Python y rustc; los que no compilan, porque no compilan.
 
+### Unidad 5, segunda parte (0.85.0: patrón observador)
+7. **Patrón observador** (`observer`). Un sujeto guarda una lista de referencias a objetos de una interfaz (sus
+   observadores) y, cada vez que cambia, les avisa a todos en el orden en que se suscribieron. Dos familias: el sujeto
+   `Termometro` (`suscribe`, `cambia(t)`) con la interfaz `Observador` (`actualiza(t)`, con `Pantalla`, `Alarma`, que solo
+   imprime si se pasa de su límite, y `Diferencia`) y el sujeto `Producto` (`suscribe`, `cambia(nuevo)`) con la interfaz
+   `Suscriptor` (`notifica(precio)`, con `Cliente`, `Oferta`, que solo imprime si el precio llega a su máximo, y
+   `Ahorro`). `suscribe` agrega al final sin revisar si el objeto ya estaba.
+   - *Rastreo con el observador* (`ob-trace`): qué imprime el programa. Todos suscritos desde el principio (básico);
+     suscripciones entre los cambios y a veces un objeto suscrito dos veces (normal); dos sujetos que comparten un
+     observador (intermedio), y un sujeto que solo avisa si el valor cambia (`if (t != temp)`), con valores repetidos y
+     una suscripción tarde (difícil). Las trampas son la salida con el error típico: avisar en el orden contrario,
+     guardar un solo observador, dar al que llega tarde los avisos anteriores, no repetir al suscrito dos veces, una sola
+     lista para los dos sujetos y avisar aunque el valor no cambie. La solución tiene la tabla «Instrucción / La lista
+     queda / Avisos (en orden)», la tabla de llamadas y el paso a paso, con la lista en la memoria (`obs: [→ a, → b]`).
+   - *Contar avisos* (`ob-count`): tres números del mismo programa: las llamadas al método de los observadores, los
+     renglones impresos, cuántos elementos tiene la lista, cuántos avisos recibe un objeto y en cuántos cambios se avisa.
+   - *Errores con el observador* (`ob-errors`): la lista es de una clase concreta (`vector<Pantalla *>`) y no acepta
+     observadores de otra clase, una clase tiene el método pero no implementa la interfaz (los dos no compilan), `cambia`
+     avisa antes de guardar el valor nuevo (cada aviso llega con un cambio de atraso; desde el nivel normal), un
+     observador se suscribe después del cambio que debía recibir, o ninguno. La solución muestra el programa corregido.
+
+| | La lista | Suscribir | Avisar |
+|---|---|---|---|
+| C++ | `vector<Observador *> obs;` | `obs.push_back(&o);` (parámetro `Observador &o`) | `for (Observador *o : obs) o->actualiza(temp);` |
+| Java | `private ArrayList<Observador> obs = new ArrayList<>();` | `obs.add(o);` | `for (Observador o : obs) o.actualiza(temp);` |
+| Python | `self.__obs = []` | `self.__obs.append(o)` | `for o in self.__obs: o.actualiza(self.__temp)` |
+| Rust | `obs: Vec<&'a dyn Observador>` (`struct Termometro<'a>`) | `self.obs.push(o);` | `for o in &self.obs { o.actualiza(self.temp); }` |
+| C | — (un arreglo de apuntadores a función en una `struct`) | | |
+
+El intérprete tiene listas de referencias (`lrefs`, que empiezan vacías): `lrefadd` agrega el objeto que recibe un
+método y `lreffor` recorre la lista en orden. Agregar un objeto de otra clase detiene el programa como error de tipos
+(no compila en C++, Java ni Rust; Python, con «duck typing», no tiene esa versión y su pestaña lo explica), igual que
+cambiar la lista mientras se recorre o pasar de 12 elementos. Un simulador aparte (en el generador) rehace cada salida,
+con y sin cada error, y el ejercicio se descarta si no coincide con el intérprete. Todos los programas se comprueban con
+g++ (con AddressSanitizer), Java, Python y rustc; los que no compilan, porque no compilan.
+
 ### Unidad 6. Complejidad de algoritmos (0.80.0)
 Primera unidad de estructuras de datos: cuántas operaciones hace un algoritmo en función del tamaño $n$ de los datos y
 cómo crece ese número. Los programas son ciclos y funciones, que los cinco lenguajes tienen (C también).
 
-7. **Complejidad de algoritmos** (`complexity`). Una función `cuenta(n)` regresa cuántas veces se ejecuta `cont++`
+8. **Complejidad de algoritmos** (`complexity`). Una función `cuenta(n)` regresa cuántas veces se ejecuta `cont++`
    (o `cont += 2`, que cuenta dos); en las recursivas, `llamadas(n)` regresa cuántas llamadas hace.
    - *Contar operaciones* (`cx-count`): qué imprime el programa, la fórmula exacta $T(n)$ (un polinomio en $n$, que se
      escribe como `n(n-1)/2` o `3n + 2`) y su orden ($O(1)$, $O(n)$, $O(n^2)$ u $O(n^3)$). Un ciclo con su primera y
@@ -271,7 +307,7 @@ claves caen en la misma casilla hay una colisión, que se resuelve con encadenam
 direccionamiento abierto (se busca otra casilla libre). Es lo que hay dentro de `unordered_map`, `HashMap` y `dict`. Los
 programas guardan la tabla en un arreglo de enteros (`-1` es una casilla vacía), así que están en los cinco lenguajes.
 
-8. **Tablas hash** (`hashing`).
+9. **Tablas hash** (`hashing`).
    - *Rastreo con una tabla hash* (`ht-trace`): qué imprime un programa con `inserta(t, m, x)` (y `busca`). Sondeo lineal
      con una sola colisión (básico); varias colisiones, una racha de casillas ocupadas o la vuelta de la última casilla a
      la 0, imprimiendo la tabla o la casilla donde queda cada clave (normal); buscar claves que están y que no están,
@@ -301,7 +337,7 @@ menor o igual que sus hijos (en uno de máximos, mayor o igual), así que la ra�
 prioridad, lo que hay dentro de `priority_queue`, `PriorityQueue`, `heapq` y `BinaryHeap`. Los programas usan un arreglo
 de enteros y funciones, así que están en los cinco lenguajes. La solución dibuja el montículo como árbol.
 
-9. **Montículos y colas de prioridad** (`heaps`).
+10. **Montículos y colas de prioridad** (`heaps`).
    - *Rastreo con un montículo* (`pq-trace`): qué imprime un programa con `inserta(t, n, x)` (la clave va al final y
      sube), `baja(t, n, i)`, `sacar(t, n)` y `construir(t, n)`. Insertar en un montículo de mínimos con una subida por
      clave (básico); de mínimos o de máximos, con claves que suben varios niveles, imprimiendo el arreglo o los
@@ -330,7 +366,7 @@ programas lo guardan en una matriz de adyacencia `g` (`g[i][j]` vale 1 si hay ar
 `int[][]` que se pasa a las funciones), así que están en los cinco lenguajes. Los vecinos se revisan de menor a mayor,
 que es el orden en que los recorre el ciclo `for w`. La solución dibuja el grafo, con o sin flechas y con sus pesos.
 
-10. **Grafos** (`graphs`).
+11. **Grafos** (`graphs`).
    - *Rastreo con un grafo* (`gf-trace`): qué imprime un programa con la matriz de adyacencia. Los vecinos de cada
      vértice de un grafo dirigido, leyendo su fila (básico); el recorrido en profundidad recursivo `dfs(g, n, visto, v)`
      (normal); el recorrido en anchura `bfs(g, n, s)` con una cola en un arreglo (`cola`, `ini`, `fin`) (intermedio), y
@@ -358,7 +394,7 @@ Programación 2 ya rastrea mergesort (cada tramo después de mezclarlo) y quicks
 mergesort sin recursión, quicksort con el pivote del centro y su peor caso, y los ordenamientos lineales, que no comparan.
 Los programas usan arreglos de enteros y funciones, así que están en los cinco lenguajes.
 
-11. **Ordenamientos avanzados** (`advsort`).
+12. **Ordenamientos avanzados** (`advsort`).
    - *Rastreo de un ordenamiento* (`so-trace`): qué imprime un programa. Mezclar dos arreglos ordenados contando las
      comparaciones (básico); mergesort de abajo hacia arriba, que mezcla tramos de 1, 2, 4, … e imprime el arreglo
      después de cada pasada (normal); quicksort con el pivote del centro, `a[(lo + hi) / 2]`, y dos índices que se
@@ -380,7 +416,7 @@ Las pruebas (`tests/prog3.test.ts`) tienen un simulador aparte que rehace la sal
 respuestas de `so-step` y `so-cost` desde el enunciado. Los programas de `so-trace` se compilan y se ejecutan con gcc,
 g++, Java, Python y rustc.
 
-### Próximas unidades (orientación a objetos)
-- **Patrón observador:** una lista de objetos de una interfaz a los que se les avisa; necesita listas de referencias a
-  objetos, que el intérprete todavía no tiene.
+### Próximas unidades
+Con el patrón observador quedan cubiertas todas las unidades previstas. Lo siguiente se decide con el usuario o con el
+temario oficial de su escuela.
 

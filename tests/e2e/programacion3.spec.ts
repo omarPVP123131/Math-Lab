@@ -34,19 +34,20 @@ const seedWhere = (t: string, d: number, pred: (e: ReturnType<typeof exOf>) => b
 test('la página de Programación 3 muestra sus temas', async ({ page }) => {
   await page.goto('/#materia/programacion-3');
   await expect(page.locator('.home-title')).toHaveText('Programación 3', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(11);
+  await expect(page.locator('.topic-card')).toHaveCount(12);
   await expect(page.locator('.topic-card').first()).toContainText('Clases abstractas e interfaces');
   await expect(page.locator('.topic-card').nth(1)).toContainText('Excepciones');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Genéricos y plantillas');
   await expect(page.locator('.topic-card').nth(3)).toContainText('Colecciones: listas');
   await expect(page.locator('.topic-card').nth(4)).toContainText('Colecciones: mapas y conjuntos');
   await expect(page.locator('.topic-card').nth(5)).toContainText('Patrones de diseño');
-  await expect(page.locator('.topic-card').nth(6)).toContainText('Complejidad de algoritmos');
-  await expect(page.locator('.topic-card').nth(7)).toContainText('Tablas hash');
-  await expect(page.locator('.topic-card').nth(8)).toContainText('Montículos y colas de prioridad');
-  await expect(page.locator('.topic-card').nth(9)).toContainText('Grafos');
-  await expect(page.locator('.topic-card').nth(10)).toContainText('Ordenamientos avanzados');
-  await expect(page.locator('.subj-badge')).toHaveText('11 temas · 33 tipos');
+  await expect(page.locator('.topic-card').nth(6)).toContainText('Patrón observador');
+  await expect(page.locator('.topic-card').nth(7)).toContainText('Complejidad de algoritmos');
+  await expect(page.locator('.topic-card').nth(8)).toContainText('Tablas hash');
+  await expect(page.locator('.topic-card').nth(9)).toContainText('Montículos y colas de prioridad');
+  await expect(page.locator('.topic-card').nth(10)).toContainText('Grafos');
+  await expect(page.locator('.topic-card').nth(11)).toContainText('Ordenamientos avanzados');
+  await expect(page.locator('.subj-badge')).toHaveText('12 temas · 36 tipos');
   await axe(page);
 });
 
@@ -643,4 +644,64 @@ test('ordenamientos: radix con la trampa de colocar de izquierda a derecha y el 
   await page.getByRole('button', { name: /Solución/ }).click();
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   await expect(page.locator('.solution table').filter({ hasText: 'Pivote' }).first()).toBeVisible();
+});
+
+test('observador: la lista con un objeto suscrito dos veces, la trampa de no repetir y el cambio con el mismo valor', async ({ page }) => {
+  const set = (key: string, v: string) => page.locator(`math-field[data-key="${key}"]`).evaluate((mf: HTMLElement & { value: string }, x) => {
+    mf.focus(); mf.value = x; mf.dispatchEvent(new Event('input', { bubbles: true }));
+  }, v);
+  const id = seedWhere('ob-trace', 2, e => e.answer.kind === 'output' && !!e.answer.traps?.some(t => /se suscribe dos veces/.test(t.message)));
+  const a = exOf(id).answer;
+  if (a.kind !== 'output') throw new Error('se esperaba la salida');
+  const trap = a.traps!.find(t => /se suscribe dos veces/.test(t.message))!;
+  await openExercise(page, id);
+  await expect(page.locator('.statement')).toContainText('.push_back(&o);');
+  await page.locator('.statement [role=tab][data-lang=rs]').first().click();
+  await expect(page.locator('.statement')).toContainText("Vec<&'a dyn ");
+  await page.locator('.statement [role=tab][data-lang=c]').first().click();
+  await expect(page.locator('.statement .code-note').first()).toContainText('apuntadores a función');
+  const field = page.locator('textarea.output-field');
+  await field.fill(trap.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('aparece dos veces en la lista');
+  await field.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution table').filter({ hasText: 'La lista queda' }).first()).toBeVisible();
+  await expect(page.locator('.solution')).toContainText('patrón observador');
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+  // Cuántas llamadas: la trampa de contar el cambio con el mismo valor.
+  const same = (e: ReturnType<typeof exOf>) => e.answer.kind === 'proof' && e.answer.parts.some(p => p.spec.kind === 'number' && !!p.spec.traps?.some(t => /mismo valor/.test(t.message)));
+  const cid = seedWhere('ob-count', 4, same);
+  const p = exOf(cid).answer;
+  if (p.kind !== 'proof') throw new Error('se esperaba respuesta por partes');
+  const wrong = p.parts.find(x => x.spec.kind === 'number' && !!x.spec.traps?.some(t => /mismo valor/.test(t.message)))!;
+  if (wrong.spec.kind !== 'number') throw new Error('parte inesperada');
+  const tv = wrong.spec.traps!.find(t => /mismo valor/.test(t.message))!;
+  await openExercise(page, cid);
+  await expect(page.locator('.statement')).toContainText(' != ');
+  for (const x of p.parts) await set(x.key, x === wrong ? tv.value.tex() : x.answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/partial/);
+  await expect(feedback(page)).toContainText('no avisa a nadie');
+  await set(wrong.key, wrong.answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  // La clase que no implementa la interfaz: no compila, y Python no tiene esa versión.
+  const eid = seedWhere('ob-errors', 2, ({ answer: x }) => x.kind === 'choice' && /no implementa/.test(x.options.find(o => o.id === x.correct)?.label ?? ''));
+  const e = exOf(eid).answer;
+  if (e.kind !== 'choice') throw new Error('se esperaba opción múltiple');
+  await openExercise(page, eid);
+  await page.locator('.statement [role=tab][data-lang=py]').first().click();
+  await expect(page.locator('.statement .code-note').first()).toContainText('Python no declara tipos');
+  await page.locator(`.choice[data-choice="${e.correct}"]`).click();
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution')).toContainText('El programa corregido');
 });

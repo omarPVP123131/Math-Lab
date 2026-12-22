@@ -491,6 +491,12 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Python y Rust', 'Python no declara tipos: le basta con que el objeto tenga el método («duck typing»), así que los errores de tipo de C++ y Java no aparecen. En Rust la referencia guardada lleva un tiempo de vida (Caja<\'a>) y la fábrica regresa Box<dyn Descuento> (el objeto en el heap, que se libera solo). C no tiene clases: usa apuntadores a función.'),
   ],
 
+  observer: [
+    c('Observador', 'class Termometro {\n    int temp;\n    vector<Observador *> obs;          // Java: ArrayList<Observador>   Python: []   Rust: Vec<&\'a dyn Observador>\npublic:\n    void suscribe(Observador &o) { obs.push_back(&o); }   // agrega al final (aunque ya este)\n    void cambia(int t) {\n        temp = t;                                         // primero guarda...\n        for (Observador *o : obs) o->actualiza(temp);     // ...y despues avisa, en orden\n    }\n};'),
+    t('Patrón observador', 'Un objeto (el sujeto) guarda una lista de referencias a objetos de una interfaz (los observadores) y, cuando cambia, le avisa a cada uno llamando a su método, en el orden en que se suscribieron. El sujeto no sabe de qué clase es cada observador. Un observador solo recibe los cambios que pasan después de suscribirse; si se suscribe dos veces, recibe dos avisos.'),
+    t('Errores típicos', 'La lista o el parámetro de suscribe de una clase concreta (solo acepta esa clase: no compila), una clase que tiene el método pero no implementa la interfaz (no compila), avisar antes de guardar el valor nuevo (llega el anterior) y suscribir después del cambio que se quería recibir. En Python los errores de tipos no existen («duck typing»).'),
+  ],
+
   complexity: [
     t('T(n) y notación O grande', 'T(n) es cuántas operaciones hace un algoritmo con n datos. Su orden (O grande) es el término que más crece, sin su constante: 3n + 5 es O(n); n(n - 1)/2 es O(n²); 10 es O(1).'),
     t('Reglas para contar', 'Ciclos seguidos: se suman. Uno dentro de otro: se multiplican. Si el de dentro depende del de fuera (j < i), se suman sus vueltas para cada i: 0 + 1 + … + (n - 1) = n(n - 1)/2. Un contador que se duplica o se parte a la mitad da unas log₂ n vueltas; k·k <= n, unas √n.'),

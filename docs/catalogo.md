@@ -7007,6 +7007,85 @@ Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
 
 Respuesta: $\text{No tiene errores}$ · 2 pasos de solución · 2 pistas
 
+## Patrón observador
+
+Notación del tema: [glosario](glosario.md#patrón-observador).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `ob-trace` | Rastreo con el patrón observador | Salida de un programa (texto, línea por línea) |
+| `ob-count` | Contar avisos del observador | Varios resultados, por partes |
+| `ob-errors` | Errores con el patrón observador | Opción múltiple |
+
+### Rastreo con el patrón observador (`ob-trace`)
+
+Salida de programas con el patrón observador: un sujeto (Termometro, Producto) con una lista de observadores a los que les avisa cada cambio. Todos suscritos desde el principio (básico), suscripciones entre los cambios y un objeto suscrito dos veces (normal), dos sujetos que comparten un observador (intermedio) y un sujeto que solo avisa cuando el valor cambia (difícil).
+
+**Ejemplo, nivel Básico** — `ob-trace/1/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{alarma:~30~>~25} \\ \texttt{pantalla~1:~30} \\ \texttt{pantalla~1:~15}\end{array}$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ob-trace/4/7`
+
+> ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{alarma:~33~>~30} \\ \texttt{pantalla~5:~33} \\ \texttt{alarma:~34~>~30} \\ \texttt{pantalla~5:~34}\end{array}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Contar avisos del observador (`ob-count`)
+
+Contar en un programa con el patrón observador cuántas veces se llama al método de los observadores, cuántos renglones se imprimen, cuántos avisos recibe un objeto y cuántos elementos tiene la lista del sujeto. Con suscripciones entre los cambios y un objeto suscrito dos veces (normal), dos sujetos (intermedio) y un sujeto que solo avisa si el valor cambia (difícil).
+
+**Ejemplo, nivel Básico** — `ob-count/1/7`
+
+> Sin correr el programa, responde:
+
+Respuesta: $\begin{aligned}&\text{llamadas: } 4 \\ &\text{renglones: } 2 \\ &\text{tamaño: } 2\end{aligned}$ · 5 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ob-count/4/7`
+
+> Sin correr el programa, responde:
+
+Respuesta: $\begin{aligned}&\text{avisos: } 3 \\ &\text{llamadas: } 5 \\ &\text{renglones: } 4\end{aligned}$ · 5 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `llamadas`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `renglones`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `tam`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Errores con el patrón observador (`ob-errors`)
+
+Identificar el error de un programa con el patrón observador que debería imprimir algo: la lista del sujeto es de una clase concreta, una clase no implementa la interfaz, un observador se suscribe después del cambio que debía recibir (básico); desde el nivel normal, también el sujeto que avisa antes de guardar el valor nuevo; o ver que no tiene error. En los niveles intermedio y difícil, con dos sujetos o con un sujeto que solo avisa si el valor cambia.
+
+**Ejemplo, nivel Básico** — `ob-errors/1/7`
+
+> - El programa debería imprimir estos renglones:
+> - `alarma: 30 > 25`
+> - `pantalla 1: 30`
+> - `pantalla 1: 15`
+>
+> ¿Qué error tiene el programa?
+
+Respuesta: $\text{Una clase tiene actualiza pero no implementa Observador}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `ob-errors/4/7`
+
+> - El programa debería imprimir estos renglones:
+> - `alarma: 33 > 30`
+> - `pantalla 5: 33`
+> - `alarma: 34 > 30`
+> - `pantalla 5: 34`
+>
+> ¿Qué error tiene el programa?
+
+Respuesta: $\text{La lista de Termometro es de una clase concreta, no de Observador}$ · 3 pasos de solución · 2 pistas
+
 ## Complejidad de algoritmos
 
 Notación del tema: [glosario](glosario.md#complejidad-de-algoritmos).

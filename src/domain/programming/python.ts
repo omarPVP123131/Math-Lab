@@ -345,6 +345,8 @@ function stmt0(s: Stmt, ind: string, loop: Loop | null): string[] {
     case 'rarr': return line(`${s.name} = [${s.to.join(', ')}]`);
     // (0.79.0) Atributos que se refieren a objetos y fábricas.
     case 'refset': return line(`self.${PRIV.get(s.f) ?? ''}${s.f} = ${s.to}`);
+    case 'lrefadd': return line(`self.${PRIV.get(s.f) ?? ''}${s.f}.append(${s.to})`);
+    case 'lreffor': return [`${mkc(s)}${ind}for ${s.x} in self.${PRIV.get(s.f) ?? ''}${s.f}:`, ...block(s.body, ind + I, { before: [], doWhile: false })];
     case 'retnew': return line(`return ${s.st}(${s.args.map(py).join(', ')})`);
     case 'ofact': return line(`${s.name} = ${s.f}(${s.args.map(py).join(', ')})`);
     // Listas (0.77.0)
@@ -426,7 +428,10 @@ const absLines = (m: Func) => [`${I}@abstractmethod`, `${mk(m)}${I}def ${m.name}
 function classLines(d: StructDef): string[] {
   // Con métodos abstractos (o una interfaz), la clase hereda de ABC; una interfaz no tiene __init__.
   const abc = !d.base && (d.iface || (d.methods ?? []).some(m => m.abs));
-  const init = d.ctor ? funcLines(initOf(d.ctor), I, true) : d.iface || (!d.fields.length && !d.links) ? [] : [
+  // (0.85.0) Las listas de referencias empiezan vacías: self.__obs = [] al principio de __init__.
+  const init0 = d.ctor ? funcLines(initOf(d.ctor), I, true) : [];
+  if (init0.length && d.lrefs?.length) init0.splice(1, 0, ...d.lrefs.map(x => `${I}${I}self.${PRIV.get(x.name) ?? ''}${x.name} = []`));
+  const init = d.ctor ? init0 : d.iface || (!d.fields.length && !d.links) ? [] : [
     `${I}def __init__(self, ${[...d.fields, ...(d.links ?? [])].join(', ')}):`,
     ...[...d.fields, ...(d.links ?? [])].map(f => `${I}${I}self.${f} = ${f}`)];
   const ms = (d.methods ?? []).flatMap(m => ['', ...(m.abs ? absLines(m) : funcLines(m, I, true))]);
@@ -450,7 +455,7 @@ export function emitPython(p: Program, full = true): string {
   STRV_PY = strVars(p);
   STRUCTS = new Map((p.structs ?? []).map(d => [d.name, d]));
   // Atributos privados (self.__x) y, con herencia (0.71.0), protegidos (self._x), según la clase que los declara.
-  PRIV = new Map((p.structs ?? []).filter(d => d.priv || d.prot).flatMap(d => [...ownFields(d, STRUCTS), ...(d.refs ?? []).map(x => x.name)].map(f => [f, d.priv ? '__' : '_'] as [string, string])));
+  PRIV = new Map((p.structs ?? []).filter(d => d.priv || d.prot).flatMap(d => [...ownFields(d, STRUCTS), ...(d.refs ?? []).map(x => x.name), ...(d.lrefs ?? []).map(x => x.name)].map(f => [f, d.priv ? '__' : '_'] as [string, string])));
   // Clases de excepción (0.75.0): heredan de Exception (o de otra de ellas) y su mensaje es __str__.
   const excs = (p.excs ?? []).flatMap(x => [`class ${x.name}(${x.base ?? 'Exception'}):`, `${I}def __str__(self):`, `${I}${I}return "${pyStr(x.msg)}"`, '', '']);
   const classes = [...excs, ...(p.structs ?? []).flatMap(classLines)];
