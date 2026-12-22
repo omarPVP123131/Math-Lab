@@ -59,8 +59,9 @@ intérprete).
      función que atrapa una excepción, vuelve a lanzar la otra y tiene `finally` (difícil). Las trampas: seguir como
      si nada después del `throw`, terminar en el `catch`, olvidar el `finally` y no volver a lanzar.
    - *¿Qué catch la atrapa?* (`ex-catch`): el bloque que atrapa la excepción de una llamada, o ninguno: uno o dos
-     `catch` en `main` (básico), dos o tres con el de cualquier excepción (normal), también uno en la función de en
-     medio (intermedio), con `finally` (difícil). La solución revisa cada `catch` en orden en una tabla.
+     `catch` en `main` (básico), dos o tres con el de cualquier excepción (normal: la atrapa el primero, uno después del
+     de la otra hija, el de la base o el de cualquier excepción, los cuatro igual de frecuentes desde 0.86.0), también
+     uno en la función de en medio (intermedio), con `finally` (difícil). La solución revisa cada `catch` en orden en una tabla.
    - *Errores con excepciones* (`ex-errors`): falta un `catch` (el programa se detiene), el `try` encierra todo el
      ciclo, o el `catch` de la base va antes que el de la hija (en Java no compila); o ninguno.
 

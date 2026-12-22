@@ -143,7 +143,8 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.83.0 (publicada) | Programación 3, Unidad 9 | Grafos: rastreo de un programa con la matriz de adyacencia (vecinos, DFS recursivo, BFS con cola, distancias y componentes conexas), grados y representación (matriz, listas, caminos de dos flechas) y búsqueda (BFS, DFS y Dijkstra) |
 | 0.84.0 (publicada) | Programación 3, Unidad 10 | Ordenamientos avanzados: rastreo de la mezcla, de mergesort de abajo hacia arriba, de quicksort con el pivote del centro y de radix sort; ordenar a mano (mezcla, mergesort, partición, conteo) y el costo (cotas de la mezcla, peor caso de mergesort y de quicksort, radix contra mergesort) |
 | 0.85.0 (publicada) | Programación 3, Unidad 5 (segunda parte) | Patrón observador: listas de referencias a objetos en el intérprete y los cuatro lenguajes con clases; rastreo (suscripciones entre cambios, un objeto suscrito dos veces, dos sujetos, avisar solo si cambia), contar llamadas, renglones y avisos, y errores (lista de una clase concreta, clase que no implementa la interfaz, avisar antes de guardar, suscribir tarde) |
-| Siguiente | Por decidir | Las unidades previstas de Programación 3 están completas: lo que indique el usuario o el temario oficial |
+| 0.86.0 (publicada) | Pendientes | La tabla de la memoria de Listas dinámicas cabe en un teléfono (un apuntador por renglón); el nivel normal de «¿Qué catch la atrapa?» con sus cuatro casos parejos; trampas en todas las partes de «Grados, matriz y listas» y «Recorridos y caminos más cortos» |
+| Siguiente | Por decidir | Lo que indique el usuario o el temario oficial |
 
 ### Introducción a la programación
 

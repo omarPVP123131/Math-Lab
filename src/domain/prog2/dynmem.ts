@@ -126,7 +126,7 @@ function traceEx(base: Base, b: Built): Exercise {
       const last = b.prog.main.map(s => s.k).lastIndexOf('print');
       return [
         { text: b.explain },
-        { text: 'La memoria después de cada instrucción (cada apuntador con la cadena de nodos que alcanza):', table: { head: ['Instrucción (en C)', 'Memoria'], rows: memRows(b.prog.main, hs, 0, last) } },
+        { text: 'La memoria después de cada instrucción (cada apuntador con la cadena de nodos que alcanza):', table: { head: ['Instrucción (en C)', 'Memoria'], rows: memRows(b.prog.main, hs, 0, last), wrap: true } },
         heapStep('Así está la memoria al imprimir por última vez:', b.prog, hs[last]),
       ];
     },
@@ -239,7 +239,7 @@ function stateEx(r: Rng, d: number, base: Base): Exercise | null {
   const code = listingOf(full);
   const lost = h.nodes.filter(x => x.lost);
   const steps: Step[] = [
-    { text: 'Después de cada instrucción (cada apuntador con la cadena de nodos que alcanza):', table: { head: ['Instrucción (en C)', 'Memoria'], rows: memRows(main, hs) } },
+    { text: 'Después de cada instrucción (cada apuntador con la cadena de nodos que alcanza):', table: { head: ['Instrucción (en C)', 'Memoria'], rows: memRows(main, hs), wrap: true } },
     heapStep(lost.length
       ? `Al final, ${lost.length === 1 ? 'el nodo' : 'los nodos'} ${lost.map(x => `[${x.vals[0]}]`).join(', ')} ya no ${lost.length === 1 ? 'tiene' : 'tienen'} ningún apuntador: en C y C++ es una fuga (ya nadie puede liberarlo, por eso no está en los ${c('free')} del final); en Java y Python, el recolector lo libera.`
       : 'Al final, cada nodo se alcanza desde algún apuntador; las instrucciones del final (en C y C++) liberan cada uno una sola vez.', p0, h),

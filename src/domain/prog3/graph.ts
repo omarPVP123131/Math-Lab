@@ -373,7 +373,7 @@ function reprEx(r: Rng, t: number, base: Base): Exercise | null {
     const deg = A.map(row => row.reduce((a, b) => a + b, 0));
     const parts = [
       num('aristas', 'Aristas', '¿Cuántas aristas tiene el grafo?', m, 'Aristas', [tr(2 * m, 'Esos son los 1 de la matriz. En un grafo sin dirección cada arista aparece dos veces: en la fila $i$, columna $j$, y en la fila $j$, columna $i$.')]),
-      num('grado', `Grado de ${x}`, `¿Cuál es el grado de ${x}?`, deg[x], 'Grado', []),
+      num('grado', `Grado de ${x}`, `¿Cuál es el grado de ${x}?`, deg[x], 'Grado', [tr(2 * deg[x], `Eso cuenta los 1 de la fila y de la columna de ${x}. En un grafo sin dirección son los mismos vecinos (la matriz es simétrica): el grado es la suma de su fila.`), tr(n - deg[x], `Esos son los 0 de la fila de ${x}; el grado cuenta los 1.`)]),
       num('casillas', 'Casillas', '¿Cuántas casillas ocupa la matriz de adyacencia?', n * n, 'Casillas', [tr(2 * m, 'Esas son las casillas con 1; la matriz guarda también los 0.'), tr(n, 'La matriz tiene una fila y una columna por vértice.')]),
       num('listas', 'Listas', '¿Cuántos vecinos se guardan en total en las listas de adyacencia (una lista por vértice)?', 2 * m, 'Vecinos', [tr(m, 'Sin dirección, cada arista aparece en dos listas: la de cada extremo.'), tr(n * n, 'Las listas guardan solo los vecinos, no los 0.')]),
     ];
@@ -395,7 +395,7 @@ function reprEx(r: Rng, t: number, base: Base): Exercise | null {
   if (reach.every(d => d >= 0) && r.bool(0.6)) return null;
   const parts = [
     num('caminos', `De ${a} a ${b}`, `¿Cuántos caminos de exactamente 2 flechas van de ${a} a ${b}?`, A2[a][b], 'Caminos', [tr(A[a][b], `Eso es la casilla $A_{${a}${b}}$ (una sola flecha). Los caminos de dos flechas pasan por un vértice intermedio $k$ con $${a} \\to k \\to ${b}$.`), tr(1, `Hay más de un vértice intermedio posible.`)]),
-    num('alcanza', 'Alcanzables', `¿A cuántos vértices (sin contar al ${a}) se puede llegar desde ${a} siguiendo las flechas?`, R, 'Vértices', [tr(A[a].reduce((x, y) => x + y, 0), `Esos son los que están a una flecha; también cuentan los que están a dos o más.`), tr(bfs(symm(A), a).dist.filter((d, i) => d > 0 && i !== a).length, 'Eso ignora la dirección de las flechas.')]),
+    num('alcanza', 'Alcanzables', `¿A cuántos vértices (sin contar al ${a}) se puede llegar desde ${a} siguiendo las flechas?`, R, 'Vértices', [tr(A[a].reduce((x, y) => x + y, 0), `Esos son los que están a una flecha; también cuentan los que están a dos o más.`), tr(bfs(symm(A), a).dist.filter((d, i) => d > 0 && i !== a).length, 'Eso ignora la dirección de las flechas.'), tr(bfs(A.map((row, i) => row.map((_, j) => A[j][i])), a).dist.filter((d, i) => d > 0 && i !== a).length, `Esos son los vértices desde los que se llega a ${a}; se pide a cuántos se llega saliendo de ${a}.`), tr(n - 1, `No a todos se llega: a algunos vértices no llega ningún camino de flechas que salga de ${a}.`)]),
   ];
   return proofEx(base, `Esta es la matriz de adyacencia $A$ de un grafo dirigido con los vértices 0 a ${n - 1} ($A_{ij} = 1$ si hay una flecha de $i$ a $j$): $A = ${matrixTex(A)}$.`, parts,
     [`Un camino de dos flechas de ${a} a ${b} pasa por un $k$ con $A_{${a}k} = 1$ y $A_{k${b}} = 1$.`, 'Para los alcanzables, haz un recorrido (en anchura o en profundidad) siguiendo las flechas.'],
@@ -464,8 +464,8 @@ function searchEx(r: Rng, t: number, base: Base): Exercise | null {
       tr(hopW(x), 'Ese es el camino con menos aristas, pero no el más ligero: hay que sumar los pesos.'),
       ...(A[s][x] ? [tr(Wt[s][x], `Esa es la arista directa de ${s} a ${x}; un camino con más aristas pesa menos.`)] : []),
     ]),
-    num('prev', `Antes de ${x}`, `En ese camino, ¿qué vértice está justo antes de ${x}?`, dj.prev[x], 'Vértice', [tr(b.parent[x], 'Ese es el anterior en el camino con menos aristas.')]),
-    num('orden', `Orden de ${x}`, `¿En qué lugar fija Dijkstra la distancia de ${x} (${s} es el primero)?`, pos, 'Lugar', [tr(b.order.indexOf(x) + 1, 'Ese es su lugar en el recorrido en anchura. Dijkstra fija primero el vértice con la distancia más chica, no el más cercano en aristas.')]),
+    num('prev', `Antes de ${x}`, `En ese camino, ¿qué vértice está justo antes de ${x}?`, dj.prev[x], 'Vértice', [tr(b.parent[x], 'Ese es el anterior en el camino con menos aristas.'), tr(s, `${s} es el inicio, pero el camino más ligero no va directo: pasa por otros vértices.`), ...(pos >= 3 ? [tr(dj.fixed[pos - 2], `Ese es el vértice que Dijkstra fijó justo antes de ${x}, no necesariamente el anterior en su camino.`)] : [])]),
+    num('orden', `Orden de ${x}`, `¿En qué lugar fija Dijkstra la distancia de ${x} (${s} es el primero)?`, pos, 'Lugar', [tr(b.order.indexOf(x) + 1, 'Ese es su lugar en el recorrido en anchura. Dijkstra fija primero el vértice con la distancia más chica, no el más cercano en aristas.'), tr(pos - 1, `El inicio, ${s}, es el primero que se fija (con distancia 0): cuenta en el orden.`)]),
   ];
   return proofEx(base, `Un grafo sin dirección tiene los vértices 0 a ${n - 1} y las aristas, con su peso entre paréntesis, ${edgeText(A, true, Wt)}. Se buscan los caminos más cortos desde ${s} con el algoritmo de Dijkstra.`, parts,
     ['Lleva una tabla de distancias: al principio, 0 para ' + s + ' e infinito para los demás.', 'En cada paso, fija el vértice no fijado con la distancia más chica y mejora a sus vecinos: distancia del fijado + peso de la arista.'],

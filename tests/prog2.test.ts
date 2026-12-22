@@ -764,5 +764,19 @@ for (const id of ids) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let see
   }
 }
 
+// (0.86.0) La tabla de la memoria de Listas dinámicas: un apuntador por renglón (párrafos) y `wrap`, para que en un
+// teléfono las cadenas largas se partan en vez de desplazar la tabla.
+{
+  let multi = 0;
+  for (const id of ['dm-trace', 'dm-state']) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let seed = 1; seed <= 10; seed++) {
+    const ex = makeExercise(id, d, seed);
+    for (const st of ex.steps) if (st.table && st.table.head[1] === 'Memoria') {
+      ok(st.table.wrap === true, `${id}/${d}/${seed}: tabla de memoria con wrap`);
+      for (const r of st.table.rows) { ok(!r[1].includes('; '), `${id}/${d}/${seed}: un apuntador por renglón`, r[1]); if (r[1].includes('\n\n')) multi++; }
+    }
+  }
+  ok(multi > 20, 'dm: hay celdas con varios apuntadores', multi);
+}
+
 console.log(`programación 2: ${checks} comprobaciones, ${fails} fallos`);
 if (fails) process.exit(1);

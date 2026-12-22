@@ -274,7 +274,15 @@ function catchEx(r: Rng, d: number, base: Base): Exercise | null {
   const g = 'procesa';
   let finText = '';
   if (d <= 1) {
-    const set0 = d === 0 ? catchSet(r, F, [K[0], K[1], B], r.int(1, 2)) : catchSet(r, F, [K[0], K[1], B, null], r.int(2, 3));
+    // (0.86.0) En el normal, los cuatro casos con la misma probabilidad: la atrapa el primer catch, uno después del de
+    // la otra hija, el de la base o el de cualquier excepción (antes, casi la mitad eran del primero).
+    const Kx = K[w], Ko = K[1 - w];
+    const sc = r.pick(['first', 'later', 'base', 'any'] as const);
+    const set0: (string | null)[] = d === 0 ? catchSet(r, F, [K[0], K[1], B], r.int(1, 2))
+      : sc === 'first' ? r.pick([[Kx, Ko], [Kx, B], [Kx, Ko, B], [Kx, null], [Kx, B, null]])
+      : sc === 'later' ? r.pick([[Ko, Kx], [Ko, Kx, B], [Ko, Kx, null]])
+      : sc === 'base' ? r.pick([[Ko, B], [Ko, B, null]])
+      : [Ko, null];
     const cs = set0.map(ex => mk(ex, 'main'));
     cs.forEach(cc => all.push({ fn: 'main', c: cc }));
     main = [decl('int', [F.st, k(init)]), tryS([callF(F, k(x)), show(F)], cs), print(true, 'fin')];

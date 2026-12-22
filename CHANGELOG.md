@@ -6,6 +6,27 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.86.0] — 2026-12-22
+
+**Pendientes.** Sin tipos nuevos (311 tipos en 82 temas). Se cierran los pendientes que eran defectos; los demás se revisaron y son decisiones de diseño (ver abajo).
+
+### Cambiado
+
+- *Estado de la lista* (`dm-state`) y *Rastreo con memoria dinámica* (`dm-trace`): en la tabla «Instrucción / Memoria», cada apuntador va en su propio renglón, en lugar de todos en una línea separados por «;». En un teléfono (390 px), con tres cadenas la tabla medía 650 px y había que desplazarla; ahora cabe: la tabla lleva la marca `wrap` y, en pantallas angostas, una cadena larga se parte en las flechas.
+- *¿Qué catch la atrapa?* (`ex-catch`), nivel normal: antes, casi la mitad de los ejercicios los atrapaba el primer `catch` y solo el 7 % el de cualquier excepción. Ahora los cuatro casos salen igual de seguido: el primero, uno después del de la otra hija, el de la base y el de cualquier excepción.
+- *Grados, matriz y listas* (`gf-repr`) y *Recorridos y caminos más cortos* (`gf-search`): todas las partes tienen al menos una trampa con su explicación. Nuevas: contar la fila y la columna para el grado (el doble) o los 0 de la fila; los vértices desde los que se llega en lugar de a los que se llega, o todos; en Dijkstra, el inicio o el último vértice fijado como el anterior en el camino, y no contar al inicio en el orden.
+
+### Revisado (se queda como está)
+
+- Los programas sin versión en Rust de herencia (`he-*`), polimorfismo (`pv-*`), clases abstractas (`ab-can` y parte de `ab-*`) y excepciones (`ex-*`) usan algo que Rust no tiene (herencia, clases abstractas, excepciones), y su pestaña lo explica. Lo mismo los de nodos con más de un apuntador (`dm-*`, `ll-*`, `sq-*`…), por el dueño único de cada nodo.
+- El código que el alumno escribe en Python rechaza `sum`, `sorted`, `readlines` y `open()` dentro de una expresión con un mensaje que dice cómo escribirlo (con un ciclo, renglón por renglón, el archivo en su propia línea): los ejercicios piden justo eso.
+- El pseudocódigo del curso no tiene listas, mapas ni archivos; esos programas lo dicen en su pestaña.
+
+### Pruebas
+
+- Programación 2 comprueba que la tabla de la memoria tiene un apuntador por renglón y la marca `wrap`; la prueba de extremo a extremo abre `dm-state` en 390 px y revisa que la tabla cabe sin desplazarse.
+- Programación 3 comprueba los cuatro casos del nivel normal de `ex-catch` (cada uno entre el 15 % y el 35 %) y que cada parte de `gf-repr` y `gf-search` tiene trampa.
+
 ## [0.85.0] — 2026-12-22
 
 **Programación 3, Unidad 5 (segunda parte): el patrón observador.** Tres tipos nuevos (311 tipos en 82 temas). Era la unidad que quedaba pendiente porque necesitaba algo que el intérprete no tenía: una lista de referencias a objetos. Un sujeto (`Termometro`, `Producto`) guarda en `obs` a sus observadores, objetos de una interfaz (`Observador`, `Suscriptor`), y cada vez que cambia les avisa a todos, en el orden en que se suscribieron. Los programas están en C++, Java, Python y Rust; C no tiene clases y su pestaña lo explica.

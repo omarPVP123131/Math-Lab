@@ -79,7 +79,8 @@ export function memRows(main: Stmt[], hs: HeapSnap[], from = 0, to = main.length
   for (let i = from; i < to; i++) {
     const s = main[i];
     if (s.k === 'print') continue;
-    rows.push([c(lineC(s)), memText(hs[i])]);
+    // (0.86.0) Un apuntador por renglón: en una línea, con tres cadenas la tabla no cabía en un teléfono.
+    rows.push([c(lineC(s)), memText(hs[i]).split('; ').join('\n\n')]);
   }
   return rows;
 }

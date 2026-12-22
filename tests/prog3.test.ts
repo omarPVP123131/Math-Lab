@@ -268,6 +268,16 @@ for (const id of ['ex-trace', 'ex-catch', 'ex-errors']) {
     ok(right.langLabel?.py !== undefined && right.langLabel.cpp !== undefined, `ex-catch/${d}/${s}: el catch escrito en C++ y Python`);
   }
   ok(seen.size === 3, 'ex-catch: lo atrapa main, procesa o ninguno', [...seen]);
+  // (0.86.0) En el normal, los cuatro casos parejos: el primer catch, uno después del de la otra hija, el de la base y
+  // el de cualquier excepción (cada uno entre el 15 % y el 35 % de 200 semillas).
+  const kinds = new Map<string, number>();
+  for (let s = 1; s <= 200; s++) {
+    const ex = makeExercise('ex-catch', 2, s);
+    const rows = ex.steps[1].table!.rows, at = rows.findIndex(r0 => r0[1] === 'Sí');
+    const k0 = /cualquier excepción/.test(rows[at][2]) ? 'any' : /hereda/.test(rows[at][2]) ? 'base' : at === 0 ? 'first' : 'later';
+    kinds.set(k0, (kinds.get(k0) ?? 0) + 1);
+  }
+  ok(['first', 'later', 'base', 'any'].every(k0 => (kinds.get(k0) ?? 0) >= 30 && (kinds.get(k0) ?? 0) <= 70), 'ex-catch/2: los cuatro casos parejos', Object.fromEntries(kinds));
 }
 // ex-errors: los cuatro casos; con error, el programa corregido en la solución.
 {
@@ -967,6 +977,8 @@ for (const id of ['cx-count', 'cx-order', 'cx-time']) {
     const val = (k: string) => { const p = a.parts.find(x => x.key === k); return p && p.spec.kind === 'number' ? Number(p.spec.value.n) : NaN; };
     const part = (k: string) => a.parts.find(x => x.key === k)!;
     for (const p of a.parts) if (p.spec.kind === 'number') { const v0 = p.spec.value; ok((p.spec.traps ?? []).every(x => !x.value.eq(v0)), `${tag}: ninguna trampa es la respuesta`); }
+    // (0.86.0) Cada parte tiene al menos una trampa con su explicación.
+    for (const p of a.parts) ok(p.spec.kind === 'number' && (p.spec.traps ?? []).length >= 1, `${tag}: ${p.key} con trampa`);
     const g = fromPrompt(ex.prompt), A = g.A, n = A.length, ones = A.flat().reduce((x, y) => x + y, 0);
     const keys = a.parts.map(p => p.key).join();
     if (id === 'gf-repr') {

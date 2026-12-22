@@ -774,3 +774,17 @@ test('escribir una clase hija: sin C ni Rust, la base sin virtual, el método qu
   await page.evaluate(() => scrollTo(0, 0));
   await axe(page);
 });
+
+test('la tabla de la memoria cabe en un teléfono: un apuntador por renglón', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  const id = 'dm-state/4/1';
+  await openExercise(page, id);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  const box = page.locator('.solution .st-table').filter({ has: page.locator('table.wrap') }).first();
+  await expect(box).toBeVisible();
+  // Una celda con tres apuntadores: tres renglones.
+  await expect(box.locator('td:not(.c0)').filter({ has: page.locator('p') }).last().locator('p')).toHaveCount(3);
+  const fits = await box.evaluate(el => el.scrollWidth <= el.clientWidth + 1);
+  expect(fits).toBe(true);
+});

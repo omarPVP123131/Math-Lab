@@ -275,7 +275,8 @@ export interface ChoiceOption { id: string; label: string; langLabel?: Partial<R
 /** Lenguajes que pueden tener otra versión de un paso (`byLang`): todos menos C. */
 export type OtherLangs = 'cpp' | 'java' | 'py' | 'rs';
 
-export interface TableSpec { head: string[]; rows: string[][]; caption?: string }
+/** `wrap` (0.86.0): en una pantalla angosta, las celdas después de la primera se pueden partir en los espacios. */
+export interface TableSpec { head: string[]; rows: string[][]; caption?: string; wrap?: boolean }
 
 /** Nombres de las notas en Teoría musical: latinos (Do, Re, Mi…) o con letras (C, D, E…). */
 export type NoteStyle = 'latin' | 'letter';

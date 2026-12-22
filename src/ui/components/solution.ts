@@ -19,7 +19,7 @@ import { Stepper } from './stepper';
 /** Tabla de un paso (rastreo de un programa, decisiones de un if): celdas con `código` y $LaTeX$. */
 function tableHtml(t: TableSpec): string {
   const cell = (tag: 'th' | 'td', x: string, i: number) => `<${tag}${tag === 'th' ? ' scope="col"' : ''}${i === 0 ? ' class="c0"' : ''}>${rich(x)}</${tag}>`;
-  return `<table>${t.caption ? `<caption>${rich(t.caption)}</caption>` : ''}<thead><tr>${t.head.map((x, i) => cell('th', x, i)).join('')}</tr></thead>`
+  return `<table${t.wrap ? ' class="wrap"' : ''}>${t.caption ? `<caption>${rich(t.caption)}</caption>` : ''}<thead><tr>${t.head.map((x, i) => cell('th', x, i)).join('')}</tr></thead>`
     + `<tbody>${t.rows.map(r => `<tr>${r.map((x, i) => cell('td', x, i)).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
