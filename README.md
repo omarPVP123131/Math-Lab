@@ -1,7 +1,7 @@
 # Math Lab
 
 [![CI](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/omarPVP123131/Math-Lab/actions/workflows/ci.yml)
-![Versión](https://img.shields.io/badge/versión-0.82.0-4f46e5)
+![Versión](https://img.shields.io/badge/versión-0.83.0-4f46e5)
 ![Licencia](https://img.shields.io/badge/licencia-AGPL--3.0-blue)
 [![Sitio](https://img.shields.io/website?url=https%3A%2F%2Fmath-lab-iota.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=sin%20servicio)](https://math-lab-iota.vercel.app)
 
@@ -25,7 +25,7 @@ Materias disponibles (el contenido detallado está en [Contenido](#contenido) y 
 | [Introducción a la programación](#introducción-a-la-programación) | Programar desde cero con pseudocódigo: algoritmos, datos, decisiones, ciclos y subprocesos |
 | [Programación 1](#programación-1) | Leer y escribir programas en C, C++, Java, Python y Rust |
 | [Programación 2](#programación-2) | Estructuras de datos y programación orientada a objetos en los mismos cinco lenguajes |
-| [Programación 3](#programación-3) | Orientación a objetos avanzada (clases abstractas e interfaces, excepciones, genéricos, listas, mapas y conjuntos, patrones de diseño) y estructuras de datos avanzadas (complejidad de algoritmos; después, tablas hash, montículos, grafos y ordenamientos) |
+| [Programación 3](#programación-3) | Orientación a objetos avanzada (clases abstractas e interfaces, excepciones, genéricos, listas, mapas y conjuntos, patrones de diseño) y estructuras de datos avanzadas (complejidad de algoritmos, tablas hash, montículos y grafos; después, ordenamientos avanzados) |
 | [Teoría musical](#teoría-musical) | Lectura, ritmo, intervalos, escalas, acordes, armonía y oído, con pentagrama y sonido |
 
 Además: simulacro de examen, calculadora exacta, graficadora compatible con GeoGebra, formulario y glosario de notación. Es software libre (AGPL-3.0), sin servidor ni anuncios.
@@ -165,6 +165,7 @@ Sigue a Programación 2: primero orientación a objetos avanzada y después estr
 | Complejidad de algoritmos | Contar las operaciones de una función `cuenta(n)` (cuántas veces se ejecuta `cont++`): qué imprime, la fórmula exacta $T(n)$ como polinomio en $n$ y su orden, con ciclos seguidos, anidados, que dependen del externo ($0 + 1 + \dots + (n - 1)$) y tres ciclos; elegir el orden en notación O grande, de $O(1)$ a $O(2^n)$ (ciclos que duplican o parten a la mitad, $i \cdot i \le n$, recursión, $n + n/2 + n/4 + \dots$), con la tabla de cómo crece; y comparar algoritmos: cuánto tarda con más datos, cuántos datos procesa en un tiempo dado y desde qué $n$ uno es mejor que otro. En los cinco lenguajes (C también) |
 | Tablas hash | Qué imprime un programa con una tabla hash en un arreglo (`-1` es una casilla vacía): insertar con sondeo lineal (una colisión, rachas y la vuelta a la casilla 0), buscar contando las casillas revisadas o regresando la casilla, y sondeo cuadrático o doble hash; dónde queda cada clave con encadenamiento, sondeo lineal, cuadrático o doble hash; y el costo: factor de carga, promedio de comparaciones y rehash al primer primo desde $2m$. En los cinco lenguajes (C también) |
 | Montículos y colas de prioridad | Qué imprime un programa con un montículo en un arreglo: insertar subiendo la clave (de mínimos o de máximos), sacar la raíz bajando la última clave y construirlo de abajo hacia arriba; con el arreglo, el padre, los hijos y el nivel de una clave, dónde queda al insertar y al sacar la raíz y cómo queda al construirlo; y el costo: niveles, peor caso al insertar, sacar y construir, e intercambios de heapsort. La solución dibuja el montículo como árbol. En los cinco lenguajes (C también) |
+| Grafos | Qué imprime un programa con la matriz de adyacencia `g` de un grafo: los vecinos de cada vértice en un grafo dirigido, el recorrido en profundidad recursivo, el recorrido en anchura con una cola, las distancias desde un vértice y las componentes conexas; con la lista de aristas o la matriz, los grados (de entrada y de salida), las aristas, lo que ocupan la matriz y las listas, los caminos de dos flechas ($A^2$) y los vértices alcanzables; y la búsqueda: distancias y capas del recorrido en anchura, el lugar y el padre de un vértice en cada recorrido, y Dijkstra con pesos. El grafo se dibuja con o sin flechas, y con sus pesos |
 
 ### Teoría musical
 

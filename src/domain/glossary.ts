@@ -2300,6 +2300,30 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     example: R`Con 100 claves: $\lfloor \log_2 100 \rfloor + 1 = 6 + 1 = 7$ niveles; insertar hace a lo más 6 intercambios.`,
     commands: [R`\log`],
   },
+  {
+    id: 'gf-degree', section: 'graphs', tex: R`\deg(v)`, name: 'Grado de un vértice',
+    meaning: R`En un grafo sin dirección, el grado de $v$ es cuántas aristas lo tocan, es decir, cuántos vecinos tiene. En un grafo dirigido se separan el grado de salida (las flechas que salen de $v$: los 1 de su fila en la matriz) y el de entrada (las que llegan: los 1 de su columna).`,
+    example: R`Con las aristas 0–1, 0–2 y 1–2, $\deg(0) = 2$. Con las flechas 0→1 y 2→1, el vértice 1 tiene grado de entrada 2 y de salida 0.`,
+    commands: [R`\deg`],
+  },
+  {
+    id: 'gf-handshake', section: 'graphs', tex: R`\sum \deg(v) = 2m`, name: 'Suma de los grados',
+    meaning: R`Cada arista suma 1 al grado de cada uno de sus dos extremos, así que la suma de los grados de todos los vértices es el doble del número de aristas $m$ (el lema del apretón de manos). Por eso una matriz de adyacencia sin dirección tiene $2m$ unos.`,
+    example: R`Un triángulo tiene 3 aristas y cada vértice grado 2: $\sum \deg(v) = 2 + 2 + 2 = 6 = 2 \cdot 3$.`,
+    commands: [R`\sum`],
+  },
+  {
+    id: 'gf-matrix', section: 'graphs', tex: R`n \times n`, name: 'Matriz de adyacencia',
+    meaning: R`La matriz de adyacencia de un grafo con $n$ vértices tiene $n \times n$ casillas: la de la fila $i$ y la columna $j$ vale 1 si hay arista (o flecha) de $i$ a $j$. Ocupa $O(n^2)$ aunque haya pocas aristas; las listas de adyacencia guardan solo los vecinos y ocupan $O(n + m)$.`,
+    example: R`Con 7 vértices la matriz tiene $7 \times 7 = 49$ casillas; si hay 8 aristas sin dirección, las listas guardan 16 vecinos.`,
+    commands: [R`\times`],
+  },
+  {
+    id: 'gf-path2', section: 'graphs', tex: R`i \to k \to j`, name: 'Camino de dos flechas',
+    meaning: R`Un camino de $i$ a $j$ que pasa por un vértice intermedio $k$. Hay uno por cada $k$ con $A_{ik} = 1$ y $A_{kj} = 1$, así que su número es la casilla $(A^2)_{ij}$ del cuadrado de la matriz de adyacencia.`,
+    example: R`Con las flechas 0→1, 0→2, 1→3 y 2→3 hay dos caminos $0 \to k \to 3$ (por 1 y por 2): $(A^2)_{03} = 2$.`,
+    commands: [R`\to`],
+  },
   // ── Teoría musical ──────────────────────────────────────────────────────────
   {
     id: 'mu-sharp', section: 'reading', tex: R`\sharp \quad \flat`, name: 'Sostenido y bemol (alteraciones)',

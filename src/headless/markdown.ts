@@ -118,8 +118,9 @@ function arrowLines(a: ArrowsView, indent: string): string[] {
 /** Grafo de una relación descrito en texto: elementos y pares. */
 function graphLines(g: GraphView, indent: string): string[] {
   const set = (xs: string[]) => `{${xs.join(', ')}}`;
-  const out = [`${indent}Grafo de la relación ${g.relation} en ${g.set.name} = ${set(g.set.elements)}${g.caption ? ` — ${g.caption}` : ''}`,
-    `${indent}- Pares (${g.pairs.length}): ${g.pairs.length ? g.pairs.join('; ') : 'ninguno'}`];
+  const title = g.graph ? `Grafo ${g.undirected ? 'no dirigido' : 'dirigido'} ${g.relation} con vértices ${set(g.set.elements)}` : `Grafo de la relación ${g.relation} en ${g.set.name} = ${set(g.set.elements)}`;
+  const out = [`${indent}${title}${g.caption ? ` — ${g.caption}` : ''}`,
+    `${indent}- ${g.graph ? (g.undirected ? 'Aristas' : 'Flechas') : 'Pares'} (${g.pairs.length}): ${g.pairs.length ? g.pairs.join('; ') : 'ninguno'}`];
   if (g.highlightedPairs) out.push(`${indent}- Resaltados: ${g.highlightedPairs.join('; ')}`);
   if (g.highlightedElements) out.push(`${indent}- Elementos resaltados: ${set(g.highlightedElements)}`);
   return out;

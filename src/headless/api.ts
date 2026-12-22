@@ -283,6 +283,9 @@ export interface GraphView {
   highlightedPairs?: string[];
   /** elementos resaltados en la solución (p. ej. una clase) */
   highlightedElements?: string[];
+  /** (0.83.0) un grafo de Programación 3 (no una relación); `undirected`: aristas sin dirección ("0 — 1"); los pesos van en cada par ("0 — 1 (peso 4)") */
+  graph?: true;
+  undirected?: true;
   caption?: string;
 }
 /**
@@ -335,7 +338,9 @@ export function arrowsView(a: ArrowSpec): ArrowsView {
 
 export function graphView(g: GraphSpec): GraphView {
   const it = g.set.items;
-  const out: GraphView = { relation: g.rname, set: { name: g.set.name, elements: [...it] }, pairs: g.edges.map(([i, j]) => `${it[i]} → ${it[j]}`) };
+  const out: GraphView = { relation: g.rname, set: { name: g.set.name, elements: [...it] }, pairs: g.edges.map(([i, j], k) => `${it[i]} ${g.undirected ? '—' : '→'} ${it[j]}${g.weights ? ` (peso ${g.weights[k]})` : ''}`) };
+  if (g.graph) out.graph = true;
+  if (g.undirected) out.undirected = true;
   if (g.markEdges?.length) out.highlightedPairs = g.markEdges.map(([i, j]) => `${it[i]} → ${it[j]}`);
   if (g.markNodes?.length) out.highlightedElements = g.markNodes.map(i => it[i]);
   if (g.caption) out.caption = g.caption;

@@ -23,6 +23,9 @@
 // Montículos (0.82.0): un simulador aparte (subir, bajar por el hijo que gana, sacar la raíz, construir de abajo hacia
 // arriba, heapsort) rehace la salida de pq-trace desde el listado de Python y las respuestas de pq-place y pq-cost desde
 // el enunciado; cada nivel tiene sus casos (de mínimos y de máximos, insertar, sacar, construir, heapsort).
+// Grafos (0.83.0): un simulador aparte (vecinos por fila, DFS recursivo, BFS con cola, distancias, componentes y Dijkstra,
+// todos con los vecinos de menor a mayor) rehace la salida de gf-trace desde el listado de Python y las respuestas de
+// gf-repr y gf-search desde el enunciado; cada nivel tiene sus casos y el grafo dibujado con o sin flechas.
 // Patrones de diseño (0.79.0): estrategia (un atributo que se refiere a un objeto de la interfaz, cambia) y fábrica (una
 // función que regresa un objeto nuevo como la interfaz) en el intérprete y en los cinco listados, y pt-trace, pt-which y
 // pt-errors (el programa con error falla en el intérprete y el bueno no; Python sin los errores de tipos).
@@ -46,6 +49,7 @@ import { cadd, cdel, cfor, chas, cnew, csize, ddel, dfor, dget, dhas, dinc, dnew
 import { _test as _mp } from '../src/domain/prog3/maps';
 import { _test as _pt } from '../src/domain/prog3/patterns';
 import { Rng } from '../src/domain/rng';
+import { _test as _gf } from '../src/domain/prog3/graph';
 import { TypeMismatch } from '../src/domain/programming/lang';
 import { _test as _cx, CLASSES, type Cls } from '../src/domain/prog3/complexity';
 import { _test as _ht } from '../src/domain/prog3/hash';
@@ -58,9 +62,9 @@ const v = (name: string) => ({ k: 'var', name } as const);
 
 // ── La materia ──
 ok(AREA_LABEL.prog3 === 'Programación 3' && AREA_SLUG.prog3 === 'programacion-3', 'nombre y dirección de Programación 3');
-ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns', 'complexity', 'hashing', 'heaps']), 'temas de Programación 3');
+ok(JSON.stringify(AREA_TOPICS.prog3) === JSON.stringify(['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns', 'complexity', 'hashing', 'heaps', 'graphs']), 'temas de Programación 3');
 ok(AREA_UNITS.prog3.flatMap(u => u.topics).join() === AREA_TOPICS.prog3.join(), 'las unidades cubren los temas');
-ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,co-trace,co-final,co-errors,pt-trace,pt-which,pt-errors,cx-count,cx-order,cx-time,ht-trace,ht-place,ht-cost,pq-trace,pq-place,pq-cost', 'tipos de Programación 3 en orden');
+ok(GENERATORS.filter(g => AREA_TOPICS.prog3.includes(g.topic)).map(g => g.id).join() === 'ab-trace,ab-can,ab-errors,ex-trace,ex-catch,ex-errors,gn-trace,gn-type,gn-inst,li-trace,li-final,li-errors,co-trace,co-final,co-errors,pt-trace,pt-which,pt-errors,cx-count,cx-order,cx-time,ht-trace,ht-place,ht-cost,pq-trace,pq-place,pq-cost,gf-trace,gf-repr,gf-search', 'tipos de Programación 3 en orden');
 
 // ── Intérprete ──
 const S = oself('f');
@@ -858,6 +862,140 @@ for (const id of ['cx-count', 'cx-order', 'cx-time']) {
   ok(has('pq-trace/1', ['min-array']) && has('pq-trace/2', ['min-array', 'max-array', 'min-swaps', 'max-swaps']) && has('pq-trace/3', ['min-pop', 'max-pop']) && has('pq-trace/4', ['min-build', 'max-build']), 'pq-trace: los casos de cada nivel', Object.fromEntries(Object.entries(seen).map(([k, v0]) => [k, [...v0]])));
   ok(has('pq-place/1', ['pos']) && has('pq-place/2', ['ins-min', 'ins-max']) && has('pq-place/3', ['pop-min', 'pop-max']) && has('pq-place/4', ['build-min', 'build-max']), 'pq-place: los casos de cada nivel');
   ok(has('pq-cost/1', ['levels', 'max']) && has('pq-cost/2', ['ins', 'pop']) && has('pq-cost/3', ['bottom', 'top']) && has('pq-cost/4', ['hs-build', 'hs-sort']), 'pq-cost: los casos de cada nivel');
+}
+
+// ── Grafos (0.83.0) ──
+{
+  type M = number[][];
+  const nb = (A: M, v: number) => A[v].flatMap((e, j) => (e ? [j] : []));
+  const bfsS = (A: M, s: number) => {
+    const n = A.length, dist = Array(n).fill(-1), par = Array(n).fill(-1), order: number[] = [], q = [s];
+    dist[s] = 0;
+    while (q.length) { const v = q.shift()!; order.push(v); for (const w of nb(A, v)) if (dist[w] < 0) { dist[w] = dist[v] + 1; par[w] = v; q.push(w); } }
+    return { dist, par, order };
+  };
+  const dfsS = (A: M, s: number) => {
+    const seen = Array(A.length).fill(false), par = Array(A.length).fill(-1), order: number[] = [];
+    const go = (v: number) => { seen[v] = true; order.push(v); for (const w of nb(A, v)) if (!seen[w]) { par[w] = v; go(w); } };
+    go(s);
+    return { order, par };
+  };
+  const dijS = (W: (number | null)[][], s: number) => {
+    const n = W.length, d = Array(n).fill(Infinity), prev = Array(n).fill(-1), done = Array(n).fill(false), fixed: number[] = [];
+    d[s] = 0;
+    for (let k = 0; k < n; k++) {
+      let x = -1;
+      for (let i = 0; i < n; i++) if (!done[i] && d[i] < Infinity && (x < 0 || d[i] < d[x])) x = i;
+      if (x < 0) break;
+      done[x] = true; fixed.push(x);
+      for (let y = 0; y < n; y++) { const w = W[x][y]; if (w !== null && d[x] + w < d[y]) { d[y] = d[x] + w; prev[y] = x; } }
+    }
+    return { d, prev, fixed };
+  };
+  const norm = (x: string) => x.replace(/[ \t]+$/gm, '').replace(/\n+$/, '');
+  /** El grafo del enunciado: los vértices, las aristas o flechas (con su peso) o la matriz. */
+  const fromPrompt = (t: string) => {
+    const mm = t.match(/\\begin\{pmatrix\}(.*?)\\end\{pmatrix\}/);
+    if (mm) { const A = mm[1].split('\\\\').map(r => r.split('&').map(x => Number(x.trim()))); return { A, W: A.map(r => r.map(() => null as number | null)), directed: !A.every((r, i) => r.every((e, j) => e === A[j][i])) }; }
+    const n = Number(t.match(/vértices 0 a (\d+)/)![1]) + 1, A: M = Array.from({ length: n }, () => Array(n).fill(0)), W = A.map(r => r.map(() => null as number | null));
+    const directed = /grafo dirigido/.test(t);
+    for (const m of t.matchAll(/(\d+)([–→])(\d+)(?: \((\d+)\))?/g)) {
+      const a = Number(m[1]), b = Number(m[3]), w = m[4] ? Number(m[4]) : null;
+      A[a][b] = 1; W[a][b] = w;
+      if (m[2] === '–') { A[b][a] = 1; W[b][a] = w; }
+    }
+    return { A, W, directed };
+  };
+  const numIn = (x: string, re: RegExp) => { const m = x.match(re); if (!m) throw new Error(`sin ${re} en: ${x}`); return Number(m[1]); };
+
+  {
+    const A = [[0, 1, 1, 0], [1, 0, 0, 1], [1, 0, 0, 1], [0, 1, 1, 0]];
+    ok(_gf.dfs(A, 0).order.join() === '0,1,3,2' && _gf.bfs(A, 0).order.join() === '0,1,2,3' && _gf.bfs(A, 0).dist.join() === '0,1,1,2', 'gf: DFS y BFS de un ciclo');
+    ok(_gf.components([[0, 1, 0], [1, 0, 0], [0, 0, 0]]).join() === '1,1,2', 'gf: componentes');
+    const p = _gf.traceProgram({ A, mode: 'bfs', s: 0 });
+    ok(norm(run(p).out) === '0 1 2 3', 'gf: bfs en el intérprete', run(p).out);
+    const q = _gf.traceProgram({ A, mode: 'dfs', s: 3 });
+    ok(norm(run(q).out) === '3 1 0 2', 'gf: dfs en el intérprete', run(q).out);
+  }
+  const seen: Record<string, Set<string>> = {};
+  const mark = (id: string, d: number, k: string) => { (seen[`${id}/${d}`] ??= new Set()).add(k); };
+  for (const id of ['gf-trace', 'gf-repr', 'gf-search']) for (const d of [1, 2, 3, 4] as Difficulty[]) for (let s = 1; s <= N; s++) {
+    const ex = makeExercise(id, d, s), tag = `${id}/${d}/${s}`, a = ex.answer;
+    ok(ex.steps.length >= 2 && ex.answerTex.length > 0, `${tag}: dos pasos de solución y respuesta`);
+    ok(ex.steps.some(st => st.table), `${tag}: la tabla en la solución`);
+    if (id === 'gf-trace') {
+      ok(ex.code && !ex.code.noC && ex.code.py !== undefined && ex.code.rs !== undefined && ex.code.java !== undefined, `${tag}: el programa en los cinco lenguajes`);
+      for (const lang of ['c', 'cpp', 'java', 'py', 'rs'] as const) ok(!/[^\x00-\x7f]/.test((ex.code?.[lang] ?? '').replace(/[\x01-\x04][0-9]*[\x01-\x04]/g, '')), `${tag}: ${lang} en ASCII`);
+      if (a.kind !== 'output' || !ex.code) { ok(false, `${tag}: salida`); continue; }
+      ok(norm(run(programOf(ex.code)!.prog).out) === norm(a.expected), `${tag}: la salida es la del intérprete`);
+      const py = ex.code.py!.replace(/[\x01-\x04][0-9]*[\x01-\x04]/g, '');
+      const A: M = [...py.match(/^g = \[\n([\s\S]*?)\n\]$/m)![1].matchAll(/\[([\d, ]+)\]/g)].map(m => m[1].split(', ').map(Number));
+      const n = A.length, sym = A.every((r, i) => r.every((e, j) => e === A[j][i]));
+      const mode = /def distancias/.test(py) ? 'dist' : /def bfs/.test(py) ? 'bfs' : /def dfs/.test(py) ? 'dfs' : /def marca/.test(py) ? 'comp' : 'nbrs';
+      const lines: string[] = [];
+      if (mode === 'nbrs') for (let i = 0; i < n; i++) lines.push(`${i}:` + nb(A, i).map(j => ` ${j}`).join(''));
+      if (mode === 'dfs') lines.push(dfsS(A, numIn(py, /^dfs\(g, n, visto, (\d+)\)$/m)).order.join(' '));
+      if (mode === 'bfs') lines.push(bfsS(A, numIn(py, /^bfs\(g, n, (\d+)\)$/m)).order.join(' '));
+      if (mode === 'dist') bfsS(A, numIn(py, /^distancias\(g, n, (\d+), dist\)$/m)).dist.forEach((x, i) => lines.push(`${i}: ${x}`));
+      if (mode === 'comp') {
+        const comp = Array(n).fill(0); let c = 0;
+        for (let v = 0; v < n; v++) if (!comp[v]) { c++; for (const x of dfsS(A, v).order) comp[x] = c; }
+        lines.push(`componentes: ${c}`, comp.join(' '));
+        ok(c >= 2, `${tag}: más de una componente`);
+      }
+      ok(norm(a.expected) === lines.join('\n'), `${tag}: la salida rehecha con el simulador`, { mode, want: lines.join('\n'), got: a.expected });
+      ok((a.traps ?? []).length >= 1 && (a.traps ?? []).every(x => norm(x.expected) !== norm(a.expected)), `${tag}: trampas distintas de la respuesta`);
+      const und = mode !== 'nbrs' && mode !== 'dist';
+      ok(sym === und, `${tag}: la matriz es simétrica solo sin dirección`);
+      const fig = ex.steps.find(st => st.graph)?.graph;
+      ok(!!fig && fig.graph === true && !!fig.undirected === und, `${tag}: el grafo dibujado ${und ? 'sin' : 'con'} flechas`);
+      if (mode === 'dist') ok(bfsS(A, numIn(py, /^distancias\(g, n, (\d+), dist\)$/m)).dist.some(x => x < 0), `${tag}: algún vértice no se alcanza`);
+      ok(mode === (['nbrs', 'dfs', 'bfs'] as const)[d - 1] || (d === 4 && (mode === 'dist' || mode === 'comp')), `${tag}: el caso del nivel`, mode);
+      mark(id, d, mode);
+      continue;
+    }
+    ok(!ex.code, `${tag}: sin programa`);
+    if (a.kind !== 'proof') { ok(false, `${tag}: partes`); continue; }
+    const val = (k: string) => { const p = a.parts.find(x => x.key === k); return p && p.spec.kind === 'number' ? Number(p.spec.value.n) : NaN; };
+    const part = (k: string) => a.parts.find(x => x.key === k)!;
+    for (const p of a.parts) if (p.spec.kind === 'number') { const v0 = p.spec.value; ok((p.spec.traps ?? []).every(x => !x.value.eq(v0)), `${tag}: ninguna trampa es la respuesta`); }
+    const g = fromPrompt(ex.prompt), A = g.A, n = A.length, ones = A.flat().reduce((x, y) => x + y, 0);
+    const keys = a.parts.map(p => p.key).join();
+    if (id === 'gf-repr') {
+      if (d === 1) { const x = numIn(part('grado').title, /de (\d+)/); ok(!g.directed && val('grado') === nb(A, x).length && val('aristas') === ones / 2 && val('suma') === ones, `${tag}: grado, aristas y suma rehechos`); }
+      if (d === 2) { const x = numIn(part('salida').title, /de (\d+)/), y = numIn(part('entrada').title, /de (\d+)/); ok(g.directed && val('salida') === nb(A, x).length && val('entrada') === A.filter(r => r[y]).length && val('unos') === ones, `${tag}: grados de salida y de entrada rehechos`); }
+      if (d === 3) { const x = numIn(part('grado').title, /de (\d+)/); ok(!g.directed && val('aristas') === ones / 2 && val('grado') === nb(A, x).length && val('casillas') === n * n && val('listas') === ones, `${tag}: aristas, grado, casillas y listas rehechos`); }
+      if (d === 4) {
+        const [, x, y] = part('caminos').title.match(/De (\d+) a (\d+)/)!.map(Number), z = numIn(part('alcanza').prompt, /desde (\d+)/);
+        let c2 = 0; for (let k0 = 0; k0 < n; k0++) c2 += A[x][k0] * A[k0][y];
+        ok(g.directed && val('caminos') === c2 && val('alcanza') === bfsS(A, z).dist.filter(t => t > 0).length, `${tag}: caminos de dos flechas y alcanzables rehechos`, { c2 });
+      }
+      mark(id, d, keys);
+      continue;
+    }
+    // gf-search
+    ok(!g.directed && ex.steps.some(st => st.graph?.undirected), `${tag}: grafo sin dirección dibujado`);
+    const s0 = numIn(ex.prompt, /desde (\d+)/);
+    if (d === 1) {
+      const b = bfsS(A, s0), x = numIn(part('dist').prompt, /de \d+ a (\d+)/), L = numIn(part('capa').prompt, /exactamente a (\d+) aristas?/);
+      ok(val('dist') === b.dist[x] && val('capa') === b.dist.filter(t => t === L).length, `${tag}: distancia y capa rehechas`);
+    }
+    if (d === 2 || d === 3) {
+      const r0 = d === 2 ? dfsS(A, s0) : bfsS(A, s0), k0 = numIn(part('k').title, /Lugar (\d+)/), x = numIn(part('padre').title, /de (\d+)/);
+      ok(/(profundidad|anchura)/.exec(ex.prompt)![1] === (d === 2 ? 'profundidad' : 'anchura'), `${tag}: el recorrido del nivel`);
+      ok(val('k') === r0.order[k0 - 1] && val('padre') === r0.par[x], `${tag}: lugar y padre rehechos`, { order: r0.order });
+    }
+    if (d === 4) {
+      const dj = dijS(g.W, s0), x = numIn(part('dist').title, /a (\d+)/);
+      ok(g.W.flat().some(w => w !== null) && val('dist') === dj.d[x] && (!part('prev') || val('prev') === dj.prev[x]) && (!part('orden') || val('orden') === dj.fixed.indexOf(x) + 1), `${tag}: Dijkstra rehecho`, { dj });
+      ok(new Set(dj.d).size === n, `${tag}: distancias distintas`);
+    }
+    mark(id, d, keys);
+  }
+  const has = (k: string, xs: string[]) => xs.every(x => seen[k]?.has(x));
+  ok(has('gf-trace/1', ['nbrs']) && has('gf-trace/2', ['dfs']) && has('gf-trace/3', ['bfs']) && has('gf-trace/4', ['dist', 'comp']), 'gf-trace: los casos de cada nivel', Object.fromEntries(Object.entries(seen).map(([k, v0]) => [k, [...v0]])));
+  ok(has('gf-repr/1', ['grado,aristas,suma']) && has('gf-repr/2', ['salida,entrada,unos']) && has('gf-repr/3', ['aristas,grado,casillas,listas']) && has('gf-repr/4', ['caminos,alcanza']), 'gf-repr: los casos de cada nivel');
+  ok(has('gf-search/1', ['dist,capa']) && has('gf-search/2', ['k,padre']) && has('gf-search/3', ['k,padre']) && has('gf-search/4', ['dist,prev,orden']), 'gf-search: los casos de cada nivel');
 }
 
 console.log(`prog3: ${checks - fails}/${checks} comprobaciones`);

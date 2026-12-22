@@ -16,6 +16,8 @@
 // una clave con sondeo cuadrático (la trampa de la casilla de origen) y el rehash, con las tablas de la solución.
 // Unidad 8 (0.82.0): montículos. Construir de abajo hacia arriba en C (sin nota) con la trampa del ciclo al revés y el
 // árbol en la solución, sacar la raíz (la trampa del hijo izquierdo) y el peor caso al construir.
+// Unidad 9 (0.83.0): grafos. El recorrido en anchura en C (sin nota) con la trampa de marcar al sacar de la cola y el
+// grafo sin flechas en la solución, y Dijkstra con la trampa del camino con menos aristas y los pesos dibujados.
 import { test, expect } from '@playwright/test';
 import { axe, checkButton, feedback, openExercise, typeAnswer } from './helpers';
 import { makeExercise } from '../../src/domain/registry';
@@ -30,7 +32,7 @@ const seedWhere = (t: string, d: number, pred: (e: ReturnType<typeof exOf>) => b
 test('la página de Programación 3 muestra sus temas', async ({ page }) => {
   await page.goto('/#materia/programacion-3');
   await expect(page.locator('.home-title')).toHaveText('Programación 3', { timeout: 20_000 });
-  await expect(page.locator('.topic-card')).toHaveCount(9);
+  await expect(page.locator('.topic-card')).toHaveCount(10);
   await expect(page.locator('.topic-card').first()).toContainText('Clases abstractas e interfaces');
   await expect(page.locator('.topic-card').nth(1)).toContainText('Excepciones');
   await expect(page.locator('.topic-card').nth(2)).toContainText('Genéricos y plantillas');
@@ -40,7 +42,8 @@ test('la página de Programación 3 muestra sus temas', async ({ page }) => {
   await expect(page.locator('.topic-card').nth(6)).toContainText('Complejidad de algoritmos');
   await expect(page.locator('.topic-card').nth(7)).toContainText('Tablas hash');
   await expect(page.locator('.topic-card').nth(8)).toContainText('Montículos y colas de prioridad');
-  await expect(page.locator('.subj-badge')).toHaveText('9 temas · 27 tipos');
+  await expect(page.locator('.topic-card').nth(9)).toContainText('Grafos');
+  await expect(page.locator('.subj-badge')).toHaveText('10 temas · 30 tipos');
   await axe(page);
 });
 
@@ -537,4 +540,56 @@ test('montículos: construir con la trampa del ciclo al revés, sacar la raíz y
   await page.getByRole('button', { name: /Solución/ }).click();
   await page.getByRole('button', { name: 'Mostrar todo' }).click();
   await expect(page.locator('.solution table').first()).toContainText('Bajan como máximo');
+});
+
+test('grafos: BFS con la trampa de marcar al sacar, el grafo sin flechas y Dijkstra con los pesos', async ({ page }) => {
+  const set = (key: string, v: string) => page.locator(`math-field[data-key="${key}"]`).evaluate((mf: HTMLElement & { value: string }, x) => {
+    mf.focus(); mf.value = x; mf.dispatchEvent(new Event('input', { bubbles: true }));
+  }, v);
+  const id = seedWhere('gf-trace', 3, e => e.answer.kind === 'output' && !!e.answer.traps?.some(t => /al formar/.test(t.message)));
+  const a = exOf(id).answer;
+  if (a.kind !== 'output') throw new Error('se esperaba la salida');
+  const trap = a.traps!.find(t => /al formar/.test(t.message))!;
+  await openExercise(page, id);
+  await page.locator('.statement [role=tab][data-lang=c]').first().click();
+  await expect(page.locator('.statement')).toContainText('cola[fin] = w;');
+  await expect(page.locator('.statement .code-note').first()).toBeHidden();
+  const field = page.locator('textarea.output-field');
+  await field.fill(trap.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/wrong/);
+  await expect(feedback(page)).toContainText('ningún vértice entra dos veces');
+  await field.fill(a.expected);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  await expect(page.locator('.solution table').filter({ hasText: 'Sale de la cola' }).first()).toBeVisible();
+  const fig = page.locator('.solution svg.digraph').first();
+  await expect(fig).toBeVisible();
+  await expect(fig).toHaveAttribute('aria-label', /Grafo no dirigido/);
+  await page.evaluate(() => scrollTo(0, 0));
+  await axe(page);
+  // Dijkstra: la trampa del camino con menos aristas.
+  const did = seedWhere('gf-search', 4, e => e.answer.kind === 'proof' && e.answer.parts[0].spec.kind === 'number' && !!e.answer.parts[0].spec.traps?.some(t => /menos aristas/.test(t.message)));
+  const p = exOf(did).answer;
+  if (p.kind !== 'proof') throw new Error('se esperaba respuesta por partes');
+  const [dist, ...rest] = p.parts;
+  if (dist.spec.kind !== 'number') throw new Error('parte inesperada');
+  const hop = dist.spec.traps!.find(t => /menos aristas/.test(t.message))!;
+  await openExercise(page, did);
+  await expect(page.locator('.statement')).toContainText('Dijkstra');
+  await set(dist.key, hop.value.tex());
+  for (const q of rest) await set(q.key, q.answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/partial/);
+  await expect(feedback(page)).toContainText('sumar los pesos');
+  await set(dist.key, dist.answerTex);
+  await checkButton(page).click();
+  await expect(feedback(page)).toHaveClass(/correct/);
+  await page.getByRole('button', { name: /Solución/ }).click();
+  await page.getByRole('button', { name: 'Mostrar todo' }).click();
+  const edges = (exOf(did).prompt.match(/\d+–\d+ \(\d+\)/g) ?? []).length;
+  await expect(page.locator('.solution svg.digraph').first().locator('text.dg-w')).toHaveCount(edges);
+  await expect(page.locator('.solution table').filter({ hasText: 'Se fija' }).first()).toBeVisible();
 });

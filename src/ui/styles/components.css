@@ -207,6 +207,8 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .dg-edge.on { stroke: var(--accent); stroke-width: 2.4; }
 .dg-head { fill: var(--muted); }
 .dg-head.on { fill: var(--accent); }
+.dg-wbg { fill: var(--panel); stroke: var(--v-line); stroke-width: 1; }
+.dg-w { font: 600 11px var(--font); fill: var(--ink); text-anchor: middle; }
 .flow-fig { margin: 0; }
 .flow-fig figcaption { text-align: center; color: var(--muted); font-size: .8rem; }
 .flow-scroll { overflow-x: auto; max-width: 100%; }

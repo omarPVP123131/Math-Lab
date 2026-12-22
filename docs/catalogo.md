@@ -7231,6 +7231,81 @@ Campos de respuesta:
 
 - `main`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
 
+## Grafos
+
+Notación del tema: [glosario](glosario.md#grafos).
+
+| Id | Tipo | Respuesta |
+|---|---|---|
+| `gf-trace` | Rastreo con un grafo | Salida de un programa (texto, línea por línea) |
+| `gf-repr` | Grados, matriz y listas | Varios resultados, por partes |
+| `gf-search` | Recorridos y caminos más cortos | Varios resultados, por partes |
+
+### Rastreo con un grafo (`gf-trace`)
+
+Qué imprime un programa con la matriz de adyacencia de un grafo: los vecinos de cada vértice en un grafo dirigido (básico), el recorrido en profundidad recursivo (normal), el recorrido en anchura con una cola (intermedio), y las distancias con un recorrido en anchura en un grafo dirigido o las componentes conexas (difícil).
+
+**Ejemplo, nivel Básico** — `gf-trace/1/7`
+
+> La matriz `g` guarda un grafo dirigido: `g[i][j]` vale 1 si hay una flecha de `i` a `j`. ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{0:~1~3} \\ \texttt{1:~2} \\ \texttt{2:~0} \\ \texttt{3:~0}\end{array}$ · 3 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gf-trace/4/7`
+
+> La matriz `g` guarda un grafo dirigido (`g[i][j]` vale 1 si hay una flecha de `i` a `j`); `distancias` calcula, con un recorrido en anchura, cuántas flechas hay en el camino más corto desde `s`. ¿Qué imprime el programa?
+
+Respuesta: $\begin{array}{l}\texttt{0:~2} \\ \texttt{1:~3} \\ \texttt{2:~-1} \\ \texttt{3:~0} \\ \texttt{4:~1}\end{array}$ · 4 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `main`: El texto que imprime el programa, con un salto de línea entre líneas (en la línea de comandos se puede escribir \n). Se compara línea por línea: cuentan los espacios entre valores y al inicio de una línea; no cuentan los espacios al final de cada línea ni los saltos de línea del final. Ejemplos: `1 3 6 10`, `A\nfin`.
+
+### Grados, matriz y listas (`gf-repr`)
+
+Grados y número de aristas de un grafo (básico); grados de entrada y de salida de un grafo dirigido (normal); con la matriz de adyacencia, las aristas y lo que ocupan la matriz y las listas de adyacencia (intermedio), y los caminos de dos flechas y los vértices alcanzables (difícil).
+
+**Ejemplo, nivel Básico** — `gf-repr/1/7`
+
+> Un grafo sin dirección tiene los vértices 0 a 4 y las aristas 0–3, 0–4, 1–3, 1–4, 2–3.
+
+Respuesta: $\begin{aligned}&\text{grado de 0: } 2 \\ &\text{aristas: } 5 \\ &\text{suma de grados: } 10\end{aligned}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gf-repr/4/7`
+
+> Esta es la matriz de adyacencia $A$ de un grafo dirigido con los vértices 0 a 5 ($A_{ij} = 1$ si hay una flecha de $i$ a $j$): $A = \begin{pmatrix} 0 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 & 0 & 1 \\ 1 & 0 & 0 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 1 & 0 & 1 \\ 0 & 0 & 1 & 0 & 0 & 0 \end{pmatrix}$.
+
+Respuesta: $\begin{aligned}&\text{de 4 a 2: } 2 \\ &\text{alcanzables: } 4\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `grado`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `aristas`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `suma`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
+### Recorridos y caminos más cortos (`gf-search`)
+
+Recorrer un grafo a mano: distancias con el recorrido en anchura (básico), el orden de visita y el padre en el recorrido en profundidad (normal) y en anchura (intermedio), y el algoritmo de Dijkstra: el peso del camino más corto, el vértice anterior y en qué orden se fija (difícil).
+
+**Ejemplo, nivel Básico** — `gf-search/1/7`
+
+> - Los vecinos se revisan de menor a mayor.
+>
+> Un grafo sin dirección tiene los vértices 0 a 5 y las aristas 0–2, 0–4, 1–2, 1–3, 1–4, 2–5, 4–5. Se recorre en anchura desde 0.
+
+Respuesta: $\begin{aligned}&\text{distancia a 5: } 2 \\ &\text{a distancia 2: } 2\end{aligned}$ · 2 pasos de solución · 2 pistas
+
+**Ejemplo, nivel Difícil** — `gf-search/4/7`
+
+> Un grafo sin dirección tiene los vértices 0 a 4 y las aristas, con su peso entre paréntesis, 0–2 (4), 0–3 (3), 1–2 (5), 1–3 (3), 1–4 (9), 2–4 (3). Se buscan los caminos más cortos desde 4 con el algoritmo de Dijkstra.
+
+Respuesta: $\begin{aligned}&\text{distancia a 1: } 8 \\ &\text{antes de 1: } 2 \\ &\text{orden de 1: } 4\end{aligned}$ · 3 pasos de solución · 2 pistas
+
+Campos de respuesta:
+
+- `dist`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+- `capa`: Un número exacto: entero, fracción (p. ej. -7/2) o decimal con punto (p. ej. 0.25). Los decimales periódicos se escriben como fracción. Ejemplos: `42`, `-7/2`, `\frac{-7}{2}`, `0.25`.
+
 <!-- Área: Teoría musical -->
 
 ## Lectura en claves

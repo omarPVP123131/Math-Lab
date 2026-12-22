@@ -69,10 +69,10 @@ export type ProgrammingTopic = 'expressions' | 'conditionals' | 'loops' | 'routi
 /** Programación 2 (desde 0.60.0). */
 export type Prog2Topic = 'dynmem' | 'linked' | 'stacks' | 'stackapps' | 'reclists' | 'divide' | 'trees' | 'bst' | 'files' | 'binfiles' | 'classes' | 'encapsulation' | 'inheritance' | 'polymorphism';
 /** Programación 3 (desde 0.74.0). */
-export type Prog3Topic = 'abstract' | 'exceptions' | 'generics' | 'lists' | 'maps' | 'patterns' | 'complexity' | 'hashing' | 'heaps';
+export type Prog3Topic = 'abstract' | 'exceptions' | 'generics' | 'lists' | 'maps' | 'patterns' | 'complexity' | 'hashing' | 'heaps' | 'graphs';
 export type MusicTopic = 'reading' | 'rhythm' | 'intervals' | 'scales' | 'keys' | 'chords' | 'harmony' | 'chromatic' | 'counterpoint' | 'figured' | 'form' | 'ear';
 export type Topic = AlgebraTopic | CalculusTopic | GeometryTopic | IntroTopic | ProgrammingTopic | Prog2Topic | Prog3Topic | MusicTopic;
-export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', algorithms: 'Algoritmos', numbers: 'Datos y sistemas numéricos', variables: 'Variables, asignación, entrada y salida', operators: 'Operadores y expresiones', flowcharts: 'Diagramas de flujo', decisions: 'Decisiones', repetition: 'Estructuras de repetición', subprocesses: 'Subprocesos', translate: 'Del pseudocódigo al lenguaje', firstprogs: 'Primeros programas', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', dynmem: 'Memoria dinámica', linked: 'Listas enlazadas', stacks: 'Pilas y colas', stackapps: 'Aplicaciones de pilas y colas', reclists: 'Recursión en listas', divide: 'Divide y vencerás y vuelta atrás', trees: 'Árboles binarios', bst: 'Árboles binarios de búsqueda', files: 'Archivos de texto', binfiles: 'Archivos binarios', classes: 'Clases y objetos', encapsulation: 'Encapsulamiento', inheritance: 'Herencia', polymorphism: 'Polimorfismo', abstract: 'Clases abstractas e interfaces', exceptions: 'Excepciones', generics: 'Genéricos y plantillas', lists: 'Colecciones: listas', maps: 'Colecciones: mapas y conjuntos', patterns: 'Patrones de diseño', complexity: 'Complejidad de algoritmos', hashing: 'Tablas hash', heaps: 'Montículos y colas de prioridad', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', counterpoint: 'Contrapunto por especies', figured: 'Bajo cifrado', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', quadrics: 'Superficies cuádricas', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
+export const TOPIC_LABEL: Record<Topic, string> = { complex: 'Números complejos', sets: 'Álgebra de conjuntos', relations: 'Relaciones de equivalencia', functions: 'Funciones', sequences: 'Progresiones', binomial: 'Teorema del binomio', induction: 'Inducción matemática', polynomials: 'Polinomios', limits: 'Dominio y límites', derivatives: 'Reglas de derivación', applications: 'Aplicaciones de la derivada', integrals: 'Integral definida', techniques: 'Técnicas de integración', algorithms: 'Algoritmos', numbers: 'Datos y sistemas numéricos', variables: 'Variables, asignación, entrada y salida', operators: 'Operadores y expresiones', flowcharts: 'Diagramas de flujo', decisions: 'Decisiones', repetition: 'Estructuras de repetición', subprocesses: 'Subprocesos', translate: 'Del pseudocódigo al lenguaje', firstprogs: 'Primeros programas', expressions: 'Tipos, operadores y expresiones', conditionals: 'Estructuras de decisión', loops: 'Ciclos', routines: 'Funciones y recursión', arrays: 'Arreglos y cadenas', matrices: 'Matrices', pointers: 'Apuntadores y referencias', structs: 'Estructuras y clases', sorting: 'Búsqueda y ordenamiento', writing: 'Escritura de programas', dynmem: 'Memoria dinámica', linked: 'Listas enlazadas', stacks: 'Pilas y colas', stackapps: 'Aplicaciones de pilas y colas', reclists: 'Recursión en listas', divide: 'Divide y vencerás y vuelta atrás', trees: 'Árboles binarios', bst: 'Árboles binarios de búsqueda', files: 'Archivos de texto', binfiles: 'Archivos binarios', classes: 'Clases y objetos', encapsulation: 'Encapsulamiento', inheritance: 'Herencia', polymorphism: 'Polimorfismo', abstract: 'Clases abstractas e interfaces', exceptions: 'Excepciones', generics: 'Genéricos y plantillas', lists: 'Colecciones: listas', maps: 'Colecciones: mapas y conjuntos', patterns: 'Patrones de diseño', complexity: 'Complejidad de algoritmos', hashing: 'Tablas hash', heaps: 'Montículos y colas de prioridad', graphs: 'Grafos', reading: 'Lectura en claves', rhythm: 'Figuras, compases y ritmo', intervals: 'Intervalos', scales: 'Escalas y grados', keys: 'Armaduras y tonalidades', chords: 'Acordes', harmony: 'Armonía diatónica', chromatic: 'Armonía cromática y modulación', counterpoint: 'Contrapunto por especies', figured: 'Bajo cifrado', form: 'Forma y análisis', ear: 'Entrenamiento auditivo', line: 'La recta', circle: 'La circunferencia', parabola: 'La parábola', conics: 'Elipse, hipérbola y ecuación general', vectors: 'Vectores', parametric: 'Ecuaciones paramétricas', line3d: 'Recta en el espacio', plane: 'El plano', quadrics: 'Superficies cuádricas', polar: 'Coordenadas polares', coords3d: 'Coordenadas cilíndricas y esféricas' };
 /** Temas de cada área, en orden de presentación. */
 export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   algebra: ['sets', 'relations', 'functions', 'sequences', 'binomial', 'induction', 'complex', 'polynomials'],
@@ -81,7 +81,7 @@ export const AREA_TOPICS: Record<Area, readonly Topic[]> = {
   intro: ['algorithms', 'numbers', 'variables', 'operators', 'flowcharts', 'decisions', 'repetition', 'subprocesses', 'translate', 'firstprogs'],
   programming: ['expressions', 'conditionals', 'loops', 'routines', 'arrays', 'matrices', 'pointers', 'structs', 'sorting', 'writing'],
   prog2: ['dynmem', 'linked', 'stacks', 'stackapps', 'reclists', 'divide', 'trees', 'bst', 'files', 'binfiles', 'classes', 'encapsulation', 'inheritance', 'polymorphism'],
-  prog3: ['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns', 'complexity', 'hashing', 'heaps'],
+  prog3: ['abstract', 'exceptions', 'generics', 'lists', 'maps', 'patterns', 'complexity', 'hashing', 'heaps', 'graphs'],
   music: ['reading', 'rhythm', 'intervals', 'scales', 'keys', 'chords', 'harmony', 'chromatic', 'counterpoint', 'figured', 'form', 'ear'],
 };
 /**
@@ -136,6 +136,7 @@ export const AREA_UNITS: Record<Area, readonly Unit[]> = {
     { title: 'Complejidad', topics: ['complexity'] },
     { title: 'Tablas hash', topics: ['hashing'] },
     { title: 'Montículos', topics: ['heaps'] },
+    { title: 'Grafos', topics: ['graphs'] },
   ],
   music: [
     { title: 'Lectura y ritmo', topics: ['reading', 'rhythm'] },
@@ -329,6 +330,12 @@ export interface GraphSpec {
   /** vértices resaltados (por ejemplo, una clase de equivalencia) */
   markNodes?: number[];
   caption?: string;
+  /** (0.83.0) un grafo de Programación 3, no una relación: el texto dice «grafo», no «relación» */
+  graph?: true;
+  /** (0.83.0) aristas sin dirección: cada par `[i, j]` se dibuja una vez, como línea sin flecha */
+  undirected?: true;
+  /** (0.83.0) peso de cada arista, en el orden de `edges` */
+  weights?: number[];
 }
 
 /** Diagrama sagital de una función entre dos conjuntos finitos. */

@@ -506,6 +506,12 @@ export const FORMULAS: Record<Topic, readonly Formula[]> = {
     t('Factor de carga', 'α = n / m (claves entre casillas). Con direccionamiento abierto α ≤ 1 y las búsquedas se vuelven lentas cuando se acerca a 1: se agranda (rehash) cuando pasa de un límite, como 0.75.'),
     t('Rehash', 'Se crea una tabla de unas 2m casillas (el primer primo desde 2m) y se vuelven a insertar todas las claves con la nueva h(k): cuesta O(n), pero como pasa pocas veces, insertar sigue costando O(1) en promedio.'),
   ],
+  graphs: [
+    t('Matriz y listas de adyacencia', 'Matriz: g[i][j] = 1 si hay arista (o flecha) de i a j; ocupa n² casillas y dice en O(1) si dos vértices son vecinos. Listas: los vecinos de cada vértice; ocupan O(n + m). Sin dirección, la matriz es simétrica y cada arista aparece en dos listas.'),
+    t('Grados', 'Sin dirección: deg(v) = aristas que tocan a v, y la suma de los grados es 2m. Dirigido: grado de salida (fila) y de entrada (columna); cada suma da m.'),
+    c('Recorridos', 'profundidad (DFS): visitar v; para cada vecino w sin visitar: DFS(w)\nanchura (BFS):     cola = [s]; mientras haya cola: sacar v, visitarlo,\n                   formar a sus vecinos que no han entrado (marcarlos al formarlos)\n// los dos cuestan O(n + m) con listas y O(n^2) con la matriz'),
+    t('Caminos', 'BFS da el camino con menos aristas (las capas son las distancias). Con pesos no negativos, Dijkstra: fijar el vértice no fijado con la distancia más chica y mejorar a sus vecinos con d(v) + peso. (A²)ᵢⱼ cuenta los caminos de dos aristas de i a j.'),
+  ],
   heaps: [
     t('Montículo binario', 'Árbol binario completo (todos los niveles llenos menos quizá el último, que se llena de izquierda a derecha) en el que cada nodo es menor o igual que sus hijos (de mínimos) o mayor o igual (de máximos). La raíz es la clave menor (o la mayor).'),
     c('Posiciones en el arreglo', 'hijo izquierdo de i:  2*i + 1\nhijo derecho de i:    2*i + 2\npadre de i:           (i - 1) / 2   // division entera\nnivel de i:           piso(log2(i + 1))   // la raiz esta en el nivel 0'),

@@ -62,7 +62,7 @@ En el resto del documento se escribe `math-lab` para referirse a cualquiera de e
 
 **Ejercicio.** Se identifica por la terna `tipo/dificultad/semilla`, por ejemplo `c-roots/2/1234`. La generación es determinista: el mismo identificador produce exactamente el mismo enunciado, la misma respuesta y la misma solución en la CLI, en el protocolo y en la web (`https://<su-dominio>/#c-roots/2/1234`).
 
-**Tipos.** 302 tipos en 79 temas de álgebra superior, cálculo, geometría analítica, introducción a la programación, programación 1, 2 y 3 y teoría musical (versión 0.82.0). La lista completa está en el [catálogo](catalogo.md) y se obtiene con `math-lab types`.
+**Tipos.** 305 tipos en 80 temas de álgebra superior, cálculo, geometría analítica, introducción a la programación, programación 1, 2 y 3 y teoría musical (versión 0.83.0). La lista completa está en el [catálogo](catalogo.md) y se obtiene con `math-lab types`.
 
 **Dificultad.** `1` (Básico), `2` (Normal), `3` (Intermedio) o `4` (Difícil). Desde la versión 0.35.0 hay cuatro niveles: los identificadores anteriores con `2` y `3` (entonces Intermedio y Avanzado) hoy corresponden a Normal e Intermedio; para obtener el mismo ejercicio que antes, sume 1 a la dificultad.
 
@@ -362,7 +362,9 @@ Todos los textos están en español. Las fórmulas se expresan en LaTeX: en lín
   display: string | null;        // expresión principal en LaTeX
   figure?: VennView;             // diagrama de Venn del enunciado (s-vread, s-vcount), como en las soluciones
   arrows?: ArrowsView;           // diagrama sagital del enunciado (funciones finitas), como en las soluciones
-  graph?: GraphView;             // grafo dirigido de una relación del enunciado, como en las soluciones
+  graph?: GraphView;             // grafo dirigido de una relación del enunciado, como en las soluciones; desde 0.83.0 también
+                                 // un grafo de Programación 3 (graph: true; undirected: true si sus aristas no tienen dirección,
+                                 // pares "0 — 1"; con pesos, "0 — 1 (peso 4)")
   answer: {
     kind: "complex" | "complexList" | "polar" | "roots" | "setLiteral" | "setExpr" | "regions" | "interval" | "integer" | "number" | "poly" | "sequence" | "choice";
     fields: { key: string; label: string; format: string; examples: string[] }[];
@@ -430,7 +432,7 @@ El enunciado nunca incluye la respuesta. La respuesta solo se obtiene con `exerc
       regions?: { region: string; content: string[] }[];   // elementos o cardinalidades por región
     }[];
     arrows?: ArrowsView;         // diagrama sagital, con los elementos resaltados en highlighted
-    graph?: GraphView;           // grafo de una relación, con pares o elementos resaltados
+    graph?: GraphView;           // grafo de una relación (o de Programación 3), con pares o elementos resaltados
     table?: TableSpec;           // tabla del paso (rastreo de un programa)
     code?: CodeListing;          // programa del paso en c, cpp, java y, si tienen versión, py y rs
                                  // (p. ej. la solución de Escritura de programas)

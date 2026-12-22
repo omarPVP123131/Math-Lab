@@ -6,6 +6,33 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.83.0] — 2026-12-22
+
+**Programación 3, Unidad 9: grafos.** Tres tipos nuevos (305 tipos en 80 temas). Un grafo tiene vértices unidos por aristas, sin dirección, o por flechas, en un grafo dirigido. Los programas lo guardan en una matriz de adyacencia `g` (`g[i][j]` vale 1 si hay arista o flecha de $i$ a $j$), un arreglo de enteros que se pasa a las funciones, así que están en los cinco lenguajes, C incluido. Los vecinos se revisan de menor a mayor. La solución dibuja el grafo, con o sin flechas y con sus pesos.
+
+### Añadido
+
+- Tema *Grafos* (`graphs`), en la unidad *Grafos*, después de *Montículos*.
+- *Rastreo con un grafo* (`gf-trace`): qué imprime un programa con la matriz de adyacencia. Por nivel:
+  - básico: los vecinos de cada vértice de un grafo dirigido (su fila);
+  - normal: el recorrido en profundidad recursivo `dfs(g, n, visto, v)`;
+  - intermedio: el recorrido en anchura `bfs(g, n, s)`, con la cola en un arreglo (`cola`, `ini`, `fin`);
+  - difícil: las distancias desde un vértice con un recorrido en anchura en un grafo dirigido (`-1` si no se llega), o las componentes conexas con `marca`.
+
+  Las trampas son la salida del mismo programa con el error típico: leer la columna en vez de la fila, imprimir al terminar con los vecinos (posorden), marcar al sacar de la cola (un vértice entra dos veces), ignorar la dirección de las flechas, llamar a `marca` sin revisar `comp[v] == 0`, y el otro recorrido. La solución tiene la matriz, el grafo y la tabla del recorrido (las llamadas con su profundidad, o la cola después de cada paso).
+- *Grados, matriz y listas* (`gf-repr`), sin programa:
+  - básico: con la lista de aristas, el grado de un vértice, las aristas y la suma de los grados ($\sum \deg(v) = 2m$);
+  - normal: en un grafo dirigido, los grados de salida y de entrada y los 1 de la matriz;
+  - intermedio: con la matriz, las aristas, un grado, las $n \times n$ casillas y los $2m$ vecinos de las listas de adyacencia;
+  - difícil: en un grafo dirigido, los caminos de dos flechas ($(A^2)_{ij}$, con la tabla de los productos) y cuántos vértices se alcanzan.
+- *Recorridos y caminos más cortos* (`gf-search`), sin programa:
+  - básico: la distancia a un vértice y cuántos quedan en una capa del recorrido en anchura;
+  - normal e intermedio: el vértice que se visita en un lugar y el padre de otro, en profundidad y en anchura;
+  - difícil: Dijkstra en un grafo con pesos (distancias distintas, un solo camino más corto): la distancia, el vértice anterior y en qué lugar se fija; la trampa es el peso del camino con menos aristas.
+- El dibujo de grafos acepta grafos de Programación 3: aristas sin flecha cuando no tienen dirección y el peso de cada arista en una etiqueta a la mitad. La descripción accesible y la vista sin interfaz (`GraphView`, con `graph` y `undirected`; los pesos van en cada par) dicen si el grafo es dirigido.
+- Formulario (4 fórmulas) y glosario (4 entradas) de *Grafos*: grado, suma de los grados, matriz de adyacencia y caminos de dos flechas.
+- Las pruebas tienen un simulador aparte. Rehace la salida de `gf-trace` desde el listado de Python, y las respuestas de `gf-repr` y `gf-search` desde el enunciado. También comprueban que cada nivel tenga sus casos y que el grafo se dibuje con o sin flechas. La verificación con compiladores reales ejecuta los programas de `gf-trace` con gcc, g++ (con AddressSanitizer), Java, Python y rustc.
+
 ## [0.82.0] — 2026-12-21
 
 **Programación 3, Unidad 8: montículos y colas de prioridad.** Tres tipos nuevos (302 tipos en 79 temas). Un montículo binario es un árbol binario completo guardado en un arreglo, nivel por nivel (los hijos de la posición $i$ están en $2i + 1$ y $2i + 2$; su padre, en $\left\lfloor \frac{i - 1}{2} \right\rfloor$). En él, cada clave es menor o igual que sus hijos (de mínimos) o mayor o igual (de máximos), así que la raíz es siempre la menor (o la mayor). Es la cola de prioridad de `priority_queue`, `PriorityQueue`, `heapq` y `BinaryHeap`. Los programas usan un arreglo de enteros, así que están en los cinco lenguajes, C incluido, y la solución dibuja el montículo como árbol.

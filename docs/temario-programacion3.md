@@ -324,12 +324,38 @@ Las pruebas (`tests/prog3.test.ts`) tienen un simulador aparte que rehace la sal
 respuestas de `pq-place` y `pq-cost` desde el enunciado. Los programas de `pq-trace` se compilan y se ejecutan con gcc,
 g++, Java, Python y rustc.
 
+### Unidad 9. Grafos (0.83.0)
+Un grafo tiene vértices (0, 1, 2, …) unidos por aristas, sin dirección, o por flechas, en un grafo dirigido. Los
+programas lo guardan en una matriz de adyacencia `g` (`g[i][j]` vale 1 si hay arista o flecha de $i$ a $j$; un arreglo
+`int[][]` que se pasa a las funciones), así que están en los cinco lenguajes. Los vecinos se revisan de menor a mayor,
+que es el orden en que los recorre el ciclo `for w`. La solución dibuja el grafo, con o sin flechas y con sus pesos.
+
+10. **Grafos** (`graphs`).
+   - *Rastreo con un grafo* (`gf-trace`): qué imprime un programa con la matriz de adyacencia. Los vecinos de cada
+     vértice de un grafo dirigido, leyendo su fila (básico); el recorrido en profundidad recursivo `dfs(g, n, visto, v)`
+     (normal); el recorrido en anchura `bfs(g, n, s)` con una cola en un arreglo (`cola`, `ini`, `fin`) (intermedio), y
+     las distancias desde un vértice con un recorrido en anchura en un grafo dirigido (`-1` si no se llega) o las
+     componentes conexas con `marca` (difícil). Las trampas son la salida del mismo programa con el error típico: leer la
+     columna, imprimir al terminar (posorden), marcar al sacar de la cola (un vértice entra dos veces), ignorar la
+     dirección de las flechas y llamar a `marca` sin revisar `comp[v] == 0`; y el otro recorrido.
+   - *Grados, matriz y listas* (`gf-repr`, sin programa): con la lista de aristas, el grado de un vértice, las aristas y
+     la suma de los grados ($\sum \deg(v) = 2m$) (básico); en un grafo dirigido, los grados de salida y de entrada y los
+     1 de la matriz (normal); con la matriz, las aristas, un grado, las $n \times n$ casillas y los $2m$ vecinos de las
+     listas de adyacencia (intermedio), y en un grafo dirigido, los caminos de dos flechas ($(A^2)_{ij}$) y cuántos
+     vértices se alcanzan (difícil).
+   - *Recorridos y caminos más cortos* (`gf-search`, sin programa): la distancia de un vértice y cuántos quedan en una
+     capa del recorrido en anchura (básico); el vértice que se visita en un lugar y el padre de otro en el recorrido en
+     profundidad (normal) y en anchura (intermedio), y Dijkstra en un grafo con pesos: la distancia, el vértice anterior y
+     en qué lugar se fija (difícil). Las trampas: el otro recorrido, el camino con menos aristas en vez del más ligero.
+
+Las pruebas (`tests/prog3.test.ts`) tienen un simulador aparte que rehace la salida de `gf-trace` desde el listado y las
+respuestas de `gf-repr` y `gf-search` desde el enunciado. Los programas de `gf-trace` se compilan y se ejecutan con gcc,
+g++, Java, Python y rustc.
+
 ### Próximas unidades (orientación a objetos)
 - **Patrón observador:** una lista de objetos de una interfaz a los que se les avisa; necesita listas de referencias a
   objetos, que el intérprete todavía no tiene.
 
 ### Después (estructuras de datos avanzadas)
-- **Grafos:** representación (matriz y listas de adyacencia), recorridos en anchura y en profundidad, caminos más
-  cortos.
 - **Ordenamientos avanzados:** mergesort y quicksort con su complejidad (heapsort ya está en la Unidad 8); ordenamientos
   lineales.

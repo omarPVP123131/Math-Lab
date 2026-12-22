@@ -73,7 +73,8 @@ Cada tema nuevo se publica en una versión propia, con sus generadores, su verif
 | Programación 3, Unidad 6: complejidad de algoritmos (contar operaciones y la fórmula $T(n)$, notación O grande de $O(1)$ a $O(2^n)$, comparar algoritmos con su orden), en los cinco lenguajes | Disponible | 0.80.0 |
 | Programación 3, Unidad 7: tablas hash (función hash, encadenamiento, sondeo lineal, cuadrático y doble hash, factor de carga y rehash), en los cinco lenguajes | Disponible | 0.81.0 |
 | Programación 3, Unidad 8: montículos y colas de prioridad (insertar, sacar la raíz, construir de abajo hacia arriba, niveles, peor caso y heapsort), en los cinco lenguajes | Disponible | 0.82.0 |
-| Programación 3: grafos, ordenamientos avanzados; el patrón observador | Prevista | — |
+| Programación 3, Unidad 9: grafos (matriz y listas de adyacencia, grados, recorridos en profundidad y en anchura, distancias, componentes conexas y Dijkstra), en los cinco lenguajes | Disponible | 0.83.0 |
+| Programación 3: ordenamientos avanzados; el patrón observador | Prevista | — |
 
 ## Cálculo y Geometría
 
@@ -138,7 +139,8 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.80.0 (publicada) | Programación 3, Unidad 6 | Complejidad de algoritmos: contar operaciones (la fórmula exacta $T(n)$, interpolada con el intérprete y comprobada), notación O grande de $O(1)$ a $O(2^n)$ con la tabla de cómo crece, y comparar algoritmos (tiempos con más datos, cuántos datos caben en un tiempo, desde qué $n$ uno es mejor) |
 | 0.81.0 (publicada) | Programación 3, Unidad 7 | Tablas hash: rastreo de un programa con direccionamiento abierto (sondeo lineal, cuadrático y doble hash, buscar), dónde queda cada clave (también con encadenamiento) y el costo: factor de carga, promedio de comparaciones y rehash |
 | 0.82.0 (publicada) | Programación 3, Unidad 8 | Montículos y colas de prioridad: rastreo de un programa (insertar, sacar la raíz, construir de abajo hacia arriba), cómo queda el montículo y su costo: niveles, peor caso y heapsort |
-| Siguiente | Programación 3, estructuras de datos | Grafos (matriz y listas de adyacencia, recorridos en anchura y en profundidad) |
+| 0.83.0 (publicada) | Programación 3, Unidad 9 | Grafos: rastreo de un programa con la matriz de adyacencia (vecinos, DFS recursivo, BFS con cola, distancias y componentes conexas), grados y representación (matriz, listas, caminos de dos flechas) y búsqueda (BFS, DFS y Dijkstra) |
+| Siguiente | Programación 3, estructuras de datos | Ordenamientos avanzados (mergesort y quicksort con su complejidad) |
 
 ### Introducción a la programación
 
@@ -158,7 +160,7 @@ Temario aprobado por el usuario el 14 de diciembre de 2026: los cinco lenguajes 
 
 ### Programación 3
 
-Abierta en 0.74.0 a petición del usuario, para no saturar Programación 2: primero orientación a objetos avanzada (clases abstractas e interfaces, excepciones, genéricos, listas, mapas y conjuntos, ya disponibles; patrones) y después estructuras de datos avanzadas (complejidad, tablas hash y montículos, ya disponibles; grafos, ordenamientos avanzados), en los cinco lenguajes; cuando C o Rust no tienen una construcción, su pestaña lo explica. Detalle en el [temario de Programación 3](temario-programacion3.md).
+Abierta en 0.74.0 a petición del usuario, para no saturar Programación 2: primero orientación a objetos avanzada (clases abstractas e interfaces, excepciones, genéricos, listas, mapas y conjuntos, ya disponibles; patrones) y después estructuras de datos avanzadas (complejidad, tablas hash, montículos y grafos, ya disponibles; ordenamientos avanzados), en los cinco lenguajes; cuando C o Rust no tienen una construcción, su pestaña lo explica. Detalle en el [temario de Programación 3](temario-programacion3.md).
 
 | Unidad | Temas | Versión |
 |---|---|---|
