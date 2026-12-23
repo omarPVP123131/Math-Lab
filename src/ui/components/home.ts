@@ -128,6 +128,26 @@ export function HomeView(store: Store, ctl: Controller): HTMLElement {
       h('button', { type: 'button', class: 'btn primary', onclick: () => ctl.selectType(g.id), html: `<span>Continuar</span>${icon('arrowRight', 16)}` }));
   }
 
+  /**
+   * Primeros pasos (0.88.0): quien llega por primera vez no sabía por dónde empezar. Se ve en el inicio
+   * hasta resolver o intentar el primer ejercicio, o hasta cerrarla.
+   */
+  function guideCard(): HTMLElement | null {
+    if (store.get().stats.history.length || storage.guideClosed()) return null;
+    const step = (n: number, t: string, d: string) => h('li', { class: 'guide-step' },
+      h('span', { class: 'guide-n', 'aria-hidden': 'true' }, String(n)),
+      h('span', { class: 'guide-txt' }, h('strong', {}, t), h('span', {}, d)));
+    const sec = h('section', { class: 'guide', 'aria-labelledby': 'guide-t' },
+      h('h3', { class: 'guide-title', id: 'guide-t' }, 'Cómo se usa, en tres pasos'),
+      h('ol', { class: 'guide-steps' },
+        step(1, 'Elige una materia', 'En las tarjetas de aquí abajo. Cada materia muestra sus temas por unidad.'),
+        step(2, 'Elige un tema y pulsa «Empezar»', 'Se abre un ejercicio nuevo. La lista de temas y ejercicios queda en el panel «Temas».'),
+        step(3, 'Responde y pulsa «Verificar»', '«Pista» ayuda poco a poco, «Solución» muestra los pasos y «Siguiente» trae otro ejercicio.')),
+      h('div', { class: 'guide-foot' },
+        h('button', { type: 'button', class: 'btn guide-close', onclick: () => { storage.closeGuide(); sec.remove(); }, html: `${icon('check', 16)}<span>Entendido</span>` })));
+    return sec;
+  }
+
   /** Acceso al simulacro de examen (o al que está en curso). */
   function examCard(area?: Area): HTMLElement {
     const run = storage.loadExam();
@@ -175,7 +195,13 @@ export function HomeView(store: Store, ctl: Controller): HTMLElement {
       ? (areaAvailable(v.area) ? 'Elige un tema para empezar, o un tipo de ejercicio concreto.' : AREA_BLURB[v.area])
       : 'Ejercicios generados al momento, con verificación exacta, pistas graduales y soluciones paso a paso.'));
     el.appendChild(head);
-    if (!single) { el.appendChild(picker()); const c = continueCard(); if (c) el.appendChild(c); el.appendChild(examCard()); el.appendChild(calcCard()); }
+    if (!single) {
+      // 0.88.0: «Continuar» (o la guía, la primera vez) va antes de las materias; en el teléfono quedaba
+      // debajo de ocho tarjetas.
+      const first = continueCard() ?? guideCard();
+      if (first) el.appendChild(first);
+      el.appendChild(picker()); el.appendChild(examCard()); el.appendChild(calcCard());
+    }
     else {
       // 0.87.0: primero los temas (lo que pide «Elige un tema») y después el simulacro y los instrumentos;
       // un simulacro en curso de esta materia sigue arriba, para retomarlo.

@@ -6,6 +6,27 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.88.0] — 2026-12-22
+
+**Interfaz: navegación.** Segunda de tres versiones de mejoras de la interfaz (la siguiente, apariencia). Se trata de saber por dónde empezar y de llegar más rápido a lo que se busca. Sin tipos nuevos (311 tipos en 82 temas).
+
+### Añadido
+
+- **Primeros pasos en el inicio.** Quien llegaba por primera vez veía ocho materias y ninguna indicación. Ahora, antes de las materias, *Cómo se usa, en tres pasos*: elegir una materia, elegir un tema y pulsar «Empezar», responder y pulsar «Verificar» (con lo que hacen «Pista», «Solución» y «Siguiente»). *Entendido* la cierra para siempre; también desaparece sola tras el primer ejercicio.
+- **Botón «Temas».** En pantallas angostas, el panel de temas y ejercicios se abría con un ☰ sin texto; ahora el botón dice «Temas». En pantallas de menos de 480 px, el indicador de progreso deja el icono de la gráfica para que quepa (sigue diciendo «N resueltos»); en las de 360 px o menos, los botones de la barra quedan un poco más juntos (en 320 px faltaban 2 px).
+
+### Cambiado
+
+- **«Continuar donde te quedaste» va primero.** Estaba después de las ocho tarjetas de materia; en un teléfono, a cuatro pantallas de distancia.
+- **Panel de temas sin materia.** En el inicio (y en la calculadora y la graficadora), sin ejercicios hechos, el panel mostraba los temas de Álgebra superior sin que nadie la hubiera elegido. Ahora dice «Elige una materia para ver aquí sus temas y ejercicios». Con ejercicios hechos, sigue mostrando la materia del último.
+- **El buscador encuentra también por materia** («teoría musical», «cálculo»), además de por tipo y por tema, y solo muestra las materias con coincidencias; antes, las demás dejaban un hueco vacío antes de los resultados.
+- **Progreso por materia.** El panel de progreso tenía una sola tabla con los 311 tipos. Ahora hay una sección plegable por materia, con su resumen a la vista («1 de 53 tipos resueltos · 25 % de precisión»); se abren solas la materia actual y las que tienen ejercicios intentados.
+- **Ruta del ejercicio en el teléfono.** «Álgebra superior › Relaciones de equivalencia» se partía en dos columnas, con cada nombre en dos renglones; ahora sigue el renglón y pasa entera al siguiente.
+
+### Pruebas
+
+- Prueba de extremo a extremo nueva, en escritorio y en teléfono: la guía aparece la primera vez, antes de las materias, y *Entendido* la cierra también tras recargar; el panel sin materia no muestra tipos; el botón «Temas» (con su nombre accesible de siempre); tras un ejercicio, «Continuar» va antes de las materias; la búsqueda por materia; nada se sale a lo ancho. La de progreso comprueba las secciones por materia (abierta la actual, cerrada Teoría musical) y su resumen. La de accesibilidad del inicio cubre la guía (el gris del texto se oscureció un poco para llegar a 4.5:1 sobre el fondo lila).
+
 ## [0.87.0] — 2026-12-22
 
 **Interfaz: lo que confundía.** Primera de tres versiones de mejoras de la interfaz (la siguiente, navegación; después, apariencia). Se recorrió la aplicación en escritorio y en un teléfono, pantalla por pantalla, y se corrigió lo que no se entendía a la primera. Sin tipos nuevos (311 tipos en 82 temas).

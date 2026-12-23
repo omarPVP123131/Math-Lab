@@ -1,9 +1,10 @@
-// Diálogo de progreso: resumen, tipos para repasar, desglose por tipo, historial reciente y
+// Diálogo de progreso: resumen, tipos para repasar, desglose por materia y tipo, historial reciente y
 // exportación o importación del progreso a un archivo.
 import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
 import { infoById, infoByTopic } from '../../domain/catalog';
-import { DIFFICULTY_LABEL, TOPIC_LABEL, TOPIC_ORDER } from '../../domain/types';
+import { AREA_LABEL, AREA_ORDER, AREA_TOPICS, DIFFICULTY_LABEL, TOPIC_LABEL, areaAvailable, type Area } from '../../domain/types';
+import { currentArea } from './header';
 import { accuracy, type HistoryEntry } from '../../domain/practice';
 import { exportProgress, parseProgress, progressFileName, reviewCandidates } from '../../domain/progress';
 import { clear, h } from '../dom';
@@ -26,7 +27,9 @@ function relTime(t: number): string {
 
 export function ProgressDialog(store: Store, ctl: Controller): { el: HTMLDialogElement; open(): void } {
   const summary = h('div', { class: 'pg-summary' });
-  const table = h('tbody', {});
+  const byArea = h('div', { class: 'pg-areas' });
+  /** Materias abiertas o cerradas a mano (se respeta mientras el diálogo sigue en la página). */
+  const userOpen = new Map<Area, boolean>();
   const history = h('ol', { class: 'pg-history' });
   const reset = h('button', { class: 'btn danger sm', type: 'button' }, 'Reiniciar estadísticas');
   reset.addEventListener('click', () => {
@@ -71,10 +74,7 @@ export function ProgressDialog(store: Store, ctl: Controller): { el: HTMLDialogE
     summary,
     review,
     h('div', { class: 'help-grid pg-grid' },
-      h('section', {}, h('h3', {}, 'Por tipo de ejercicio'),
-        h('table', { class: 'pg-table' },
-          h('thead', {}, h('tr', {}, h('th', {}, 'Tipo'), h('th', {}, 'Resueltos'), h('th', { class: 'pg-bar-h' }, 'Precisión'), h('th', { class: 'num pg-hints' }, 'Pistas'))),
-          table)),
+      h('section', {}, h('h3', {}, 'Por materia y tipo de ejercicio'), byArea),
       h('section', {}, h('h3', {}, 'Historial reciente'), history)),
     h('div', { class: 'help-foot' },
       h('p', { class: 'muted' }, 'Los datos se guardan únicamente en este navegador. Para llevarlos a otro equipo o a la terminal, expórtelos e impórtelos allí.'),
@@ -90,17 +90,39 @@ export function ProgressDialog(store: Store, ctl: Controller): { el: HTMLDialogE
       <div><b>${accuracy(stats)}&nbsp;%</b><span>precisión</span></div>
       <div><b>${stats.streak}</b><span>racha actual</span></div>
       <div><b>${stats.best}</b><span>mejor racha</span></div>`;
-    clear(table);
-    let topic = '';
-    for (const g of TOPIC_ORDER.flatMap(t => infoByTopic(t))) {
-      if (g.topic !== topic) { topic = g.topic; table.appendChild(h('tr', { class: 'pg-topic' }, h('td', { colspan: 4 }, TOPIC_LABEL[g.topic]))); }
-      const t = stats.perType[g.id] ?? { a: 0, s: 0 };
-      const pct = accuracy(t);
-      table.appendChild(h('tr', {},
-        h('td', {}, h('button', { class: 'linkish', type: 'button', onclick: () => { el.close(); ctl.selectType(g.id); } }, g.title)),
-        h('td', { class: 'num' }, t.a ? `${t.s} / ${t.a}` : '—'),
-        h('td', { class: 'pg-bar-c' }, t.a ? h('div', { class: 'pg-bar-w', title: `${pct} %` }, h('div', { class: 'pg-bar', html: `<i style="width:${pct}%"></i>` }), h('span', {}, `${pct}%`)) : ''),
-        h('td', { class: 'num pg-hints' }, t.h ? String(t.h) : '—')));
+    // 0.88.0: una sección plegable por materia (antes, una sola tabla con los 311 tipos). Abiertas: la
+    // materia actual y las que ya tienen ejercicios intentados; el resto, cerradas, con su resumen a la vista.
+    clear(byArea);
+    const cur = currentArea(store.get());
+    for (const area of AREA_ORDER) {
+      if (!areaAvailable(area)) continue;
+      const gens = AREA_TOPICS[area].flatMap(t => infoByTopic(t));
+      const tried = gens.filter(g => (stats.perType[g.id]?.a ?? 0) > 0);
+      const done = gens.filter(g => (stats.perType[g.id]?.s ?? 0) > 0).length;
+      const tot = tried.reduce((acc, g) => { const t = stats.perType[g.id]!; return { a: acc.a + t.a, s: acc.s + t.s }; }, { a: 0, s: 0 });
+      const body = h('tbody', {});
+      let topic = '';
+      for (const g of gens) {
+        if (g.topic !== topic) { topic = g.topic; body.appendChild(h('tr', { class: 'pg-topic' }, h('td', { colspan: 4 }, TOPIC_LABEL[g.topic]))); }
+        const t = stats.perType[g.id] ?? { a: 0, s: 0 };
+        const pct = accuracy(t);
+        body.appendChild(h('tr', {},
+          h('td', {}, h('button', { class: 'linkish', type: 'button', onclick: () => { el.close(); ctl.selectType(g.id); } }, g.title)),
+          h('td', { class: 'num' }, t.a ? `${t.s} / ${t.a}` : '—'),
+          h('td', { class: 'pg-bar-c' }, t.a ? h('div', { class: 'pg-bar-w', title: `${pct} %` }, h('div', { class: 'pg-bar', html: `<i style="width:${pct}%"></i>` }), h('span', {}, `${pct}%`)) : ''),
+          h('td', { class: 'num pg-hints' }, t.h ? String(t.h) : '—')));
+      }
+      const det = h('details', { class: 'pg-area', 'data-area': area },
+        h('summary', {},
+          h('span', { class: 'pg-area-name' }, AREA_LABEL[area]),
+          h('span', { class: 'pg-area-meta' }, `${done} de ${gens.length} tipos resueltos${tot.a ? ` · ${accuracy(tot)} % de precisión` : ''}`),
+          h('span', { class: 'pg-area-chev', 'aria-hidden': 'true', html: icon('chevronDown', 16) })),
+        h('table', { class: 'pg-table' },
+          h('thead', {}, h('tr', {}, h('th', {}, 'Tipo'), h('th', {}, 'Resueltos'), h('th', { class: 'pg-bar-h' }, 'Precisión'), h('th', { class: 'num pg-hints' }, 'Pistas'))),
+          body)) as HTMLDetailsElement;
+      det.open = userOpen.get(area) ?? (area === cur || tried.length > 0);
+      det.addEventListener('toggle', () => userOpen.set(area, det.open));
+      byArea.appendChild(det);
     }
     clear(review);
     const items = reviewCandidates(stats);
@@ -128,5 +150,5 @@ export function ProgressDialog(store: Store, ctl: Controller): { el: HTMLDialogE
     }
   };
   store.on(['stats'], () => { if (el.open) render(); });
-  return { el, open: () => { render(); el.showModal(); } };
+  return { el, open: () => { userOpen.clear(); render(); el.showModal(); } };
 }

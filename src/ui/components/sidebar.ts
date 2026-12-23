@@ -38,7 +38,7 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
   nav.appendChild(calcLink);
 
   // ---- búsqueda ----
-  const search = h('input', { type: 'search', class: 'side-search', placeholder: 'Buscar ejercicio', 'aria-label': 'Buscar tipo de ejercicio', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
+  const search = h('input', { type: 'search', class: 'side-search', placeholder: 'Buscar ejercicio, tema o materia', 'aria-label': 'Buscar tipo de ejercicio', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
   nav.appendChild(h('label', { class: 'search-box', html: icon('search', 16) }, search));
 
   // ---- práctica mixta ----
@@ -106,7 +106,7 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
       const count = h('span', { class: 'grp-count' });
       const list = h('ul', { class: 'type-list' });
       for (const g of gens) {
-        list.appendChild(h('li', { 'data-search': fold(`${g.title} ${g.description} ${TOPIC_LABEL[topic]}`) },
+        list.appendChild(h('li', { 'data-search': fold(`${g.title} ${g.description} ${TOPIC_LABEL[topic]} ${AREA_LABEL[area]}`) },
           h('button', { class: 'type', type: 'button', 'data-id': g.id, title: g.description, onclick: () => ctl.selectType(g.id) },
             h('span', { class: 't' }, g.title),
             h('span', { class: 'badge', 'data-badge': g.id }))));
@@ -124,6 +124,9 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
   }
   const empty = h('p', { class: 'side-empty', hidden: true }, 'No hay ejercicios que coincidan.');
   nav.appendChild(empty);
+  // 0.88.0: sin materia (inicio, calculadora…) y sin ejercicios hechos, la lista no muestra Álgebra «porque sí».
+  const pick = h('p', { class: 'side-pick', hidden: true }, 'Elige una materia para ver aquí sus temas y ejercicios.');
+  nav.insertBefore(pick, areaNav.nextSibling);
 
   search.addEventListener('input', () => {
     const q = fold(search.value.trim());
@@ -143,17 +146,19 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
   });
 
   /** Materia cuya lista se muestra: la de la página o del ejercicio; en el inicio, la del último ejercicio. */
-  const listArea = (): Area => {
+  const listArea = (): Area | null => {
     const s = store.get();
     const last = s.stats.history[0] && infoById(s.stats.history[0].type)?.topic;
-    return currentArea(s) ?? (last ? areaOf(last) : 'algebra');
+    return currentArea(s) ?? (last ? areaOf(last) : null);
   };
   /** Sin búsqueda, solo la materia actual (en el cajón, con su encabezado oculto: lo indica el selector); al buscar, todas. */
   function showAreas() {
     const searching = !!search.value.trim();
     const cur = listArea();
     nav.classList.toggle('searching', searching);
-    for (const [a, block] of areaBlocks) block.hidden = !searching && a !== cur;
+    // Al buscar, solo las materias con coincidencias (las vacías dejaban un hueco antes de los resultados).
+    for (const [a, block] of areaBlocks) block.hidden = searching ? AREA_TOPICS[a].every(t => groups.get(t)?.hidden ?? true) : a !== cur;
+    pick.hidden = searching || cur !== null;
     for (const [a, link] of areaLinks) {
       const on = a === cur;
       link.classList.toggle('active', on);

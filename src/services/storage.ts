@@ -27,6 +27,8 @@ const defaultPrefs = (): Prefs => ({ theme: 'auto', keyboard: false, difficulty:
 
 /** Marca de que los niveles guardados ya están en la escala de cuatro (desde 0.35.0). */
 export const LEVELS_KEY = 'math-lab:levels';
+/** Guía de primeros pasos del inicio ya cerrada (0.88.0). */
+export const GUIDE_KEY = 'math-lab:guide:v1';
 
 /**
  * Hasta 0.34.0 había tres niveles (Básico, Intermedio, Avanzado), que ahora son Normal, Intermedio y Difícil
@@ -141,6 +143,9 @@ export const storage = {
     } catch { return null; }
   },
   saveGraph: (g: { lines: string[]; dim?: 2 | 3 }) => write(STORAGE_KEYS.graph, g),
+  /** ¿Ya se cerró la guía de primeros pasos? */
+  guideClosed: (): boolean => { try { return localStorage.getItem(GUIDE_KEY) === '1'; } catch { return false; } },
+  closeGuide: () => { try { localStorage.setItem(GUIDE_KEY, '1'); } catch { /* sin acceso: vuelve a mostrarse */ } },
   addExamRecord: (r: ExamRecord): ExamRecord[] => {
     const list = [r, ...storage.loadExamHistory().filter(x => !(x.key === r.key && x.at === r.at))].slice(0, EXAM_HISTORY_LIMIT);
     write(STORAGE_KEYS.exams, list);

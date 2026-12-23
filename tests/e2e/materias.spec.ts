@@ -168,3 +168,46 @@ test('lo que confundía (0.87.0): herramientas con nombre, símbolos que caben y
   await expect(page.locator('.side .grp-ic:visible').first()).toBeVisible();
   expect(await tooWide('.side .grp-ic')).toEqual([]);
 });
+
+test('navegación (0.88.0): primeros pasos, «Continuar» antes de las materias, panel sin materia y botón «Temas»', async ({ page }, info) => {
+  const movil = info.project.name === 'movil';
+  await page.goto('/');
+  await expect(home(page)).toBeVisible({ timeout: 20_000 });
+  // La primera vez: la guía de tres pasos, antes de las tarjetas de materia.
+  const guide = page.getByRole('region', { name: 'Cómo se usa, en tres pasos' });
+  await expect(guide.getByRole('listitem')).toHaveCount(3);
+  expect(await page.evaluate(() => !!(document.querySelector('.guide')!.compareDocumentPosition(document.querySelector('.subject-picker')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  // Sin materia ni ejercicios hechos, el panel no muestra los temas de Álgebra «porque sí».
+  if (movil) {
+    const menu = page.locator('.menu-btn');
+    await expect(menu).toHaveText('Temas');
+    await expect(menu).toHaveAccessibleName('Temas y ejercicios');
+    await menu.click();
+  }
+  await expect(page.locator('.side-pick')).toBeVisible();
+  await expect(page.locator('.side .type:visible')).toHaveCount(0);
+  if (movil) await page.keyboard.press('Escape');
+  // «Entendido» la cierra y no vuelve.
+  await guide.getByRole('button', { name: 'Entendido' }).click();
+  await expect(guide).toHaveCount(0);
+  await page.reload();
+  await expect(home(page)).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.guide')).toHaveCount(0);
+  // Con un ejercicio hecho: «Continuar» va primero y el panel muestra esa materia.
+  await openExercise(page, 'c-div/2/1');
+  await page.getByRole('button', { name: /^Solución/ }).click();
+  await expect(page.locator('.solution-slot')).not.toBeEmpty();
+  await page.locator('.brand-link').click();
+  await expect(home(page)).toBeVisible();
+  expect(await page.evaluate(() => !!(document.querySelector('.continue')!.compareDocumentPosition(document.querySelector('.subject-picker')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  await expect(page.locator('.side-pick')).toBeHidden();
+  // El buscador encuentra también por materia, y solo muestra las materias con coincidencias.
+  if (movil) await page.locator('.menu-btn').click();
+  await page.getByRole('searchbox', { name: 'Buscar tipo de ejercicio' }).fill('teoria musical');
+  await expect(page.locator('.side-block:visible')).toHaveCount(1);
+  await expect(page.locator('.side-block[data-area="music"] .type:visible').first()).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Buscar tipo de ejercicio' }).fill('');
+  if (movil) await page.keyboard.press('Escape');
+  // Nada se sale de la pantalla a lo ancho (la barra superior con «Temas» incluida).
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});

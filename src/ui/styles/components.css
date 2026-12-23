@@ -35,7 +35,7 @@
 /* ── Encabezado del ejercicio ───────────────────────────────────────────── */
 .ex-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
 .ex-heading { min-width: 0; flex: 1 1 320px; }
-.ex-topic { margin: 0 0 .15rem; display: flex; align-items: center; gap: .35rem; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); }
+.ex-topic { margin: 0 0 .15rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .35rem; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); }
 .ex-title { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; text-wrap: balance; }
 .ex-desc { margin: .25rem 0 0; color: var(--muted); font-size: .92rem; }
 .ex-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; flex: 0 1 auto; max-width: 100%; }
@@ -303,6 +303,19 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .sp-meta { font-size: .8rem; color: var(--muted); }
 .sp-card.soon .sp-meta { color: var(--accent); font-weight: 600; }
 .sp-go { color: var(--muted); display: inline-flex; }
+/* Primeros pasos en el inicio (0.88.0). */
+.guide { padding: 1rem 1.25rem 1.15rem; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: var(--radius); background: var(--accent-soft); }
+.guide-title { margin: 0 0 .7rem; font-size: 1.05rem; }
+.guide-foot { display: flex; justify-content: flex-end; margin-top: .8rem; }
+.guide-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.guide-step { display: flex; gap: .6rem; align-items: flex-start; }
+.guide-n { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: .9rem; }
+/* Sobre el fondo lila, el gris de --muted no llega a 4.5:1: se mezcla con la tinta. */
+.guide-txt { display: flex; flex-direction: column; gap: .15rem; font-size: .9rem; color: color-mix(in srgb, var(--muted) 70%, var(--ink)); line-height: 1.4; }
+.guide-txt strong { color: var(--ink); font-size: .95rem; }
+@media (max-width: 760px) { .guide-steps { grid-template-columns: minmax(0, 1fr); gap: .6rem; } }
+.side-pick { margin: 0; padding: .6rem .75rem; border: 1px dashed var(--line-2); border-radius: 10px; font-size: .88rem; color: var(--muted); }
+.side-pick[hidden] { display: none; }
 .continue { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1rem 1.25rem; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: var(--radius); background: var(--accent-soft); }
 .cont-kicker { margin: 0; font-size: .75rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--accent); }
 .cont-title { margin: .15rem 0 0; font-size: 1.1rem; font-weight: 700; }
@@ -393,6 +406,15 @@ p.help-foot { display: block; margin-top: 1rem; font-size: .8rem; }
 .pg-grid { grid-template-columns: 1.2fr 1fr; }
 .pg-table th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: .3rem .4rem; border-bottom: 1px solid var(--line); }
 .pg-table td.num { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+.pg-areas { display: flex; flex-direction: column; gap: .4rem; }
+.pg-area { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel); }
+.pg-area > summary { cursor: pointer; list-style: none; display: flex; align-items: center; flex-wrap: wrap; gap: .15rem .6rem; min-height: 44px; padding: .45rem .7rem; }
+.pg-area > summary::-webkit-details-marker { display: none; }
+.pg-area-name { flex: 1; font-weight: 700; }
+.pg-area-meta { order: 3; flex-basis: 100%; font-size: .8rem; color: var(--muted); }
+.pg-area-chev { display: inline-grid; color: var(--muted); transition: transform .15s; }
+.pg-area[open] .pg-area-chev { transform: rotate(180deg); }
+.pg-area > .pg-table { margin: 0 .5rem .5rem; width: calc(100% - 1rem); }
 .pg-topic td { font-size: .72rem; font-weight: 700; color: var(--accent); padding-top: .8rem !important; border-bottom: none !important; }
 .pg-bar-c { width: 34%; }
 .pg-bar-w { display: flex; align-items: center; gap: .5rem; }

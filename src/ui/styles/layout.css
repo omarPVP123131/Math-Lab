@@ -40,7 +40,9 @@
 @media (max-width: 960px) {
   .layout { grid-template-columns: minmax(0, 1fr); padding: 1rem 1rem 0; }
   .main { margin: 0 auto; }
-  .menu-btn { display: inline-grid; }
+  /* 0.88.0: el botón dice «Temas»; solo con ☰ no se sabía que ahí estaban los temas y los ejercicios. */
+  .menu-btn { display: inline-flex; align-items: center; gap: .35rem; }
+  .top .menu-btn { width: auto; padding: 0 .65rem 0 .5rem; font-size: .9rem; font-weight: 600; }
   /* align-self: stretch: con align-self: start (regla de escritorio) los navegadores actuales ajustan
      la altura de un elemento fijo a su contenido y el cajón no se podía desplazar. */
   .side { position: fixed; z-index: 40; top: 0; left: 0; bottom: 0; align-self: stretch; height: 100vh; height: 100dvh; width: min(340px, 88vw); max-height: none; scrollbar-width: auto; -webkit-overflow-scrolling: touch; padding: 0 1rem max(1.5rem, env(safe-area-inset-bottom)); padding-left: max(1rem, env(safe-area-inset-left)); background: var(--panel); border-right: 1px solid var(--line); transform: translateX(-102%); transition: transform .22s ease, visibility 0s linear .22s, content-visibility 0s linear .22s; transition-behavior: allow-discrete; visibility: hidden; content-visibility: hidden; box-shadow: var(--shadow); }
@@ -60,18 +62,24 @@
   /* Cabecera ligera: botones sin borde, con fondo solo al pulsarlos. */
   .top .icon-btn, .top .progress-chip { border-color: transparent; background: transparent; }
   .top .icon-btn:hover, .top .progress-chip:hover, .top .icon-btn:active, .top .progress-chip:active { background: var(--panel-2); border-color: var(--line); }
-  .top .menu-btn { margin-left: -.35rem; }
+  .top .menu-btn { margin-left: -.35rem; padding: 0 .5rem 0 .4rem; }
   .layout { padding: .75rem .75rem 0; }
 }
 @media (max-width: 360px) {
   .brand-name { font-size: 1rem; }
   .top-actions { gap: .25rem; }
+  /* Con «Temas» junto al ☰ (0.88.0), en 320 px faltaban 2 px: menos aire entre los botones. */
+  .top { gap: .3rem; }
+  .brand { gap: .3rem; }
+  .top .menu-btn { gap: .25rem; padding: 0 .4rem 0 .3rem; }
 }
 @media (max-width: 380px) { .pc-word { display: none; } }
 /* Con cuatro botones en la barra (progreso, tema, ayuda, cerrar sesión) y «N resueltos», el nombre no cabe: queda el logotipo. */
 @media (max-width: 480px) {
   /* Sin el nombre, el enlace del logotipo conserva un objetivo táctil de 44 px. */
   .brand-link { min-width: 44px; justify-content: center; }
+  /* 0.88.0: con «Temas» junto al ☰, el icono de la gráfica del progreso sobra (el texto ya dice «N resueltos»). */
+  .progress-chip > svg { display: none; }
   /* Oculto solo a la vista: sigue siendo el título (h1) de la página para los lectores de pantalla. */
   .brand-name { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 }

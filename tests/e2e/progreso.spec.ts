@@ -33,7 +33,11 @@ test('muestra los tipos para repasar y abre uno', async ({ page }) => {
   const items = review.getByRole('listitem');
   await expect(items).toHaveCount(3);
   await expect(items.first()).toContainText('25 % de precisión (1 de 4) · 3 pistas');
-  await expect(dialog(page).locator('.pg-table')).toContainText('Pistas');
+  // 0.88.0: por materia, plegable; abierta la actual (y las que tienen intentos), cerradas las demás.
+  await expect(dialog(page).locator('.pg-area[open] .pg-table').first()).toContainText('Pistas');
+  await expect(dialog(page).locator('.pg-area[data-area="algebra"]')).toHaveAttribute('open', '');
+  await expect(dialog(page).locator('.pg-area[data-area="music"]')).not.toHaveAttribute('open');
+  await expect(dialog(page).locator('.pg-area[data-area="algebra"] summary')).toContainText(/\d+ de 53 tipos resueltos · \d+ % de precisión/);
   expect(await axe(page)).toEqual([]);
   await items.first().getByRole('button', { name: /^Practicar / }).click();
   await expect(dialog(page)).toBeHidden();
