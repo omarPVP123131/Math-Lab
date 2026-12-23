@@ -6,6 +6,27 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.87.0] — 2026-12-22
+
+**Interfaz: lo que confundía.** Primera de tres versiones de mejoras de la interfaz (la siguiente, navegación; después, apariencia). Se recorrió la aplicación en escritorio y en un teléfono, pantalla por pantalla, y se corrigió lo que no se entendía a la primera. Sin tipos nuevos (311 tipos en 82 temas).
+
+### Cambiado
+
+- **Herramientas del ejercicio con nombre.** Los cuatro botones junto a la dificultad mostraban solo un icono (un libro, una Σ, una calculadora, una flecha) y su nombre aparecía solo al pasar el ratón, que en un teléfono no existe. Ahora dicen *Notación*, *Fórmulas*, *Calculadora* y *Compartir*; en el teléfono, el nombre va debajo del icono y los cuatro ocupan su propio renglón. El nombre accesible no cambia.
+- **Símbolos que caben.** En el inicio, los recuadros de Programación 2 y 3 mostraban «p->s» e «inte» (el texto era más ancho que el recuadro); ahora son `p->` y ⟨T⟩. En el panel de temas, 25 símbolos se encimaban con el nombre del tema («throw», «v.add», «virtual», «G = (V, E)»…): la columna es más ancha y el código va en letra un poco menor. En la página de cada materia, el recuadro del tema crece con su símbolo. *Clases abstractas e interfaces* cambia «= 0» por `impl`; *Grafos*, *Superficies cuádricas* y *Coordenadas cilíndricas y esféricas*, por símbolos más cortos.
+- **Un nombre por materia.** La barra superior decía «Prog. 1», el panel de temas «Programación» y el inicio «Programación 1». Ahora el panel usa las mismas abreviaturas que la barra superior («Prog. 1/2/3», «Intro.») en una cuadrícula de 4 × 2, y en todas partes la materia es «Programación 1» (también en los selectores de la calculadora y del formulario).
+- **Un solo selector de materia en escritorio.** En pantallas anchas había dos a la vista (las pestañas de la barra superior y las del panel). El panel ya no repite el selector y, en su lugar, dice de qué materia es la lista («Teoría musical»). En el teléfono, donde la barra superior no tiene pestañas, el selector sigue en el panel.
+- **Cerrar sesión.** El icono era una flecha que entraba por una puerta, el de «iniciar sesión»; ahora sale.
+- **Progreso en el teléfono.** La barra superior mostraba un icono de gráfica, una llama y un número, sin decir qué contaban; ahora dice «N resueltos» (en pantallas de menos de 380 px, solo el número). En pantallas de menos de 480 px el nombre «Math Lab» se oculta a la vista para dejar sitio; el logotipo sigue llevando al inicio, con un objetivo táctil de 44 px.
+- **Página de una materia.** Decía «Elige un tema para empezar», pero lo primero era la invitación al simulacro; ahora los temas van primero y el simulacro (y, en Teoría musical, el piano) después. Un simulacro en curso de esa materia sigue arriba, para retomarlo. En el teléfono, «Unidad 1» y «1 tema · 3 tipos» ya no se parten en dos renglones.
+- **Nombres de las notas.** El selector «Do | C» de Teoría musical dice «Notas».
+- **Pie de página.** Decía «verificados con aritmética exacta» también en Programación y en Teoría musical; ahora dice «comprobados automáticamente».
+
+### Pruebas
+
+- Prueba de extremo a extremo nueva, en escritorio y en teléfono: las herramientas muestran su nombre, nada se sale a lo ancho, los temas van antes del simulacro y ningún símbolo (inicio, página de materia y panel de temas) es más ancho que su recuadro. La del panel lateral comprueba el selector en el teléfono y el nombre de la materia en escritorio.
+- Las pruebas que hacen clic en un dibujo (el pentagrama de respuesta, el diagrama de Venn) lo llevan antes a la vista: en Teoría musical, el renglón de las herramientas baja el pentagrama y en 800 px de alto quedaba debajo de la pantalla.
+
 ## [0.86.0] — 2026-12-22
 
 **Pendientes.** Sin tipos nuevos (311 tipos en 82 temas). Se cierran los pendientes que eran defectos; los demás se revisaron y son decisiones de diseño (ver abajo).

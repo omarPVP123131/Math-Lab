@@ -54,7 +54,8 @@
   .top { padding: 0 .75rem; padding-left: max(.75rem, env(safe-area-inset-left)); padding-right: max(.75rem, env(safe-area-inset-right)); gap: .5rem; }
   .brand { gap: .5rem; }
   .logo { width: 32px; height: 32px; }
-  .pc-main, .pc-sep, .pc-acc { display: none; }
+  /* 0.87.0: en el teléfono se ve «N resueltos» (antes solo una llama y un número, sin decir qué contaban). */
+  .pc-sep, .pc-streak, .pc-acc { display: none; }
   .progress-chip { padding: 0 .6rem; gap: .35rem; }
   /* Cabecera ligera: botones sin borde, con fondo solo al pulsarlos. */
   .top .icon-btn, .top .progress-chip { border-color: transparent; background: transparent; }
@@ -66,8 +67,11 @@
   .brand-name { font-size: 1rem; }
   .top-actions { gap: .25rem; }
 }
-/* Con cuatro botones en la barra (progreso, tema, ayuda, cerrar sesión) el nombre no cabe: queda el logotipo. */
-@media (max-width: 400px) {
+@media (max-width: 380px) { .pc-word { display: none; } }
+/* Con cuatro botones en la barra (progreso, tema, ayuda, cerrar sesión) y «N resueltos», el nombre no cabe: queda el logotipo. */
+@media (max-width: 480px) {
+  /* Sin el nombre, el enlace del logotipo conserva un objetivo táctil de 44 px. */
+  .brand-link { min-width: 44px; justify-content: center; }
   /* Oculto solo a la vista: sigue siendo el título (h1) de la página para los lectores de pantalla. */
   .brand-name { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 }

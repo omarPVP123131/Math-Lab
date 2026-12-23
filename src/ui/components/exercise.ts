@@ -44,10 +44,12 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Dificultad' });
   DIFFICULTIES.forEach(d => seg.appendChild(
     h('button', { type: 'button', 'aria-pressed': 'false', 'data-d': d, title: `${DIFFICULTY_LABEL[d]}: ${DIFFICULTY_HINT[d]} (Alt+${d})`, onclick: () => ctl.selectDifficulty(d) }, DIFFICULTY_LABEL[d])));
-  const notation = h('button', { class: 'icon-btn', type: 'button', title: 'Notación y abreviaturas (Alt+G)', 'aria-label': 'Notación y abreviaturas', 'aria-haspopup': 'dialog', onclick: openNotation, html: icon('book') });
-  const calcBtn = h('button', { class: 'icon-btn', type: 'button', title: 'Calculadora (Alt+C)', 'aria-label': 'Calculadora', 'aria-haspopup': 'dialog', onclick: openCalculator, html: icon('calc') });
-  const fmBtn = h('button', { class: 'icon-btn', type: 'button', title: 'Formulario del tema (Alt+F)', 'aria-label': 'Formulario del tema', 'aria-haspopup': 'dialog', onclick: openFormulario, html: icon('sigma') });
-  const share = h('button', { class: 'icon-btn', type: 'button', html: icon('share') });
+  // Herramientas con su nombre a la vista (0.87.0): solo con el icono no se adivinaba qué hacía cada una.
+  const toolHtml = (ic: Parameters<typeof icon>[0], label: string) => `${icon(ic)}<span class="tool-l" aria-hidden="true">${label}</span>`;
+  const notation = h('button', { class: 'icon-btn tool-btn', type: 'button', title: 'Notación y abreviaturas (Alt+G)', 'aria-label': 'Notación y abreviaturas', 'aria-haspopup': 'dialog', onclick: openNotation, html: toolHtml('book', 'Notación') });
+  const calcBtn = h('button', { class: 'icon-btn tool-btn', type: 'button', title: 'Calculadora (Alt+C)', 'aria-label': 'Calculadora', 'aria-haspopup': 'dialog', onclick: openCalculator, html: toolHtml('calc', 'Calculadora') });
+  const fmBtn = h('button', { class: 'icon-btn tool-btn', type: 'button', title: 'Formulario del tema (Alt+F)', 'aria-label': 'Formulario del tema', 'aria-haspopup': 'dialog', onclick: openFormulario, html: toolHtml('sigma', 'Fórmulas') });
+  const share = h('button', { class: 'icon-btn tool-btn', type: 'button', html: toolHtml('share', 'Compartir') });
   share.addEventListener('click', async () => {
     const ex = store.get().exercise; if (!ex) return;
     const url = shareUrl({ type: ex.type, difficulty: ex.difficulty, seed: ex.seed });
@@ -58,10 +60,10 @@ export function ExercisePanel(store: Store, ctl: Controller, openNotation: () =>
   });
   // Nombres de las notas (solo en Teoría musical): Do, Re, Mi… o C, D, E…
   const noteBtns = (['latin', 'letter'] as const).map(st => h('button', { type: 'button', 'aria-pressed': 'false', 'data-st': st, title: st === 'latin' ? 'Nombres latinos: Do, Re, Mi…' : 'Nombres con letras: C, D, E…', onclick: () => ctl.setNotes(st) }, st === 'latin' ? 'Do' : 'C'));
-  const noteSeg = h('div', { class: 'seg note-seg', role: 'group', 'aria-label': 'Nombres de las notas', hidden: true }, ...noteBtns);
+  const noteSeg = h('div', { class: 'seg note-seg', role: 'group', 'aria-label': 'Nombres de las notas', hidden: true }, h('span', { class: 'seg-cap', 'aria-hidden': 'true' }, 'Notas'), ...noteBtns);
   const head = h('div', { class: 'ex-head' },
     h('div', { class: 'ex-heading' }, topicLbl, title, desc),
-    h('div', { class: 'ex-tools' }, seg, noteSeg, notation, fmBtn, calcBtn, share));
+    h('div', { class: 'ex-tools' }, seg, noteSeg, h('div', { class: 'ex-acts' }, notation, fmBtn, calcBtn, share)));
 
   // ---- tarjeta ----
   // Con renglones de pseudocódigo (given.lines) es la lista entera la que se desplaza; si no, cada dato.

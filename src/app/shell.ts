@@ -146,7 +146,7 @@ export async function startApp(root: HTMLElement, prefs: Prefs): Promise<void> {
     h('div', { class: 'layout' },
       ...side,
       h('main', { class: 'main', id: 'main', tabindex: -1 }, home, examSlot, grapherSlot, insSlot, calcSlot, panel.el,
-        h('footer', { class: 'foot' }, 'Ejercicios generados y verificados con aritmética exacta, directamente en su navegador.'))),
+        h('footer', { class: 'foot' }, 'Ejercicios generados al momento y comprobados automáticamente, directamente en su navegador.'))),
   );
   // El teclado en pantalla (unos 400 nodos y una fórmula KaTeX por tecla) solo se construye ya si
   // estaba abierto; si no, en cuanto se pide.

@@ -11,6 +11,17 @@ import { AREA_LABEL, AREA_ORDER, AREA_SHORT, areaAvailable, areaOf, type Area } 
 import { viewHash } from '../../services/router';
 
 /** Materia de la página o del ejercicio actual (ninguna en el inicio). */
+/**
+ * Texto de la pestaña de una materia, igual en el encabezado y en el panel lateral (0.87.0): «Prog. 1/2/3» a la
+ * vista y el nombre completo para el lector de pantalla; con `compact`, «Intro.» en lugar de «Introducción».
+ */
+export function areaTabText(a: Area, compact = false): (Node | string)[] {
+  const short = AREA_SHORT[a];
+  const prog = /^Programación( \d)$/.exec(short);
+  const seen = prog ? `Prog.${prog[1]}` : compact && a === 'intro' ? 'Intro.' : null;
+  return seen ? [h('span', { 'aria-hidden': 'true' }, seen), h('span', { class: 'sr-only' }, short)] : [short];
+}
+
 export function currentArea(s: ReturnType<Store['get']>): Area | null {
   if (s.view) {
     const v = s.view;
@@ -43,10 +54,7 @@ export function Header(store: Store, ctl: Controller, openHelp: () => void, open
   for (const a of AREA_ORDER) {
     // Con ocho materias (0.74.0), «Programación 1/2/3» se ven como «Prog. 1/2/3» para que quepan en la barra; el
     // nombre accesible sigue siendo el completo (lo que falta va oculto a la vista, no al lector de pantalla).
-    const prog = /^Programación( \d)?$/.exec(AREA_SHORT[a]);
-    const num = prog ? prog[1] ?? ' 1' : '';
-    const text = prog ? [h('span', { 'aria-hidden': 'true' }, `Prog.${num}`), h('span', { class: 'sr-only' }, `Programación${num}`)] : [AREA_SHORT[a]];
-    const link = h('a', { href: viewHash({ kind: 'area', area: a }), class: areaAvailable(a) ? '' : 'soon', title: AREA_LABEL[a] }, ...text) as HTMLAnchorElement;
+    const link = h('a', { href: viewHash({ kind: 'area', area: a }), class: areaAvailable(a) ? '' : 'soon', title: AREA_LABEL[a] }, ...areaTabText(a)) as HTMLAnchorElement;
     if (!areaAvailable(a)) link.appendChild(h('span', { class: 'soon-dot', title: 'Próximamente' }, 'pronto'));
     subjectLinks.set(a, link);
     subjects.appendChild(link);
@@ -74,7 +82,7 @@ export function Header(store: Store, ctl: Controller, openHelp: () => void, open
   const render = () => {
     const { stats, prefs } = store.get();
     const pct = accuracy(stats);
-    chip.innerHTML = `${icon('chart', 16)}<span class="pc-main"><b>${stats.solved}</b> resueltos</span><span class="pc-sep" aria-hidden="true"></span><span class="pc-streak" title="Racha actual">${icon('flame', 15)}<b>${stats.streak}</b></span><span class="pc-acc">${pct}&nbsp;%</span>`;
+    chip.innerHTML = `${icon('chart', 16)}<span class="pc-main"><b>${stats.solved}</b><span class="pc-word"> resueltos</span></span><span class="pc-sep" aria-hidden="true"></span><span class="pc-streak" title="Racha actual">${icon('flame', 15)}<b>${stats.streak}</b></span><span class="pc-acc">${pct}&nbsp;%</span>`;
     chip.setAttribute('aria-label', `Progreso: ${stats.solved} resueltos, racha ${stats.streak}, precisión ${pct} %. Abrir progreso e historial`);
     themeBtn.innerHTML = icon(THEME_ICON[prefs.theme]);
     themeBtn.title = THEME_LABEL[prefs.theme];

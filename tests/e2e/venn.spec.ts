@@ -37,6 +37,7 @@ test('sombrear con un clic en el diagrama', async ({ page, isMobile }) => {
   await openExercise(page, 's-vshade/2/1');
   // Centro de la región «solo en A» del diagrama de dos conjuntos (coordenadas del dibujo: 88, 112).
   const svg = page.locator('.vi-diagram svg');
+  await svg.scrollIntoViewIfNeeded();
   const bb = (await svg.boundingBox())!;
   await page.mouse.click(bb.x + (88 / 300) * bb.width, bb.y + (112 / 210) * bb.height);
   await expect(page.getByRole('checkbox', { name: 'Solo en A', exact: true })).toBeChecked();

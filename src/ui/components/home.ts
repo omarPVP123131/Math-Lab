@@ -15,7 +15,7 @@ import { icon } from '../icons';
 import { TOPIC_ICON } from '../topic-icons';
 
 /** Símbolo de cada materia (LaTeX). */
-const AREA_ICON: Record<Area, string> = { algebra: 'x^n', calculus: '\\int', geometry: '\\triangle', intro: '\\texttt{01}', programming: '\\texttt{\\{\\,\\}}', prog2: '\\texttt{p->sig}', prog3: '\\texttt{interface}', music: '\\sharp' };
+const AREA_ICON: Record<Area, string> = { algebra: 'x^n', calculus: '\\int', geometry: '\\triangle', intro: '\\texttt{01}', programming: '\\texttt{\\{\\,\\}}', prog2: '\\texttt{p->}', prog3: '\\langle T \\rangle', music: '\\sharp' };
 
 export function HomeView(store: Store, ctl: Controller): HTMLElement {
   const el = h('div', { class: 'home', hidden: true });
@@ -134,7 +134,7 @@ export function HomeView(store: Store, ctl: Controller): HTMLElement {
     const live = run && run.finishedAt === null && (!area || run.config.area === area) ? run : null;
     const left = live && live.deadline !== null ? Math.max(0, live.deadline - Date.now()) : null;
     const answered = live ? live.answers.filter(Boolean).length : 0;
-    return h('section', { class: 'exam-cta', 'aria-labelledby': 'exam-cta-t' },
+    return h('section', { class: 'exam-cta', 'aria-labelledby': 'exam-cta-t', ...(live ? { 'data-live': '' } : {}) },
       h('span', { class: 'exam-cta-ic', 'aria-hidden': 'true', html: icon('clipboard', 22) }),
       h('div', { class: 'exam-cta-txt' },
         h('h3', { class: 'cont-kicker', id: 'exam-cta-t' }, live ? 'Simulacro en curso' : area ? `Simulacro de examen de ${AREA_LABEL[area]}` : 'Simulacro de examen'),
@@ -176,9 +176,16 @@ export function HomeView(store: Store, ctl: Controller): HTMLElement {
       : 'Ejercicios generados al momento, con verificación exacta, pistas graduales y soluciones paso a paso.'));
     el.appendChild(head);
     if (!single) { el.appendChild(picker()); const c = continueCard(); if (c) el.appendChild(c); el.appendChild(examCard()); el.appendChild(calcCard()); }
-    else if (areaAvailable(v.area)) el.appendChild(examCard(v.area));
-    if (single && v.area === 'music') el.appendChild(instrumentsCard());
-    if (single) el.appendChild(subject(v.area, true));
+    else {
+      // 0.87.0: primero los temas (lo que pide «Elige un tema») y después el simulacro y los instrumentos;
+      // un simulacro en curso de esta materia sigue arriba, para retomarlo.
+      const exam = areaAvailable(v.area) ? examCard(v.area) : null;
+      const live = !!exam?.hasAttribute('data-live');
+      if (exam && live) el.appendChild(exam);
+      el.appendChild(subject(v.area, true));
+      if (exam && !live) el.appendChild(exam);
+      if (v.area === 'music') el.appendChild(instrumentsCard());
+    }
     document.title = single ? `${AREA_LABEL[v.area]} · Math Lab` : 'Math Lab · Practica matemáticas, programación y música';
     return heading;
   }

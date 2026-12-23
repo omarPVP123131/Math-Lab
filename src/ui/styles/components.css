@@ -15,8 +15,10 @@
 .grp > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .45rem; min-height: 40px; padding: .4rem .5rem; border-radius: 8px; font-size: .95rem; font-weight: 700; color: var(--ink); user-select: none; }
 .grp > summary::-webkit-details-marker { display: none; }
 .grp > summary:hover { background: var(--panel-2); }
-.grp-ic { flex: none; width: 1.7rem; text-align: center; color: var(--accent); text-transform: none; white-space: nowrap; }
+/* 0.87.0: columna más ancha y código en letra menor; antes «throw», «v.add» o «virtual» se encimaban con el nombre del tema. */
+.grp-ic { flex: none; width: 2.6rem; text-align: center; color: var(--accent); text-transform: none; white-space: nowrap; overflow: hidden; }
 .grp-ic .katex { font-size: .9em; }
+.grp-ic .katex .texttt { font-size: .82em; }
 .grp-t { flex: 1; }
 .grp-count { font-size: .72rem; font-weight: 600; letter-spacing: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .grp-chev { display: grid; transition: transform .15s; }
@@ -36,7 +38,12 @@
 .ex-topic { margin: 0 0 .15rem; display: flex; align-items: center; gap: .35rem; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); }
 .ex-title { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; text-wrap: balance; }
 .ex-desc { margin: .25rem 0 0; color: var(--muted); font-size: .92rem; }
-.ex-tools { display: flex; align-items: center; gap: .5rem; flex: none; }
+.ex-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; flex: 0 1 auto; max-width: 100%; }
+/* Herramientas con nombre (0.87.0): icono y palabra; en pantallas estrechas, la palabra debajo del icono. */
+.ex-acts { display: flex; gap: .4rem; }
+.icon-btn.tool-btn { width: auto; display: inline-flex; align-items: center; gap: .3rem; padding: 0 .55rem; font-size: .85rem; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.tool-btn .ic-svg { flex: none; color: var(--muted); }
+.tool-btn:hover .ic-svg { color: var(--accent); }
 .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
 .seg button { cursor: pointer; border: none; border-radius: 9px; min-height: 34px; padding: .35rem .85rem; background: transparent; color: var(--ink); font-size: .9rem; touch-action: manipulation; }
 .seg button:hover:not(.active) { background: var(--panel-2); }
@@ -313,7 +320,8 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .topic-card { display: flex; flex-direction: column; gap: .75rem; padding: 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .topic-card:hover { border-color: var(--line-2); }
 .tc-head { display: flex; gap: .75rem; align-items: center; }
-.tc-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: 1rem; }
+.tc-ic { flex: none; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 .4rem; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: 1rem; white-space: nowrap; }
+.tc-ic .katex .texttt { font-size: .82em; }
 .tc-txt { min-width: 0; }
 .tc-title { margin: 0; font-size: 1rem; }
 .tc-meta { margin: .1rem 0 0; font-size: .82rem; color: var(--muted); }
@@ -515,6 +523,10 @@ p.help-foot { display: block; margin-top: 1rem; font-size: .8rem; }
 @media (max-width: 560px) {
   .ex-tools { flex-wrap: wrap; justify-content: flex-end; }
   .ex-tools .seg { flex-basis: 100%; }
+  .ex-tools .note-seg { flex: none; flex-basis: auto; }
+  .ex-acts { flex: 1 1 100%; min-width: 0; }
+  .ex-tools:has(.note-seg:not([hidden])) { justify-content: flex-start; }
+  .icon-btn.tool-btn { flex: 1 1 0; min-width: 0; height: auto; min-height: 48px; flex-direction: column; justify-content: center; gap: .1rem; padding: .3rem .2rem; font-size: .72rem; font-weight: 600; }
 }
 
 /* Campo mientras se descarga el editor y campo de texto plano si no está disponible. */
@@ -705,17 +717,26 @@ textarea.code-input:focus { outline: 2px solid var(--focus); outline-offset: -2p
 .np-tip { margin: 0 0 .25rem; font-size: .8rem; color: var(--muted); }
 .exr-notes .staff-scroll { padding: 0; }
 .note-seg button { min-width: 2.6rem; }
+.seg-cap { align-self: center; padding: 0 .35rem 0 .5rem; color: var(--muted); font-size: .78rem; font-weight: 600; }
 @media print { .audio-player, .notes-pad { display: none; } }
 
 /* ── Panel lateral: selector de materia y unidades ───────────────────────── */
-.side-areas { display: flex; flex-wrap: wrap; gap: .3rem; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); }
-.side-areas a { flex: 1 1 auto; text-align: center; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; padding: 0 .55rem; border-radius: 9px; color: var(--muted); font-size: .82rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.side-areas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); }
+.side-areas a { text-align: center; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; padding: 0 .15rem; border-radius: 9px; color: var(--muted); font-size: .8rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .side-areas a:hover { color: var(--ink); background: var(--panel); }
 .side-areas a.active { background: var(--panel); color: var(--accent); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
 .side-areas a.soon { opacity: .6; }
 .side-block { display: flex; flex-direction: column; gap: .9rem; }
 .side-block[hidden] { display: none; }
-.side:not(.searching) .side-block .side-area:not(.soon) { display: none; }
+/* 0.87.0: en escritorio la materia se cambia en el encabezado; el panel ya no repite el selector y dice de qué
+   materia es la lista. En el cajón (pantallas estrechas, sin pestañas en el encabezado) queda el selector. */
+@media (min-width: 961px) {
+  .side-areas { display: none; }
+  .side:not(.searching) .side-block .side-area { margin: .3rem 0 -.4rem; font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--ink); }
+}
+@media (max-width: 960px) {
+  .side:not(.searching) .side-block .side-area:not(.soon) { display: none; }
+}
 .side-unit { margin: .35rem 0 -.55rem; padding: 0 .5rem; font-size: .7rem; font-weight: 600; letter-spacing: .04em; color: var(--muted); border-top: 1px solid var(--line); padding-top: .65rem; }
 .side-block .side-unit:first-of-type { border-top: none; padding-top: 0; }
 .side-unit[hidden] { display: none; }
@@ -723,9 +744,10 @@ textarea.code-input:focus { outline: 2px solid var(--focus); outline-offset: -2p
 /* ── Página de materia: unidades ─────────────────────────────────────────── */
 .unit { margin-top: 1.4rem; }
 .unit-head { display: flex; align-items: baseline; gap: .6rem; margin: 0 0 .7rem; }
-.unit-n { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.unit-n { flex: none; white-space: nowrap; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 .unit-title { margin: 0; font-size: 1.05rem; }
-.unit-meta { color: var(--muted); font-size: .85rem; margin-left: auto; }
+.unit-meta { flex: none; white-space: nowrap; color: var(--muted); font-size: .85rem; margin-left: auto; }
+@media (max-width: 480px) { .unit-head { flex-wrap: wrap; row-gap: .1rem; } .unit-title { flex: 1 1 60%; } }
 .sp-card .sp-bar { display: block; height: 4px; border-radius: 99px; background: var(--line); margin-top: .45rem; overflow: hidden; }
 .sp-card .sp-bar > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
 .sp-blurb { display: block; color: var(--muted); font-size: .82rem; margin-top: .2rem; line-height: 1.35; }

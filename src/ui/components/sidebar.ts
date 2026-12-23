@@ -5,8 +5,8 @@
 import type { Store } from '../../app/store';
 import type { Controller } from '../../app/controller';
 import { infoById, infoByTopic } from '../../domain/catalog';
-import { AREA_LABEL, AREA_ORDER, AREA_SHORT, AREA_TOPICS, AREA_UNITS, TOPIC_LABEL, areaAvailable, areaOf, type Area, type Topic } from '../../domain/types';
-import { currentArea } from './header';
+import { AREA_LABEL, AREA_ORDER, AREA_TOPICS, AREA_UNITS, TOPIC_LABEL, areaAvailable, areaOf, type Area, type Topic } from '../../domain/types';
+import { areaTabText, currentArea } from './header';
 import { viewHash } from '../../services/router';
 import { TOPIC_ICON } from '../topic-icons';
 import { h } from '../dom';
@@ -62,7 +62,7 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
   const areaLinks = new Map<Area, HTMLAnchorElement>();
   const areaNav = h('nav', { class: 'side-areas', 'aria-label': 'Materia de la lista' });
   for (const a of AREA_ORDER) {
-    const link = h('a', { href: viewHash({ kind: 'area', area: a }), class: areaAvailable(a) ? '' : 'soon', title: AREA_LABEL[a] }, AREA_SHORT[a]) as HTMLAnchorElement;
+    const link = h('a', { href: viewHash({ kind: 'area', area: a }), class: areaAvailable(a) ? '' : 'soon', title: AREA_LABEL[a] }, ...areaTabText(a, true)) as HTMLAnchorElement;
     areaLinks.set(a, link);
     areaNav.appendChild(link);
   }
@@ -148,7 +148,7 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
     const last = s.stats.history[0] && infoById(s.stats.history[0].type)?.topic;
     return currentArea(s) ?? (last ? areaOf(last) : 'algebra');
   };
-  /** Sin búsqueda, solo la materia actual (con su encabezado oculto: lo indica el selector); al buscar, todas. */
+  /** Sin búsqueda, solo la materia actual (en el cajón, con su encabezado oculto: lo indica el selector); al buscar, todas. */
   function showAreas() {
     const searching = !!search.value.trim();
     const cur = listArea();

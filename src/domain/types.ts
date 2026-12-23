@@ -43,7 +43,7 @@ export const DIFFICULTY_HINT: Record<Difficulty, string> = {
 export type Area = 'algebra' | 'calculus' | 'geometry' | 'intro' | 'programming' | 'prog2' | 'prog3' | 'music';
 export const AREA_LABEL: Record<Area, string> = { algebra: 'Álgebra superior', calculus: 'Cálculo', geometry: 'Geometría analítica', intro: 'Introducción a la programación', programming: 'Programación 1', prog2: 'Programación 2', prog3: 'Programación 3', music: 'Teoría musical' };
 /** Nombre corto, para el selector de materia. */
-export const AREA_SHORT: Record<Area, string> = { algebra: 'Álgebra', calculus: 'Cálculo', geometry: 'Geometría', intro: 'Introducción', programming: 'Programación', prog2: 'Programación 2', prog3: 'Programación 3', music: 'Música' };
+export const AREA_SHORT: Record<Area, string> = { algebra: 'Álgebra', calculus: 'Cálculo', geometry: 'Geometría', intro: 'Introducción', programming: 'Programación 1', prog2: 'Programación 2', prog3: 'Programación 3', music: 'Música' };
 /** Segmento de la dirección de la página de cada materia (#materia/<segmento>). */
 export const AREA_SLUG: Record<Area, string> = { algebra: 'algebra', calculus: 'calculo', geometry: 'geometria', intro: 'introduccion-programacion', programming: 'programacion', prog2: 'programacion-2', prog3: 'programacion-3', music: 'teoria-musical' };
 /** Resumen de cada materia, para su página. */

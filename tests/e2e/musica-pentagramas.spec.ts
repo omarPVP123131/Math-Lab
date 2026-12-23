@@ -175,6 +175,8 @@ test('Teoría musical en el navegador: el clic en el pentagrama respeta la armad
   const field = page.locator('input.notes-field');
   const clickTopLine = async () => {
     const svg = page.locator('.notes-preview svg').first();
+    // Con las herramientas con nombre (0.87.0) el pentagrama puede quedar debajo de la pantalla: se lleva a la vista.
+    await svg.scrollIntoViewIfNeeded();
     const { y, vbH } = await svg.evaluate(e => {
       const ys = [...e.querySelectorAll('line.sl')].map(l => Number(l.getAttribute('y1')));
       return { y: Math.min(...ys), vbH: Number(e.getAttribute('viewBox')!.split(' ')[3]) };

@@ -51,7 +51,7 @@ test('la página: resultados exactos, historial, variables, modo y herramientas'
   await tools.getByLabel('Ecuaciones (una por línea)').fill('x + y + z = 6\n2x - y + z = 3\nx + 2y - z = 2');
   await tools.getByRole('button', { name: 'Calcular' }).click();
   await expect(tools.locator('.calc-out')).toContainText('Solución única');
-  await tools.getByRole('group', { name: 'Materia' }).getByRole('button', { name: 'Programación', exact: true }).click();
+  await tools.getByRole('group', { name: 'Materia' }).getByRole('button', { name: 'Programación 1', exact: true }).click();
   await tools.getByRole('button', { name: 'Bases y desbordamiento' }).click();
   await expect(tools.locator('.calc-out')).toContainText('se desborda');
   // Programación 2: cómo queda una lista enlazada después de una operación.

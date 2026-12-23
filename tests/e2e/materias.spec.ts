@@ -110,7 +110,12 @@ test('el panel lateral muestra solo la materia actual, por unidades, y busca en 
   await openExercise(page, 'mi-name/2/1');
   if (info.project.name === 'movil') await page.locator('.menu-btn').click();
   const side = page.locator('.side');
-  await expect(side.getByRole('navigation', { name: 'Materia de la lista' }).locator('a.active')).toHaveText('Música');
+  // En el cajón, el selector marca la materia; en escritorio se cambia en el encabezado y el panel dice cuál es (0.87.0).
+  if (info.project.name === 'movil') await expect(side.getByRole('navigation', { name: 'Materia de la lista' }).locator('a.active')).toHaveText('Música');
+  else {
+    await expect(side.getByRole('navigation', { name: 'Materia de la lista' })).toBeHidden();
+    await expect(side.locator('.side-area:visible')).toHaveText('Teoría musical');
+  }
   await expect(side.locator('.side-unit:visible')).toHaveText(['Lectura y ritmo', 'Intervalos, escalas y tonalidades', 'Acordes, armonía y contrapunto', 'Forma y oído']);
   await expect(side.locator('.grp:visible')).toHaveCount(12);
   // La búsqueda incluye las demás materias.
@@ -126,4 +131,40 @@ test('la página de una materia agrupa sus temas por unidad', async ({ page }) =
   await expect(page.locator('.unit-title')).toHaveText(['Lectura y ritmo', 'Intervalos, escalas y tonalidades', 'Acordes, armonía y contrapunto', 'Forma y oído']);
   await expect(page.locator('.topic-card')).toHaveCount(12);
   await axe(page);
+});
+
+test('lo que confundía (0.87.0): herramientas con nombre, símbolos que caben y los temas antes del simulacro', async ({ page }, info) => {
+  // Herramientas del ejercicio: cada una dice qué es, sin depender de la descripción emergente.
+  await openExercise(page, 'ml-name/2/1');
+  const tools = page.locator('.ex-tools');
+  for (const [name, label] of [['Notación y abreviaturas', 'Notación'], ['Formulario del tema', 'Fórmulas'], ['Calculadora', 'Calculadora']]) {
+    await expect(tools.getByRole('button', { name, exact: true })).toContainText(label);
+  }
+  await expect(tools.getByRole('button', { name: /^Compartir este ejercicio/ })).toContainText('Compartir');
+  await expect(tools.getByRole('group', { name: 'Nombres de las notas' })).toContainText('Notas');
+  // Nada se sale de la pantalla a lo ancho.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+  // Página de materia: primero los temas; el simulacro, después. Los símbolos de los temas caben en su recuadro.
+  await page.goto('/#materia/programacion-2');
+  await expect(page.locator('.unit').first()).toBeVisible({ timeout: 20_000 });
+  expect(await page.evaluate(() => {
+    const unit = document.querySelector('.unit')!, exam = document.querySelector('.exam-cta')!;
+    return !!(unit.compareDocumentPosition(exam) & Node.DOCUMENT_POSITION_FOLLOWING);
+  })).toBe(true);
+  const tooWide = (sel: string) => page.evaluate(s => [...document.querySelectorAll<HTMLElement>(s)]
+    .filter(box => { const k = box.querySelector('.katex'); return k && box.clientWidth > 0 && k.getBoundingClientRect().width > box.clientWidth + 1; })
+    .map(box => box.textContent), sel);
+  expect(await tooWide('.tc-ic')).toEqual([]);
+
+  // Inicio: los recuadros de las materias (antes «p->s» e «inte» quedaban cortados).
+  await page.goto('/#inicio');
+  await expect(page.locator('.sp-ic').first()).toBeVisible({ timeout: 20_000 });
+  expect(await tooWide('.sp-ic')).toEqual([]);
+
+  // Panel lateral de Programación 3: «throw», «v.add»… ya no se enciman con el nombre del tema.
+  await openExercise(page, 'ex-catch/2/1');
+  if (info.project.name === 'movil') await page.locator('.menu-btn').click();
+  await expect(page.locator('.side .grp-ic:visible').first()).toBeVisible();
+  expect(await tooWide('.side .grp-ic')).toEqual([]);
 });
