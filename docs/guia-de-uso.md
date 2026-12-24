@@ -154,7 +154,7 @@ Reglas de las estadísticas:
 
 ## 8. Uso sin conexión e instalación
 
-Tras la primera visita, la aplicación funciona sin conexión: un *service worker* guarda la página, los recursos de la aplicación, las bibliotecas KaTeX y MathLive y sus fuentes. Cuando la copia está lista, aparece el aviso «Math Lab ya está disponible sin conexión». En navegadores compatibles puede instalarse como aplicación desde el menú del navegador.
+Tras la primera visita, la aplicación funciona sin conexión: un *service worker* guarda la página, los recursos de la aplicación, las bibliotecas KaTeX y MathLive y sus fuentes. Cuando la copia está lista, aparece el aviso «Math Lab ya está disponible sin conexión». En el teléfono, los avisos salen arriba, bajo la barra, y un toque los cierra; en escritorio salen abajo. En navegadores compatibles puede instalarse como aplicación desde el menú del navegador.
 
 Cuando se publica una versión nueva, aparece el aviso «Hay una versión nueva de Math Lab» con el botón *Actualizar*. Hasta pulsarlo se sigue usando la versión anterior, de modo que un ejercicio en curso nunca se interrumpe.
 

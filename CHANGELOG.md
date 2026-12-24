@@ -6,6 +6,23 @@ Las fechas corresponden a la hora de Ciudad de México (UTC−6); en las etiquet
 
 ## [Sin publicar]
 
+## [0.89.0] — 2026-12-24
+
+**Interfaz: apariencia.** Última de las tres versiones de mejoras de la interfaz. Revisión visual de todas las pantallas (inicio, materia, ejercicio, simulacro, graficadora, piano, calculadora y acceso), en claro y en oscuro, en escritorio y en teléfono. Sin tipos nuevos (311 tipos en 82 temas).
+
+### Cambiado
+
+- **Avisos arriba en el teléfono.** Los avisos («disponible sin conexión», «enlace no válido», «sin conexión»…) salían abajo y tapaban «Pista», «Solución» y «Siguiente» durante unos segundos. En pantallas de hasta 640 px ahora salen bajo la barra superior, y un toque los cierra. En escritorio siguen abajo, donde no tapan nada.
+- **Pantalla de acceso más corta.** Bajo el formulario aparecían los 82 temas uno por uno: en un teléfono, cuatro pantallas de etiquetas. Ahora son las ocho materias con su número de temas («Álgebra superior · 8 temas»).
+- **Tarjetas de las materias.** La flecha ocupaba una columna propia y le quitaba ancho al texto; ahora va en la esquina, junto al nombre, y el resumen («8 temas · 0 de 53 tipos resueltos») cabe en un renglón en el teléfono.
+- **Calculadora en el teléfono.** Las 25 teclas van en cinco columnas, cinco filas completas; con seis, «C» quedaba sola en la última fila.
+- **Botonera de notas en el teléfono** (Teoría musical): botones de 44 px de alto, alteraciones (𝄪 ♯ ♮ ♭ 𝄫) más grandes, y la fila de la octava, cuando baja a su renglón, alineada con las de arriba (quedaba sangrada).
+- **Textos de ejemplo que no se cortaban.** El buscador del panel decía «Buscar ejercicio, tema o ma…»; ahora, «Buscar tema o ejercicio» (sigue encontrando también por materia). La calculadora, «Por ejemplo: sqrt(12) + 1,…» en el teléfono; ahora, «Ej.: sqrt(12) + 1/3».
+
+### Pruebas
+
+- Prueba nueva en el teléfono: el aviso queda bajo la barra y en la mitad de arriba, y un toque lo cierra; la fila de la octava empieza donde las de arriba y los botones de notas miden 44 px; la calculadora tiene filas completas de cinco teclas. La de acceso comprueba las ocho materias con su número de temas.
+
 ## [0.88.0] — 2026-12-22
 
 **Interfaz: navegación.** Segunda de tres versiones de mejoras de la interfaz (la siguiente, apariencia). Se trata de saber por dónde empezar y de llegar más rápido a lo que se busca. Sin tipos nuevos (311 tipos en 82 temas).

@@ -63,3 +63,39 @@ test('las listas de la solución se reparten en líneas en móvil', async ({ pag
   await expect(sm.locator('.tex-item')).toHaveCount(3);
   expect(await sm.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+test('apariencia (0.89.0): avisos arriba en el teléfono, calculadora en filas completas, botonera de notas alineada', async ({ page }, info) => {
+  test.skip(info.project.name !== 'movil');
+  await openExercise(page, 'ml-name/2/3');
+  // Los avisos van bajo la barra superior, no sobre «Pista», «Solución» y «Siguiente»; un toque los cierra.
+  await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+  const aviso = page.locator('.toast.in').filter({ hasText: 'Sin conexión' });
+  await expect(aviso).toBeVisible();
+  const [top, barra] = await Promise.all([aviso.boundingBox(), page.locator('.top').boundingBox()]);
+  expect(top!.y).toBeGreaterThanOrEqual(barra!.y + barra!.height);
+  expect(top!.y + top!.height).toBeLessThan(page.viewportSize()!.height / 2);
+  await aviso.click();
+  await expect(aviso).toHaveCount(0);
+  // La fila de la octava, cuando baja a su renglón, empieza donde las de arriba; botones de 44 px.
+  const pad = page.locator('.notes-pad');
+  await pad.scrollIntoViewIfNeeded();
+  const lefts = await pad.evaluate(el => {
+    const first = el.querySelector<HTMLElement>('.np-note')!.getBoundingClientRect();
+    const oct = el.querySelector<HTMLElement>('.np-oct')!.getBoundingClientRect();
+    const minH = Math.min(...[...el.querySelectorAll<HTMLElement>('.np-note, .np-acc')].filter(b => b.getClientRects().length).map(b => b.getBoundingClientRect().height));
+    return { first: Math.round(first.left), oct: Math.round(oct.left), wrapped: oct.top > first.bottom + 30, minH };
+  });
+  if (lefts.wrapped) expect(lefts.oct).toBe(lefts.first);
+  expect(lefts.minH).toBeGreaterThanOrEqual(44);
+  // Calculadora: cinco columnas, sin una tecla sola en la última fila.
+  await page.goto('/#calculadora');
+  const filas = await page.locator('.calc-page .calc-keys').evaluate(el => {
+    const tops = [...el.children].map(k => Math.round((k as HTMLElement).getBoundingClientRect().top));
+    const porFila = new Map<number, number>();
+    for (const t of tops) porFila.set(t, (porFila.get(t) ?? 0) + 1);
+    return [...porFila.values()];
+  });
+  expect(new Set(filas).size).toBe(1);
+  expect(filas[0]).toBe(5);
+  await expect(page.locator('.calc-page .calc-in')).toHaveAttribute('placeholder', 'Ej.: sqrt(12) + 1/3');
+});

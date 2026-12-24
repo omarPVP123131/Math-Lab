@@ -38,7 +38,7 @@ export function Sidebar(store: Store, ctl: Controller): HTMLElement[] {
   nav.appendChild(calcLink);
 
   // ---- búsqueda ----
-  const search = h('input', { type: 'search', class: 'side-search', placeholder: 'Buscar ejercicio, tema o materia', 'aria-label': 'Buscar tipo de ejercicio', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
+  const search = h('input', { type: 'search', class: 'side-search', placeholder: 'Buscar tema o ejercicio', 'aria-label': 'Buscar tipo de ejercicio', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
   nav.appendChild(h('label', { class: 'search-box', html: icon('search', 16) }, search));
 
   // ---- práctica mixta ----

@@ -2,7 +2,7 @@
 import { h } from '../dom';
 import { signIn } from '../../services/auth';
 import { LOGO, icon } from '../icons';
-import { TOPIC_LABEL, TOPIC_ORDER } from '../../domain/types';
+import { AREA_LABEL, AREA_ORDER, AREA_TOPICS } from '../../domain/types';
 
 /** Devuelve la pantalla y una promesa que se cumple al iniciar sesión. */
 export function LoginScreen(): { el: HTMLElement; done: Promise<void> } {
@@ -38,7 +38,9 @@ export function LoginScreen(): { el: HTMLElement; done: Promise<void> } {
       error,
       h('button', { class: 'btn primary login-btn', type: 'submit' }, 'Entrar'),
       h('p', { class: 'login-note' }, 'Acceso de demostración: los datos se comprueban en este navegador y el progreso se guarda solo en este equipo.')),
-    h('ul', { class: 'login-topics', 'aria-label': 'Temas disponibles' }, ...TOPIC_ORDER.map(t => h('li', {}, TOPIC_LABEL[t]))));
+    // Las ocho materias con su número de temas: la lista de los 82 temas ocupaba varias pantallas en el teléfono.
+    h('ul', { class: 'login-topics', 'aria-label': 'Materias disponibles' },
+      ...AREA_ORDER.map(a => h('li', {}, h('b', {}, AREA_LABEL[a]), ` · ${AREA_TOPICS[a].length} temas`))));
   queueMicrotask(() => user.focus());
   return { el, done };
 }

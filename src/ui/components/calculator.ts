@@ -61,7 +61,7 @@ export function Calculator(opts: { idp: string; area?: ToolArea }): CalculatorVi
   let ans: Val | undefined;
 
   // ── calculadora ──
-  const input = h('input', { type: 'text', id: `${idp}-in`, class: 'calc-in', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off', enterkeyhint: 'done', placeholder: 'Por ejemplo: sqrt(12) + 1/3', 'aria-describedby': `${idp}-hint` }) as HTMLInputElement;
+  const input = h('input', { type: 'text', id: `${idp}-in`, class: 'calc-in', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off', enterkeyhint: 'done', placeholder: 'Ej.: sqrt(12) + 1/3', 'aria-describedby': `${idp}-hint` }) as HTMLInputElement;
   const go = h('button', { type: 'button', class: 'btn primary calc-go', onclick: () => run() }, '=');
   const modeBtns = (['deg', 'rad'] as const).map(m => h('button', { type: 'button', 'aria-pressed': String(angle === m), title: m === 'deg' ? 'Ángulos en grados' : 'Ángulos en radianes', onclick: () => setAngle(m) }, m.toUpperCase()));
   const modeSeg = h('div', { class: 'seg calc-mode', role: 'group', 'aria-label': 'Unidad de los ángulos' }, ...modeBtns);

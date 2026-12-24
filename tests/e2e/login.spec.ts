@@ -1,7 +1,7 @@
 // Inicio de sesión simulado (0.10.0): credenciales de demostración, error, ruta conservada y salida.
 import { test, expect } from '@playwright/test';
 import { axe } from './helpers';
-import { TOPIC_ORDER } from '../../src/domain/types';
+import { AREA_ORDER, AREA_TOPICS } from '../../src/domain/types';
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -18,7 +18,10 @@ test('acceso: error con contraseña incorrecta, entrada, ruta conservada y cierr
   await expect(eye).toHaveAttribute('aria-pressed', 'true');
   await eye.click();
   await expect(page.getByLabel('Contraseña')).toHaveAttribute('type', 'password');
-  await expect(page.getByRole('list', { name: 'Temas disponibles' }).getByRole('listitem')).toHaveCount(TOPIC_ORDER.length);
+  // Las materias con su número de temas (antes, los 82 temas uno por uno).
+  const materias = page.getByRole('list', { name: 'Materias disponibles' }).getByRole('listitem');
+  await expect(materias).toHaveCount(AREA_ORDER.length);
+  await expect(materias.first()).toHaveText(`Álgebra superior · ${AREA_TOPICS.algebra.length} temas`);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByRole('alert')).toHaveText('Usuario o contraseña incorrectos.');
   await expect(page.getByLabel('Contraseña')).toHaveValue('');

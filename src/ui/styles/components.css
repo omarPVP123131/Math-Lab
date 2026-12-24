@@ -377,6 +377,12 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .toasts { position: fixed; left: 0; right: 0; bottom: calc(1.2rem + var(--kb-h) + env(safe-area-inset-bottom)); z-index: 60; display: flex; flex-direction: column; gap: .5rem; align-items: center; padding: 0 1rem; pointer-events: none; }
 .toast { max-width: min(100%, 34rem); background: var(--ink); color: var(--panel); padding: .6rem 1rem; border-radius: 12px; font-size: .88rem; line-height: 1.4; box-shadow: 0 8px 28px rgba(16,24,40,.22); opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; }
 .toast.in { opacity: 1; transform: none; }
+@media (max-width: 640px) {
+  /* En el teléfono, los avisos van arriba, bajo la barra: abajo tapaban «Pista», «Solución» y «Siguiente». */
+  .toasts { top: calc(var(--top-h) + .5rem + env(safe-area-inset-top)); bottom: auto; }
+  .toast { transform: translateY(-8px); }
+  .toast.in { pointer-events: auto; cursor: pointer; }
+}
 .toast.interactive { pointer-events: auto; display: flex; align-items: center; gap: .75rem; padding: .5rem .5rem .5rem 1rem; }
 .toast-action { background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 8px; padding: .35rem .8rem; min-height: 2.25rem; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .toast-close { background: transparent; color: inherit; border: 0; font-size: 1.3rem; line-height: 1; min-width: 2.25rem; min-height: 2.25rem; cursor: pointer; opacity: .8; }
@@ -624,6 +630,7 @@ p.help-foot { display: block; margin-top: 1rem; font-size: .8rem; }
 .login-eye:hover { color: var(--ink); background: var(--panel-2); }
 .login-eye:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .login-topics { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 420px; margin: 0; padding: 0; list-style: none; }
+.login-topics li b { font-weight: 600; color: var(--ink); }
 .login-topics li { padding: 3px 10px; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb, var(--panel) 70%, transparent); color: var(--muted); font-size: .8rem; }
 .login-note { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); text-align: center; line-height: 1.45; }
 
@@ -733,6 +740,13 @@ textarea.code-input:focus { outline: 2px solid var(--focus); outline-offset: -2p
 .np-acc.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .np-del { margin-left: auto; font-weight: 500; color: var(--muted); }
 .np-oct { display: inline-flex; align-items: center; gap: .3rem; margin-left: .5rem; }
+.np-acc[data-alt] { font-size: 1.3rem; }
+@media (max-width: 640px) {
+  /* En el teléfono: botones de 44 px de alto (objetivo táctil) y la fila de la octava, cuando baja
+     a su propio renglón, alineada con las de arriba (el margen la dejaba sangrada). */
+  .np-note, .np-acc, .np-del { min-height: 44px; }
+  .np-oct { margin-left: 0; }
+}
 .oct-lbl { font-size: .85rem; color: var(--muted); min-width: 4.8rem; text-align: center; }
 .notes-staff { overflow-x: auto; border: 1px dashed var(--line-2); border-radius: var(--radius-sm); padding: .25rem .5rem; background: var(--panel-2); }
 .notes-preview svg { cursor: crosshair; display: block; }
@@ -775,7 +789,10 @@ textarea.code-input:focus { outline: 2px solid var(--focus); outline-offset: -2p
 .sp-blurb { display: block; color: var(--muted); font-size: .82rem; margin-top: .2rem; line-height: 1.35; }
 .subject-picker { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 .sp-card { align-items: flex-start; }
-.sp-card .sp-go { align-self: center; }
+/* La flecha va en la esquina, junto al nombre: como columna aparte le quitaba ancho al texto (0.89.0). */
+.sp-card { position: relative; }
+.sp-card .sp-go { position: absolute; top: 1rem; right: .9rem; }
+.sp-card .sp-name { padding-right: 1.4rem; }
 .sp-blurb { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .note-seg[hidden] { display: none; }
 .side-areas a.soon { opacity: 1; font-weight: 500; }
@@ -998,6 +1015,8 @@ pre.code.stp-code .ln.cur { background: color-mix(in srgb, var(--warn) 22%, tran
 .calc-go { min-width: 3.4rem; font-size: 1.2rem; }
 .calc-hint { margin: .3rem 0 .5rem; font-size: .82rem; }
 .calc-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.3rem, 1fr)); gap: .3rem; margin: .4rem 0 .8rem; }
+/* En el teléfono, cinco columnas: las 25 teclas forman cinco filas completas (con seis, «C» quedaba sola). */
+@media (max-width: 640px) { .calc-keys { grid-template-columns: repeat(5, 1fr); } }
 .calc-key { cursor: pointer; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); border-radius: 9px; min-height: 40px; padding: .2rem .3rem; font: 600 .92rem/1 var(--font); touch-action: manipulation; }
 .calc-key:hover { border-color: var(--accent); }
 .calc-key:focus-visible, .calc-tool-btn:focus-visible, .calc-reuse:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

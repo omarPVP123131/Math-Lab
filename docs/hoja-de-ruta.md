@@ -146,7 +146,7 @@ Materia de lectura y rastreo de programas en C, C++ y Java: cada ejercicio muest
 | 0.86.0 (publicada) | Pendientes | La tabla de la memoria de Listas dinámicas cabe en un teléfono (un apuntador por renglón); el nivel normal de «¿Qué catch la atrapa?» con sus cuatro casos parejos; trampas en todas las partes de «Grados, matriz y listas» y «Recorridos y caminos más cortos» |
 | 0.87.0 (publicada) | Interfaz: lo que confundía | Herramientas del ejercicio con nombre; símbolos de materias y temas que caben en su recuadro; un nombre y un selector de materia; icono de cerrar sesión; «N resueltos» en el teléfono; los temas antes del simulacro en la página de cada materia |
 | 0.88.0 (publicada) | Interfaz: navegación | Primeros pasos en el inicio; «Continuar donde te quedaste» antes de las materias; botón «Temas» en el teléfono; panel sin materia que invita a elegir una; búsqueda por materia; progreso por materia, plegable |
-| 0.89.0 | Interfaz: apariencia | Revisión visual de todas las pantallas (espaciado, tipografía, modo oscuro) y el aviso «disponible sin conexión», que hoy tapa botones en el teléfono |
+| 0.89.0 (publicada) | Interfaz: apariencia | Avisos bajo la barra en el teléfono (antes tapaban «Pista», «Solución» y «Siguiente») y que se cierran con un toque; acceso con las ocho materias en lugar de los 82 temas; flecha de las tarjetas en la esquina; calculadora en filas completas; botonera de notas de 44 px y alineada; textos de ejemplo que no se cortan |
 
 ### Introducción a la programación
 

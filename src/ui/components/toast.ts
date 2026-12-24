@@ -24,6 +24,8 @@ export function toast(message: string, opts: number | ToastOptions = {}): () => 
     h('span', {}, message),
     o.action ? h('button', { class: 'toast-action', type: 'button', onclick: () => { close(); o.action!.run(); } }, o.action.label) : null,
     ms === 0 ? h('button', { class: 'toast-close', type: 'button', 'aria-label': 'Cerrar aviso', onclick: close }, '×') : null);
+  // Un toque lo cierra (en el teléfono queda sobre el contenido; no hay que esperar a que se vaya).
+  if (!o.action && ms > 0) t.addEventListener('click', close);
   host.appendChild(t);
   requestAnimationFrame(() => t.classList.add('in'));
   if (ms > 0) setTimeout(close, ms);
